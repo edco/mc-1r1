@@ -428,3 +428,136 @@ App0UPD boot function body (`0x6000_1D60..0x6000_1E3E`) additionally: kernel boo
 `0x2000_0218` (command post: `[p+0x1C] |= 2`, submit `0x226C`-family, poll-complete
 `0x2282`), Core-1/SDRAM bring-up `0x6002_3312`, key-label/panel registrations
 (`0x6000_6C7C` family, ioctl `0x52/0x53`), then `"@==== update ==== "` printf.
+
+## 6. Exact G0 wake/backlight + banner TX sequence (2026-11-22, opencode-ghidra, reply to IPC `1795313427-antigravity-1r1-2362478`)
+
+> **CORRECTION to §5**: the 16×2 text/backlight path is **NOT** SCI `0x4002_6000`.
+> SCI is the flash-download / sub-CPU-update link (baud helper ROM `0x0100_2958`
+> writes `[0x4010_B000]` clock + `SCI+0x30` divisor → `[0x4001_015C]`; timeout words
+> `SCI+0x18 = 0x0960_0011/0x2580_0011` polled at `SCI+0x1C` via ROM `0x0100_3B6E` —
+> all flash-link side, plus boot-time SCI command posts `0x6002_32D6(0x4002_6000, 0x21/0x11)`
+> → SRAM agent `0x2000_0218`). The panel text path is **serial channel 7**:
+> `0x4002_1000 + 7*0x400 = 0x4002_2C00` (the block §1.3 called "WriteDspMailbox").
+> No DMA is used for panel text in `App0_UPD` — every byte is a polled single push.
+
+### 6.1 Q1: what `0x6000_6C7C` does — it is a display **text write**, not an ioctl
+
+- `0x6000_6C7C(fd_block, col, row, str)`: dereferences the device handle
+  (`fd = *0x6002_8308`, opened by the boot call `bl 0x6000_1F78`); if open, tail-calls
+  `0x6A5A → 0x6000_68F6(col, row, str)`:
+  - clamps `col < 16`, `row < 2`; `off = col + row*16`;
+  - `strlen` (veneer `0x6002_1C18`), length clamped to `0x20 − off`;
+  - copies into the **character grid FB `0x6010_79EC`** (32 B = 2 rows × 16 cols,
+    ends `0x6010_7A0B`) via kernel memcpy veneer `0x6002_343E → 0x0100_6F68`;
+  - sets **dirty bit 0 (text)** in the shadow state word `0x6002_82F0[+2]`.
+- **Zero MMIO writes.** The whole `0x6C7C` family is RAM-model only; the MMIO happens
+  later in the flush worker (§6.2).
+- The `0x52/0x53/0x54` and `0x59/0x5A/0x5E/0x5F` constants around this family
+  (`0x6000_6CE6..0x6DF2`) are **keypad keycodes** registered into the key table
+  `0x6010_7A4C` (lookup/set helpers `0x6AD4/0x6AEC/0x6B24/0x6B74`) — *not* display
+  ioctls. Related display writers in the family: `0x6C88 → 0x68A0(col,row)` cursor
+  pos → shadow `+5/+6` + dirty bit1; `0x6AA4/6AB2 → 0x68C0(0/1)` cursor flash →
+  shadow `+4` + dirty bit1 — also pure RAM.
+
+Data model (RAM):
+
+| Address | Role |
+|---|---|
+| `0x6010_79EC` (32 B) | character grid FB, `grid[col + row*16]` |
+| `0x6002_82F0` | shadow: `+0` contrast, `[+2]` dirty mask (bit0 text, bit1 cursor, bit2 contrast, bits 8..15 icon rows, bit3 = full-flush/led), `[+4..6]` cursor flash/col/row |
+| `0x6002_82F8` | command template (built by `0x6000_710A`): `+0` contrast (boot `0x26`), `+1 = 0x80` DDRA row0, `+2 = 0xC0` DDRA row1, `+3..5 = 0x80,0x0E,0x0C`, `+6 = 0x39`, `+7 = 0x70\|(con&0xF)`, `+8 = 0x54\|((con>>4)&3)` (inline code `0x6002_3556`, not a veneer), `+9 = 0x38` |
+| `0x6002_8308` | display device handle word |
+| `0x6010_7A5C` | channel-7 hardware config block (desc table `0x6002_3698..0x6002_36AC`). `0x6E86` fills it (`[0]=0,[2]=0,[4]=1,[6]=0x167,[8]=0x2000,[0xA]=1,[0xC]=5`) then `0x6000_3A14(7, desc, r2)` maps: desc → `0x6010_78BC[7]`, magic `[ch+0]=0xFFFF_8000` then `0`, `[ch+4]=0`, `[ch+0xC]=0x167`, `[ch+0x14]=1`, `[ch+0x18]=0x2000` (FIFO threshold), `[ch+0xC0]=1`, `[ch+0xD0]=5` (all at `0x4002_2C00+…`) |
+| `0x6010_7A84` | flush worker control (timer `0x1F40`, fn slot, armed `0x6000_6F46`) |
+
+### 6.2 Byte writer → channel 7 (the only panel MMIO)
+
+`0x6000_6E02(byte)` = command byte (RS=0), `0x6000_6E18(byte)` = data byte (RS=1).
+Both tag the transfer in the busy word `DAT_424C_4374` ('tCLB', written via
+`0x6000_6DF8`: 0 = command, 1 = data) and tail-call:
+
+```
+0x6000_39B8(ch=7, byte):
+  base = (ch < 10) ? 0x4002_1000 + (ch<<10) : 0x4005_3800   ; → 0x4002_2C00
+  spin: ([base+0x18] & 0xFF) > 0x3C  → retry                ; TX FIFO level < 60
+  str  byte, [base+0x08]                                     ; one byte per write
+  spin until [base+0x04] bit31 set, then bit30 set           ; handshake (lsls/bpl loop)
+```
+
+RX probe = `[0x4002_2C18] < 0x40` (as before). Panel link needs **no baud/clock
+writes** in `App0_UPD` — the link is pre-configured (boot `bl 0x6000_6E86` pushes the
+config block above to the channel; boot peripheral enables at `0x6000_7260/0x729E`:
+`0x4002_5028` bits 5/1,5/2; `0x6000_651C(1,0x383,1)`; `0x4002_5300` bit ops, duty
+`0x64−x`; `0x4002_5240` etc. — SPCS/DMA + timer enables for the link side).
+
+### 6.3 Wake + backlight sequence `0x6000_6F60(contrast)` (boot calls it as `0x6FFA = 0x6F60(0x26)`)
+
+Every byte goes through §6.2 (command class). Delay helper = veneer
+`0x6002_32A4 → kernel 0x0100_2BB0` (tick-based; unit ≈ 1 ms). Exact wire bytes for
+boot contrast `0x26`:
+
+```
+38  ; delay 1    function set: 8-bit, 2-line, basic set
+39  ; delay 1    function set: 8-bit, 2-line, EXTENDED set
+14  ; delay 1    extended: internal oscillator / power (pump) enable
+76  ; delay 1    extended: 0x70 | (0x26 & 0xF) — contrast low nibble / pump setting
+56  ; delay 1    extended: 0x54 | ((0x26>>4)&3) — extended function set, contrast high bits
+6B  ; delay 200  extended: LED drive = HIGH  ==> *** BACKLIGHT ON *** (200 tick settle)
+38  ; delay 1    back to basic function set
+06  ; delay 1    entry mode: increment, no shift
+0C  ; delay 1    display ON, cursor OFF, blink OFF
+38  ; delay 1
+```
+
+There is **no ARM GPIO backlight**: the backlight is command **`0x6B`** ("LED drive
+high" in the KS0064/LD-D403A-style extended instruction set, enabled by the
+`0x39,0x14,0x7x,0x5x` preamble). Contrast byte pair at boot = `0x76`/`0x56` (`con=0x26`).
+
+### 6.4 Boot panel flow (`0x6000_1D60..0x6000_1E3E`), panel-relevant steps in wire order
+
+```
+bl 0x6000_6E86   channel-7 hardware config block push (§6.1 table, via 0x6000_3A14(7,…))
+bl 0x6000_7260   link/timer/DMA (RX side) enables: 0x4002_5028, 0x6000_651C(1,0x383,1),
+                 0x4002_5240+0xC0 bit1, …
+bl 0x6000_729E(0x50)  link duty/speed setup (0x4002_5300-family bit RMW)
+kernel boot (0x6002_32CC), SCI flash-link posts 0x6002_32D6(0x4002_6000,0x21),(…,0x11)  [NOT panel]
+bl 0x6000_1F78   open display device → handle word 0x6002_8308
+bl 0x6000_7220 = 0x6FFA wake sequence (§6.3, contrast 0x26 — sends 38 39 14 76 56 6B 38 06 0C 38,
+                 backlight ON mid-way)
+               + 0x684E: kernel memset veneer 0x6002_3434 → 0x0100_7056(grid, ' ', 0x20),
+                 dirty bit0; build cmd template (0x6FFE → 0x710A); clear 8 key slots
+                 (0x6AC0(0x6010_7A4C,8) = 0xFFFF); spawn flush worker
+                 (veneer 0x6002_3448 → 0x0100_7A40, fn 0x6000_6B80; handle → 0x6002_8304)
+bl 0x6C7C(fd, 0, 0, 0x6000_1EDC "==== update ==== ")   ; NO '@' in the wire string
+bl 0x6C7C(fd, 0, 1, 0x6000_1EF6 "              ")      ; 14 spaces (row pre-cleared)
+bl 0x6000_724C → 0x69D4   kick flush (no-op if worker busy; full flush 0x6000_69E0 =
+                          wake(0x26)+init+icons+text+contrast; queue dispatch 0x6794)
+```
+
+`"@==== update ==== "` as logged by mc-1r1 = the debug printf layer prefixing `@`
+(log stream setup `0x6000_2B78..`); the grid/grid-flush text is **without `@`**.
+
+### 6.5 Q2: exact banner TX wire bytes (PIO, no DMA)
+
+Text flush worker `0x6000_7004(grid)`, via §6.2 one byte at a time:
+
+```
+cmd 0x80 | data: 3d 3d 3d 3d 20 75 70 64 61 74 65 20 3d 3d 3d 3d   ; row0 "==== update ====" (16)
+cmd 0xC0 | data: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20   ; row1 all spaces
+```
+
+(17-char `"==== update ==== "` memcpy-clamped into grid at col 0; row 1 was memset
+`0x20`, then the 14-space string; wire row 0 = first 16 chars.) Prepend the §6.3 wake
+bytes once at power-up — that is what wakes the STM32G0 panel controller and lights
+the backlight before the text appears.
+
+Other wire command families (same channel, same writer): icons `0x40|(k<<3)` + 8 B
+CG-RAM writes (`0x6000_703C/7060`, 8 glyphs); LED-matrix `0x80|(col + row*64)` + 8 B
+per row (`0x6000_70A6`, 8×8 = 64 LEDs); contrast `0x70|lo, 0x54|hi2` (`0x6000_70D4`).
+
+**Minimal replication recipe for `mc1r1-core0` (update-mode banner):**
+1. Channel 7 gate: `([0x4002_2C18] & 0xFF) ≤ 0x3C` → write byte to `0x4002_2C08` →
+   wait `[0x4002_2C04]` bit31 then bit30 set.
+2. Wake (1 tick between bytes, 200 ticks after `0x6B`): `38 39 14 76 56 6B 38 06 0C 38`.
+3. Text: `0x80` + 16 ASCII, `0xC0` + 16 ASCII (command bytes with busy tag 0, data tag 1).
+4. Keep-alive: re-flush on dirty bits; worker timer period `0x1F40` ticks.
