@@ -321,3 +321,110 @@ SYSCTRL_BASE      = 0x4000_0000   # NO verified vendor writer; bitmask unknown (
   - `0x4002_6600..6638 =0x801`, `6640/6648/664C/6650/6654 =0x801` (6654 leg `0xC01`)
   - `0x4002_65B0..65EC (stride 4) =0xC01`
   (full 124-call list in Ghidra: literal pool `0x6100_10A8..`, callee `0x6107_D472`.)
+
+## 5. App0UPD 16x2 LCD text + backlight trace (2026-11-22, reply to IPC `1795311644-antigravity-1r1-2305789`)
+
+### 5.0 Sources used
+
+- Real App0UPD image: `vendor/mc101_sys_v182/extracts/sector0/App0_UPD/App0_UPD_decrypted.bin`
+  (0x30850 bytes, loads flat at `0x6000_0000`; file offset = addr − `0x6000_0000`).
+- BMC boot ROM: `vendor/mc101_sys_v182/dumps/bootrom_full_16k.bin` — mapped at core-0
+  `0x0100_0000` (verified: veneer targets `0x0100_1A3F..0x0100_7A39` land inside it).
+- Bootloader SRAM agent: `part2_app0_bootloader.bin`; its RAM-0 image = SRAM `0x2000_0000`
+  (Ghidra overlay `OVL_BOOTSTUB_00000000`; RAM 0 = file offset `0x14CC`). The agent is a
+  copy of the ROM service set (byte-identical fragments vs ROM `0x0100_3AF8..`).
+- App0 kernel band `0x0100_0000..` inside `App1_Main_decrypted.bin` (RAW_OFF `0x311C3C`).
+
+### 5.1 Q1 — text output path (string literal → terminal MMIO)
+
+Full chain, verified:
+
+1. **Strings** live in App0UPD's own data band: `"@==== update ==== "` `0x6000_1EDB`,
+   `" Up C0-LOD/UPD/APP ...  "` `0x6000_0F90/F C0/1000` (16-char fixed lines),
+   `"Updating Loader.../Updater/App0/Data0/UserArea0/App1/Data1/Wave0/Wave1"`,
+   `"update error   !!/update finished/no update file"` `0x6000_1BC4..1D50`.
+   They carry **no in-image pointer**: consumed through the App0UPD printf family.
+2. **printf core (in-image)**: vfprintf conversion dispatch `0x6000_04B0`
+   (`%n/%p/%f/%e/%g→0x6002_1F14/2_1EE/2_3642`, `%x→0x6002_21C6`, `%s→0x6002_1F9A`,
+   `%c→0x6002_1F8A`); conversions buffer text into the `tPrintfCtrl` output buffer at
+   `[ctrl+0x24]` (epilogue `0x6002_1F76`). Format strings seen: `"@CRC_RESULT = %x"`,
+   `"BMC head:%x size:%x "`, `"%d. FILE LIST %c\n\n"` — the `@`-prefixed lines are log
+   commands on the same byte stream.
+3. **Console sink = kernel service veneers**: App0UPD calls kernel/agent services through
+   the 10-byte veneer table `0x6002_32C0..0x6002_3660`
+   (`movw ip,#lo; movt ip,#hi; bx ip`): e.g. `0x6002_32CC→0x0100_2C52` (kernel boot:
+   `strd (0x6000_058D, 0x14), [sp,#0x28]` registers App0UPD's 20-entry SVC handler blob
+   into the kernel), `0x6002_3326→0x2000_0200` (SRAM-agent PinModeSet),
+   `0x6002_33F8→0x2000_0374`, `0x6002_3416→0x2000_01F2`,
+   `0x6002_3312→0x0100_1742` (Core-1/SDRAM bring-up, control block
+   `{0x21, base=0x6100_0000, size=0x800_0000, ...}` — twin of the §4.1 loader).
+4. **Kernel panel-link band** `0x0100_0C68..` (DISPLAY §1.1 "consumers"): verified as a
+   64-byte-unrolled `ldrb/strb` text copy loop with `lsl #4` (×16) row indexing — i.e. the
+   kernel assembles the **16-column × 2-row text image** (line stride 16) and ships it.
+5. **Terminal MMIO = BMC SCI block `0x4002_6000`** (the §1.3 `Dev*` layer; no other
+   peripheral touches text): TX = DMA record programmed into the SCI-embedded channel
+   block `SCI+0x10 (CHCTRL) / +0x14 (count/status) / +0x18 (periph) / +0x1C (mem)`,
+   selectors `SCI+0x90+0xC*ch`, start `CHCTRL |= 0x8000_0000`, completion = status
+   bits 18:16, plus doorbell `[SCI+0x200] |= 8` (App0 `0x0100_37B6`); 16-bit halfword
+   data port `SCI+0x60` (`ldrh/strh`).
+6. **Byte/packet format**: raw 8-bit ASCII bytes, 16-char fixed panel lines, `@`-prefixed
+   log commands, `\n\r` terminators in the console strings. **No ARM-side header/checksum
+   framing exists** (§1.3/§1.3b confirmed); framing lives in the STM32G0 firmware, which
+   is shipped only inside `RPG69_SUB_up.bin` update packages (file table entry
+   `0x6000_0F60`) and is **not extractable** from the vendor dumps (§1.4).
+
+Boot ROM console/SCI services (all in the 16 KiB dump, core-0 `0x0100_xxxx`):
+`0x0100_3A7E` bit-RMW, `0x0100_3B18/3B20/3B28` set/clr/get, `0x0100_3B6E` SCI timeout
+`SCI+0x18 = 0x0960_0011` (rx) / `0x2580_0011` (tx), ±`0x10` legs, poll `SCI+0x1C`;
+`0x0100_2958` baud (udiv `[0x4010_B000]/1_000_000`, result×divisor → `[0x4001_015C]`);
+`0x0100_39BC..0x3A78` SCI pin-group init (`0x4002_6478..`, `0x4002_6580..` word sweeps);
+`0x0100_3B30` system reset (AIRCR key at `0xE000_E000+0x14`); `0x0100_3AF4` vector-set
+via VTOR. ROM cold-boot `0x0100_00FC..0x0100_01C8`: SPI init `(0x4001_0000, 0x200)`,
+`bl 0x0100_3A7E(0x4002_6030, -1, 0, 0x00B7_1B00)`, **boot-mode strap = bits 3:1 of
+`[SCI+0x40]`** (decoded modes 4/6/8/0xA; 0xA = the update/loader path), sets
+VTOR (`0xE000_ED08`) = `0x0105_0000`, then polls mailbox `[0x4001_0150]`.
+
+### 5.2 Q2 — backlight enable
+
+**No ARM-side backlight register exists.** Exhaustive MMIO-pool scans:
+- App0UPD image: 460 MMIO pool words; **zero** GPIO words in `0x4002_2xxx` and zero PWM.
+  The `0x4000_1000/0x4000_1020/24/28/2C` pool at `0x6000_03C8..` (consumers
+  `0x6000_0198/0x6000_01BA/0x6000_0236`) is the **embedded boot-flash SFC driver**
+  (cmd reg `[+0x24]=0x1800_0000/0x1A00_0000/0x0800_0000/0x0A00_0000`, len `[+0x20]`,
+  busy poll `[+0x24]&0x7_0000==0x5_0000`) — *not* GPIO (correction of the naive reading).
+- Bootloader (0x3F80) + boot ROM: GPIO-family words (`0x4000_1000/0x4000_1010`) appear
+  only in pin/clock setup, never as panel/backlight writes.
+
+Conclusion: the backlight is driven **inside the STM32G0 panel firmware** (it lights the
+panel when the G0 enters its display/boot mode, e.g. via the SCI line state and the
+`SCI+0x40` boot strap path the ROM reads at `0x0100_0128`). The only BMC-side lever
+visible in stock code is driving that strap/link, not a GPIO. mc-1r1 cannot enable the
+backlight by an ARM register write; the vendor mechanism = G0 boot-mode behavior + G0-side
+SCI traffic.
+
+### 5.3 Q3 — minimal init for panel text in a standalone (App0UPD-like) context
+
+App0UPD's own update-mode panel init (beyond what the ROM/bootloader already did):
+1. **Pinmux via agent** `bl 0x6002_3326 (pin_word, af)` (= SRAM agent `0x2000_0200`,
+   ROM twin `0x0100_39BC..`): sweeps —
+   `0x4002_65B0..0x4002_6654` (0x4002_6600 ± 0x50 group, two AF sets incl. `0xC01`),
+   `0x4002_6660/666C/6678/6684` (`0x4002_6690` − 0x30/0x18/0xC/+4... AF `0x800/0xC01`),
+   `0x4002_6668/6690..66A8`, `0x4002_66B4/66BC` (`0x4002_66B8 ±4`, AF `0/1/0x803`),
+   `0x4002_6A48 = 1`, `0x4002_6558`, `0x4002_6228+0x20` (field 9, value 0/1),
+   `0x4002_6220/6588/6688` group, and the §4.3 `0x4002_6704..67F0` table (same AF words
+   Core-1 programs).
+2. **SCI enable**: `SCI 0x4002_6000 |= 0x110` (bits 4+8) at the §1.1 init site
+   `FUN_OVL_APP0UPD::6000_2616`, then local settle delay loop (~5000 iters; tick source
+   `[SCI+0x30]` Hz-word, µs stamp = `[SCI+0x30]` / 1e6, helpers `0x6002_8C80/8C96`).
+3. **Channel/timeout**: timeout words `SCI+0x18 = 0x0960_0011/0x2580_0011`, poll
+   `SCI+0x1C` (ROM `0x0100_3B6E`); baud via ROM `0x0100_2958`; channel init per §1.3
+   `DevChannelInit` (`+0x1C0` reset pulse, `+0x10 |= 0x100`, `+0x40 &= ~5 / |= 0x18`,
+   `+0x44 &= ~0x7F`, `+0x50 &= ~0xF | 6`, `+0x1F8 = 0xFFFF`).
+4. **TX**: DMA record + `CHCTRL |= 0x8000_0000` + doorbell `[SCI+0x200] |= 8` (§1.3) or
+   halfword pushes to `SCI+0x60`.
+
+App0UPD boot function body (`0x6000_1D60..0x6000_1E3E`) additionally: kernel boot
+(`0x6002_32CC`), agent flash ops `bl 0x6002_32D6 (0x4002_6000, 0x21/0x11)` → SRAM agent
+`0x2000_0218` (command post: `[p+0x1C] |= 2`, submit `0x226C`-family, poll-complete
+`0x2282`), Core-1/SDRAM bring-up `0x6002_3312`, key-label/panel registrations
+(`0x6000_6C7C` family, ioctl `0x52/0x53`), then `"@==== update ==== "` printf.
