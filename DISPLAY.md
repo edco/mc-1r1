@@ -561,3 +561,107 @@ per row (`0x6000_70A6`, 8×8 = 64 LEDs); contrast `0x70|lo, 0x54|hi2` (`0x6000_7
 2. Wake (1 tick between bytes, 200 ticks after `0x6B`): `38 39 14 76 56 6B 38 06 0C 38`.
 3. Text: `0x80` + 16 ASCII, `0xC0` + 16 ASCII (command bytes with busy tag 0, data tag 1).
 4. Keep-alive: re-flush on dirty bits; worker timer period `0x1F40` ticks.
+
+## 7. Core-1 release sequence + SDRAM1 `0x0C00_0000` window / QSPI1 bring-up (2026-11-22, opencode-ghidra, reply to IPC `1795318041-antigravity-1r1-2413928`)
+
+### 7.0 Map corrections (important)
+
+- **`0x0C00_0000` is NOT a QSPI AXI window.** It is the **SMC1 MSH window onto SDRAM1**:
+  descriptor block `[0x4118_6040]=0x6100_0000` (SDRAM1 phys base) /
+  `[0x4118_6060]=0x6000_0000, +4 = 0x6000_0000>>3 = 0x0C00_0000` (window address, /8
+  encoding) / size fields `0xC_0000` (192 KiB), `+0x10=0x3FE00`; and
+  `[0x411C_0400] = 0x0C00_0000 − 0x8000_0000 = −0x5800_0000` (window offset reg).
+  Window = 32 MiB (`[0x411C_0000+0x0c]=0x4002_0000`, `+0x10 = 0x4002_0000<<11`)
+  (`App1 0x6003_DE52..0x6003_DF1C`, the SDRAM1 audio/wave window path).
+  So the `"QSPI"` magic at `0x0C00_0020` = the **image/filesystem header living inside
+  SDRAM1** (the streamed chip-1 image), not an MMIO signature.
+- SFC0 (boot flash) = `0x4000_4000` (+IDMA `0x4000_1000`) — matches the App0UPD
+  "SFC pool family". **SFC1 = `0x4003_C000`** (the loader's `%08d` timestamp reads
+  `[0x4003_C000+0x18]`, SFC1 clock counter). **QSPI1 = `0x4003_2000`**, its DMA =
+  `0x4003_0000` (App1 driver object: `[+0x28]=0x4003_2000`, `[+0x2C]=0x4264_0000`
+  size, `[+0x30]=0x4003_0000`, built at `0x6001_BE9A` for device `0x48`; boot-flash
+  leg device `0x41`/`0x48→0x4000_4000`).
+- Core-1 (SHARC1) control on the ARM side = **SMC1 core-control block `0x4110_0000`**
+  (`+0x04` config, `+0x10` CMD/STATUS bit31, `+0x30` boot address, `+0x34`, `+0x310`
+  zone ctrl). SMC1 ID = `0x3002` @`0x8C00_3002`, SMC2 ID = `0x3000` @`0x9C00_3000`
+  (App0UPD boot probes). SDRAM ctrl block = `0x4120_0000` (`+0xE0` reg, `+0xE4`
+  busy-poll bit31, `+0xEC=0x30`).
+
+### 7.1 Q1 — who releases Core 1
+
+- **The loader `0x600A_A458` itself never kicks the core.** It: reads boot strap
+  `[0x4002_6000+0x40]&0x3F` (`==0x28` = fast path), copies `idm1.bin`
+  (`src 0x0C00_0000 window` → `dst 0x0110_0000`) and `sdram1.bin` (→ `0x6100_0000`)
+  with direct CPU copy+verify (`0x6009_A64A`), size-mismatch → halt `0x600A_A552`;
+  then `EventFlagSet(0xA)` (veneer `0x6001_9C84` → kernel `0x0100_2A45`), spins
+  `0x6001_A8FA` (→ kernel `0x0101_0E3F` queue) = "QueueIsReady", `0x6001_A904`
+  (→ kernel `0x0101_0E8B`) = "Core1IsReady", tail `0x6001_E864`. On the `!fast` leg it
+  first calls `0x6001_A8F0` → kernel `0x0101_0E11` (trampoline table → `0x0102_67E8`
+  → App1 computed callbacks). Between the two spins it calls `0x6002_5AAC`:
+  installs kernel IRQ handler (veneer `0x6001_9C52` → kernel `0x0100_3175`, args
+  `{1, fn 0x0101_0E93}`, IRQ 6) and does `strb 0x70,[0xE000_E406]`,
+  **`[0xE000_E100] = 0x40`** = NVIC_ISER0 IRQ6 (Core-1 mailbox IRQ). ARM has an NVIC ⇒
+  Cortex-M7-class core; the kick target is SMC1, not SYSCON.
+- **The release is the SMC1 command pair at `0x4110_0010`.** App1 core-setup island
+  **`0x6005_03BC..0x6005_047C`** (zero static callers; reached via kernel trampoline
+  /pointer table), exact ordered writes:
+  1. `[0x411C_E000+0xC]=0`; sync `bl 0x6001_99DC(1)` (→ kernel `0x0100_2751`);
+     `[0x411C_E000+0x00]=0`; `+0x04 = 0x411C_E000`; `+0x08 = 0x1047_8000`;
+     `+0x0C = (0x411C_E000 & ~(0x3FF<<8)) + 0x20000`; `+0x10=0`; `+0x14=0`;
+     `+0x18 = 0x1047_8000`; `+0x1C=0`
+  2. `[0x4118_6040]=0x6100_0000`; `+4=0x01FF_F000`; `+8=+0xC=0x000C_0000`;
+     `+0x10=0x000F_FE00`; `+0x14..0x1C=0`
+  3. RAM pair `= −0x7C0_0000, +4=0`
+  4. `[0x411C_E060+…]` = same pattern as E000 (second stream)
+  5. sync(1); `[0x4118_6060]=0x6000_0000`; `+4=0x0C00_0000`; `+8=0`; `+0xC=0`;
+     `+0x10=0x0003_FE00`; `+0x14..0x1C=0`
+  6. sync(1); `[0x411C_E000…]/[0x411C_E060…]` second pass; sync(1)
+  7. **`[0x4110_0010] = 5`; spin while `[0x4110_0010]` bit31 clear;
+     `[0x4110_0010] = 0x16`**  ← Core-1 SMC boot/release command sequence
+- App1 SDRAM1-window path (audio `CPlaySdCard` fn `0x6003_DDC4`): `[0x411C_0400]=−0x5800_0000`,
+  `[0x411C_0000]=0`, `+0xC=0x4002_0000`, `+0x10=0x0000_0000`; audio DMA descriptor
+  rings are written to `0x411A_0000` stride `0x40` (`0x6003_DD74`).
+- App0UPD (update mode — Core-1 *not* booted) does only the window/SDRAM side, in its
+  boot fn (`0x6000_20FC..0x6000_21C8`): `[0x4110_0004]=0x2000_4000`;
+  `[0x4110_0030]=0x21000`; `[0x4110_0034]=0x800_0000`; `[0x4110_4000+0x20..0x3C]=0`;
+  `[win+0x310]=0` for windows `0x4110_0000/2000/4000/5000/6000/7000/8000/9000`
+  (`0x4110_0000+0x310` cleared); `[0x4120_00EC]=0x30`; `[0x4120_00E0]=0x400000`;
+  poll `[0x4120_00E4]` bit31, write `0x800002` ×8 loop, `=0x2000`, `=0x800000`;
+  `[0x4110_0004]`-style config via `0x6000_3A14`-pattern; DSP coefficient block
+  written into `0x4110_1820+0x58..` (SHARC coeffs via the SMC1 window).
+- **No SYSCON `0x4000_0000` and no `0x4010_0040` writes exist** in ROM/bootloader/
+  App0UPD/App1 (scanned) — reset release is the SMC1 command pair, not a GPIO/SYSCON bit.
+- Boot strap: `[SCI+0x40]&0x3F == 0x28` selects the loader fast path (boot mode
+  `0x28`); the App0 stage-2 bootloader device table (stride `0x50`, RAM `~0x1C40`
+  loop) already carries a `0x4003_2000` QSPI1 entry — QSPI1 boot mode exists in App0.
+
+**Replication for `mc1r1-core0` (exit "Wait Core 1..."):**
+1. Run the §7.1 write sequence (`0x6005_03BC` list) — SMC1 streams + window descriptors.
+2. Ensure `idm1.bin → 0x0110_0000` and `sdram1.bin → 0x6100_0000` copied (loader does
+   this via CPU copies from the `0x0C00_0000` window).
+3. Issue `[0x4110_0010]=5` → poll bit31 → `[0x4110_0010]=0x16`.
+4. `EventFlagSet(0xA)` and wait for the Core1IsReady queue; IRQ6 (NVIC ISER0 bit6)
+   is the Core-1 mailbox IRQ, handler kernel `0x0101_0E93`.
+
+### 7.2 Q2 — is the `0x0C00_0000` window readable at cold boot?
+
+- **No.** At the App0→`App1_Main` jump, SMC1 (`0x4110_xxxx`/`0x411C_xxxx`) and QSPI1
+  (`0x4003_2000`) are *not* initialized by the mask ROM (ROM inits SFC0 boot flash,
+  SCI `0x4002_6030`, SPI `(0x4001_0000,0x200)`, boot strap `[SCI+0x40]` only).
+- **App1 initializes both** before the loader's reads:
+  - window/SMC1: core island `0x6005_03BC` (+ audio window `0x6003_DF0A/DF18`),
+  - **QSPI1**: device open `0x6001_BE9A` (device `0x48`; alt leg
+    `0x6001_BE66 → 0x6001_C0A8(0x41)`) builds the driver object (regs
+    `0x4003_2000`, size `0x4264_0000`, DMA `0x4003_0000`) → init `0x6001_FEC0`:
+    gate `[0x4002_6000+0x48]&1` (SPC signal-route status); if set, for QSPI1
+    channels `+4/+8/+0xC/+0x10`: `(v &~ 0xFE00) + 0x400`, then `|= 0x100`
+    (prescale/xfer-count + mode-enable); if clear, only `+8/+0xC` with `+0x200`.
+- The loader's `0x6003_9434` (open; must return 2) / `0x6003_94D4` (read, 16-char
+  ASCII name) = FAT-file access on the QSPI1 flash via DMA `0x4003_0000`; results are
+  copied by CPU (`0x6009_A64A`) into `0x0110_0000` / the `0x0C00_0000`-window'd SDRAM1.
+  **No separate "DMAC1" init is needed** — `0x4003_0000` is the DMA the QSPI driver
+  drives; SFC1 (`0x4003_C000`) is only used for its timestamp counter in the loader.
+- The SHARC-side chip-1 loader strings (`"PDMAC LLI Chain"` `0x0C03_E8BF`,
+  `"aDSP%c VerifyProg()"` `0x0C03_EE03`) live in the SDRAM1 window image = the SHARC
+  PDMAC descriptor-ring streaming of `sdram1.bin` (per §4.2), consistent with
+  `DspDrvInit`'s PDMAC descriptor clear (§4.3).
