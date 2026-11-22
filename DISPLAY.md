@@ -54,7 +54,107 @@ App0/core1-owned; App1 talks to it via the kit/MsgSlot/Periph12 path documented 
   transfer: pinmux init (`0x4002_67xx` words above), SCI enable (`|=0x110`), chunk
   framing gate `0x400`-byte blocks.
 
-### 1.3 Not resolved (open work)
+### 1.3 App0 packet band decode + TX mechanism deep-dive (2026-11-22, extended trace)
+
+**Band `0x0100_30F0-0x0100_39F0` is NOT a packet builder.** Full disassembly shows it is
+T-Kernel core + the SCI `Dev*` device primitives: `DefineIrqVector 0x0100_3174` (the
+`cmp #0xF0` bound is the **IRQ vector index bound**, not a command byte), `DispatchUnlockKernel
+0x0100_3144` (scheduler unlock), `DevNotBusyProbe 0x0100_35F0` (device busy flags for device ids
+`0x400`/`0x401`), `DevChannelInit 0x0100_3994`, `DevDmaStreamWrite/Read 0x0100_37A2/0x37F4`,
+`DevData60Read 0x0100_3772`. This **corrects the §1.2 sketch** above (the "command byte bound"
+reading was wrong).
+
+**There is no ARM-side "write LCD text" packet with header/line/cursor/checksum.** Verified
+data flow (three separate rails, none framed as text packets):
+
+1. **Text grid rail (App1 -> DSP-side coprocessor, NOT the G0).** `DrawTextRow 0x60096BF8`
+   blits ASCII into the 53-col grid `g_abDispBuf0 0x60962A34` (stride `0x35`), sets
+   `g_bDispDirty 0x602CC114`. Shipped by `ArmPlayWorker 0x60096C84` ->
+   `thunk_PostTimerCmd 0x0100_FC4E (grid base, 0x73f, 0x20)` (BMC timer-port post). The
+   panel/LCD is owned by the **DSP-peripheral-side coprocessor**; the grid is a raw char cell
+   buffer, no framing bytes.
+2. **Command rail (App1 -> kernel relay -> Periph12 window).** `DisplayRecIssueSvc 0x6002198C`
+   builds an 8-byte record `{0x01 lead, 0x48 cmd, 0x00 sub, 0x00 pad}` ->
+   `DispCmdEncodeSvc = MsgSlotResetPostK5 0x0101_270C` (tagged msg-slot post, tag byte `0x05`,
+   4 bytes) -> `DispCmdIssueSvc = KitWordRelayDispatch 0x0101_100A` (nibble remap: low nibble
+   `4..8` -> `+0x10` class 1, `9` -> `+0x20`, `10` -> `+0x30`; so cmd `0x48` -> kit cmd `0x14`;
+   gate on disp-ctl SRAM view `0x2000_0450` word != 0 for cmd `0x9`; `KitEnqArm` enqueue loop)
+   -> completion via `Periph12ResultPoll2W 0x0101_137C` polling status word
+   `0x4112_1028 >= 2`, result words `0x4112_202C/0x4112_2030`. Command block window:
+   `Periph12CmdBlkLoad 0x0101_12EC` clears `0x4112_2000..2024` pairs + `0x4112_2028..2034`,
+   stores a **6-word cmd block** to `0x4112_2000..2014`, `_d2f()` D2 barrier, aux word
+   `[nA+0x20] -> 0x4112_201C`. No checksum/line/cursor fields exist at this layer either.
+3. **G0 serial rail (SCI raw stream only).** The App0 `Dev*` layer moves **unframed 32-bit word
+   streams** over the SCI; framing/interpretation lives in the G0 firmware (not extractable,
+   §1.4). Press/release event packets are G0-originated.
+
+**TX mechanism (question 2) = both: DMAC window inside the SCI block + a 16-bit data port:**
+
+- `DevDmaStreamWrite 0x0100_37A2` (TX): doorbell `[SCI+0x200] |= 8` (at `0x0100_37B6`), then a
+  7-word record: w0 = `0x10C0_0000 | ((len>>5)-1)` (32-bit word count field + config bits
+  28/23/22), w1 = request vector literal (pool `0x0100_3A00` = `0x0918_0000` TX;
+  `0x0100_3A04` = `0x0A18_0000` RX), w2 = src buffer, w3 = `[SCIdev+4]` device id (`0x400` =
+  DMAC mode, `0x401` = DMA mode), w4-6 = 0. `DevDmaStreamRead 0x0100_37F4` is the mirror.
+- **`0x0100_8C24` = `DmaCh0RecordApply`** (ctx `0x0100_8CE4`: byte0 = channel, word1 = SCI base):
+  stores w0..w3 into the SCI-embedded DMA channel block at `SCI + 0x10 + 0x10*ch`
+  (CHCTRL `+0x10`, count/status `+0x14`, periph/ptr `+0x18`, mem/ptr `+0x1C`) and w4..w6 into
+  selector words `SCI + 0x90 + 0xC*ch`, `+4`, `+8`.
+- Channel start `0x0100_8C60`: `CHCTRL |= 0x8000_0000` (EN). Stop `0x0100_8C74`:
+  `&= ~0xA000_0000`. Completion dispatcher `0x0100_8C88`: reads status code
+  `countReg bits 18:16` (codes 1..5) + `CHCTRL` bit25 (direction) -> calls
+  `ctx[0x8]` (code-5 leg) / `ctx[0xC]` (codes 1-4 leg) handlers, clearing bits 18:16.
+- **Direct data port**: `SCI+0x60` = 16-bit FIFO window. Bulk RX drain =
+  `ItcmCmdExtDev6Bulk 0x0100_8784` loops 32x `DevData60Read 0x0100_3772` (`ldrh [SCI+0x60]`);
+  the TX push twin is `0x0100_3A94` (called with the buffer at `0x0100_87A8`).
+- Control legs: `0x0100_377E` `[SCI+0x10] |= 0x40_0000`; `0x0100_378A` `[SCI+0x10] = 0x10`
+  (mode 1) / `0x20` (mode 2). `DevChannelInit 0x0100_3994`: `+0x1C0` reset-toggle pulse
+  (`|1`, `~1`, `|1`, `|6`), `DevTimerSetPeriod 0x0100_3910(0xd7)`, `+0x50 &= ~0xF | 6`,
+  `+0x10 |= 0x100`, `+0x40 &= ~5`, `+0x44 &= ~0x7F`; DMAC device (`id 0x400`): `+0x40 |= 0x18`;
+  DMA device (`id 0x401`): `+0x1F8 = 0xFFFF`.
+- **No TX-status-register polling loop exists in App0 for panel data**: TX = DMA record +
+  doorbell (`+0x200` bit3); the `+0x60` halfword port is used by the kernel IPC bulk commands.
+
+### 1.3b Payload-level trace (2026-11-22, caller follow-up)
+
+- **`ArmPlayWorker` is a FILLER, not a sender**: `thunk_PostTimerCmd 0x0100_FC4E` is a
+  byte/word **fill** primitive — `ArmPlayWorker 0x60096C84` calls it with
+  `(g_abDispBuf0 0x60962A34, 0x73f, 0x20)` = word-fill of the grid with `0x20` SP
+  (`0x20202020` pattern), then sets the dirty byte. **The grid is a shared-memory
+  display buffer consumed by reading, not by sending**: the panel-side coprocessor reads
+  `0x60962A34` directly (SDRAM-visible). **The 2x16 LCD payload = the raw ASCII cells**:
+  line 0 = `base+0x00..0x0F`, line 1 = `base+0x35..0x6A` (grid 53 cols wide, stride
+  `0x35`), each cell one byte masked `& 0x7F`, printable range `1..0x7D` else SP.
+- **`DevDmaStreamWrite` callers = wave streaming, not display**: the only 2 callers are
+  `McDevXferStreamWrite 0x0100_48B0` (legs at `0x493C/0x49A2`); its payload buffers come from
+  the media descriptor at `0x0104_1E40` (5 x 32-bit data ptrs `0x61AB_89B0..` = sdram1 wave
+  region, ops table `+0x14`: slot-engage/ready/cal/compat/collect/**xfer-write**/slot-write/
+  tail), i.e. kit **sample chunk** transport.
+- **`0x0100_3A94` = `DevLaddPairReadGuarded` (INBOUND)**: reads the device ladder state pair
+  (packed `lo | hi<<16`) behind a busy guard; its 15 callers are the
+  `ItcmCmd*` kernel IPC handlers (command ids 8/12/13/16/17/24/33/55/70/77/87/105/106) which
+  service **device status/event requests** — `ItcmCmdExtDev6Bulk 0x0100_8784` drains the 32
+  halfword event RAM at `SCI+0x60`. These carry G0 -> BMC events, not text.
+- **`Periph12CmdBlkLoad` payload = 6-word command block + 1 aux** from the object:
+  `[obj+0x00..0x14] -> 0x4112_2000..2014`, `[obj+0x20] -> 0x4112_201C`, `_d2f()` barrier;
+  result words `[obj+4..8] <- 0x4112_202C/2030`, completion `0x4112_1028 >= 2`.
+  Display-record trio payloads (all `{0x01, 0x48, sub}` records): `DisplayRecIssueSvc
+  0x6002198C` (sub 0: commit + copy 10 wire words from `ScbXferObjC` fields `0x00..0x24` ->
+  disp-rec table `0x6095B7C0` stride `0x50` at `rec+0x38/0x58`), `DisplayRecRetireSvc
+  0x60021A38` (sub 1: retire, status word `>=2`), `DisplayRecConfirmSvc 0x60021B72`
+  (sub 4: confirm). The 10 wire words = **kit row context** (row idx, flags, sample addr,
+  len, loop pts via `TempoCurveDivCalcSvc`) — verified from sole caller
+  `KitSampleMovePair 0x6007CBB8`. Not text.
+- **Core-1 side**: `Core1BootModeSvc 0x6100_1380` writes the full SCI pinmux
+  (`0x4002_6704..0x4002_67F0` AF words `0x800/0x801/0x802/0x806`), `Core1DevRegSetup
+  0x6103_238C` = `DspDrvInit(); SCI |= 0x31;` then **parks in a dead loop** — Core 1 only
+  initializes the SCI and hands it over. `idm1 0x0112_286C` is a tick-rate literal
+  (`DspMicrosStampPair` reads `SCI+0x30` for microsecond stamps), not a consumer.
+- No ARM image reads `0x4112_2000` (writer-only) and no ARM image contains an SCI TX
+  framing loop with header/checksum for display data: **the G0-facing frame assembly that
+  carries the grid lives in the DSP-peripheral-side firmware (not in the ARM vendor
+  images).**
+
+### 1.4 Not resolved (open work)
 
 - Exact Sub-CPU packet framing/CRC-checksum bytes: the G0-side firmware is required.
   **The G0 image is not extractable from the shipped vendor files**: `RPG69_C0A_up.bin`
@@ -122,8 +222,23 @@ SCI_BASE          = 0x4002_6000   # control word (update-mode init sets bits 0x1
 SCI+0x10          = boot/tx enable bit0 (mask ROM serial bootloader)
 SCI+0x30          = tick rate (units/sec) word
 SCI+0x200 bit3    = TX-DMA kick
+SCI+0x10          = control (mode set legs =0x10/0x20; |= 0x400000; |= 0x100 init)
+SCI+0x10+0x10*ch  = SCI-embedded DMA channel block: CHCTRL (EN bit31, stop &= ~0xA0000000),
+                    +0x14 count/status (code bits 18:16), +0x18/+0x1C ptr pair
+SCI+0x40/0x44/0x50 = init-clear words (&= ~5 / ~0x7F / &= ~0xF then |6; id-0x400 |= 0x18)
+SCI+0x60          = 16-bit data FIFO window (32x pop loop = ItcmCmdExtDev6Bulk; TX push 0x0100_3A94)
+SCI+0x90+0xC*ch   = DMA selector words x3 (record w4..w6)
+SCI+0x1C0         = reset-toggle (pulse |1, ~1, |1, |6 at DevChannelInit)
+SCI+0x1F8         = id-0x401 run word (init 0xFFFF; bit0/bit1 run-stop legs)
 PINMUX_BASE       = 0x4002_6704   # per-pin AF words up to 0x4002_67F0, modes 0x800/0x801/0x802/0x806/0xC01
-DMA_SUBMIT_FN     = App0 0x0100_8C24 (7-word param block; word0 = 0x10C0_0000 | (len-1))
+DMA_SUBMIT_FN     = App0 0x0100_8C24 = DmaCh0RecordApply (7-word block; w0 = 0x10C0_0000 | ((len>>5)-1),
+                    w1 = req vector 0x0918_0000 tx / 0x0A18_0000 rx, w2 = buffer, w3 = dev id)
+DMA_START_STOP    = App0 0x0100_8C60 (CHCTRL |= 0x8000_0000) / 0x0100_8C74 (&= ~0xA000_0000)
+DMA_IRQ_DISPATCH  = App0 0x0100_8C88 (status bits 18:16 codes 1..5, dir = CHCTRL bit25)
+KIT_RELAY         = App0 0x0101_100A KitWordRelayDispatch (cmd nibble remap 0x48 -> 0x14 class 1)
+PERIPH12_WIN      = 0x4112_2000 (6-word cmd block + _d2f barrier), status 0x4112_1028,
+                    result 0x4112_202C/0x4112_2030
+DISP_GRID         = g_abDispBuf0 0x60962A34 (53 col, stride 0x35) via ArmPlayWorker timer-port 0x73f/0x20
 IPC_MBOX_HDR      = 0x60F0_0000   # head self-link @ +8
 IPC_MBOX_TAIL     = 0x60F0_0004   # = 0x6100_0000
 IPC_ANCHOR_PTR    = 0x2000_03E0   # = 0x60F0_0008
@@ -133,3 +248,76 @@ DSP_IPC_COREA     = 0x4000_2000   # kick word @ +0x30 (DSP peripheral, not core1
 DSP_IPC_COREB     = 0x4003_1000
 SYSCTRL_BASE      = 0x4000_0000   # NO verified vendor writer; bitmask unknown (probe on hw)
 ```
+
+## 4. Boot-trace answers for the hello-world (2026-11-22, opencode-ghidra, reply to IPC `1795309377-antigravity-1r1-2250751`)
+
+### 4.1 Q1 — readers of the grid, and the boot splash path
+
+- **No ARM-side readers.** Full-program (39 blocks, all overlays incl. Core-1 images)
+  Ghidra xrefs + App1 raw-blob LE-dword scan + exhaustive PC-relative T1/T2/adr literal
+  scan: every reference to `g_bDispDirty 0x602C_C114` (8 xrefs) and `g_abDispBuf0
+  0x6096_2A34` (4 xrefs) is WRITE/DATA/PARAM — sources are only `DrawTextRow 0x6009_6BF8`,
+  `ArmPlayWorker 0x6009_6C84` (space-filler), and pool cells `0x6002_FD30/34`.
+  The grid consumer is the external coprocessor (SHARC → G0), not any ARM task.
+  Your "write grid + set dirty" model is complete on the ARM side.
+- **`0x6004_F1C4` splash is dead data in v182.** `"        Ver.%4s"` and `"Roland MC-101   "`
+  (`0x6004_F1D4`) have **zero** xrefs, zero LE-dword hits, zero PC-relative literal hits in
+  any loaded image. The live version line uses a second copy `"Ver.%4s"` at `0x6003_625C`,
+  referenced only by `ModeNameCellGateSvc 0x6003_5F54` (a computed-call island, 0 static
+  callers) — i.e. it is a normal grid draw, not a distinct boot banner renderer.
+- **Minimal render call path (earliest/simplest):**
+  `DrawTextRow 0x6009_6BF8(grid, row, str)` — writes 16 bytes per row into
+  `0x6096_2A34+0x00` / `+0x35` (stride 0x35), masks bytes `&0x7F`, sets dirty byte →
+  ← `EmitDisplayText 0x6009_6930` (snprintf via `SetFormatSlot 0x6009_6920`, then 2× DrawTextRow = rows 0/1) →
+  ← display task at `0x6006_0B4C` (which also kicks `ArmPlayWorker` at `0x6006_0B14`).
+- For `mc-1r1`: writing printable ASCII (`0x21..0x7D`, consumed as `&0x7F`, printable 1..0x7D)
+  into `0x6096_2A34` and storing a nonzero dirty byte is sufficient. There is no ARM drain
+  task to service and no one-time ARM init beyond the Core-1/SCI bring-up in §2.
+
+### 4.2 Q2 — who loads idm1.bin / sdram1.bin (the CORE1 loader)
+
+- The loader is a **previously-undecoded App1 code island at `0x600A_A458`** (no Ghidra
+  function, zero static callers → entered via computed call/pointer table; its string band
+  `0x600A_A5C8..0x600A_A658` has zero static xrefs, all refs are `adr`-relative).
+- Decoded flow (boot mode gate `[ctx+0x40] & 0x3F == 0x28` selects a fast path):
+  1. log `"%08d: CORE1 Boot"` (fmt callee `0x6004_076A`).
+  2. build load descriptor `{ src 0x0C00_0000 (QSPI chip-1), dst 0x0100_0000 (ITCM), … }`
+     + `"idm1.bin"` name; open/read via `0x6003_9434` (open, must return 2) / `0x6003_94D4`
+     (read with 16-byte name, ASCII-clamped 0x20..0x7F); copy/verify via `0x6009_A64A`
+     and compare byte count vs stat size.
+  3. same descriptor leg for `"sdram1.bin"` → dst `0x6100_0000`; log
+     `"%08d: CORE1 Load Image"`.
+  4. size-mismatch on either leg → **infinite self-branch halt at `0x600A_A552`**.
+  5. handshake: `EventFlagSet(0x0A)`-style post (`0x6001_9C84`) + spin pair
+     `0x6001_A8FA` → logs `"CORE1 Boot:QueueIsReady"`, then `0x6001_A904` →
+     `"CORE1 Boot:Core1IsReady"`; tail-jump `0x6001_E864`.
+- The chip-1 image header entry at `0x0C00_0050` = `"sdram1.bin"` is the QSPI image
+  directory the DMA-table loader (docs/core0_boot_and_memory_architecture.md §4) consumes;
+  QSPI-view firmware logs `"PDMAC LLI Chain"` (`0x0C03_E8BF`) and `"aDSP%c VerifyProg()"`
+  (`0x0C03_EE03`) — the SHARC program verify path. No mask-ROM pre-copy: Core-0 App1
+  performs the payload copies via the PDMAC descriptor ring (§4.3).
+- `CORE1 Version : %d.%02d` at `0x0110_1BCC` / `0x0C00_2BEC` is printed by the Core-1
+  ITCM image itself after boot.
+
+### 4.3 Q3 — complete one-time init write list (Core-1 side)
+
+- `Core1DevRegSetup 0x6103_238C` (veneer `Core1DevRegInitVen 0x0113_11C6`) is exactly:
+  `DspDrvInit(); SCI 0x4002_6000 |= 0x31; while(1);` (park loop — Core-1 device mode).
+- `DspDrvInit 0x0112_C2A0` (alias `0x6107_DF1C`):
+  `g_dwDspInitCntB98[0]` clamp-to-0; `g_dwDspFlagWordBA0[0] = 0x2000_0000`;
+  `g_abDspListStateB94[0]` byte0 = 0; `SlotEventCfgExt` slots 8..13 → ISR `0x0112_C289`,
+  slot 0x17 → `0x0112_C295`; `g_dwDbgHaltCtlE412 = 0x20`; `NVIC_ISER |= 0x4000_0` (IRQ 18);
+  clear 32 PDMAC descriptors (32× word triplet at `0x200A_78A4` stride 0x10 +
+  `g_dwDspDescDstA8/LinkAC/CtlWdB0` arrays, CtlWdB0 = 0x0C00_0000-family mask ops);
+  `g_dwDspListCtlB90[0] = 0x8001`.
+- `Core1BootModeSvc 0x6100_0C40` (veneer `0x0113_11B4`): `g_dwSCB_ACR |= 0xF0_0000`;
+  `g_bSysDbgFlag20080094 = (g_dwDspCtl54028 << 31) sign-bit (bit6 leg)`; then **124
+  `StoreWordLane(addr, af)` pinmux writes** — full list (deduped; `0xC01` block =
+  QSPI/data-bus AF, `0x80x` = default/alt):
+  - `0x4002_67C0=0x801, 67C4=0x801, 67C8=0x800, 67CC=0x800, 67D0=0x802, 67D4=0x802,
+    67D8=0x802, 67DC=0x806, 67E0=0x801, 67E4=0x801, 67E8=0x801, 67EC=0x801, 67F0=0x801`
+  - `0x4002_6704..6758` (all, skip 675C-6767) `=0x801`, `6768=0x801` (one leg `0xC01`)
+  - `0x4002_6780..67B8 =0xC01`, `67BC=0xC01` (one leg 0x801)
+  - `0x4002_6600..6638 =0x801`, `6640/6648/664C/6650/6654 =0x801` (6654 leg `0xC01`)
+  - `0x4002_65B0..65EC (stride 4) =0xC01`
+  (full 124-call list in Ghidra: literal pool `0x6100_10A8..`, callee `0x6107_D472`.)
