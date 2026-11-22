@@ -665,3 +665,126 @@ per row (`0x6000_70A6`, 8×8 = 64 LEDs); contrast `0x70|lo, 0x54|hi2` (`0x6000_7
   `"aDSP%c VerifyProg()"` `0x0C03_EE03`) live in the SDRAM1 window image = the SHARC
   PDMAC descriptor-ring streaming of `sdram1.bin` (per §4.2), consistent with
   `DspDrvInit`'s PDMAC descriptor clear (§4.3).
+
+## 8. Minimal raw QSPI1 (`0x4003_2000`) flash-read recipe for Chip 1 (2026-11-22, opencode-ghidra, reply to IPC `1795320007-antigravity-1r1-2448279`)
+
+### 8.1 Chip 1 flash layout — you do NOT need a FAT
+
+Chip 1 QSPI NOR holds a **"Roland QSPI Filesystem Container"** (see
+`vendor/mc101_sys_v182/extracts/RPG69_C1A/manifest.json`). Header at flash offset `0x0000_0000`:
+bytes 0..3 = `"QSPI"` (this exact header is what the loader probes — the
+`0x0C00_0020` probe in §7 failed only because that window shows SDRAM1, which is empty
+until you fill it). `0x6003_9434` open = read 16 B at flash 0, verify `"QSPI"` +
+entry-size `0x20` at +8 + file count at +0xC; `0x6003_94A8` = TOC entry = `toc + idx*0x20`
+(16-char name, u32 offset, u32 size, u16 checksum).
+
+**v1.82 fixed offsets (hardcode-able):**
+
+| file | flash offset | size | load address |
+|---|---|---|---|
+| `idm1.bin` | `0x0000_1000` | `0x3B084` (241 796) | `0x0110_0000` |
+| `sdram1.bin` | `0x0003_D000` | `0x389A3C` (3 709 724) | `0x6100_0000` |
+
+All addresses < 16 MiB → plain 24-bit-address `0x03` Read Data commands cover everything.
+No XIP: QSPI1 has **no AXI window** and no XIP-enable write exists in any image; the
+loader = command+DMA into RAM, then CPU copy (`0x6009_A64A`) to `0x0110_0000` / `0x6100_0000`.
+
+### 8.2 Init / pinmux / clock (Q1)
+
+Your S2 init (= `0x6001_FEC0` writes) is **all that exists**: all three images
+(App1 `0x6001_FEC0`, App0UPD `0x6000_5130`-tail, App0 stage-2 bootloader RAM `0x1820..0x18B8`)
+do exactly two things — read the SPC route gate (`[0x4002_6000+0x48]`; App1 tests **bit0**,
+the bootloader tests **bit8** — same structure, use whichever is 1 on your board) and
+program the 4 channel registers `[0x4003_2000+0x04/0x08/0x0C/0x10]`: `(v & ~0xFE00) + 0x400`
+then `|= 0x100` (gate-clear branch: only `+0x08/+0x0C` with `+0x200`). **Zero SPC AF /
+pinmux writes for QSPI1 exist anywhere** — routing is automatic once the gate is set.
+No clock-enable writes exist (SFC1 clocked whenever gate set).
+
+**Device-readiness probe** (identical in App1 `0x6002_03B4`, App0UPD `0x6000_5232`, boot
+`0x18F2`): after init, read SFC status **`[0x4003_2000+0x00]`**; if it is `1`, `0x20`,
+or `0xC2` (cold states) send single-byte opcodes **`0x66` then `0x99`**; if it is `1`
+also send **`0xF0`**. Status bit **`+0x00 bit1` = SFC busy** (checked by `0x6002_053C`
+/`0x6002_04C8` entry). The 0x66/0x99/0xF0 exchanges are only needed for the boot
+status-register path; a plain single-line `0x03` read works after the channel regs.
+
+### 8.3 Raw byte-command primitive (from `0x6001_FE18(dev,opcode)`)
+
+```
+send_cmd(op):                       # one opcode byte, no data
+    while [0x4003_2000+0x00] & 2: pass        # SFC busy
+    [0x4003_2000+0x3a] = ([0x4003_2000+0x3a] & ~3) | 0   # bits0-1 = SPI mode (single-line=0)
+    [0x4003_2000+0x4c] &= ~0x300                          # DMA disarmed
+    [0x4003_2000+0x4c] &= ~0x400
+    [0x4003_2000+0x3b] = 8                                # cmd class 8 (0xA if wide table entry)
+    [0x4003_2000+0x38] = 1 ; [0x4003_2000+0x39] = 0
+    [0x4003_2000+0x50] = op                               # FIFO: opcode byte
+    [0x4003_2000+0x1c] |= 2                               # KICK
+    while [0x4003_2000+0x14] & 2: pass                    # busy poll (driver timeout 0x2DC6C0)
+```
+
+### 8.4 Raw read-bytes sequence (Q2) — distilled from `0x6001_F530` transfer class 8
+
+SFC1 register map facts (all from `0x6001_F530`/`0x6001_FE18`/`0x6003_94xx`):
+`+0x00` status (bit1 busy, cold = 1/0x20/0xC2), `+0x14` bit1/2 busy, `+0x1c` bit1 = kick,
+`+0x3a` bits0-1 mode, `+0x3b` phase class byte, `+0x4c` bits 0xF0 = bus class
+(**0xF0 single-line, 0xC0 dual (class 0xB), 0x80 quad (class 0xD)**), bit 0x300 = DMA arm,
+`+0x50` = command/address/data **FIFO byte port** (bytes written MSB-first),
+`+0x04/0x08/0x0C/0x10` = 4 channel timing regs.
+DMA descriptor = `[0x4003_0000 + 0x10 + ch*16]` (QSPI1 uses DMA base `0x4003_0000`,
+SFC0 uses `0x4000_1000`; `ch` = devblock+0x34, 0 for the loader objects → descriptor at
+**`0x4003_0010`**): `+0x00` control = **`0x1200_0000 | (class<<20) | ((len>>2)-1)`**
+(class 8 = single-line, count in 4-byte lines; SFC0 base is `0x1000_0000`),
+**bit31 = transfer-in-progress (set = kick, auto-clears on done)**, `+0x04` = aux
+(driver writes 0, clears 0x70000 pre-kick; ubfx(+0x04,0x10,3)==5 = channel idle),
+`+0x08` = RAM destination (increments), `+0x0C` = peripheral = **`0x4003_2050`**.
+
+```
+read_raw(addr, dst, len):           # len multiple of 4; keep <= 64 KiB per command cycle
+                                    # (driver chunks at 256 B; 16-bit count allows 256 KiB)
+    # 1) descriptor (before phases, per 0x6001_F530 0x6001_f5b2..f5c2)
+    d = 0x4003_0010
+    [d+0x0C] = 0x4003_2050
+    [d+0x08] = dst
+    [d+0x04] = 0
+    [d+0x00] = 0x1208_0000 | ((len>>2)-1)      # 0x1200_0000 | (8<<20) | count-1
+    # 2) mode / bus class
+    while [0x4003_2000+0x00] & 2: pass
+    [0x4003_2000+0x3a] = ([0x4003_2000+0x3a] & ~3) | 0
+    [0x4003_2000+0x4c] &= ~0x300
+    [0x4003_2000+0x4c] |=  0xF0                # single-line DMA read
+    [0x4003_2000+0x39] = 0
+    # 3) opcode phase
+    [0x4003_2000+0x3b] = 8
+    [0x4003_2000+0x50] = 0x03                  # Read Data (single-line)
+    [0x4003_2000+0x1c] |= 2
+    while [0x4003_2000+0x14] & 2: pass
+    # 4) address phase (3 bytes MSB-first, per 0x6001_f640..f666)
+    [0x4003_2000+0x3b] = 8
+    [0x4003_2000+0x50] = (addr>>16)&0xff
+    [0x4003_2000+0x50] = (addr>>8)&0xff
+    [0x4003_2000+0x50] =  addr&0xff
+    [0x4003_2000+0x1c] |= 2
+    while [0x4003_2000+0x14] & 2: pass
+    # 5) arm DMA and start
+    [0x4003_2000+0x4c] |= 0x300
+    [d+0x04] &= ~0x70000                        # 0x6001_f6a2
+    [d+0x00] |= 0x8000_0000                     # kick DMA
+    while [d+0x00] & 0x8000_0000: pass          # completion = bit31 auto-clear
+```
+
+The stock loader loop is `0x6001_F6F4` (splits into 256-B chunks: chunk cycle =
+`0x6001_FE18(dev,6)` + `0x6001_F24E(dev,2,5)` + the block above; completion also raises
+kernel sync via flags at `[0x4264_0000+0x9b0]/[0x9ac]` set by the DMA IRQ — raw poll of
+`desc+0x00` bit31 replaces that). `0x6002_053C`'s 8-byte call = RDSR-class status read
+(class 0x16) on the SPM devblock path `0x4001_0000+dev*72`; the raw path above bypasses
+the whole SPM/devblock/kernel stack.
+
+### 8.5 End-to-end for `mc1r1-core0`
+
+1. S2 channel init (done). Readiness opcodes §8.2 if `[0x4003_2000]` ∈ {1,0x20,0xC2}.
+2. `read_raw(0, hdr, 16)` → verify `"QSPI"`.
+3. `read_raw(0x1000, scratch, 0x3B084)` → **CPU copy** scratch → `0x0110_0000`
+   (loader uses CPU copies for idm1; don't DMA into the SHARC1 IDM window).
+4. `read_raw(0x3D000, 0x6100_0000, 0x389A3C)` — DMA destination may be SDRAM1 directly
+   (loader itself CPU-copies into the `0x0C00_0000` window = same SDRAM1).
+5. `release_core1()` per §7.1 (`[0x4110_0010]=5` → bit31 → `0x16`).
