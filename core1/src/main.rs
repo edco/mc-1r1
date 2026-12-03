@@ -235,7 +235,13 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
         dsb();
     }
     loop {
-        unsafe { audio_rings::heartbeat_kick() };
+        unsafe {
+            audio_rings::heartbeat_kick();
+            // CH5 drain: the vendor fires this from the slot-9 stir; the
+            // Rust v1 loop polls it each 1 ms tick (no stir wiring needed
+            // until the Phase 5 IRQ layer).
+            doorbell::drain_dispatch();
+        }
         wfi();
     }
 }

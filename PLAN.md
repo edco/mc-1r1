@@ -163,10 +163,13 @@ is done since Phase 0 (`loader.rs`, hardware-verified DISPLAY.md §7–§9).
 (code-landed, build-green, not yet flashed): `HelloMailbox` stays as the
 bring-up proof channel — the existing Rust firmware boots both cores and
 exchanges the hello over it — so the next flash probe isolates any
-boot-contract regression from the protocol layer.
+boot-contract regression from the protocol layer. The CH5 cmd-ring
+**consumer** landed (`drain_dispatch` in `doorbell.rs`: full §5.4 op table
+1–9 with gates/accounting/pause law; ops 4/6 timed-leg `val` packing is a
+documented probe item, reported busy like the vendor busy leg).
 Remaining frontier: the stock message protocol glue
 (`shared/src/ipc.rs` is still the Phase-0 `HelloMailbox` placeholder) +
-CH5 cmd-ring consumer dispatch + both-direction swap probes. Schema
+both-direction swap probes. Schema
 questions are CLOSED (§5.3; cross_core §2/§12).
 - Core 0: Load `idm1.bin` from Chip 1 / QSPI (`0x0110_0000`) and `sdram1.bin` (`0x6100_0000`), initialize `0x60F0_0000..0x60F0_0008` and `0x2000_03E0`, and release Core 1 reset via `SYSCTRL`.
 - Replace `HelloMailbox` with the exact stock `0x0114_0000` ring-buffer + `0x4110_0000` (`KernelCtl`) + `IRQ22` / `0x0100_5DAC` doorbell protocol so either core can talk to the stock counterpart.
