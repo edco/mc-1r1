@@ -1,0 +1,100 @@
+//! KernelCtl / SMC1 block `0x4110_0000..0x4110_0FFF` (register map §7).
+//!
+//! Vendor kernel (T-Kernel port) + SMC1 service-cell aperture. Cell map from
+//! register map §7 + band #719 census (746 refs; hot trio `+0xE0/E4/E8`).
+//!
+//! Verified accessor semantics:
+//! - `KernelSwiPostValue 0x01011D28`: write `SwiNum`, DMB, spin `SwiStat`
+//!   bit31, write `SwiReq` (the kernel-SWI doorbell sequence).
+//! - SMC1 CMD `+0x10`: the boot ROM / loader sequence is `=5 → poll → =0x16`
+//!   (DISPLAY.md §7 — implemented in `core0/src/loader.rs`).
+//! - Mailbox pair `+0x44` CMD / `+0x54` ACK (`KernelCtlMailboxCmdFire`,
+//!   census 34/33 refs — hot). The full fire/ack ordering rides that plate;
+//!   cells exposed here, sequence completes in the Phase 2 protocol band.
+
+use crate::ipc::{dmb, dsb};
+use crate::memmap::KERNEL_CTL_BASE;
+use super::{reg_read, reg_write, spin_bit31_clear};
+
+/// KernelCtl window base (== `memmap::KERNEL_CTL_BASE`).
+pub const KERNEL_CTL: usize = KERNEL_CTL_BASE;
+
+// ---- Cell map (register map §7) ------------------------------------------
+
+/// `g_dwDspBusyWord` — DSP busy gate (bit31), read before every doorbell leg.
+pub const DSP_BUSY: usize = KERNEL_CTL + 0x08;
+/// SMC1 command cell: boot/loader sequence `=5 → poll → =0x16` (DISPLAY.md §7).
+pub const SMC1_CMD: usize = KERNEL_CTL + 0x10;
+/// `g_dwKernelCtlBusyWord` — kernel-service busy word (bit31 busy; spun by
+/// WaveEdmChanKick loops).
+pub const KERNEL_BUSY: usize = KERNEL_CTL + 0x34;
+/// `g_dwKernelCtlChanPort` — DMA doorbell channel port
+/// (`Periph110DmaDoorbellLoop 0x0101185E`, ring cnt3 leg).
+pub const DMA_CHAN_PORT: usize = KERNEL_CTL + 0x40;
+/// Mailbox CMD (`KernelCtlMailboxCmdFire` pair with `MAILBOX_ACK`).
+pub const MAILBOX_CMD: usize = KERNEL_CTL + 0x44;
+/// `g_dwKernelCtlAckStrobe` — DMA doorbell ack strobe (register self-move).
+pub const DMA_ACK_STROBE: usize = KERNEL_CTL + 0x50;
+/// Mailbox ACK (`KernelCtlMailboxCmdFire` / `AsgnTickBarPage` read leg).
+pub const MAILBOX_ACK: usize = KERNEL_CTL + 0x54;
+/// Boot-msg byte cluster base (`KernelBootMsgFire4301Svc`,
+/// `KernelMsgBytePostSvc2` write legs; `+0x80..+0x8C`).
+pub const BOOT_MSG: usize = KERNEL_CTL + 0x80;
+/// Config words (`Core1CfgBlkStore` writes; `+0xC0..+0xC8`).
+pub const CFG_WORDS: usize = KERNEL_CTL + 0xC0;
+/// `g_dwKernelSwiReq` — SWI request word.
+pub const SWI_REQ: usize = KERNEL_CTL + 0xE0;
+/// `g_dwKernelSwiStat` — SWI status (bit31 busy).
+pub const SWI_STAT: usize = KERNEL_CTL + 0xE4;
+/// `g_dwKernelSwiNum` — SWI number (`KernelSwiPostValue` hard-wires 0).
+pub const SWI_NUM: usize = KERNEL_CTL + 0xE8;
+/// `g_dwAsgnTickLatch` — assignment tick latch (`word & 0xFFFFFF` compare).
+pub const TICK_LATCH: usize = KERNEL_CTL + 0xF0;
+/// SWI arg window — arg-word write-through cell.
+pub const SWI_ARG_WINDOW: usize = KERNEL_CTL + 0xF8;
+
+/// IRQ-slot registration array base `g_adwKernelCtlIrqSlotArr`:
+/// cell `+0x300 + N*4` written+read by `DspSlotEvDispatchLaneN`, N ≤ 30
+/// (observed span `+0x300..+0x378`) — per-lane slot-event service stamps.
+pub const IRQ_SLOT_ARR: usize = KERNEL_CTL + 0x300;
+/// Highest registered lane index (census span end, register map §7).
+pub const IRQ_SLOT_MAX: usize = 30;
+/// Lane-msg array base (`Core1DevRegSetup` init + `DspMsgLanesDispatch`
+/// per lane; observed span `+0x380..+0x3A4`).
+pub const LANE_MSG_ARR: usize = KERNEL_CTL + 0x380;
+
+// ---- Verified sequences ---------------------------------------------------
+
+/// Is the DSP busy gate raised? (`DSP_BUSY` bit31, register map §7) —
+/// must be clear before every doorbell leg (cross_core §5.5).
+#[inline]
+pub unsafe fn dsp_busy() -> bool {
+    reg_read(DSP_BUSY) & 0x8000_0000 != 0
+}
+
+/// Kernel SWI post (`KernelSwiPostValue 0x01011D28` / `KernelSwiInvoke`
+/// family, register map §7 accessor line): write the SWI number, DMB, spin
+/// the status busy bit clear, raise the request.
+///
+/// Returns `false` if the status word stayed busy past [`SPIN_CAP`](super::SPIN_CAP).
+#[inline]
+pub unsafe fn swi_post(num: u32) -> bool {
+    reg_write(SWI_NUM, num);
+    dmb();
+    if !spin_bit31_clear(SWI_STAT) {
+        return false;
+    }
+    reg_write(SWI_REQ, 1);
+    dsb();
+    true
+}
+
+/// IRQ-slot registration cell address for lane `n`.
+///
+/// # Panics
+/// If `n > IRQ_SLOT_MAX` (the census-observed span).
+#[inline]
+pub const fn irq_slot(n: usize) -> usize {
+    assert!(n <= IRQ_SLOT_MAX);
+    IRQ_SLOT_ARR + n * 4
+}

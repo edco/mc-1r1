@@ -140,13 +140,19 @@ boot-tree parity.
 - Build a lightweight `no_std` priority scheduler / RTOS executor (matching µT-Kernel's deterministic IRQ-driven preemption without requiring binary µT-Kernel ABI compatibility internally).
 
 ### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
-**Status 2026-12-04: NOT STARTED — the current frontier.** The loader half is
-done since Phase 0 (`loader.rs`: QSPI1 load + SMC1 core release,
-hardware-verified DISPLAY.md §7–§9). The stock IPC protocol has **zero Rust
-implementation on either core**: `shared/src/ipc.rs` is the Phase-0
-`HelloMailbox` placeholder, not the stock protocol. Schema questions are
-CLOSED (§5.3; cross_core §2/§12) — implementation plus both-direction swap
-probes is the frontier work.
+**Status 2026-12-04: substrate LANDED, protocol NOT STARTED — frontier.**
+The register substrate is in: `shared/src/mmio/` — 13 per-window driver
+modules from `docs/mmio_register_map.md` (KernelCtl cells + SWI sequence,
+doorbell cells + slot window + canonical op-3 post + cmd-ring producer,
+flag lanes + CH2 post/ack, IPC queue, audio rings + push/pop, DRAM-IO
+ack leg, lane triads, NVIC stir + IRQ-guard, QSPI0, cipher, SYSCTRL,
+System Info) and `shared/src/sram.rs` (CH4 contract cells + CH5 ring
+bookkeeping + CH1 anchors). The loader half is done since Phase 0
+(`loader.rs`: QSPI1 load + SMC1 core release, hardware-verified DISPLAY.md
+§7–§9). The protocol glue on top is **zero on both cores**:
+`shared/src/ipc.rs` is still the Phase-0 `HelloMailbox` placeholder.
+Schema questions are CLOSED (§5.3; cross_core §2/§12) — implementation plus
+both-direction swap probes is the frontier work.
 - Core 0: Load `idm1.bin` from Chip 1 / QSPI (`0x0110_0000`) and `sdram1.bin` (`0x6100_0000`), initialize `0x60F0_0000..0x60F0_0008` and `0x2000_03E0`, and release Core 1 reset via `SYSCTRL`.
 - Replace `HelloMailbox` with the exact stock `0x0114_0000` ring-buffer + `0x4110_0000` (`KernelCtl`) + `IRQ22` / `0x0100_5DAC` doorbell protocol so either core can talk to the stock counterpart.
 
@@ -347,6 +353,17 @@ SD path).
 
 (Former `CODEGEN_PLAN.md` §4, ledger number updated 2026-12-04.)
 
+0. **Idiomatic Rust, not transliteration.** The corpus specifies *behavior*
+   (the compatibility contract of §3.6); it does not prescribe code shape.
+   Reimplement clean, modern, idiomatic Rust — safe abstraction boundaries
+   around MMIO, typed bitfields/enums over magic numbers, `Result` over
+   status codes, iterators over hand-rolled loops — while keeping the
+   externally observable behavior faithful (registers, timings, formats,
+   IRQ semantics). The §8.5(b) structural diff checks constants and
+   observable control flow against the decompile; it is not a shape audit,
+   and Rust code is not expected to mirror vendor function boundaries
+   one-for-one.
+
 1. **Byte-verified claims only.** Rust code comments that assert behavior
    must trace to decompile/disasm/plate evidence; cite the Ghidra address in
    the `Safety`/doc comment of every translated routine.
@@ -382,9 +399,10 @@ SD path).
 ## 9. Execution order
 
 (Former `CODEGEN_PLAN.md` §5, updated 2026-12-04 against the §4 status
-snapshot: Phase 0 done, P3/P4 drivers landed, P2 green on both cores.)
+snapshot: Phase 0 done, P3/P4 drivers landed, P2 green on both cores.
+Step 1 **landed 2026-12-04**: `shared/src/mmio/` + `shared/src/sram.rs`.)
 
-1. `shared/`: register driver modules straight from `mmio_register_map.md`
+1. ✅ `shared/`: register driver modules straight from `mmio_register_map.md`
    (one module per window; each cell's observed writers/readers cited from
    the census in that doc) + shared-SRAM layout constants from cross_core CH4.
 2. **Stock IPC protocol on both cores (P2)** — replace `HelloMailbox` with
