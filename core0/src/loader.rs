@@ -75,16 +75,8 @@ impl Qspi1 {
         unsafe { init_qspi1() }
     }
 
-    /// Publish stock IPC anchor words (`0x60F0_0000`, `0x60F0_0004`, `0x2000_03E0`).
-    pub fn publish_ipc_anchors(&mut self) {
-        // SAFETY: Exclusive ownership of Core 1 boot path before release_core1().
-        unsafe {
-            wr32(IPC_CORE1_MBOX_HDR, IPC_CORE1_MBOX_ANCHOR as u32);
-            wr32(IPC_CORE1_MBOX_TAIL, CORE1_SDRAM_BASE as u32);
-            wr32(IPC_CORE1_ANCHOR_PTR, IPC_CORE1_MBOX_ANCHOR as u32);
-            dmb();
-        }
-    }
+    // CH1 anchor publishing moved to `mc1r1_shared::boot::publish_anchors`
+    // (adds the InitIpcKernelPrep 0x01006044 clamp leg to the contract).
 
     /// Load `idm1.bin` -> `0x0110_0000` and `sdram1.bin` -> `0x6100_0000` from Chip 1 flash.
     pub fn load_core1(&mut self) -> bool {

@@ -22,13 +22,23 @@
 // ---- CH2/CH4: boot + handshake control -----------------------------------
 
 /// `g_dwBootHskWord` — boot handshake word, cleared by
-/// `IpcHandshakeD0Spin` on peer ack (cross_core §4).
+/// `IpcHandshakeD0Spin` on peer ack (cross_core §4). The set-side writer
+/// is not xref-visible in the idm1 image (full xref set = the spin's
+/// read + two clear legs at `0x01102980/84/90`); the clear is idempotent
+/// from `0`, so the Rust contract only performs the clear leg.
 pub const BOOT_HSK_WORD: usize = 0x2008_0218;
 /// `g_dwCore1DspReadyFlag` — Core 1 DSP-ready flag, `= 1` by Core 1 at
 /// bring-up when swapping against stock Core 0 (PLAN §3.6 item 4).
 pub const CORE1_DSP_READY_FLAG: usize = 0x2008_00D8;
-/// Msg-emit context (shared hot slot, cross_core §6/§11).
-pub const MSG_EMIT_CTX: usize = 0x2008_00D4;
+/// `g_dwCore1TickRate` — Core 1 SysTick rate word (Hz; `Core1BootInit
+/// 0x0110_1A1A` step 2 divides by 1000 for the 1 ms reload).
+pub const CORE1_TICK_RATE: usize = 0x2008_00DC;
+/// `g_dwIpcStateWord` — IPC tick state word: `TickHeartbeatPump
+/// 0x011019BC` (SysTick pump) increments it; the boot WFI gate
+/// (`C1BootWfiGateL1 0x01101ACA`) spins WFI while `< 20` ticks
+/// (core0_tkernel_boot_tree band #281 full plate). cross_core §11 names
+/// the slot "msg-emit ctx" (the sdram1 consumer family rides it, §6).
+pub const IPC_STATE_WORD: usize = 0x2008_00D4;
 
 // ---- CH5: cmd ring + doorbell accounting (cross_core §5.4) ----------------
 

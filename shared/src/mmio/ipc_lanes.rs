@@ -7,7 +7,12 @@
 //! interiors carry zero refs and are not claimed (register map §6/§17).
 //!
 //! CH2 post/ack protocol (cross_core §4, bodies in the idm1 band = core 1's
-//! driver code):
+//! own driver code — the addresses below are **Core 1's view**: its own
+//! request/marker cells are `+0xC0/+0xC4` (verified pool literal
+//! `0x400590C0` @file `0x01102A94`), and the peer (Core 0) marker/echo
+//! cells are `+0xD0/+0xD4`. Core 0 answers on the mirrored cells: it
+//! drains Core 1's request at `HSK_C0` bit0 and stamps its marker at
+//! `HSK_D0`).
 //! - Post `IpcHandshakeC0Post 0x01102994`: drain peer-ack bit0
 //!   (`while (C0 & 1) C0 &= ~1`), `DMB`, `D4 = 0`, `C4 = 0x1A4`, `C0 |= 1`.
 //! - Ack-wait `IpcHandshakeD0Spin 0x01102974`: spin `D0 >= 0x1A4` with a

@@ -16,7 +16,9 @@
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
 use mc1r1_shared::ipc::{dsb, wfi, HelloMailbox, HELLO_MAGIC};
-use mc1r1_shared::memmap::{enable_fpu, CORE1_INITIAL_MSP, SCI_BASE};
+use mc1r1_shared::memmap::{CORE1_INITIAL_MSP, SCI_BASE, enable_fpu};
+use mc1r1_shared::mmio::{self, audio_rings, doorbell, ipc_lanes};
+use mc1r1_shared::sram;
 
 extern "C" {
     static __sidata: u32;
@@ -51,8 +53,18 @@ pub static VECTOR_TABLE: [Vector; 16] = [
     Vector { handler: Default_Handler },       // 12: DebugMonitor
     Vector { reserved: 0 },                    // 13: Reserved
     Vector { handler: Default_Handler },       // 14: PendSV
-    Vector { handler: Default_Handler },       // 15: SysTick
+    Vector { handler: SysTick_Handler },       // 15: SysTick (tick pump)
 ];
+
+/// 1 ms tick pump — increments `g_dwIpcStateWord` (sram cell
+/// `0x2008_00D4`) exactly like the vendor `TickHeartbeatPump 0x011019BC`
+/// legs drive it (core0_tkernel_boot_tree #281); the boot WFI gate and
+/// heartbeat loop consume it.
+#[no_mangle]
+pub unsafe extern "C" fn SysTick_Handler() {
+    let w = mmio::reg_read(sram::IPC_STATE_WORD);
+    mmio::reg_write(sram::IPC_STATE_WORD, w.wrapping_add(1));
+}
 
 #[no_mangle]
 pub unsafe extern "C" fn Reset_Entry() {
@@ -85,7 +97,47 @@ pub unsafe extern "C" fn Reset_Handler() -> ! {
     core1_main()
 }
 
+/// Core 1 boot contract (PLAN §3.6 swap-in requirements + verified
+/// `Core1BootInit 0x01101A1A` boot sequence, boot-tree band #281):
+/// PINMUX/SCI bring-up, 1 ms SysTick tick pump, late-init slot-window
+/// setup, CH2 boot handshake, then the DSP-ready stamp + heartbeat loop.
 fn core1_main() -> ! {
+    // PLAN §3.6 item: PINMUX + `SCI |= 0x31` (verified legs below).
+    // SAFETY: boot-time exclusive MMIO; never touches the 0x4002_6468/646C
+    // power-off registers.
+    unsafe { init_pinmux_and_sci() };
+
+    // Core1BootInit step 2 (C1BootSystickGateL1 0x01101A48): 1 ms reload
+    // from g_dwCore1TickRateHz, gate < 0x1000_0000, SHP byte 0x20,
+    // CALIB = 0, CTRL = 7.
+    unsafe {
+        let reload = (mmio::reg_read(sram::CORE1_TICK_RATE) / 1000)
+            .wrapping_sub(1)
+            .min(0x0FFF_FFFF);
+        mmio::reg_write(0xE000_E014, reload); // SYSTICK_LOAD
+        core::ptr::write_volatile(0xE000_ED23 as *mut u8, 0x20); // SHPR3 SysTick prio
+        mmio::reg_write(0xE000_E018, 0); // SYSTICK_CALIB
+        mmio::reg_write(0xE000_E010, 7); // SYSTICK_CTRL: enable + irq + core clock
+    }
+
+    // NVIC IRQ6 priority byte 0x10 (g_pdwNvicIprIrq6LitA 0x01101C54
+    // = 0xE000_E006 + 0x400 fold -> 0xE000_E406, Core1BootInit late phase).
+    // Enable (ISER) rides its Phase 5 stir consumer, like the vendor demo IRQ.
+    unsafe { core::ptr::write_volatile(0xE000_E406 as *mut u8, 0x10) };
+
+    // SvcInitLateD 0x0111EAD4 (cross_core §5.1): slot-window base cell,
+    // 0x2000-slot {0,0,0,2,0,0,0,0} template, timer 0x84, init flag,
+    // then the CH2 handshake post (+ ack-wait leg, cross_core §4).
+    unsafe {
+        mmio::reg_write(sram::SLOT_BASE_PTR, doorbell::SLOT_WIN as u32);
+        doorbell::slots_init();
+        doorbell::timer_init();
+        mmio::reg_write(sram::QUEUE_INIT_FLAG, 1);
+        ipc_lanes::hsk_post();
+        ipc_lanes::hsk_ack_wait();
+        dsb();
+    }
+
     let mbox = unsafe { HelloMailbox::get() };
 
     // Wait until Core 0 initializes the bring-up mailbox.
@@ -100,10 +152,10 @@ fn core1_main() -> ! {
 
 /// Replicates the verified `Core1BootModeSvc` (`0x6100_0C40`) pinmux writes
 /// and `Core1DevRegSetup` (`0x6103_238C`) `SCI |= 0x31` enable from
-/// `mc-1r1/DISPLAY.md` §4.3 so the panel/SCI link comes up.
+/// `mc-1r1/DISPLAY.md` §4.3 so the panel/SCI link comes up (PLAN §3.6
+/// swap-in requirement — Core 1 owns this leg).
 ///
 /// Note: Never touches `0x4002_6468`/`0x4002_646C` (MC-101 power-off minefield).
-#[allow(dead_code)]
 #[link_section = ".sdram"]
 #[inline(never)]
 unsafe fn init_pinmux_and_sci() {
@@ -169,12 +221,21 @@ unsafe fn init_pinmux_and_sci() {
 }
 
 /// Core 1 SDRAM DSP entry point at `0x6100_0000` (extracted into `sdram1.bin`).
+/// Runs the `Core1BootInit` tail: "CORE1 DSP Ready" stamp +
+/// `g_dwCore1DspReadyFlag = 1` (0x2008_00D8), then the heartbeat loop
+/// (`SdHeartbeatKick 0x0112474E` leg = audio-ring heartbeat counter,
+/// cross_core §8; wfi wakes on the 1 ms SysTick pump).
 #[link_section = ".sdram.entry"]
 #[no_mangle]
 #[inline(never)]
 pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     mbox.post_from_core1(b"Hello from C1!");
+    unsafe {
+        mmio::reg_write(sram::CORE1_DSP_READY_FLAG, 1);
+        dsb();
+    }
     loop {
+        unsafe { audio_rings::heartbeat_kick() };
         wfi();
     }
 }

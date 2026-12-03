@@ -230,6 +230,22 @@ async fn display_task(mut lcd: LcdCh7) {
 async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     loop {
+        // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
+        // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): when Core 1
+        // raises its C-lane request bit0, post our peer marker.
+        unsafe {
+            if mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_C0)
+                & mc1r1_shared::mmio::ipc_lanes::HSK_REQUEST
+                != 0
+                && mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_D0)
+                    < mc1r1_shared::mmio::ipc_lanes::HSK_MARKER
+            {
+                mc1r1_shared::mmio::reg_write(
+                    mc1r1_shared::mmio::ipc_lanes::HSK_D0,
+                    mc1r1_shared::mmio::ipc_lanes::HSK_MARKER,
+                );
+            }
+        }
         // SAFETY: HelloMailbox is at fixed shared SRAM 0x0114_0800 and accessed
         // exclusively by this task on Core 0 via atomic acquire/release protocol.
         let msg_len = unsafe { HelloMailbox::get().poll_core0(&mut rx_buf) };
@@ -559,7 +575,21 @@ fn kernel_main() -> ! {
             }
             ok
         };
-        p.qspi1.publish_ipc_anchors();
+        // Stock CH1 boot-publish contract (PLAN §3.6 item 4, cross_core §3,
+        // vendor CRT0 ScatterLoadAndLaunchKernel 0x6000_0040): publish the
+        // IPC anchors, seed g_pC1IPCBase, write the Core 1 SysTick rate
+        // (Core1BootInit 0x01101A1A step 2 reads 0x2008_00DC / 1000), zero
+        // shared-SRAM BSS + wave RAM — all before Core 1 exits reset.
+        unsafe {
+            mc1r1_shared::boot::publish_anchors();
+            mc1r1_shared::boot::seed_core1_ipc_base();
+            mc1r1_shared::mmio::reg_write(
+                mc1r1_shared::sram::CORE1_TICK_RATE,
+                p.clocks.sysclk_hz(),
+            );
+            mc1r1_shared::boot::zero_shared_sram_bss();
+            mc1r1_shared::boot::zero_wave_ram();
+        }
         if preloaded || p.qspi1.load_core1() {
             p.qspi1.release_core1();
         }

@@ -140,19 +140,34 @@ boot-tree parity.
 - Build a lightweight `no_std` priority scheduler / RTOS executor (matching µT-Kernel's deterministic IRQ-driven preemption without requiring binary µT-Kernel ABI compatibility internally).
 
 ### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
-**Status 2026-12-04: substrate LANDED, protocol NOT STARTED — frontier.**
+**Status 2026-12-04: substrate LANDED + boot contract LANDED, protocol NOT
+STARTED — frontier.**
 The register substrate is in: `shared/src/mmio/` — 13 per-window driver
 modules from `docs/mmio_register_map.md` (KernelCtl cells + SWI sequence,
 doorbell cells + slot window + canonical op-3 post + cmd-ring producer,
 flag lanes + CH2 post/ack, IPC queue, audio rings + push/pop, DRAM-IO
 ack leg, lane triads, NVIC stir + IRQ-guard, QSPI0, cipher, SYSCTRL,
 System Info) and `shared/src/sram.rs` (CH4 contract cells + CH5 ring
-bookkeeping + CH1 anchors). The loader half is done since Phase 0
-(`loader.rs`: QSPI1 load + SMC1 core release, hardware-verified DISPLAY.md
-§7–§9). The protocol glue on top is **zero on both cores**:
-`shared/src/ipc.rs` is still the Phase-0 `HelloMailbox` placeholder.
-Schema questions are CLOSED (§5.3; cross_core §2/§12) — implementation plus
-both-direction swap probes is the frontier work.
+bookkeeping + CH1 anchors). The boot contract (PLAN §3.6 item 4) landed
+on both cores: Core 0 runs the stock CRT0 publish sequence
+(`shared/src/boot.rs`: CH1 anchors + `InitIpcKernelPrep` clamp leg,
+`g_pC1IPCBase` seed `0x0114_0000 = 0` per the CRT0 lock-word law,
+Core 1 tick-rate word `0x2008_00DC`, shared-SRAM BSS zero span
+`0x2000_0D3C +0x18EB8`, wave-RAM zero `0x6180_0000 +0x0080_0000`);
+Core 1 runs the verified `Core1BootInit 0x01101A1A` skeleton (PINMUX/SCI,
+1 ms SysTick tick pump on `g_dwIpcStateWord 0x2008_00D4`, IRQ6 prio,
+`SvcInitLateD` slot-window init + CH2 `hsk_post`/`hsk_ack_wait`,
+DSP-ready flag `0x2008_00D8 = 1`, heartbeat kick loop). The loader half
+is done since Phase 0 (`loader.rs`, hardware-verified DISPLAY.md §7–§9).
+**Hardware-verified scope is unchanged by the boot-contract block above**
+(code-landed, build-green, not yet flashed): `HelloMailbox` stays as the
+bring-up proof channel — the existing Rust firmware boots both cores and
+exchanges the hello over it — so the next flash probe isolates any
+boot-contract regression from the protocol layer.
+Remaining frontier: the stock message protocol glue
+(`shared/src/ipc.rs` is still the Phase-0 `HelloMailbox` placeholder) +
+CH5 cmd-ring consumer dispatch + both-direction swap probes. Schema
+questions are CLOSED (§5.3; cross_core §2/§12).
 - Core 0: Load `idm1.bin` from Chip 1 / QSPI (`0x0110_0000`) and `sdram1.bin` (`0x6100_0000`), initialize `0x60F0_0000..0x60F0_0008` and `0x2000_03E0`, and release Core 1 reset via `SYSCTRL`.
 - Replace `HelloMailbox` with the exact stock `0x0114_0000` ring-buffer + `0x4110_0000` (`KernelCtl`) + `IRQ22` / `0x0100_5DAC` doorbell protocol so either core can talk to the stock counterpart.
 
