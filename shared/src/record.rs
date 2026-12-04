@@ -216,6 +216,38 @@ pub const fn tpl_accessor_width(desc_byte14: u8) -> u32 {
     }
 }
 
+// ---- Tpl write side (cross_core §10, ledger #752) -------------------------
+//
+// `TplFieldWriteEval 0x01015366`: flushes a template's field
+// **defaults** — walks the rec-desc range (`pRecDescs[tpl.recIdx*6]`,
+// u16 range `+0`..`+1`, limit `+2`), each field writes
+// `*(w[base + desc[0xC]]) := desc.word0` with the accessor width
+// (base = entry fn `()(a, b)`), returns the end index.
+// `TplFieldApplySet 0x010154A4`: the set leg — gate
+// `rec_start <= idx <= rec_end && desc byte0xF bit0 == 0`; clamp
+// `v = min(max(v, desc.word1), desc.word3)` (signed); call the entry
+// setter `entry[+4](a, b, idx, &v, c, &changed)`; **write back**
+// `*(base + desc[0xC]) := v` (accessor width) only when the
+// `changed` byte comes back **0** (vendor quirk: 0 = proceed).
+
+/// Range gate (`TplFieldApplySet` head): inside the rec-desc span AND
+/// descriptor byte `0xF` **bit0 clear** = writable.
+#[inline]
+pub const fn tpl_field_writable(idx: u32, rec_start: u16, rec_end: u16, flag15: u8) -> bool {
+    (rec_start as u32) <= idx && idx <= (rec_end as u32) && (flag15 & 1) == 0
+}
+
+/// Set-leg clamp (`TplFieldApplySet`): `min(max(v, word1), word3)`.
+#[inline]
+pub const fn tpl_set_clamp(v: i32, min: i32, max: i32) -> i32 {
+    let hi = if v > max { max } else { v };
+    if hi < min {
+        min
+    } else {
+        hi
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -308,5 +340,12 @@ mod tests {
         assert_eq!(tpl_field_eval(0xFFFF, 2, 0xDEAD, false, 0, 0x3F), 0xDEAD);
         // Signed 1-byte: 0x80 -> -128, rejected by a 0.. range.
         assert_eq!(tpl_field_eval(0x80, 1, 0x11, true, 0, 0x7F), 0x11);
+        // Write-side laws: writable gate + set clamp.
+        assert!(tpl_field_writable(5, 2, 8, 0x02));
+        assert!(!tpl_field_writable(5, 2, 8, 0x03)); // bit0 = locked
+        assert!(!tpl_field_writable(9, 2, 8, 0x02)); // past rec_end
+        assert_eq!(tpl_set_clamp(-5, 0, 0x3F), 0);
+        assert_eq!(tpl_set_clamp(0x7F, 0, 0x3F), 0x3F);
+        assert_eq!(tpl_set_clamp(0x21, 0, 0x3F), 0x21);
     }
 }
