@@ -370,6 +370,49 @@ pub const fn winses_quiet_close_word(start: u16) -> u32 {
     ((start as u32) << 0x10) | 0x9F91
 }
 
+// ---- Win-session B-variants (cross_core §10, ledger #760) ----------------
+//
+// `TplWinOpenB 0x0101EEDA` = `TplWinOpenA` shape with
+// `WinBufTplBLane(chan)` and **no** `+0x10` flags init.
+// `TplWinCloseB 0x0101EF46`: cursors-equal quiet leg = the same
+// `start<<0x10 | 0x9F91` kind-5 post; the close word is the
+// **marker-embedded** form `(hdrbits<<5 | chan) << 0x10 | 0xBC91`
+// (vs A's flag-bit form #753), and the `nB != 0` leg posts
+// `0xBC`-tagged bytes over `[start .. end]` when `start <= end`.
+// `WinSendNote 0x0101E7xx` (lane write + cursor expand): write value
+// at `lane + desc[+0xC]` sized by desc word `+0x10` (1 byte / 2 half /
+// 4 word); then **cursor law**: `start = min(start, idx)`,
+// `end = max(end, idx)` (u16 signed).
+// `TplWinFlagBitSet 0x0102FD30`: `flags |= 1 << (0x1F - bit)` —
+// vendor bit numbering is **MSB-first**.
+
+/// B-session close word (`TplWinCloseB`):
+/// `(((hdrbits | (chan & 0x3F)) << 0x10) | 0xBC91)` with
+/// `hdrbits = (hdr >> 0x10) & 0x1FC0` — vendor leg at bits `4..12`,
+/// overlapping the chan byte's bits 4/5 exactly as the vendor `or`
+/// does (A-form #753 normalizes to bits `2..8`; B keeps the raw leg).
+#[inline]
+pub const fn winses_close_word_b(hdrbits: u32, chan: u8) -> u32 {
+    ((((hdrbits & 0x1FC0) | ((chan as u32) & 0x3F)) << 0x10)) | 0xBC91
+}
+
+/// Send-note cursor law (`WinSendNote` tail): `start = min(start,
+/// idx)`, `end = max(end, idx)` (u16 signed compare).
+#[inline]
+pub const fn winses_cursor_expand(start: i16, end: i16, idx: i16) -> (i16, i16) {
+    (
+        if idx < start { idx } else { start },
+        if idx > end { idx } else { end },
+    )
+}
+
+/// Flag bit set (`TplWinFlagBitSet`): MSB-first bit numbering,
+/// `flags |= 1 << (0x1F - bit)`.
+#[inline]
+pub const fn winses_flag_set(flags: u32, bit: u32) -> u32 {
+    flags | (1 << (0x1F - bit))
+}
+
 // ---- SysEx 0x35E packet frame (cross_core §10, ledger #756) --------------
 //
 // `SysExPacketHeaderBuild 0x01014B74` frame (broadcast buf base
@@ -578,5 +621,12 @@ mod tests {
         assert_eq!(tpl_wire_span(&[4], 4), (4, 1, 0));
         assert_eq!(tpl_wire_span(&[2, 2], 0), (0, 0, 0));
         assert_eq!(tpl_wire_span(&[], 8), (0, 0, 0));
+        // Win B-variant laws (vendor leg = (hdr >> 0x10) & 0x1FC0).
+        assert_eq!(winses_close_word_b(0x1FC0, 0x3F), 0x1FFF_BC91);
+        assert_eq!(winses_close_word_b(0x0040, 0x05), 0x0045_BC91);
+        assert_eq!(winses_cursor_expand(0x7FFF, 0, 0x10), (0x10, 0x10));
+        assert_eq!(winses_cursor_expand(5, 9, 3), (3, 9));
+        assert_eq!(winses_flag_set(0, 0), 0x8000_0000);
+        assert_eq!(winses_flag_set(0, 31), 1);
     }
 }
