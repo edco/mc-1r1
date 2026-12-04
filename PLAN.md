@@ -183,6 +183,11 @@ RX framing solved (`panel.rs`: 4-byte `0x81` Release / `0x82` Press packets +
 SDHI SD/MMC driver, FAT filesystem, and async USB-MSC bridge implemented
 (`sd.rs`, `fs.rs`, `msc.rs`) — address-anchored per DISPLAY.md and
 USB_STORAGE_HW.md, **not yet hardware-probed against the Rust drivers**.
+**Debug cycle landed 2026-12-04:** the USB-serial console (`core0/src/console.rs`
++ `shared/src/console.rs` protocol + `logstream.rs`) streams firmware to
+`/firmware/...` (CRC-verified `.NEW` publish), toggles MSC mode, peeks memory,
+and reboots over CDC-ACM (`tools/serial_send.py` host tool) — the full
+flash-free debug cycle, probe items §5.9 #9–#10.
 **Remaining:** QSPI0 (`0x4000_4000`) `RPG69_C0C` asset reader (tones/kits/
 `init.lzs`), on-device probes of the SD/MSC paths.
 - Implement the physical 2-line display driver (wiring `core0/src/display.rs` to the hardware MMIO / Sub-CPU link).
@@ -300,6 +305,20 @@ order; each maps to the module that reworks if it fails):
    performed by the DSP peripheral; behavior with no PROG-loaded engine
    (Phase 5) is unobserved. Rust legs are spin-capped (bounded `Timeout`),
    so worst case is the busy accounting path. Fails → `doorbell` leaf only.
+9. **Composite USB / CDC-ACM debug console** (`core0/src/console.rs`,
+   `usb.rs`): (a) `USB_IFACE_CFG` bits [26:24] = interface count
+   generalization from the verified single-interface `(1<<24)|(1<<2)`;
+   (b) CFG-RAM per-EP `bInterfaceNumber` field (bits [14:11]) stamped per
+   function — CDC bulk endpoints carry iface 1 (class allocates all three
+   CDC endpoints in one shot, so the data-iface stamp can't be finer);
+   (c) the BMC controller's behavior on CDC-ACM class descriptors
+   (int-IN 8B mps, `Set_Line_Coding`/`Get_Line_Coding` class requests).
+   Fails → `usb.rs` `program_hw_ep_table` / `console_task` builder only;
+   the MSC path is untouched (iface 0, count 1 in `usb_msc_task`).
+10. **Send-publish copy**: `.NEW` → final copy runs at SD write speed
+    (a 4 MiB C1A image costs ~2× transfer time); behavior of the FAT
+    free-space path during repeated pushes unobserved. Fails →
+    `console::send_file` publish leg.
 
 ---
 
