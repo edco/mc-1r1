@@ -201,6 +201,10 @@ static STORAGE_QUIESCED: AtomicBool = AtomicBool::new(true);
 /// the bring-up proof survives the 1 s probe repaints.
 pub(crate) static C1_GREETED: AtomicBool = AtomicBool::new(false);
 
+/// Fault words carried from the exception banner into the thread-mode park.
+static FAULT_FAR: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+static FAULT_PC: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
 /// Executed from relocated Core 0 ITCM (`0x0100_0040+`).
 #[link_section = ".itcm"]
 #[inline(never)]
@@ -771,7 +775,7 @@ fn kernel_main() -> ! {
 /// visible, and the display carries CFSR + MMFAR/BFAR + stacked PC so a
 /// fault self-reports its address. A faulting fault handler leaves the
 /// pre-fault display frozen — indistinguishable from a silent hang.
-unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) -> ! {
+unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     #[inline(always)]
     fn hex8(v: u32, buf: &mut [u8], at: usize) {
@@ -802,18 +806,53 @@ unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) -> ! {
 
     usb::force_disconnect();
 
+    // mc-101-boot off-switch law (fault_halt): the soft power switch
+    // stays live while halted, because the halt loop runs in THREAD
+    // context where the SysTick time driver advances poll_tick. Inside
+    // the HardFault exception SysTick (lowest priority) can never fire,
+    // poll_tick freezes, and the switch dies. So: patch the stacked
+    // frame to return into fault_park instead of looping here.
+    FAULT_FAR.store(far, core::sync::atomic::Ordering::Relaxed);
+    FAULT_PC.store(pc, core::sync::atomic::Ordering::Relaxed);
+    let park = fault_park as *const () as u32 | 1;
+    (sp.add(6) as *mut u32).write_volatile(park);
+    (sp.add(7) as *mut u32).write_volatile(0x0100_0000); // xPSR: Thumb
+}
+
+/// Halted-state park (thread context after the fault handler returns):
+/// keeps the soft power switch polling alive (mc-101-boot fault_halt
+/// pattern: poll_tick + time::delay_ms) and keeps flipping ADDR/PC.
+fn fault_park() -> ! {
+    use core::sync::atomic::Ordering;
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    #[inline(always)]
+    fn hex8(v: u32, buf: &mut [u8], at: usize) {
+        for i in (0..8).rev() {
+            buf[at + i] = HEX[((v >> (4 * i)) & 0xF) as usize];
+        }
+    }
+    let far = FAULT_FAR.load(Ordering::Relaxed);
+    let pc = FAULT_PC.load(Ordering::Relaxed);
+    let mut l1 = *b"ADDR=00000000   ";
+    hex8(far, &mut l1, 6);
+    let mut lpc = *b"PC =00000000    ";
+    hex8(pc, &mut lpc, 4);
+    let mut lcd = LcdCh7::new();
     let mut pwr = PowerCtl::new();
     let mut flip = false;
     loop {
         if pwr.poll_tick() {
             pwr.safe_shutdown(&mut lcd, || {});
         }
-        for _ in 0..200_000u32 {
-            core::hint::spin_loop();
-        }
+        time::delay_ms(20);
         flip = !flip;
-        lcd.write_line(1, if flip { &lpc } else { &l1 });
-        lcd.flush();
+        if flip {
+            lcd.write_line(1, &lpc);
+            lcd.flush();
+        } else {
+            lcd.write_line(1, &l1);
+            lcd.flush();
+        }
     }
 }
 
@@ -833,7 +872,10 @@ pub unsafe extern "C" fn HardFault_Handler() {
 }
 
 unsafe extern "C" fn hard_fault_with_sp(sp: *const u32) -> ! {
-    fault_banner(sp, b"FAULT: HARDFAULT")
+    fault_banner(sp, b"FAULT: HARDFAULT");
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 #[no_mangle]
@@ -856,7 +898,10 @@ unsafe extern "C" fn default_fault_with_sp(sp: *const u32) -> ! {
     let mut msg = *b"FAULT: IRQ 0x00 ";
     msg[13] = HEX[((ipsr >> 4) & 0xF) as usize];
     msg[14] = HEX[(ipsr & 0xF) as usize];
-    fault_banner(sp, &msg)
+    fault_banner(sp, &msg);
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 #[panic_handler]
@@ -864,6 +909,9 @@ fn panic(_info: &PanicInfo) -> ! {
     let sp: *const u32;
     unsafe {
         asm!("mrs {}, MSP", out(reg) sp, options(nomem, nostack, preserves_flags));
-        fault_banner(sp, b"FAULT: PANIC    ")
+        fault_banner(sp, b"FAULT: PANIC    ");
+        loop {
+            core::hint::spin_loop();
+        }
     }
 }

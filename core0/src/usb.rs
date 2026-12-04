@@ -729,7 +729,10 @@ impl Bus for BmcBus {
         SETUP_READY.store(false, Ordering::Release);
         SYNTH_SET_CONFIG.store(false, Ordering::Release);
 
-        // SAFETY: Exclusive ownership of USB_BASE via UsbDevice::start().
+        // Synchronous settle (mc-101-boot bring-up law): busy-poll the
+        // free-running ms counter instead of an executor Timer. If the
+        // counter freezes at the PLL gate, the marker stops HERE; if it
+        // advances, the async Timer wake path was the failure.
         crate::console::lcd_trace(b"T:USB-1");
         unsafe {
             let gate = PLL_CFG_BASE + 0x28;
@@ -745,7 +748,18 @@ impl Bus for BmcBus {
             wr32(USB_CTRL, rd32(USB_CTRL) | 8);
             dsb();
         }
-        Timer::after_millis(5).await;
+        // Synchronous settle (mc-101-boot bring-up law): busy-poll the
+        // free-running ms counter instead of an executor Timer. A hang
+        // in the async leg at this exact site (PLL gate just opened)
+        // cannot be an IRQ-20 storm (NVIC USB IRQ enables only later),
+        // so the question is whether the ms counter survives the gate.
+        {
+            let t0 = crate::time::now_ms();
+            while crate::time::now_ms() < t0.wrapping_add(5) {
+                core::hint::spin_loop();
+            }
+        }
+        crate::console::lcd_trace(b"T:USB-2");
 
         unsafe {
             wr32(USB_CFG, rd32(USB_CFG) | 0x0080_0000);
@@ -755,9 +769,13 @@ impl Bus for BmcBus {
             wr32(USB_INT_STAT, 0); // Clear all latched W0C global IRQ flags (App0_UPD 0x6001_F4EE)
             dsb();
         }
-        Timer::after_millis(3).await;
-
-        crate::console::lcd_trace(b"T:USB-2");
+        {
+            let t0 = crate::time::now_ms();
+            while crate::time::now_ms() < t0.wrapping_add(3) {
+                core::hint::spin_loop();
+            }
+        }
+        crate::console::lcd_trace(b"T:USB-3");
         unsafe {
             for _ in 0..100_000u32 {
                 if (rd32(USB_INT_STAT) & 0x8000) == 0 {
@@ -765,7 +783,7 @@ impl Bus for BmcBus {
                 }
                 core::hint::spin_loop();
             }
-            crate::console::lcd_trace(b"T:USB-3");
+            crate::console::lcd_trace(b"T:USB-4");
             program_hw_ep_table(true);
             nvic_enable_irq(USB_IRQ_NUM, 6);
             wr32(USB_CFG, rd32(USB_CFG) & !0x20); // Attach D+ pull-up
