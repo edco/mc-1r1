@@ -574,7 +574,9 @@ codegen module only; Core1 IRQ1 = default stub, so no UART IRQ):
 **DIN UART *hardware init*
 (panel-side probe + codec init scan; serial-chan registration law
 CLOSED, register map §18 #749) → record **field-map mechanism CLOSED**
-(#751–#755: Tpl 16-B descriptors, nibble packer, eval/clamp laws,
-win-session records, relay dispatch legs, record→SysEx 0x35E
-broadcast); only the rec-id→template **content** data stays codegen →
+(#751–#759: Tpl 16-B descriptors, nibble packer, eval/clamp laws,
+win-session records + B-variants #760, relay dispatch legs + vtab trio
+#754/#761, record→SysEx 0x35E broadcast + kernel twins #758, stream
+splitter #762 — the producer→relay→vtab→splitter chain is fully
+pinned); only the rec-id→template **content** data stays codegen →
 SYSCTRL bitmasks (probe-only; cold-boot path documented).**
