@@ -357,6 +357,54 @@ pub const fn tpl_rec_desc_get(
     }
 }
 
+// ---- Map-copy block services (cross_core §10, ledger #767) ---------------
+//
+// `TplMapFieldCopy030Svc 0x6005682C` / `TplMapFieldCopy054Svc
+// 0x6005688C` / `TplMapFieldCopy02CSvc 0x600568F0` (kernel RAM):
+// per-slot block copy on a map record — `src = pdwFldOff + slot *
+// STRIDE`; **fill gate**: slot flag byte `pbSlotFlag[slot] == 0` ⇒
+// `TplMapFieldFillEval(kit TplCtx 0x6039_4A08, src, STRIDE, MODE)`
+// with the stride→mode binding **0x30→8, 0x54→7, 0x2C→9** (closes
+// the #759 mode census); then ALWAYS
+// `MemcpyUnaligned(pRecDataBlk + dstOff, pRecDataBlk + src,
+// dwBlkByteSize)`. `TplWinSlotSweep16Svc 0x600265FC`: sweep 16 slots
+// — work-region leg `WinRegSweepASvc(g_abWorkKitTblBase + slot *
+// 0x198)`, `PlaySlotPatternSendFull(slot, …)`, then a Win-A session
+// on the stack header `{0x28, 0x52, 0x29, 0x60}` (word
+// `0x6029_5228`): `TplWinOpenA(hdr, slot)`, sends tag `0x1C3`/`0x1C8`
+// lane 0, tag `0x1C6` lane 1, `TplWinCloseA(hdr, 1)`.
+
+/// Stride → `TplMapFieldFillEval` mode binding (ledger #767).
+#[inline]
+pub const fn tpl_map_copy_mode(stride: u32) -> Option<u32> {
+    match stride {
+        0x30 => Some(8),
+        0x54 => Some(7),
+        0x2C => Some(9),
+        _ => None,
+    }
+}
+
+/// Map-copy fill gate: fill runs iff the slot flag byte is **0**.
+#[inline]
+pub const fn tpl_map_copy_fill(flag: u8) -> bool {
+    flag == 0
+}
+
+/// Map-copy slot source offset: `pdwFldOff + slot * stride`.
+#[inline]
+pub const fn tpl_map_copy_src(base: u32, slot: u32, stride: u32) -> u32 {
+    base.wrapping_add(slot.wrapping_mul(stride))
+}
+
+/// Win-A sweep header word (`TplWinSlotSweep16Svc` stack bytes
+/// `{0x28, 0x52, 0x29, 0x60}`, LE word).
+pub const TPL_WIN_SWEEP_HDR_WORD: u32 = 0x6029_5228;
+
+/// Win-A sweep shape: 16 slots, work-region stride `0x198`.
+pub const TPL_WIN_SWEEP_SLOTS: u32 = 16;
+pub const TPL_WIN_SWEEP_WORK_STRIDE: u32 = 0x198;
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -772,5 +820,15 @@ mod tests {
         assert_eq!(tpl_rec_desc_get(15, 10, 20, 0x50, 1, 0xDEAD, false, 0, 100), 0x50);
         assert_eq!(tpl_rec_desc_get(9, 10, 20, 0x7F, 1, 0xDEAD, false, 0, 100), 0xDEAD);
         assert_eq!(tpl_rec_desc_get(15, 10, 20, 0xFF, 1, 0xDEAD, false, 0, 100), 0xDEAD);
+        // Map-copy band (ledger #767): mode binding, fill gate, src law.
+        assert_eq!(tpl_map_copy_mode(0x30), Some(8));
+        assert_eq!(tpl_map_copy_mode(0x54), Some(7));
+        assert_eq!(tpl_map_copy_mode(0x2C), Some(9));
+        assert_eq!(tpl_map_copy_mode(0x10), None);
+        assert!(tpl_map_copy_fill(0));
+        assert!(!tpl_map_copy_fill(1));
+        assert_eq!(tpl_map_copy_src(0x6040_0000, 5, 0x54), 0x6040_01A4);
+        assert_eq!(TPL_WIN_SWEEP_HDR_WORD, u32::from_le_bytes([0x28, 0x52, 0x29, 0x60]));
+        assert_eq!(TPL_WIN_SWEEP_SLOTS * TPL_WIN_SWEEP_WORK_STRIDE, 0x1980);
     }
 }
