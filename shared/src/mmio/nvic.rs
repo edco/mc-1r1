@@ -71,3 +71,25 @@ pub fn irq_on(saved: u32) {
     #[cfg(not(target_arch = "arm"))]
     let _ = saved;
 }
+
+// ---- System reset (debug console `reboot`) --------------------------------
+
+/// SCB AIRCR (`0xE000_ED0C`): write `0x05FA` key << 16 | SYSRESETREQ.
+pub const SCB_AIRCR: usize = 0xE000_ED0C;
+/// AIRCR key + SYSRESETREQ bit 2 (ARMv7-M GIC-less system reset request).
+pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0004;
+
+/// Request a system reset (Cortex-M4F AIRCR `SYSRESETREQ`; the BMC Boot
+/// ROM re-enters on reset, so this is the debug-console `reboot` path).
+/// Spins until the reset lands (self-clearing request; PRIGMASK first via
+/// [`irq_off`] so pending IRQs cannot delay it).
+#[inline(always)]
+pub fn sysreset_req() -> ! {
+    let _saved = irq_off();
+    unsafe {
+        core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
+    }
+    loop {
+        core::hint::spin_loop();
+    }
+}

@@ -12,6 +12,7 @@
 #![no_main]
 
 mod clocks;
+mod console;
 mod crc32;
 mod display;
 mod dmac;
@@ -292,6 +293,7 @@ async fn core1_ipc_task() {
         // exclusively by this task on Core 0 via atomic acquire/release protocol.
         let msg_len = unsafe { HelloMailbox::get().poll_core0(&mut rx_buf) };
         if let Some(len) = msg_len {
+            crate::log!("c1 msg: {}", core::str::from_utf8(&rx_buf[..len]).unwrap_or("<bin>"));
             let mut line = [b' '; COLS];
             let n = len.min(COLS);
             line[..n].copy_from_slice(&rx_buf[..n]);
@@ -651,10 +653,11 @@ fn kernel_main() -> ! {
                 spawner.spawn(usb_msc_task(usb, sd, mb).unwrap());
             }
         } else {
-            let _sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));
+            let sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));
             spawner.spawn(core1_ipc_task().unwrap());
             spawner.spawn(panel_task(panel).unwrap());
             spawner.spawn(c1_probe_task().unwrap());
+            spawner.spawn(console::console_task(usb, spawner, sd_mutex).unwrap());
         }
     });
 }

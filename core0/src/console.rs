@@ -1,0 +1,637 @@
+//! USB-serial debug console over CDC-ACM (`embassy-usb` class) — the
+//! remote-debug cycle: stream firmware to the SD card (the paths
+//! `mc-101-boot` loads), reboot into it, and watch live logs, all over one
+//! serial port. Protocol + frame parsing are pure in
+//! `mc1r1_shared::console` (PLAN §8 law 7(c)); this module is the I/O glue.
+//!
+//! Wire: composite USB device (MSC if0 + CDC-ACM if1/if2). ASCII command
+//! lines on the data interface; `send` switches to binary frames
+//! (8-byte header + payload, ≤ 512 B chunks per frame) until the
+//! terminator frame, then the line mode resumes.
+//!
+//! USB-layer assumptions pinned for the probe session (PLAN §5.9):
+//! composite CFG-RAM programming (`usb.rs` iface-count field) and the
+//! CDC endpoints' iface stamping (`set_iface` granularity).
+
+use core::cell::RefCell;
+use core::fmt::{self, Write};
+use core::ops::ControlFlow;
+use core::sync::atomic::{AtomicBool, Ordering};
+
+use embassy_executor::Spawner;
+use embassy_futures::join::join;
+use embassy_futures::select::{select, Either};
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::blocking_mutex::Mutex as SyncMutex;
+use embassy_time::{Duration, Timer};
+use embassy_usb::class::cdc_acm::{CdcAcmClass, Receiver, Sender, State};
+use embassy_usb::{Builder, Config};
+use embedded_sdmmc::{Mode, VolumeIdx, VolumeManager};
+
+use mc1r1_shared::console::{self as proto, Crc32, Frame, FRAME_HDR};
+use mc1r1_shared::logstream::LogRing;
+use mc1r1_shared::mmio::{self, nvic};
+
+use crate::fs::{ArbitratedSd, Mc1r1TimeSource};
+use crate::msc::{
+    set_storage_mode, storage_mode, AsyncMsc, MscControlHandler, SharedSd, StorageMode,
+};
+use crate::sd::{SdCard, SdError};
+use crate::usb::{self, BmcEndpointIn, BmcEndpointOut, UsbDevice};
+use crate::time;
+
+// ---- Log stream (`log!` macro target) ---------------------------------------
+
+static LOG_RING: SyncMutex<CriticalSectionRawMutex, RefCell<LogRing>> =
+    SyncMutex::new(RefCell::new(LogRing::new()));
+
+/// Console-side log streaming switch (`log on|off`); the ring records
+/// unconditionally so `log on` also reveals the trailing 2 KiB of history.
+pub static LOG_TX_ON: AtomicBool = AtomicBool::new(false);
+
+struct BufWriter {
+    buf: [u8; 256],
+    n: usize,
+}
+
+impl Write for BufWriter {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        for &b in s.as_bytes() {
+            if self.n < self.buf.len() {
+                self.buf[self.n] = b;
+                self.n += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Format one record into the log ring (ring drops oldest on overflow).
+pub fn log_write(args: fmt::Arguments) {
+    let mut w = BufWriter { buf: [0; 256], n: 0 };
+    let _ = w.write_fmt(args);
+    if w.n == 0 {
+        return;
+    }
+    LOG_RING.lock(|cell| cell.borrow_mut().publish(&w.buf[..w.n]));
+}
+
+/// `log!("tick {}", n)` — append a formatted record to the console log ring.
+#[macro_export]
+macro_rules! log {
+    ($($arg:tt)*) => { $crate::console::log_write(format_args!($($arg)*)) };
+}
+
+// ---- Console task ------------------------------------------------------------
+
+/// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
+/// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
+/// console loop runs beside `usb_dev.run()`.
+#[embassy_executor::task]
+pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedSd) {
+    let mut cfg = Config::new(0x0582, 0x022C); // Roland MC-101 ids
+    cfg.manufacturer = Some("Roland");
+    cfg.product = Some("MC-1R1 debug");
+    cfg.serial_number = Some("000000000002");
+    cfg.max_packet_size_0 = 64;
+    cfg.self_powered = true;
+    cfg.max_power = 0;
+
+    let mut config_desc = [0u8; 256];
+    let mut bos_desc = [0u8; 64];
+    let mut msos_desc = [0u8; 64];
+    let mut control_buf = [0u8; 128];
+    let mut ctrl_handler = MscControlHandler::new();
+    let mut cdc_state = State::new();
+
+    // Composite = 3 interfaces (MSC, CDC comm, CDC data); per-function
+    // iface stamps follow (usb.rs probe item covers the field semantics).
+    usb::set_iface_count(3);
+
+    let mut builder = Builder::new(
+        usb,
+        cfg,
+        &mut config_desc,
+        &mut bos_desc,
+        &mut msos_desc,
+        &mut control_buf,
+    );
+    builder.handler(&mut ctrl_handler);
+
+    // if0: Mass Storage (bulk pair).
+    usb::set_iface(0);
+    let mut func = builder.function(0x08, 0x06, 0x50);
+    let mut iface = func.interface();
+    let mut alt = iface.alt_setting(0x08, 0x06, 0x50, None);
+    let ep_out = alt.endpoint_bulk_out(None, 512);
+    let ep_in = alt.endpoint_bulk_in(None, 512);
+    drop(func);
+
+    // if1/if2: CDC-ACM console (the class allocates notif-IN + data bulk pair).
+    usb::set_iface(1);
+    let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+
+    let mut dev = builder.build();
+    let (mut tx, mut rx) = cdc.split();
+    crate::log!("console up (composite MSC+CDC, 3 ifaces)");
+
+    join(
+        dev.run(),
+        console_loop(&mut tx, &mut rx, spawner, sd, Some((ep_out, ep_in))),
+    )
+    .await;
+}
+
+async fn console_loop(
+    tx: &mut Sender<'_, UsbDevice>,
+    rx: &mut Receiver<'_, UsbDevice>,
+    spawner: Spawner,
+    sd: &'static SharedSd,
+    mut msc_eps: Option<(BmcEndpointOut, BmcEndpointIn)>,
+) {
+    wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
+    let mut buf = [0u8; 64];
+    let mut line = [0u8; 128];
+    let mut llen = 0usize;
+    loop {
+        match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
+            Either::First(Ok(n)) => {
+                for &b in &buf[..n] {
+                    if b == b'\n' || b == b'\r' {
+                        if llen > 0 {
+                            let l = core::str::from_utf8(&line[..llen]).unwrap_or("");
+                            dispatch(l, tx, rx, spawner, sd, &mut msc_eps).await;
+                            llen = 0;
+                        }
+                    } else if llen < line.len() {
+                        line[llen] = b;
+                        llen += 1;
+                    }
+                }
+            }
+            Either::First(Err(_)) => {}
+            Either::Second(()) => flush_logs(tx).await,
+        }
+    }
+}
+
+/// Drain the log ring; stream it to the console when `log on` is set.
+async fn flush_logs(tx: &mut Sender<'_, UsbDevice>) {
+    let mut chunk = [0u8; 192];
+    loop {
+        let taken = LOG_RING.lock(|cell| {
+            cell.borrow_mut().take(chunk.len(), |b| {
+                chunk[..b.len()].copy_from_slice(b);
+                true
+            })
+        });
+        if taken == 0 {
+            return;
+        }
+        if LOG_TX_ON.load(Ordering::Relaxed) {
+            wtx(tx, &chunk[..taken]).await;
+        }
+    }
+}
+
+/// Dispatch one ASCII command line.
+async fn dispatch(
+    line: &str,
+    tx: &mut Sender<'_, UsbDevice>,
+    rx: &mut Receiver<'_, UsbDevice>,
+    spawner: Spawner,
+    sd: &'static SharedSd,
+    msc_eps: &mut Option<(BmcEndpointOut, BmcEndpointIn)>,
+) {
+    match proto::parse_line(line) {
+        proto::Cmd::Help => {
+            let mut s = Sink::new();
+            proto::help_text(&mut s);
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Reboot => {
+            wtx(tx, b"OK rebooting\r\n").await;
+            Timer::after(Duration::from_millis(100)).await;
+            nvic::sysreset_req();
+        }
+        proto::Cmd::Ver => {
+            let mut s = Sink::new();
+            let _ = write!(
+                s,
+                "MC1R1 core0 v{} up {}ms usb {}\r\n",
+                env!("CARGO_PKG_VERSION"),
+                time::now_ms(),
+                if usb::is_high_speed() {
+                    "HS"
+                } else {
+                    "FS"
+                }
+            );
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Log(on) => {
+            LOG_TX_ON.store(on, Ordering::Relaxed);
+            reply(tx, if on { "OK log on\r\n" } else { "OK log off\r\n" }).await;
+        }
+        proto::Cmd::Msc(on) => {
+            if on {
+                match msc_eps.take() {
+                    Some((out, inp)) => {
+                        // Endpoints move into the task; MSC runs until reboot.
+                        set_storage_mode(StorageMode::UsbMsc);
+                        spawner.spawn(msc_run_task(sd, out, inp).unwrap());
+                        reply(tx, "OK msc on (SD exposed; reboot to exit)\r\n").await;
+                    }
+                    None => reply(tx, "ERR msc active\r\n").await,
+                }
+            } else {
+                reply(tx, "ERR msc off: reboot to exit\r\n").await;
+            }
+        }
+        proto::Cmd::Peek { addr, words } => {
+            let mut s = Sink::new();
+            let mut a = addr;
+            for _ in 0..words {
+                let v = unsafe { mmio::reg_read(a as usize) };
+                let _ = write!(s, "{a:08X}={v:08X}\r\n");
+                a = a.wrapping_add(4);
+            }
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Ls => {
+            let mut g = sd.lock().await;
+            let mut s = Sink::new();
+            fs_ls(&mut g, &mut s);
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Send { path, len, crc } => {
+            send_file(tx, rx, sd, path, len, crc).await;
+        }
+        proto::Cmd::Unknown => reply(tx, "ERR ? (help)\r\n").await,
+    }
+}
+
+// ---- MSC activation task -----------------------------------------------------
+
+#[embassy_executor::task]
+async fn msc_run_task(sd: &'static SharedSd, mut ep_out: BmcEndpointOut, mut ep_in: BmcEndpointIn) {
+    let mut msc = AsyncMsc::new(false);
+    msc.run(&mut ep_out, &mut ep_in, sd).await;
+    set_storage_mode(StorageMode::Firmware);
+}
+
+// ---- Small console I/O helpers -------------------------------------------------
+
+struct Sink {
+    buf: [u8; 1024],
+    n: usize,
+}
+
+impl Sink {
+    const fn new() -> Self {
+        Self { buf: [0; 1024], n: 0 }
+    }
+    fn bytes(&self) -> &[u8] {
+        &self.buf[..self.n]
+    }
+}
+
+impl Write for Sink {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        for &b in s.as_bytes() {
+            if self.n < self.buf.len() {
+                self.buf[self.n] = b;
+                self.n += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Write a chunk to the CDC data endpoint (≤ 1 packet per 64 B).
+async fn wtx(tx: &mut Sender<'_, UsbDevice>, mut data: &[u8]) {
+    while !data.is_empty() {
+        let n = data.len().min(64);
+        let _ = tx.write_packet(&data[..n]).await;
+        data = &data[n..];
+    }
+}
+
+async fn reply(tx: &mut Sender<'_, UsbDevice>, s: &str) {
+    wtx(tx, s.as_bytes()).await;
+}
+
+// ---- `ls` -----------------------------------------------------------------------
+
+type Vm<'x> = embedded_sdmmc::VolumeManager<ArbitratedSd<'x>, Mc1r1TimeSource, 4, 4, 1>;
+type Vol<'x> = embedded_sdmmc::Volume<'x, ArbitratedSd<'x>, Mc1r1TimeSource, 4, 4, 1>;
+/// `vm.open_volume` with the `vm` borrow made explicit (the returned
+/// `Volume` borrows `vm`, which borrows the SD guard — keeps NLL from
+/// killing `vm` while its outputs are alive).
+fn open_vol_ok<'x>(vm: &'x Vm<'x>) -> Result<Vol<'x>, embedded_sdmmc::Error<SdError>> {
+    vm.open_volume(VolumeIdx(0))
+}
+
+/// List `/`, `/firmware`, `/firmware/mc1r1` (the `mc-101-boot` search path).
+fn fs_ls(sd: &mut SdCard, out: &mut Sink) {
+    let vm = VolumeManager::new(ArbitratedSd(&*sd), Mc1r1TimeSource);
+    // Scoped so the `vm` borrow ends before the temporaries below live.
+    let root = {
+        let r = open_vol_ok(&vm)
+            .and_then(|vol| vol.open_root_dir())
+            .map_err(|_| ());
+        r
+    };
+    match root {
+        Ok(root) => {
+            let _ = write!(out, "/:\r\n");
+            let _ = root.iterate_dir(|e| {
+                emit_entry(out, e);
+                ControlFlow::Continue(())
+            });
+            if let Ok(fw) = root.open_dir("firmware") {
+                let _ = write!(out, "/firmware:\r\n");
+                let _ = fw.iterate_dir(|e| {
+                    emit_entry(out, e);
+                    ControlFlow::Continue(())
+                });
+                if let Ok(mc) = fw.open_dir("mc1r1") {
+                    let _ = write!(out, "/firmware/mc1r1:\r\n");
+                    let _ = mc.iterate_dir(|e| {
+                        emit_entry(out, e);
+                        ControlFlow::Continue(())
+                    });
+                }
+            }
+        }
+        Err(()) => {
+            let _ = write!(out, "ERR volume/root\r\n");
+        }
+    }
+}
+
+fn emit_entry(out: &mut Sink, e: &embedded_sdmmc::DirEntry) {
+    if e.attributes.is_volume() || e.attributes.is_hidden() {
+        return;
+    }
+    let base = core::str::from_utf8(&e.name.base_name()).unwrap_or("????????");
+    let ext = core::str::from_utf8(&e.name.extension()).unwrap_or("");
+    let _ = write!(out, "  {base}");
+    if !ext.is_empty() {
+        let _ = write!(out, ".{ext}");
+    }
+    if e.attributes.is_directory() {
+        let _ = write!(out, "/\r\n");
+    } else {
+        let _ = write!(out, "  {}B\r\n", e.size);
+    }
+}
+
+// ---- `send <path> <len> <crc32>` frame stream ------------------------------------
+
+/// Validate `/dir.../FILE[.EXT]` into 8.3-safe components (dirs ≤ 8 chars,
+/// base 1..=8, ext ≤ 3). The returned `PathParts` borrows `path`.
+struct PathParts<'a> {
+    dirs: [&'a str; 3],
+    ndirs: usize,
+    file: &'a str,
+}
+
+fn parse_path(path: &str) -> Option<PathParts<'_>> {
+    let mut parts = PathParts {
+        dirs: [""; 3],
+        ndirs: 0,
+        file: "",
+    };
+    let mut it = path.split('/').filter(|s| !s.is_empty());
+    loop {
+        let Some(seg) = it.next() else { return None };
+        let valid = seg
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'!' | b'#' | b'-' | b'_' | b'~' | b'.'));
+        if !valid || seg.len() > 12 {
+            return None;
+        }
+        if it.next().is_none() {
+            // Final component: FILE[.EXT], 8.3 shape.
+            let (base, ext) = match seg.rsplit_once('.') {
+                Some((b, e)) => (b, e),
+                None => (seg, ""),
+            };
+            if base.is_empty()
+                || base.len() > 8
+                || ext.len() > 3
+                || base.contains('.')
+                || ext.contains('.')
+            {
+                return None;
+            }
+            parts.file = seg;
+            return Some(parts);
+        }
+        if seg.contains('.') || seg.len() > 8 || parts.ndirs >= 3 {
+            return None;
+        }
+        parts.dirs[parts.ndirs] = seg;
+        parts.ndirs += 1;
+    }
+}
+
+/// Stream one file: frames to `<BASE>.NEW`, publish to the final name only
+/// Result of one `send` streaming pass over the SD card.
+struct SendResult {
+    ok: bool,
+    written: u32,
+    crc_ok: bool,
+}
+
+/// Open `<BASE>.NEW` (creating missing directories), stream frames to it,
+/// and flush. All volume handles die before the guard is released, so the
+/// publish pass can re-open the volume cleanly.
+async fn write_new_file(
+    tx: &mut Sender<'_, UsbDevice>,
+    rx: &mut Receiver<'_, UsbDevice>,
+    sd: &'static SharedSd,
+    pp: &PathParts<'_>,
+    tmp: &str,
+    len: u32,
+    crc: u32,
+) -> Result<SendResult, ()> {
+    let mut g = sd.lock().await;
+    let vm = VolumeManager::new(ArbitratedSd(&mut *g), Mc1r1TimeSource);
+    // Consume the open result in this statement: `file` then borrows only
+    // the guard, so `vm` releases at the statement end (drop-later NLL).
+    let file = open_vol_ok(&vm)
+        .and_then(|vol| {
+            let mut dir = vol.open_root_dir()?;
+            for d in pp.dirs.iter().take(pp.ndirs) {
+                let d: &str = *d;
+                if dir.open_dir(d).is_err() {
+                    let _ = dir.make_dir_in_dir(d);
+                }
+                dir = dir.open_dir(d)?;
+            }
+            let _ = dir.delete_entry_in_dir(tmp);
+            dir.open_file_in_dir(tmp, Mode::ReadWriteCreateOrTruncate)
+        })
+        .map_err(|_| ())?;
+    reply(tx, "DATA 0\r\n").await;
+
+    let mut crc_acc = Crc32::new();
+    let mut written: u32 = 0;
+    let mut ok = true;
+    let mut hdr = [0u8; FRAME_HDR];
+    let mut hdr_n = 0usize;
+    'stream: loop {
+        // Frame header (8 bytes, may span packets).
+        while hdr_n < FRAME_HDR {
+            match rx
+                .read_packet(&mut hdr[hdr_n..hdr_n + (FRAME_HDR - hdr_n)])
+                .await
+            {
+                Ok(n) if n > 0 => hdr_n += n,
+                _ => {
+                    ok = false;
+                    break 'stream;
+                }
+            }
+        }
+        hdr_n = 0;
+        match proto::frame_decode(hdr, len) {
+            Frame::End => break 'stream,
+            Frame::Bad => {
+                ok = false;
+                break 'stream;
+            }
+            Frame::Data { offset, len: flen } => {
+                if offset != written {
+                    // Resync hint; drop this frame's payload.
+                    let mut s = Sink::new();
+                    let _ = write!(s, "DATA {written}\r\n");
+                    wtx(tx, s.bytes()).await;
+                    skip(rx, flen).await;
+                    continue;
+                }
+                let mut rem = flen;
+                let mut chunk = [0u8; 512];
+                while rem > 0 {
+                    let want = rem.min(chunk.len() as u32);
+                    match rx.read_packet(&mut chunk[..want as usize]).await {
+                        Ok(n) if n > 0 => {
+                            crc_acc.update(&chunk[..n]);
+                            if file.write(&chunk[..n]).is_err() {
+                                ok = false;
+                                break 'stream;
+                            }
+                            written += n as u32;
+                            rem -= n as u32;
+                        }
+                        _ => {
+                            ok = false;
+                            break 'stream;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let _ = file.flush();
+    drop(file);
+    drop(g);
+    Ok(SendResult {
+        ok,
+        written,
+        crc_ok: crc_acc.finish() == crc,
+    })
+}
+
+async fn send_file(
+    tx: &mut Sender<'_, UsbDevice>,
+    rx: &mut Receiver<'_, UsbDevice>,
+    sd: &'static SharedSd,
+    path: &str,
+    len: u32,
+    crc: u32,
+) {
+    let Some(pp) = parse_path(path) else {
+        reply(tx, "ERR path (8.3, /dir.../FILE.EXT)\r\n").await;
+        return;
+    };
+    if storage_mode() != StorageMode::Firmware {
+        reply(tx, "ERR SD busy (msc)\r\n").await;
+        return;
+    }
+
+    // "<BASE>.NEW" in a fixed buffer (no alloc).
+    let (base, _) = pp.file.rsplit_once('.').unwrap_or((pp.file, ""));
+    let mut tmpb = [0u8; 12];
+    let bl = base.len();
+    tmpb[..bl].copy_from_slice(base.as_bytes());
+    tmpb[bl..bl + 4].copy_from_slice(b".NEW");
+    let tmp = core::str::from_utf8(&tmpb[..bl + 4]).unwrap();
+
+    match write_new_file(tx, rx, sd, &pp, tmp, len, crc).await {
+        Err(()) => {
+            reply(tx, "ERR open .NEW\r\n").await;
+            return;
+        }
+        Ok(r) if !r.ok || r.written != len || !r.crc_ok => {
+            // Keep .NEW for forensics; it is not published.
+            reply(tx, "ERR transfer\r\n").await;
+            return;
+        }
+        Ok(_) => {}
+    }
+    // Publish: re-open the volume for the copy pass (the streaming `vm`
+    // and its guard borrow are gone).
+    let g2 = sd.lock().await;
+    let vm2 = VolumeManager::new(ArbitratedSd(&*g2), Mc1r1TimeSource);
+    let publish = open_vol_ok(&vm2)
+        .and_then(|vol| {
+            // (all handles die when this closure returns: `Ok` carries no
+            // borrow, so `vm2` releases at the statement end.)
+            let mut dir = vol.open_root_dir()?;
+            for d in pp.dirs.iter().take(pp.ndirs) {
+                let d: &str = *d;
+                dir = dir.open_dir(d)?;
+            }
+            let _ = dir.delete_entry_in_dir(pp.file);
+            let src = dir.open_file_in_dir(tmp, Mode::ReadOnly)?;
+            let dst = dir.open_file_in_dir(pp.file, Mode::ReadWriteCreate)?;
+            let mut buf = [0u8; 512];
+            loop {
+                let n = src.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                dst.write(&buf[..n])?;
+            }
+            dst.flush()?;
+            drop(dst);
+            drop(src);
+            let _ = dir.delete_entry_in_dir(tmp);
+            Ok(())
+        });
+    drop(g2);
+    match publish {
+        Ok(()) => {
+            let mut s = Sink::new();
+            let _ = write!(s, "OK saved {path}\r\n");
+            wtx(tx, s.bytes()).await;
+        }
+        Err(_) => reply(tx, "ERR publish\r\n").await,
+    }
+}
+
+/// Drain `n` payload bytes (frame resync path).
+async fn skip(rx: &mut Receiver<'_, UsbDevice>, mut n: u32) {
+    let mut buf = [0u8; 64];
+    while n > 0 {
+        let want = n.min(buf.len() as u32) as usize;
+        match rx.read_packet(&mut buf[..want]).await {
+            Ok(m) if m > 0 => n -= m as u32,
+            _ => return,
+        }
+    }
+}
