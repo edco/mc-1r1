@@ -413,6 +413,15 @@ pub const fn winses_flag_set(flags: u32, bit: u32) -> u32 {
     flags | (1 << (0x1F - bit))
 }
 
+/// Slot-vtab drop gate (`RelaySlotDispatchVtab 0x01012D2A`, ledger
+/// #761): on the kind-3 leg (4-word copy) the slot is **dropped**
+/// (no vtab call) when the message word's low nibble is `1`; kinds
+/// 1 = 2-word fetch → SysEx splitter leg, 2 = 4-byte fetch → vtab.
+#[inline]
+pub const fn relay_vtab_drop(kind: u32, msg_word: u32) -> bool {
+    kind == 3 && (msg_word & 0xF) == 1
+}
+
 // ---- SysEx 0x35E packet frame (cross_core §10, ledger #756) --------------
 //
 // `SysExPacketHeaderBuild 0x01014B74` frame (broadcast buf base
@@ -628,5 +637,9 @@ mod tests {
         assert_eq!(winses_cursor_expand(5, 9, 3), (3, 9));
         assert_eq!(winses_flag_set(0, 0), 0x8000_0000);
         assert_eq!(winses_flag_set(0, 31), 1);
+        // Slot-vtab drop gate: kind 3 + low nibble 1.
+        assert!(relay_vtab_drop(3, 0x21));
+        assert!(!relay_vtab_drop(3, 0x20));
+        assert!(!relay_vtab_drop(2, 0x21));
     }
 }
