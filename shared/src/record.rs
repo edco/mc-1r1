@@ -515,6 +515,43 @@ pub const fn keymap_seed_byte(lane: u32) -> u8 {
     }
 }
 
+// ---- Fmt-marker note send (cross_core §10, ledger #774) ------------------
+//
+// `FmtMarkerNoteSendCore`: scans rec **`0x3C9`** (msg-queue id) for
+// the mode code — code `1` ⇒ S-band (`g_bFmtMarkerNoteSA`, stride
+// **`0xD00`**), code `0`/`2` ⇒ main band (`g_bFmtMarkerNoteS`, stride
+// **`0x660`**), other ⇒ stop. The band's marker byte selects the
+// send tag: `0x52→0x4B6, 0x53→0x4BA, 0x57→0x4B4, 0x5B→0x4B9`
+// (other ⇒ stop); Win-A session on header word `0x6029_4B24`
+// (rec id = header low byte `0x24` = 36): `WinInitJ` +
+// `WinSendNote(0, tag)` + `WinCloseJ(1)`.
+
+/// Fmt-marker band stride by mode code (`1` → S-band `0xD00`,
+/// `0`/`2` → main `0x660`, other → no band).
+#[inline]
+pub const fn fmt_marker_stride(code: u32) -> Option<u32> {
+    match code {
+        1 => Some(0xD00),
+        0 | 2 => Some(0x660),
+        _ => None,
+    }
+}
+
+/// Fmt-marker byte → send tag (`0x52/0x53/0x57/0x5B`, other ⇒ stop).
+#[inline]
+pub const fn fmt_marker_tag(marker: u8) -> Option<u32> {
+    match marker {
+        0x52 => Some(0x4B6),
+        0x53 => Some(0x4BA),
+        0x57 => Some(0x4B4),
+        0x5B => Some(0x4B9),
+        _ => None,
+    }
+}
+
+/// Fmt-marker Win-A header word.
+pub const FMT_MARKER_WIN_HDR: u32 = 0x6029_4B24;
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -991,5 +1028,16 @@ mod tests {
         assert_eq!(keymap_seed_byte(1), 0x60);
         assert_eq!(keymap_seed_byte(3), 4);
         assert_eq!(keymap_seed_byte(7), 7);
+        // Fmt-marker note send (ledger #774).
+        assert_eq!(fmt_marker_stride(0), Some(0x660));
+        assert_eq!(fmt_marker_stride(1), Some(0xD00));
+        assert_eq!(fmt_marker_stride(2), Some(0x660));
+        assert_eq!(fmt_marker_stride(3), None);
+        assert_eq!(fmt_marker_tag(0x52), Some(0x4B6));
+        assert_eq!(fmt_marker_tag(0x53), Some(0x4BA));
+        assert_eq!(fmt_marker_tag(0x57), Some(0x4B4));
+        assert_eq!(fmt_marker_tag(0x5B), Some(0x4B9));
+        assert_eq!(fmt_marker_tag(0x41), None);
+        assert_eq!(FMT_MARKER_WIN_HDR & 0xFF, 0x24);
     }
 }
