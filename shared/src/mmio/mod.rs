@@ -13,6 +13,7 @@
 
 pub mod audio_rings;
 pub mod audio_router;
+pub mod c1_loader;
 pub mod cipher;
 pub mod doorbell;
 pub mod dram_io;
