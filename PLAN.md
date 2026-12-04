@@ -415,7 +415,14 @@ order; each maps to the module that reworks if it fails):
     registration writer (#785) and the translator cell consumer
     (#791). Fails → the import-face consumption model in
     register map §25/§31 only.
-
+21. **idm1 boot argv strings** (ledger #799, register map §30): the
+    core-1 boot chain is an AC5-style main (`0x011023E4` argv
+    prologue + strtol pair `0x011294F4`/`0x01129518`), and
+    `DinLaneInit 0x01100F48` consumes `dst`/`src` from the
+    argv-derived frame — the chan-10 lane-cell 5-word map is
+    runtime boot data, not ROM. Probe = capture the argv strings
+    (and the frame buffer) at core-1 boot on-device. Fails → the
+    lane-cell geometry in §30 only.
 ---
 
 ## 6. Knowledge map — where every answer lives
