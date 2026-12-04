@@ -453,6 +453,34 @@ pub const fn rec34_field(row: u32, col: u32) -> u32 {
     0x2D1 + col + row * 8
 }
 
+// ---- Grid factories (cross_core §10, ledger #771) ------------------------
+//
+// `RecCellGridFlushMark 0x600194BC` (row gate `< 0x11`) flushes the
+// per-cell grid: tplIdx = `code[cell * 0x1C + lane]` (u16 code table,
+// lane 0 base `0x010422D4` per decompiler; table bytes decode as ARM
+// code in the flash twin ⇒ the consumed table is **runtime-
+// materialized** in the RAM twin band — codegen pattern, §5.9 #16
+// family) for 7 lanes A..G; lanes E/F/G loop slots 0..0x80.
+// `RecRowGridFlushMark` (row gate `<= 0x10`) flushes the per-row
+// grid: tplIdx = `code[set * 0x12 + lane]`, lanes A..G, slot loops
+// 6 / 0x58 / …. Dirty-mark leg: `ItcmCellDirtyFlagMark(cell, row,
+// row)`. Grid ctl bytes seed at cell stride `0x5C40` (A0..A2 =
+// `0x50/0x51/0x52 …`).
+
+/// Cell-grid code-table index: `cell * 0x1C + lane` (7 lanes, u16
+/// tplIdx cells; gate `row < 0x11`).
+#[inline]
+pub const fn cell_grid_idx(cell: u32, lane: u32) -> u32 {
+    cell * 0x1C + lane
+}
+
+/// Row-grid code-table index: `set * 0x12 + lane` (7 lanes, u16
+/// tplIdx cells; gate `row <= 0x10`).
+#[inline]
+pub const fn row_grid_idx(set: u32, lane: u32) -> u32 {
+    set * 0x12 + lane
+}
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -916,5 +944,10 @@ mod tests {
         assert_eq!(rec34_field(0, 0), 0x2D1);
         assert_eq!(rec34_field(7, 7), 0x310);
         assert_eq!(rec34_field(3, 5), 0x2D1 + 5 + 24);
+        // Grid factories (ledger #771): code-table index laws.
+        assert_eq!(cell_grid_idx(0, 0), 0);
+        assert_eq!(cell_grid_idx(2, 4), 0x38 + 4);
+        assert_eq!(row_grid_idx(3, 5), 0x36 + 5);
+        assert_eq!(cell_grid_idx(0x10, 6), 0x1C0 + 6);
     }
 }
