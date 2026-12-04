@@ -457,10 +457,11 @@ pub const fn rec34_field(row: u32, col: u32) -> u32 {
 //
 // `RecCellGridFlushMark 0x600194BC` (row gate `< 0x11`) flushes the
 // per-cell grid: tplIdx = `code[cell * 0x1C + lane]` (u16 code table,
-// lane 0 base `0x010422D4` per decompiler; table bytes decode as ARM
-// code in the flash twin ⇒ the consumed table is **runtime-
-// materialized** in the RAM twin band — codegen pattern, §5.9 #16
-// family) for 7 lanes A..G; lanes E/F/G loop slots 0..0x80.
+// lane 0 base `0x010422D4` per decompiler; the #771
+// 'runtime-materialized' verdict was a base-law artifact — the table
+// is STATIC image content, see the #778 block below (cross_core §1
+// load-table law; §5.9 #16 narrowed to the live TplCtx walk).
+// for 7 lanes A..G; lanes E/F/G loop slots 0..0x80.
 // `RecRowGridFlushMark` (row gate `<= 0x10`) flushes the per-row
 // grid: tplIdx = `code[set * 0x12 + lane]`, lanes A..G, slot loops
 // 6 / 0x58 / …. Dirty-mark leg: `ItcmCellDirtyFlagMark(cell, row,
@@ -560,9 +561,10 @@ pub const FMT_MARKER_WIN_HDR: u32 = 0x6029_4B24;
 // `0x11` cells x `0x1C` u32 words. Cells 0..11 carry one note code per
 // word (0x0E..0xEF range, zero slots in cells 9..11); cells 12..16 are
 // pair-packed (`0x0554_0544` = codes `0x544`,`0x554`). The #771
-// "runtime-materialized" verdict and the #763 "mirror twin
-// `0x01349140..`" label were base-law artifacts (that VA is in no load
-// block; real twin content = RAM band `0x6034_9140` = file `0x349140`).
+// "runtime-materialized" verdict and the #763 "mirror twin" label
+// (pseudo-VA `0x01349140..` = `f:0x1349140..`) were base-law
+// artifacts (overlay-only VA; real mirrored descriptor band =
+// RAM `0x6013_49140`, byte-identical over 16 KiB, #779 audit).
 // Flush law (#771): `tplIdx` leg = `code[cell*0x1C + lane]` raw word,
 // lanes A..G = 0..6, gate `cell < 0x11`.
 

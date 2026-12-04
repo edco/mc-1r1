@@ -1,6 +1,6 @@
 HOST_TARGET := $(shell rustc -vV | awk '/^host:/ { print $$2 }')
 
-.PHONY: all package test clean
+.PHONY: all package test lint clean
 
 all: package
 
@@ -10,6 +10,11 @@ package:
 test:
 	cargo test --manifest-path xtask/Cargo.toml --target $(HOST_TARGET)
 	cargo test -p mc1r1-shared --target $(HOST_TARGET)
+
+# Address-law gate (ledger #779): load-table anchor regressions + citation lint
+lint:
+	python3 ../tools/ghidra/load_table.py test
+	python3 ../tools/ghidra/cite_lint.py
 
 clean:
 	cargo clean

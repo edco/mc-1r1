@@ -364,11 +364,12 @@ order; each maps to the module that reworks if it fails):
 16. **TplCtx entry → flash-band pointer walk** (narrowed from #763/#764:
     the rec-id→service binding is **static code** — 171
     `ParamTbl<NNN>ValGetSvc` services, `rec_id = decimal(NNN)` as hex,
-    all on kit TplCtx `0x60394A08`; content = the flash descriptor bands
-    `0x012043B0..0x0120FD20+`, mirrored copy at RAM band
-    `0x6034_9140` = file `0x349140` — the `0x0134_9140` label was a
-    base-law artifact, law 8 audit #777; grid code tables **CLOSED
-    static** #778). Remaining probe
+    all on kit TplCtx `0x60394A08`; content = the descriptor bands
+    `f:0x12043B0..0x120FD20+` (RAM `0x6012_043B0..`), mirrored copy
+    `f:0x1349140..0x134DB60` (RAM `0x6013_49140..`, byte-identical
+    over 16 KiB #779) — the `0x6034_9140` label was itself a
+    base-law artifact (law 8 audit #777; #779 corrected it); grid
+    code tables **CLOSED static** #778). Remaining probe
     = live TplCtx `0x60394A08` walk: for each template slot (tplIdx used
     by the services + the `RecDefaultsFactoryInit` tplIdx set 3..7),
     read `pFields/pEntries/pRecDescs` and correlate `pFields` back to
@@ -385,7 +386,7 @@ order; each maps to the module that reworks if it fails):
 18. **CH10 stream-ctx object layout** (ledger #770 census): objects
     `0x2001_5930`/`0x605C_6190`/`0x6053_EA1C` live only in RAM
     bands (zero image content); the three literals sit adjacent at
-    flash `0x013256DC..E4` (codegen data band). Probe = live walk of
+    RAM `0x6032_56DC..E4` (codegen data band, #779 relabel). Probe = live walk of
     the objects (vtab cells, relay-dispatch arg shapes for
     `RelayObjectDispatchKind` kinds 0/1/2/5/9). Fails → static sweep
     of the 14 referencing sites' object-field offsets.
@@ -555,7 +556,14 @@ SD path).
    "`VA = fileoff + 0x01000000`" is an App0-overlay row, not App1. Data past
    `0x603565B0` is uninitialized BSS — claims there are §5.9 probe items,
    not image content. The word "twin" is retired: multi-view = one image
-   loaded at several rows (ledger #777 audit).
+   loaded at several rows (ledger #777 audit). **Enforcement (ledger
+   #779, the anti-relapse machinery):** prose is not the mechanism.
+   `tools/ghidra/load_table.py` (generated from the setup script) is the
+   single VA↔file authority — scan scripts import `va2file`/`file2va`,
+   never hand-code a base. File offsets are written `f:0x…`; bare `0x…`
+   = Ghidra VA and must resolve in a non-overlay block (cite_lint R5/R6/
+   R7). `make -C mc-1r1 lint` runs the anchor regressions + lint; it is
+   part of the commit gate. No new prose laws on this topic.
 
 ---
 
