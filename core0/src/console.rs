@@ -185,7 +185,10 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
             // (bulk pair). Software routing: the CFG-RAM words carry no
             // iface field (vendor law); EP0/config/descriptors are all
             // embassy-usb software. Enumeration is the probe.
-            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+            // Data mps 512: High Speed bulk (the host flags 64-byte HS
+            // bulk as "invalid maxpacket"; the vendor's HS composites
+            // use 512 B bulk too).
+            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 512);
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();
             lcd_trace(b"T:BUILT");
@@ -200,7 +203,10 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
         }
         _ => {
             // Composite MSC + CDC-ACM (3 ifaces, software-routed).
-            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+            // Data mps 512: High Speed bulk (the host flags 64-byte HS
+            // bulk as "invalid maxpacket"; the vendor's HS composites
+            // use 512 B bulk too).
+            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 512);
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();
             lcd_trace(b"T:BUILT");
