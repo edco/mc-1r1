@@ -565,6 +565,59 @@ pub unsafe fn trigger_dram_io_prog_page(chan: u32, trig8: bool) -> bool {
     true
 }
 
+/// Page count for a byte span (`SetDramIOProgSegPagesImpl 0x0112F420`):
+/// `(len + 0x3ff) >> 10`.
+#[inline]
+pub const fn seg_page_count(len: u32) -> u32 {
+    (len + 0x3FF) >> PAGE_SHIFT
+}
+
+/// Page-set execution law: the per-page loop runs only when
+/// `1 <= pages <= 0xc` (clamp 12; `pages > 0xc` SKIPS all sets and the
+/// trigger still fires — body rule).
+#[inline]
+pub const fn seg_pages_exec(pages: u32) -> bool {
+    pages >= 1 && pages <= 0xC
+}
+
+/// Page-rounded byte span of a segment (`CopyDramIOProgSegPagesImpl
+/// 0x0112F554` / `DmaKickDramIOProgSegPages 0x0112F48E` word law):
+/// `(len + addr + 0x3ff) & ~0x3ff − (addr & ~0x3ff)`.
+#[inline]
+pub const fn seg_span(addr: u32, len: u32) -> u32 {
+    ((addr + len + 0x3FF) & !PAGE_MASK) - (addr & !PAGE_MASK)
+}
+
+/// Set + trigger a segment's prog pages
+/// (`SetDramIOProgSegPagesImpl 0x0112EAA2`-family law): busy byte
+/// `BB0[2]` set → `pages = seg_page_count(len)`; when
+/// [`seg_pages_exec`] set per page `src+i*0x400 → dst+i*0x400` →
+/// **trigger always fires** (`trig8` = `fTrigger`) → busy clear.
+/// `false` = a page-set gate failed (trigger still fires, vendor law).
+///
+/// SAFETY: raw MMIO into the page-ctl window.
+#[inline]
+pub unsafe fn set_dram_io_prog_seg_pages(
+    chan: u32,
+    src: u32,
+    len: u32,
+    dst: u32,
+    trigger: bool,
+) -> bool {
+    let busy = reg_read(crate::sram::DSP_PROG_BUSY);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00 | 0x100);
+    let pages = seg_page_count(len);
+    let mut ok = true;
+    if seg_pages_exec(pages) {
+        for i in 0..pages {
+            ok &= set_dram_io_prog_page(chan, src + i * 0x400, dst + i * 0x400);
+        }
+    }
+    let trig_ok = trigger_dram_io_prog_page(chan, trigger);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00);
+    ok && trig_ok
+}
+
 // ---- Desc-list PROG writer (DspListedMemcpy 0x0112C0E0 / DspListKick
 // ---- 0x0112C20A / DspListFlush 0x0112C4F4 / StackWriteDramIOProg
 // ---- 0x0112C7B4, ledgers #335/#336, body rules, #730) ----
@@ -1265,5 +1318,27 @@ mod tests {
         assert_eq!(fill_ctl(0, 0x1000), 0); // &0xfff masks the chunk
         // NOP word law.
         assert_eq!(DSP_NOP_WORD, 0x10001);
+    }
+
+    #[test]
+    fn seg_page_laws() {
+        // Page count rounds up.
+        assert_eq!(seg_page_count(0), 0);
+        assert_eq!(seg_page_count(1), 1);
+        assert_eq!(seg_page_count(0x400), 1);
+        assert_eq!(seg_page_count(0x401), 2);
+        assert_eq!(seg_page_count(0x2FFF), 0xC);
+        assert_eq!(seg_page_count(0x3000), 0xC); // 12 pages
+        assert_eq!(seg_page_count(0x3001), 0xD);
+        // 13+ pages skip the set loop (trigger still fires).
+        assert!(seg_pages_exec(1));
+        assert!(seg_pages_exec(0xC));
+        assert!(!seg_pages_exec(0));
+        assert!(!seg_pages_exec(0xD));
+        // Page-rounded span law.
+        assert_eq!(seg_span(0x0, 0x400), 0x400);
+        assert_eq!(seg_span(0x100, 0x100), 0x400); // rounds to one page
+        assert_eq!(seg_span(0x400, 1), 0x400); // page base + 1 byte = one page
+        assert_eq!(seg_span(0x200, 0x600), 0x800);
     }
 }
