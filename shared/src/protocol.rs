@@ -122,6 +122,43 @@ pub const fn drain_release_bound(cnt: u32) -> u32 {
     (cnt + 2) / 4 + 1
 }
 
+// ---- CH5 slot-window write family (cross_core §5.3, ledger #746) ----------
+//
+// `idm1.bin` Capstone read of the `QueueSlot*` writer band
+// (`QueueSlotBlkWrite 0x0111EB54` … `QueueParamWordWrite 0x0111ECCC`):
+// every leaf is the same skeleton inside a `cpsid i` critical section —
+// base = `g_pdwQueueSlotBase` (`g_dwDspLaneAcqKit + 4`), guards
+// `base == 0 || idx >= 0x2000 || (base + idx*0x20) == 0`, busy gate
+// `word[7] & 0xF000_0000 == 0` (busy → reject counter at ctrl `+0xC`
+// `++`, no write), then ONE word leg, then `cpsie i`.
+//
+// **Stride pinned from bytes**: `adds.w r0, r3, r0, lsl #5` = slot
+// stride **0x20** (matches the §5.1 window table `idx*0x20`). The
+// decompiler's stride-8 readings in `QueueSlotPostTry` / `QueueSlotPtr`
+// are `SmplInfoObjBlk` struct-typing slips — raw bytes rule.
+
+/// Slot capacity (guard `idx >= 0x2000`).
+pub const SLOT_COUNT: u32 = 0x2000;
+
+/// Slot stride (bytes), from `lsl #5`.
+pub const SLOT_STRIDE: u32 = 0x20;
+
+/// The shift-group law: words 1/2 (offsets `0x04`/`0x08`) are stored
+/// **pre-shifted `<< 2`** (`lsls r2, #2` legs in `QueueSlotBlkWrite` and
+/// the single-word twins `QueueStampWordWrite 0x0111EBC2` /
+/// `QueueSlotPostB 0x0111EF32`); words 0/3/4 (offsets `0x00`/`0x10`/
+/// `0x14`, `QueueSlotPostA/C/D`, `QueueParamWordWrite`) store raw.
+#[inline]
+pub const fn slot_word_shifted(w: u32) -> u32 {
+    w << 2
+}
+
+/// Is offset `off` in a slot record one of the `<< 2` legs?
+#[inline]
+pub const fn slot_leg_shifted(off: u32) -> bool {
+    off == 0x04 || off == 0x08
+}
+
 // ---- CH8 ring accounting (LaneMsgRouteTry 0x011245D4, cross_core §8) ------
 
 /// CH8 audio-ring capacity / wrap mask (`0x3f`, 64 entries).
@@ -168,6 +205,21 @@ mod tests {
         // ring word vs doorbell-cell word: op sits at opposite ends.
         assert_eq!(ring_cmd(3, 0, 7), 3 | (7 << 0x10));
         assert_eq!(doorbell_word(3, 7), 0x300_0007);
+    }
+
+    #[test]
+    fn slot_window_write_laws() {
+        // Bytes-pinned geometry (lsl #5) vs the decompiler stride-8 slip.
+        assert_eq!(SLOT_STRIDE, 0x20);
+        assert_eq!(SLOT_COUNT, 0x2000);
+        // Shift-group law: words 1/2 << 2, words 0/3/4 raw.
+        assert_eq!(slot_word_shifted(0x1234_5678), 0x48D1_59E0);
+        assert_eq!(slot_word_shifted(1), 4);
+        assert!(slot_leg_shifted(0x04));
+        assert!(slot_leg_shifted(0x08));
+        assert!(!slot_leg_shifted(0x00));
+        assert!(!slot_leg_shifted(0x10));
+        assert!(!slot_leg_shifted(0x14));
     }
 
     #[test]
