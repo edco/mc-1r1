@@ -199,7 +199,7 @@ static STORAGE_QUIESCED: AtomicBool = AtomicBool::new(true);
 /// Set once the Core 1 bring-up greeting arrives on `HelloMailbox`. The
 /// probe window yields row 1 permanently to the greeting once seen, so
 /// the bring-up proof survives the 1 s probe repaints.
-static C1_GREETED: AtomicBool = AtomicBool::new(false);
+pub(crate) static C1_GREETED: AtomicBool = AtomicBool::new(false);
 
 /// Executed from relocated Core 0 ITCM (`0x0100_0040+`).
 #[link_section = ".itcm"]
@@ -213,6 +213,7 @@ fn itcm_show_banner(lcd: &mut LcdCh7) {
 
 #[embassy_executor::task]
 async fn display_task(mut lcd: LcdCh7) {
+    send_trace(b"T:DISPLAY").await;
     loop {
         match DISPLAY_CH.receive().await {
             DisplayCmd::WriteLine { row, len, buf } => {
@@ -262,14 +263,31 @@ fn fmt_c1_status() -> [u8; COLS] {
     l
 }
 
+/// Row-1 boot-trace marker (probe session): a task's marker proves that
+/// task was polled; console build-phase markers localize a hang inside the
+/// composite USB build. The C1 greeting wins row 1 permanently.
+pub(crate) async fn send_trace(label: &[u8]) {
+    let mut buf = [b' '; COLS];
+    let n = label.len().min(COLS);
+    buf[..n].copy_from_slice(&label[..n]);
+    let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf }).await;
+}
+
 #[embassy_executor::task]
 async fn c1_probe_task() {
     // Probe-session evidence window: show Core 1 liveness on row 1 for
     // 10 s after boot (heartbeat must increment ~1/ms → visible flicker),
     // then yield the row to panel events. A greeted Core 1 ends the
     // window immediately (the greeting is the stronger evidence).
+    send_trace(b"T:PROBE").await;
     for _ in 0..10 {
         if C1_GREETED.load(Ordering::Relaxed) {
+            // Redraw the greeting: the probe window's first C1R repaint
+            // overwrote it (latch law: the greeting wins row 1).
+            let mut line = [b' '; COLS];
+            let g = b"Hello from C1!";
+            line[..g.len()].copy_from_slice(g);
+            let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: line }).await;
             return;
         }
         let buf = fmt_c1_status();
@@ -280,6 +298,7 @@ async fn c1_probe_task() {
 
 #[embassy_executor::task]
 async fn core1_ipc_task() {
+    send_trace(b"T:IPC").await;
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     loop {
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
@@ -321,6 +340,7 @@ async fn core1_ipc_task() {
 
 #[embassy_executor::task]
 async fn power_monitor_task(mut pwr: PowerCtl) {
+    send_trace(b"T:POWER").await;
     let mut ticker = Ticker::every(Duration::from_millis(power::POLL_INTERVAL_MS));
     loop {
         ticker.next().await;
@@ -350,6 +370,7 @@ fn fmt_panel_event(ev: PanelEvent) -> [u8; COLS] {
 
 #[embassy_executor::task]
 async fn panel_task(mut panel: PanelCh4) {
+    send_trace(b"T:PANEL").await;
     let mut ticker = Ticker::every(Duration::from_millis(2));
     loop {
         ticker.next().await;

@@ -89,15 +89,11 @@ macro_rules! log {
 /// console loop runs beside `usb_dev.run()`.
 #[embassy_executor::task]
 pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedSd) {
-    // Boot-trace markers on row 1 (probe session): reaching "CONSOLE: BUILD"
-    // proves the task was polled; "CONSOLE UP" proves the composite device
-    // built and the D+ pull-up attach ran. Without them a dead task layer
-    // and a failed USB build look identical.
-    let _ = crate::DISPLAY_CH.send(crate::DisplayCmd::WriteLine {
-        row: 1,
-        len: 16,
-        buf: *b"CONSOLE: BUILD  ",
-    });
+    // Boot-trace markers on row 1 (probe session): each proves the task
+    // reached that build phase. A hang between markers is now localized
+    // (entry = task polled; BUILD-1 = Builder built; BUILD-2 = classes +
+    // build done; CONSOLE UP = composite built, attach pending in run()).
+    crate::send_trace(b"T:CONSOLE").await;
     let mut cfg = Config::new(0x0582, 0x022C); // Roland MC-101 ids
     cfg.manufacturer = Some("Roland");
     cfg.product = Some("MC-1R1 debug");
@@ -126,6 +122,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
         &mut control_buf,
     );
     builder.handler(&mut ctrl_handler);
+    crate::send_trace(b"T:BUILD-1").await;
 
     // if0: Mass Storage (bulk pair).
     usb::set_iface(0);
@@ -142,13 +139,10 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
 
     let mut dev = builder.build();
     let (mut tx, mut rx) = cdc.split();
+    crate::send_trace(b"T:BUILD-2").await;
     crate::log!("console up (composite MSC+CDC, 3 ifaces)");
     if !crate::C1_GREETED.load(core::sync::atomic::Ordering::Relaxed) {
-        let _ = crate::DISPLAY_CH.send(crate::DisplayCmd::WriteLine {
-            row: 1,
-            len: 16,
-            buf: *b"CONSOLE UP      ",
-        });
+        crate::send_trace(b"CONSOLE UP").await;
     }
 
     join(
