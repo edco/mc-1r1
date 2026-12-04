@@ -129,6 +129,32 @@ pub unsafe fn slot_busy(idx: usize) -> bool {
     reg_read(slot_cell(idx, STATUS_WORD)) & STATUS_BUSY_MASK != 0
 }
 
+/// Flags nibble law (`QueueSlotFlagsGet 0x0111EE12`, ledger #757):
+/// status-word **top nibble**, `word[7] >> 0x1c`. The vendor guards
+/// (`pool ptr != 0 && idx < 0x2000` → else 0) are the caller-side
+/// `slot_busy`-family checks; the pool-pointer null leg is a
+/// runtime-seeded table guard (§5.9 probe).
+#[inline]
+pub const fn slot_flags_nibble(status: u32) -> u32 {
+    status >> 0x1C
+}
+
+/// Status flags nibble of slot `idx` (`QueueSlotFlagsGet`).
+#[inline]
+pub unsafe fn slot_flags(idx: usize) -> u32 {
+    slot_flags_nibble(reg_read(slot_cell(idx, STATUS_WORD)))
+}
+
+/// Param word (`QueueSlotWordGet 0x0111EE30` twin): slot **word[5]**
+/// (`+0x14`), 0 when the pool/index guards fail.
+pub const PARAM_WORD: usize = 5;
+
+/// Param word of slot `idx` (`QueueSlotWordGet`).
+#[inline]
+pub unsafe fn slot_param_word(idx: usize) -> u32 {
+    reg_read(slot_cell(idx, PARAM_WORD))
+}
+
 /// Arm nibble of slot `idx` (`word[6] >> 0x1e`).
 #[inline]
 pub unsafe fn slot_arm(idx: usize) -> u32 {
