@@ -248,6 +248,75 @@ pub const fn tpl_set_clamp(v: i32, min: i32, max: i32) -> i32 {
     }
 }
 
+// ---- Tpl band tail (cross_core §10, ledger #759) --------------------------
+//
+// `TplRecRangeGate 0x010155B8`: the rec-desc range test for
+// `idx = fieldIdx` against the entry's rec-desc cell
+// (`pRecDescs[pEntries[tplIdx*0x10] u16 @+0xC * 6]`, u16 bounds
+// `+0` and `+2`) with the **boundary-exclusion law**: the gate passes
+// when `lo <= idx` **and** `idx != lo`, else when `hi <= idx` **and**
+// `idx != hi` (the pair test at `+0` is skipped when `lo == idx`,
+// then `+2` decides). `TplRecFieldsFlush 0x01015692` = defaults flush
+// over rec range `[rec[+0] .. rec[+4]]` (note: **`+4`** limit here,
+// `+2` in `TplFieldWriteEval`) — same accessor-write legs.
+// `TplMapFieldFillEval 0x010155DA` = fill from **static map tables**:
+// mode 7 pair = `(u16 @ idx*4 + 0x01041EF8, g_awSmpMapTabA_wE0[idx*2])`,
+// mode 8 = `(g_awSmpMapTabB, g_awSmpMapTabB_wE0)`, mode 9 =
+// `(g_awSmpMapTabC, g_awSmpMapTabC_wE0)`; negative runtime index ⇒
+// rec-desc leg (`rec[+0]..rec[+4]`); then the defaults-fill walk.
+// `TplFieldWireSpanScan 0x01016042`: consecutive-field budget scan —
+// widths = descriptor byte `0xE` **high** nibbles (the packer widths
+// #751), accumulate until `budget - total < width` (then
+// `*truncOut = width` and stop); consumed ≥ 1 ⇒ bracket post
+// `pfnPost(desc.wVal, {wPadA, bSel, bPad[0]}, startIdx, lastIdx, 1)`.
+// `TplKindPostDispatch 0x01015550` = `pfnPost(tplIdx, a, b, c, d, 0)`
+// then `entry[+8](a, b, c, d, e)`; `TplKindPostNotify2 0x01015594` =
+// `pfnPost(a, b, c, d, e, 2)`.
+
+/// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
+/// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
+#[inline]
+pub const fn tpl_rec_range_gate(idx: u32, lo: u16, hi: u16) -> bool {
+    let (mut f1, mut f2) = (lo as u32 <= idx, lo as u32 == idx);
+    if !f1 || f2 {
+        f1 = hi as u32 <= idx;
+        f2 = idx == hi as u32;
+    }
+    !f1 || f2
+}
+
+/// Wire-span budget scan (`TplFieldWireSpanScan` core loop, pure over
+/// pre-extracted widths): returns `(bytes_total, consumed,
+/// trunc_width)` — scan fields from 0, stop at the first width with
+/// `budget - total < width` (that width is the truncation report),
+/// consuming fields while `total < budget`. `consumed >= 1` is the
+/// bracket-post gate; the vendor then posts
+/// `pfnPost(wVal, sel-bytes, start, start + consumed - 1, 1)`.
+#[inline]
+pub const fn tpl_wire_span(widths: &[u32], budget: u32) -> (u32, u32, u32) {
+    let mut total = 0u32;
+    let mut consumed = 0u32;
+    let mut trunc = 0u32;
+    if budget == 0 {
+        return (0, 0, 0);
+    }
+    let mut i = 0;
+    while i < widths.len() {
+        let w = widths[i];
+        if budget - total < w {
+            trunc = w;
+            break;
+        }
+        total += w;
+        consumed += 1;
+        i += 1;
+        if total >= budget {
+            break;
+        }
+    }
+    (total, consumed, trunc)
+}
+
 // ---- Win-session relay records (cross_core §10, ledger #753) --------------
 //
 // `TplWinOpenA 0x0101FD0C` session record (`0x14` bytes): `+0x04`
@@ -498,5 +567,16 @@ mod tests {
         // Checksum: -sum & 0x7F (58+01 = 89 -> -89 & 0x7F = 0x27).
         assert_eq!(sysex_checksum(&[0x58, 0x01]), 0x27);
         assert_eq!(sysex_checksum(&[]), 0);
+        // Tpl band tail: boundary-exclusion range gate (vendor port).
+        assert!(tpl_rec_range_gate(1, 2, 8)); // below lo
+        assert!(tpl_rec_range_gate(2, 2, 8)); // == lo swaps legs
+        assert!(!tpl_rec_range_gate(3, 2, 8)); // interior fails
+        assert!(!tpl_rec_range_gate(8, 2, 8)); // == hi fails
+        assert!(tpl_rec_range_gate(2, 2, 2)); // lo == hi degenerate passes
+        // Wire-span budget scan: stop-and-report, bracket gate.
+        assert_eq!(tpl_wire_span(&[2, 2, 2], 5), (4, 2, 2));
+        assert_eq!(tpl_wire_span(&[4], 4), (4, 1, 0));
+        assert_eq!(tpl_wire_span(&[2, 2], 0), (0, 0, 0));
+        assert_eq!(tpl_wire_span(&[], 8), (0, 0, 0));
     }
 }
