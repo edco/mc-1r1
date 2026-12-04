@@ -301,6 +301,82 @@ pub const fn winses_quiet_close_word(start: u16) -> u32 {
     ((start as u32) << 0x10) | 0x9F91
 }
 
+// ---- SysEx 0x35E packet frame (cross_core §10, ledger #756) --------------
+//
+// `SysExPacketHeaderBuild 0x01014B74` frame (broadcast buf base
+// `+0x6C`, #755): `F0 41 dev` (3 bytes), then for ids `> 0x100`
+// **pad** = `(id - 1) / 256` zero data bytes, then `id & 0x7F`, then
+// the marker `0x12`; then the value `nbytes` deep from
+// `RecMapTabLookup(id)`: **7-bit mode** = MSB-first 7-bit lanes
+// `v >> ((n-1-i)*7) & 0x7F`; **8-bit mode** (flag arg set) = MSB-first
+// raw bytes. Return = total header length (3 + pad + 2 + nbytes).
+// `SysExPacketChecksumTerm 0x01014CA6`: sum the frame bytes after the
+// `F0 41 dev` header (zero-pad/id/marker legs skipped), append
+// `(-sum) & 0x7F` then the terminator `F7`. Kernel-side twins:
+// `SysexIntParamBuild 0x60327310`, `SysexChecksumScan 0x60327442`.
+
+/// SysEx status/ID prefix for the record relay family.
+pub const SYSEX_STATUS: u8 = 0xF0;
+pub const SYSEX_ID_BYTE: u8 = 0x41;
+pub const SYSEX_MARKER_12: u8 = 0x12;
+pub const SYSEX_EOT: u8 = 0xF7;
+
+/// Zero-pad count before the id byte (`SysExPacketHeaderBuild`: ids
+/// `> 0x100` pad `(id - 1) / 256` zero bytes; small ids pad 0).
+#[inline]
+pub const fn sysex_id_pad(id: u32) -> u32 {
+    if id > 0x100 {
+        (id - 1) / 256
+    } else {
+        0
+    }
+}
+
+/// Header length (`SysExPacketHeaderBuild` return):
+/// `3 + pad + 2 + nbytes` (dev byte, id + marker, value lanes).
+#[inline]
+pub const fn sysex_hdr_len(id: u32, nbytes: u32) -> u32 {
+    3 + sysex_id_pad(id) + 2 + nbytes
+}
+
+/// 7-bit value encoding (`SysExPacketHeaderBuild` 7-bit leg): the
+/// first `n` lanes = value MSB-first 7-bit bytes, rest zero.
+#[inline]
+pub const fn sysex_encode_7bit(v: u32, n: u32) -> [u8; 8] {
+    let mut out = [0u8; 8];
+    let mut i = 0;
+    while i < n && i < 8 {
+        out[i as usize] = ((v >> ((n - 1 - i) * 7)) & 0x7F) as u8;
+        i += 1;
+    }
+    out
+}
+
+/// 8-bit value encoding (8-bit leg): first `n` lanes = value
+/// MSB-first raw bytes, rest zero.
+#[inline]
+pub const fn sysex_encode_8bit(v: u32, n: u32) -> [u8; 8] {
+    let mut out = [0u8; 8];
+    let mut i = 0;
+    while i < n && i < 4 {
+        out[i as usize] = ((v >> ((n - 1 - i) * 8)) & 0xFF) as u8;
+        i += 1;
+    }
+    out
+}
+
+/// Checksum byte (`SysExPacketChecksumTerm`): `(-sum of bytes) & 0x7F`.
+#[inline]
+pub const fn sysex_checksum(bytes: &[u8]) -> u8 {
+    let mut sum: u8 = 0;
+    let mut i = 0;
+    while i < bytes.len() {
+        sum = sum.wrapping_add(bytes[i]);
+        i += 1;
+    }
+    (0u8).wrapping_sub(sum) & 0x7F
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -412,5 +488,15 @@ mod tests {
         assert_eq!(winses_close_word(5, 4, 4) & 0x2000, 0x2000);
         // Quiet-close word: start<<0x10 | 0x9F91.
         assert_eq!(winses_quiet_close_word(0x1234), 0x1234_9F91);
+        // SysEx 0x35E frame laws.
+        assert_eq!(sysex_id_pad(0x35E), 3);
+        assert_eq!(sysex_id_pad(0x7F), 0);
+        assert_eq!(sysex_hdr_len(0x35E, 2), 10);
+        assert_eq!(&sysex_encode_7bit(0x2C01, 2)[..2], &[0x58, 0x01]);
+        assert_eq!(&sysex_encode_7bit(0x5E, 1)[..1], &[0x5E]);
+        assert_eq!(&sysex_encode_8bit(0xABCD, 2)[..2], &[0xAB, 0xCD]);
+        // Checksum: -sum & 0x7F (58+01 = 89 -> -89 & 0x7F = 0x27).
+        assert_eq!(sysex_checksum(&[0x58, 0x01]), 0x27);
+        assert_eq!(sysex_checksum(&[]), 0);
     }
 }
