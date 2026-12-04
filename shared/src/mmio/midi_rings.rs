@@ -504,6 +504,68 @@ impl InjectState {
 
 // ---- Event-append preparator (ledger #788) ----
 //
+// The kit command byte arrives as a 4-byte event; the injector's
+// consumer chain (vtab word 0) is the relay-object dispatcher
+// (ledger #791, below).
+
+/// Device-ctx init law (`MidiDevCtxInit 0x600A3A7C`, ledger #791,
+/// pointer-registered boot init, 0 BL callers / 0 literals — the
+/// boot-table family). Per device ctx (A = `0x2001_95E8`, B =
+/// `0x2001_95E8+0x208`): `mode(+4) := 0`, `count(wd16[+0x206]) :=
+/// 0`, `vtab :=` ROM constant-table pointer (A `0x602A_5788`, B
+/// `0x602A_5794`); the A vtab rows `{0x0101B0A1, 0x0101B0A7}` and
+/// B row `{0x0101B0A7}` are **relay wrappers**: `movs r0, #9; b
+/// RelayObjectDispatchKind 0x01012E18` (band #234 plate law) — the
+/// consumer-chain legs of the #780 injector are relay **kind 9** =
+/// `QueueRecvSlotBlocking (g_dwSendQVtWord)` + tail
+/// `g_pfnEvTailCore1R` (tail path ParseSysexTemplate /
+/// DispatchTemplateTickA/B). The translator cell `0x6029_B2BC` (the
+/// pointer word `0x0101B0AD` of `MidiKitStatusTranslate`, #780) is
+/// written to RAM `0x2000_0CD4` in the same init.
+pub const MIDI_CTX_A: u32 = 0x2001_95E8;
+pub const MIDI_CTX_B: u32 = 0x2001_97F0; // ctx A + 0x208
+pub const MIDI_CTX_VTAB_A: u32 = 0x602A_5788;
+pub const MIDI_CTX_VTAB_B: u32 = 0x602A_5794;
+pub const MIDI_RELAY_KIND: u8 = 9;
+pub const MIDI_TRANSLATOR_CELL: u32 = 0x2000_0CD4;
+
+#[derive(Debug, Clone, Default)]
+pub struct MidiDevCtx {
+    /// `+4` injector mode gate.
+    pub mode: u8,
+    /// `wd16[+0x206]` ring count.
+    pub count: u16,
+    /// word 0: consumer vtable (the relay-kind-9 wrapper table).
+    pub vtab: u32,
+}
+
+impl MidiDevCtx {
+    /// The vendor init state of a device ctx (fresh, relay vtab).
+    pub const fn fresh(vtab: u32) -> Self {
+        MidiDevCtx { mode: 0, count: 0, vtab }
+    }
+}
+
+#[cfg(test)]
+mod devctx_tests {
+    use super::*;
+
+    #[test]
+    fn devctx_init_ledger_791() {
+        // ctx B sits 0x208 above ctx A (the init's add leg).
+        assert_eq!(MIDI_CTX_B - MIDI_CTX_A, 0x208);
+        // Fresh ctx = mode 0, count 0, relay vtab (mode 0 = the full
+        // dispatcher of the #780 injector law).
+        let c = MidiDevCtx::fresh(MIDI_CTX_VTAB_A);
+        assert_eq!((c.mode, c.count), (0, 0));
+        assert_eq!(c.vtab, MIDI_CTX_VTAB_A);
+        // The vtab rows land on RelayObjectDispatchKind (band #234)
+        // with arg 9 = QueueRecvSlotBlocking (g_dwSendQVtWord) +
+        // tail g_pfnEvTailCore1R.
+        assert_eq!(MIDI_RELAY_KIND, 9);
+    }
+}
+//
 // `MidiEventAppend 0x010133F6(ev, ctx)` sits directly below the
 // injector: dispatch on `ev[0] & 0xF` — `5` appends **3** data bytes,
 // `6` appends **2**, `7` performs no append and returns; other
