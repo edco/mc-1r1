@@ -686,6 +686,48 @@ pub const fn kit_combo_w(b: [u8; 4]) -> u16 {
     (b[2] as u16).wrapping_add((b[1] as u16).wrapping_mul(100))
 }
 
+// ---- App1 msg ring (ledger #797, register map §33) ----
+
+/// App1 msg-ring base (record slots, RAM data block):
+/// `MsgRingEmitSvc 0x6001D938` copies 8-byte records
+/// `{id i16, w u16, dw u32}` at `base + count*8`.
+pub const MSG_RING_BASE: u32 = 0x605C_4410;
+/// Ring control pair (RAM): `+0` head cursor, `+4` write count
+/// (`g_dwMsgRingDrainDi` / `g_dwMsgRingDrainDiB`).
+pub const MSG_RING_CTL: u32 = 0x602C_AD94;
+/// Slots (count modulo-wraps at `0x100`) and record stride.
+pub const MSG_RING_SLOTS: u32 = 0x100;
+pub const MSG_SLOT_BYTES: u32 = 8;
+
+/// Emit law (`MsgRingEmitSvc`): `next = (count + 1) % 0x100`;
+/// `next == head` ⇒ **ring full, record dropped** (no count store);
+/// else store the record at `count` and `count := next`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MsgEmit {
+    Stored,
+    Full,
+}
+
+/// Pure form of the emit gate (host-testable).
+pub const fn msg_emit_gate(head: u32, count: u32) -> (MsgEmit, u32) {
+    let next = (count + 1) % MSG_RING_SLOTS;
+    if next == head {
+        (MsgEmit::Full, count)
+    } else {
+        (MsgEmit::Stored, next)
+    }
+}
+
+/// Drain law (`MsgRingDrainDispatchSvc 0x6001DE38`): while
+/// `head != count`, copy the record at `head`, `head := (head+1) %
+/// 0x100`, dispatch via `MsgCmdDispatchSvc 0x6001DA18` (switch on
+/// the record id: idle class {0,1,2,3,4,8,0x18,0x19,0x27,0x28};
+/// id 5 sets the note bit `(w&0x7ff)>>3` in the bitmap at
+/// `0x605C_40B0`, id 6 clears it).
+pub const fn msg_drain_step(head: u32) -> u32 {
+    (head + 1) % MSG_RING_SLOTS
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -826,5 +868,19 @@ mod tests {
         assert_eq!(status_rec_w(0x81, [0x81, 0x40, 0, 0]), 0x40);
         assert_eq!(status_rec_w(0xB9, [0xB9, 3, 9, 0]), 9);
         assert_eq!(status_rec_w(0x8C, [0x8C, 1, 2, 3]), 0); // dw-only
+    }
+
+    #[test]
+    fn msg_ring_laws_ledger_797() {
+        // Emit gate: one slot kept free (next == head -> drop).
+        assert_eq!(msg_emit_gate(0, 254), (MsgEmit::Stored, 255));
+        assert_eq!(msg_emit_gate(0, 255), (MsgEmit::Full, 255)); // wrap full
+        assert_eq!(msg_emit_gate(5, 4), (MsgEmit::Full, 4)); // mid full
+        assert_eq!(msg_emit_gate(5, 100), (MsgEmit::Stored, 101));
+        // Drain cursor wraps at 0x100.
+        assert_eq!(msg_drain_step(255), 0);
+        assert_eq!(MSG_RING_SLOTS, 256);
+        assert_eq!(MSG_SLOT_BYTES, 8);
+        assert_eq!(MSG_RING_BASE, 0x605C_4410);
     }
 }
