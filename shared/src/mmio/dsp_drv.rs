@@ -345,6 +345,226 @@ pub unsafe fn dsp_flag_or_store(val: u32) {
     reg_write(0x4110_0004, reg_read(crate::sram::DSP_FLAG_WORD));
 }
 
+// ---- Typed data-memory sextet (#336 plate + live-db tab words, #729) ----
+//
+// `WriteDspMemory{Float,Fixed,Raw} 0x0112CEFC/CF C0/D038` + read twins over
+// the tab-of-tabs `g_adDspMem{Flt,Fix,Raw}{Base,Bound}Tab2D0/300/330/360/
+// 390/3C0` (uint[12] type entries, RAM-side 6-word chan sub-tables at
+// `0x0113_83xx..`). Live tab read: **types 0..5 carry data, 6..11 are all
+// null**; type 3 is chan-invariant; type-4 float has irregular per-chan
+// bases. Gate law (`0x2c7/0x2c8/0x2d3/0x2ce`): `chan <= 6`, `type < 0xC`,
+// base non-null, `bound > off` (word offset; the store is
+// `[base + off*4]`).
+
+/// Data-memory access kind (the three tab pairs).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MemKind {
+    Float,
+    Fixed,
+    Raw,
+}
+
+/// Per-(kind, type) region: 6 channel bases + the word bound.
+pub struct DspMemRegion {
+    pub bases: [u32; 6],
+    pub bound: u32,
+}
+
+/// Region table (live-db sub-table words, `0x011383F0..0x011386DC`):
+/// `type` must be `< 6`; `None` = the vendor base-null assert (0x2d3).
+#[inline]
+pub const fn mem_region(kind: MemKind, rtype: u32) -> Option<DspMemRegion> {
+    // The const fn mirrors the six sub-tables; irregular type-4 float
+    // bases are spelled out.
+    if rtype > 5 {
+        return None;
+    }
+    let bound: u32 = match (kind, rtype) {
+        (MemKind::Float, 0 | 1) | (MemKind::Fixed, 0 | 1) | (MemKind::Raw, 0 | 1) => 0x800,
+        (MemKind::Float, 2) => 0x600,
+        (_, 3) => 0x100,
+        (MemKind::Float, 4) => 0x200,
+        (_, 5) => 0x400,
+        _ => return None,
+    };
+    let bases = match (kind, rtype) {
+        (MemKind::Float, 0) => chan_tab(0x4140_0000, 0x10_0000),
+        (MemKind::Float, 1) => chan_tab(0x4141_0000, 0x10_0000),
+        (MemKind::Float, 2) => chan_tab(0x4142_0000, 0x10_0000),
+        (MemKind::Float, 3) => [0x4113_C000; 6],
+        (MemKind::Float, 4) => [0x411D_0000, 0x411D_8000, 0x4143_0000, 0x4153_0000, 0x4163_0000, 0x4173_0000],
+        (MemKind::Float, 5) => chan_tab(0x4111_4000, 0x4000),
+        (MemKind::Fixed, 0) => chan_tab(0x4140_2000, 0x10_0000),
+        (MemKind::Fixed, 1) => chan_tab(0x4141_2000, 0x10_0000),
+        (MemKind::Fixed, 2) => return None, // tab word 0
+        (MemKind::Fixed, 3) => [0x4113_D000; 6],
+        (MemKind::Fixed, 4) => return None, // tab word 0
+        (MemKind::Fixed, 5) => chan_tab(0x4111_5000, 0x4000),
+        (MemKind::Raw, 0) => chan_tab(0x4140_4000, 0x10_0000),
+        (MemKind::Raw, 1) => chan_tab(0x4141_4000, 0x10_0000),
+        (MemKind::Raw, 2) => return None, // tab word 0
+        (MemKind::Raw, 3) => [0x4113_E000; 6],
+        (MemKind::Raw, 4) => return None, // tab word 0
+        (MemKind::Raw, 5) => chan_tab(0x4111_6000, 0x4000),
+        (_, _) => return None,
+    };
+    Some(DspMemRegion { bases, bound })
+}
+
+const fn chan_tab(base: u32, stride: u32) -> [u32; 6] {
+    [
+        base,
+        base + stride,
+        base + 2 * stride,
+        base + 3 * stride,
+        base + 4 * stride,
+        base + 5 * stride,
+    ]
+}
+
+/// Gate + region resolution (pure): `chan <= 6`, `type < 0xC`, region
+/// live, `bound > off`. Returns the target cell address.
+#[inline]
+pub const fn mem_cell(kind: MemKind, chan: u32, rtype: u32, off: u32) -> Option<usize> {
+    match mem_region(kind, rtype) {
+        Some(r) if chan <= 6 && off < r.bound => Some(r.bases[chan as usize] as usize + (off as usize) * 4),
+        _ => None,
+    }
+}
+
+/// Write a typed data-memory word (`WriteDspMemory* 0x0112CEFC/0112CFC0/
+/// 0x0112D038`): `chan <= 6`, `type < 0xC`, live region, `bound > off` →
+/// `[base + off*4] = val`. `None` returns `false` (vendor asserts 0x2d3/
+/// 0x2ce + return).
+///
+/// SAFETY: raw MMIO into the BMC DSP data-memory windows.
+#[inline]
+pub unsafe fn write_mem(kind: MemKind, chan: u32, rtype: u32, off: u32, val: u32) -> bool {
+    match mem_cell(kind, chan, rtype, off) {
+        Some(cell) => {
+            reg_write(cell, val);
+            true
+        }
+        None => false,
+    }
+}
+
+/// Read a typed data-memory word (`ReadDspMemory* 0x0112D0B0/0112D1A4/
+/// 0x0112D238`): same gates; the float twin adds the **type-6 coef-slot
+/// fallback** (pass `rtype = 6` with the float kind: reads
+/// `coef_slot(chan, off)` slot[+0], bound = `coef_cnt(chan)`).
+///
+/// SAFETY: raw MMIO read of the BMC DSP data-memory windows.
+#[inline]
+pub unsafe fn read_mem(kind: MemKind, chan: u32, rtype: u32, off: u32) -> Option<u32> {
+    if kind == MemKind::Float && rtype == 6 {
+        // coef-slot fallback (0x0112D0B0, 0x2db-0x2ee).
+        if chan <= 5 && off < coef_cnt(chan) {
+            return Some(reg_read(coef_slot(chan, off)));
+        }
+        return None;
+    }
+    mem_cell(kind, chan, rtype, off).map(|cell| reg_read(cell))
+}
+
+// ---- Page band (CopyDramIOProgPage 0x0112CC10 / SetDramIOProgPage
+// ---- 0x0112CCEE / TriggerDramIOProgPage 0x0112CD62, #336/#729) ----
+
+/// `g_adDspCopyPageRegTab218` = `0x41104300 + chan*0x10000` (live tab).
+pub const COPY_PAGE_BASE: usize = 0x4110_4300;
+/// `g_adDspPageCtlRegTab234` = `0x41104200 + chan*0x10000` (live tab).
+pub const PAGE_CTL_BASE: usize = 0x4110_4200;
+/// DMA page size / alignment mask (`0x3ff` gates, 0x216–0x21a).
+pub const PAGE_SHIFT: u32 = 10;
+pub const PAGE_MASK: u32 = 0x3FF;
+/// Prog-page address bound (`0x3000` / `0x2fff` gates, 0x217/0x219/0x22d/0x22f).
+pub const PAGE_ADDR_MAX: u32 = 0x3000;
+
+/// Copy law (pure): `chan <= 5`, src/dst/len 0x400-aligned,
+/// `src+len <= 0x3000`, `dst+len <= 0x3000`.
+#[inline]
+pub const fn copy_page_gates(chan: u32, src: u32, len: u32, dst: u32) -> bool {
+    chan <= 5
+        && src & PAGE_MASK == 0
+        && dst & PAGE_MASK == 0
+        && len & PAGE_MASK == 0
+        && src + len <= PAGE_ADDR_MAX
+        && dst + len <= PAGE_ADDR_MAX
+}
+
+/// DMA page copy (`CopyDramIOProgPage 0x0112CC10`): gates → per 0x400-byte
+/// page: `[win] = src + i*0x400 | 0x10000`, `[win+4] = dst + i*0x400`,
+/// spin `[win+8] == 0` (bounded). `false` on gate fail or spin timeout.
+///
+/// SAFETY: raw MMIO into the BMC DSP page-copy window.
+#[inline]
+pub unsafe fn copy_dram_io_prog_page(chan: u32, src: u32, len: u32, dst: u32) -> bool {
+    if !copy_page_gates(chan, src, len, dst) {
+        return false;
+    }
+    let win = COPY_PAGE_BASE + (chan as usize) * REG_WIN_STRIDE;
+    for i in 0..(len >> PAGE_SHIFT) {
+        reg_write(win, src + i * 0x400 | 0x1_0000);
+        reg_write(win + 4, dst + i * 0x400);
+        let mut done = false;
+        for _ in 0..SPIN_CAP {
+            if reg_read(win + 8) == 0 {
+                done = true;
+                break;
+            }
+        }
+        if !done {
+            return false;
+        }
+    }
+    true
+}
+
+/// Page ctl word law (pure): `chan <= 5`, `off` 0x400-aligned `<= 0x2fff`,
+/// `wd` 0x400-aligned `<= 0x2fff` (gates 0x22b–0x22f); store
+/// `[ctl + (off>>10)*4] = wd | 0x80000000`.
+#[inline]
+pub const fn set_page_gates(chan: u32, off: u32, wd: u32) -> bool {
+    chan <= 5
+        && off & PAGE_MASK == 0
+        && wd & PAGE_MASK == 0
+        && off < PAGE_ADDR_MAX
+        && wd < PAGE_ADDR_MAX
+}
+
+/// Set a prog-page ctl word (`SetDramIOProgPage 0x0112CCEE`).
+///
+/// SAFETY: raw MMIO into the BMC DSP page-ctl window.
+#[inline]
+pub unsafe fn set_dram_io_prog_page(chan: u32, off: u32, wd: u32) -> bool {
+    if !set_page_gates(chan, off, wd) {
+        return false;
+    }
+    reg_write(
+        PAGE_CTL_BASE + (chan as usize) * REG_WIN_STRIDE + ((off >> PAGE_SHIFT) as usize) * 4,
+        wd | STOP_CTL,
+    );
+    true
+}
+
+/// Trigger the prog-page DMA (`TriggerDramIOProgPage 0x0112CD62`):
+/// `chan < 6` → `[ctl+0x40] = (trig8 ? 8 : 2) << 0x1c`. The vendor tail
+/// fires `IpcTxBytes 0x01124C5C` (CH6 notify, ctx `g_dwIpcChWd9da04`) —
+/// the Rust caller rides the CH6 TX lane leg for the notify.
+///
+/// SAFETY: raw MMIO into the BMC DSP page-ctl window.
+#[inline]
+pub unsafe fn trigger_dram_io_prog_page(chan: u32, trig8: bool) -> bool {
+    if chan >= 6 {
+        return false;
+    }
+    reg_write(
+        PAGE_CTL_BASE + (chan as usize) * REG_WIN_STRIDE + 0x40,
+        (if trig8 { 8 } else { 2 }) << 0x1C,
+    );
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -407,5 +627,47 @@ mod tests {
         assert!(!flag_gates(7, 0, 0));
         assert!(!flag_gates(0, 0x80, 0)); // flag & !0x7f
         assert!(!flag_gates(0, 0, 9));
+    }
+
+    #[test]
+    fn mem_region_table() {
+        // Live tab words: type-0 float = 0x41400000+chan*0x100000, bound 0x800.
+        let r = mem_region(MemKind::Float, 0).unwrap();
+        assert_eq!(r.bases[0], 0x4140_0000);
+        assert_eq!(r.bases[5], 0x4190_0000);
+        assert_eq!(r.bound, 0x800);
+        // Type 3 is chan-invariant.
+        let r3 = mem_region(MemKind::Raw, 3).unwrap();
+        assert_eq!(r3.bases[2], 0x4113_E000);
+        assert_eq!(r3.bound, 0x100);
+        // Dead regions: fixed/raw type 2 and 4, types 6..11.
+        assert!(mem_region(MemKind::Fixed, 2).is_none());
+        assert!(mem_region(MemKind::Raw, 4).is_none());
+        assert!(mem_region(MemKind::Float, 6).is_none());
+        // Irregular type-4 float list.
+        let r4 = mem_region(MemKind::Float, 4).unwrap();
+        assert_eq!(r4.bases[0], 0x411D_0000);
+        assert_eq!(r4.bases[2], 0x4143_0000);
+    }
+
+    #[test]
+    fn mem_cell_law() {
+        // [base + off*4]; bound-exclusive (bound <= off = assert leg).
+        assert_eq!(mem_cell(MemKind::Float, 1, 0, 3), Some(0x4150_0000 + 12));
+        assert_eq!(mem_cell(MemKind::Float, 0, 0, 0x800), None); // bound
+        assert_eq!(mem_cell(MemKind::Float, 7, 0, 0), None); // chan
+        assert_eq!(mem_cell(MemKind::Fixed, 5, 5, 0x3FF), Some(0x4112_9000 + 0xFFC));
+    }
+
+    #[test]
+    fn page_gates() {
+        assert!(copy_page_gates(5, 0x0, 0x3000, 0)); // full span exactly 0x3000
+        assert!(!copy_page_gates(6, 0, 0x400, 0)); // chan
+        assert!(!copy_page_gates(0, 0x100, 0x400, 0)); // align
+        assert!(!copy_page_gates(0, 0, 0x100, 0)); // len align
+        assert!(!copy_page_gates(0, 0x2C00, 0x800, 0)); // src+len > 0x3000
+        assert!(set_page_gates(0, 0x400, 0x2C00));
+        assert!(!set_page_gates(0, 0x2FFF, 0)); // bound
+        assert!(!set_page_gates(0, 0, 0x3000)); // wd bound
     }
 }
