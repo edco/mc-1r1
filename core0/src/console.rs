@@ -70,6 +70,11 @@ pub static LOG_TX_ON: AtomicBool = AtomicBool::new(false);
 /// Bulk-OUT packets received by the console loop (#822 row-1 probe).
 static RX_PKTS: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
 
+/// Console RX packet census (the durable row-1 census line, #823).
+pub fn rx_pkts() -> u32 {
+    RX_PKTS.load(Ordering::Relaxed)
+}
+
 struct BufWriter {
     buf: [u8; 256],
     n: usize,
@@ -241,25 +246,17 @@ async fn console_loop(
     while !usb::bus_configured() {
         Timer::after_millis(50).await;
     }
-    // #822 probe milestones: the console loop's progress is visible on
-    // row 1 (CFGD = gate passed; GREET = greeting write returned;
-    // Rxxxx = bulk-OUT packets received).
-    lcd_trace(b"CONS:CFGD   OK");
+    // #823: transient row-1 markers are overwritten by the 10 s census
+    // repaint, so the gate/counter state rides the census line instead
+    // (main.rs core1_ipc_task paints "S… U… R… G…").
     wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
-    lcd_trace(b"CONS:GREET  TX");
     let mut buf = [0u8; 64];
     let mut line = [0u8; 128];
     let mut llen = 0usize;
     while usb::bus_configured() {
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
-                let k = RX_PKTS.fetch_add(1, Ordering::Relaxed) + 1;
-                let mut mk = [b' '; 16];
-                mk[..8].copy_from_slice(b"CONS:RX ");
-                for (i, digit) in [(4u32, 1000u32), (5, 100), (6, 10), (7, 1)] {
-                    mk[i as usize] = b'0' + ((k / digit) % 10) as u8;
-                }
-                lcd_trace(&mk);
+                RX_PKTS.fetch_add(1, Ordering::Relaxed);
                 for &b in &buf[..n] {
                     if b == b'\n' || b == b'\r' {
                         if llen > 0 {

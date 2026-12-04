@@ -327,22 +327,34 @@ async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
     loop {
-        // Every ~10 s paint the raw mailbox seq words + the USB IRQ 20
-        // burst count: SEQ=0000 proves Core 1 never reached
-        // post_from_core1; a rising U-count with a dead timer = the
-        // documented IRQ-20 storm starving the SysTick time driver.
+        // Every ~10 s paint the console/USB census on the durable row:
+        // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ words prove Core 1
+        // post health, U counts USB IRQ 20 bursts, R counts console
+        // bulk-OUT packets (mod 16), G is the SET_CONFIG gate flag
+        // (#823: transient row-1 trace markers are overwritten by this
+        // line's repaint, so console state must ride the census itself).
         polls = polls.wrapping_add(1);
         if polls % 2000 == 1 {
-            let mut l = *b"SEQ=0000 U000000";
+            let mut l = *b"S0000 U000 R0 G0";
             let (seq, ack) = unsafe {
                 (
                     mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 4),
                     mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 8),
                 )
             };
-            hex4(seq, &mut l, 4);
+            hex4(seq, &mut l, 1);
             let _ = ack;
-            hex4(crate::usb::usb_irq_burst(), &mut l, 10);
+            let burst = crate::usb::usb_irq_burst();
+            for (i, d) in [(6usize, 0x100u32), (7, 0x10), (8, 1)] {
+                let n = (burst / d) % 16;
+                l[i + 1] = if n < 10 { b'0' + n as u8 } else { b'a' + (n - 10) as u8 };
+            }
+            let rx = crate::console::rx_pkts();
+            l[12] = {
+                let n = rx % 16;
+                if n < 10 { b'0' + n as u8 } else { b'a' + (n - 10) as u8 }
+            };
+            l[15] = if crate::usb::bus_configured() { b'1' } else { b'0' };
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
         }
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
