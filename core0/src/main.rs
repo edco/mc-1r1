@@ -729,27 +729,30 @@ unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) -> ! {
     let mut lcd = LcdCh7::new();
     lcd.init();
     lcd.write_line(0, tag);
-    let mut l1 = *b"CFSR=00000000   ";
-    hex8(cfsr, &mut l1, 5);
+    // 2-line display law: row 1 alternates the faulting address (BFAR if
+    // set, else MMFAR) and the stacked PC every ~2 s, so both critical
+    // words are readable on the two available rows.
+    let mut l1 = *b"ADDR=00000000   ";
+    hex8(far, &mut l1, 6);
+    let mut lpc = *b"PC =00000000    ";
+    hex8(pc, &mut lpc, 4);
     lcd.write_line(1, &l1);
-    let mut l2 = *b"ADDR=00000000   ";
-    hex8(far, &mut l2, 6);
-    lcd.write_line(2, &l2);
-    let mut l3 = *b"PC =00000000   ";
-    hex8(pc, &mut l3, 4);
-    lcd.write_line(3, &l3);
     lcd.flush();
 
     usb::force_disconnect();
 
     let mut pwr = PowerCtl::new();
+    let mut flip = false;
     loop {
         if pwr.poll_tick() {
             pwr.safe_shutdown(&mut lcd, || {});
         }
-        for _ in 0..100_000u32 {
+        for _ in 0..200_000u32 {
             core::hint::spin_loop();
         }
+        flip = !flip;
+        lcd.write_line(1, if flip { &lpc } else { &l1 });
+        lcd.flush();
     }
 }
 
