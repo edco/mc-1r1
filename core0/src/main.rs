@@ -304,17 +304,24 @@ async fn core1_ipc_task() {
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
         // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): when Core 1
         // raises its C-lane request bit0, post our peer marker.
-        unsafe {
-            if mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_C0)
-                & mc1r1_shared::mmio::ipc_lanes::HSK_REQUEST
-                != 0
-                && mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_D0)
-                    < mc1r1_shared::mmio::ipc_lanes::HSK_MARKER
-            {
-                mc1r1_shared::mmio::reg_write(
-                    mc1r1_shared::mmio::ipc_lanes::HSK_D0,
-                    mc1r1_shared::mmio::ipc_lanes::HSK_MARKER,
-                );
+        // Gated on the greeting (probe session law): this is Core 0's
+        // FIRST touch of the 0x4005_9000 lane window, so it must never
+        // ride the first poll batch — a bus fault here pre-display looks
+        // like a dead executor. The mailbox (0x0114_0800) is the proven
+        // channel; greet first, handshake second.
+        if C1_GREETED.load(Ordering::Relaxed) {
+            unsafe {
+                if mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_C0)
+                    & mc1r1_shared::mmio::ipc_lanes::HSK_REQUEST
+                    != 0
+                    && mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_D0)
+                        < mc1r1_shared::mmio::ipc_lanes::HSK_MARKER
+                {
+                    mc1r1_shared::mmio::reg_write(
+                        mc1r1_shared::mmio::ipc_lanes::HSK_D0,
+                        mc1r1_shared::mmio::ipc_lanes::HSK_MARKER,
+                    );
+                }
             }
         }
         // SAFETY: HelloMailbox is at fixed shared SRAM 0x0114_0800 and accessed
@@ -698,11 +705,43 @@ fn kernel_main() -> ! {
     });
 }
 
-unsafe fn fault_banner(tag: &[u8; 16]) -> ! {
-    usb::force_disconnect();
+/// Fault banner (probe session law): LCD FIRST (init + write before any
+/// peripheral touch), `force_disconnect` runs only after the banner is
+/// visible, and the display carries CFSR + MMFAR/BFAR + stacked PC so a
+/// fault self-reports its address. A faulting fault handler leaves the
+/// pre-fault display frozen — indistinguishable from a silent hang.
+unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) -> ! {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    #[inline(always)]
+    fn hex8(v: u32, buf: &mut [u8], at: usize) {
+        for i in (0..8).rev() {
+            buf[at + i] = HEX[((v >> (4 * i)) & 0xF) as usize];
+        }
+    }
+    // Reads of 0xE000_EDxx are always safe on Cortex-M4; the stacked frame
+    // is on the faulting stack (MSP at fault entry — our task context).
+    let cfsr = core::ptr::read_volatile(0xE000_ED28 as *const u32);
+    let mmfar = core::ptr::read_volatile(0xE000_ED34 as *const u32);
+    let bfar = core::ptr::read_volatile(0xE000_ED38 as *const u32);
+    let pc = core::ptr::read_volatile(sp.add(6));
+    let far = if cfsr & 0x8000 != 0 { bfar } else { mmfar };
+
     let mut lcd = LcdCh7::new();
+    lcd.init();
     lcd.write_line(0, tag);
+    let mut l1 = *b"CFSR=00000000   ";
+    hex8(cfsr, &mut l1, 5);
+    lcd.write_line(1, &l1);
+    let mut l2 = *b"ADDR=00000000   ";
+    hex8(far, &mut l2, 6);
+    lcd.write_line(2, &l2);
+    let mut l3 = *b"PC =00000000   ";
+    hex8(pc, &mut l3, 4);
+    lcd.write_line(3, &l3);
     lcd.flush();
+
+    usb::force_disconnect();
+
     let mut pwr = PowerCtl::new();
     loop {
         if pwr.poll_tick() {
@@ -714,23 +753,53 @@ unsafe fn fault_banner(tag: &[u8; 16]) -> ! {
     }
 }
 
+/// EXC_RETURN bit 2 picks MSP vs PSP for the pushed frame; the naked
+/// trampolines hand the frame pointer to the tagged banner dispatchers.
 #[no_mangle]
+#[unsafe(naked)]
 pub unsafe extern "C" fn HardFault_Handler() {
-    fault_banner(b"FAULT: HARDFAULT");
+    core::arch::naked_asm!(
+        "tst lr, #4",
+        "mrs  r0, PSP",
+        "it   eq",
+        "mrseq r0, MSP",
+        "b {h}",
+        h = sym hard_fault_with_sp,
+    )
+}
+
+unsafe extern "C" fn hard_fault_with_sp(sp: *const u32) -> ! {
+    fault_banner(sp, b"FAULT: HARDFAULT")
 }
 
 #[no_mangle]
+#[unsafe(naked)]
 pub unsafe extern "C" fn Default_Handler() {
+    core::arch::naked_asm!(
+        "tst lr, #4",
+        "mrs  r0, PSP",
+        "it   eq",
+        "mrseq r0, MSP",
+        "b {h}",
+        h = sym default_fault_with_sp,
+    )
+}
+
+unsafe extern "C" fn default_fault_with_sp(sp: *const u32) -> ! {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     let ipsr: u32;
     asm!("mrs {}, ipsr", out(reg) ipsr, options(nomem, nostack, preserves_flags));
     let mut msg = *b"FAULT: IRQ 0x00 ";
     msg[13] = HEX[((ipsr >> 4) & 0xF) as usize];
     msg[14] = HEX[(ipsr & 0xF) as usize];
-    fault_banner(&msg);
+    fault_banner(sp, &msg)
 }
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
-    unsafe { fault_banner(b"FAULT: PANIC    ") }
+    let sp: *const u32;
+    unsafe {
+        asm!("mrs {}, MSP", out(reg) sp, options(nomem, nostack, preserves_flags));
+        fault_banner(sp, b"FAULT: PANIC    ")
+    }
 }
