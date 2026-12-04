@@ -8,9 +8,11 @@
 //!   bit31, write `SwiReq` (the kernel-SWI doorbell sequence).
 //! - SMC1 CMD `+0x10`: the boot ROM / loader sequence is `=5 → poll → =0x16`
 //!   (DISPLAY.md §7 — implemented in `core0/src/loader.rs`).
-//! - Mailbox pair `+0x44` CMD / `+0x54` ACK (`KernelCtlMailboxCmdFire`,
-//!   census 34/33 refs — hot). The full fire/ack ordering rides that plate;
-//!   cells exposed here, sequence completes in the Phase 2 protocol band.
+//! - Mailbox pair `+0x44` CMD / `+0x54` ACK (`KernelCtlMailboxCmdFire`
+//!   0x0112D6C4, census 34/33 refs — hot): full fire/ack ordering CLOSED
+//!   2026-12-04 via #337 read-through — see [`mailbox_fire`] (ctl word
+//!   `cmd | ack<<0x1c | 0xC0000000`, strobe lane pair, ack word
+//!   `0x2009_B9C` bit-0 leg).
 
 use crate::ipc::{dmb, dsb};
 use crate::memmap::KERNEL_CTL_BASE;
@@ -97,4 +99,82 @@ pub unsafe fn swi_post(num: u32) -> bool {
 pub const fn irq_slot(n: usize) -> usize {
     assert!(n <= IRQ_SLOT_MAX);
     IRQ_SLOT_ARR + n * 4
+}
+
+// ---- Mailbox CMD/ACK fire (KernelCtlMailboxCmdFire 0x0112D6C4, #337) ------
+
+/// Mailbox port select (`fPortB`): which cell pair drives the command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Port {
+    /// Port B: ctl = `+0x54` (`MAILBOX_ACK` cell), strobe = `+0x50`
+    /// (`DMA_ACK_STROBE`).
+    B,
+    /// Port A: ctl = `+0x44` (`MAILBOX_CMD` cell), strobe = `+0x40`
+    /// (`DMA_CHAN_PORT`).
+    A,
+}
+
+/// Mailbox command fire (`KernelCtlMailboxCmdFire 0x0112D6C4`, ledger #337
+/// full read-through):
+///
+/// ```text
+/// 1. spin while (ctl & 0x8000_0000) — vendor yields via IpcTxBytes(ctx, 0x28, 1)
+/// 2. if ack_wait: pre-clear ack word 0x2009_B9C &= ~1
+/// 3. ctl word = cmd | ack_wait << 0x1c | 0xC000_0000
+/// 4. port B: strobe(+0x50) = port_word; ctl(+0x54) = ctl word
+///    port A: ctl(+0x44) = ctl word; strobe(+0x40) = port_word
+/// 5. if ack_wait: spin (ack word & 1), clear bit0, ctl = 0xC000_0000 (strobe tail)
+/// ```
+///
+/// The yield leg (1) rides the CH6 byte-IPC channel of the **vendor**
+/// kernel — in the Rust replacement the spin is plain-capped: returns
+/// `false` on spin cap exhaustion (observable behavior: command not fired).
+/// `ack_word` bit 0 is the mailbox ack leg of `g_dwDspAckWordB9C`
+/// (bit 4 = the DRAM-IO PROG ack, cross_core §7).
+#[inline]
+pub unsafe fn mailbox_fire(port: Port, port_word: u32, cmd: u32, ack_wait: bool) -> bool {
+    let (ctl_cell, strobe_cell) = match port {
+        Port::B => (MAILBOX_ACK, DMA_ACK_STROBE),
+        Port::A => (MAILBOX_CMD, DMA_CHAN_PORT),
+    };
+    // 1. busy spin (vendor ipc-yield leg replaced by capped spin).
+    for _ in 0..super::SPIN_CAP {
+        if reg_read(ctl_cell) & 0x8000_0000 == 0 {
+            break;
+        }
+    }
+    if reg_read(ctl_cell) & 0x8000_0000 != 0 {
+        return false;
+    }
+    // 2. ack pre-clear.
+    if ack_wait {
+        super::reg_clear(crate::sram::DSP_ACK_WORD, 1);
+    }
+    // 3. ctl word build.
+    let ctl = cmd | (u32::from(ack_wait) << 0x1c) | 0xC000_0000;
+    // 4. lane stores.
+    match port {
+        Port::B => {
+            reg_write(strobe_cell, port_word);
+            reg_write(ctl_cell, ctl);
+        }
+        Port::A => {
+            reg_write(ctl_cell, ctl);
+            reg_write(strobe_cell, port_word);
+        }
+    }
+    // 5. ack spin + clear + strobe tail.
+    if ack_wait {
+        for _ in 0..super::SPIN_CAP {
+            if reg_read(crate::sram::DSP_ACK_WORD) & 1 != 0 {
+                break;
+            }
+        }
+        if reg_read(crate::sram::DSP_ACK_WORD) & 1 == 0 {
+            return false;
+        }
+        super::reg_clear(crate::sram::DSP_ACK_WORD, 1);
+        reg_write(ctl_cell, 0xC000_0000);
+    }
+    true
 }

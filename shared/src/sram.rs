@@ -87,7 +87,9 @@ pub const LANE_BASE_LITERAL: usize = 0x2008_021C;
 
 // ---- CH7: DRAM-IO loader handshake ----------------------------------------
 
-/// DSP→core PROG ack word; **bit 4** = ack leg (cross_core §7).
+/// DSP→core ack word (`g_dwDspAckWordB9C`): **bit 4** = PROG ack leg
+/// (cross_core §7); **bit 0** = KernelCtl mailbox ack leg
+/// (`KernelCtlMailboxCmdFire 0x0112D6C4`, ledger #337).
 pub const DSP_ACK_WORD: usize = 0x2009_B9C;
 /// NOP fill source word cell (`g_dwDspFillSrcWdB88`, cross_core §7).
 pub const DSP_FILL_SRC: usize = 0x2009_B88;

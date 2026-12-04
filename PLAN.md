@@ -271,6 +271,27 @@ Historical list (the items that had to be discovered); statuses as of
    image (cross_core §13.3, mmio_register_map §2.1); only needed for
    software-triggered Core 1 warm restart; not used by stock cold boot.
 
+### 5.9 Probe agenda (PLAN §8 law 7(d) — the hardware-session checklist)
+
+Assumptions named in code, awaiting the next device session (in priority
+order; each maps to the module that reworks if it fails):
+
+1. **Flash probe of the boot contract** (`boot.rs` + Core 1 skeleton):
+   hello exchange must survive; then panel shows C1 alive. Fails → `boot.rs`.
+2. **`CORE1_TICK_RATE` writer value** (`sram.rs 0x2008_00DC`): Rust Core 0
+   writes sysclk (SysTick = core clock, CTRL clksrc bit); vendor writer is
+   xref-invisible. Fails → tick pump cadence only.
+3. **Wave-RAM zero extent** (`boot.rs 0x6180_0000 +0x0080_0000`): vendor
+   App0_UPD `0x6002_BF4C` writer extent unverified. Fails → `zero_wave_ram`.
+4. **CH2 peer responder**: Core 0's embassy-task poll of `HSK_C0` bit0
+   suffices for the boot handshake latency (no stir wiring yet).
+5. **op-9 cursor cell width** (`MboxWordPostB`): cursor taken as
+   `MBOX2_CURSOR` low byte + `&3` wrap; full pointer-array population
+   (`g_adMboxWordPtrs2008202C`) rides Phase 5 users.
+6. **`BOOT_HSK_WORD` set-side**: only the clear leg is xref-visible; Rust
+   never sets it. If stock Core 0 pairs with Rust Core 1, confirm the
+   handshake completes from the `0` state.
+
 ---
 
 ## 6. Knowledge map — where every answer lives
