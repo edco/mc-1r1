@@ -175,6 +175,53 @@ pub const fn flush_start(t: u32) -> u32 {
     }
 }
 
+/// Msg word builder (inverse of `msg_type`/`msg_byte`, the
+/// `MsgSend9Packet 0x0112041E` bfi law): `type | b1<<8 | b2<<16 |
+/// b3<<24`.
+#[inline]
+pub const fn msg_word(t: u32, b1: u8, b2: u8, b3: u8) -> u32 {
+    t | (b1 as u32) << 8 | (b2 as u32) << 16 | (b3 as u32) << 24
+}
+
+/// Chunk type law (`MsgSend9Packet 0x0112041E` disasm): a full 3-byte
+/// chunk = type 4; the final 1/2/3-byte tail = types 5/6/7.
+#[inline]
+pub const fn chunk_type(remaining: usize) -> u32 {
+    if remaining > 3 {
+        4
+    } else {
+        4 + remaining as u32
+    }
+}
+
+/// Packet a byte stream into msg-ring words (`MsgSend9Packet
+/// 0x0112041E` lane of `BootSvcPostB 0x01120404`, computed-jump body,
+/// disasm-pinned): full 3-byte chunks push type-4 words, the 1..3-byte
+/// tail pushes the type-5/6/7 word; then the vendor tail-jumps
+/// `IrqSlotStirPulse(0)` (slot 0 — the slot→vector table is Phase 5
+/// runtime data, so the kick is the caller's leg). Returns the push
+/// count.
+///
+/// SAFETY: raw shared-RAM msg-ring cells.
+pub unsafe fn msg_send9_packet(bytes: &[u8]) -> u32 {
+    let mut i = 0usize;
+    let mut npush = 0u32;
+    while bytes.len() - i > 3 {
+        msg_push(msg_word(4, bytes[i], bytes[i + 1], bytes[i + 2]));
+        i += 3;
+        npush += 1;
+    }
+    let tail = bytes.len() - i;
+    if tail >= 1 {
+        let b1 = bytes[i];
+        let b2 = if tail >= 2 { bytes[i + 1] } else { 0 };
+        let b3 = if tail >= 3 { bytes[i + 2] } else { 0 };
+        msg_push(msg_word(chunk_type(tail), b1, b2, b3));
+        npush += 1;
+    }
+    npush
+}
+
 /// Ingest one RX byte (`MidiRingIngestByte 0x0111FFBC`, IRQ-guarded).
 /// Full → **self-sync reset** `wr := rd` + `cnt := 0` + over++ and
 /// `false`; stored → wr/cnt/tot/high legs and `true`. Pair with the
@@ -395,5 +442,14 @@ mod tests {
         assert_eq!(flush_start(5), 0);
         assert_eq!(flush_start(6), 1);
         assert_eq!(flush_start(7), 0);
+        // Producer word + chunk law (MsgSend9Packet bfi legs).
+        assert_eq!(msg_word(4, 0x90, 0x3C, 0x00), 0x003C_9004);
+        assert_eq!(msg_type(msg_word(5, 0x7F, 0x40, 0)), 5);
+        assert_eq!(msg_byte(msg_word(6, 0xAB, 0xCD, 0), 0), 0xAB);
+        assert_eq!(msg_byte(msg_word(7, 0, 0, 0x12), 2), 0x12);
+        assert_eq!(chunk_type(9), 4);
+        assert_eq!(chunk_type(3), 7);
+        assert_eq!(chunk_type(2), 6);
+        assert_eq!(chunk_type(1), 5);
     }
 }
