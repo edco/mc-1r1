@@ -346,6 +346,14 @@ order; each maps to the module that reworks if it fails):
     consumer vs Rust pushes, `SAMPLE_ENABLE` seed, issued/peak/overflow
     accounting) is unobserved. Fails → `audio_rings` push leaf +
     `record` word stamp only.
+15. **`dsp_drv::drv_init` bootstrap on live silicon** (ledger #735
+    leaf, NOT wired into the Rust Core 1 boot): the vendor sequence
+    writes the debug-halt control byte `0xE000_E412 = 0x20`
+    (`DBHOLTCTL` semantics on this BMC core unobserved), enables NVIC
+    IRQ 18 (ISER0 `0x40000`), and seeds the kernel IRQ slots 8–0xd/0x17
+    with the ack ven code labels — effects on a shared / debug-attached
+    core are unproven. Rust keeps the leaf OFF until probed
+    single-stepped from the console. Fails → `dsp_drv::drv_init` only.
 
 ---
 
