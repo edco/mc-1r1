@@ -106,30 +106,13 @@ static RESET_EPOCH: AtomicU32 = AtomicU32::new(0);
 static EP_DIR_IN_MASK: AtomicU32 = AtomicU32::new(0);
 static EP_TYPE_WORDS: [AtomicU8; 15] = [const { AtomicU8::new(0) }; 15];
 static EP_MPS_WORDS: [AtomicU16; 15] = [const { AtomicU16::new(0) }; 15];
-/// CFG-RAM entry `bInterfaceNumber` per endpoint (bits [14:11] of the
-/// config word; set by `UsbDevice::set_iface` before each function's
-/// endpoints are allocated).
-static EP_IFACE_WORDS: [AtomicU8; 15] = [const { AtomicU8::new(0) }; 15];
-/// Total interface count written to `USB_IFACE_CFG` bits [26:24]
-/// (`UsbDevice::set_iface_count`). Single-interface (MSC-only) verified
-/// law `(1 << 24) | (1 << 2)`; the multi-interface generalization
-/// `(n_ifaces << 24) | (1 << 2)` is a field-semantics **probe item**
-/// (PLAN §5.9) — the field width is 3 bits, so at most 7 interfaces.
-static IFACE_COUNT: AtomicU8 = AtomicU8::new(1);
-/// CFG-RAM interface number stamped on endpoints allocated while this is
-/// set (`set_iface` before each function's endpoint allocations; the
-/// `builder` owns the device, so this is module state).
-static CURRENT_IFACE: AtomicU8 = AtomicU8::new(0);
-
-/// Stamp CFG-RAM interface `n` on endpoints allocated from here on.
-pub fn set_iface(n: u8) {
-    CURRENT_IFACE.store(n, Ordering::Relaxed);
-}
-
-/// Total interface count for `USB_IFACE_CFG` (see [`IFACE_COUNT`]).
-pub fn set_iface_count(n: u8) {
-    IFACE_COUNT.store(n.min(7), Ordering::Release);
-}
+// Interface-count / per-EP iface stamping probes (#811/#812) removed: the
+// vendor driver (capstone ground truth, kernel band `0x60023190`
+// `UsbApplyDescRecords`) shows `USB_IFACE_CFG` is the SCI-channel config
+// register (seven index/value fields at bits [19:2], PHY word [31:28]) —
+// there is NO interface-count field; composite (the vendor runs a 4-interface
+// audio+MIDI device on this controller) is software-routed by endpoint
+// address. CFG-RAM words carry no iface field either.
 
 // Pending EP0 SETUP state (latched by USB_IRQ_Handler)
 static SETUP_READY: AtomicBool = AtomicBool::new(false);
@@ -200,14 +183,10 @@ unsafe fn program_hw_ep_table(high_speed: bool) {
     wr32(USB_CFG_RAM_BASE + 0x00, 0x0120_0120);
     wr32(USB_CFG_RAM_BASE + 0x04, 64u32 << 19); // EP0: 64 bytes
 
-    // Interface count leg: verified single-interface value is
-    // `(1u32 << 24) | (1u32 << 2)`; generalizing the [26:24] field to the
-    // interface count is a probe item (PLAN §5.9) for the composite
-    // MSC + CDC-ACM debug build.
-    wr32(
-        USB_IFACE_CFG,
-        ((IFACE_COUNT.load(Ordering::Acquire) as u32) << 24) | (1u32 << 2),
-    );
+    // SCI-channel config register: the boot-verified constant. NOT an
+    // interface count (vendor ground truth: field [26:24] does not exist;
+    // writing iface counts here is what killed EP0 in the #811/#812 probes).
+    wr32(USB_IFACE_CFG, (1u32 << 24) | (1u32 << 2));
     wr32(USB_CFG, rd32(USB_CFG) | 0x18);
 
     let alloc = EP_ALLOC_MASK.load(Ordering::Acquire);
@@ -228,13 +207,12 @@ unsafe fn program_hw_ep_table(high_speed: bool) {
         } else {
             req_mps
         };
-        let iface = (EP_IFACE_WORDS[ep].load(Ordering::Relaxed) & 0xF) as u32;
+        // Vendor CFG-RAM word layout (UsbApplyDescRecords type-5 leg:
+        // `ep|dir<<4|type<<5|mps<<19`; iface/alt bits do not exist — the
+        // composite is routed by endpoint address in software).
         let word: u32 = (ep as u32)
             | (is_in << 4)
             | (ep_type << 5)
-            | (1 << 7) // bConfigurationValue = 1
-            | (iface << 11) // bInterfaceNumber
-            | (0 << 15) // bAlternateSetting = 0
             | (mps << 19);
         wr32(USB_CFG_RAM_BASE + slot * 4, word);
     }
@@ -669,7 +647,6 @@ impl UsbDevice {
         }
         EP_TYPE_WORDS[ep].store(ep_type as u8, Ordering::Relaxed);
         EP_MPS_WORDS[ep].store(max_packet_size, Ordering::Relaxed);
-        EP_IFACE_WORDS[ep].store(CURRENT_IFACE.load(Ordering::Relaxed), Ordering::Relaxed);
 
         Ok(EndpointInfo {
             addr: EndpointAddress::from_parts(ep, dir),

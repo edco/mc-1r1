@@ -9,9 +9,10 @@
 //! (8-byte header + payload, ≤ 512 B chunks per frame) until the
 //! terminator frame, then the line mode resumes.
 //!
-//! USB-layer assumptions pinned for the probe session (PLAN §5.9):
-//! composite CFG-RAM programming (`usb.rs` iface-count field) and the
-//! CDC endpoints' iface stamping (`set_iface` granularity).
+//! USB-layer law (vendor ground truth, kernel `UsbApplyDescRecords`
+//! `0x60023190`): the BMC is endpoint-centric — `USB_IFACE_CFG` is an
+//! SCI-channel register (no interface-count field) and CFG-RAM words
+//! carry no iface field; composites route in software by EP address.
 
 use core::cell::RefCell;
 use core::fmt::{self, Write};
@@ -102,11 +103,11 @@ macro_rules! log {
 // ---- Console task ------------------------------------------------------------
 
 /// Device-config probe ladder (PLAN §5.9 probe item #9):
-/// `0` = MSC-only (hardware-VERIFIED law: `USB_IFACE_CFG=(1<<24)`),
-/// `1` = CDC-ACM only (2 interfaces: `(2<<24)` — enumerates => the field
-/// = interface count and the composite killer is per-EP stamping; dies
-/// like the composite => the field encoding itself is the killer),
-/// `2` = composite MSC+CDC (3 interfaces, currently the EP0 killer).
+/// `0` = MSC-only (hardware-VERIFIED enumeration),
+/// `1` = CDC-ACM only (2 interfaces — the vendor driver proves the BMC
+/// routes composites by endpoint address; `USB_IFACE_CFG` keeps the
+/// boot-verified constant in every mode),
+/// `2` = composite MSC + CDC-ACM (3 interfaces).
 const DEV_MODE: u8 = 1;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
@@ -134,12 +135,10 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     let mut ctrl_handler = MscControlHandler::new();
     let mut cdc_state = State::new();
 
-    // Composite = 3 interfaces (MSC, CDC comm, CDC data); per-function
-    // iface stamps follow (usb.rs probe item covers the field semantics).
-    // Composite = 3 interfaces (MSC, CDC comm, CDC data) only under the
-    // probe flag; the MSC-only config uses the verified single-interface
-    // count (usb.rs law `(1 << 24) | (1 << 2)`).
-    usb::set_iface_count(match DEV_MODE { 0 => 1, 1 => 2, _ => 3 });
+    // Composite iface counts are pure software: the vendor runs a
+    // 4-interface audio+MIDI device on this controller with
+    // `USB_IFACE_CFG` at the boot-verified constant (no iface-count field
+    // exists — the #811/#812 generalization was the EP0 killer).
 
     let mut builder = Builder::new(
         usb,
@@ -154,7 +153,6 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
 
     // if0: Mass Storage (bulk pair) — absent in CDC-only mode.
     let msc_eps = if DEV_MODE != 1 {
-        usb::set_iface(0);
         let mut func = builder.function(0x08, 0x06, 0x50);
         let mut iface = func.interface();
         let mut alt = iface.alt_setting(0x08, 0x06, 0x50, None);
@@ -181,12 +179,9 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
         }
         1 => {
             // CDC-ACM only: comm iface 0 (notif-IN) + data iface 1
-            // (bulk pair). Stamping law probe: the class allocates the
-            // notif EP first, then the bulk pair; CURRENT_IFACE is 0 for
-            // ALL of them (per-EP stamping mid-class is impossible), so
-            // data EPs carry iface-0 stamps — enumeration (EP0/config
-            // read) is unaffected; bulk console traffic is the probe.
-            usb::set_iface(0);
+            // (bulk pair). Software routing: the CFG-RAM words carry no
+            // iface field (vendor law); EP0/config/descriptors are all
+            // embassy-usb software. Enumeration is the probe.
             let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();
@@ -201,8 +196,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
             .await;
         }
         _ => {
-            // Composite MSC + CDC-ACM (3 ifaces): the current EP0 killer.
-            usb::set_iface(1);
+            // Composite MSC + CDC-ACM (3 ifaces, software-routed).
             let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();

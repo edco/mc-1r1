@@ -319,15 +319,20 @@ order; each maps to the module that reworks if it fails):
    (Phase 5) is unobserved. Rust legs are spin-capped (bounded `Timeout`),
    so worst case is the busy accounting path. Fails → `doorbell` leaf only.
 9. **Composite USB / CDC-ACM debug console** (`core0/src/console.rs`,
-   `usb.rs`): (a) `USB_IFACE_CFG` bits [26:24] = interface count
-   generalization from the verified single-interface `(1<<24)|(1<<2)`;
-   (b) CFG-RAM per-EP `bInterfaceNumber` field (bits [14:11]) stamped per
-   function — CDC bulk endpoints carry iface 1 (class allocates all three
-   CDC endpoints in one shot, so the data-iface stamp can't be finer);
-   (c) the BMC controller's behavior on CDC-ACM class descriptors
-   (int-IN 8B mps, `Set_Line_Coding`/`Get_Line_Coding` class requests).
-   Fails → `usb.rs` `program_hw_ep_table` / `console_task` builder only;
-   the MSC path is untouched (iface 0, count 1 in `usb_msc_task`).
+   `usb.rs`) — **#813 vendor ground truth** (capstone, kernel
+   `UsbApplyDescRecords 0x60023190` + descriptor blob `0x602CA694`):
+   the BMC is **endpoint-centric** — the vendor runs a 4-interface
+   audio+MIDI composite with `0x4006_20FC` as an SCI-channel config
+   register (fields [19:2] channel enables, [31:28] PHY word: NO
+   interface-count field) and CFG-RAM words `ep|dir<<4|type<<5|mps<<19`
+   (no iface field). The #811/#812 `(n<<24)` + iface-stamp encodings
+   were the EP0 killers and are removed; `+0xFC` is the boot-verified
+   constant in every mode. Remaining probes: (a) CDC-ACM 2-iface and
+   (b) MSC+CDC 3-iface enumeration on the constant CFG (software EP
+   routing), (c) the int-IN notification EP + `Set_Line_Coding` class
+   requests (the vendor uses only bulk + iso EPs). Fails →
+   `console_task` builder / embassy class legs only; the MSC path is
+   untouched (verified 1-iface enumeration).
 10. **Send-publish copy**: `.NEW` → final copy runs at SD write speed
     (a 4 MiB C1A image costs ~2× transfer time); behavior of the FAT
     free-space path during repeated pushes unobserved. Fails →
