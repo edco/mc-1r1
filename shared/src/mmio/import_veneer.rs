@@ -79,6 +79,21 @@ pub const fn k2a_master_va(index: usize) -> u32 {
 /// the core-1 codec consumer chain (#781).
 pub const K2A_AUDIOCTL_MASTER_INDEX: usize = 200;
 
+/// The five App1 targets of the block (index order, Thumb bit
+/// intact; corpus names of the veneers: index 200 unnamed, 201
+/// `WavCtlHandshakeVeneer`, 202 `WavCtlPollVeneer`, 203
+/// `WavCtlInitVeneer`, 204 `WavCtlCommandVeneer`). The vendor
+/// names the import veneers after the **wave-control** service the
+/// kernel imports from App1 — the kernel's static face of the
+/// core-1 codec chain (#781/#789).
+pub const K2A_AUDIOCTL_TARGETS: [u32; 5] = [
+    0x6001_FBA1, // AudioCtlPollStateZeroSvc
+    0x6002_0A71, // AudioCtlHwInitCall
+    0x6001_F24F, // AudioCtlStateGet
+    0x6001_FE19, // AudioCtlCmdPump
+    0x6001_F9DD,
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -114,5 +129,12 @@ mod tests {
         assert_eq!(k2a_itcm_va(K2A_AUDIOCTL_MASTER_INDEX + 3), 0x0102_612E);
         assert_eq!(MASTER_K2A_LO - ITCM_K2A_LO, K2A_ROW_DELTA);
         assert_eq!(MASTER_K2A_HI - ITCM_K2A_HI, K2A_ROW_DELTA);
+        // Block targets (index 201/202/203/204 = the WavCtlHandshake/
+        // Poll/Init/Command veneers, names from the corpus).
+        assert_eq!(
+            K2A_AUDIOCTL_TARGETS,
+            [0x6001_FBA1, 0x6002_0A71, 0x6001_F24F, 0x6001_FE19, 0x6001_F9DD]
+        );
+        assert_eq!(veneer_target(0x0A71, 0x6002), K2A_AUDIOCTL_TARGETS[1]);
     }
 }
