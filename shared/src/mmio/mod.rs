@@ -23,6 +23,7 @@ pub mod dsp_lanes;
 pub mod ipc_lanes;
 pub mod ipc_queue;
 pub mod kernel_ctl;
+pub mod import_veneer;
 pub mod midi_rings;
 pub mod nvic;
 pub mod qspi0;

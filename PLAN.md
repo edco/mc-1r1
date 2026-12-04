@@ -531,7 +531,10 @@ SD path).
    (`tools/bl_callers.py` — the offset is **22 bits**: `hi & 0x3FF`,
    sign bit `0x200000`; masking `hi` to 11 bits sign-extends from the
    wrong bit, every backward call lands 4 MiB high, and whole call
-   families vanish into false "no BL callers" claims).
+   families vanish into false "no BL callers" claims). Import-veneer
+   bands are scanned by `tools/thunk_scan.py` (capstone ground truth:
+   `movw ip/movt ip/bx ip` windows over both load rows; self-tested in
+   `make lint`; #787).
    Sector-0 law: never modify OVL_APP0*, OVL_BOOTSTUB, BOOTROM, OVL alias
    segments. `toolchain_fingerprint_ac5.md` collects the Ghidra-12.1.2 API +
    bridge pitfalls (stale build cache → `touch` script; REST write timeouts
