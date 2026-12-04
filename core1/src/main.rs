@@ -120,6 +120,10 @@ fn core1_main() -> ! {
         mmio::reg_write(0xE000_E010, 7); // SYSTICK_CTRL: enable + irq + core clock
     }
 
+    // DspBootKick(1) (0x011227E0, ledger #320): the core-B DSP IPC mailbox
+    // kick word `0x4003_1030 = 1` (core A twin = 0x4000_2030).
+    unsafe { mmio::reg_write(0x4003_1030, 1) };
+
     // NVIC IRQ6 priority byte 0x10 (g_pdwNvicIprIrq6LitA 0x01101C54
     // = 0xE000_E006 + 0x400 fold -> 0xE000_E406, Core1BootInit late phase).
     // Enable (ISER) rides its Phase 5 stir consumer, like the vendor demo IRQ.

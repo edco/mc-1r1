@@ -104,3 +104,38 @@ pub unsafe fn link_status() -> u8 {
 pub unsafe fn gate_notify() {
     reg_set(GATE_LANE, GATE_NOTIFY);
 }
+
+// ---- CH6 byte-IPC TX legs (census: IpcTxPostClamp 0x0110286A,
+// IpcFlagAckCbFire 0x01102568 — writer-side mailbox, ledger #319) ----------
+
+/// TX length clamp ceiling (`IpcTxClampL1 0x011028A2`: len clamped to
+/// `0xFFFE`).
+pub const TX_LEN_CLAMP: u32 = 0xFFFE;
+
+/// Drain the peer-ack flag on lane 0 (`IpcTxDrainLoopL1 0x01102874`:
+/// `while (lane00 & 1) clear`). Returns `true` if an ack was pending
+/// (the vendor fires the hw-cb array entry on that leg — cb dispatch is
+/// the Phase 5 IRQ layer).
+#[inline]
+pub unsafe fn tx_drain_ack() -> bool {
+    let pending = reg_read(LANE0_PEER_ACK) & HSK_REQUEST != 0;
+    while reg_read(LANE0_PEER_ACK) & HSK_REQUEST != 0 {
+        reg_clear(LANE0_PEER_ACK, HSK_REQUEST);
+    }
+    pending
+}
+
+/// Post a TX transfer (`IpcTxPostClamp 0x0110286A`, after the ack drain +
+/// `DMB`): clamp `len` to `0xFFFE`, write cursor
+/// `TX_WR = TX_READ + 1 + len`, raise the request flag on `TX_WR` bit0.
+/// Byte payload copy rides the caller's RAM buffer (runtime cb array
+/// `0x2008_5F9C` family — Phase 5); this leaf executes the verified
+/// cursor/flag law.
+#[inline]
+pub unsafe fn tx_post_len(len: u32) {
+    dmb();
+    let len = len.min(TX_LEN_CLAMP);
+    let wr = reg_read(TX_READ_LANE).wrapping_add(1).wrapping_add(len);
+    reg_write(TX_WR_LANE, wr);
+    reg_set(TX_WR_LANE, HSK_REQUEST);
+}
