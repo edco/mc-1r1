@@ -2,7 +2,7 @@
 //!
 //! Source: `docs/mmio_register_map.md` §19 (ledger #777). Kernel band
 //! `0x6001ABB0..0x6001ADC8` (the `USB-ROUTER-INIT` of `8-track/8-TRACK.md`
-//! §9.6), App1 file twin verified at content level `0x0101ABB0..0x0101ADC8`
+//! §9.6), byte-verified at the SDRAM load row = `f:0x1ABB0..0x1ADC8`
 //! (leading `str 0 → 0x424C4500` + pool words = the documented register
 //! set; Ghidra labels in that span are blob-boundary artifacts — raw
 //! disassembly is ground truth). Every router write goes through the

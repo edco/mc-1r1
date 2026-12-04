@@ -403,6 +403,105 @@ pub unsafe fn msg_drain_fwd(boot_mode: bool) -> u32 {
     n
 }
 
+// ---- Event injector + kit translator (register map §20, ledger #780) ----
+//
+// Kernel `MidiEventInject 0x0101356A` (ITCM row; ctx = shared-SRAM
+// device object, pool literals `0x2001_97F0`/`0x2001_95E8`): a
+// 4-byte MIDI event leg lands in the ctx byte ring at `+5`, count at
+// `wd16[+0x206]`, mode gate at `+4` (ring capacity `0x200`).
+// Kit-side translator `MidiKitStatusTranslate 0x0101B0AC` (pointer-
+// registered at RAM `0x6029_B2BC`; no BL callers): command nibble
+// `2 ⇒ status 0xB0` (CC), `3 ⇒ status 0xD0` (Aftertouch), else the
+// byte passes through; the rewritten packet is injected via the
+// injector.
+
+/// Kit command byte → injected MIDI status (0 ⇒ the packet is
+/// rejected, nothing is injected).
+#[inline]
+pub const fn kit_status_translate(cmd: u8) -> Option<u8> {
+    match cmd >> 4 {
+        2 => Some(0xB0),
+        3 => Some(0xD0),
+        _ => Some(cmd & 0xF0),
+    }
+}
+
+/// Injector outcome (return value of `MidiEventInject`).
+pub const INJECT_OK: u8 = 1;
+pub const INJECT_RING: u8 = 3;
+
+/// Byte ring capacity (`wd16[+0x206] + 3 >= 0x200` ⇒ overflow).
+pub const INJECT_RING_CAP: u16 = 0x200;
+
+#[derive(Debug, Clone, Default)]
+pub struct InjectState {
+    /// ctx `+4` gate: 0 = full dispatcher, 1 = pitch-bend-only,
+    /// other = closed (`1` accepted only).
+    pub mode: u8,
+    /// ctx `wd16[+0x206]`: byte-ring write count.
+    pub count: u16,
+}
+
+impl InjectState {
+    /// Pure injector core (chain/vtab legs are I/O, not modeled).
+    /// `ev` = 4-byte event; `chain` = the consumer-chain result the
+    /// vendor returns for non-ring statuses (mode 0: 0xA8 byte[1] ==
+    /// 0xF6, mode 1 non-PB; mode-0 statuses outside the TBB table
+    /// (nibbles 2..0xF) always take the chain).
+    pub fn inject(&mut self, ev: [u8; 4], chain: u8) -> u8 {
+        if self.mode > 1 {
+            return 0;
+        }
+        let nib = ev[0] & 0x0F;
+        // Special triple leg (`0x0101364a`/`0x010135e0`, both modes):
+        // status 0xB4 + byte[1] == 0xF0 stores the 3 bytes at fixed
+        // slots +5/+6/+7 and stamps `wd16[+0x206] := 3` (no append).
+        if nib == 4 && ev[1] == 0xF0 {
+            self.count = 3;
+            return INJECT_OK;
+        }
+        // TBB dispatch on the LOW nibble `ev[0] & 0xF` (gate 1
+        // `tbb @0x0101358a`, gate 2 `tbb @0x010135ac`; note-on 0x90
+        // and note-off 0x80 share idx 0):
+        //   idx0 drop (return 0), idx4 triple/append, idx5 0xF6-gate
+        //   (byte[1] == 0xF6 => chain; else count := 0, return 0),
+        //   rest chain (vtab consumer). Gate 2 has no ring-append leg.
+        match nib {
+            0 => 0,
+            4 => {
+                if self.mode == 0 {
+                    self.append(&ev)
+                } else {
+                    chain
+                }
+            }
+            5 => {
+                if ev[1] == 0xF6 {
+                    chain
+                } else {
+                    self.count = 0;
+                    0
+                }
+            }
+            _ => chain,
+        }
+    }
+
+    /// Ring append leg (`0x01013658..69a`): capacity check
+    /// `count + 3 >= 0x200` ⇒ close mode + fail; else bytes 1..4
+    /// appended one at a time (store, index++, store, index++, store),
+    /// count += 3. No 0xF0 gate on this path.
+    fn append(&mut self, ev: &[u8; 4]) -> u8 {
+        if self.count.wrapping_add(3) >= INJECT_RING_CAP {
+            self.mode = 0; // mode byte := 0 on overflow
+            return 0;
+        }
+        let _ = (ev[1], ev[2], ev[3]); // store legs ring[+5..]
+        self.count = self.count.wrapping_add(3);
+        INJECT_RING
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -451,5 +550,36 @@ mod tests {
         assert_eq!(chunk_type(3), 7);
         assert_eq!(chunk_type(2), 6);
         assert_eq!(chunk_type(1), 5);
+    }
+
+    #[test]
+    fn kit_translate_and_injector() {
+        // Translator (ledger #780): nibble 2 => CC, nibble 3 => AT.
+        assert_eq!(kit_status_translate(0x25), Some(0xB0));
+        assert_eq!(kit_status_translate(0x37), Some(0xD0));
+        assert_eq!(kit_status_translate(0x91), Some(0x90));
+        // Closed gate.
+        let mut closed = InjectState { mode: 2, count: 0 };
+        assert_eq!(closed.inject([0x90, 0x3C, 0x7F, 0], 1), 0);
+        // Triple leg (both modes): 0xB4 + 0xF0 => count := 3.
+        let mut m1 = InjectState { mode: 1, count: 0 };
+        assert_eq!(m1.inject([0xB4, 0xF0, 0x40, 0x00], 1), INJECT_OK);
+        assert_eq!(m1.count, 3);
+        // Mode 0 TBB: idx0 drop (0x80 AND 0x90), idx4 append, idx5 gate.
+        let mut m0 = InjectState::default();
+        assert_eq!(m0.inject([0x80, 0x3C, 0x00, 0], 1), 0);
+        assert_eq!(m0.inject([0x90, 0x3C, 0x7F, 0x40], 1), 0); // low nibble 0 => drop
+        assert_eq!(m0.inject([0xA4, 0x40, 0x00, 0x10], 1), INJECT_RING); // idx4 append
+        assert_eq!(m0.count, 3);
+        assert_eq!(m0.inject([0xB4, 0xF0, 0x11, 0x22], 1), INJECT_OK);
+        assert_eq!(m0.count, 3); // triple stamps count := 3
+        assert_eq!(m0.inject([0xB5, 0xF6, 0, 0], 7), 7); // idx5 gate -> chain
+        assert_eq!(m0.inject([0xB5, 0x01, 0, 0], 7), 0); // idx5 else: count := 0
+        assert_eq!(m0.count, 0);
+        assert_eq!(m0.inject([0xC3, 0x10, 0, 0], 5), 5); // rest -> chain
+        // Ring overflow closes the gate.
+        let mut full = InjectState { mode: 0, count: 0x1FE };
+        assert_eq!(full.inject([0xA4, 0x10, 0, 0], 1), 0);
+        assert_eq!(full.mode, 0);
     }
 }

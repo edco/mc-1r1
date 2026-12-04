@@ -390,6 +390,14 @@ order; each maps to the module that reworks if it fails):
     the objects (vtab cells, relay-dispatch arg shapes for
     `RelayObjectDispatchKind` kinds 0/1/2/5/9). Fails → static sweep
     of the 14 referencing sites' object-field offsets.
+19. **MIDI device-ctx runtime state** (ledger #780): injector ctx
+    objects `0x2001_95E8`/`0x2001_97F0` (shared SRAM) are runtime-
+    initialized; the injector (`0x0101356A`) pins the layout
+    (`+4` mode, ring `+5`, `wd16[+0x206]` count, `[0]` vtable) and
+    the kit translator (`0x0101B0AC`) the producers, but live mode
+    value, ring content, and the vtable target consumer are
+    unobserved. Probe = live walk of both ctxs + the vtable at
+    `[[ctx]]`. Fails → static sweep of the vtable band only.
 
 ---
 
