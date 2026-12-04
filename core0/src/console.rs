@@ -101,13 +101,13 @@ macro_rules! log {
 
 // ---- Console task ------------------------------------------------------------
 
-/// Composite-CDC probe toggle (PLAN §5.9 probe item #9): the hardware-
-/// verified device law is MSC-only with `USB_IFACE_CFG=(1<<24)`. The
-/// 3-interface composite (MSC + CDC comm + CDC data, per-EP iface
-/// stamps) is the unverified extension. Set to `false` to bring up the
-/// proven MSC-only device: enumeration of THAT config pins the
-/// composite layer as the EP0 killer; a matching `-110` pins EP0/DMAC.
-const COMPOSITE_CDC: bool = false;
+/// Device-config probe ladder (PLAN §5.9 probe item #9):
+/// `0` = MSC-only (hardware-VERIFIED law: `USB_IFACE_CFG=(1<<24)`),
+/// `1` = CDC-ACM only (2 interfaces: `(2<<24)` — enumerates => the field
+/// = interface count and the composite killer is per-EP stamping; dies
+/// like the composite => the field encoding itself is the killer),
+/// `2` = composite MSC+CDC (3 interfaces, currently the EP0 killer).
+const DEV_MODE: u8 = 1;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
@@ -139,7 +139,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     // Composite = 3 interfaces (MSC, CDC comm, CDC data) only under the
     // probe flag; the MSC-only config uses the verified single-interface
     // count (usb.rs law `(1 << 24) | (1 << 2)`).
-    usb::set_iface_count(if COMPOSITE_CDC { 3 } else { 1 });
+    usb::set_iface_count(match DEV_MODE { 0 => 1, 1 => 2, _ => 3 });
 
     let mut builder = Builder::new(
         usb,
@@ -152,43 +152,70 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     builder.handler(&mut ctrl_handler);
     lcd_trace(b"T:BUILD-1");
 
-    // if0: Mass Storage (bulk pair).
-    usb::set_iface(0);
-    let mut func = builder.function(0x08, 0x06, 0x50);
-    let mut iface = func.interface();
-    let mut alt = iface.alt_setting(0x08, 0x06, 0x50, None);
-    let ep_out = alt.endpoint_bulk_out(None, 512);
-    let ep_in = alt.endpoint_bulk_in(None, 512);
-    drop(func);
+    // if0: Mass Storage (bulk pair) — absent in CDC-only mode.
+    let msc_eps = if DEV_MODE != 1 {
+        usb::set_iface(0);
+        let mut func = builder.function(0x08, 0x06, 0x50);
+        let mut iface = func.interface();
+        let mut alt = iface.alt_setting(0x08, 0x06, 0x50, None);
+        let ep_out = alt.endpoint_bulk_out(None, 512);
+        let ep_in = alt.endpoint_bulk_in(None, 512);
+        drop(func);
+        Some((ep_out, ep_in))
+    } else {
+        None
+    };
     lcd_trace(b"T:MSC");
 
-    if COMPOSITE_CDC {
-        // if1/if2: CDC-ACM console (the class allocates notif-IN + data bulk pair).
-        usb::set_iface(1);
-        let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
-        lcd_trace(b"T:CDC");
-
-        let mut dev = builder.build();
-        lcd_trace(b"T:BUILT");
-        let (mut tx, mut rx) = cdc.split();
-        crate::log!("console up (composite MSC+CDC, 3 ifaces)");
-        lcd_trace(b"CONSOLE UP");
-
-        join(
-            dev.run(),
-            console_loop(&mut tx, &mut rx, spawner, sd, Some((ep_out, ep_in))),
-        )
-        .await;
-    } else {
-        // Proven law config: MSC-only, IFACE_CFG=(1<<24), iface 0.
-        lcd_trace(b"T:NOCDC");
-        let mut dev = builder.build();
-        lcd_trace(b"T:BUILT");
-        crate::log!("console: MSC-only device (CDC probe law off)");
-        lcd_trace(b"MSC ONLY    ");
-        // Endpoints idle under StorageMode::Firmware (the `msc on` command
-        // channel lives on CDC); the device just needs to answer EP0.
-        dev.run().await;
+    match DEV_MODE {
+        0 => {
+            // Proven law config: MSC-only, IFACE_CFG=(1<<24), iface 0.
+            lcd_trace(b"T:NOCDC");
+            let mut dev = builder.build();
+            lcd_trace(b"T:BUILT");
+            crate::log!("console: MSC-only device (CDC probe law off)");
+            lcd_trace(b"MSC ONLY    ");
+            // Endpoints idle under StorageMode::Firmware (the `msc on`
+            // command channel lives on CDC); the device answers EP0.
+            dev.run().await;
+        }
+        1 => {
+            // CDC-ACM only: comm iface 0 (notif-IN) + data iface 1
+            // (bulk pair). Stamping law probe: the class allocates the
+            // notif EP first, then the bulk pair; CURRENT_IFACE is 0 for
+            // ALL of them (per-EP stamping mid-class is impossible), so
+            // data EPs carry iface-0 stamps — enumeration (EP0/config
+            // read) is unaffected; bulk console traffic is the probe.
+            usb::set_iface(0);
+            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+            lcd_trace(b"T:CDC");
+            let mut dev = builder.build();
+            lcd_trace(b"T:BUILT");
+            let (mut tx, mut rx) = cdc.split();
+            crate::log!("console: CDC-only device (2 ifaces)");
+            lcd_trace(b"CDC ONLY    ");
+            join(
+                dev.run(),
+                console_loop(&mut tx, &mut rx, spawner, sd, None),
+            )
+            .await;
+        }
+        _ => {
+            // Composite MSC + CDC-ACM (3 ifaces): the current EP0 killer.
+            usb::set_iface(1);
+            let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+            lcd_trace(b"T:CDC");
+            let mut dev = builder.build();
+            lcd_trace(b"T:BUILT");
+            let (mut tx, mut rx) = cdc.split();
+            crate::log!("console up (composite MSC+CDC, 3 ifaces)");
+            lcd_trace(b"CONSOLE UP");
+            join(
+                dev.run(),
+                console_loop(&mut tx, &mut rx, spawner, sd, msc_eps),
+            )
+            .await;
+        }
     }
 }
 
