@@ -531,7 +531,11 @@ Step 1 **landed 2026-12-04**: `shared/src/mmio/` + `shared/src/sram.rs`.)
 5. P6 swap matrix + WCET profiling.
 
 Open RE gaps, ranked by codegen dependency (updated 2026-12-04 — USB device
-MMIO, SD/MMC, and Sub-CPU input framing CLOSED in code, §5.1/§5.4/§5.5):
-**BMC DSP register semantics → DIN MIDI UART + codec init → 0x4004_8000
+MMIO, SD/MMC, and Sub-CPU input framing CLOSED in code, §5.1/§5.4/§5.5;
+**BMC DSP register semantics CLOSED in code** ledgers #727–#731: full
+`CBmcDspDrv` CH7 leaf surface in `mmio/{dram_io,dsp_drv}.rs` — coef/env
+band, literal x3 windows, data-memory sextet, page band, desc-list PROG
+writer, mappers, `drv_init` bootstrap; physical probes deferred §5.9
+#12/#13): **DIN MIDI UART + codec init → 0x4004_8000
 per-record field map (codegen item, cross_core §13.5) → SYSCTRL bitmasks
 (probe-only; cold-boot path documented).**
