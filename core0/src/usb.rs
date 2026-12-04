@@ -253,10 +253,16 @@ unsafe fn program_hw_ep_table(high_speed: bool) {
         };
         // Vendor CFG-RAM word layout (UsbApplyDescRecords type-5 leg:
         // `ep|dir<<4|type<<5|mps<<19`; iface/alt bits do not exist — the
-        // composite is routed by endpoint address in software).
+        // composite is routed by endpoint address in software) PLUS the
+        // configuration-enable bit (1<<7): mc-101-boot's hardware-proven
+        // CSW/READ data path (bulk IN!) programmed `1<<7` and its IN EPs
+        // were live (STAT bit 0x04 set after flush). Without it the slot
+        // stays inert: STAT reads 0000, no IRQs, the bulk-IN FIFO gate
+        // parks forever (#827; #813's capstone reading dropped this bit).
         let word: u32 = (ep as u32)
             | (is_in << 4)
             | (ep_type << 5)
+            | (1 << 7)
             | (mps << 19);
         wr32(USB_CFG_RAM_BASE + slot * 4, word);
     }
