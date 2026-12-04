@@ -245,5 +245,6 @@ pub unsafe fn enable_fpu() {
     let val = core::ptr::read_volatile(cpacr);
     core::ptr::write_volatile(cpacr, val | (0xF << 20));
     core::ptr::write_volatile(SCB_FPCCR as *mut u32, 0xC000_017A);
+    #[cfg(target_arch = "arm")]
     core::arch::asm!("dsb sy", "isb", options(nostack, preserves_flags));
 }

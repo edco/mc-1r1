@@ -151,6 +151,9 @@ pub unsafe fn slot_arm(idx: usize) -> u32 {
 #[inline]
 pub unsafe fn post_canonical(idx: u16, status_byte: u8) -> Post {
     if !slot_busy(idx as usize) {
+        // op-3 gate is slot **busy** required; free → drop-cnt++ + bail
+        // (`QueueSlotPostC 0x0111EF82`, cross_core §5.4/§5.5).
+        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
         return Post::Gate;
     }
     // spin: armed-idle
@@ -176,7 +179,7 @@ pub unsafe fn post_canonical(idx: u16, status_byte: u8) -> Post {
     reg_write(REQ_WORD, desc);
     reg_write(
         slot_cell(idx as usize, STATUS_WORD),
-        (status_byte as u32 | 4) << 0x1c,
+        crate::protocol::stamp_word(status_byte as u32),
     );
     reg_write(CMD_WORD, desc | 0x300_0000);
     dsb();
@@ -204,39 +207,50 @@ pub unsafe fn slot_wipe(idx: usize) {
 
 use crate::mmio::nvic;
 use crate::sram::{
-    CMD_RING, CMD_RING_COUNT, CMD_RING_ENTRIES, CMD_RING_HEAD, CMD_RING_MASK, DROP_CNT,
-    DSP_KICK_FLAG,
+    CMD_RING, CMD_RING_COUNT, CMD_RING_DROP, CMD_RING_HEAD, CMD_RING_HIGH, CMD_RING_MASK,
+    CMD_RING_TOT, DROP_CNT, DSP_KICK_FLAG, POST_CNT,
 };
+
+/// Encode a **ring** cmd word: `op | sub << 8 | slot << 0x10`
+/// (`DspCmdRingPush 0x011214C8` parameter law, ledger #318). Distinct from
+/// the doorbell-cell encoding in [`cmd_word`] — the consumer re-encodes.
+/// (Encoding lives in [`crate::protocol`], the pure-logic source of truth.)
+pub use crate::protocol::ring_cmd;
 
 /// Push an `(cmd, val)` pair onto the DSP cmd ring and kick the consumer
 /// (`DspCmdRingPush 0x011214C8` + `DspCmdStirKick 0x01121D10`, cross_core
 /// §5.4). All doorbell ops except the lane-acquire fast path ride this ring.
 ///
-/// Ring layout: 2048 entries × 8 B at [`CMD_RING`]; producer index head,
-/// consumer index tail (both `& 0x7ff`), count cell. The consumer
-/// (`DspCmdDrainDispatch 0x01121744`) advances tail/count under IRQ guard;
-/// this producer mirrors at head under IRQ guard.
+/// Verified producer law (#318 decompile): IRQ-guarded; full gate
+/// `(head+1) & 0x7ff == tail` → drop-cnt `0x2008_207C`++ + bail; else store
+/// `(cmd, val)` at `CMD_RING + head*8`, `head = (head+1) & 0x7ff`,
+/// fill-cnt `0x2008_2074`++, tot `0x2008_2080`++, high-water
+/// `max(0x2008_2078, cnt)`.
 ///
 /// `stir_vector` is the DSP-cmd-drain IRQ number — the vendor resolves slot
 /// 9 through the runtime table `g_abwIrqSlotVecTbl 0x6108_A4E0`
 /// (cross_core §9); Core 1 code owns that mapping.
 ///
-/// Returns `false` (and bumps the drop counter) when the ring is full.
+/// Returns `false` when the ring was full (drop leg taken).
 #[inline]
-pub unsafe fn ring_push(op: Op, slot: u16, val: u32, stir_vector: u16) -> bool {
+pub unsafe fn ring_push(cmd: u32, val: u32, stir_vector: u16) -> bool {
     let saved = nvic::irq_off();
-    let full = reg_read(CMD_RING_COUNT) >= CMD_RING_ENTRIES as u32;
-    let ok = !full;
-    if full {
-        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
-    } else {
-        let head = reg_read(CMD_RING_HEAD);
-        reg_write(CMD_RING + (head as usize) * 8, cmd_word(op, slot));
-        reg_write(CMD_RING + (head as usize) * 8 + 4, val);
-        reg_write(CMD_RING_HEAD, (head + 1) & CMD_RING_MASK);
+    let head1 = (reg_read(CMD_RING_HEAD) + 1) & CMD_RING_MASK;
+    let ok = head1 != reg_read(CMD_RING_TAIL);
+    if ok {
+        reg_write(CMD_RING + (reg_read(CMD_RING_HEAD) as usize) * 8, cmd);
+        reg_write(CMD_RING + (reg_read(CMD_RING_HEAD) as usize) * 8 + 4, val);
+        reg_write(CMD_RING_HEAD, head1);
         reg_write(CMD_RING_COUNT, reg_read(CMD_RING_COUNT).wrapping_add(1));
+        reg_write(CMD_RING_TOT, reg_read(CMD_RING_TOT).wrapping_add(1));
+        if reg_read(CMD_RING_COUNT) > reg_read(CMD_RING_HIGH) {
+            reg_write(CMD_RING_HIGH, reg_read(CMD_RING_COUNT));
+        }
+        // DspCmdStirKick leg: kick flag |= 1 + NVIC STIR slot 9.
         reg_write(DSP_KICK_FLAG, reg_read(DSP_KICK_FLAG) | 1);
         nvic::stir(stir_vector);
+    } else {
+        reg_write(CMD_RING_DROP, reg_read(CMD_RING_DROP).wrapping_add(1));
     }
     nvic::irq_on(saved);
     ok
@@ -274,133 +288,225 @@ use super::ipc_lanes::{hsk_ack_wait, hsk_post};
 /// §5.4 drain-loop rules).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Drain {
-    /// Ring empty; nothing consumed.
+    /// Ring empty (`head == tail` gate); nothing consumed.
     Idle,
-    /// Paused: a timed op (4/6) hit its spin cap → pause byte[0] = 1
-    /// (queue halted until [`drain_wait_release`]).
+    /// Timed op returned 2 (timeout arm) → pause byte[0] = 1 + post-cnt++
+    /// and the drain **stopped** (queue halted until [`drain_wait_release`]).
     Paused,
     /// Drained everything available.
     Drained,
 }
 
-/// Op dispatch for one ring entry (cross_core §5.4 op table). The `val`
-/// word is the producer leaf's status argument.
-///
-/// Ops 4/6 (`QueueSlotPostTry 0x0111EFFC` / `QueueSlotTimedSendC
-/// 0x0111F0B4`): the timed legs are documented (spin cap 1,000,000, the
-/// `status == 0x80000000 && (timer & 0x3ff) <= bound` timeout test) but the
-/// exact `val` packing of status/bound rides those plates — **probe item**;
-/// the consumer reports them busy (the vendor `busy-cnt++ + advance` leg)
-/// until the packing is read.
-unsafe fn dispatch(cmd: u32, val: u32, slot: u16) -> Post {
-    let idx = slot as usize;
-    let desc = cmd & 0xFFFF;
-    let stamp = (reg_read(MBOX2_CURSOR) | 4) << 0x1c; // stamp-byte leg, op-3 law
-    match cmd >> 0x18 {
-        // op 1/2: slot free gate (busy → drop-cnt++), stamp + doorbell post.
-        1 | 2 => {
-            if slot_busy(idx) {
-                reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
-                return Post::Gate;
-            }
-            reg_write(slot_cell(idx, STATUS_WORD), stamp);
-            reg_write(CMD_WORD, desc | if cmd >> 0x18 == 1 { 0x200_0000 } else { 0x100_0000 });
-            Post::Ok
+/// Outcome of one dispatched ring entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Entry {
+    /// Leaf executed; advance.
+    Done,
+    /// Timed op (4/6) returned 0 (busy gate) → busy-cnt++ + advance.
+    Busy,
+    /// Timed op (4/6) returned 2 (timeout arm) → pause + stop.
+    TimedOut,
+}
+
+/// Leaf: `QueueSlotPostA`/`PostB` (ops 1/2, `0x0111EEE2`/`0x0111EF32`,
+/// ledger #311): free gate (busy → drop-cnt `0x2008_1094`++ + bail), stamp
+/// `slot[7] = (mbox2 cursor byte | 4) << 0x1c`, doorbell bit31 spin, cmd
+/// `idx | tag`, post-cnt `0x2008_1090`++.
+unsafe fn post_a_b(idx: u16, tag: u32) {
+    if slot_busy(idx as usize) {
+        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+        return;
+    }
+    reg_write(
+        slot_cell(idx as usize, STATUS_WORD),
+        crate::protocol::stamp_word(reg_read(MBOX2_CURSOR) & 0xFF),
+    );
+    spin_bit31_clear(CMD_WORD);
+    reg_write(CMD_WORD, (idx as u32) | tag);
+    reg_write(POST_CNT, reg_read(POST_CNT).wrapping_add(1));
+}
+
+/// Leaf: op 4 `QueueSlotPostTry 0x0111EFFC` (#311). Returns vendor codes
+/// 1 posted / 2 timed-out / 0 busy-guard.
+unsafe fn post_try(idx: u16, status: u32, bound: u32) -> u32 {
+    if slot_busy(idx as usize) {
+        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+        return 0;
+    }
+    // vendor doorbell spin is unbounded here; capped for liveness (deviation
+    // noted: on cap exhaustion the entry re-advances via the Busy leg).
+    if !spin_bit31_clear(CMD_WORD) {
+        return 0;
+    }
+    if status == 0x8000_0000 && (reg_read(TIMER) & TIMER_MASK) <= bound {
+        return 2;
+    }
+    reg_write(slot_cell(idx as usize, STATUS_WORD), status);
+    dmb();
+    hsk_ack_wait();
+    reg_write(CMD_WORD, (idx as u32) | 0x200_0000);
+    hsk_post();
+    1
+}
+
+/// Leaf: op 5 `QueueSlotStatusWriteB 0x0111F070` (#312) — direct status
+/// store, no stamp byte.
+unsafe fn status_write_b(idx: u16, status: u32) {
+    if slot_busy(idx as usize) {
+        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+        return;
+    }
+    reg_write(slot_cell(idx as usize, STATUS_WORD), status);
+    spin_bit31_clear(CMD_WORD);
+    reg_write(CMD_WORD, (idx as u32) | 0x100_0000);
+}
+
+/// Leaf: op 6 `QueueSlotTimedSendC 0x0111F0B4` (#312). Vendor codes
+/// 1 posted/pass / 2 timed-out / 0 free-guard (slot **busy** required).
+unsafe fn timed_send_c(idx: u16, status: u32, bound: u32) -> u32 {
+    if !slot_busy(idx as usize) {
+        reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+        return 0;
+    }
+    if slot_arm(idx as usize) != ARM_TIMED {
+        reg_write(REQ_WORD, idx as u32);
+        dmb();
+        spin_bit31_clear(DSP_BUSY);
+    }
+    // desc = idx: the `(desc & 0x80000000) != 0 -> 1` pass leg is inert for
+    // 16-bit slots (plate law), so it never fires here.
+    if !spin_bit31_clear(CMD_WORD) {
+        return 0;
+    }
+    if status == 0x8000_0000 && (reg_read(TIMER) & TIMER_MASK) <= bound {
+        return 2;
+    }
+    reg_write(slot_cell(idx as usize, STATUS_WORD), status);
+    dmb();
+    hsk_ack_wait();
+    reg_write(CMD_WORD, (idx as u32) | 0x300_0000);
+    hsk_post();
+    1
+}
+
+/// Leaf: op 9 word mailbox (`MboxWordPostB 0x01121424`, cross_core §5.4):
+/// `**(g_adMboxWordPtrs2008202C[cursor]) = val`, cursor `= (cursor+1)&3`,
+/// tot `0x2008_2040`++.
+unsafe fn mbox_word(val: u32) {
+    let cursor = reg_read(MBOX2_CURSOR) & 3;
+    let ptr = reg_read(MBOX_WORD_PTRS + (cursor as usize) * 4) as usize;
+    reg_write(ptr, val);
+    reg_write(MBOX2_CURSOR, (cursor + 1) & 3);
+    reg_write(MBOX_WORD_TOT, reg_read(MBOX_WORD_TOT).wrapping_add(1));
+}
+
+/// Dispatch one ring entry (`DspCmdDrainDispatch 0x01121744` switch,
+/// ledger #318 full decompile): ring cmd word `op = cmd & 0xff`,
+/// `slot = cmd >> 0x10`, `sub = (cmd & 0xffff) >> 8`; `val` = status word.
+/// Ops 1/2/3/7/8 take only the slot; 5 `(slot, val)`; 4/6 `(slot, val,
+/// sub)` timed with the 1,000,000-iteration spin cap; 9 `MboxWordPostB(val)`.
+unsafe fn dispatch(op: u8, slot: u16, sub: u8, val: u32) -> Entry {
+    if slot > SLOT_COUNT as u16 - 1 {
+        return Entry::Done; // vendor idx guard: silent bail, advance.
+    }
+    match op {
+        1 => { post_a_b(slot, 0x200_0000); Entry::Done }
+        2 => { post_a_b(slot, 0x100_0000); Entry::Done }
+        3 => {
+            post_canonical(slot, (reg_read(MBOX2_CURSOR) & 0xFF) as u8);
+            Entry::Done
         }
-        // op 3: canonical sequence; the stamp byte is the mbox-2 cursor.
-        3 => post_canonical(slot, reg_read(MBOX2_CURSOR) as u8),
-        // op 5: direct status write, no stamp byte.
-        5 => {
-            reg_write(slot_cell(idx, STATUS_WORD), val);
-            reg_write(CMD_WORD, desc | 0x100_0000);
-            Post::Ok
-        }
-        // op 4/6: timed legs — packing probe item (see doc).
-        4 | 6 => Post::Gate,
-        // op 7: doorbell spin + idx|0x4000000 (slot busy required).
+        4 => match post_try(slot, val, sub as u32) {
+            1 => Entry::Done,
+            2 => Entry::TimedOut,
+            _ => Entry::Busy,
+        },
+        5 => { status_write_b(slot, val); Entry::Done }
+        6 => match timed_send_c(slot, val, sub as u32) {
+            1 => Entry::Done,
+            2 => Entry::TimedOut,
+            _ => Entry::Busy,
+        },
+        // op 7: doorbell spin + idx|0x4000000 (QueueSlotPostD, §5.4 table).
         7 => {
-            if !slot_busy(idx) {
-                return Post::Gate;
+            if spin_bit31_clear(CMD_WORD) {
+                reg_write(CMD_WORD, (slot as u32) | 0x400_0000);
             }
-            if !spin_bit31_clear(CMD_WORD) {
-                return Post::Timeout;
-            }
-            reg_write(CMD_WORD, desc | 0x400_0000);
-            Post::Ok
+            Entry::Done
         }
-        // op 8: wipe — doorbell spin, CH2 ack legs, REQ-clear spin, clear.
+        // op 8: wipe (QueueSlotWipeD, §5.4 table): doorbell spin, CH2 ack
+        // leg, idx|0x4000000, DMB, CH2 post, REQ bit31-clear spin, slot[7]=0.
         8 => {
-            if !slot_busy(idx) {
-                return Post::Gate;
-            }
-            if !spin_bit31_clear(CMD_WORD) {
-                return Post::Timeout;
-            }
-            if !hsk_ack_wait() {
-                return Post::Timeout;
-            }
-            reg_write(CMD_WORD, desc | 0x400_0000);
-            dmb();
-            hsk_post();
-            for _ in 0..SPIN_CAP {
-                if reg_read(REQ_WORD) & 0x8000_0000 == 0 {
-                    break;
+            if spin_bit31_clear(CMD_WORD) {
+                hsk_ack_wait();
+                reg_write(CMD_WORD, (slot as u32) | 0x400_0000);
+                dmb();
+                hsk_post();
+                for _ in 0..SPIN_CAP {
+                    if reg_read(REQ_WORD) & 0x8000_0000 == 0 {
+                        break;
+                    }
                 }
             }
-            slot_wipe(idx);
-            Post::Ok
+            slot_wipe(slot as usize);
+            Entry::Done
         }
-        // op 9: word mailbox (IRQ-guarded by the drain loop, cross_core §5.4).
-        9 => {
-            let cursor = reg_read(MBOX2_CURSOR) & 3;
-            let ptr = reg_read(MBOX_WORD_PTRS + (cursor as usize) * 4) as usize;
-            reg_write(ptr, val);
-            reg_write(MBOX2_CURSOR, (cursor + 1) & 3);
-            reg_write(MBOX_WORD_TOT, reg_read(MBOX_WORD_TOT).wrapping_add(1));
-            Post::Ok
-        }
-        _ => Post::Gate,
+        // op 9: word mailbox (val).
+        9 => { mbox_word(val); Entry::Done }
+        _ => Entry::Done,
     }
 }
 
 /// Consume the cmd ring (the vendor stir-kick drain, `DspCmdDrainDispatch
-/// 0x01121744`, cross_core §5.4): pause gate → per-entry dispatch → busy /
-/// timeout / drop accounting → IRQ-guarded tail advance
-/// (`tail = (tail+1) & 0x7ff`, `cnt--`).
+/// 0x01121744`, #318): pause byte[0] gate → `head == tail` empty gate →
+/// IRQ-guarded pair pop at tail → op dispatch → on timeout pause byte[0]=1 +
+/// post-cnt `0x2008_2088`++ + **stop**; on busy busy-cnt `0x2008_2084`++;
+/// advance (only while `head != tail`): IRQ-guarded `tail = (tail+1) &
+/// 0x7ff`, `cnt--`.
 pub unsafe fn drain_dispatch() -> Drain {
     // pause byte g_dwDspPostCntB20082068[0] != 0 → queue halted.
     if reg_read(DRAIN_PAUSE) & 0xFF != 0 {
         return Drain::Paused;
     }
     loop {
-        let cnt = reg_read(CMD_RING_COUNT);
-        if cnt == 0 {
+        // empty gate: head == tail (the vendor does NOT use the count cell
+        // for emptiness — count is bookkeeping only).
+        if reg_read(CMD_RING_HEAD) == reg_read(CMD_RING_TAIL) {
             return Drain::Drained;
         }
-        let tail = reg_read(CMD_RING_TAIL);
-        let cell = CMD_RING + (tail as usize) * 8;
-        let cmd = reg_read(cell);
-        let val = reg_read(cell + 4);
 
-        match dispatch(cmd, val, (cmd & 0xFFFF) as u16) {
-            Post::Timeout => {
-                // timed op spin-cap: pause byte[0] = 1, post-cnt++, stop.
+        // IRQ-guarded pop of the (cmd, val) pair at tail.
+        let tail = reg_read(CMD_RING_TAIL);
+        let (cmd, val) = {
+            let saved = nvic::irq_off();
+            let cell = CMD_RING + (tail as usize) * 8;
+            let pair = (reg_read(cell), reg_read(cell + 4));
+            nvic::irq_on(saved);
+            pair
+        };
+        let op = (cmd & 0xFF) as u8;
+        let slot = (cmd >> 0x10) as u16;
+        let sub = ((cmd >> 8) & 0xFF) as u8;
+
+        match dispatch(op, slot, sub, val) {
+            Entry::TimedOut => {
                 reg_write(DRAIN_PAUSE, 1);
                 reg_write(DRAIN_POST_CNT, reg_read(DRAIN_POST_CNT).wrapping_add(1));
                 return Drain::Paused;
             }
-            Post::Gate => {
-                // vendor busy leg: busy-cnt++ + advance.
+            Entry::Busy => {
                 reg_write(DRAIN_BUSY_CNT, reg_read(DRAIN_BUSY_CNT).wrapping_add(1));
             }
-            Post::Ok => {}
+            Entry::Done => {}
         }
 
-        // advance under IRQ guard (cross_core §5.4).
-        let saved = nvic::irq_off();
-        reg_write(CMD_RING_TAIL, (tail + 1) & CMD_RING_MASK);
-        reg_write(CMD_RING_COUNT, reg_read(CMD_RING_COUNT).saturating_sub(1));
-        nvic::irq_on(saved);
+        // advance leg, guarded (head may have moved during the leaf).
+        if reg_read(CMD_RING_HEAD) != reg_read(CMD_RING_TAIL) {
+            let saved = nvic::irq_off();
+            reg_write(CMD_RING_TAIL, (reg_read(CMD_RING_TAIL) + 1) & CMD_RING_MASK);
+            reg_write(CMD_RING_COUNT, reg_read(CMD_RING_COUNT).saturating_sub(1));
+            nvic::irq_on(saved);
+        }
     }
 }
 

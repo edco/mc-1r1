@@ -54,6 +54,13 @@ pub const CMD_RING_MASK: u32 = 0x7FF;
 pub const CMD_RING_HEAD: usize = 0x2008_206C;
 pub const CMD_RING_TAIL: usize = 0x2008_2070;
 pub const CMD_RING_COUNT: usize = 0x2008_2074;
+/// Ring overrun drop-cnt (`DspCmdRingPush 0x011214C8` full gate
+/// `(head+1)&0x7ff == tail` leg, ledger #318).
+pub const CMD_RING_DROP: usize = 0x2008_207C;
+/// Ring fill high-water mark (`DspCmdRingPush` max leg).
+pub const CMD_RING_HIGH: usize = 0x2008_2078;
+/// Ring total-pushed counter (`DspCmdRingPush` tot leg).
+pub const CMD_RING_TOT: usize = 0x2008_2080;
 /// `g_dwDspKickFlag2008208C` — drain kick flag (bit0 = stir kick,
 /// `DspCmdStirKick 0x01121D10`; bit1 = slot-event kick).
 pub const DSP_KICK_FLAG: usize = 0x2008_208C;

@@ -47,16 +47,27 @@ pub unsafe fn stir(irq: u16) {
 }
 
 /// Disable interrupts, returning the saved PRIMASK (for [`irq_on`]).
+/// Host builds (unit tests) get no-op fallbacks (PLAN §8 law 7(c)).
 #[inline(always)]
 pub fn irq_off() -> u32 {
-    let old: u32;
-    unsafe { asm!("mrs {}, primask", out(reg) old, options(nomem, nostack, preserves_flags)) };
-    unsafe { asm!("cpsid i", options(nomem, nostack, preserves_flags)) };
-    old
+    #[cfg(target_arch = "arm")]
+    {
+        let old: u32;
+        unsafe { asm!("mrs {}, primask", out(reg) old, options(nomem, nostack, preserves_flags)) };
+        unsafe { asm!("cpsid i", options(nomem, nostack, preserves_flags)) };
+        old
+    }
+    #[cfg(not(target_arch = "arm"))]
+    {
+        0
+    }
 }
 
 /// Restore interrupts from a saved [`irq_off`] token.
 #[inline(always)]
 pub fn irq_on(saved: u32) {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("msr primask, {}", in(reg) saved, options(nomem, nostack, preserves_flags)) };
+    #[cfg(not(target_arch = "arm"))]
+    let _ = saved;
 }

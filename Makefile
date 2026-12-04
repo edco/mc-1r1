@@ -9,6 +9,7 @@ package:
 
 test:
 	cargo test --manifest-path xtask/Cargo.toml --target $(HOST_TARGET)
+	cargo test -p mc1r1-shared --target $(HOST_TARGET)
 
 clean:
 	cargo clean

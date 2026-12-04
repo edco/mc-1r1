@@ -92,27 +92,35 @@ impl HelloMailbox {
     }
 }
 
+// ARM core intrinsics, with host no-op fallbacks so the crate is
+// host-compilable for the pure-logic unit tests (PLAN §8 law 7(c)).
+
 #[inline(always)]
 pub fn dmb() {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("dmb sy", options(nostack, preserves_flags)) };
 }
 
 #[inline(always)]
 pub fn dsb() {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("dsb sy", options(nostack, preserves_flags)) };
 }
 
 #[inline(always)]
 pub fn sev() {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("sev", options(nostack, preserves_flags)) };
 }
 
 #[inline(always)]
 pub fn wfi() {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("wfi", options(nostack, preserves_flags)) };
 }
 
 #[inline(always)]
 pub fn wfe() {
+    #[cfg(target_arch = "arm")]
     unsafe { asm!("wfe", options(nostack, preserves_flags)) };
 }
