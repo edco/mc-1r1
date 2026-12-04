@@ -411,6 +411,22 @@ SD path).
    `xtask` packager vs `tools/package_c0a_firmware.py` outputs.
 6. **Minefields are non-negotiable** (§3.6 item 5): never touch QSPI0 sector 0,
    0x4002_6468/6C (poweroff), Boot ROM reads ≥0x0120_4000, unmapped ITCM.
+7. **No-hardware sessions: bound the blast radius, don't idle.** Remote
+   sessions have no probes; hardware verification is a *delay*, not a stop.
+   (a) Every unproven hardware/peripheral assumption must live pinned in the
+   smallest leaf surface — the `mmio/`/`sram.rs` leaf functions — and upper
+   layers speak only to the leaf's documented contract. (b) Deep call chains
+   are safe: if `A → B → C` and only `C` touches the peripheral under an
+   unproven assumption, a false assumption reworks `C` alone — implement all
+   three. What to avoid is *independent* work sections rooted in *separate*
+   unproven assumptions, where one probe session can invalidate several.
+   (c) Keep the logic pure: codecs, state machines, ring arithmetic, bit
+   packing belong in host-testable `#[cfg(test)]` modules; only volatile
+   I/O sits in the leaves. (d) Every unproven assumption is a named
+   **probe item** in the code + PLAN §5 gap ledger, so probe sessions run
+   from that list as an agenda. (e) RE closes assumptions too: the Ghidra
+   bridge needs no hardware — read plates/decompiles to convert probe items
+   into byte-verified law while remote.
 
 ---
 
