@@ -651,7 +651,8 @@ pub unsafe fn set_dram_io_prog_seg_pages(
     trigger: bool,
 ) -> bool {
     let busy = reg_read(crate::sram::DSP_PROG_BUSY);
-    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00 | 0x100);
+    // `g_abDspProgBusyWdBB0._2_1_` = byte INDEX 2 → bits 0x00FF_0000.
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF_0000 | 0x0001_0000);
     let pages = seg_page_count(len);
     let mut ok = true;
     if seg_pages_exec(pages) {
@@ -660,7 +661,7 @@ pub unsafe fn set_dram_io_prog_seg_pages(
         }
     }
     let trig_ok = trigger_dram_io_prog_page(chan, trigger);
-    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF_0000);
     ok && trig_ok
 }
 
@@ -1024,17 +1025,17 @@ pub const fn fill_ctl(prev: u32, chunk: u32) -> u32 {
 
 /// Enqueue a listed memset (the fill leg of `StackFillDspProgNop` →
 /// `DSP_listed_memset`): align gate `(dst|len) & 3` (0x18c), fill cell
-/// `DSP_FILL_SRC` = NOP word, capacity `chunks + idx <= 0x20` (0x194),
+/// `DSP_FILL_SRC` = fill word, capacity `chunks + idx <= 0x20` (0x194),
 /// per chunk `[+0] = fill-cell addr, [+4] = dst, [+8] = link,
 /// [+0xc] = fill_ctl`, dst advances `chunk*4`.
-fn listed_memset_fill(dst: u32, len: u32) -> bool {
+fn listed_memset_fill_val(dst: u32, len: u32, fill_word: u32) -> bool {
     let mut words = memcpy_words(len as i32) as u32;
     let mut idx = unsafe { reg_read(crate::sram::DSP_DESC_IDX) };
     if (dst | len) & 3 != 0 || memcpy_chunks(words) + idx > 0x20 {
         return false;
     }
     unsafe {
-        reg_write(crate::sram::DSP_FILL_SRC, DSP_NOP_WORD);
+        reg_write(crate::sram::DSP_FILL_SRC, fill_word);
     }
     let mut d = dst;
     while words != 0 {
@@ -1168,11 +1169,11 @@ pub unsafe fn fill_dsp_prog_nop(chan: u32, raw: u32, len: u32) -> bool {
             if !list_arm_for_enqueue() {
                 return false;
             }
-            return listed_memset_fill(dst, len);
+            return listed_memset_fill_val(dst, len, DSP_NOP_WORD);
         }
     }
     if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF == STATE_ARMED {
-        return listed_memset_fill(dst, len);
+        return listed_memset_fill_val(dst, len, DSP_NOP_WORD);
     }
     // Direct NOP word fill (vendor 2-word unroll).
     for i in 0..(len >> 2) as usize {
@@ -1205,6 +1206,144 @@ pub unsafe fn write_dsp_prog_all(chan: u32, entries: &[(u32, &[u32])], flush: bo
         ok = false;
     }
     reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF);
+    ok
+}
+
+/// dram-io prog writer gates (`StackFillDramIOProgNop` 0x1f8 /
+/// `ReadDramIOProg` 0x176): `chan <= 5` + `(raw|len) & 7 == 0`
+/// (**8-align**, unlike the DSP prog twin's `(raw|len) & 1`).
+#[inline]
+pub const fn dram_io_prog_gates(chan: u32, raw: u32, len: u32) -> bool {
+    chan <= 5 && (raw | len) & 7 == 0
+}
+
+/// 8-byte NOP-scan marker word (`WriteDramIOProgAllImpl 0x0112EB48`):
+/// a data pair `[NOP_SCAN_MARK, 0]` (word `-0x7f800001`) emits an
+/// 8-byte `StackWriteDramIOProg` leg for that pair.
+pub const NOP_SCAN_MARK: u32 = 0x807F_FFFF;
+
+/// Fill a dram-io prog region (`StackFillDramIOProgNop 0x0112CB3E`):
+/// gates above; state-2 warns only (0x1f9). `len < 0x40` with the list
+/// not armed = direct **zero-word** fill (the dram-io NOP value is 0,
+/// NOT `DSP_NOP_WORD`); `len >= 0x40` or armed mid-range = state arm +
+/// listed memset from fill cell `0`. `false` = gate / spin / enqueue
+/// reject.
+///
+/// SAFETY: raw MMIO into the dram-io prog window + desc RAM.
+#[inline]
+pub unsafe fn fill_dram_io_prog_nop(chan: u32, raw: u32, len: u32, area2: bool) -> bool {
+    if !dram_io_prog_gates(chan, raw, len) {
+        return false;
+    }
+    let Some(dst) = dram_io_prog_adrs(chan, raw, area2) else {
+        return false;
+    };
+    let dst = dst as u32;
+    if len < 0x40 {
+        if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF != STATE_ARMED {
+            for i in 0..(len >> 2) as usize {
+                reg_write(dst as usize + i * 4, 0);
+            }
+            return true;
+        }
+    } else if !list_arm_for_enqueue() {
+        return false;
+    }
+    listed_memset_fill_val(dst, len, 0)
+}
+
+/// Read a dram-io prog region (`ReadDramIOProg 0x0112C8A2`): gates →
+/// `len < 0x40` direct word copy from the mapped cell; else state arm
+/// + `listed_memcpy` **prog → buffer** (direction flip) → when armed:
+/// ack-4 clear, state 2, `list_kick(ACK4_VEN_CTX)` (vendor ignores the
+/// kick result), bounded spin for ack-4 + clear + state 0.
+/// `false` = gate fail / spin timeout / enqueue reject.
+///
+/// SAFETY: raw MMIO; the desc engine writes `dst.len()*4` bytes.
+pub unsafe fn read_dram_io_prog(chan: u32, raw: u32, dst: &mut [u32], area2: bool) -> bool {
+    let len = dst.len() as u32 * 4;
+    if !dram_io_prog_gates(chan, raw, len) {
+        return false;
+    }
+    if len == 0 {
+        return true;
+    }
+    let Some(src) = dram_io_prog_adrs(chan, raw, area2) else {
+        return false;
+    };
+    if len < 0x40 {
+        for (i, d) in dst.iter_mut().enumerate() {
+            *d = reg_read(src + i * 4);
+        }
+        return true;
+    }
+    if !list_arm_for_enqueue() {
+        return false;
+    }
+    if !listed_memcpy(src as u32, dst.as_mut_ptr() as u32, len as i32) {
+        return false;
+    }
+    if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF != STATE_ARMED {
+        return true;
+    }
+    reg_clear(DSP_ACK_WORD, 4);
+    reg_write(crate::sram::DSP_LIST_STATE, STATE_FLUSH);
+    list_kick(ACK4_VEN_CTX);
+    for _ in 0..SPIN_CAP {
+        if reg_read(DSP_ACK_WORD) & 4 != 0 {
+            reg_clear(DSP_ACK_WORD, 4);
+            reg_write(crate::sram::DSP_LIST_STATE, STATE_IDLE);
+            return true;
+        }
+    }
+    false
+}
+
+/// Write all dram-io prog entries (`WriteDramIOProgAllImpl
+/// 0x0112EB48` law): gate `chan <= 5` (tighter than the DSP twin's
+/// ≤ 6, 0xc0); busy byte `BB0[1]` (`_1_1_`, warn 0x47 non-fatal);
+/// NOP-scan pass entries DESCENDING, pairs DESCENDING:
+/// `[NOP_SCAN_MARK, 0]` pair → 8-byte `write_dram_io_prog` leg; main
+/// pass ascending: per-entry write + `fill_dram_io_prog_nop` pad for
+/// `len < total`; `fFlush` → `list_flush(true)`; busy clear. The
+/// packet chan-match + **mode 1** gates (0xc2/0xc7) are caller
+/// contract.
+///
+/// SAFETY: raw MMIO dram-io prog writes; `chan` must match the device
+/// context (`<= 5`). Entry tuples: `(raw, total_bytes, data)`.
+pub unsafe fn write_dram_io_prog_all(
+    chan: u32,
+    entries: &[(u32, u32, &[u32])],
+    flush: bool,
+) -> bool {
+    if chan > 5 {
+        return false;
+    }
+    let busy = reg_read(crate::sram::DSP_PROG_BUSY);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00 | 0x100);
+    let mut ok = true;
+    for (raw, _total, data) in entries.iter().rev() {
+        let dlen = data.len() as u32 * 4;
+        let mut k = (dlen >> 3) as i32 - 1;
+        while k >= 0 {
+            let i = k as usize;
+            if data[i * 2] == NOP_SCAN_MARK && data[i * 2 + 1] == 0 {
+                ok &= write_dram_io_prog(chan, raw + (i as u32) * 8, &data[i * 2..i * 2 + 2], false);
+            }
+            k -= 1;
+        }
+    }
+    for (raw, total, data) in entries {
+        ok &= write_dram_io_prog(chan, *raw, data, false);
+        let dlen = data.len() as u32 * 4;
+        if dlen < *total {
+            ok &= fill_dram_io_prog_nop(chan, raw + dlen, total - dlen, false);
+        }
+    }
+    if flush && !list_flush(true) {
+        ok = false;
+    }
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00);
     ok
 }
 
@@ -1392,5 +1531,12 @@ mod tests {
         assert!(!seg_caps_ok(&[8], &[4, 4])); // fewer caps than lens
         // Flag cell geometry.
         assert_eq!(dram_io_prog_flag(3), 0x2008_5BB7);
+        // dram-io prog gates: 8-align (raw|len), chan <= 5.
+        assert!(dram_io_prog_gates(5, 0x100, 8));
+        assert!(!dram_io_prog_gates(5, 4, 8)); // raw not 8-aligned
+        assert!(!dram_io_prog_gates(5, 0, 4)); // len not 8-aligned
+        assert!(!dram_io_prog_gates(6, 0, 8)); // chan bound
+        // NOP-scan marker (word -0x7f800001).
+        assert_eq!(NOP_SCAN_MARK, (-0x7f80_0001i32) as u32);
     }
 }
