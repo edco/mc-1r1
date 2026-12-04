@@ -44,6 +44,24 @@ pub unsafe fn reg_write(addr: usize, val: u32) {
     core::ptr::write_volatile(addr as *mut u32, val)
 }
 
+/// Volatile 16-bit LE read (kernel `MsgQueueCtl` short fields, §10).
+#[inline(always)]
+pub unsafe fn reg_read_u16(addr: usize) -> u16 {
+    core::ptr::read_volatile(addr as *const u16)
+}
+
+/// Volatile 16-bit LE write.
+#[inline(always)]
+pub unsafe fn reg_write_u16(addr: usize, val: u16) {
+    core::ptr::write_volatile(addr as *mut u16, val)
+}
+
+/// Volatile 8-bit read.
+#[inline(always)]
+pub unsafe fn reg_read_u8(addr: usize) -> u8 {
+    core::ptr::read_volatile(addr as *const u8)
+}
+
 /// Read-modify-write: set `mask` bits.
 #[inline(always)]
 pub unsafe fn reg_set(addr: usize, mask: u32) {

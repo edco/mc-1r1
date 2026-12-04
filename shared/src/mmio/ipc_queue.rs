@@ -97,6 +97,101 @@ pub unsafe fn notify_slot(slot: u32) -> bool {
     super::spin_until(|| super::audio_rings::sample_ring_push(word))
 }
 
+// ---- CH3 relay record (`MsgQueueCtl`, cross_core §10) ---------------------
+
+// Field offsets in the relay ctl block (`QueueRecvSlotBlocking 0x01012ACC`).
+/// REMOTE ring data base (u32).
+pub const RELAY_R_BASE: usize = 0x08;
+/// REMOTE ring read index (u16).
+pub const RELAY_R_IDX: usize = 0x0E;
+/// REMOTE recv count (u16).
+pub const RELAY_R_RECV: usize = 0x10;
+/// REMOTE ring capacity (u16).
+pub const RELAY_R_CAP: usize = 0x12;
+/// REMOTE high-water (u16).
+pub const RELAY_R_HIGH: usize = 0x14;
+/// REMOTE wrap count (u16).
+pub const RELAY_R_WRAP: usize = 0x16;
+/// Semaphore id (u32) + mailbox id (u32): kernel-object legs, caller-side.
+pub const RELAY_SEM_ID: usize = 0x18;
+pub const RELAY_MBOX_ID: usize = 0x1C;
+/// LOCAL ring data base (u32).
+pub const RELAY_L_BASE: usize = 0x20;
+/// LOCAL ring read index (u16).
+pub const RELAY_L_IDX: usize = 0x26;
+/// LOCAL fill count (u16; empty when `fill == cap`).
+pub const RELAY_L_FILL: usize = 0x28;
+/// LOCAL ring capacity (u16).
+pub const RELAY_L_CAP: usize = 0x2A;
+/// Owner-task id (u32): selects the LOCAL leg; Rust caller contract.
+pub const RELAY_OWNER: usize = 0x2C;
+/// No-block byte (REMOTE fast-empty gate).
+pub const RELAY_NOBLOCK: usize = 0x30;
+
+/// LOCAL empty law: `fill == cap` (counter-based, not index adjacency).
+#[inline]
+pub const fn relay_empty(fill: u16, cap: u16) -> bool {
+    fill == cap
+}
+
+/// Read-index walk (`slot = idx == 0 ? cap : idx; idx = slot - 1`): walks
+/// DOWN from `cap - 1` to `0` then wraps to `cap - 1` (u16, signed in the
+/// vendor — same bit law).
+#[inline]
+pub const fn relay_slot(idx: u16, cap: u16) -> u16 {
+    (if idx == 0 { cap } else { idx }) - 1
+}
+
+/// Pop one 2-word relay slot from the LOCAL ring
+/// (`QueueRecvSlotBlocking 0x01012ACC` local leg): empty gate `fill ==
+/// cap`; copy `base + idx*8` two words; `fill++`; idx walks via
+/// [`relay_slot`]. `true` = slot copied. The owner-task gate (+0x2C) is
+/// caller contract (Rust has no kernel task ids).
+///
+/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record; `base` must
+/// be a live ring.
+pub unsafe fn relay_recv_local(ctl: usize, dst: &mut [u32; 2]) -> bool {
+    let fill = super::reg_read_u16(ctl + RELAY_L_FILL);
+    let cap = super::reg_read_u16(ctl + RELAY_L_CAP);
+    if relay_empty(fill, cap) {
+        return false;
+    }
+    let base = super::reg_read(ctl + RELAY_L_BASE) as usize;
+    let idx = super::reg_read_u16(ctl + RELAY_L_IDX) as usize;
+    dst[0] = super::reg_read(base + idx * 8);
+    dst[1] = super::reg_read(base + idx * 8 + 4);
+    super::reg_write_u16(ctl + RELAY_L_FILL, fill + 1);
+    super::reg_write_u16(ctl + RELAY_L_IDX, relay_slot(super::reg_read_u16(ctl + RELAY_L_IDX), cap));
+    true
+}
+
+/// Pop one 2-word relay slot from the REMOTE ring (`QueueRecvSlotBlocking`
+/// remote leg, ring bookkeeping only): copy `base + idx*8`; `recv++`
+/// (u16 wrap); idx walks via [`relay_slot`]; high-water `max(high, recv)`;
+/// wrap count `++` when `recv == cap`. Returns the vendor's
+/// `recv != cap` flag. The no-block gate (`+0x30` && `recv == cap` →
+/// empty), the semaphore `+0x18` acquire and the mailbox `+0x1C` blocking
+/// recv are kernel-object machinery — **caller-side legs** in Rust.
+///
+/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record.
+pub unsafe fn relay_recv_remote_ring(ctl: usize, dst: &mut [u32; 2]) -> bool {
+    let base = super::reg_read(ctl + RELAY_R_BASE) as usize;
+    let idx = super::reg_read_u16(ctl + RELAY_R_IDX) as usize;
+    dst[0] = super::reg_read(base + idx * 8);
+    dst[1] = super::reg_read(base + idx * 8 + 4);
+    let cap = super::reg_read_u16(ctl + RELAY_R_CAP);
+    let recv = super::reg_read_u16(ctl + RELAY_R_RECV).wrapping_add(1);
+    super::reg_write_u16(ctl + RELAY_R_RECV, recv);
+    super::reg_write_u16(ctl + RELAY_R_IDX, relay_slot(super::reg_read_u16(ctl + RELAY_R_IDX), cap));
+    if super::reg_read_u16(ctl + RELAY_R_HIGH) < recv {
+        super::reg_write_u16(ctl + RELAY_R_HIGH, recv);
+    }
+    if recv == cap {
+        super::reg_write_u16(ctl + RELAY_R_WRAP, super::reg_read_u16(ctl + RELAY_R_WRAP).wrapping_add(1));
+    }
+    recv != cap
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,5 +205,16 @@ mod tests {
         // Slot cell geometry: full gate at cell head + 8.
         assert_eq!(full_gate(0), IPC_QUEUE + 8);
         assert_eq!(full_gate(2), IPC_QUEUE + 2 * CELL_SIZE + 8);
+    }
+
+    #[test]
+    fn relay_slot_laws() {
+        // Counter-based empty gate.
+        assert!(relay_empty(8, 8));
+        assert!(!relay_empty(7, 8));
+        // idx walks DOWN, wrapping 0 -> cap - 1.
+        assert_eq!(relay_slot(5, 8), 4);
+        assert_eq!(relay_slot(1, 8), 0);
+        assert_eq!(relay_slot(0, 8), 7);
     }
 }
