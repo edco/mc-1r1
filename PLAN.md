@@ -596,5 +596,8 @@ CLOSED, register map §18 #749) → record **field-map mechanism CLOSED**
 win-session records + B-variants #760, relay dispatch legs + vtab trio
 #754/#761, record→SysEx 0x35E broadcast + kernel twins #758, stream
 splitter #762 — the producer→relay→vtab→splitter chain is fully
-pinned); only the rec-id→template **content** data stays codegen →
+pinned; rec-id→service binding **CLOSED as static code** #764/#766 —
+171 `ParamTbl*ValGetSvc` services, all on the 12-B scan-record →
+`TplFieldReadEval` chain #765, content = flash descriptor bands
+#763 census, win-sweep + map-copy bands #767–#768) →
 SYSCTRL bitmasks (probe-only; cold-boot path documented).**
