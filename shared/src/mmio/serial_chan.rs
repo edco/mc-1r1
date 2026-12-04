@@ -172,13 +172,15 @@ pub const fn vector_slot(vtor: u32, vec: u32) -> u32 {
 
 /// App1 dispatcher channel law (`0x60023904`): `n = (ICSR - 0x10) &
 /// 0xFF`; `n < 0xC8 ⇒ chan = (n - 0x17) >> 2` (8-bit extract), else
-/// `chan = 2 + ((n - 0xC8) >> 2)`. The kernel dispatcher of §18 uses
-/// `0x18`/`0xC9` — the two dispatchers differ by one vector slot.
+/// `chan = 2 + ((n - 0xC8) >> 2)` (u8-truncated). The kernel
+/// dispatcher of §18 uses `0x18`/`0xC9` — the two dispatchers differ
+/// by one vector slot. Arithmetic is u32 **wrapping** (the `n < 0x17`
+/// low legs subtract below zero in the vendor too).
 #[inline]
 pub const fn chan_from_icsr_app1(icsr: u32) -> u32 {
     let n = icsr.wrapping_sub(0x10) & 0xFF;
     if n < 0xC8 {
-        (n - 0x17) >> 2
+        n.wrapping_sub(0x17) >> 2
     } else {
         (2 + ((n - 0xC8) >> 2)) & 0xFF
     }

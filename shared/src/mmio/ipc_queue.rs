@@ -429,6 +429,131 @@ pub const fn stamp_batch(counter: u32) -> [u32; STAMP_BATCH] {
     out
 }
 
+// ---- Object-tag refcount law (kernel RAM, ledger #786) -------------------
+//
+// The 8-byte message slot's tag byte (byte 7, `slot_tag` law of #745:
+// `kind << 1 | obj`) carries an **object bit**: when it is set, word 0
+// is a reference-counted object pointer and the assign services run the
+// atomic legs below. The comparison constant is the idle-slot sentinel
+// `g_dwMsgSlotIdle = 0x2000_06E8` (band #233: word[0] idle sentinel
+// cell, `+4` = `g_dwMsgSlotLive` live sentinel cell); a slot whose word
+// 0 is the live sentinel is the vendor's "idle" state — the sentinel
+// cell words are themselves refcounts.
+//
+// - `MsgSlotFlagClear 0x010128D4(obj)`: `byte[+7] := byte[+7] & ~0xFF`
+//   — on a byte operand that AND is 0, so the vendor law is "clear the
+//   tag" (boot-tree plate: tail target of the `MsgSlotResetPost*`
+//   veneers).
+// - `MsgSlotAssignRelease 0x010128DE(dst, src)` (plate: acquire +
+//   2-word copy + conditional release): if `dst[+7] & 1` (object bit)
+//   and `dst[0]` is not the live sentinel → decrement it (`ObjRefDecr`,
+//   post-decrement value in `r0`); a 0 lands on the free leg
+//   (trampoline chain `0x01030594 → 0x0103059C → 0x010305AC →
+//   0x0101E56E`, a heap-free: heap-header word at RAM `0x2000_0CDC`,
+//   loop `bl 0x0101E544` + tail `blx` through the allocator free-fn
+//   pointer, pool cell `0x010305D0 = 0x0100FE15` — **allocator
+//   machinery**) plus decrement the sentinel refcount;
+//   then `dst[0] := g_dwMsgSlotIdle[+4]`; copy the 8 bytes; then retain
+//   `src`'s object (`[+7] & 1`, not the live sentinel) by incrementing
+//   it.
+// - `MsgSlotAssignCopy 0x0101292A(dst, src)`: clears the tag byte
+//   **first** (`bics r0, r0, #0xff` of a byte value is 0 ⇒ the `beq` is
+//   always taken), so the release leg it was templated from is
+//   **unreachable**; copies the 8 bytes (tag included, so `dst` adopts
+//   `src`'s tag), retains `src`'s object, returns `dst`. The gap
+//   `0x010128DC..0x010129AA` was unplated by band #233 — this closes it.
+//
+// All services are pointer-registered (no BL callers, ledger #786
+// scan). The refcount ops are `ldrex/strex` loops
+// (`ObjRefIncr 0x0101E698`, `ObjRefDecr 0x0101E6AA`) returning the new
+// value — modelled here as the plain counter law.
+
+/// Idle-slot sentinel cell (`g_dwMsgSlotIdle`, RAM `0x2000_06E8`; the
+/// live sentinel `g_dwMsgSlotLive` is the cell pointer at `+4`, the
+/// sentinel refcount at `+0`).
+pub const OBJ_NULL_REF: u32 = 0x2000_06E8;
+/// Free leg of the release path: trampoline chain `0x01030594 →
+/// 0x0103059C → 0x010305AC → 0x0101E56E` (heap-free, heap-header word
+/// `0x2000_0CDC`, tail `blx` through the allocator free-fn pointer
+/// `0x0100FE15`).
+pub const OBJ_FREE: u32 = 0x0103_0594;
+/// Atomic refcount increment (`ldrex/strex`, returns the new count).
+#[inline(always)]
+pub const fn ref_incr(count: u32) -> u32 {
+    count.wrapping_add(1)
+}
+
+/// Atomic refcount decrement (`ldrex/strex`, returns the new count).
+#[inline(always)]
+pub const fn ref_decr(count: u32) -> u32 {
+    count.wrapping_sub(1)
+}
+
+/// `MsgSlotFlagClear 0x010128D4`: the vendor `bic #0xff` on a byte
+/// operand is always 0, i.e. the tag byte is cleared.
+#[inline(always)]
+pub const fn flag_clear(_tag: u8) -> u8 {
+    0
+}
+
+/// The legs an assign service performs on a slot pair. `*_obj` are
+/// word-0 values; `count` is a refcount. The free legs fire on the
+/// **post-decrement** value (`ObjRefDecr` returns it), so a caller
+/// modelling `dst_obj` as the post-decrement count drives the whole
+/// law through this plan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AssignPlan {
+    /// `dst[0]`'s object is released (decremented).
+    pub release: bool,
+    /// The released object hit 0 and must be freed.
+    pub free: bool,
+    /// The sentinel refcount (`g_dwMsgSlotIdle[+0]`) is decremented
+    /// (only on the free leg).
+    pub null_decr: bool,
+    /// `dst[0]` adopts the live sentinel (`g_dwMsgSlotLive`).
+    pub adopt_null: bool,
+    /// `src`'s object is retained (incremented) after the copy.
+    pub retain: bool,
+}
+
+/// `MsgSlotAssignRelease 0x010128DE(dst, src)` leg law.
+#[inline]
+pub const fn assign_release_plan(
+    dst_tag: u8,
+    dst_obj: u32,
+    dst_post: u32,
+    src_tag: u8,
+    src_obj: u32,
+    null_obj: u32,
+) -> AssignPlan {
+    let release = dst_tag & 1 != 0 && dst_obj != null_obj;
+    // Vendor order: the release gate is the POINTER compare, the free
+    // gate is the post-decrement value (`ObjRefDecr` returns it), so
+    // the caller supplies both.
+    let free = release && dst_post == 0;
+    AssignPlan {
+        release,
+        free,
+        null_decr: free,
+        adopt_null: release,
+        retain: src_tag & 1 != 0 && src_obj != null_obj,
+    }
+}
+
+/// `MsgSlotAssignCopy 0x0101292A(dst, src)` leg law: the tag is cleared
+/// first, so `release`/`adopt_null` can never fire (dead leg of the
+/// template), and the copy retains `src`'s object.
+#[inline]
+pub const fn assign_copy_plan(src_tag: u8, src_obj: u32, null_obj: u32) -> AssignPlan {
+    AssignPlan {
+        release: false,
+        free: false,
+        null_decr: false,
+        adopt_null: false,
+        retain: src_tag & 1 != 0 && src_obj != null_obj,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -530,5 +655,71 @@ mod tests {
             INIT_PAYLOAD_CLEARS[SLOT_COUNT - 1].0 + INIT_PAYLOAD_CLEARS[SLOT_COUNT - 1].1,
             WINDOW_STRIDE
         );
+    }
+
+    #[test]
+    fn obj_tag_refcount_law_ledger_786() {
+        // Refcount ops return the new value.
+        assert_eq!(ref_incr(41), 42);
+        assert_eq!(ref_decr(1), 0);
+        // `bic #0xff` of a byte operand is always 0: tag cleared.
+        assert_eq!(flag_clear(5), 0);
+        assert_eq!(flag_clear(0b1111_1110), 0);
+        // Idle sentinel cell: 2-word slot (the live idle cell pointer).
+        assert_eq!(OBJ_NULL_REF + 4 - OBJ_NULL_REF, 4);
+        // Tag bits agree with the #745 slot_tag law (byte 7, obj = bit 0).
+        assert_eq!(slot_tag(2, true) as u8 & 1, 1);
+        assert_eq!(slot_tag(3, false) as u8 & 1, 0);
+
+        // Release path, live non-idle object with count 1 → free leg:
+        // release + free + idle-refcount decr + adopt the idle cell.
+        let p = assign_release_plan(5, 0x2001_0000, 0, 5, 0x2001_0040, 0x2000_06EC);
+        assert_eq!(
+            p,
+            AssignPlan {
+                release: true,
+                free: true,
+                null_decr: true,
+                adopt_null: true,
+                retain: true
+            }
+        );
+        // Count 3 → release only (no free, retain of a non-idle src).
+        let p = assign_release_plan(5, 0x2001_0000, 2, 5, 0x2001_0040, 0x2000_06EC);
+        assert_eq!(
+            p,
+            AssignPlan {
+                release: true,
+                free: false,
+                null_decr: false,
+                adopt_null: true,
+                retain: true
+            }
+        );
+        // dst already the idle cell, or no object bit → nothing to release.
+        let idle = 0x2000_06EC; // g_dwMsgSlotIdle[+4]
+        let p = assign_release_plan(5, idle, 0, 6, 0, idle);
+        assert!(!p.release && !p.adopt_null);
+        let p = assign_release_plan(6, 0x2001_0000, 0, 6, idle, idle);
+        assert!(!p.release);
+        // src is the idle cell → no retain.
+        let p = assign_release_plan(5, 0x2001_0000, 3, 5, idle, idle);
+        assert!(!p.retain);
+
+        // Copy path: the tag is cleared first, so the release legs are
+        // dead — every copy plan is release-free, and retain rides src.
+        let p = assign_copy_plan(5, 0x2001_0000, idle);
+        assert_eq!(
+            p,
+            AssignPlan {
+                release: false,
+                free: false,
+                null_decr: false,
+                adopt_null: false,
+                retain: true
+            }
+        );
+        let p = assign_copy_plan(5, idle, idle);
+        assert!(!p.retain);
     }
 }
