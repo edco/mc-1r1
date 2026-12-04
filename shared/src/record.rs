@@ -432,7 +432,7 @@ pub const TPL_WIN_SWEEP_WORK_STRIDE: u32 = 0x198;
 /// untouched (`None`).
 #[inline]
 pub const fn pat_ctl_seed_byte(off: u32) -> Option<u8> {
-    if (1..=8).contains(&off) {
+    if off >= 1 && off <= 8 {
         Some(off as u8)
     } else {
         None
