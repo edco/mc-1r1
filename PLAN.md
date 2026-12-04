@@ -326,6 +326,17 @@ order; each maps to the module that reworks if it fails):
     comparison on the 1 ms tick pump. If the counter needs a faster pump,
     the tick cadence is the only knob. Fails → `drain_wait_release` call
     site cadence only (the leaf arithmetic is #318-verified).
+12. **DSP ack cell identity** (`dsp_drv`/`kernel_ctl` ack spins, #335–#337):
+    the plates name the ack word `g_dwDspAckWordB9C` (`0x2009_B9C`, bits
+    4/2/0 = list kick / coef-env / mailbox), while the decompiler prints
+    the env-kick + mailbox spins as `g_dwDspIrqCntWdBa4` (`0x2009_BA4`).
+    Rust spins `0x2009_B9C` per the plates; if the live cell is `BA4` the
+    spins read the wrong word. Fails → the `DSP_ACK_WORD` constant only.
+13. **Coef-slot stride**: the #336 plate prose says `0x414a0000 +
+    chan*0x10000`; the live tab words at `0x011382A0` show
+    `0x414a0000, 0x415a0000, ...` (**1 MiB stride**). Rust pins the tab
+    law; a device coef readback (`read_coef_no_env`) settles it. Fails →
+    `dsp_drv::COEF_SLOT_CHAN_STRIDE` only.
 
 ---
 

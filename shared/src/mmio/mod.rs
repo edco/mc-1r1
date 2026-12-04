@@ -16,6 +16,7 @@ pub mod cipher;
 pub mod doorbell;
 pub mod dram_io;
 pub mod dsp_channels;
+pub mod dsp_drv;
 pub mod dsp_lanes;
 pub mod ipc_lanes;
 pub mod ipc_queue;
