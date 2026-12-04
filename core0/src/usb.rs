@@ -77,8 +77,35 @@ const INT_RESUME: u32 = 1 << 24;
 // Endpoint interrupt mask bits in USB_EPn_CTRL (bits [23:16]: 1 = masked).
 const EP_IRQ_MASK_ALL: u32 = 0x00FF_0000;
 
-// Hardware endpoint config RAM slot table (from Boot ROM `0x0120_3E60`)
-const HW_EP_SLOT: [u8; 15] = [1, 0, 0, 2, 4, 5, 7, 8, 9, 10, 0, 0, 11, 12, 22];
+// Hardware endpoint config-RAM slot geometry: `[OUT slot, IN slot]` per
+// endpoint number — vendor driver pair table `0x60219D28` (capstone
+// ground truth, `UsbApplyDescRecords` type-5 leg; mmio_register_map §35).
+// Slot 0 is the global word (`0x01200120`) and slot 1 is EP0's word;
+// EP1/EP2/EP11 have no slots. The Boot ROM's boot-path table
+// (`0x0120_3E60`) maps EP1 → slot 1: it drives this same controller
+// (the USB device controller lives on the BMC SoC; the Boot ROM's Mode
+// 6/8 "UD Writer"/"UD Boot" modes are hardware-proven CDC-ACM on it,
+// IRQ 20) where EP1 is its CDC notification EP — harmless because the
+// EP0 data path is register-driven (`+0x100`), and mc-101-boot
+// enumerates on hardware with that geometry. The vendor composite
+// geometry (EP3/EP4/EP5) is the allocation floor adopted here.
+const SLOT_PAIRS: [[u8; 2]; 15] = [
+    [1, 1],  // EP0
+    [0, 0],  // EP1  (no slots)
+    [0, 0],  // EP2  (no slots)
+    [2, 3],  // EP3
+    [4, 4],  // EP4
+    [5, 6],  // EP5
+    [7, 7],  // EP6
+    [8, 8],  // EP7
+    [9, 9],  // EP8
+    [10, 10], // EP9
+    [11, 11], // EP10
+    [0, 0],  // EP11 (no slots)
+    [11, 11], // EP12 (shared with EP10: mutually exclusive by design)
+    [12, 21], // EP13
+    [22, 31], // EP14
+];
 
 /// 4-byte-aligned SDRAM bounce buffer for stack/ITCM or unaligned DMA slices.
 #[repr(C, align(4))]
@@ -195,7 +222,7 @@ unsafe fn program_hw_ep_table(high_speed: bool) {
         if (alloc & (1 << ep)) == 0 {
             continue;
         }
-        let slot = HW_EP_SLOT[ep] as usize;
+        let slot = SLOT_PAIRS[ep][if ((dir_in >> ep) & 1) == 1 { 1 } else { 0 }] as usize;
         if slot == 0 {
             continue;
         }
@@ -628,13 +655,17 @@ impl UsbDevice {
                 Direction::In => self.next_in_ep,
             };
             let alloc = EP_ALLOC_MASK.load(Ordering::Relaxed);
-            while candidate < 15 && (HW_EP_SLOT[candidate] == 0 || (alloc & (1 << candidate)) != 0) {
+            let in_slot = dir == Direction::In;
+            while candidate < 15
+                && (SLOT_PAIRS[candidate][if in_slot { 1 } else { 0 }] == 0
+                    || (alloc & (1 << candidate)) != 0)
+            {
                 candidate += 1;
             }
             candidate
         };
 
-        if ep == 0 || ep >= 15 || HW_EP_SLOT[ep] == 0 {
+        if ep == 0 || ep >= 15 || SLOT_PAIRS[ep][if dir == Direction::In { 1 } else { 0 }] == 0 {
             return Err(EndpointAllocError);
         }
         let bit = 1u32 << ep;
