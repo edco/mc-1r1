@@ -323,12 +323,13 @@ async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
     loop {
-        // Every ~10 s paint the raw mailbox seq words: SEQ=0000 proves
-        // Core 1 never reached post_from_core1 (boot-leg death); a
-        // nonzero SEQ with no greeting is a Core 0-side consume bug.
+        // Every ~10 s paint the raw mailbox seq words + the USB IRQ 20
+        // burst count: SEQ=0000 proves Core 1 never reached
+        // post_from_core1; a rising U-count with a dead timer = the
+        // documented IRQ-20 storm starving the SysTick time driver.
         polls = polls.wrapping_add(1);
         if polls % 2000 == 1 {
-            let mut l = *b"SEQ=0000 ACK=000";
+            let mut l = *b"SEQ=0000 U000000";
             let (seq, ack) = unsafe {
                 (
                     mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 4),
@@ -336,7 +337,8 @@ async fn core1_ipc_task() {
                 )
             };
             hex4(seq, &mut l, 4);
-            hex4(ack, &mut l, 12);
+            let _ = ack;
+            hex4(crate::usb::usb_irq_burst(), &mut l, 10);
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
         }
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts

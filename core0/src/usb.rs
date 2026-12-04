@@ -374,9 +374,22 @@ unsafe fn dma_read_fifo(fifo_addr: usize, buf: &mut [u8]) {
 }
 
 /// NVIC IRQ 20 (USB 2.0 Global + Endpoint Interrupt Handler, placed in ITCM0).
-#[link_section = ".itcm"]
-#[no_mangle]
-pub unsafe extern "C" fn USB_IRQ_Handler() {
+/// USB IRQ 20 entry counter (probe session): an IRQ-storm truth-teller.
+/// The documented storm law (EP0 unmask / unmasked misc bits) starves the
+/// lowest-priority SysTick time driver, which looks exactly like a hung
+/// Timer::await. Every handler entry increments; the panel census shows it.
+pub static USB_IRQ_COUNT: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
+/// Number of handler entries since the last `usb_irq_reset_count()`.
+pub fn usb_irq_burst() -> u32 {
+    use core::sync::atomic::Ordering;
+    USB_IRQ_COUNT.swap(0, Ordering::Relaxed)
+}
+
+/// Handler entry body (named so the vector stub stays trivial).
+pub unsafe fn usb_irq_body() {
+    use core::sync::atomic::Ordering;
+    USB_IRQ_COUNT.fetch_add(1, Ordering::Relaxed);
     let status = rd32(USB_INT_STAT);
     let mask = rd32(USB_CFG);
     let pending = status & (0xFF00_0000 & !mask);
@@ -504,6 +517,13 @@ pub unsafe extern "C" fn USB_IRQ_Handler() {
     } else {
         EMPTY_IRQ_STREAK.store(0, Ordering::Relaxed);
     }
+}
+
+/// NVIC IRQ 20 vector entry (ITCM0): counts entries, then runs the body.
+#[link_section = ".itcm"]
+#[no_mangle]
+pub unsafe extern "C" fn USB_IRQ_Handler() {
+    unsafe { usb_irq_body() }
 }
 
 /// Query negotiated USB speed (`true` = High-Speed 480 Mbps, `false` = Full-Speed 12 Mbps).
