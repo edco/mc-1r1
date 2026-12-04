@@ -99,11 +99,18 @@ pub unsafe fn notify_slot(slot: u32) -> bool {
 
 // ---- CH3 relay record (`MsgQueueCtl`, cross_core §10) ---------------------
 
-// Field offsets in the relay ctl block (`QueueRecvSlotBlocking 0x01012ACC`).
+// Field offsets in the relay ctl block. The record carries **two consumer
+// cursor pairs**: the blocking twin (`QueueRecvSlotBlocking 0x01012ACC`,
+// Capstone-pinned `+0x0E`/`+0x26`) and the counted twin
+// (`QueueRecvSlotCounted 0x01012B72`, `+0x0C`/`+0x24`); the counters
+// (`+0x10`/`+0x28`) are shared — the twins walk them in OPPOSITE
+// directions (firmware-image disassembly, ledger #744).
 /// REMOTE ring data base (u32).
 pub const RELAY_R_BASE: usize = 0x08;
-/// REMOTE ring read index (u16).
+/// REMOTE ring read index (u16, blocking consumer cursor).
 pub const RELAY_R_IDX: usize = 0x0E;
+/// REMOTE ring read index (u16, COUNTED consumer cursor).
+pub const RELAY_R_IDX_COUNTED: usize = 0x0C;
 /// REMOTE recv count (u16).
 pub const RELAY_R_RECV: usize = 0x10;
 /// REMOTE ring capacity (u16).
@@ -117,8 +124,10 @@ pub const RELAY_SEM_ID: usize = 0x18;
 pub const RELAY_MBOX_ID: usize = 0x1C;
 /// LOCAL ring data base (u32).
 pub const RELAY_L_BASE: usize = 0x20;
-/// LOCAL ring read index (u16).
+/// LOCAL ring read index (u16, blocking consumer cursor).
 pub const RELAY_L_IDX: usize = 0x26;
+/// LOCAL ring read index (u16, COUNTED consumer cursor).
+pub const RELAY_L_IDX_COUNTED: usize = 0x24;
 /// LOCAL fill count (u16; empty when `fill == cap`).
 pub const RELAY_L_FILL: usize = 0x28;
 /// LOCAL ring capacity (u16).
@@ -142,15 +151,20 @@ pub const fn relay_slot(idx: u16, cap: u16) -> u16 {
     (if idx == 0 { cap } else { idx }) - 1
 }
 
-/// Pop one 2-word relay slot from the LOCAL ring
-/// (`QueueRecvSlotBlocking 0x01012ACC` local leg): empty gate `fill ==
-/// cap`; copy `base + idx*8` two words; `fill++`; idx walks via
-/// [`relay_slot`]. `true` = slot copied. The owner-task gate (+0x2C) is
-/// caller contract (Rust has no kernel task ids).
+/// Consume one LOCAL ring slot the **blocking consumer** way
+/// (`QueueRecvSlotBlocking 0x01012ACC` local leg): empty gate
+/// `fill == cap`; the vendor `MsgSlotCopy2Words(slot, buf)` leg is
+/// **(dst, src) — slot ← caller stamp words** (copier direction
+/// disasm-pinned 0x010129AA: `ldrd r1,r2,[r5]; str [r4]…`, ledger
+/// #744): the 2 stamp words land in the cursor slot (receipt), the
+/// caller reads NOTHING out (the counted twin is the copy-OUT leg);
+/// `fill++`; idx walks via [`relay_slot`]. `true` = slot consumed.
+/// The owner-task gate (+0x2C) is caller contract (Rust has no kernel
+/// task ids).
 ///
-/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record; `base` must
-/// be a live ring.
-pub unsafe fn relay_recv_local(ctl: usize, dst: &mut [u32; 2]) -> bool {
+/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record; `base`
+/// must be a live ring.
+pub unsafe fn relay_recv_local(ctl: usize, stamp: &[u32; 2]) -> bool {
     let fill = super::reg_read_u16(ctl + RELAY_L_FILL);
     let cap = super::reg_read_u16(ctl + RELAY_L_CAP);
     if relay_empty(fill, cap) {
@@ -158,27 +172,29 @@ pub unsafe fn relay_recv_local(ctl: usize, dst: &mut [u32; 2]) -> bool {
     }
     let base = super::reg_read(ctl + RELAY_L_BASE) as usize;
     let idx = super::reg_read_u16(ctl + RELAY_L_IDX) as usize;
-    dst[0] = super::reg_read(base + idx * 8);
-    dst[1] = super::reg_read(base + idx * 8 + 4);
+    super::reg_write(base + idx * 8, stamp[0]);
+    super::reg_write(base + idx * 8 + 4, stamp[1]);
     super::reg_write_u16(ctl + RELAY_L_FILL, fill + 1);
     super::reg_write_u16(ctl + RELAY_L_IDX, relay_slot(super::reg_read_u16(ctl + RELAY_L_IDX), cap));
     true
 }
 
-/// Pop one 2-word relay slot from the REMOTE ring (`QueueRecvSlotBlocking`
-/// remote leg, ring bookkeeping only): copy `base + idx*8`; `recv++`
-/// (u16 wrap); idx walks via [`relay_slot`]; high-water `max(high, recv)`;
-/// wrap count `++` when `recv == cap`. Returns the vendor's
-/// `recv != cap` flag. The no-block gate (`+0x30` && `recv == cap` →
-/// empty), the semaphore `+0x18` acquire and the mailbox `+0x1C` blocking
-/// recv are kernel-object machinery — **caller-side legs** in Rust.
+/// Consume one REMOTE ring slot the **blocking consumer** way
+/// (`QueueRecvSlotBlocking` remote leg, ring bookkeeping only): the
+/// vendor copy leg is slot ← caller **stamp** words (same copier
+/// direction law); `recv++` (u16 wrap); idx walks via [`relay_slot`];
+/// high-water `max(high, recv)`; wrap count `++` when `recv == cap`.
+/// Returns the vendor's `recv != cap` flag. The no-block gate (`+0x30`
+/// && `recv == cap` → empty), the semaphore `+0x18` acquire and the
+/// mailbox `+0x1C` blocking recv are kernel-object machinery —
+/// **caller-side legs** in Rust.
 ///
 /// SAFETY: `ctl` must point at a live `MsgQueueCtl` record.
-pub unsafe fn relay_recv_remote_ring(ctl: usize, dst: &mut [u32; 2]) -> bool {
+pub unsafe fn relay_recv_remote_ring(ctl: usize, stamp: &[u32; 2]) -> bool {
     let base = super::reg_read(ctl + RELAY_R_BASE) as usize;
     let idx = super::reg_read_u16(ctl + RELAY_R_IDX) as usize;
-    dst[0] = super::reg_read(base + idx * 8);
-    dst[1] = super::reg_read(base + idx * 8 + 4);
+    super::reg_write(base + idx * 8, stamp[0]);
+    super::reg_write(base + idx * 8 + 4, stamp[1]);
     let cap = super::reg_read_u16(ctl + RELAY_R_CAP);
     let recv = super::reg_read_u16(ctl + RELAY_R_RECV).wrapping_add(1);
     super::reg_write_u16(ctl + RELAY_R_RECV, recv);
@@ -190,6 +206,64 @@ pub unsafe fn relay_recv_remote_ring(ctl: usize, dst: &mut [u32; 2]) -> bool {
         super::reg_write_u16(ctl + RELAY_R_WRAP, super::reg_read_u16(ctl + RELAY_R_WRAP).wrapping_add(1));
     }
     recv != cap
+}
+
+/// Pop one slot as the **counted consumer** does
+/// (`QueueRecvSlotCounted 0x01012B72` local leg, disasm-pinned): ready
+/// gate `fill(+0x28) != 0`; copy `base + idx(+0x24)*8` → dst; the slot
+/// is then **reseeded** from the ctl head (`slot := ctl[0..8]` —
+/// vendor slot recycling); `fill--`; idx walks via [`relay_slot`].
+/// `true` = slot consumed.
+///
+/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record.
+pub unsafe fn relay_recv_counted_local(ctl: usize, dst: &mut [u32; 2]) -> bool {
+    let fill = super::reg_read_u16(ctl + RELAY_L_FILL);
+    if fill == 0 {
+        return false;
+    }
+    let base = super::reg_read(ctl + RELAY_L_BASE) as usize;
+    let idx = super::reg_read_u16(ctl + RELAY_L_IDX_COUNTED) as usize;
+    dst[0] = super::reg_read(base + idx * 8);
+    dst[1] = super::reg_read(base + idx * 8 + 4);
+    super::reg_write(base + idx * 8, super::reg_read(ctl));
+    super::reg_write(base + idx * 8 + 4, super::reg_read(ctl + 4));
+    super::reg_write_u16(ctl + RELAY_L_FILL, fill - 1);
+    let cap = super::reg_read_u16(ctl + RELAY_L_CAP);
+    super::reg_write_u16(
+        ctl + RELAY_L_IDX_COUNTED,
+        relay_slot(super::reg_read_u16(ctl + RELAY_L_IDX_COUNTED), cap),
+    );
+    true
+}
+
+/// Pop one slot as the **counted consumer** does (`QueueRecvSlotCounted`
+/// remote leg, ring bookkeeping): gate `recv(+0x10) != 0`; copy
+/// `base + idx(+0x0C)*8` → dst; slot reseed from the ctl head;
+/// `recv--` (OPPOSITE direction to the blocking twin); idx walks via
+/// [`relay_slot`]. `true` = slot consumed. The vendor legs around it —
+/// `MailboxRecvBlocking(+0x1C)` before, `MailboxKernStateCheck` +
+/// `SignalSemaphoreCount(+0x18, 1)` (sem GIVE) after — are
+/// kernel-object machinery, caller-side.
+///
+/// SAFETY: `ctl` must point at a live `MsgQueueCtl` record.
+pub unsafe fn relay_recv_counted_remote_ring(ctl: usize, dst: &mut [u32; 2]) -> bool {
+    let recv = super::reg_read_u16(ctl + RELAY_R_RECV);
+    if recv == 0 {
+        return false;
+    }
+    let base = super::reg_read(ctl + RELAY_R_BASE) as usize;
+    let idx = super::reg_read_u16(ctl + RELAY_R_IDX_COUNTED) as usize;
+    dst[0] = super::reg_read(base + idx * 8);
+    dst[1] = super::reg_read(base + idx * 8 + 4);
+    super::reg_write(base + idx * 8, super::reg_read(ctl));
+    super::reg_write(base + idx * 8 + 4, super::reg_read(ctl + 4));
+    super::reg_write_u16(ctl + RELAY_R_RECV, recv - 1);
+    let cap = super::reg_read_u16(ctl + RELAY_R_CAP);
+    super::reg_write_u16(
+        ctl + RELAY_R_IDX_COUNTED,
+        relay_slot(super::reg_read_u16(ctl + RELAY_R_IDX_COUNTED), cap),
+    );
+    true
 }
 
 #[cfg(test)]
@@ -216,5 +290,9 @@ mod tests {
         assert_eq!(relay_slot(5, 8), 4);
         assert_eq!(relay_slot(1, 8), 0);
         assert_eq!(relay_slot(0, 8), 7);
+        // Twin cursors: counted consumer's idx fields sit 2 bytes
+        // BELOW the blocking consumer's (two readers, one record).
+        assert_eq!(RELAY_R_IDX_COUNTED + 2, RELAY_R_IDX);
+        assert_eq!(RELAY_L_IDX_COUNTED + 2, RELAY_L_IDX);
     }
 }
