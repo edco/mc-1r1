@@ -99,6 +99,86 @@ pub const fn kit_notify_word(slot: u32) -> u32 {
     1 | 8 << 8 | (slot & 0xFF) << 16
 }
 
+// ---- Tpl field record packer (cross_core §10, ledger #751) ----------------
+//
+// Template-driven record pack/unpack (`RecRecordFieldsPack 0x01015AAC`
+// / `RecRecordFieldsUnpack 0x01015CAC`, plate #669): the field map is
+// DATA — `TplCtx.pFields` is a table of **16-byte field descriptors**;
+// descriptor byte `0xE` **high nibble** = field width (nibbles:
+// 1/2/4/8), byte `0xF` bit1 = delta leg: `delta =
+// g_adSmpDeltaTab[(byte0xF & 0x7C)/4]` (table `0x010420B8` via pool
+// cell `0x01015EF4`; the vendor indexes it by BYTE offset). Field
+// value = `TplFieldReadEval(...) + delta`, nibble-packed big-endian:
+// w1: lane0 = `v & 0x7F`; w2: lane0 = `v>>4 & 0xF`, lane1 = `v & 0xF`;
+// w4: lanes 0..3 = nibbles of the low 16 bits (MSB first);
+// w8: lanes 0..3 = nibbles of `v>>16`, lanes 4..7 = nibbles of `v &
+// 0xFFFF`. Loop: idx `(idx + 1) & 0xffff`; a field is written only
+// while `budget >= used + width` (break otherwise); returns bytes used.
+// The **per-rec-id field maps** (which template carries which fields)
+// ride the kit codegen templates and stay the PLAN §9 codegen item.
+
+/// Descriptor geometry: stride, width byte, delta-flag byte.
+pub const TPL_FIELD_STRIDE: usize = 0x10;
+pub const TPL_FIELD_WBYTE: usize = 0x0E;
+pub const TPL_FIELD_FLAGBYTE: usize = 0x0F;
+
+/// Field width from a descriptor's byte `0xE` (high nibble).
+#[inline]
+pub const fn tpl_field_width(desc_byte14: u8) -> u32 {
+    (desc_byte14 >> 4) as u32
+}
+
+/// Delta-table law: flag byte bit1 set ⇒ vendor byte index
+/// `flag & 0x7C` into `g_adSmpDeltaTab 0x010420B8`.
+#[inline]
+pub const fn tpl_delta_byte_index(flag: u8) -> Option<usize> {
+    if flag & 2 == 0 {
+        None
+    } else {
+        Some((flag & 0x7C) as usize)
+    }
+}
+
+/// Nibble-pack one field value (`value + delta` pre-shift): fills the
+/// first `width` lanes of `out` with the vendor frame; widths other
+/// than 1/2/4/8 write nothing (no vendor lane).
+#[inline]
+pub fn tpl_field_pack(value: u32, delta: i32, width: usize, out: &mut [u8; 8]) {
+    let v = (value as i32).wrapping_add(delta) as u32;
+    let n = |sh: u32| ((v >> sh) & 0xF) as u8;
+    match width {
+        1 => out[0] = (v & 0x7F) as u8,
+        2 => {
+            out[0] = n(4);
+            out[1] = n(0);
+        }
+        4 => {
+            out[0] = n(12);
+            out[1] = n(8);
+            out[2] = n(4);
+            out[3] = n(0);
+        }
+        8 => {
+            out[0] = n(28);
+            out[1] = n(24);
+            out[2] = n(20);
+            out[3] = n(16);
+            out[4] = n(12);
+            out[5] = n(8);
+            out[6] = n(4);
+            out[7] = n(0);
+        }
+        _ => {}
+    }
+}
+
+/// Budget gate (`RecRecordFieldsPack` loop head): the field is written
+/// only when `budget >= used + width`.
+#[inline]
+pub const fn tpl_field_fits(budget: u32, used: u32, width: u32) -> bool {
+    budget >= used + width
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -151,5 +231,33 @@ mod tests {
         assert_eq!(rec_stamp_apply(kit_notify_word(3)), kit_notify_word(3));
         // Low nibble 1 != 9 -> never skipped.
         assert!(!rec_enqueue_skip(kit_notify_word(3), 0x20));
+    }
+
+    #[test]
+    fn tpl_field_pack_laws() {
+        // w1: lane0 = v & 0x7F (top bit dropped).
+        let mut f = [0u8; 8];
+        tpl_field_pack(0x1FF, 0, 1, &mut f);
+        assert_eq!(f[0], 0x7F);
+        // w2: nibble pair, MSB lane first.
+        tpl_field_pack(0xAB, 0, 2, &mut f);
+        assert_eq!((f[0], f[1]), (0xA, 0xB));
+        // w4: low 16 bits, MSB nibble first.
+        tpl_field_pack(0x1234, 0, 4, &mut f);
+        assert_eq!(&f[..4], &[1, 2, 3, 4]);
+        // w8: full 32 bits, high half lanes first.
+        tpl_field_pack(0xAB_CD12_34, 0, 8, &mut f);
+        assert_eq!(&f[..], &[0xA, 0xB, 0xC, 0xD, 1, 2, 3, 4]);
+        // Delta leg applies BEFORE packing (0x10 + -0x60 wraps u32).
+        tpl_field_pack(0x10, -0x60, 2, &mut f);
+        assert_eq!((f[0], f[1]), (0xB, 0x0));
+        // Descriptor geometry + delta-index law.
+        assert_eq!(tpl_field_width(0x40), 4);
+        assert_eq!(tpl_field_width(0x10), 1);
+        assert_eq!(tpl_delta_byte_index(0x06), Some(4));
+        assert_eq!(tpl_delta_byte_index(0x01), None);
+        // Budget gate: strictly needs used+width <= budget.
+        assert!(tpl_field_fits(4, 2, 2));
+        assert!(!tpl_field_fits(3, 2, 2));
     }
 }
