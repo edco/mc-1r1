@@ -321,7 +321,24 @@ async fn c1_probe_task() {
 async fn core1_ipc_task() {
     send_trace(b"T:IPC").await;
     let mut rx_buf = [0u8; MAX_MSG_LEN];
+    let mut polls: u32 = 0;
     loop {
+        // Every ~10 s paint the raw mailbox seq words: SEQ=0000 proves
+        // Core 1 never reached post_from_core1 (boot-leg death); a
+        // nonzero SEQ with no greeting is a Core 0-side consume bug.
+        polls = polls.wrapping_add(1);
+        if polls % 2000 == 1 {
+            let mut l = *b"SEQ=0000 ACK=000";
+            let (seq, ack) = unsafe {
+                (
+                    mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 4),
+                    mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 8),
+                )
+            };
+            hex4(seq, &mut l, 4);
+            hex4(ack, &mut l, 12);
+            let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
+        }
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
         // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): when Core 1
         // raises its C-lane request bit0, post our peer marker.
@@ -352,14 +369,36 @@ async fn core1_ipc_task() {
             C1_GREETED.store(true, Ordering::Relaxed);
             crate::log!("c1 msg: {}", core::str::from_utf8(&rx_buf[..len]).unwrap_or("<bin>"));
             // Proof channel law (probe session): the greeting paints
-            // ROW 0 — permanent, no repaint windows racing it.
+            // ROW 0 — permanent, no repaint windows racing it. A
+            // zero-length message is a protocol anomaly: self-report
+            // the exact protocol words instead of blanking the row.
             let mut line = [b' '; COLS];
-            let n = len.min(COLS);
-            line[..n].copy_from_slice(&rx_buf[..n]);
+            if len == 0 {
+                let mut l = *b"C1 PHNTM SEQ=00 ";
+                let (seq, ack, mlen) = unsafe {
+                    (
+                        mc1r1_shared::mmio::reg_read(
+                            mc1r1_shared::ipc::HELLO_MBOX_ADDR + 4,
+                        ),
+                        mc1r1_shared::mmio::reg_read(
+                            mc1r1_shared::ipc::HELLO_MBOX_ADDR + 8,
+                        ),
+                        mc1r1_shared::mmio::reg_read(
+                            mc1r1_shared::ipc::HELLO_MBOX_ADDR + 12,
+                        ),
+                    )
+                };
+                hex4(seq, &mut l, 12);
+                let _ = (ack, mlen);
+                line = l;
+            } else {
+                let n = len.min(COLS);
+                line[..n].copy_from_slice(&rx_buf[..n]);
+            }
             DISPLAY_CH
                 .send(DisplayCmd::WriteLine {
                     row: 0,
-                    len: n,
+                    len: COLS,
                     buf: line,
                 })
                 .await;

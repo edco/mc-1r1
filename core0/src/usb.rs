@@ -710,6 +710,7 @@ impl Bus for BmcBus {
         SYNTH_SET_CONFIG.store(false, Ordering::Release);
 
         // SAFETY: Exclusive ownership of USB_BASE via UsbDevice::start().
+        crate::console::lcd_trace(b"T:USB-1");
         unsafe {
             let gate = PLL_CFG_BASE + 0x28;
             wr32(gate, rd32(gate) | 8);
@@ -736,6 +737,7 @@ impl Bus for BmcBus {
         }
         Timer::after_millis(3).await;
 
+        crate::console::lcd_trace(b"T:USB-2");
         unsafe {
             for _ in 0..100_000u32 {
                 if (rd32(USB_INT_STAT) & 0x8000) == 0 {
@@ -743,6 +745,7 @@ impl Bus for BmcBus {
                 }
                 core::hint::spin_loop();
             }
+            crate::console::lcd_trace(b"T:USB-3");
             program_hw_ep_table(true);
             nvic_enable_irq(USB_IRQ_NUM, 6);
             wr32(USB_CFG, rd32(USB_CFG) & !0x20); // Attach D+ pull-up
