@@ -1347,6 +1347,69 @@ pub unsafe fn write_dram_io_prog_all(
     ok
 }
 
+/// Write a unique DSP prog segment (`WriteUniqueDspProgSegmentImpl
+/// 0x0112EFA2` law): gates (chan ≤ 6, caps via [`seg_caps_ok`], mode 0)
+/// are caller contract; busy byte `BB0[0]` (warn 0x46); per dev entry
+/// the DST address comes from the **dev seg table**
+/// (`pDev->pSegTbl[i*2]` — the "unique" law), length = entry `+4`,
+/// data = entry `+0xc`; NO per-entry NOP pad (the dram-io twin pads);
+/// `fFlush` → flush; busy clear. Entry tuples carry the seg-table
+/// address in `raw`.
+///
+/// SAFETY: raw MMIO prog writes; `chan` must match the device ctx.
+#[inline]
+pub unsafe fn write_unique_dsp_prog_segment(
+    chan: u32,
+    entries: &[(u32, &[u32])],
+    flush: bool,
+) -> bool {
+    write_dsp_prog_all(chan, entries, flush)
+}
+
+/// Pre-kick unique dram-io prog segment write
+/// (`WriteUniqueDramIOProgSegmentPreImpl 0x0112F0D8` law): gates
+/// chan ≤ 5, caps (entry `+4` **and** `+8` vs seg table, 0x165/0x166),
+/// per-chan flag `0x2008_5BB4 + chan` must be CLEAR (0x168) — all
+/// caller contract upstream of [`dram_io_prog_flag`]. Leg order: busy
+/// byte `BB0[1]` set (warn 0x47) → the two vtable kicks (page-set
+/// `+0x60` + copy `+0x5c`) are caller-side legs
+/// ([`set_dram_io_prog_seg_pages`] / copy-pages) → **flag[chan] = 1**
+/// → per entry: write at seg-tbl2 address + NOP pad when
+/// `len < total` → `fFlush` → flush + flag clear (flag survives when
+/// not flushing — the later [`dram_io_prog_flag_clear_kick`]) → busy
+/// clear. Entry tuples: `(raw_from_segtbl2, total_bytes, data)`.
+///
+/// SAFETY: raw MMIO dram-io prog writes + flag cell.
+pub unsafe fn write_unique_dram_io_prog_segment_pre(
+    chan: u32,
+    entries: &[(u32, u32, &[u32])],
+    flush: bool,
+) -> bool {
+    if chan > 5 {
+        return false;
+    }
+    if reg_read(dram_io_prog_flag(chan)) & 0xFF != 0 {
+        return false;
+    }
+    let busy = reg_read(crate::sram::DSP_PROG_BUSY);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00 | 0x100);
+    reg_write(dram_io_prog_flag(chan), 1);
+    let mut ok = true;
+    for (raw, total, data) in entries {
+        ok &= write_dram_io_prog(chan, *raw, data, false);
+        let dlen = data.len() as u32 * 4;
+        if dlen < *total {
+            ok &= fill_dram_io_prog_nop(chan, raw + dlen, total - dlen, false);
+        }
+    }
+    if flush {
+        ok &= list_flush(true);
+        reg_write(dram_io_prog_flag(chan), 0);
+    }
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00);
+    ok
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
