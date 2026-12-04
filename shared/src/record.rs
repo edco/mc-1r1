@@ -422,6 +422,32 @@ pub const fn relay_vtab_drop(kind: u32, msg_word: u32) -> bool {
     kind == 3 && (msg_word & 0xF) == 1
 }
 
+// ---- SysEx stream splitter (cross_core §10, ledger #762) -----------------
+//
+// `SysExStreamSplitter3 0x01012C40` (kind-1 slot-vtab leg): walks the
+// msg-slot payload in **3-byte chunks**, each dispatched as a 4-byte
+// packet: byte 0 = fragment header `stream * 0x10 + tag` with
+// `stream = slot byte @ word[6]`, tags
+// **4** = 3-byte continuation, **5** = 1-byte final, **6** = 2-byte
+// final, **7** = 3-byte final (payload length `<= 3` takes the tail
+// tags; each `> 3` chunk takes tag 4); bytes 1..3 = chunk data.
+
+/// Fragment header byte (`SysExStreamSplitter3`):
+/// `stream << 4 | tag`, tag = `4` (3-byte continuation), `5` (1-byte
+/// final), `6` (2-byte final), `7` (3-byte final). `None` = the
+/// chunk shape does not exist (e.g. 1-byte continuation).
+#[inline]
+pub const fn sysex_frag_tag(stream: u8, nbytes: u32, last: bool) -> Option<u8> {
+    let tag = match (nbytes, last) {
+        (3, false) => 4,
+        (1, true) => 5,
+        (2, true) => 6,
+        (3, true) => 7,
+        _ => return None,
+    };
+    Some((stream << 4) | tag)
+}
+
 // ---- SysEx 0x35E packet frame (cross_core §10, ledger #756) --------------
 //
 // `SysExPacketHeaderBuild 0x01014B74` frame (broadcast buf base
@@ -641,5 +667,11 @@ mod tests {
         assert!(relay_vtab_drop(3, 0x21));
         assert!(!relay_vtab_drop(3, 0x20));
         assert!(!relay_vtab_drop(2, 0x21));
+        // Stream splitter fragment headers.
+        assert_eq!(sysex_frag_tag(0x03, 3, false), Some(0x34));
+        assert_eq!(sysex_frag_tag(0x03, 1, true), Some(0x35));
+        assert_eq!(sysex_frag_tag(0x03, 2, true), Some(0x36));
+        assert_eq!(sysex_frag_tag(0x03, 3, true), Some(0x37));
+        assert_eq!(sysex_frag_tag(0x03, 1, false), None);
     }
 }
