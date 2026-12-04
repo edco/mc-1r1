@@ -607,6 +607,14 @@ pub fn force_disconnect() {
     }
 }
 
+/// Storm quench: mask the NVIC USB source only (keeps the device
+/// attached). Thread-mode liveness (panel census, soft power switch)
+/// outranks enumeration during the probe session.
+pub fn nvic_quench_usb() {
+    // SAFETY: NVIC system handler register, IRQ 20 owned by this driver.
+    unsafe { nvic_disable_irq(USB_IRQ_NUM) };
+}
+
 // -----------------------------------------------------------------------------
 // embassy_usb_driver::{Driver, Bus, ControlPipe, Endpoint, EndpointIn, EndpointOut}
 // -----------------------------------------------------------------------------
@@ -791,6 +799,30 @@ impl Bus for BmcBus {
             // Probe session: attach ran (pull-up on) — the host side is
             // the remaining unknown (PLAN §5.9 probe item #9).
             crate::console::lcd_trace(b"T:ATTACH");
+            // Storm/quench report, synchronous (no executor dependency):
+            // sample the IRQ-20 entry count over a 2 s busy window. A
+            // storming handler starves every thread-mode loop (panel
+            // census, off-switch poll), so the quench is mandatory:
+            // disable the NVIC source and report, keeping the unit alive.
+            {
+                let _ = crate::usb::usb_irq_burst(); // clear baseline
+                let t0 = crate::time::now_ms();
+                while crate::time::now_ms() < t0.wrapping_add(2000) {
+                    core::hint::spin_loop();
+                }
+                let burst = crate::usb::usb_irq_burst();
+                const HEX: &[u8; 16] = b"0123456789ABCDEF";
+                let mut l = *b"USB U=00000000 ";
+                for i in (0..8).rev() {
+                    l[6 + i] = HEX[((burst >> (4 * i)) & 0xF) as usize];
+                }
+                if burst > 5000 {
+                    crate::console::lcd_trace(b"USB STORM QUENCH");
+                    crate::usb::nvic_quench_usb();
+                } else {
+                    crate::console::lcd_trace(&l);
+                }
+            }
         }
     }
 
