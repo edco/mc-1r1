@@ -553,6 +553,12 @@ MMIO, SD/MMC, and Sub-CPU input framing CLOSED in code, §5.1/§5.4/§5.5;
 `CBmcDspDrv` CH7 leaf surface in `mmio/{dram_io,dsp_drv}.rs` — coef/env
 band, literal x3 windows, data-memory sextet, page band, desc-list PROG
 writer, mappers, `drv_init` bootstrap; physical probes deferred §5.9
-#12/#13): **DIN MIDI UART + codec init → 0x4004_8000
+#12/#13; **prog band window #337 fully CLOSED** ledgers #735–#742
+(PROG/NOP writers, seg-pages façade, unique+seg façades, dram-io band,
+FillDramIONopSeg, busy-byte fixes; **MIDI ring band CLOSED** #738/#741
+— RX/TX/Msg rings + DrainFwd pack/flush + MsgSend9 producer in
+`mmio/midi_rings.rs`; the DIN UART BYTE SOURCE remains open: RX ingest
+has no producer xref — dispatch rides the sdram1 export-pointer table
+`0x613597xx` band): **DIN MIDI UART source + codec init → 0x4004_8000
 per-record field map (codegen item, cross_core §13.5) → SYSCTRL bitmasks
 (probe-only; cold-boot path documented).**
