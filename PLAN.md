@@ -365,7 +365,10 @@ order; each maps to the module that reworks if it fails):
     the rec-id→service binding is **static code** — 171
     `ParamTbl<NNN>ValGetSvc` services, `rec_id = decimal(NNN)` as hex,
     all on kit TplCtx `0x60394A08`; content = the flash descriptor bands
-    `0x012043B0..0x0120FD20+`, twin at `0x01349140..`). Remaining probe
+    `0x012043B0..0x0120FD20+`, mirrored copy at RAM band
+    `0x6034_9140` = file `0x349140` — the `0x0134_9140` label was a
+    base-law artifact, law 8 audit #777; grid code tables **CLOSED
+    static** #778). Remaining probe
     = live TplCtx `0x60394A08` walk: for each template slot (tplIdx used
     by the services + the `RecDefaultsFactoryInit` tplIdx set 3..7),
     read `pFields/pEntries/pRecDescs` and correlate `pFields` back to
