@@ -361,6 +361,15 @@ order; each maps to the module that reworks if it fails):
     with the ack ven code labels — effects on a shared / debug-attached
     core are unproven. Rust keeps the leaf OFF until probed
     single-stepped from the console. Fails → `dsp_drv::drv_init` only.
+16. **TplCtx rec-id → field-table binding** (ledger #763 census): the
+    static descriptor tables (`0x012043B0..0x0120FD20+`, ~2400
+    descriptors incl. the 1508-cell main map at `0x01209030`) have **no
+    static pointers** — the binding is built at runtime. Probe = live
+    walk of the kit TplCtx `0x60394A08` (pFields/pEntries/pRecDescs
+    words, `TplCtx`-shape scan) + the codegen module's table-base
+    register; correlate `pFields` values back to the flash bands to
+    recover the rec-id → table map. Fails → codegen module disassembly
+    sweep of the builder legs only.
 
 ---
 
