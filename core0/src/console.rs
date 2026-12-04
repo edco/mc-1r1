@@ -116,9 +116,11 @@ macro_rules! log {
 /// routes composites by endpoint address; `USB_IFACE_CFG` keeps the
 /// boot-verified constant in every mode),
 /// `2` = composite MSC + CDC-ACM (3 interfaces).
-/// Current on-device step: `1` = CDC-only with the #820 configured-gate
-/// (the pre-config endpoint-future spin-starvation was the EP0 killer;
-/// MSC geometry control passed at #819).
+/// Current on-device step: `1` = CDC-only on the #826 Boot ROM EP law
+/// (notification int-IN = slotless EP12, data pair EP3 OUT / EP4 IN =
+/// the mask-ROM + MSC-hardware-proven geometry; the old allocation
+/// parked EP4 on the notification EP and pushed bulk IN onto the
+/// hardware-inert EP5, wedging the IN gate spin).
 const DEV_MODE: u8 = 1;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on

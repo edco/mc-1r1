@@ -174,6 +174,11 @@ const fn ep_ctrl_addr(ep: usize) -> usize {
     USB_BASE + 0x100 + ep * 8
 }
 
+/// Boot ROM CDC notification EP (`0x0C` in the ROM's CDC descriptors):
+/// interrupt endpoints carry NO CFG-RAM slot (Boot ROM slot table
+/// `0x0120_3E60` has EP12 = 0,0) and are register-driven (`#826`).
+const BOOT_INT_EP: usize = 12;
+
 #[inline(always)]
 const fn ep_stat_addr(ep: usize) -> usize {
     USB_BASE + 0x104 + ep * 8
@@ -700,22 +705,41 @@ impl UsbDevice {
         let ep = if let Some(addr) = ep_addr {
             addr.index()
         } else {
-            let mut candidate = match dir {
-                Direction::Out => self.next_out_ep,
-                Direction::In => self.next_in_ep,
-            };
-            let alloc = EP_ALLOC_MASK.load(Ordering::Relaxed);
-            let in_slot = dir == Direction::In;
-            while candidate < 15
-                && (SLOT_PAIRS[candidate][if in_slot { 1 } else { 0 }] == 0
-                    || (alloc & (1 << candidate)) != 0)
-            {
-                candidate += 1;
+            // Boot ROM CDC law (#826, slot table 0x0120_3E60): the
+            // notification int-IN EP (0x0C = EP12) carries NO CFG-RAM
+            // slot — interrupt endpoints are register-driven like EP0,
+            // and EP12 is mask-ROM-proven CDC. Bulk endpoints get the
+            // vendor slot-pair map. The #820-#825 allocation let the
+            // CDC notification EP claim EP4 (bulk-IN slot 4) and push
+            // data IN onto EP5, which is hardware-inert (STAT reads
+            // 0000): the bulk-IN FIFO gate spins, the greeting never
+            // completes, and RX never arms. Zone the allocation.
+            if ep_type == EndpointType::Interrupt {
+                BOOT_INT_EP
+            } else {
+                let mut candidate = match dir {
+                    Direction::Out => self.next_out_ep,
+                    Direction::In => self.next_in_ep,
+                };
+                let alloc = EP_ALLOC_MASK.load(Ordering::Relaxed);
+                let in_slot = dir == Direction::In;
+                while candidate < 15
+                    && (SLOT_PAIRS[candidate][if in_slot { 1 } else { 0 }] == 0
+                        || (alloc & (1 << candidate)) != 0)
+                {
+                    candidate += 1;
+                }
+                candidate
             }
-            candidate
         };
 
-        if ep == 0 || ep >= 15 || SLOT_PAIRS[ep][if dir == Direction::In { 1 } else { 0 }] == 0 {
+        // Interrupt EPs (Boot ROM EP12 style) need no CFG slot; all
+        // other types must have one.
+        let slotless = ep_type == EndpointType::Interrupt;
+        if ep == 0
+            || ep >= 15
+            || (!slotless && SLOT_PAIRS[ep][if dir == Direction::In { 1 } else { 0 }] == 0)
+        {
             return Err(EndpointAllocError);
         }
         let bit = 1u32 << ep;
@@ -1306,10 +1330,15 @@ impl EndpointIn for BmcEndpointIn {
                 if (rd32(stat) & 0x04) == 0 {
                     // App0_UPD 0x6001_F892 (0xFFFE_F00F) & 0x6001_6240: bit 16 (0x0001_0000) is the
                     // packet-complete IRQ bit for BOTH Bulk OUT and Bulk IN endpoints.
-                    // Clear any stale bit 16 (W0C: !0x0001_000C = 0xFFFE_FFF3), re-check FIFO empty
-                    // (0x04) to avoid a race, and unmask bit 16 + this EP in USB_EP_INT_MASK.
+                    // Clear any stale bit 16 (W0C: !0x0001_000C = 0xFFFE_FFF3) and re-check FIFO
+                    // empty (0x04).
                     wr32(stat, 0x00FA_6000);
                     if (rd32(stat) & 0x04) == 0 {
+                        // The IN FIFO is not ready (#826): do NOT spin into the bounded loop
+                        // and commit a length-less packet — that is what wedged the
+                        // CDC composite (EP5 reads STAT=0000, a hardware-inert slot, so the
+                        // spin ran to completion and committed garbage, starving EP0/RX).
+                        // Unmask bit 16 + this EP and park; the waker re-polls on the IRQ.
                         critical_section::with(|_| {
                             wr32(ctrl, (rd32(ctrl) | EP_IRQ_MASK_ALL) & !0x0001_0000);
                             wr32(USB_EP_INT_MASK, rd32(USB_EP_INT_MASK) & !(1u32 << ep));
@@ -1328,6 +1357,16 @@ impl EndpointIn for BmcEndpointIn {
                         return Poll::Ready(Err(EndpointError::Disabled));
                     }
                     core::hint::spin_loop();
+                }
+                if (rd32(stat) & 0x04) == 0 {
+                    // The FIFO did not accept the payload within the bounded window:
+                    // park (IRQ-armed) rather than commit a packet the hardware has
+                    // no length for (#826, the length-less-commit wedge).
+                    critical_section::with(|_| {
+                        wr32(ctrl, (rd32(ctrl) | EP_IRQ_MASK_ALL) & !0x0001_0000);
+                        wr32(USB_EP_INT_MASK, rd32(USB_EP_INT_MASK) & !(1u32 << ep));
+                    });
+                    return Poll::Pending;
                 }
                 // Commit IN packet (bit 2 = 0x04) and clear bit 16 + bit 18 (0x00FA_6004).
                 wr32(stat, 0x00FA_6004);
