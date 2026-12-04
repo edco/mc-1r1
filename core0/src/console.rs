@@ -108,7 +108,9 @@ macro_rules! log {
 /// routes composites by endpoint address; `USB_IFACE_CFG` keeps the
 /// boot-verified constant in every mode),
 /// `2` = composite MSC + CDC-ACM (3 interfaces).
-const DEV_MODE: u8 = 1;
+/// Current on-device step: `0` = MSC positive control on the #815 slot
+/// geometry (EP3 OUT slot 2 / EP4 IN slot 4 = vendor map).
+const DEV_MODE: u8 = 0;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
