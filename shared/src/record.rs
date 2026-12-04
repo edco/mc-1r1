@@ -179,6 +179,43 @@ pub const fn tpl_field_fits(budget: u32, used: u32, width: u32) -> bool {
     budget >= used + width
 }
 
+/// Field-value evaluation law (`TplFieldReadEval 0x0101542C`,
+/// plate #669): descriptor word 0 = **default value** (fallback),
+/// word 1 = signedness (signed when `< 0`), word 2 = **min**, word 3 =
+/// **max**, byte `0xC` (u16) = read offset, byte `0xE` **low** nibble =
+/// accessor width (1/2/4 bytes, other ⇒ 0). Read `mem[base + off]`
+/// with that width (signed per word 1); return the read value only
+/// when `min <= v <= max` (signed), else the default. The entry/rec-
+/// desc gate legs (`pEntries[idx*0x10]` fn pointer, `pRecDescs` 6-byte
+/// range cells at `+0`/`+2`) select the read leg in the vendor; Rust
+/// callers evaluate the read leg directly.
+#[inline]
+pub const fn tpl_field_eval(raw: u32, width: u32, desc_word0: u32, signed: bool, min: i32, max: i32) -> u32 {
+    let v = if signed {
+        // Sign-extend the raw `width`-byte read (vendor accessor legs).
+        let sh = 32 - 8 * width;
+        ((raw << sh) as i32) >> sh
+    } else {
+        raw as i32
+    };
+    if min <= v && v <= max {
+        raw
+    } else {
+        desc_word0
+    }
+}
+
+/// Accessor width from descriptor byte `0xE` **low** nibble
+/// (`TplFieldReadEval`: 1/2/4 bytes, signedness by descriptor word 1;
+/// anything else reads 0).
+#[inline]
+pub const fn tpl_accessor_width(desc_byte14: u8) -> u32 {
+    match desc_byte14 & 0xF {
+        w @ (1 | 2 | 4) => w as u32,
+        _ => 0,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -259,5 +296,17 @@ mod tests {
         // Budget gate: strictly needs used+width <= budget.
         assert!(tpl_field_fits(4, 2, 2));
         assert!(!tpl_field_fits(3, 2, 2));
+        // Accessor widths (low nibble): 1/2/4, anything else reads 0.
+        assert_eq!(tpl_accessor_width(0x41), 1);
+        assert_eq!(tpl_accessor_width(0x44), 4);
+        assert_eq!(tpl_accessor_width(0x48), 0);
+        // Eval clamp: in-range keeps the read, out-range = default.
+        assert_eq!(tpl_field_eval(0x30, 1, 0xDEAD, false, 0, 0x3F), 0x30);
+        assert_eq!(tpl_field_eval(0x40, 1, 0xDEAD, false, 0, 0x3F), 0xDEAD);
+        // Signed accessor: 0xFFFF read w2 sign-extends to -1, passes.
+        assert_eq!(tpl_field_eval(0xFFFF, 2, 0xDEAD, true, -1, 0x3F), 0xFFFF);
+        assert_eq!(tpl_field_eval(0xFFFF, 2, 0xDEAD, false, 0, 0x3F), 0xDEAD);
+        // Signed 1-byte: 0x80 -> -128, rejected by a 0.. range.
+        assert_eq!(tpl_field_eval(0x80, 1, 0x11, true, 0, 0x7F), 0x11);
     }
 }
