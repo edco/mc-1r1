@@ -95,6 +95,62 @@ pub const WAVE2_WRITES: [(u32, u32); 24] = [
     (0x4002_66C4, 0x800), // ×3 total (two repeats + tail call)
 ];
 
+// ---- Core 1 codec consumer path (register map §21, ledger #781) ---------
+//
+// The DSP program (sdram1) owns no codec MMIO: codec register writes
+// ride the core-1 send path. `C1CodecRegWrite 0x6101B4C2=f:0x1B4E2`
+// spins the SRAM busy flag `0x2008_3804`, arms control block
+// `0x2009_C998` (`+4 := 2`, `+8 := 0`, `+C := 2`, `+0x14 := &{reg,val}`)
+// and posts through `C1ChanSend 0x6101AAB4=f:0x1ACAE(channel 1)`:
+// per-channel objects at table `0x2008_37F4+chan*4` / registration
+// `0x2008_37FC+chan*4`, lane cell `0x4005_6000 + chan*0x400`
+// (busy = `cell[+4] & 3`), vtable post `[[obj]] = obj[+0x20]`.
+// Core 0 consumes the lane (the `AudioCtl*` mailbox band, #737) and
+// performs the physical codec access.
+
+/// Channel lane cell base (the send-path register window).
+#[inline]
+pub const fn chan_lane_cell(chan: u32) -> u32 {
+    0x4005_6000 + chan * 0x400
+}
+
+/// The codec init pair sequence (`C1CodecInitSeq 0x6101B4F2/0x6101B5D0
+/// = f:0x1B512/f:0x1B5F0`, 8-bit `(reg, value)` pairs; the block runs
+/// twice — 30 sends total).
+pub const CODEC_INIT_PAIRS: [(u8, u8); 15] = [
+    (0x01, 0x00),
+    (0x01, 0x80),
+    (0x07, 0x8A),
+    (0x08, 0x00),
+    (0x09, 0xF0),
+    (0x0F, 0x00),
+    (0x10, 0x00),
+    (0x13, 0x07),
+    (0x16, 0x07),
+    (0x29, 0xA2),
+    (0x2B, 0x00),
+    (0x25, 0xC0),
+    (0x2F, 0x80),
+    (0x40, 0x80),
+    (0x33, 0x0D),
+];
+
+/// The core-1 router re-init direct writes
+/// (`C1RouterReinit 0x6101B360..=f:0x1B380`, via `C1RegWrite
+/// 0x6107D452=f:0x1D492` `(addr, value)`), stream order. Resolves the
+/// §19 net-state caveat: the `0xC01`-class router values come from
+/// core 1, not the kernel waves.
+pub const C1_ROUTER_WRITES: [(u32, u32); 8] = [
+    (0x4002_6454, 0xC01),
+    (0x4002_6450, 0xC01),
+    (0x4002_6CEC, 0),
+    (0x4002_6CE8, 0),
+    (0x4002_6D00, 1),
+    (0x4002_6660, 0xC02),
+    (0x4002_6664, 0xC02),
+    (0x4002_666C, 0x801),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,5 +178,21 @@ mod tests {
         assert_eq!(WAVE2_WRITES[23], (0x4002_66C4, 0x800));
         assert_eq!(WAVE2_ENABLE_BITS.len(), 23);
         assert!(WAVE2_ENABLE_BITS.iter().all(|(a, b)| *b < 32));
+    }
+
+    #[test]
+    fn codec_consumer_path() {
+        // Ledger #781: lane cell law + init sequence shape.
+        assert_eq!(chan_lane_cell(0), 0x4005_6000);
+        assert_eq!(chan_lane_cell(1), 0x4005_6400);
+        assert_eq!(chan_lane_cell(10), 0x4005_8800);
+        assert_eq!(CODEC_INIT_PAIRS.len(), 15);
+        assert_eq!(CODEC_INIT_PAIRS[0], (0x01, 0x00));
+        assert_eq!(CODEC_INIT_PAIRS[9], (0x29, 0xA2));
+        assert_eq!(CODEC_INIT_PAIRS[14], (0x33, 0x0D));
+        assert_eq!(C1_ROUTER_WRITES[0], (0x4002_6454, 0xC01));
+        assert_eq!(C1_ROUTER_WRITES[7], (0x4002_666C, 0x801));
+        // Minefield law (§19): no 0x4002_6468/646C (poweroff) writes.
+        assert!(C1_ROUTER_WRITES.iter().all(|(a, _)| *a != 0x4002_6468 && *a != 0x4002_646C));
     }
 }
