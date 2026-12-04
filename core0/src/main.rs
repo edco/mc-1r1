@@ -327,12 +327,17 @@ async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
     loop {
-        // Every ~10 s paint the console/USB census on the durable row:
+        // Every ~10 s paint the console/USB census on row 1:
         // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ words prove Core 1
         // post health, U counts USB IRQ 20 bursts, R counts console
         // bulk-OUT packets (mod 16), G is the SET_CONFIG gate flag
         // (#823: transient row-1 trace markers are overwritten by this
         // line's repaint, so console state must ride the census itself).
+        // Row 0 rides the same 10 s beat with a rotating register probe
+        // (#824): "EPn ssss E? L?" = EPn STAT word, enabled (E), IRQ
+        // unmasked/listening (L) — for n=3 (bulk OUT), n=4 (bulk IN);
+        // "I-CCCCSSSSS00000" = USB_CFG nibble [31:28] then USB_INT_STAT
+        // bits [31:16] as 5 hex digits, bits [15:0] elided (all zero).
         polls = polls.wrapping_add(1);
         if polls % 2000 == 1 {
             let mut l = *b"S0000 U000 R0 G0";
@@ -356,6 +361,30 @@ async fn core1_ipc_task() {
             };
             l[15] = if crate::usb::bus_configured() { b'1' } else { b'0' };
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
+
+            let mut l0 = *b"EP3 0000 E0 L0  ";
+            match (polls / 2000) % 3 {
+                0 | 1 => {
+                    let ep = usize::try_from((polls / 2000) % 3).unwrap() + 3;
+                    let (stat, enabled, listening) = crate::usb::ep_census(ep);
+                    l0[2] = b'0' + ep as u8;
+                    hex4(stat, &mut l0, 4);
+                    l0[11] = if enabled { b'1' } else { b'0' };
+                    l0[15] = if listening { b'1' } else { b'0' };
+                }
+                _ => {
+                    l0 = *b"I-00000000000000";
+                    crate::usb::irq_census(|status, cfg| {
+                        hex4(cfg >> 28, &mut l0, 2);
+                        let hi = (status >> 16) & 0xFFFF_F;
+                        for (i, d) in [(6usize, 0x1_0000u32), (7, 0x1000), (8, 0x100), (9, 0x10), (10, 1)] {
+                            let n = (hi / d) % 16;
+                            l0[i] = if n < 10 { b'0' + n as u8 } else { b'a' + (n - 10) as u8 };
+                        }
+                    });
+                }
+            }
+            let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: l0 }).await;
         }
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
         // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): when Core 1

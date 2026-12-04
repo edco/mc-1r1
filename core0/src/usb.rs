@@ -400,6 +400,27 @@ pub fn usb_irq_burst() -> u32 {
     USB_IRQ_COUNT.swap(0, Ordering::Relaxed)
 }
 
+/// Endpoint register census for the panel (#824): the EPx STAT word,
+/// whether the EP is enabled (SET_CONFIG mask), and whether its IRQ is
+/// currently masked (`true` = the driver parked Pending on it, so it
+/// IS listening). Distinguishes "console loop never armed the EP"
+/// (masked) from "packets never reach hardware" (unmasked, STAT flat).
+pub fn ep_census(ep: usize) -> (u32, bool, bool) {
+    let stat = unsafe { rd32(ep_stat_addr(ep)) };
+    let enabled = EP_ENABLED_MASK.load(Ordering::Relaxed) & (1 << ep) != 0;
+    let listening = unsafe { rd32(USB_EP_INT_MASK) } & (1 << ep) == 0;
+    (stat, enabled, listening)
+}
+
+/// Global interrupt-register snapshot for the panel probe (#824):
+/// `USB_INT_STAT` (latched bus/packet events, W0C) and `USB_CFG`
+/// (the global IRQ mask word), handed to the painter synchronously.
+pub fn irq_census(paint: impl FnOnce(u32, u32)) {
+    let status = unsafe { rd32(USB_INT_STAT) };
+    let cfg = unsafe { rd32(USB_CFG) };
+    paint(status, cfg);
+}
+
 /// Handler entry body (named so the vector stub stays trivial).
 pub unsafe fn usb_irq_body() {
     use core::sync::atomic::Ordering;
