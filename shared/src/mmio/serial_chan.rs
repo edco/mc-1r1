@@ -20,7 +20,23 @@
 //! (`IrqChan4VoiceRegSvc 0x01025E90`, header `{0xB301, 0x030C_0803,
 //! 0x2000}`); chan 6 = `IrqChan6CbRegSvc 0x6002666C`; chan 7 = LCD
 //! (DISPLAY.md). DIN MIDI bytes ride this link (cross_core §9 chain
-//! law); the hardware init lives on the panel MCU side (§5.9 probe #7).
+//! law); the core-1 side DIN bring-up decoded in ledger #793
+//! (register map §30): core-1 boot init `0x01102404` calls
+//! `DinLaneInit 0x01100F48` (lane = chan 10, cell `0x4005_6000`)
+//! then pinmux `0x01100FA0`; RX bytes pump through task
+//! `0x01100EE4` → `RxByteToMidiRingPush 0x011201B0` (static BL
+//! caller at `0x01100F0A` — corrects the #748 "zero static callers"
+//! claim). Panel-MCU-side init remains §5.9 probe #7.
+
+/// Core-1 DIN bring-up (ledger #793, register map §30): pinmux
+/// writes fired by the core-1 boot chain `0x01102404` (plain `str`
+/// legs, `0x01122972`).
+pub const DIN_IRQ: u32 = 22;
+pub const DIN_INIT_WRITES: [(u32, u32); 3] = [
+    (0x4002_6458, 6),      // DinLaneInit 0x01100F68
+    (0x4002_645C, 1),      // DinLaneInit 0x01100F74
+    (0x4002_6A78, 0x803),  // 0x01100FA0, boot chain right after
+];
 
 /// Table block base for a channel (dispatch body, ledger #775).
 #[inline]
@@ -197,6 +213,11 @@ mod tests {
         assert_eq!(chan_cell_base(7), 0x4002_2C00); // LCD ch7 (DISPLAY.md)
         assert_eq!(chan_cell_base(9), 0x4002_3400);
         assert_eq!(chan_cell_base(10), 0x4005_6000);
+        // DIN = chan 10 lane; core-1 bring-up law (ledger #793).
+        assert_eq!(DIN_IRQ, 22);
+        assert_eq!(DIN_INIT_WRITES.len(), 3);
+        assert_eq!(DIN_INIT_WRITES[0], (0x4002_6458, 6));
+        assert_eq!(DIN_INIT_WRITES[2], (0x4002_6A78, 0x803));
         // Vector law.
         assert_eq!(chan_vector_base(0), 0x17);
         assert_eq!(chan_vector_base(1), 0x18);
