@@ -405,6 +405,54 @@ pub const TPL_WIN_SWEEP_HDR_WORD: u32 = 0x6029_5228;
 pub const TPL_WIN_SWEEP_SLOTS: u32 = 16;
 pub const TPL_WIN_SWEEP_WORK_STRIDE: u32 = 0x198;
 
+// ---- Record factory band (cross_core §10, ledger #769) -------------------
+//
+// The kit/ParamTbl **tplIdx space is shared with the rec-id space**
+// (#764/#765: `MsgScanArm` rec_id = `TplFieldReadEval` nTplIdx): the
+// factory flushes seed every class via
+// `TplRecFieldsFlush(ctx, tplIdx, recIdx, slot)` — 105 call sites in
+// 22 factory functions. Kit ctx = `(TplCtx *)(&g_dwAdrsRecDescKit + 3)`
+// (byte-address + 3); ParamTbl ctx = `0x6039_4A08`. Class map:
+// `0x0`/`0x1` key-map A/B, `0x2` gate, `0x3`/`0x4` rec tables 3/4,
+// `0x5` pattern slot, `0x6`/`0x7` track-slot grid, `0xC`/`0xD`,
+// `0xEE`/`0xEF` kit-slot spread, `0x113`/`0x114` track counters
+// (= ParamTbl275/276 rec ids), `0x115`/`0x116` project kit (0x115
+// per `wKit`, 0x116 per `wKit` × 0x80 slots), unit params
+// `0xFE..0x106`, track params `0x10A..0x112`.
+// `RecTable34BlockClear 0x600192EE`: flush tpl 3/4, clear fields
+// `0x2D1 + col + row*8` (`row` = recIdx, rows/cols 0..7 ⇒
+// `0x2D1..=0x310`) + field `0x23F` (recIdx 10), all value 0.
+// `PatSlotCellInit 0x6001937A`: flush tpl 5 slot, then pat-ctl cell
+// (`g_abPatCtlCellBase`, stride `0x100`) bytes `+1..+8` = `1..=8`
+// sequential, and cfg cell (`g_bSlot0Cfg234`, stride `0x100`) byte
+// `+0` = `slot + 0xC`.
+
+/// Pat-ctl cell seed (`PatSlotCellInit`): bytes `+1..=+8` of the
+/// `0x100`-stride cell take values `1..=8`; every other byte is
+/// untouched (`None`).
+#[inline]
+pub const fn pat_ctl_seed_byte(off: u32) -> Option<u8> {
+    if (1..=8).contains(&off) {
+        Some(off as u8)
+    } else {
+        None
+    }
+}
+
+/// Pat-cfg cell seed (`PatSlotCellInit`): byte `+0` of the
+/// `0x100`-stride cfg cell = `(slot + 0xC) as u8`.
+#[inline]
+pub const fn pat_cfg_seed_byte(slot: u32) -> u8 {
+    (slot as u8).wrapping_add(0xC)
+}
+
+/// Rec-table-3/4 clear field law (`RecTable34BlockClear`):
+/// `0x2D1 + col + row * 8` (`recIdx = row`, rows/cols 0..7).
+#[inline]
+pub const fn rec34_field(row: u32, col: u32) -> u32 {
+    0x2D1 + col + row * 8
+}
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -858,5 +906,15 @@ mod tests {
         assert_eq!(win_note_store_width(3), 1);
         assert_eq!(winses_cursor_expand(5, 9, 3), (3, 9));
         assert_eq!(winses_cursor_expand(5, 9, 12), (5, 12));
+        // Factory band (ledger #769): pat seeds + rec34 field law.
+        assert_eq!(pat_ctl_seed_byte(1), Some(1));
+        assert_eq!(pat_ctl_seed_byte(8), Some(8));
+        assert_eq!(pat_ctl_seed_byte(0), None);
+        assert_eq!(pat_ctl_seed_byte(9), None);
+        assert_eq!(pat_cfg_seed_byte(0), 0xC);
+        assert_eq!(pat_cfg_seed_byte(0xF3), 0xFF);
+        assert_eq!(rec34_field(0, 0), 0x2D1);
+        assert_eq!(rec34_field(7, 7), 0x310);
+        assert_eq!(rec34_field(3, 5), 0x2D1 + 5 + 24);
     }
 }
