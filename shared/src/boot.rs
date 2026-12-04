@@ -8,10 +8,15 @@
 //!   stores the end `0x6100_0000` into `0x60F0_0004`.
 //! - The vendor CRT0 `ScatterLoadAndLaunchKernel 0x6000_0040` seeds the
 //!   `g_pC1IPCBase` cell `0x0114_0000` via the paired 0-length DMA lock-word
-//!   writes (destination cell receives the cleared lock word ⇒ seed value
-//!   `0`), consumed by Core 1 `LibInitRun` at idm1 `0x0110_0496`, and
-//!   zero-initializes the shared-SRAM BSS span `0x2000_0D3C .. +0x18EB8`
-//!   (scatter entry 11).
+//!   writes (destination cell receives `*g_dwDmaLockWordA` — a pointer
+//!   value), consumed by Core 1 `LibInitRun` at idm1 `0x0110_0496` as the
+//!   AC5 **heap base** (`HeapAreaInit(cell .. 0x0114_2000)`, plate #278).
+//!   **Probe item (PLAN §5.9 #7):** the value-seed law is CRT0-derived;
+//!   heap base `0` looks anomalous, so the stock consumer may expect a
+//!   pointer (self-link `0x0114_0000`). Invisible to the Rust Core 1 (no
+//!   AC5 heap); matters only for Rust-Core0-against-stock-Core1.
+//!   The same CRT0 zero-initializes the shared-SRAM BSS span
+//!   `0x2000_0D3C .. +0x18EB8` (scatter entry 11).
 //! - Wave RAM zeroing (PLAN §3.6 item 4): window base `0x6180_0000`,
 //!   length `0x0080_0000` = SDRAM top `0x6200_0000` (32 MiB) − base, and
 //!   corroborated by the sdram1-side `SdramWipeSweep 0x6100_C678` sweep of
@@ -50,14 +55,17 @@ pub unsafe fn publish_anchors() {
     crate::ipc::dmb();
 }
 
-/// Seed `g_pC1IPCBase` (`0x0114_0000`) with `0` (CRT0 lock-word seed law,
-/// module header). Must run before Core 1 release; consumed by Core 1
-/// `LibInitRun`.
+/// Seed `g_pC1IPCBase` (`0x0114_0000`) with its **own address** — the AC5
+/// heap base consumed by Core 1 `LibInitRun` (`HeapAreaInit(base ..
+/// 0x0114_2000)`, plate #278); a heap starting at the cell itself is the
+/// only sane reading of the CRT0 lock-word copy (`*g_dwDmaLockWordA` carries
+/// a pointer, not zero). Value law = PLAN §5.9 probe item #7. Must run
+/// before Core 1 release.
 ///
 /// # Safety
 /// Boot-time exclusive access to the Core 1 IPC SRAM (Core 1 in reset).
 pub unsafe fn seed_core1_ipc_base() {
-    reg_write(C1_IPC_BASE_CELL, 0);
+    reg_write(C1_IPC_BASE_CELL, C1_IPC_BASE_CELL as u32);
     crate::ipc::dsb();
 }
 

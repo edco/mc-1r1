@@ -151,7 +151,8 @@ System Info) and `shared/src/sram.rs` (CH4 contract cells + CH5 ring
 bookkeeping + CH1 anchors). The boot contract (PLAN §3.6 item 4) landed
 on both cores: Core 0 runs the stock CRT0 publish sequence
 (`shared/src/boot.rs`: CH1 anchors + `InitIpcKernelPrep` clamp leg,
-`g_pC1IPCBase` seed `0x0114_0000 = 0` per the CRT0 lock-word law,
+`g_pC1IPCBase` seed `0x0114_0000` = self-link heap base (`LibInitRun
+0x0110_0496` AC5 heap law; value = probe item §5.9 #7),
 Core 1 tick-rate word `0x2008_00DC`, shared-SRAM BSS zero span
 `0x2000_0D3C +0x18EB8`, wave-RAM zero `0x6180_0000 +0x0080_0000`);
 Core 1 runs the verified `Core1BootInit 0x01101A1A` skeleton (PINMUX/SCI,
@@ -291,6 +292,10 @@ order; each maps to the module that reworks if it fails):
 6. **`BOOT_HSK_WORD` set-side**: only the clear leg is xref-visible; Rust
    never sets it. If stock Core 0 pairs with Rust Core 1, confirm the
    handshake completes from the `0` state.
+7. **`g_pC1IPCBase` seed value** (`boot.rs 0x0114_0000`): `LibInitRun
+   0x0110_0496` consumes it as the AC5 heap base (`.. 0x0114_2000`); Rust
+   seeds the self-link `0x0114_0000` (only sane heap-base reading). Rust↔Rust:
+   inert. Fails → `boot::seed_core1_ipc_base`.
 
 ---
 

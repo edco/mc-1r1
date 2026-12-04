@@ -226,6 +226,48 @@ async fn display_task(mut lcd: LcdCh7) {
     }
 }
 
+/// 4 hex digits of `v` into `buf[at..at+4]`.
+fn hex4(v: u32, buf: &mut [u8; COLS], at: usize) {
+    for i in (0..4).rev() {
+        let n = ((v >> (4 * i)) & 0xF) as u8;
+        buf[at + i] = n + if n < 10 { b'0' } else { b'A' - 10 };
+    }
+}
+
+/// C1 liveness line: `C1R{ready} HB{heartbeat:04X} T{tick:04X}{q}` —
+/// Core 1 heartbeat counter (`SdHeartbeatKick` cell), Core 1 tick pump
+/// (`g_dwIpcStateWord`), and cmd-ring state (`F` filled / `D` dropped).
+/// PLAN §5.9 probe-agenda item 1 visibility.
+fn fmt_c1_status() -> [u8; COLS] {
+    let mut l = *b"C1R.HB0000T0000-";
+    unsafe {
+        use mc1r1_shared::{mmio::audio_rings, sram};
+        l[3] = if mc1r1_shared::mmio::reg_read(sram::CORE1_DSP_READY_FLAG) != 0 { b'1' } else { b'.' };
+        hex4(mc1r1_shared::mmio::reg_read(audio_rings::HEARTBEAT), &mut l, 6);
+        hex4(mc1r1_shared::mmio::reg_read(sram::IPC_STATE_WORD), &mut l, 11);
+        l[15] = if mc1r1_shared::mmio::reg_read(sram::CMD_RING_DROP) > 0 {
+            b'D'
+        } else if mc1r1_shared::mmio::reg_read(sram::CMD_RING_COUNT) > 0 {
+            b'F'
+        } else {
+            b'-'
+        };
+    }
+    l
+}
+
+#[embassy_executor::task]
+async fn c1_probe_task() {
+    // Probe-session evidence window: show Core 1 liveness on row 1 for
+    // 10 s after boot (heartbeat must increment ~1/ms → visible flicker),
+    // then yield the row to panel events.
+    for _ in 0..10 {
+        let buf = fmt_c1_status();
+        let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf });
+        Timer::after_millis(1000).await;
+    }
+}
+
 #[embassy_executor::task]
 async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
@@ -612,6 +654,7 @@ fn kernel_main() -> ! {
             let _sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));
             spawner.spawn(core1_ipc_task().unwrap());
             spawner.spawn(panel_task(panel).unwrap());
+            spawner.spawn(c1_probe_task().unwrap());
         }
     });
 }
