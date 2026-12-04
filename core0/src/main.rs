@@ -186,15 +186,20 @@ pub unsafe extern "C" fn Reset_Handler() -> ! {
 // Safe Application & Async Embassy Tasks
 // -----------------------------------------------------------------------------
 
-enum DisplayCmd {
+pub(crate) enum DisplayCmd {
     WriteLine { row: usize, len: usize, buf: [u8; COLS] },
     Shutdown(PowerCtl),
 }
 
-static DISPLAY_CH: Channel<CriticalSectionRawMutex, DisplayCmd, 4> = Channel::new();
+pub(crate) static DISPLAY_CH: Channel<CriticalSectionRawMutex, DisplayCmd, 4> = Channel::new();
 static EXECUTOR: StaticCell<Executor> = StaticCell::new();
 static SHUTDOWN_REQ: AtomicBool = AtomicBool::new(false);
 static STORAGE_QUIESCED: AtomicBool = AtomicBool::new(true);
+
+/// Set once the Core 1 bring-up greeting arrives on `HelloMailbox`. The
+/// probe window yields row 1 permanently to the greeting once seen, so
+/// the bring-up proof survives the 1 s probe repaints.
+static C1_GREETED: AtomicBool = AtomicBool::new(false);
 
 /// Executed from relocated Core 0 ITCM (`0x0100_0040+`).
 #[link_section = ".itcm"]
@@ -261,8 +266,12 @@ fn fmt_c1_status() -> [u8; COLS] {
 async fn c1_probe_task() {
     // Probe-session evidence window: show Core 1 liveness on row 1 for
     // 10 s after boot (heartbeat must increment ~1/ms → visible flicker),
-    // then yield the row to panel events.
+    // then yield the row to panel events. A greeted Core 1 ends the
+    // window immediately (the greeting is the stronger evidence).
     for _ in 0..10 {
+        if C1_GREETED.load(Ordering::Relaxed) {
+            return;
+        }
         let buf = fmt_c1_status();
         let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf });
         Timer::after_millis(1000).await;
@@ -293,6 +302,7 @@ async fn core1_ipc_task() {
         // exclusively by this task on Core 0 via atomic acquire/release protocol.
         let msg_len = unsafe { HelloMailbox::get().poll_core0(&mut rx_buf) };
         if let Some(len) = msg_len {
+            C1_GREETED.store(true, Ordering::Relaxed);
             crate::log!("c1 msg: {}", core::str::from_utf8(&rx_buf[..len]).unwrap_or("<bin>"));
             let mut line = [b' '; COLS];
             let n = len.min(COLS);
@@ -640,6 +650,11 @@ fn kernel_main() -> ! {
     }
 
     let executor = EXECUTOR.init(Executor::new());
+    // Boot-trace marker (probe session): the last synchronous line before
+    // the executor takes the LCD. If row 1 never advances past this, the
+    // executor/task layer is the failure, not the boot block.
+    p.lcd.write_line(1, b"EXEC START      ");
+    p.lcd.flush();
     let lcd = p.lcd;
     let panel = p.panel;
     let power = p.power;
