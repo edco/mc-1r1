@@ -24,6 +24,7 @@ pub mod kernel_ctl;
 pub mod midi_rings;
 pub mod nvic;
 pub mod qspi0;
+pub mod serial_chan;
 pub mod sysctrl;
 pub mod system_info;
 
