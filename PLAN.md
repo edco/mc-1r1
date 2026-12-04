@@ -379,6 +379,13 @@ order; each maps to the module that reworks if it fails):
     entry-fn census on the kit TplCtx (arg usage), or static sweep of
     the vtab entry targets; Rust pins `flag_byte = 0`. Fails → keep
     pinned-0 (no behavior change if entry fns ignore the arg).
+18. **CH10 stream-ctx object layout** (ledger #770 census): objects
+    `0x2001_5930`/`0x605C_6190`/`0x6053_EA1C` live only in RAM
+    bands (zero image content); the three literals sit adjacent at
+    flash `0x013256DC..E4` (codegen data band). Probe = live walk of
+    the objects (vtab cells, relay-dispatch arg shapes for
+    `RelayObjectDispatchKind` kinds 0/1/2/5/9). Fails → static sweep
+    of the 14 referencing sites' object-field offsets.
 
 ---
 
