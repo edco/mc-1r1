@@ -764,6 +764,143 @@ pub unsafe fn write_dram_io_prog(chan: u32, raw: u32, src: &[u32], area2: bool) 
     listed_memcpy(src.as_ptr() as u32, dst as u32, len as i32)
 }
 
+// ---- Raw literal window + NOP fill + prog-addr mapper (#731) ----
+
+/// `g_adDspLitPtrTab284` = `0x41104700 + chan*0x10000` (live tab, #731).
+pub const LIT_RAW_BASE: usize = 0x4110_4700;
+
+/// Raw-literal align-shift law (`WriteLiteralRaw 0x0112C378`):
+/// `fAlign → val << ((4 - size) * 8 & 0xff)`.
+#[inline]
+pub const fn raw_align_shift(val: u32, size: u32, align: bool) -> u32 {
+    if align {
+        val << ((4 - size) * 8 & 0xFF)
+    } else {
+        val
+    }
+}
+
+/// Write the raw literal window (`WriteLiteralRaw 0x0112C378`): gates
+/// chan ≤ 6 (0x287) + size 2..=4 (0x288) → `[win] = lit_ctl(raw, size)`
+/// → `[win+4] = shifted val`.
+///
+/// SAFETY: raw MMIO into the BMC DSP raw-literal window.
+#[inline]
+pub unsafe fn write_literal_raw(chan: u32, raw: u32, size: u32, val: u32, align: bool) -> bool {
+    if !lit_gates(chan, size) {
+        return false;
+    }
+    let win = LIT_RAW_BASE + (chan as usize) * REG_WIN_STRIDE;
+    reg_write(win, lit_ctl(raw, size));
+    reg_write(win + 4, raw_align_shift(val, size, align));
+    true
+}
+
+/// Read the raw literal window (`ReadLiteralRaw 0x0112C538`): gates →
+/// `[win] = lit_ctl(raw, size)` → spin DSP-busy bit31 → `[win+4]`,
+/// `fAlign → >> ((4-size)*8)`. `None` on gate fail / spin timeout.
+///
+/// SAFETY: raw MMIO of the BMC DSP raw-literal window.
+#[inline]
+pub unsafe fn read_literal_raw(chan: u32, raw: u32, size: u32, align: bool) -> Option<u32> {
+    if !lit_gates(chan, size) {
+        return None;
+    }
+    let win = LIT_RAW_BASE + (chan as usize) * REG_WIN_STRIDE;
+    reg_write(win, lit_ctl(raw, size));
+    for _ in 0..SPIN_CAP {
+        if reg_read(super::kernel_ctl::DSP_BUSY) & 0x8000_0000 == 0 {
+            let v = reg_read(win + 4);
+            return Some(if align {
+                v >> ((4 - size) * 8 & 0xFF)
+            } else {
+                v
+            });
+        }
+    }
+    None
+}
+
+/// Prog-region address mapper (pure twin of `GetDramIOProgAdrs
+/// 0x0112C9C4` / `GetDspProgAdrs 0x0112C77A`): dram-io gates chan ≤ 5 +
+/// 8-align; prog gates chan ≤ 6 + (off|len)&7.
+#[inline]
+pub const fn dram_io_prog_adrs(chan: u32, off: u32, area2: bool) -> Option<usize> {
+    if chan <= 5 && off & 7 == 0 {
+        Some(
+            (if area2 {
+                super::dram_io::DRAM_IO2_BASE
+            } else {
+                super::dram_io::DRAM_IO1_BASE
+            }) + chan as usize * super::dram_io::DRAM_IO_CHAN_STRIDE
+                + off as usize,
+        )
+    } else {
+        None
+    }
+}
+
+/// DSP prog-region base (`g_adDspProgBaseTab164` = `0x41480000 +
+/// chan*0x100000`, live tab).
+pub const PROG_BASE: usize = 0x4148_0000;
+pub const PROG_CHAN_STRIDE: usize = 0x10_0000;
+
+/// Prog address mapper: `chan <= 6` + 8-align → `PROG_BASE +
+/// chan*0x100000 + off`.
+#[inline]
+pub const fn dsp_prog_adrs(chan: u32, off: u32) -> Option<usize> {
+    if chan <= 6 && off & 7 == 0 {
+        Some(PROG_BASE + chan as usize * PROG_CHAN_STRIDE + off as usize)
+    } else {
+        None
+    }
+}
+
+/// Bootstrap the DSP driver (`DspDrvInit 0x0112C2A0`, #335 body): init
+/// count clamp → flag word `0x2000_0000` (+ mirror) → state 0 → slot
+/// event cfg 8–0xd to the ack-2 ven, 0x17 to the ack-1 ven → debug-halt
+/// byte `0x20` → NVIC ISER `0x40000` → 32-entry desc clear with the ctl
+/// mask ladder → list ctl `0x8001`. The SlotEventCfgExt leg rides the
+/// kernel-ctl IRQ slot table ([`super::kernel_ctl::irq_slot`]); the ven
+/// ctx pointers are the vendor code labels.
+///
+/// SAFETY: boot-time MMIO + RAM seeding; call once.
+#[inline]
+pub unsafe fn drv_init() {
+    if (reg_read(crate::sram::DSP_INIT_CNT) as i32) < 0 {
+        reg_write(crate::sram::DSP_INIT_CNT, 0);
+    }
+    reg_write(crate::sram::DSP_FLAG_WORD, 0x2000_0000);
+    reg_write(0x4110_0004, 0x2000_0000);
+    reg_write(crate::sram::DSP_LIST_STATE, STATE_IDLE);
+    // Slot event cfg: IRQ slots 8..=13 -> ack-2 ven, 0x17 -> ack-1 ven.
+    for n in 8..=0xd {
+        reg_write(super::kernel_ctl::irq_slot(n as usize), 0x0112_C289); // LblDspAckBit2Ven+1
+    }
+    reg_write(super::kernel_ctl::irq_slot(0x17), 0x0112_C295); // LblDspAckBit1Ven+1
+    // Debug-halt control byte 0xE000_E412 = 0x20 (g_dwDbgHaltCtlE412).
+    reg_write(0xE000_E412, 0x20);
+    // NVIC ISER: IRQ 18 (bit 0x40000 of ISER0).
+    super::nvic::irq_enable(18);
+    // Desc clear: 32 entries, 3 words zeroed + the ctl mask ladder
+    // (DspDrvInit 0x0112C2A0 exact sequence).
+    for i in 0..0x20usize {
+        let e = DESC_BASE + i * 0x10;
+        reg_write(e, 0);
+        reg_write(e + 4, 0);
+        reg_write(e + 8, 0);
+        let mut c = reg_read(e + 0xC);
+        c = (c & 0xFFFF_8000) + 0x3000;
+        c = (c & 0xFFFC_7FFF) + 0x18000;
+        c = (c & 0xFFE3_FFFF) + 0x8_0000;
+        c = (c & 0xFF1F_FFFF) + 0x40_0000;
+        c = (c & 0x8CFF_FFFF) | 0x0C00_0000;
+        c = (c + 0x3000_0000) & 0x7FFF_FFFF;
+        reg_write(e + 0xC, c);
+    }
+    reg_write(crate::sram::DSP_LIST_CTL, 0x8001);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -890,5 +1027,21 @@ mod tests {
         assert_eq!(desc_ctl(0, DESC_CHUNK_WORDS + 1), 0x0400_0000); // &0xfff mask (clamp is caller-side min)
         // link = next entry address.
         assert_eq!(desc_link(0), (DESC_BASE + 0x10) as u32);
+    }
+
+    #[test]
+    fn raw_literal_and_adrs() {
+        // align shift: val << ((4-size)*8), size 2 -> <<16, size 4 -> <<0.
+        assert_eq!(raw_align_shift(0xAB, 2, true), 0x00AB_0000);
+        assert_eq!(raw_align_shift(0xAB, 4, true), 0xAB);
+        assert_eq!(raw_align_shift(0xAB, 2, false), 0xAB);
+        // dram-io mapper: chan <= 5, 8-align; area tabs 0x10000 stride.
+        assert_eq!(dram_io_prog_adrs(1, 0x10, false), Some(0x4144_0010 + 0x1_0000));
+        assert_eq!(dram_io_prog_adrs(1, 8, true), Some(0x4144_4008 + 0x1_0000));
+        assert_eq!(dram_io_prog_adrs(6, 0, false), None);
+        assert_eq!(dram_io_prog_adrs(0, 3, false), None);
+        // prog mapper: chan <= 6, 1 MiB stride.
+        assert_eq!(dsp_prog_adrs(6, 0x100), Some(0x4148_0000 + 6 * 0x10_0000 + 0x100));
+        assert_eq!(dsp_prog_adrs(7, 0), None);
     }
 }

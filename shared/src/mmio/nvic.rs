@@ -46,6 +46,14 @@ pub unsafe fn stir(irq: u16) {
     core::ptr::write_volatile(NVIC_STIR as *mut u32, irq as u32);
 }
 
+/// Enable external IRQ `n` via ISER0 (`g_abNVIC_ISER`, register map §15;
+/// `DspDrvInit 0x0112C2A0` writes ISER0 = `0x40000` = IRQ 18).
+#[inline]
+pub unsafe fn irq_enable(n: usize) {
+    let iser = 0xE000_E100 + (n / 32) * 4;
+    core::ptr::write_volatile(iser as *mut u32, 1 << (n % 32));
+}
+
 /// Disable interrupts, returning the saved PRIMASK (for [`irq_on`]).
 /// Host builds (unit tests) get no-op fallbacks (PLAN §8 law 7(c)).
 #[inline(always)]
