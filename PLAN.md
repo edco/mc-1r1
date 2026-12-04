@@ -606,5 +606,9 @@ splitter #762 — the producer→relay→vtab→splitter chain is fully
 pinned; rec-id→service binding **CLOSED as static code** #764/#766 —
 171 `ParamTbl*ValGetSvc` services, all on the 12-B scan-record →
 `TplFieldReadEval` chain #765, content = flash descriptor bands
-#763 census, win-sweep + map-copy bands #767–#768) →
+#763 census, win-sweep + map-copy bands #767–#768, factory band +
+grid/gate geometry #769/#771/#772 — console geometry: 64 units,
+64 tracks, 500 track ids) → **SCB sample-stream band mapped**
+#773 (signature `RPG68   `, 64 KiB-window chunk law, fill-cursor
+legs; body transcription = P4/P5 work item) →
 SYSCTRL bitmasks (probe-only; cold-boot path documented).**
