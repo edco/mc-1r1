@@ -571,7 +571,10 @@ and twin-cursor offsets pinned by Capstone on-disk); **DIN MIDI byte
 source CLOSED as a census** #748 (`RxByteToMidiRingPush` has zero
 static callers and no literal in any extract image — runtime-dispatched
 codegen module only; Core1 IRQ1 = default stub, so no UART IRQ):
-**DIN UART *hardware init* (MMIO instance + codec init scan) →
-0x4004_8000 per-record field map (codegen item, cross_core §13 item 5;
-rec-id field maps ride the kit codegen templates) → SYSCTRL bitmasks
-(probe-only; cold-boot path documented).**
+**DIN UART *hardware init*
+(panel-side probe + codec init scan; serial-chan registration law
+CLOSED, register map §18 #749) → record **field-map mechanism CLOSED**
+(#751–#755: Tpl 16-B descriptors, nibble packer, eval/clamp laws,
+win-session records, relay dispatch legs, record→SysEx 0x35E
+broadcast); only the rec-id→template **content** data stays codegen →
+SYSCTRL bitmasks (probe-only; cold-boot path documented).**
