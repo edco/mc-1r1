@@ -362,15 +362,37 @@ async fn core1_ipc_task() {
             l[15] = if crate::usb::bus_configured() { b'1' } else { b'0' };
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
 
-            let mut l0 = *b"EP3 0000 E0 L0  ";
+            // Row 0: rotating EP/IRQ probe (#825). EP numbers from the
+            // live dmesg: 3 = CDC bulk OUT, 5 = CDC bulk IN, 4 = CDC
+            // notification int-IN. Phases (9 = enabled digit, 10 =
+            // IRQ-unmasked "listening" digit):
+            //   0: "EP5 ssss EL Nnnn" — bulk IN + SET_INTERFACE count
+            //   1: "EP3 ssss EL Mmmm" — bulk OUT + EP_ENABLED_MASK hex
+            //   2: "I-<cfg4><int_hi5>" = USB_CFG[31:28] + INT_STAT[31:16]
+            let mut l0 = *b"EP5 0000 00 N000";
             match (polls / 2000) % 3 {
-                0 | 1 => {
-                    let ep = usize::try_from((polls / 2000) % 3).unwrap() + 3;
-                    let (stat, enabled, listening) = crate::usb::ep_census(ep);
-                    l0[2] = b'0' + ep as u8;
+                0 => {
+                    let (stat, enabled, listening) = crate::usb::ep_census(5);
                     hex4(stat, &mut l0, 4);
-                    l0[11] = if enabled { b'1' } else { b'0' };
-                    l0[15] = if listening { b'1' } else { b'0' };
+                    l0[9] = if enabled { b'1' } else { b'0' };
+                    l0[10] = if listening { b'1' } else { b'0' };
+                    let n = crate::usb::set_iface_count();
+                    for (i, d) in [(13usize, 0x100u32), (14, 0x10), (15, 1)] {
+                        let x = (n / d) % 16;
+                        l0[i] = if x < 10 { b'0' + x as u8 } else { b'a' + (x - 10) as u8 };
+                    }
+                }
+                1 => {
+                    l0 = *b"EP3 0000 00 M000";
+                    let (stat, enabled, listening) = crate::usb::ep_census(3);
+                    hex4(stat, &mut l0, 4);
+                    l0[9] = if enabled { b'1' } else { b'0' };
+                    l0[10] = if listening { b'1' } else { b'0' };
+                    let m = crate::usb::ep_enabled_mask();
+                    for (i, d) in [(13usize, 0x100u32), (14, 0x10), (15, 1)] {
+                        let x = (m / d) % 16;
+                        l0[i] = if x < 10 { b'0' + x as u8 } else { b'a' + (x - 10) as u8 };
+                    }
                 }
                 _ => {
                     l0 = *b"I-00000000000000";

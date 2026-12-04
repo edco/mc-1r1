@@ -135,6 +135,9 @@ pub fn bus_configured() -> bool {
 }
 static USB_SUSPENDED: AtomicBool = AtomicBool::new(false);
 static EP_ENABLED_MASK: AtomicU32 = AtomicU32::new(0);
+
+/// SET_INTERFACE setup packets latched (panel probe #825, `N=` field).
+static SET_IFACE_COUNT: AtomicU32 = AtomicU32::new(0);
 static EP_ALLOC_MASK: AtomicU32 = AtomicU32::new(0);
 static RESET_EPOCH: AtomicU32 = AtomicU32::new(0);
 
@@ -412,6 +415,18 @@ pub fn ep_census(ep: usize) -> (u32, bool, bool) {
     (stat, enabled, listening)
 }
 
+/// Raw EP enable mask word (panel probe #825, `M=` field).
+pub fn ep_enabled_mask() -> u32 {
+    EP_ENABLED_MASK.load(Ordering::Relaxed)
+}
+
+/// SET_INTERFACE setup packets latched by the IRQ handler (#825): the
+/// host's enable lever for the CDC data endpoints. If this stays 0,
+/// `endpoint_set_enabled` is never called and the data EPs stay E0.
+pub fn set_iface_count() -> u32 {
+    SET_IFACE_COUNT.load(Ordering::Relaxed)
+}
+
 /// Global interrupt-register snapshot for the panel probe (#824):
 /// `USB_INT_STAT` (latched bus/packet events, W0C) and `USB_CFG`
 /// (the global IRQ mask word), handed to the painter synchronously.
@@ -486,6 +501,11 @@ pub unsafe fn usb_irq_body() {
         let w0 = rd32(USB_EP0_OUT_FIFO);
         let w1 = rd32(USB_EP0_OUT_FIFO);
         wr32(USB_EP0_STAT, 0x00E7_0010);
+        // Panel probe (#825): count SET_INTERFACE (bRequest 0x0B, the
+        // host's data-endpoint enable lever) straight off the latch.
+        if (w0 >> 8) & 0xFF == 0x0B {
+            SET_IFACE_COUNT.fetch_add(1, Ordering::Relaxed);
+        }
         SETUP_W0.store(w0, Ordering::Relaxed);
         SETUP_W1.store(w1, Ordering::Relaxed);
         SETUP_READY.store(true, Ordering::Release);
