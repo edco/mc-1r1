@@ -747,6 +747,9 @@ impl Bus for BmcBus {
             nvic_enable_irq(USB_IRQ_NUM, 6);
             wr32(USB_CFG, rd32(USB_CFG) & !0x20); // Attach D+ pull-up
             dsb();
+            // Probe session: attach ran (pull-up on) — the host side is
+            // the remaining unknown (PLAN §5.9 probe item #9).
+            crate::console::lcd_trace(b"T:ATTACH");
         }
     }
 

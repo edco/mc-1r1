@@ -160,9 +160,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     lcd_trace(b"T:BUILT");
     let (mut tx, mut rx) = cdc.split();
     crate::log!("console up (composite MSC+CDC, 3 ifaces)");
-    if !crate::C1_GREETED.load(core::sync::atomic::Ordering::Relaxed) {
-        lcd_trace(b"CONSOLE UP");
-    }
+    lcd_trace(b"CONSOLE UP");
 
     join(
         dev.run(),

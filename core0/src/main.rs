@@ -307,19 +307,10 @@ async fn boot_seq(
 async fn c1_probe_task() {
     // Probe-session evidence window: show Core 1 liveness on row 1 for
     // 10 s after boot (heartbeat must increment ~1/ms → visible flicker),
-    // then yield the row to panel events. A greeted Core 1 ends the
-    // window immediately (the greeting is the stronger evidence).
+    // then yield the row to panel events. The greeting lives on row 0,
+    // so this window no longer races it.
     send_trace(b"T:PROBE").await;
     for _ in 0..10 {
-        if C1_GREETED.load(Ordering::Relaxed) {
-            // Redraw the greeting: the probe window's first C1R repaint
-            // overwrote it (latch law: the greeting wins row 1).
-            let mut line = [b' '; COLS];
-            let g = b"Hello from C1!";
-            line[..g.len()].copy_from_slice(g);
-            let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: line }).await;
-            return;
-        }
         let buf = fmt_c1_status();
         let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf });
         Timer::after_millis(1000).await;
@@ -360,12 +351,14 @@ async fn core1_ipc_task() {
         if let Some(len) = msg_len {
             C1_GREETED.store(true, Ordering::Relaxed);
             crate::log!("c1 msg: {}", core::str::from_utf8(&rx_buf[..len]).unwrap_or("<bin>"));
+            // Proof channel law (probe session): the greeting paints
+            // ROW 0 — permanent, no repaint windows racing it.
             let mut line = [b' '; COLS];
             let n = len.min(COLS);
             line[..n].copy_from_slice(&rx_buf[..n]);
             DISPLAY_CH
                 .send(DisplayCmd::WriteLine {
-                    row: 1,
+                    row: 0,
                     len: n,
                     buf: line,
                 })
