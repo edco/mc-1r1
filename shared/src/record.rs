@@ -248,6 +248,59 @@ pub const fn tpl_set_clamp(v: i32, min: i32, max: i32) -> i32 {
     }
 }
 
+// ---- Win-session relay records (cross_core §10, ledger #753) --------------
+//
+// `TplWinOpenA 0x0101FD0C` session record (`0x14` bytes): `+0x04`
+// template lane (`WinBufTplALane`), `+0x08` start cursor (init
+// `0x7FFF`), `+0x0A` end cursor (init 0), `+0x0C` byte, `+0x0D` chan
+// byte, `+0x10` flags. `TplWinSend 0x0101FF7E` maps msg tags to flag
+// bits (`0x1C3`→bit0, `0x1C4`→bit1, `0x1C5`→bit2, `0x1E4`→bit3), then
+// `TplWinFlagMap` per-tag bit sets. `TplWinCloseA 0x0101FD7A`: close
+// word `= (chan & 0x3F) | ((hdr >> 0x10 & 0x1FC) << 0x10)`; flags
+// bit0 ⇒ `| 0x8000`, bit2 ⇒ `| 0x2000`; when the cursors are EQUAL the
+// quiet-close leg posts msg-slot kind-5 word `start<<0x10 | 0x9F91`
+// through `KitWordRelayDispatch` app-relay cell `0x2000_0450`.
+
+/// Session-record field offsets.
+pub const WINSES_LANE: usize = 0x04;
+pub const WINSES_START: usize = 0x08;
+pub const WINSES_END: usize = 0x0A;
+pub const WINSES_CHAN: usize = 0x0D;
+pub const WINSES_FLAGS: usize = 0x10;
+
+/// Send-tag → flag bit (`TplWinSend` fast lane `tag - 0x1C3`:
+/// `0x1C3`→bit0, `0x1C4`→bit1, `0x1C5`→bit2, `0x1E4`→bit3; other
+/// tags set nothing here — `TplWinFlagMap` maps the rest, e.g.
+/// `0x1C8`→bits {1, 0x12, 0x13}, `0x1C9`→bit2, `0x1D2`→bit4,
+/// `0x1E3`→bit 0x12, `0x1E4`→bit 0x13).
+#[inline]
+pub const fn winses_send_bit(tag: u32) -> Option<u32> {
+    match tag {
+        0x1C3 => Some(0),
+        0x1C4 => Some(1),
+        0x1C5 => Some(2),
+        0x1E4 => Some(3),
+        _ => None,
+    }
+}
+
+/// Close-word composition (`TplWinCloseA` head): base
+/// `(chan & 0x3F) | (hdrbits << 0x10)`; flags bit0 ⇒ `| 0x8000`,
+/// bit2 ⇒ `| 0x2000`.
+#[inline]
+pub const fn winses_close_word(chan: u8, hdrbits: u32, flags: u8) -> u32 {
+    let w = ((chan as u32) & 0x3F) | ((hdrbits & 0x1FC) << 0x10);
+    w | (if flags & 1 != 0 { 0x8000 } else { 0 })
+        | (if flags & 4 != 0 { 0x2000 } else { 0 })
+}
+
+/// Quiet-close slot word (`TplWinCloseA` cursors-equal leg):
+/// `start << 0x10 | 0x9F91` (kind-5 msg-slot post).
+#[inline]
+pub const fn winses_quiet_close_word(start: u16) -> u32 {
+    ((start as u32) << 0x10) | 0x9F91
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -347,5 +400,17 @@ mod tests {
         assert_eq!(tpl_set_clamp(-5, 0, 0x3F), 0);
         assert_eq!(tpl_set_clamp(0x7F, 0, 0x3F), 0x3F);
         assert_eq!(tpl_set_clamp(0x21, 0, 0x3F), 0x21);
+        // Win-session laws.
+        assert_eq!(winses_send_bit(0x1C3), Some(0));
+        assert_eq!(winses_send_bit(0x1E4), Some(3));
+        assert_eq!(winses_send_bit(0x1D2), None);
+        // Close word: chan nibble + hdr bits <<0x10 + flag legs.
+        assert_eq!(winses_close_word(0x3F, 0x1FC, 0), 0x1FC_003F);
+        assert_eq!(winses_close_word(0x05, 0x004, 0x5), 0x0004_A005); // bits 13|15
+        assert_eq!(winses_close_word(5, 4, 0), 0x0004_0005);
+        assert_eq!(winses_close_word(5, 4, 1) & 0x8000, 0x8000);
+        assert_eq!(winses_close_word(5, 4, 4) & 0x2000, 0x2000);
+        // Quiet-close word: start<<0x10 | 0x9F91.
+        assert_eq!(winses_quiet_close_word(0x1234), 0x1234_9F91);
     }
 }
