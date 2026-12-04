@@ -93,9 +93,9 @@ mod tests {
         assert_eq!(chan_vector_base(1), 0x18);
         assert_eq!(chan_vector_base(4), 0xC4);
         // ICSR → channel (u32-wrapping arithmetic, hand-verified):
-        // chan 4: vector 0xC4 → n = 0xB4 → (0xB4-0x18)>>2 = 0x27.
-        assert_eq!(chan_from_icsr(0xD4), 0x27);
-        // chan 4 registration leg: n = 0xC4 → ((0xAF-0xC9)>>2)+2 = 4.
+        // chan 4: vector 0xD4 -> n = 0xC4 < 0xC9 -> (0xC4-0x18)>>2 = 0x2B.
+        assert_eq!(chan_from_icsr(0xD4), 0x2B);
+        // Registration leg: vector 0xE4 -> n = 0xD4 -> ((0xD4-0xC9)>>2)+2 = 4.
         assert_eq!(chan_from_icsr(0xD4 + 0x10), 4);
         // chan 0: n = 0x07 wraps to 0xEF → 0x35 (vendor quirk shape).
         assert_eq!(chan_from_icsr(0x17), 0x35);
