@@ -611,6 +611,81 @@ impl AppendState {
     }
 }
 
+/// MIDI status → record map (`DispatchMidiStatusRingEmit
+/// 0x60099594`, ledger #796, register map §32): each status byte
+/// builds a **record word** `{id: u16, w: u16, dw: u32}` (8 bytes,
+/// stack record at the emit call) and hands it to
+/// `MsgRingEmitSvc`. Field legs read the 4-byte event `b[0..4]`
+/// (`w`/`dw` from bytes 1..3; `u16@+2` = `b[2] | b[3] << 8`,
+/// `CONCAT12(b1, u16@+2)` = `b[2] | b[3] << 8 | b[1] << 16`).
+pub const STATUS_REC_MAP: [(u8, u16); 13] = [
+    (0x81, 5),
+    (0x82, 6),
+    (0x84, 7),
+    (0x8A, 9),
+    (0x8D, 0xE),
+    (0x8C, 0xF),
+    (0x90, 0x10),
+    (0x8F, 0x11),
+    (0xB5, 0x1A), // (short@+2 == 0 → 0x1B)
+    (0xB8, 0x1F),
+    (0xBA, 0x20),
+    (0xB9, 0x21),
+    (0x9D, 0x2A), // (b[3] != 0 → 0x2B with w := b[3])
+];
+
+/// The record id for a status byte + event (`b` = 4-byte event):
+/// `0xB5` picks `0x1A`/`0x1B` on `(i16)(b[2] | b[3] << 8) != 0`;
+/// `0x9D` picks `0x2B` (w := b[3]) when `b[3] != 0`, else `0x2A`
+/// (w := b[2] + b[1] * 100). Unmapped statuses → `None` (silent).
+pub const fn status_rec_id(status: u8, b2: u8, b3: u8) -> Option<u16> {
+    match status {
+        0x81 => Some(5),
+        0x82 => Some(6),
+        0x84 => Some(7),
+        0x8A => Some(9),
+        0x8D => Some(0xE),
+        0x8C => Some(0xF),
+        0x90 => Some(0x10),
+        0x8F => Some(0x11),
+        0xB5 => {
+            if (b2 as u16 | ((b3 as u16) << 8)) != 0 {
+                Some(0x1A)
+            } else {
+                Some(0x1B)
+            }
+        }
+        0xB8 => Some(0x1F),
+        0xBA => Some(0x20),
+        0xB9 => Some(0x21),
+        0x9D => {
+            if b3 != 0 {
+                Some(0x2B)
+            } else {
+                Some(0x2A)
+            }
+        }
+        _ => None,
+    }
+}
+
+/// The `w` field leg per status (the `dw` legs are per-status in
+/// the register-map §32 table; all arithmetic is the vendor's
+/// u16-`uxth` wrapping form).
+pub const fn status_rec_w(status: u8, b: [u8; 4]) -> u16 {
+    match status {
+        0x81 | 0x82 | 0x84 | 0x8A | 0x8F | 0x90 | 0xB5 | 0xBA => b[1] as u16,
+        0x9D => b[3] as u16, // record 0x2B leg (0x2A: kit_combo_w)
+        0xB9 => b[2] as u16,
+        _ => 0, // 0x8C/0x8D/0xB8 carry no w leg
+    }
+}
+
+/// The 0x9D special: `w := uxth(b[2] + b[1] * 100)` (record 0x2A).
+pub const fn kit_combo_w(b: [u8; 4]) -> u16 {
+    (b[2] as u16).wrapping_add((b[1] as u16).wrapping_mul(100))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -725,5 +800,31 @@ mod tests {
         assert_eq!(near6.append([0x96, 1, 2, 0x7F]), 0); // count still 0x1FE: bail
         let mut ok2 = AppendState { count: 0x1FD, ..Default::default() };
         assert_eq!(ok2.append([0x96, 1, 2, 0x7F]), 2); // 0x1FD+2 = 0x1FF appends
+    }
+
+    #[test]
+    fn status_rec_map_ledger_796() {
+        // Full tree of DispatchMidiStatusRingEmit (13 statuses).
+        assert_eq!(STATUS_REC_MAP.len(), 13);
+        assert_eq!(status_rec_id(0x81, 0, 0), Some(5));
+        assert_eq!(status_rec_id(0x90, 0, 0), Some(0x10));
+        assert_eq!(status_rec_id(0xBA, 0, 0), Some(0x20));
+        assert_eq!(status_rec_id(0xB9, 0, 0), Some(0x21));
+        assert_eq!(status_rec_id(0x8F, 0, 0), Some(0x11));
+        assert_eq!(status_rec_id(0xB8, 0, 0), Some(0x1F));
+        // 0xB5 sign-pick leg on the i16 word at bytes 2..3.
+        assert_eq!(status_rec_id(0xB5, 0, 0), Some(0x1B));
+        assert_eq!(status_rec_id(0xB5, 0, 1), Some(0x1A));
+        // 0x9D kit combo: b[3] pick + uxth(b[2] + b[1]*100).
+        assert_eq!(status_rec_id(0x9D, 1, 0), Some(0x2A));
+        assert_eq!(status_rec_id(0x9D, 1, 5), Some(0x2B));
+        assert_eq!(kit_combo_w([0x9D, 12, 7, 0]), 1207);
+        // Unmapped statuses are silent.
+        assert_eq!(status_rec_id(0xF0, 0, 0), None);
+        assert_eq!(status_rec_id(0x83, 0, 0), None);
+        // w legs.
+        assert_eq!(status_rec_w(0x81, [0x81, 0x40, 0, 0]), 0x40);
+        assert_eq!(status_rec_w(0xB9, [0xB9, 3, 9, 0]), 9);
+        assert_eq!(status_rec_w(0x8C, [0x8C, 1, 2, 3]), 0); // dw-only
     }
 }
