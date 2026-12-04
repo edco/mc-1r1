@@ -1410,6 +1410,37 @@ pub unsafe fn write_unique_dram_io_prog_segment_pre(
     ok
 }
 
+/// Fill every dram-io prog segment with NOPs (`FillDramIONopSegImpl
+/// 0x0112F350` law): gate chan ≤ 5 (0x1c8) + flag[chan] must be CLEAR
+/// (0x1c9); busy byte `BB0[1]` (warn 0x47) → **flag[chan] = 1** →
+/// per seg-table pair `(addr, len)` a full
+/// [`fill_dram_io_prog_nop`](chan, addr, len, false) → `list_flush(true)`
+/// → flag clear → busy clear. The vtable kicks (`+0x60` page-set,
+/// `+0x5c` copy ×2) are caller-side legs. `false` = gate fail; a
+/// fill-leg failure is recorded in the return, legs continue (vendor
+/// void legs).
+///
+/// SAFETY: raw MMIO dram-io prog writes + flag cell.
+pub unsafe fn fill_dram_io_nop_seg(chan: u32, segs: &[(u32, u32)]) -> bool {
+    if chan > 5 {
+        return false;
+    }
+    if reg_read(dram_io_prog_flag(chan)) & 0xFF != 0 {
+        return false;
+    }
+    let busy = reg_read(crate::sram::DSP_PROG_BUSY);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00 | 0x100);
+    reg_write(dram_io_prog_flag(chan), 1);
+    let mut ok = true;
+    for (raw, len) in segs {
+        ok &= fill_dram_io_prog_nop(chan, *raw, *len, false);
+    }
+    ok &= list_flush(true);
+    reg_write(dram_io_prog_flag(chan), 0);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF00);
+    ok
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
