@@ -337,6 +337,15 @@ order; each maps to the module that reworks if it fails):
     `0x414a0000, 0x415a0000, ...` (**1 MiB stride**). Rust pins the tab
     law; a device coef readback (`read_coef_no_env`) settles it. Fails →
     `dsp_drv::COEF_SLOT_CHAN_STRIDE` only.
+14. **Sample-ring record pairing** (`audio_rings::sample_ring_push` +
+    `record::kit_notify_word`, ledger #733): Rust Core 1 pushes record
+    words into the SARAM sample ring (`0xE004_3038`, head/tail/peak/
+    overflow at `+0x0C..0x1C`, enable `+0x08`); the vendor enqueue gate
+    (`KitSampleEnqueue`) is `ring_space > 0x10`, the consumer advances
+    tail "off the image base" (plate) — the pairing (stock Core 0
+    consumer vs Rust pushes, `SAMPLE_ENABLE` seed, issued/peak/overflow
+    accounting) is unobserved. Fails → `audio_rings` push leaf +
+    `record` word stamp only.
 
 ---
 

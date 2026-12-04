@@ -141,3 +141,74 @@ pub const fn pair_slot(idx: usize) -> usize {
     assert!(idx < PAIR_SLOT_COUNT);
     CFG_SLOTS + idx * PAIR_SLOT_STRIDE + PAIR_SLOT_OFF
 }
+
+// ---- Sample ring (SampleRingPush 0x603367B6 / SampleRingSpace
+// ---- 0x60336846, ledger #733) --------------------------------------------
+
+/// Ring occupancy law (`SampleRingReadWords 0x6033681A`): `0` when
+/// `head == tail`; wrap distance head−tail (head < tail →
+/// `0x40 - tail + head`).
+#[inline]
+pub const fn ring_occ(head: u32, tail: u32) -> u32 {
+    if head == tail {
+        0
+    } else if head < tail {
+        (RING_ENTRIES as u32 - tail) + head
+    } else {
+        head - tail
+    }
+}
+
+/// Free-space law (`SampleRingSpace 0x60336846`): `0x40 − occ`.
+#[inline]
+pub const fn ring_space(head: u32, tail: u32) -> u32 {
+    RING_ENTRIES as u32 - ring_occ(head, tail)
+}
+
+/// Push one word into the **sample ring** (`SampleRingPush 0x603367B6`,
+/// the CH3 record feed): full gate `(head+1)&0x3f == tail` → overflow
+/// count++ (`SAMPLE_OVERFLOW`) and `false`; else store at
+/// `SAMPLE_RING + head*4`, head advance, issued++ (`SAMPLE_ISSUED`),
+/// peak = max(peak, occupancy) (`SAMPLE_PEAK`). The record-path
+/// enqueue gate (`KitSampleEnqueue`) is `ring_space > 0x10`.
+#[inline]
+pub unsafe fn sample_ring_push(word: u32) -> bool {
+    let head = reg_read(SAMPLE_HEAD);
+    let tail = reg_read(SAMPLE_TAIL);
+    let next = (head + 1) & RING_MASK;
+    if next == tail {
+        reg_write(SAMPLE_OVERFLOW, reg_read(SAMPLE_OVERFLOW).wrapping_add(1));
+        return false;
+    }
+    reg_write(SAMPLE_RING + (head as usize) * 4, word);
+    reg_write(SAMPLE_HEAD, next);
+    reg_write(SAMPLE_ISSUED, reg_read(SAMPLE_ISSUED).wrapping_add(1));
+    let occ = ring_occ(next, tail);
+    if occ > reg_read(SAMPLE_PEAK) {
+        reg_write(SAMPLE_PEAK, occ);
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ring_occ_space_laws() {
+        // Empty (head == tail) = 0 occupied, full space.
+        assert_eq!(ring_occ(0, 0), 0);
+        assert_eq!(ring_occ(7, 7), 0);
+        assert_eq!(ring_space(0, 0), 0x40);
+        // Forward: head > tail.
+        assert_eq!(ring_occ(0x0A, 0x02), 8);
+        // Wrap: head < tail.
+        assert_eq!(ring_occ(0x02, 0x3E), 4);
+        // One slot stays free (push gate): max occupancy 0x3F.
+        assert_eq!(ring_occ(0x3F, 0), 0x3F);
+        assert_eq!(ring_space(0x3F, 0), 1);
+        // KitSampleEnqueue gate sample: space > 0x10 (boundary occ 0x30).
+        assert!(ring_space(0x2F, 0) > 0x10); // occ 0x2F -> space 0x11: push
+        assert!(!(ring_space(0x30, 0) > 0x10)); // occ 0x30 -> space 0x10: bail
+    }
+}
