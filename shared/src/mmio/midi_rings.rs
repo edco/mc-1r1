@@ -502,6 +502,53 @@ impl InjectState {
     }
 }
 
+// ---- Event-append preparator (ledger #788) ----
+//
+// `MidiEventAppend 0x010133F6(ev, ctx)` sits directly below the
+// injector: dispatch on `ev[0] & 0xF` — `5` appends **3** data bytes,
+// `6` appends **2**, `7` performs no append and returns; other
+// nibbles return immediately. Capacity gates bail silently
+// (`5`: `wd16[+0x206] + 3 >= 0x200`, `6`: `+ 2 >= 0x200`). Ring slots
+// start at `ctx + 5`; each byte is stored, then the write count
+// `wd16[+0x206]` increments with a `uxth` wrap. The record stamp at
+// ctx slot `+6` is the status **nibble** (`lsrs #4`) and slot `+7`
+// the full status byte; the ring count is the record's byte count
+// (the tail family at `0x010134EE` stamps it literally `:= 3`).
+// Completion flows through the ctx vtable word 0.
+
+/// Append-leg lengths by status low nibble (0 = no append leg).
+pub const APPEND_LEG_LEN: [u8; 8] = [0, 0, 0, 0, 0, 3, 2, 0];
+
+#[derive(Debug, Clone, Default)]
+pub struct AppendState {
+    /// ctx `wd16[+0x206]`: byte-ring write count.
+    pub count: u16,
+    /// ctx slot `+6` stamp: status nibble of the last append.
+    pub rec_count: u8,
+    /// ctx slot `+7` stamp: status byte of the last append.
+    pub rec_status: u8,
+}
+
+impl AppendState {
+    /// Pure append core (vtable legs are I/O, not modeled). Returns
+    /// the number of bytes appended (0 on the silent capacity bail).
+    pub fn append(&mut self, ev: [u8; 4]) -> u8 {
+        let n = match ev[0] & 0xF {
+            5 => 3,
+            6 => 2,
+            7 => return 0,
+            _ => return 0,
+        };
+        if self.count.wrapping_add(n as u16) >= INJECT_RING_CAP {
+            return 0;
+        }
+        self.rec_count = ev[0] >> 4;
+        self.rec_status = ev[0];
+        self.count = self.count.wrapping_add(n as u16);
+        n
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -581,5 +628,40 @@ mod tests {
         let mut full = InjectState { mode: 0, count: 0x1FE };
         assert_eq!(full.inject([0xA4, 0x10, 0, 0], 1), 0);
         assert_eq!(full.mode, 0);
+    }
+
+    #[test]
+    fn append_preparator_ledger_788() {
+        // Leg-length map (0x010133F6 dispatch).
+        assert_eq!(APPEND_LEG_LEN[5], 3);
+        assert_eq!(APPEND_LEG_LEN[6], 2);
+        assert_eq!(APPEND_LEG_LEN[7], 0);
+        // Nibble 5: 3 bytes appended, stamps = nibble + full status.
+        let mut s = AppendState::default();
+        assert_eq!(s.append([0xC5, 0x11, 0x22, 0x33]), 3);
+        assert_eq!(s.count, 3);
+        assert_eq!(s.rec_count, 0xC);
+        assert_eq!(s.rec_status, 0xC5);
+        // Nibble 6: 2 bytes.
+        assert_eq!(s.append([0x96, 0x11, 0x22, 0x00]), 2);
+        assert_eq!(s.count, 5);
+        // Nibble 7 and others: silent, no stamp change.
+        assert_eq!(s.append([0xF7, 0, 0, 0]), 0);
+        assert_eq!(s.append([0x90, 0, 0, 0]), 0); // low nibble 0: no leg
+        assert_eq!(s.count, 5);
+        assert_eq!(s.rec_status, 0x96);
+        // Capacity gate is the vendor's exact compare: 0x1FC + 3 =
+        // 0x1FF < 0x200 appends; 0x1FD + 3 = 0x200 bails silently.
+        let mut ok3 = AppendState { count: 0x1FC, ..Default::default() };
+        assert_eq!(ok3.append([0xC5, 1, 2, 3]), 3);
+        assert_eq!(ok3.count, 0x1FF);
+        let mut near = AppendState { count: 0x1FD, ..Default::default() };
+        assert_eq!(near.append([0xC5, 1, 2, 3]), 0);
+        assert_eq!(near.count, 0x1FD);
+        let mut near6 = AppendState { count: 0x1FE, ..Default::default() };
+        assert_eq!(near6.append([0x96, 1, 2, 0]), 0); // 0x1FE+2 = 0x200 bails
+        assert_eq!(near6.append([0x96, 1, 2, 0x7F]), 0); // count still 0x1FE: bail
+        let mut ok2 = AppendState { count: 0x1FD, ..Default::default() };
+        assert_eq!(ok2.append([0x96, 1, 2, 0x7F]), 2); // 0x1FD+2 = 0x1FF appends
     }
 }

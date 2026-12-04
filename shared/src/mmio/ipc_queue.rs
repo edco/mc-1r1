@@ -554,6 +554,70 @@ pub const fn assign_copy_plan(src_tag: u8, src_obj: u32, null_obj: u32) -> Assig
     }
 }
 
+/// The legs of `MsgSlotAcquireFlagged 0x0101297A(dst)` (band-#233
+/// name): the acquire half of the assign family, standalone. obj bit
+/// set and `dst[0] != g_dwMsgSlotLive` ⇒ release (+ free legs on the
+/// post-decrement value) and `dst[0] := g_dwMsgSlotLive`; otherwise the
+/// slot is left alone.
+#[inline]
+pub const fn acquire_flagged_plan(
+    dst_tag: u8,
+    dst_obj: u32,
+    dst_post: u32,
+    null_obj: u32,
+) -> AssignPlan {
+    let release = dst_tag & 1 != 0 && dst_obj != null_obj;
+    let free = release && dst_post == 0;
+    AssignPlan {
+        release,
+        free,
+        null_decr: free,
+        adopt_null: release,
+        retain: false,
+    }
+}
+
+/// The tag `MsgSlotPost2WordsTagged 0x010129F8(dst, kind, src)` stamps
+/// after its copy: `bfi` puts `kind << 1` into bits 7:1 with bit 0
+/// pre-set ⇒ `kind * 2 + 1` (the band-#233 slot-tag law with mode 1).
+#[inline]
+pub const fn post2w_tag(kind: u8) -> u8 {
+    (kind << 1) | 1
+}
+
+/// `MsgSlotPost2WordsTagged 0x010129F8(dst, kind, src)` leg law:
+/// acquire-flagged on `dst`, 2-word copy of `src`, retain `src`'s
+/// object (guarded against the live sentinel), stamp `post2w_tag(kind)`.
+#[inline]
+pub const fn post2w_tagged_plan(
+    dst_tag: u8,
+    dst_obj: u32,
+    dst_post: u32,
+    src_tag: u8,
+    src_obj: u32,
+    null_obj: u32,
+) -> AssignPlan {
+    let mut plan = acquire_flagged_plan(dst_tag, dst_obj, dst_post, null_obj);
+    // The retain leg is gated on the src tag bit and guarded `!=
+    // live-sentinel` (`cmp r0, r1; it ne; blne ObjRefIncr`).
+    plan.retain = src_tag & 1 != 0 && src_obj != null_obj;
+    plan
+}
+
+/// `MsgSlotFetch2Words 0x01012A4C(dst, src)`: 2-word copy, then retain
+/// `src`'s object unless it is the live sentinel (`cmp/bxeq` then
+/// tail `ObjRefIncr`). No acquire/release legs at all.
+#[inline]
+pub const fn fetch2w_plan(src_w0: u32, null_obj: u32) -> AssignPlan {
+    AssignPlan {
+        release: false,
+        free: false,
+        null_decr: false,
+        adopt_null: false,
+        retain: src_w0 != null_obj,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -721,5 +785,35 @@ mod tests {
         );
         let p = assign_copy_plan(5, idle, idle);
         assert!(!p.retain);
+    }
+
+    #[test]
+    fn relay_leg_laws_ledger_788() {
+        let idle = 0x2000_06EC; // g_dwMsgSlotIdle[+4] = live sentinel
+        // MsgSlotAcquireFlagged 0x0101297A: obj bit + non-live dst ⇒
+        // release (+free on post-decrement 0) and adopt live; else inert.
+        let p = acquire_flagged_plan(5, 0x2001_0000, 0, idle);
+        assert!(p.release && p.free && p.null_decr && p.adopt_null && !p.retain);
+        let p = acquire_flagged_plan(5, 0x2001_0000, 2, idle);
+        assert!(p.release && !p.free && p.adopt_null);
+        assert!(!acquire_flagged_plan(6, 0x2001_0000, 0, idle).release);
+        assert!(!acquire_flagged_plan(5, idle, 0, idle).release);
+
+        // MsgSlotPost2WordsTagged 0x010129F8: tag = kind*2 + 1 (bfi of
+        // kind<<1 with bit 0 pre-set); acquire + copy + guarded retain.
+        assert_eq!(post2w_tag(2), 5); // the MsgSlotPostKind2 0x01012690 stamp
+        assert_eq!(post2w_tag(3), 7);
+        assert_eq!(post2w_tag(5), 11);
+        let p = post2w_tagged_plan(5, 0x2001_0000, 2, 5, 0x2001_0040, idle);
+        assert!(p.release && p.adopt_null && p.retain && !p.free);
+        // Retain is guarded against the LIVE sentinel (cmp/it ne/blne).
+        let p = post2w_tagged_plan(5, 0x2001_0000, 2, 5, idle, idle);
+        assert!(!p.retain);
+
+        // MsgSlotFetch2Words 0x01012A4C: pure copy + sentinel-guarded
+        // retain; no acquire legs ever.
+        let p = fetch2w_plan(0x2001_0000, idle);
+        assert!(p.retain && !p.release && !p.adopt_null);
+        assert!(!fetch2w_plan(idle, idle).retain);
     }
 }
