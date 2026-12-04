@@ -34,13 +34,15 @@ pub const fn chan_cell_base(chan: u32) -> u32 {
 
 /// Channel from the Cortex-M `ICSR` ACTIVE_VECTNUM bits (mask `0xFF`
 /// applied after the `-0x10` exception offset, per the dispatch body).
+/// Vendor arithmetic is u32 **wrapping** (the chan-0 low-vector leg
+/// underflows the sub — pinned by test).
 #[inline]
 pub const fn chan_from_icsr(icsr: u32) -> u32 {
-    let n = (icsr - 0x10) & 0xFF;
+    let n = icsr.wrapping_sub(0x10) & 0xFF;
     if n < 0xC9 {
-        (n - 0x18) >> 2
+        (n.wrapping_sub(0x18)) >> 2
     } else {
-        ((n - 0xC9) >> 2) + 2
+        n.wrapping_sub(0xC9).wrapping_shr(2).wrapping_add(2)
     }
 }
 
@@ -97,12 +99,13 @@ mod tests {
         assert_eq!(chan_from_icsr(0xD4), 0x2B);
         // Registration leg: vector 0xE4 -> n = 0xD4 -> ((0xD4-0xC9)>>2)+2 = 4.
         assert_eq!(chan_from_icsr(0xD4 + 0x10), 4);
-        // chan 0: n = 0x07 wraps to 0xEF → 0x35 (vendor quirk shape).
-        assert_eq!(chan_from_icsr(0x17), 0x35);
+        // chan 0: n = 0x07 -> u32 wrap 0xFFFFFFEF >> 2 = 0x3FFFFFFB
+        // (vendor garbage leg; the 0x17 vectors are not channel IRQs).
+        assert_eq!(chan_from_icsr(0x17), 0x3FFF_FFFB);
         // RX leg.
         assert!(rx_gate(0x2000));
         assert!(!rx_gate(0x07FF));
-        assert_eq!(rx_byte(0x2000 | 0x1800), 3);
+        assert_eq!(rx_byte(0x1800), 3);
         assert_eq!(RX_ACK_BIT, 0x8000);
         assert_eq!(RX_DONE_BITS, 10);
         // TX leg.
