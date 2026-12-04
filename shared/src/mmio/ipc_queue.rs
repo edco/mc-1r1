@@ -13,9 +13,11 @@
 //! - `IpcQueueRegFillSvc` writes the 5-word head prefix of **four queue
 //!   pages** at `+0x000, +0x098, +0x128, +0x1C0`; the `+0x128` page is the
 //!   one the core-box (debug page) queue services walk.
-//! - Buffers (cross_core §10 `IPCNotifySend`): head `0x4004_8000`, payload
-//!   at `0x4004_8128` stride `0x100`; slot struct 0x90 B = `dwSlotHdr` +
-//!   `pad[0x8c]`.
+//! - Buffers: two queue **windows** — `0x4004_8000` ([`IPC_QUEUE`]) and
+//!   `0x4004_8128` ([`WINDOW_B`]), stride [`WINDOW_STRIDE`] (the
+//!   `IPCNotifySend` "head/payload" pair is this window pair; the
+//!   `0x100` step of `IpcSendPacket 0x60074524` is its **stamp counter**
+//!   step, not a buffer stride — ledger #784).
 //!
 //! The per-record field layout rides the CH3 record codec (rec ids
 //! 0x226/0x3c9/0x3ca/0x484…, cross_core §13.5) — **codegen item**, resolved
@@ -36,10 +38,17 @@ pub const QUEUE_PAGES: [usize; 4] = [0x000, 0x098, 0x128, 0x1C0];
 /// Head prefix length (5 words, `IpcQueueRegFillSvc`).
 pub const HEAD_PREFIX_WORDS: usize = 5;
 
-/// Payload buffer base (`IPCNotifySend 0x6032E934`, cross_core §10).
-pub const PAYLOAD_BASE: usize = 0x4004_8128;
-/// Payload stride (`SendPacket 0x60074524` sends `+0x100`-stride payloads).
-pub const PAYLOAD_STRIDE: usize = 0x100;
+/// Second IPC queue window (`0x4004_8128`): picked when the caller
+/// object's `[obj + 8] != 0` (window-select law of `IpcSendPacket
+/// 0x60074524` / `DspCoreBoxItemListDraw 0x600746D8`, ledger #784). The
+/// #734-era name for this address was "payload base".
+pub const WINDOW_B: usize = 0x4004_8128;
+/// Distance between the two windows (the loader zero-fills
+/// `2 * WINDOW_STRIDE = 0x250` bytes from [`IPC_QUEUE`], ledger #783).
+pub const WINDOW_STRIDE: usize = 0x128;
+/// Producer stamp-counter step (`[obj + 4] += 0x100`, ledger #784; the
+/// #734-era docs read this as a buffer stride).
+pub const STAMP_STEP: usize = 0x100;
 
 /// Full-gate address of cell `idx`.
 #[inline(always)]
@@ -311,6 +320,115 @@ pub unsafe fn msg_slot_post_bytes(slot: usize, kind: u32, src: &[u8]) {
     super::reg_write_u8(slot + SLOT_TAG_OFF, slot_tag(kind, false) as u8);
 }
 
+// ---- App1-side window accessors (register map §24, ledger #784) ----------
+//
+// The vendor accessor family (App1 SDRAM row) treats the queue as a
+// 2-deep window whose two **queue words are the slot flags**:
+//
+// ```text
+// base + 0x00 : slot 0 — word 0 = flag/registered word, word 1 = flag
+//               word of slot 1, head words at +0x08..+0x18, payload
+//               0x80 bytes at +0x18
+// base + 0x90 : slot 1 — head words at +0x98..+0xA8, payload at +0xA8
+// ```
+//
+// `IpcQueueWindowInit 0x600A3E5C` clears each window in the stream
+// order of [`INIT_CLEARS`] + [`INIT_PAYLOAD_CLEARS`]; slot 0's payload
+// leg spills 8 bytes into slot 1's head, which the loop clears next —
+// the spill is part of the observed law, not a bug in this table.
+
+/// Slots per window; `slot >= SLOT_COUNT` ⇒ the accessors refuse
+/// (`IpcSlotPtr` returns 0).
+pub const SLOT_COUNT: usize = 2;
+/// Payload length the vendor init zero-fills at slot `+0x18` (via the
+/// ITCM memset veneer `0x600199D2 → 0x0100FCA2`, a 32B/16B/8B store).
+pub const SLOT_DATA_LEN: usize = 0x80;
+/// Words in a produced record (`IpcSendPacket 0x60074524` writes 12
+/// consecutive stamps at the record address, then arms the slot).
+pub const STAMP_BATCH: usize = 12;
+
+/// A zero leg of the window init: `(offset from window base, length)`.
+pub type ClearLeg = (usize, usize);
+
+/// `IpcQueueWindowInit 0x600A3E5C` per window, in vendor stream order:
+/// slot 0 flag word, slot 0 head words, slot 1 flag word, slot 1 head
+/// words.
+pub const INIT_CLEARS: [ClearLeg; 10] = [
+    (0x00, 4),
+    (0x08, 4),
+    (0x0C, 4),
+    (0x10, 4),
+    (0x14, 4),
+    (0x04, 4),
+    (0x98, 4),
+    (0x9C, 4),
+    (0xA0, 4),
+    (0xA4, 4),
+];
+
+/// The payload legs, in the same order (see the section note).
+pub const INIT_PAYLOAD_CLEARS: [ClearLeg; SLOT_COUNT] =
+    [(0x18, SLOT_DATA_LEN), (0xA8, SLOT_DATA_LEN)];
+
+/// `IpcSlotPtr 0x6003CAD4(base, slot)`: record address of a slot
+/// (`base + slot * 0x90 + 8`), `None` for an out-of-range slot.
+#[inline(always)]
+pub const fn slot_record(base: usize, slot: usize) -> Option<usize> {
+    if slot >= SLOT_COUNT {
+        None
+    } else {
+        Some(base + slot * CELL_SIZE + FULL_GATE_OFF)
+    }
+}
+
+/// `IpcSlotBusy 0x6003CAE8(base, slot)`: the slot's flag word, i.e.
+/// `base[slot * 4] != 0`; out-of-range slots read as not busy.
+#[inline]
+pub fn slot_busy(flags: &[u32; SLOT_COUNT], slot: usize) -> bool {
+    match flags.get(slot) {
+        Some(w) => *w != 0,
+        None => false,
+    }
+}
+
+/// `IpcQueueState 0x6003CAFC(base)` over the two queue words (which are
+/// the slot flags): `0` = queue not registered, `1` = free (the slot
+/// index the producer takes), `-1` = both slots armed.
+#[inline]
+pub const fn queue_state(word0: u32, word1: u32) -> i32 {
+    if word0 == 0 {
+        0
+    } else if word1 == 0 {
+        1
+    } else {
+        -1
+    }
+}
+
+/// `IpcSlotFlagSet 0x6003CB14(base, slot, val)`: arm/disarm a slot;
+/// out-of-range slots are ignored (vendor `slot < 2` gate).
+#[inline]
+pub fn flag_set(flags: &mut [u32; SLOT_COUNT], slot: usize, val: u32) {
+    if let Some(f) = flags.get_mut(slot) {
+        *f = val;
+    }
+}
+
+/// The producer record: stamps `counter..=counter + 11`
+/// (`IpcSendPacket 0x60074524`: 4 words into the slot head, then 8 words
+/// at stride 8 into the payload, i.e. the 12 words at
+/// [`slot_record`]`..+0x30` — the same span the debug dumper reads).
+#[inline]
+pub const fn stamp_batch(counter: u32) -> [u32; STAMP_BATCH] {
+    let mut out = [0u32; STAMP_BATCH];
+    let mut i = 0;
+    while i < STAMP_BATCH {
+        out[i] = counter.wrapping_add(i as u32);
+        i += 1;
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -344,5 +462,73 @@ mod tests {
         assert_eq!(slot_tag(3, false), 6);
         assert_eq!(slot_tag(5, true), 11);
         assert_eq!(SLOT_BYTES_MAX, 7);
+    }
+
+    #[test]
+    fn window_law_ledger_784() {
+        use crate::mmio::c1_loader::LOAD_TABLE;
+        // Two windows, stride 0x128; the DSP loader zero-fill (#783)
+        // covers exactly both.
+        assert_eq!(WINDOW_B - IPC_QUEUE, WINDOW_STRIDE);
+        let loader: usize = LOAD_TABLE
+            .iter()
+            .filter(|(_, dst, _, _)| *dst as usize == IPC_QUEUE)
+            .map(|(_, _, len, _)| *len as usize)
+            .sum();
+        assert_eq!(loader, 2 * WINDOW_STRIDE);
+        // The §5 "queue pages" census is exactly: window A base, slot 1's
+        // record address in A, window B base, slot 1's record in B.
+        assert_eq!(
+            QUEUE_PAGES,
+            [
+                0x000,
+                slot_record(IPC_QUEUE, 1).unwrap() - IPC_QUEUE,
+                WINDOW_STRIDE,
+                WINDOW_STRIDE + (slot_record(WINDOW_B, 1).unwrap() - WINDOW_B),
+            ]
+        );
+        // The "full gate" word of a cell is the record address.
+        assert_eq!(full_gate(1), slot_record(IPC_QUEUE, 1).unwrap());
+    }
+
+    #[test]
+    fn accessor_law_ledger_784() {
+        assert_eq!(slot_record(IPC_QUEUE, 0), Some(IPC_QUEUE + 8));
+        assert_eq!(slot_record(WINDOW_B, 1), Some(WINDOW_B + 0x98));
+        assert_eq!(slot_record(IPC_QUEUE, 2), None);
+        assert!(slot_busy(&[1, 0], 0));
+        assert!(!slot_busy(&[1, 0], 1));
+        assert!(!slot_busy(&[1, 0], 2));
+        // queue_state legs: not registered / free slot 1 / both armed.
+        assert_eq!(queue_state(0, 9), 0);
+        assert_eq!(queue_state(3, 0), 1);
+        assert_eq!(queue_state(3, 9), -1);
+        let mut flags = [0u32; SLOT_COUNT];
+        flag_set(&mut flags, 1, 1);
+        flag_set(&mut flags, 7, 1); // out of range: no write
+        assert_eq!(flags, [0, 1]);
+        // Producer record: 12 consecutive stamps = the 0x30-byte span.
+        let b = stamp_batch(0x100);
+        assert_eq!(&b[..4], &[0x100, 0x101, 0x102, 0x103]);
+        assert_eq!(b[STAMP_BATCH - 1], 0x10B);
+        assert_eq!(STAMP_BATCH * 4, 0x30);
+        assert_eq!(STAMP_STEP, 0x100);
+    }
+
+    #[test]
+    fn init_leg_law_ledger_784() {
+        // Six flag/head words per window.
+        assert_eq!(INIT_CLEARS.iter().map(|(_, l)| l).sum::<usize>(), 40);
+        for (i, (off, len)) in INIT_PAYLOAD_CLEARS.iter().enumerate() {
+            assert_eq!(*off, i * CELL_SIZE + 0x18);
+            assert_eq!(*len, SLOT_DATA_LEN);
+        }
+        // Slot 0's payload leg spills into slot 1's head (cleared next);
+        // slot 1's leg ends exactly at the window stride.
+        assert_eq!(INIT_PAYLOAD_CLEARS[0].0 + INIT_PAYLOAD_CLEARS[0].1, 0x98);
+        assert_eq!(
+            INIT_PAYLOAD_CLEARS[SLOT_COUNT - 1].0 + INIT_PAYLOAD_CLEARS[SLOT_COUNT - 1].1,
+            WINDOW_STRIDE
+        );
     }
 }

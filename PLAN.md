@@ -527,7 +527,11 @@ SD path).
    `make -C mc-1r1 lint` additionally gates the load-table anchors and
    module reachability (`tools/mod_decl_lint.py` — a `.rs` file with no
    `mod` declaration is dead code and its tests never run; audio_router
-   hid this way for five ledgers, #777..#781).
+   hid this way for five ledgers, #777..#781) and the BL T2 decode
+   (`tools/bl_callers.py` — the offset is **22 bits**: `hi & 0x3FF`,
+   sign bit `0x200000`; masking `hi` to 11 bits sign-extends from the
+   wrong bit, every backward call lands 4 MiB high, and whole call
+   families vanish into false "no BL callers" claims).
    Sector-0 law: never modify OVL_APP0*, OVL_BOOTSTUB, BOOTROM, OVL alias
    segments. `toolchain_fingerprint_ac5.md` collects the Ghidra-12.1.2 API +
    bridge pitfalls (stale build cache → `touch` script; REST write timeouts
