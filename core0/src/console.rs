@@ -40,6 +40,23 @@ use crate::sd::{SdCard, SdError};
 use crate::usb::{self, BmcEndpointIn, BmcEndpointOut, UsbDevice};
 use crate::time;
 
+// ---- Direct LCD trace (probe session) ---------------------------------------
+
+/// Synchronous row-1 trace written straight to the display window.
+/// Console-build phases run in one long synchronous section: while it
+/// spins, the display task is starved and channel markers stay invisible,
+/// so the markers must bypass the channel. The boot-time write path
+/// (new + write_line + flush) is the proven one.
+pub(crate) fn lcd_trace(label: &[u8]) {
+    use crate::hal::TextDisplay;
+    let mut lcd = crate::display::LcdCh7::new();
+    let mut buf = [b' '; 16];
+    let n = label.len().min(16);
+    buf[..n].copy_from_slice(&label[..n]);
+    lcd.write_line(1, &buf);
+    lcd.flush();
+}
+
 // ---- Log stream (`log!` macro target) ---------------------------------------
 
 static LOG_RING: SyncMutex<CriticalSectionRawMutex, RefCell<LogRing>> =
@@ -93,7 +110,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     // reached that build phase. A hang between markers is now localized
     // (entry = task polled; BUILD-1 = Builder built; BUILD-2 = classes +
     // build done; CONSOLE UP = composite built, attach pending in run()).
-    crate::send_trace(b"T:CONSOLE").await;
+    lcd_trace(b"T:CONSOLE");
     let mut cfg = Config::new(0x0582, 0x022C); // Roland MC-101 ids
     cfg.manufacturer = Some("Roland");
     cfg.product = Some("MC-1R1 debug");
@@ -122,7 +139,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
         &mut control_buf,
     );
     builder.handler(&mut ctrl_handler);
-    crate::send_trace(b"T:BUILD-1").await;
+    lcd_trace(b"T:BUILD-1");
 
     // if0: Mass Storage (bulk pair).
     usb::set_iface(0);
@@ -132,17 +149,19 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     let ep_out = alt.endpoint_bulk_out(None, 512);
     let ep_in = alt.endpoint_bulk_in(None, 512);
     drop(func);
+    lcd_trace(b"T:MSC");
 
     // if1/if2: CDC-ACM console (the class allocates notif-IN + data bulk pair).
     usb::set_iface(1);
     let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 64);
+    lcd_trace(b"T:CDC");
 
     let mut dev = builder.build();
+    lcd_trace(b"T:BUILT");
     let (mut tx, mut rx) = cdc.split();
-    crate::send_trace(b"T:BUILD-2").await;
     crate::log!("console up (composite MSC+CDC, 3 ifaces)");
     if !crate::C1_GREETED.load(core::sync::atomic::Ordering::Relaxed) {
-        crate::send_trace(b"CONSOLE UP").await;
+        lcd_trace(b"CONSOLE UP");
     }
 
     join(
