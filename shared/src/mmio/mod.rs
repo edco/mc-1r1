@@ -66,3 +66,16 @@ pub unsafe fn spin_bit31_clear(addr: usize) -> bool {
     }
     false
 }
+
+/// Bounded spin until `f()` returns `true` (the vendor unbounded
+/// spin/yield loops, e.g. `KitSampleEnqueue` retry). Returns `false`
+/// after [`SPIN_CAP`] iterations.
+#[inline]
+pub unsafe fn spin_until<F: FnMut() -> bool>(mut f: F) -> bool {
+    for _ in 0..SPIN_CAP {
+        if f() {
+            return true;
+        }
+    }
+    false
+}
