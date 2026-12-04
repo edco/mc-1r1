@@ -62,6 +62,12 @@ pub unsafe fn reg_read_u8(addr: usize) -> u8 {
     core::ptr::read_volatile(addr as *const u8)
 }
 
+/// Volatile 8-bit write.
+#[inline(always)]
+pub unsafe fn reg_write_u8(addr: usize, val: u8) {
+    core::ptr::write_volatile(addr as *mut u8, val)
+}
+
 /// Read-modify-write: set `mask` bits.
 #[inline(always)]
 pub unsafe fn reg_set(addr: usize, mask: u32) {

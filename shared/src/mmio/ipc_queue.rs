@@ -266,6 +266,51 @@ pub unsafe fn relay_recv_counted_remote_ring(ctl: usize, dst: &mut [u32; 2]) -> 
     true
 }
 
+// ---- 8-byte msg-slot producer ABI (cross_core §10, ledger #745) ----------
+
+/// Tag byte offset in an 8-byte message slot.
+pub const SLOT_TAG_OFF: usize = 7;
+/// Max payload bytes for the byte-post kind (`MsgSlotPostBytesTagged`
+/// clamp `min(len, 7)`).
+pub const SLOT_BYTES_MAX: usize = 7;
+
+/// Slot tag law (`MsgSlotPost2WordsTagged 0x010129F8` /
+/// `MsgSlotPostBytesTagged 0x01012A64` bfi legs): `byte7 = kind << 1 |
+/// obj_flag` — the 2-word post SETS the object bit (`bfi r0, r6, #1,
+/// #7` after `orr #1`), the byte post CLEARS it (`bic #1`). Kind 2 +
+/// obj = `5`, kind 3 + bytes = `6`.
+#[inline]
+pub const fn slot_tag(kind: u32, obj: bool) -> u32 {
+    (kind << 1) | obj as u32
+}
+
+/// Post a 2-word tagged slot (`MsgSlotPostKind2 0x01012690` →
+/// `MsgSlotPost2WordsTagged`, disasm law): `slot[0..8] := src`,
+/// `byte7 := slot_tag(2, true)`. The vendor refcount pre-leg (obj-free
+/// + `ObjRefDecr` when the live slot carries the object bit) is
+/// kernel-object machinery, not modeled — Rust slots are fresh.
+///
+/// SAFETY: `slot` must point at a live 8-byte msg-slot cell.
+pub unsafe fn msg_slot_post2(slot: usize, src: &[u32; 2]) {
+    super::reg_write(slot, src[0]);
+    super::reg_write(slot + 4, src[1]);
+    super::reg_write_u8(slot + SLOT_TAG_OFF, slot_tag(2, true) as u8);
+}
+
+/// Post a byte payload into a tagged slot (`MsgSlotPostKind3 0x010126B2`
+/// → `MsgSlotPostBytesTagged`, disasm law): `len = min(src.len(), 7)`,
+/// `slot[0..len] := src` (byte memcpy), `byte7 := slot_tag(kind,
+/// false)` (object bit CLEARED).
+///
+/// SAFETY: `slot` must point at a live 8-byte msg-slot cell.
+pub unsafe fn msg_slot_post_bytes(slot: usize, kind: u32, src: &[u8]) {
+    let len = core::cmp::min(src.len(), SLOT_BYTES_MAX);
+    for i in 0..len {
+        super::reg_write_u8(slot + i, src[i]);
+    }
+    super::reg_write_u8(slot + SLOT_TAG_OFF, slot_tag(kind, false) as u8);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -294,5 +339,10 @@ mod tests {
         // BELOW the blocking consumer's (two readers, one record).
         assert_eq!(RELAY_R_IDX_COUNTED + 2, RELAY_R_IDX);
         assert_eq!(RELAY_L_IDX_COUNTED + 2, RELAY_L_IDX);
+        // Slot tag law: byte7 = kind<<1 | obj-bit.
+        assert_eq!(slot_tag(2, true), 5);
+        assert_eq!(slot_tag(3, false), 6);
+        assert_eq!(slot_tag(5, true), 11);
+        assert_eq!(SLOT_BYTES_MAX, 7);
     }
 }
