@@ -371,6 +371,14 @@ order; each maps to the module that reworks if it fails):
     read `pFields/pEntries/pRecDescs` and correlate `pFields` back to
     the flash bands (the RAM template is seeded from one of the two
     flash copies). Fails → codegen builder-leg sweep only.
+17. **Scan-record byte `+8` semantics** (ledger #765): `RecDescOpen`
+    stores an **uninitialized stack byte** into scan word 0's byte 8,
+    and `TplFieldReadEval` receives it as `dwArgB`-adjacent arg (fed to
+    the entry fn `entry[+0](argA, argB)`). Whether the entry fns read
+    that arg at all (garbage-tolerant) is unobserved. Probe = live
+    entry-fn census on the kit TplCtx (arg usage), or static sweep of
+    the vtab entry targets; Rust pins `flag_byte = 0`. Fails → keep
+    pinned-0 (no behavior change if entry fns ignore the arg).
 
 ---
 
