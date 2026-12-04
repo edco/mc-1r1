@@ -264,17 +264,23 @@ Historical list (the items that had to be discovered); statuses as of
    Core-1-side SDHI0 view at `0x4006_F000` with owner module not localized —
    the Core 0 path is what `mc-1r1` uses.)
 6. **5-Pin DIN MIDI UART & Audio Codec (DAC/ADC) Initialization:**
-   **PARTIAL (chain law closed 2026-12-05, ledgers #748/#749).** DIN MIDI
-   is NOT a direct Core-1 UART: bytes ride the panel/sub-CPU serial link
+   **PARTIAL (chain law closed 2026-12-05, ledgers #748/#749; core-1
+   side closed #793, register map §30).** DIN MIDI is NOT a direct
+   Core-1 UART: bytes ride the panel/sub-CPU serial link
    (SCI `0x4002_6000`) whose RX side calls `RxByteToMidiRingPush`
-   (STIR slot 1); Core1 IRQ1 = default stub (no UART IRQ). The
-   serial-channel registration law (dual tables `0x4002_1000`/
-   `0x4005_3800`, stride `0x100`, vector law, record field law) is
-   documented `mmio_register_map.md` §18. **Still open:** the panel-MCU
-   DIN-jack UART init (sub-CPU firmware side, on-device probe) and the
-   I2C/SPI/GPIO codec/DAC/ADC sequence (kernel `AudioCodec*` band
-   `0x010242FC..0x01024AE2` = Core0 file-codec objects, not hardware
-   init; no Core1-side codec MMIO in the boot chain).
+   (STIR slot 1; static BL caller `0x01100F0A`, idm1 RX pump task
+   `0x01100EE4`); Core1 IRQ1 = default stub (no UART IRQ). Core-1
+   bring-up decoded: boot chain `0x01102404` → `DinLaneInit
+   0x01100F48` (lane = serial chan 10, cell `0x4005_6000`) + pinmux
+   `0x4002_6458 := 6`, `0x4002_645C := 1`, `0x4002_6A78 := 0x803` +
+   NVIC IRQ 22. The serial-channel registration law (dual tables
+   `0x4002_1000`/`0x4005_3800`, stride `0x100`, vector law, record
+   field law) is documented `mmio_register_map.md` §18. **Still
+   open:** the panel-MCU DIN-jack UART init (sub-CPU firmware side,
+   on-device probe) and the I2C/SPI/GPIO codec/DAC/ADC sequence
+   (kernel `AudioCodec*` band `0x010242FC..0x01024AE2` = Core0
+   file-codec objects, not hardware init; no Core1-side codec MMIO
+   in the boot chain).
 7. **Full `BMC DSP` (`0x4006_0000..0x4007_5000`) & `PL080` (`0x4003_1000`) Register Spec:**
    **OPEN — the largest documented-thin area**; gates Phase 5 depth.
    Channel/voice slot layout, sample format, and hardware MFX/filter
@@ -398,6 +404,17 @@ order; each maps to the module that reworks if it fails):
     value, ring content, and the vtable target consumer are
     unobserved. Probe = live walk of both ctxs + the vtable at
     `[[ctx]]`. Fails → static sweep of the vtable band only.
+20. **Kernel RAM function-pointer tables** (ledger #794): the kernel
+    calls App1's import services through RAM pointer tables
+    (RamVecCallThunkA..D legs, #787), and **no static pointer** to any
+    kernel-side veneer VA exists in ROM (word-sweep of SRAM/ITCM rows)
+    — the tables are filled by computed runtime stores. Probe = dump
+    the pointer tables on-device (find the RAM cells holding odd VAs
+    in the `0x0102_5940..0x0102_628C` band, e.g. full-RAM VA-range
+    scan) and bind thunks→targets; also locates the serial-chan
+    registration writer (#785) and the translator cell consumer
+    (#791). Fails → the import-face consumption model in
+    register map §25/§31 only.
 
 ---
 
