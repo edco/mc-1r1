@@ -68,6 +68,17 @@ pub const fn k2a_master_va(index: usize) -> u32 {
     MASTER_K2A_LO + (index as u32) * 10
 }
 
+/// Import-table index (both bands are index-aligned, head
+/// `0x603380DC` ↔ `0x01025940`) of the `AudioCtl*` (SCB
+/// sample-transfer) import block head (ledger #789, register map
+/// §27): indices 200..=204 (master `0x603388AC..0x603388D4`,
+/// kernel-side veneers `0x01026110..0x01026138`) import
+/// `AudioCtlPollStateZeroSvc 0x6001FBA1`, `AudioCtlHwInitCall
+/// 0x60020A71`, `AudioCtlStateGet 0x6001F24F`, `AudioCtlCmdPump
+/// 0x6001FE19`, `0x6001F9DD` — the kernel's static import face of
+/// the core-1 codec consumer chain (#781).
+pub const K2A_AUDIOCTL_MASTER_INDEX: usize = 200;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -89,5 +100,19 @@ mod tests {
         assert_eq!(veneer_target(0xFCA3, 0x0100), 0x0100_FCA3); // memset (#784)
         assert_eq!(veneer_target(0x3175, 0x0100), 0x0100_3175); // k VectorInstall (#785)
         assert_eq!(veneer_target(0xE851, 0x6001), 0x6001_E851); // App1 VectorInstall
+    }
+
+    #[test]
+    fn audioctl_import_block_ledger_789() {
+        // Block head index 200: master 0x603388AC, kernel-side
+        // 0x01026110; AudioCtlCmdPump = index 203: master
+        // 0x603388CA, kernel-side 0x0102612E (all four ends verified
+        // against the thunk scan; bands are index-aligned).
+        assert_eq!(k2a_master_va(K2A_AUDIOCTL_MASTER_INDEX), 0x6033_88AC);
+        assert_eq!(k2a_itcm_va(K2A_AUDIOCTL_MASTER_INDEX), 0x0102_6110);
+        assert_eq!(k2a_master_va(K2A_AUDIOCTL_MASTER_INDEX + 3), 0x6033_88CA);
+        assert_eq!(k2a_itcm_va(K2A_AUDIOCTL_MASTER_INDEX + 3), 0x0102_612E);
+        assert_eq!(MASTER_K2A_LO - ITCM_K2A_LO, K2A_ROW_DELTA);
+        assert_eq!(MASTER_K2A_HI - ITCM_K2A_HI, K2A_ROW_DELTA);
     }
 }
