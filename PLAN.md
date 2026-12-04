@@ -543,6 +543,16 @@ SD path).
    from that list as an agenda. (e) RE closes assumptions too: the Ghidra
    bridge needs no hardware — read plates/decompiles to convert probe items
    into byte-verified law while remote.
+8. **Load-table discipline (cross_core §1 LAW, enforced):** never assume an
+   address→file base; read the `tools/ghidra/setup_ghidra_layout.py` row
+   (`Ghidra VA = fileoff + VMA − offset`). App1 rows: `0x0→0x60000000`
+   (SDRAM runtime view — every runtime/kernel address), `0x31279C→0x01000000`
+   (ITCM kernel copy — the `0x010xxxxx` function band), `0x35583C→0x20000000`.
+   Raw-file capstone scans of App1 MUST use base `0x60000000`; the shorthand
+   "`VA = fileoff + 0x01000000`" is an App0-overlay row, not App1. Data past
+   `0x603565B0` is uninitialized BSS — claims there are §5.9 probe items,
+   not image content. The word "twin" is retired: multi-view = one image
+   loaded at several rows (ledger #777 audit).
 
 ---
 
