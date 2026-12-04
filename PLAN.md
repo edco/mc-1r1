@@ -264,10 +264,17 @@ Historical list (the items that had to be discovered); statuses as of
    Core-1-side SDHI0 view at `0x4006_F000` with owner module not localized —
    the Core 0 path is what `mc-1r1` uses.)
 6. **5-Pin DIN MIDI UART & Audio Codec (DAC/ADC) Initialization:**
-   **OPEN.** Exact UART instance (`0x4002_1000 + idx*0x400` or
-   `0x4005_3800 + idx*0x400`) for DIN MIDI, and the I2C/SPI/GPIO sequence
-   for the external audio codec/DAC/ADC. Top RE follow-up after item 7;
-   entry points: the `SCI`/UART driver cluster at `0x4002_1xxx`.
+   **PARTIAL (chain law closed 2026-12-05, ledgers #748/#749).** DIN MIDI
+   is NOT a direct Core-1 UART: bytes ride the panel/sub-CPU serial link
+   (SCI `0x4002_6000`) whose RX side calls `RxByteToMidiRingPush`
+   (STIR slot 1); Core1 IRQ1 = default stub (no UART IRQ). The
+   serial-channel registration law (dual tables `0x4002_1000`/
+   `0x4005_3800`, stride `0x100`, vector law, record field law) is
+   documented `mmio_register_map.md` §18. **Still open:** the panel-MCU
+   DIN-jack UART init (sub-CPU firmware side, on-device probe) and the
+   I2C/SPI/GPIO codec/DAC/ADC sequence (kernel `AudioCodec*` band
+   `0x010242FC..0x01024AE2` = Core0 file-codec objects, not hardware
+   init; no Core1-side codec MMIO in the boot chain).
 7. **Full `BMC DSP` (`0x4006_0000..0x4007_5000`) & `PL080` (`0x4003_1000`) Register Spec:**
    **OPEN — the largest documented-thin area**; gates Phase 5 depth.
    Channel/voice slot layout, sample format, and hardware MFX/filter
