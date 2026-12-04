@@ -565,6 +565,205 @@ pub unsafe fn trigger_dram_io_prog_page(chan: u32, trig8: bool) -> bool {
     true
 }
 
+// ---- Desc-list PROG writer (DspListedMemcpy 0x0112C0E0 / DspListKick
+// ---- 0x0112C20A / DspListFlush 0x0112C4F4 / StackWriteDramIOProg
+// ---- 0x0112C7B4, ledgers #335/#336, body rules, #730) ----
+
+/// Desc-list entry array base (`g_dwDspDescSrcA4`, #335 records
+/// `0x200A78A4`): per-entry stride `0x10` — `+0` dsp-dst? **`+0` src
+/// (cpu), `+4` dst (dsp), `+8` next-link, `+0xc` ctl** (the
+/// `SrcA4/DstA8/LinkAC/CtlB0` word cells).
+pub const DESC_BASE: usize = 0x200A_78A4;
+/// Desc capacity: enqueue gate `chunks + idx < 0x21` (0x159).
+pub const DESC_CAP: u32 = 0x21;
+/// Max words per desc entry (chunk clamp).
+pub const DESC_CHUNK_WORDS: u32 = 0xFFF;
+/// Kick lane array (`g_dwDspKickCtlA9C`, #335: `[idx*0x10] = 0`,
+/// `[idx*0x10+4] |= 0x80000000`).
+pub const KICK_LANE_BASE: usize = 0x200A_789C;
+/// Kick register window (`0x4003_1120..30` = the 4 desc heads + list ctl).
+pub const KICK_REGS: usize = 0x4003_1120;
+/// The ack-bit-4 event ctx pointer (`LblDspAck4Ven 0x0112C27C`, thumb +1).
+pub const ACK4_VEN_CTX: u32 = 0x0112_C27D;
+
+/// `DspListedMemcpy` word count: `(len + ((len>>0x1f)>>0x1e)) >> 2` —
+/// positive truncates, negative rounds away from zero (body rule).
+#[inline]
+pub const fn memcpy_words(len: i32) -> i32 {
+    (len + if len < 0 { -1 } else { 0 }) >> 2
+}
+
+/// Chunks needed for `words`: `(words + 0xffe) / 0xfff`.
+#[inline]
+pub const fn memcpy_chunks(words: u32) -> u32 {
+    (words + 0xFFE) / DESC_CHUNK_WORDS
+}
+
+/// Capacity gate (0x159): `chunks + idx < 0x21`.
+#[inline]
+pub const fn memcpy_fits(words: u32, idx: u32) -> bool {
+    memcpy_chunks(words) + idx < DESC_CAP
+}
+
+/// Desc ctl word law: `prev & 0x7ffff000 | chunk & 0xfff | 0x4000000`.
+#[inline]
+pub const fn desc_ctl(prev: u32, chunk: u32) -> u32 {
+    prev & 0x7FFF_F000 | chunk & 0xFFF | 0x0400_0000
+}
+
+/// Desc link word: address of the **next entry** (`+0x10` stride).
+#[inline]
+pub const fn desc_link(idx: u32) -> u32 {
+    (DESC_BASE + (idx as usize + 1) * 0x10) as u32
+}
+
+/// List state values (`g_abDspListStateB94` byte): `0` idle, `'\x01'`
+/// armed (flush-eligible), `'\x02'` flush-in-flight.
+pub const STATE_IDLE: u32 = 0;
+pub const STATE_ARMED: u32 = 1;
+pub const STATE_FLUSH: u32 = 2;
+
+/// Reset the desc index (`DspListIdxClear 0x0112C202`).
+#[inline]
+pub unsafe fn list_idx_clear() {
+    reg_write(crate::sram::DSP_DESC_IDX, 0);
+}
+
+/// Enqueue a desc-list memcpy (`DspListedMemcpy 0x0112C0E0`):
+/// 4-byte align gate (0x153) → capacity gate (0x159) → per chunk
+/// `[+8] = link, [+0] = src, [+4] = dst, [+0xc] = ctl word`, advancing
+/// `src/dst` by `chunk*4` and bumping the desc index. `false` on gate
+/// fail (nothing enqueued).
+///
+/// SAFETY: raw MMIO + shared RAM desc array; `src_ptr` must point to
+/// `len` readable bytes.
+#[inline]
+pub unsafe fn listed_memcpy(src_ptr: u32, dst_cell: u32, len: i32) -> bool {
+    if (src_ptr | dst_cell | len as u32) & 3 != 0 {
+        return false;
+    }
+    let mut words = memcpy_words(len) as u32;
+    let mut idx = reg_read(crate::sram::DSP_DESC_IDX);
+    if !memcpy_fits(words, idx) {
+        return false;
+    }
+    let mut src = src_ptr;
+    let mut dst = dst_cell;
+    while words != 0 {
+        let chunk = if words > DESC_CHUNK_WORDS { DESC_CHUNK_WORDS } else { words };
+        let e = DESC_BASE + (idx as usize) * 0x10;
+        reg_write(e + 8, desc_link(idx));
+        reg_write(e, src);
+        reg_write(e + 4, dst);
+        reg_write(e + 0xC, desc_ctl(reg_read(e + 0xC), chunk));
+        src += chunk * 4;
+        dst += chunk * 4;
+        words -= chunk;
+        idx += 1;
+    }
+    reg_write(crate::sram::DSP_DESC_IDX, idx);
+    true
+}
+
+/// Kick the armed desc list (`DspListKick 0x0112C20A`): `idx == 0` →
+/// no-op; else event-ctx cell, lane clear + busy-bit, and the 5 kick
+/// registers `0x4003_1120..30` = the desc **entry-0** words + list ctl.
+/// `false` when nothing was armed.
+///
+/// SAFETY: raw MMIO kick window.
+#[inline]
+pub unsafe fn list_kick(event_pp: u32) -> bool {
+    let idx = reg_read(crate::sram::DSP_DESC_IDX);
+    if idx == 0 {
+        return false;
+    }
+    reg_write(crate::sram::DSP_EVENT_PTR, event_pp);
+    let lane = KICK_LANE_BASE + (idx as usize) * 0x10;
+    reg_write(lane, 0);
+    super::reg_set(lane + 4, 0x8000_0000);
+    reg_write(KICK_REGS, reg_read(DESC_BASE));
+    reg_write(KICK_REGS + 4, reg_read(DESC_BASE + 4));
+    reg_write(KICK_REGS + 8, reg_read(DESC_BASE + 8));
+    reg_write(KICK_REGS + 0xC, reg_read(DESC_BASE + 0xC));
+    reg_write(KICK_REGS + 0x10, reg_read(crate::sram::DSP_LIST_CTL));
+    true
+}
+
+/// Flush the armed list (`DspListFlush 0x0112C4F4`): state must be
+/// `'\x01'` → clear ack bit 4 → state `'\x02'` → kick on the ack-4 ven;
+/// with `f_wait` spin ack bit 4 (bounded), clear it, state `0`.
+/// `false` = not armed / spin timeout.
+///
+/// SAFETY: raw MMIO kick window + ack cell.
+#[inline]
+pub unsafe fn list_flush(f_wait: bool) -> bool {
+    if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF != STATE_ARMED {
+        return false;
+    }
+    reg_clear(crate::sram::DSP_ACK_WORD, 4);
+    reg_write(crate::sram::DSP_LIST_STATE, STATE_FLUSH);
+    if !list_kick(ACK4_VEN_CTX) {
+        return false;
+    }
+    if !f_wait {
+        return true;
+    }
+    for _ in 0..SPIN_CAP {
+        if reg_read(crate::sram::DSP_ACK_WORD) & 4 != 0 {
+            reg_clear(crate::sram::DSP_ACK_WORD, 4);
+            reg_write(crate::sram::DSP_LIST_STATE, STATE_IDLE);
+            return true;
+        }
+    }
+    false
+}
+
+/// Write a DRAM-IO program region (`StackWriteDramIOProg 0x0112C7B4`):
+/// gates chan ≤ 5 (0x153) + `(raw|len) & 7` (0x154); state `'\x02'`
+/// warns (0x155, not fatal); `len == 0` = no-op success. Small writes
+/// (`len < 0x40`): word copy straight into `tab[chan] + raw` (the vendor
+/// 2-word unrolled loop). Large writes: state-2 ack-4 spin + state `1`
+/// + idx clear + desc-list enqueue of `(src, dst)`. The vendor's
+/// enqueue fires from the stir-kick; the Rust caller pairs
+/// [`list_flush`].
+///
+/// SAFETY: raw MMIO into the DRAM-IO window; `src` must be 4-byte
+/// aligned to the vendor law when `len >= 0x40` (desc src word).
+#[inline]
+pub unsafe fn write_dram_io_prog(chan: u32, raw: u32, src: &[u32], area2: bool) -> bool {
+    let len = (src.len() * 4) as u32;
+    if chan > 5 || (raw | len) & 7 != 0 {
+        return false;
+    }
+    if len == 0 {
+        return true;
+    }
+    let base = if area2 {
+        super::dram_io::DRAM_IO2_BASE
+    } else {
+        super::dram_io::DRAM_IO1_BASE
+    };
+    let dst = base + (chan as usize) * super::dram_io::DRAM_IO_CHAN_STRIDE + raw as usize;
+    if len < super::dram_io::SMALL_WRITE_MAX as u32 {
+        for (i, w) in src.iter().enumerate() {
+            reg_write(dst + i * 4, *w);
+        }
+        return true;
+    }
+    // Large-write leg: drain a pending flush (state-2 spin), arm, enqueue.
+    if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF == STATE_FLUSH {
+        for _ in 0..SPIN_CAP {
+            if reg_read(crate::sram::DSP_ACK_WORD) & 4 != 0 {
+                reg_clear(crate::sram::DSP_ACK_WORD, 4);
+                break;
+            }
+        }
+        reg_write(crate::sram::DSP_LIST_STATE, STATE_ARMED);
+    }
+    list_idx_clear();
+    listed_memcpy(src.as_ptr() as u32, dst as u32, len as i32)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -669,5 +868,27 @@ mod tests {
         assert!(set_page_gates(0, 0x400, 0x2C00));
         assert!(!set_page_gates(0, 0x2FFF, 0)); // bound
         assert!(!set_page_gates(0, 0, 0x3000)); // wd bound
+    }
+
+    #[test]
+    fn desc_list_arith() {
+        // word count: positive truncates, negative rounds away from zero.
+        assert_eq!(memcpy_words(4), 1);
+        assert_eq!(memcpy_words(7), 1);
+        assert_eq!(memcpy_words(8), 2);
+        assert_eq!(memcpy_words(-4), -2); // (-5) >> 2
+        // chunk math.
+        assert_eq!(memcpy_chunks(0xFFF), 1);
+        assert_eq!(memcpy_chunks(0x1000), 2);
+        assert_eq!(memcpy_chunks(0x1FFE), 2);
+        assert_eq!(memcpy_chunks(0x1FFF), 3);
+        // capacity gate: chunks + idx < 0x21.
+        assert!(memcpy_fits(0x1000, 0x1E)); // 2 + 0x1E = 0x20
+        assert!(!memcpy_fits(0x1000, 0x1F)); // 2 + 0x1F = 0x21
+        // ctl word law.
+        assert_eq!(desc_ctl(0xFFFF_FFFF, 0x123), 0x7FFF_F000 | 0x123 | 0x0400_0000);
+        assert_eq!(desc_ctl(0, DESC_CHUNK_WORDS + 1), 0x0400_0000); // &0xfff mask (clamp is caller-side min)
+        // link = next entry address.
+        assert_eq!(desc_link(0), (DESC_BASE + 0x10) as u32);
     }
 }
