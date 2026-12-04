@@ -273,6 +273,90 @@ pub const fn tpl_set_clamp(v: i32, min: i32, max: i32) -> i32 {
 // then `entry[+8](a, b, c, d, e)`; `TplKindPostNotify2 0x01015594` =
 // `pfnPost(a, b, c, d, e, 2)`.
 
+// ---- Scan-record accessor chain (cross_core §10, ledger #765) ------------
+//
+// `MsgScanArm 0x60019F5E` → `RecDescOpen 0x01018A28` fills a 12-byte
+// scan record: `+0` TplCtx ptr, `+4` u16 template index (**= rec id**,
+// the #764 ParamTbl census passes it as the service's decimal id),
+// `+6` u16 aux (page-object word 0), `+8` byte = **uninitialized
+// stack byte** (vendor quirk, §5.9 probe #17), then invokes TplCtx
+// vtab word 5 (`VtabSlot14Invoke 0x01015346`). `MsgPickup
+// 0x60019F68` → `RecDescGet 0x01018A4E` = `TplFieldReadEval(ctx,
+// tplIdx, aux, byte@8, fieldIdx)`; `MsgScanRelease 0x60019F72` →
+// `RecDescClose 0x01018A40` invokes vtab word 6 (`VtabSlot18Invoke
+// 0x0101534A`). Eval gate: rec-desc cell `pRecDescs + (u16)entry[+3]
+// * 6` (stride **6**), membership = `tpl_rec_desc_gate(field, +0, +2)`
+// (inclusive bounds — distinct from the #759 exclusion gate law).
+
+/// Scan record (`RecDescOpen` field writes, §10 ledger #765).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TplScanRec {
+    /// TplCtx context pointer (kit global `0x6039_4A08`).
+    pub ctx: u32,
+    /// Template index = rec id (entry stride `0x10`).
+    pub tpl_idx: u16,
+    /// Aux word = page-object word 0 (u16 read).
+    pub aux: u16,
+    /// Byte `+8`: vendor leaves it **uninitialized** (stack garbage);
+    /// Rust pins 0 (§5.9 probe #17).
+    pub flag_byte: u8,
+}
+
+impl TplScanRec {
+    /// `RecDescOpen` field writes (vendor `flag_byte` = uninit, §5.9 #17).
+    #[inline]
+    pub const fn arm(ctx: u32, tpl_idx: u16, aux: u16) -> Self {
+        TplScanRec { ctx, tpl_idx, aux, flag_byte: 0 }
+    }
+
+    /// vtab words invoked by the open/close legs (`VtabSlot14/18`).
+    pub const VTAB_OPEN_WORD: usize = 5;
+    pub const VTAB_CLOSE_WORD: usize = 6;
+
+    /// `RecDescGet`'s argument tuple for `TplFieldReadEval`.
+    #[inline]
+    pub const fn eval_args(&self) -> (u32, u32, u32, u32) {
+        (self.ctx, self.tpl_idx as u32, self.aux as u32, self.flag_byte as u32)
+    }
+}
+
+/// Rec-desc membership gate (`TplFieldReadEval` head): the vendor
+/// boolean structure over the stride-6 cell bounds `lo = cell[+0]`,
+/// `hi = cell[+2]` reduces to the **inclusive** range `lo <= field <= hi`
+/// (trace: `field < lo` skips; `field == lo` proceeds when `hi > lo`;
+/// `field > hi` skips). Distinct from `tpl_rec_range_gate` (#759).
+#[inline]
+pub const fn tpl_rec_desc_gate(field: u32, lo: u16, hi: u16) -> bool {
+    let (mut f1, mut f2) = (field <= lo as u32, lo as u32 == field);
+    if !f1 || f2 {
+        f1 = hi as u32 <= field;
+        f2 = field == hi as u32;
+    }
+    !f1 || f2
+}
+
+/// `RecDescGet` composition: range gate (`tpl_rec_desc_gate`, true =
+/// proceed) then the eval leg (`tpl_field_eval`); gate-skip returns
+/// the descriptor default.
+#[inline]
+pub const fn tpl_rec_desc_get(
+    field: u32,
+    gate_lo: u16,
+    gate_hi: u16,
+    raw: u32,
+    accessor_w: u32,
+    default_w0: u32,
+    signed: bool,
+    min: i32,
+    max: i32,
+) -> u32 {
+    if tpl_rec_desc_gate(field, gate_lo, gate_hi) {
+        tpl_field_eval(raw, accessor_w, default_w0, signed, min, max)
+    } else {
+        default_w0
+    }
+}
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -673,5 +757,20 @@ mod tests {
         assert_eq!(sysex_frag_tag(0x03, 2, true), Some(0x36));
         assert_eq!(sysex_frag_tag(0x03, 3, true), Some(0x37));
         assert_eq!(sysex_frag_tag(0x03, 1, false), None);
+        // Scan-record chain (ledger #765): shape + vtab words + args.
+        let s = TplScanRec::arm(0x6039_4a08, 0x11, 0x2d1);
+        assert_eq!(s.eval_args(), (0x6039_4a08, 0x11, 0x2d1, 0));
+        assert_eq!(TplScanRec::VTAB_OPEN_WORD, 5);
+        assert_eq!(TplScanRec::VTAB_CLOSE_WORD, 6);
+        // Rec-desc gate: inclusive bounds (distinct from the #759 law).
+        assert!(tpl_rec_desc_gate(10, 10, 20));
+        assert!(tpl_rec_desc_gate(20, 10, 20));
+        assert!(tpl_rec_desc_gate(15, 10, 20));
+        assert!(!tpl_rec_desc_gate(9, 10, 20));
+        assert!(!tpl_rec_desc_gate(21, 10, 20));
+        // RecDescGet composition: gate skip → default; eval clamp.
+        assert_eq!(tpl_rec_desc_get(15, 10, 20, 0x50, 1, 0xDEAD, false, 0, 100), 0x50);
+        assert_eq!(tpl_rec_desc_get(9, 10, 20, 0x7F, 1, 0xDEAD, false, 0, 100), 0xDEAD);
+        assert_eq!(tpl_rec_desc_get(15, 10, 20, 0xFF, 1, 0xDEAD, false, 0, 100), 0xDEAD);
     }
 }
