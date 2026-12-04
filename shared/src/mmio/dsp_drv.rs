@@ -588,6 +588,52 @@ pub const fn seg_span(addr: u32, len: u32) -> u32 {
     ((addr + len + 0x3FF) & !PAGE_MASK) - (addr & !PAGE_MASK)
 }
 
+/// Segment capacity pre-gate (`WriteUniqueDspProgSegmentImpl
+/// 0x0112EFA2` 0x113 / `WriteUniqueDramIOProgSegmentPreImpl 0x0112F0D8`
+/// 0x165/0x166): every packet entry length must be `<=` the dev
+/// segment-table capacity word (dram-io twin checks two entry fields).
+#[inline]
+pub const fn seg_caps_ok(caps: &[u32], lens: &[u32]) -> bool {
+    if lens.len() > caps.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < lens.len() {
+        if caps[i] < lens[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Per-chan dram-io prog flag byte cell (`0x2008_5BB4 + chan`).
+#[inline(always)]
+pub const fn dram_io_prog_flag(chan: u32) -> usize {
+    crate::sram::DRAM_IO_PROG_FLAGS + chan as usize
+}
+
+/// Flush + clear the per-chan dram-io prog flag
+/// (`DramIOProgFlagClearKick 0x0112F2C6`): `DspListFlush(fFlush)` →
+/// flag byte nonzero → clear → the vendor fires the copy-pages vtable
+/// kick (`+0x5c`) — the Rust caller rides
+/// `CopyDramIOProgSegPagesImpl`-style legs itself. `false` = flush
+/// failed / flag was already clear (vendor returns without kick).
+///
+/// SAFETY: raw MMIO flush + flag cell.
+#[inline]
+pub unsafe fn dram_io_prog_flag_clear_kick(chan: u32, f_flush: bool) -> bool {
+    if !list_flush(f_flush) {
+        return false;
+    }
+    let cell = dram_io_prog_flag(chan);
+    if reg_read(cell) & 0xFF == 0 {
+        return false;
+    }
+    reg_write(cell, reg_read(cell) & !0xFF);
+    true
+}
+
 /// Set + trigger a segment's prog pages
 /// (`SetDramIOProgSegPagesImpl 0x0112EAA2`-family law): busy byte
 /// `BB0[2]` set → `pages = seg_page_count(len)`; when
@@ -1340,5 +1386,11 @@ mod tests {
         assert_eq!(seg_span(0x100, 0x100), 0x400); // rounds to one page
         assert_eq!(seg_span(0x400, 1), 0x400); // page base + 1 byte = one page
         assert_eq!(seg_span(0x200, 0x600), 0x800);
+        // Segment capacity pre-gate.
+        assert!(seg_caps_ok(&[8, 8, 8], &[4, 8]));
+        assert!(!seg_caps_ok(&[8, 7], &[4, 8])); // 8 > 7
+        assert!(!seg_caps_ok(&[8], &[4, 4])); // fewer caps than lens
+        // Flag cell geometry.
+        assert_eq!(dram_io_prog_flag(3), 0x2008_5BB7);
     }
 }

@@ -114,9 +114,11 @@ pub const DSP_FLAG_WORD: usize = 0x2009_BA0;
 /// byte[0] = DSP prog busy (`WriteDspProgAllImpl`), byte[1] = dram-io
 /// prog busy (`WriteDramIOProgAllImpl`).
 pub const DSP_PROG_BUSY: usize = 0x2009_BB0;
-/// Per-chan dram-io prog flag bytes (`g_abDramIoProgFlagsBB4`,
-/// `WriteDramIOProgSegImpl` gate byte per chan).
-pub const DRAM_IO_PROG_FLAGS: usize = 0x2009_BB4;
+/// Per-chan dram-io prog busy flag bytes (`g_abDramIoProgFlagsBB4`,
+/// full address `0x2008_5BB4 + chan` per the #337 decompiles: set by
+/// `WriteUniqueDramIOProgSegmentPreImpl`, cleared by
+/// `DramIOProgFlagClearKick 0x0112F2C6`).
+pub const DRAM_IO_PROG_FLAGS: usize = 0x2008_5BB4;
 
 // ---- CH9: stir bus bookkeeping ---------------------------------------------
 
