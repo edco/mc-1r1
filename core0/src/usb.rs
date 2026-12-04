@@ -124,6 +124,15 @@ const EV_RESUME: u32 = 1 << 2;
 
 static HIGH_SPEED: AtomicBool = AtomicBool::new(true);
 static CONFIGURED: AtomicBool = AtomicBool::new(false);
+
+/// True while the host has the device configured (SET_CONFIG accepted,
+/// endpoints enabled). Console-side loops MUST gate on this: endpoint
+/// futures return `Disabled` (Ready) before configuration, and a select
+/// loop around them busy-spins, starving `dev.run()` (the CDC build's
+/// EP0 starvation: #820).
+pub fn bus_configured() -> bool {
+    CONFIGURED.load(Ordering::Acquire)
+}
 static USB_SUSPENDED: AtomicBool = AtomicBool::new(false);
 static EP_ENABLED_MASK: AtomicU32 = AtomicU32::new(0);
 static EP_ALLOC_MASK: AtomicU32 = AtomicU32::new(0);

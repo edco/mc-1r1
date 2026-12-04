@@ -108,9 +108,10 @@ macro_rules! log {
 /// routes composites by endpoint address; `USB_IFACE_CFG` keeps the
 /// boot-verified constant in every mode),
 /// `2` = composite MSC + CDC-ACM (3 interfaces).
-/// Current on-device step: `0` = MSC positive control on the #815 slot
-/// geometry (EP3 OUT slot 2 / EP4 IN slot 4 = vendor map).
-const DEV_MODE: u8 = 0;
+/// Current on-device step: `1` = CDC-only with the #820 configured-gate
+/// (the pre-config endpoint-future spin-starvation was the EP0 killer;
+/// MSC geometry control passed at #819).
+const DEV_MODE: u8 = 1;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
@@ -222,11 +223,20 @@ async fn console_loop(
     sd: &'static SharedSd,
     mut msc_eps: Option<(BmcEndpointOut, BmcEndpointIn)>,
 ) {
+    // Bus-configured gate (#820): endpoint futures return Ready(Disabled)
+    // before SET_CONFIG, so polling them pre-config busy-spins this task
+    // and starves `dev.run()` (the CDC/composite EP0 killer). Park on the
+    // timer until configured; on reconfiguration/reset (configured drops),
+    // re-enter the gate (never return: `join` would end `dev.run()`).
+    loop {
+    while !usb::bus_configured() {
+        Timer::after_millis(50).await;
+    }
     wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
     let mut buf = [0u8; 64];
     let mut line = [0u8; 128];
     let mut llen = 0usize;
-    loop {
+    while usb::bus_configured() {
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
                 for &b in &buf[..n] {
@@ -242,9 +252,12 @@ async fn console_loop(
                     }
                 }
             }
-            Either::First(Err(_)) => {}
+            // Disabled (EP torn down / bus dropped): yield, the outer
+            // while-gate rechecks configuration; never spin on Ready.
+            Either::First(Err(_)) => Timer::after_millis(50).await,
             Either::Second(()) => flush_logs(tx).await,
         }
+    }
     }
 }
 
