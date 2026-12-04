@@ -30,7 +30,7 @@ use core::arch::asm;
 use core::panic::PanicInfo;
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use embassy_executor::Executor;
+use embassy_executor::{Executor, Spawner};
 use embassy_futures::join::join;
 use embassy_futures::select::{select, Either};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
@@ -271,6 +271,36 @@ pub(crate) async fn send_trace(label: &[u8]) {
     let n = label.len().min(COLS);
     buf[..n].copy_from_slice(&label[..n]);
     let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf }).await;
+}
+
+/// Serialized boot sequence (probe session): spawns one subsystem at a
+/// time, flushing a row-1 marker + 20 ms drain before each next spawn.
+/// The last visible marker pins a first-poll starver to ONE task; "SEQ
+/// START" missing at all means the executor poll loop itself is dead.
+#[embassy_executor::task]
+async fn boot_seq(
+    spawner: Spawner,
+    power: PowerCtl,
+    panel: PanelCh4,
+    usb: UsbDevice,
+    sd: &'static SharedSd,
+) {
+    send_trace(b"SEQ START").await;
+    Timer::after_millis(20).await;
+    spawner.spawn(power_monitor_task(power).unwrap());
+    send_trace(b"SEQ: POWER").await;
+    Timer::after_millis(20).await;
+    spawner.spawn(core1_ipc_task().unwrap());
+    send_trace(b"SEQ: IPC").await;
+    Timer::after_millis(20).await;
+    spawner.spawn(panel_task(panel).unwrap());
+    send_trace(b"SEQ: PANEL").await;
+    Timer::after_millis(20).await;
+    spawner.spawn(c1_probe_task().unwrap());
+    send_trace(b"SEQ: PROBE").await;
+    Timer::after_millis(20).await;
+    spawner.spawn(console::console_task(usb, spawner, sd).unwrap());
+    send_trace(b"SEQ: CONSOLE").await;
 }
 
 #[embassy_executor::task]
@@ -690,17 +720,14 @@ fn kernel_main() -> ! {
     let usb = p.usb;
     executor.run(|spawner| {
         spawner.spawn(display_task(lcd).unwrap());
-        spawner.spawn(power_monitor_task(power).unwrap());
         if storage_mode {
+            spawner.spawn(power_monitor_task(power).unwrap());
             if let Some(mb) = mounted_mb {
                 spawner.spawn(usb_msc_task(usb, sd, mb).unwrap());
             }
         } else {
             let sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));
-            spawner.spawn(core1_ipc_task().unwrap());
-            spawner.spawn(panel_task(panel).unwrap());
-            spawner.spawn(c1_probe_task().unwrap());
-            spawner.spawn(console::console_task(usb, spawner, sd_mutex).unwrap());
+            spawner.spawn(boot_seq(spawner, power, panel, usb, sd_mutex).unwrap());
         }
     });
 }
