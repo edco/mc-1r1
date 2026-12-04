@@ -481,6 +481,40 @@ pub const fn row_grid_idx(set: u32, lane: u32) -> u32 {
     set * 0x12 + lane
 }
 
+// ---- Gate factory geometry (cross_core §10, ledger #772) -----------------
+//
+// `RecGateFactoryInitFull 0x6001A34C` (first factory): gate tplIdx 2
+// flush → `ThunkSampleStateEnsure` + `ThunkSampleDmaFill(&rec,
+// 0x6180_0000)` (wave-RAM); **if sample count < 1** seed key-map
+// classes: tplIdx 0 flush, `g_bRecKeyMapA0..A3 = 1, 0x60, 2, 4`,
+// SysEx-ring key byte `= 0`, `g_bNoteRecKeyByte1..3 = 1, 2, 3`,
+// `g_bRecKeyMapB0..B3 = 4, 5, 6, 7`, tplIdx 1 flush; then
+// `RecDefaultsFactoryInit`; **64** × `ItcmUnitParamBandInit`
+// (unit band 0xFE..0x106), **64** × `ItcmTrackParamBandInit`
+// (track band 0x10A..0x112), track counters 0x113/0x114 flushed over
+// ids `0..499` (500 tracks), project kit 0x115/0x116 follow.
+
+/// Console geometry (`RecGateFactoryInitFull` loop bounds).
+pub const GATE_UNIT_COUNT: u32 = 0x40;
+pub const GATE_TRACK_COUNT: u32 = 0x40;
+pub const GATE_TRACK_ID_MAX: u32 = 500;
+
+/// Key-map A/B class seed bytes (`RecGateFactoryInitFull`, empty-
+/// sample leg): lane index 0..7 → `A0..A3, B0..B3`.
+#[inline]
+pub const fn keymap_seed_byte(lane: u32) -> u8 {
+    match lane {
+        0 => 1,
+        1 => 0x60,
+        2 => 2,
+        3 => 4,
+        4 => 4,
+        5 => 5,
+        6 => 6,
+        _ => 7,
+    }
+}
+
 /// Range gate (`TplRecRangeGate`): boundary-exclusion pair law over
 /// the rec-desc bounds (`lo = cell[+0]`, `hi = cell[+2]`).
 #[inline]
@@ -949,5 +983,13 @@ mod tests {
         assert_eq!(cell_grid_idx(2, 4), 0x38 + 4);
         assert_eq!(row_grid_idx(3, 5), 0x36 + 5);
         assert_eq!(cell_grid_idx(0x10, 6), 0x1C0 + 6);
+        // Gate factory (ledger #772): geometry + key-map seeds.
+        assert_eq!(GATE_UNIT_COUNT, 64);
+        assert_eq!(GATE_TRACK_COUNT, 64);
+        assert_eq!(GATE_TRACK_ID_MAX, 500);
+        assert_eq!(keymap_seed_byte(0), 1);
+        assert_eq!(keymap_seed_byte(1), 0x60);
+        assert_eq!(keymap_seed_byte(3), 4);
+        assert_eq!(keymap_seed_byte(7), 7);
     }
 }
