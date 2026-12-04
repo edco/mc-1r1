@@ -110,6 +110,13 @@ pub const DSP_INIT_CNT: usize = 0x2009_B98;
 /// Global DSP flag word (`g_dwDspFlagWordBA0`, seed `0x2000_0000`;
 /// mirrored to `0x4110_0004`, `DspFlagOrStore 0x0112C2F6`, #335).
 pub const DSP_FLAG_WORD: usize = 0x2009_BA0;
+/// Prog-writer busy bytes (`g_abDspProgBusyWdBB0`, #337 bodies):
+/// byte[0] = DSP prog busy (`WriteDspProgAllImpl`), byte[1] = dram-io
+/// prog busy (`WriteDramIOProgAllImpl`).
+pub const DSP_PROG_BUSY: usize = 0x2009_BB0;
+/// Per-chan dram-io prog flag bytes (`g_abDramIoProgFlagsBB4`,
+/// `WriteDramIOProgSegImpl` gate byte per chan).
+pub const DRAM_IO_PROG_FLAGS: usize = 0x2009_BB4;
 
 // ---- CH9: stir bus bookkeeping ---------------------------------------------
 

@@ -901,6 +901,214 @@ pub unsafe fn drv_init() {
     reg_write(crate::sram::DSP_LIST_CTL, 0x8001);
 }
 
+// ---- PROG writer band (StackWriteDspProg 0x0112C3D2 / StackFillDspProgNop
+// ---- 0x0112CA0A / WriteDspProgAllImpl 0x0112EAA2, #337 + bodies, #735) ----
+
+/// DSP prog NOP word (the listed-memset fill value).
+pub const DSP_NOP_WORD: u32 = 0x0001_0001;
+
+/// Prog-write gates (`StackWriteDspProg` 0xe5/0xe6): `chan <= 6`,
+/// `(raw|len) & 1 == 0` (even-byte law, NOT the 8-align of the
+/// dram-io twin).
+#[inline]
+pub const fn prog_write_gates(chan: u32, raw: u32, len: u32) -> bool {
+    chan <= 6 && (raw | len) & 1 == 0
+}
+
+/// Listed-**memset** ctl law (`DSP_listed_memset` 0x0112C268 family):
+/// `prev & 0x7BFF_F000 | chunk & 0xfff` — no `0x4000000` copy bit (the
+/// src is always the fill cell).
+#[inline]
+pub const fn fill_ctl(prev: u32, chunk: u32) -> u32 {
+    prev & 0x7BFF_F000 | chunk & 0xFFF
+}
+
+/// Enqueue a listed memset (the fill leg of `StackFillDspProgNop` →
+/// `DSP_listed_memset`): align gate `(dst|len) & 3` (0x18c), fill cell
+/// `DSP_FILL_SRC` = NOP word, capacity `chunks + idx <= 0x20` (0x194),
+/// per chunk `[+0] = fill-cell addr, [+4] = dst, [+8] = link,
+/// [+0xc] = fill_ctl`, dst advances `chunk*4`.
+fn listed_memset_fill(dst: u32, len: u32) -> bool {
+    let mut words = memcpy_words(len as i32) as u32;
+    let mut idx = unsafe { reg_read(crate::sram::DSP_DESC_IDX) };
+    if (dst | len) & 3 != 0 || memcpy_chunks(words) + idx > 0x20 {
+        return false;
+    }
+    unsafe {
+        reg_write(crate::sram::DSP_FILL_SRC, DSP_NOP_WORD);
+    }
+    let mut d = dst;
+    while words != 0 {
+        let chunk = if words > DESC_CHUNK_WORDS { DESC_CHUNK_WORDS } else { words };
+        let e = DESC_BASE + (idx as usize) * 0x10;
+        unsafe {
+            reg_write(e, crate::sram::DSP_FILL_SRC as u32);
+            reg_write(e + 4, d);
+            reg_write(e + 8, desc_link(idx));
+            reg_write(e + 0xC, fill_ctl(reg_read(e + 0xC), chunk));
+        }
+        d += chunk * 4;
+        words -= chunk;
+        idx += 1;
+    }
+    unsafe { reg_write(crate::sram::DSP_DESC_IDX, idx) };
+    true
+}
+
+/// Desc-list state drain leg shared by the two prog writers
+/// (`StackWriteDspProg`/`StackFillDspProgNop` 0x1d0-shape): state-2 →
+/// bounded ack-4 spin + clear → arm + idx clear; state-1 → join as
+/// armed; state-0 → arm + idx clear. `false` = spin timeout.
+unsafe fn list_arm_for_enqueue() -> bool {
+    let state = reg_read(crate::sram::DSP_LIST_STATE) & 0xFF;
+    if state == STATE_FLUSH {
+        let mut acked = false;
+        for _ in 0..SPIN_CAP {
+            if reg_read(DSP_ACK_WORD) & 4 != 0 {
+                reg_clear(DSP_ACK_WORD, 4);
+                acked = true;
+                break;
+            }
+        }
+        if !acked {
+            return false; // spin never saw the ack
+        }
+        reg_write(crate::sram::DSP_LIST_STATE, STATE_ARMED);
+        list_idx_clear();
+        true
+    } else {
+        if state == STATE_IDLE {
+            reg_write(crate::sram::DSP_LIST_STATE, STATE_ARMED);
+            list_idx_clear();
+        }
+        true
+    }
+}
+
+/// Write a DSP prog region (`StackWriteDspProg 0x0112C3D2`): gates →
+/// dst = prog base tab + raw; 2-aligned head literal
+/// (`(u16)*src`, align-shifted) and tail literal (last word's high
+/// half, unshifted) via `WriteLiteralRaw(chan, ·, 2, ·)`; then
+/// `len < 0x40` = direct word copy, else state arm + desc-list
+/// enqueue. `false` = gate fail / spin timeout / enqueue capacity.
+///
+/// SAFETY: raw MMIO into the DSP prog window + desc RAM; `src` words
+/// are read per the vendor head/tail word law (the tail literal reads
+/// word `((len+3)>>2)-1` — guarded where the vendor reads past it).
+#[inline]
+pub unsafe fn write_dsp_prog(chan: u32, raw: u32, src: &[u32]) -> bool {
+    let mut len = (src.len() * 4) as u32;
+    if !prog_write_gates(chan, raw, len) {
+        return false;
+    }
+    if len == 0 {
+        return true;
+    }
+    let mut dst = (PROG_BASE + chan as usize * PROG_CHAN_STRIDE + raw as usize) as u32;
+    let mut si = 0usize;
+    if dst & 2 != 0 {
+        if !write_literal_raw(chan, dst, 2, src[0] & 0xFFFF, true) {
+            return false;
+        }
+        len -= 2;
+        dst += 2;
+        si += 1;
+    }
+    if len & 2 != 0 {
+        let ti = si + (((len + 3) >> 2) as usize) - 1;
+        let v = src.get(ti).copied().unwrap_or(0) & 0xFFFF_0000;
+        if !write_literal_raw(chan, (len & !3) + dst, 2, v, false) {
+            return false;
+        }
+        len -= 2;
+    }
+    if len < 0x40 {
+        for i in 0..(len >> 2) as usize {
+            reg_write(dst as usize + i * 4, src[si + i]);
+        }
+        return true;
+    }
+    if !list_arm_for_enqueue() {
+        return false;
+    }
+    // Enqueue leg: the vendor passes the POST-SHIFT pointers (head-word
+    // consumed): src = slice word `si`, dst = the shifted cell.
+    let src_ptr = src.as_ptr().add(si) as u32;
+    listed_memcpy(src_ptr, dst, len as i32)
+}
+
+/// Fill a DSP prog region with NOPs (`StackFillDspProgNop 0x0112CA0A`):
+/// same gates as `write_dsp_prog`; 2-aligned head/tail 2-byte literals
+/// with value `1` (both align-shifted); then enqueue when `len > 0x3f`
+/// **or** the list is already armed (state 1), else a direct NOP word
+/// fill. `false` = gate fail / spin timeout / enqueue reject.
+///
+/// SAFETY: raw MMIO into the DSP prog window + desc RAM.
+#[inline]
+pub unsafe fn fill_dsp_prog_nop(chan: u32, raw: u32, len: u32) -> bool {
+    if !prog_write_gates(chan, raw, len) {
+        return false;
+    }
+    let mut len = len;
+    let mut dst = (PROG_BASE + chan as usize * PROG_CHAN_STRIDE + raw as usize) as u32;
+    if len != 0 {
+        if dst & 2 != 0 {
+            if !write_literal_raw(chan, dst, 2, 1, true) {
+                return false;
+            }
+            len -= 2;
+            dst += 2;
+        }
+        if len & 2 != 0 {
+            if !write_literal_raw(chan, (len & !3) + dst, 2, 1, true) {
+                return false;
+            }
+            len -= 2;
+        }
+        if len > 0x3F {
+            if !list_arm_for_enqueue() {
+                return false;
+            }
+            return listed_memset_fill(dst, len);
+        }
+    }
+    if reg_read(crate::sram::DSP_LIST_STATE) & 0xFF == STATE_ARMED {
+        return listed_memset_fill(dst, len);
+    }
+    // Direct NOP word fill (vendor 2-word unroll).
+    for i in 0..(len >> 2) as usize {
+        reg_write(dst as usize + i * 4, DSP_NOP_WORD);
+    }
+    true
+}
+
+/// Write all DSP prog entries + optional flush (`WriteDspProgAllImpl
+/// 0x0112EAA2` law): prog-busy byte `BB0[0]` 1 → per-entry
+/// [`write_dsp_prog`] → `fFlush` → [`list_flush`] (wait) → busy clear.
+/// The manager packet gates (chan-match, mode 0) are caller-side
+/// contract. The vendor's busy-set warning leg (0x46, non-fatal) has
+/// no Rust leg; concurrent prog writers serialize at the caller.
+///
+/// SAFETY: raw MMIO prog-window writes; `chan` must match the device
+/// context (`<= 6`).
+#[inline]
+pub unsafe fn write_dsp_prog_all(chan: u32, entries: &[(u32, &[u32])], flush: bool) -> bool {
+    if chan > 6 {
+        return false;
+    }
+    let busy = reg_read(crate::sram::DSP_PROG_BUSY);
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF | 1);
+    let mut ok = true;
+    for (raw, src) in entries {
+        ok &= write_dsp_prog(chan, *raw, src);
+    }
+    if flush && !list_flush(true) {
+        ok = false;
+    }
+    reg_write(crate::sram::DSP_PROG_BUSY, busy & !0xFF);
+    ok
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1030,8 +1238,7 @@ mod tests {
     }
 
     #[test]
-    fn raw_literal_and_adrs() {
-        // align shift: val << ((4-size)*8), size 2 -> <<16, size 4 -> <<0.
+    fn raw_literal_and_adrs() {        // align shift: val << ((4-size)*8), size 2 -> <<16, size 4 -> <<0.
         assert_eq!(raw_align_shift(0xAB, 2, true), 0x00AB_0000);
         assert_eq!(raw_align_shift(0xAB, 4, true), 0xAB);
         assert_eq!(raw_align_shift(0xAB, 2, false), 0xAB);
@@ -1043,5 +1250,20 @@ mod tests {
         // prog mapper: chan <= 6, 1 MiB stride.
         assert_eq!(dsp_prog_adrs(6, 0x100), Some(0x4148_0000 + 6 * 0x10_0000 + 0x100));
         assert_eq!(dsp_prog_adrs(7, 0), None);
+    }
+
+    #[test]
+    fn prog_gates_and_fill_ctl() {
+        // Prog-write gate law: even bytes (NOT 8-align): len 6 passes.
+        assert!(prog_write_gates(6, 0, 6));
+        assert!(prog_write_gates(6, 2, 4));
+        assert!(!prog_write_gates(7, 0, 4));
+        assert!(!prog_write_gates(0, 1, 4)); // odd raw
+        assert!(!prog_write_gates(0, 0, 3)); // odd len
+        // memset ctl: mask 0x7BFF_F000, NO copy bit (unlike desc_ctl).
+        assert_eq!(fill_ctl(0xFFFF_FFFF, 0x123), 0x7BFF_F000 | 0x123);
+        assert_eq!(fill_ctl(0, 0x1000), 0); // &0xfff masks the chunk
+        // NOP word law.
+        assert_eq!(DSP_NOP_WORD, 0x10001);
     }
 }
