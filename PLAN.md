@@ -296,6 +296,10 @@ order; each maps to the module that reworks if it fails):
    0x0110_0496` consumes it as the AC5 heap base (`.. 0x0114_2000`); Rust
    seeds the self-link `0x0114_0000` (only sane heap-base reading). Rust↔Rust:
    inert. Fails → `boot::seed_core1_ipc_base`.
+8. **Doorbell accept without PROG**: `0x4110_2320` bit31 clear-on-accept is
+   performed by the DSP peripheral; behavior with no PROG-loaded engine
+   (Phase 5) is unobserved. Rust legs are spin-capped (bounded `Timeout`),
+   so worst case is the busy accounting path. Fails → `doorbell` leaf only.
 
 ---
 
@@ -471,6 +475,15 @@ Step 1 **landed 2026-12-04**: `shared/src/mmio/` + `shared/src/sram.rs`.)
    Rust-Core1-against-stock-Core0 swap probe (and reverse). The protocol is
    fully documented and the hardware probe method is proven — this is the
    earliest end-to-end signal.
+   **Architecture note (2026-12-04, from the CH3/CH5 census):** the stock
+   Core 0 app reaches Core 1 by **direct calls into idm1 addresses** (the
+   `QueueSlot*`/kit-app functions physically live in Core 1's ITCM; core0
+   borrows Core 1's CPU for its own app legs). Consequence: the
+   boot-level swap probe (CH1/CH2/CH4/CH5 init + ready stamp) is fully
+   covered by the Rust Core 1 skeleton, but **app-level** stock-Core0
+   pairing additionally requires address-pinned ABI shims at the vendor
+   entry points (linker-placed exports in the Rust Core 1 image) — a P6
+   swap-matrix work item, not a Phase 2 blocker.
 3. Core 0 scheduler + boot tree (P1 remainder), mirroring the T-Kernel boot
    semantics documented in `core0_tkernel_boot_tree.md`.
 4. Then P3 remainder (QSPI0 asset reader, SD/MSC on-device probes), P4
