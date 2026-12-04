@@ -245,6 +245,14 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
             // Rust v1 loop polls it each 1 ms tick (no stir wiring needed
             // until the Phase 5 IRQ layer).
             doorbell::drain_dispatch();
+            // Drain pump `DspCmdDrainWait 0x01121706` (#318): the vendor
+            // evaluates the timer target every tick and clears the pause
+            // bytes + re-kicks; a dispatch `Timeout` sets pause byte[0],
+            // which ONLY this pump clears, so the polling loop must run it
+            // too. STIR vector 9 = "MTCB_CTRL" (kernel stir slot 9, boot
+            // tree #319); the write is inert until the IRQ layer enables
+            // the vector.
+            doorbell::drain_wait_release(9);
         }
         wfi();
     }

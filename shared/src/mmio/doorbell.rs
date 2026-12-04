@@ -76,10 +76,13 @@ pub enum Op {
     StatusWriteB = 5,
     /// Timed, REQ + busy spin, pass/timeout legs (`QueueSlotTimedSendC`).
     TimedSendC = 6,
-    /// Doorbell spin + `idx|0x4000000`; slot busy required (`QueueSlotPostD`).
+    /// Doorbell spin + `idx|0x4000000`; slot busy **required**, free →
+    /// drop-cnt++ (`QueueSlotPostD 0x0111F150`, #312). Consumer advances
+    /// unconditionally (#318).
     PostD = 7,
-    /// Wipe: doorbell + CH2 handshake + REQ-clear spin + `slot[7] = 0`
-    /// (`QueueSlotWipeD`).
+    /// Wipe: slot busy **required** (free → drop-cnt++, no wipe); doorbell +
+    /// CH2 handshake + REQ-clear spin + `slot[7] = 0`
+    /// (`QueueSlotWipeD 0x0111F194`, #312).
     WipeD = 8,
     /// Word mailbox post (`MboxWordPostB 0x01121424`, IRQ-guarded).
     MboxWord = 9,
@@ -427,16 +430,29 @@ unsafe fn dispatch(op: u8, slot: u16, sub: u8, val: u32) -> Entry {
             2 => Entry::TimedOut,
             _ => Entry::Busy,
         },
-        // op 7: doorbell spin + idx|0x4000000 (QueueSlotPostD, §5.4 table).
+        // op 7 `QueueSlotPostD 0x0111F150` (#312): busy gate REQUIRED (free
+        // → drop-cnt `0x2008_1094`++ + bail); doorbell bit31 spin; cmd =
+        // idx | 0x4000000. Consumer advances unconditionally (#318 case 7:
+        // no busy-count leg — that is ops 4/6 only), hence `Done` always.
         7 => {
+            if !slot_busy(slot as usize) {
+                reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+                return Entry::Done;
+            }
             if spin_bit31_clear(CMD_WORD) {
                 reg_write(CMD_WORD, (slot as u32) | 0x400_0000);
             }
             Entry::Done
         }
-        // op 8: wipe (QueueSlotWipeD, §5.4 table): doorbell spin, CH2 ack
-        // leg, idx|0x4000000, DMB, CH2 post, REQ bit31-clear spin, slot[7]=0.
+        // op 8 `QueueSlotWipeD 0x0111F194` (#312): busy gate REQUIRED (free
+        // → drop-cnt++ + bail, slot NOT wiped); doorbell bit31 spin, CH2
+        // D0-ack spin, idx|0x4000000, DMB, CH2 C0-post, REQ bit31-clear
+        // spin, then slot[7] = 0. Advance is unconditional (#318 case 8).
         8 => {
+            if !slot_busy(slot as usize) {
+                reg_write(DROP_CNT, reg_read(DROP_CNT).wrapping_add(1));
+                return Entry::Done;
+            }
             if spin_bit31_clear(CMD_WORD) {
                 hsk_ack_wait();
                 reg_write(CMD_WORD, (slot as u32) | 0x400_0000);
@@ -447,8 +463,8 @@ unsafe fn dispatch(op: u8, slot: u16, sub: u8, val: u32) -> Entry {
                         break;
                     }
                 }
+                slot_wipe(slot as usize);
             }
-            slot_wipe(slot as usize);
             Entry::Done
         }
         // op 9: word mailbox (val).
@@ -460,9 +476,10 @@ unsafe fn dispatch(op: u8, slot: u16, sub: u8, val: u32) -> Entry {
 /// Consume the cmd ring (the vendor stir-kick drain, `DspCmdDrainDispatch
 /// 0x01121744`, #318): pause byte[0] gate → `head == tail` empty gate →
 /// IRQ-guarded pair pop at tail → op dispatch → on timeout pause byte[0]=1 +
-/// post-cnt `0x2008_2088`++ + **stop**; on busy busy-cnt `0x2008_2084`++;
-/// advance (only while `head != tail`): IRQ-guarded `tail = (tail+1) &
-/// 0x7ff`, `cnt--`.
+/// post-cnt `0x2008_2088`++ + **stop**; on busy busy-cnt `0x2008_2084`++
+/// (**ops 4/6 only** — the void leaves 1/2/3/5/7/8/9 advance
+/// unconditionally); advance (only while `head != tail`): IRQ-guarded
+/// `tail = (tail+1) & 0x7ff`, `cnt--`.
 pub unsafe fn drain_dispatch() -> Drain {
     // pause byte g_dwDspPostCntB20082068[0] != 0 → queue halted.
     if reg_read(DRAIN_PAUSE) & 0xFF != 0 {
@@ -510,27 +527,23 @@ pub unsafe fn drain_dispatch() -> Drain {
     }
 }
 
-/// Pause release (`DspCmdDrainWait 0x01121706`, cross_core §5.4): when the
-/// doorbell timer passes `round(cnt * 0.25) + 1`, clear both pause bytes and
-/// re-kick the drain; else clear byte[1] only. `stir_vector` is the slot-9
-/// DSP-cmd-drain IRQ number (runtime table, cross_core §9).
+/// Drain pump (`DspCmdDrainWait 0x01121706`, #318 full read-through), run
+/// from the tick pump: `target = int(cnt * 0.25 + 0.5) + 1` (fill count
+/// `0x2008_2074`); if doorbell timer `0x4110_2324 & 0x3ff >= target`, clear
+/// **both** pause bytes ([0]/[1]) and fire `DspCmdStirKick` (kick flag |= 1
+/// + IRQ stir); otherwise clear byte [1] only. **No pause gate**: the vendor
+/// evaluates the timer target every tick, so this doubles as the periodic
+/// drain kick. `stir_vector` is the slot-9 DSP-cmd-drain IRQ number
+/// (runtime table, cross_core §9).
 pub unsafe fn drain_wait_release(stir_vector: u16) {
-    let paused = reg_read(DRAIN_PAUSE) & 0xFF != 0;
-    // pause bytes [0]/[1] live in the byte cell 0x2008_2068.
-    let byte1 = (reg_read(DRAIN_PAUSE) >> 8) & 0xFF;
-    if byte1 == 0 {
+    let cnt = reg_read(CMD_RING_COUNT);
+    // vendor bound = int(cnt*0.25 + 0.5) + 1 = floor((cnt+2)/4) + 1.
+    let bound = (cnt + 2) / 4 + 1;
+    if (reg_read(TIMER) & TIMER_MASK) >= bound {
+        reg_write(DRAIN_PAUSE, 0); // clear bytes [0] and [1]
+        reg_write(DSP_KICK_FLAG, reg_read(DSP_KICK_FLAG) | 1);
+        nvic::stir(stir_vector);
         return;
-    }
-    if paused {
-        let cnt = reg_read(CMD_RING_COUNT);
-        // vendor bound = int(cnt*0.25 + 0.5) + 1 = floor((cnt+2)/4) + 1.
-        let bound = (cnt + 2) / 4 + 1;
-        if (reg_read(TIMER) & TIMER_MASK) >= bound {
-            reg_write(DRAIN_PAUSE, 0); // clear bytes [0] and [1]
-            reg_write(DSP_KICK_FLAG, reg_read(DSP_KICK_FLAG) | 1);
-            nvic::stir(stir_vector);
-            return;
-        }
     }
     // clear byte[1] only.
     reg_write(DRAIN_PAUSE, reg_read(DRAIN_PAUSE) & 0xFF);

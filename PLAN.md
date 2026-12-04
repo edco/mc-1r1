@@ -319,6 +319,13 @@ order; each maps to the module that reworks if it fails):
     (a 4 MiB C1A image costs ~2× transfer time); behavior of the FAT
     free-space path during repeated pushes unobserved. Fails →
     `console::send_file` publish leg.
+11. **Doorbell timer tick** (`drain_wait_release`, #318): the drain-pump
+    target compares `0x4110_2324 & 0x3ff` (doorbell-window timer) against
+    `round(cnt*0.25)+1`. The tick rate/origin of that counter (hardware
+    free-run vs doorbell-activity count) is unobserved; Rust evaluates the
+    comparison on the 1 ms tick pump. If the counter needs a faster pump,
+    the tick cadence is the only knob. Fails → `drain_wait_release` call
+    site cadence only (the leaf arithmetic is #318-verified).
 
 ---
 
