@@ -557,8 +557,14 @@ writer, mappers, `drv_init` bootstrap; physical probes deferred §5.9
 (PROG/NOP writers, seg-pages façade, unique+seg façades, dram-io band,
 FillDramIONopSeg, busy-byte fixes; **MIDI ring band CLOSED** #738/#741
 — RX/TX/Msg rings + DrainFwd pack/flush + MsgSend9 producer in
-`mmio/midi_rings.rs`; the DIN UART BYTE SOURCE remains open: RX ingest
-has no producer xref — dispatch rides the sdram1 export-pointer table
-`0x613597xx` band): **DIN MIDI UART source + codec init → 0x4004_8000
-per-record field map (codegen item, cross_core §13.5) → SYSCTRL bitmasks
+`mmio/midi_rings.rs`, accessor band byte-verified on `idm1.bin` #747;
+**CH3 relay pair + msg-slot producer CLOSED** #743–#745
+(`ipc_queue::relay_*` twins + `msg_slot_post2/bytes`, copier direction
+and twin-cursor offsets pinned by Capstone on-disk); **DIN MIDI byte
+source CLOSED as a census** #748 (`RxByteToMidiRingPush` has zero
+static callers and no literal in any extract image — runtime-dispatched
+codegen module only; Core1 IRQ1 = default stub, so no UART IRQ):
+**DIN UART *hardware init* (MMIO instance + codec init scan) →
+0x4004_8000 per-record field map (codegen item, cross_core §13 item 5;
+rec-id field maps ride the kit codegen templates) → SYSCTRL bitmasks
 (probe-only; cold-boot path documented).**
