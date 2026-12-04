@@ -514,7 +514,10 @@ pub const fn winses_quiet_close_word(start: u16) -> u32 {
 // `WinSendNote 0x0101E7xx` (lane write + cursor expand): write value
 // at `lane + desc[+0xC]` sized by desc word `+0x10` (1 byte / 2 half /
 // 4 word); then **cursor law**: `start = min(start, idx)`,
-// `end = max(end, idx)` (u16 signed).
+// `end = max(end, idx)` (u16 signed). The B copy
+// `WinSendNote 0x0101F158` (ledger #768) is the **identical twin**:
+// same widths (`1`/other → 8-bit via the fall-through, 2 → 16, 4 → 32),
+// null-`rec[+4]` early return (value = desc row), cursor law after.
 // `TplWinFlagBitSet 0x0102FD30`: `flags |= 1 << (0x1F - bit)` —
 // vendor bit numbering is **MSB-first**.
 
@@ -543,6 +546,23 @@ pub const fn winses_cursor_expand(start: i16, end: i16, idx: i16) -> (i16, i16) 
 #[inline]
 pub const fn winses_flag_set(flags: u32, bit: u32) -> u32 {
     flags | (1 << (0x1F - bit))
+}
+
+/// Send-note store width by descriptor-row type (`WinSendNote` A
+/// `0x0101E7C2` and B copy `0x0101F158`, ledger #768): desc row word
+/// `+0x10` selects the store at `recBuf + desc[+0xC]` — `2` → 16-bit,
+/// `4` → 32-bit, everything else (incl. `1`) → 8-bit (B's
+/// `if (type != 1)` guard only skips the 2/4 checks for type 1, which
+/// falls through to the byte leg — A/B widths identical). The B copy
+/// additionally early-returns the desc row when `recBuf = rec[+4]`
+/// is 0, and runs the #760 cursor law unconditionally after.
+#[inline]
+pub const fn win_note_store_width(desc_type: u32) -> u32 {
+    match desc_type {
+        2 => 2,
+        4 => 4,
+        _ => 1,
+    }
 }
 
 /// Slot-vtab drop gate (`RelaySlotDispatchVtab 0x01012D2A`, ledger
@@ -830,5 +850,13 @@ mod tests {
         assert_eq!(tpl_map_copy_src(0x6040_0000, 5, 0x54), 0x6040_01A4);
         assert_eq!(TPL_WIN_SWEEP_HDR_WORD, u32::from_le_bytes([0x28, 0x52, 0x29, 0x60]));
         assert_eq!(TPL_WIN_SWEEP_SLOTS * TPL_WIN_SWEEP_WORK_STRIDE, 0x1980);
+        // WinSendNote B copy twin (ledger #768): width law + cursor.
+        assert_eq!(win_note_store_width(1), 1);
+        assert_eq!(win_note_store_width(0), 1);
+        assert_eq!(win_note_store_width(2), 2);
+        assert_eq!(win_note_store_width(4), 4);
+        assert_eq!(win_note_store_width(3), 1);
+        assert_eq!(winses_cursor_expand(5, 9, 3), (3, 9));
+        assert_eq!(winses_cursor_expand(5, 9, 12), (5, 12));
     }
 }
