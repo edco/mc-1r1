@@ -15,6 +15,8 @@ test:
 lint:
 	python3 ../tools/ghidra/load_table.py test
 	python3 ../tools/ghidra/cite_lint.py
+	python3 ../tools/mod_decl_lint.py test
+	python3 ../tools/mod_decl_lint.py shared xtask
 
 clean:
 	cargo clean

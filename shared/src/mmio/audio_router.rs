@@ -136,10 +136,10 @@ pub const CODEC_INIT_PAIRS: [(u8, u8); 15] = [
 ];
 
 /// The core-1 router re-init direct writes
-/// (`C1RouterReinit 0x6101B360..=f:0x1B380`, via `C1RegWrite
-/// 0x6107D452=f:0x1D492` `(addr, value)`), stream order. Resolves the
-/// §19 net-state caveat: the `0xC01`-class router values come from
-/// core 1, not the kernel waves.
+/// (`C1RouterReinit 0x6101B360..=f:0x1B380`, via veneer `0x6107D472`
+/// → idm1 `0x0112_2972=f:0x22992` = `str r1,[r0]`, register map §21/§22),
+/// stream order. Resolves the §19 net-state caveat: the `0xC01`-class
+/// router values come from core 1, not the kernel waves.
 pub const C1_ROUTER_WRITES: [(u32, u32); 8] = [
     (0x4002_6454, 0xC01),
     (0x4002_6450, 0xC01),
@@ -149,6 +149,149 @@ pub const C1_ROUTER_WRITES: [(u32, u32); 8] = [
     (0x4002_6660, 0xC02),
     (0x4002_6664, 0xC02),
     (0x4002_666C, 0x801),
+];
+
+// ---- Core 1 BMC setup: the ring-band route writer (register map §22,
+// ledger #782) -------------------------------------------------------
+//
+// The DSP program (sdram1) owns the audio ring/FIFO cell band
+// `0x4002_65B0..0x4002_67F0` (CH8 HW rings). `C1BmcSetup
+// 0x61000C40=f:0xC20` (debug tag `%08d: CORE1_BMCSetup()`, sub-steps
+// `BMCHardwareCheck`, `Check CORE0 Exists`, `BMCInitWaveBus(%s/
+// WROMx%d)`) writes 84 cells; `C1BmcInitEram 0x610011C0..=f:0x11A0`
+// (tags `BMCInitERAM()` / `BMCInitDAC()` / `BMCInitUDL()`) writes 30
+// more. Neither has BL callers: they run from the **image-init table**
+// (the sdram1 entry stub `0x61000020=f:0x20` walks an init/relocation
+// table at `f:0x48/f:0x4C` and `bx` each Thumb entry).
+//
+// Writer law: the calls go to veneer `0x6107D472=f:0x7D452`, a 10-byte
+// import thunk (`movw ip,lo; movt ip,hi; bx ip`) in a 94-entry veneer
+// band at `0x6107_D454..=f:0x7D434`; every target is an idm1 Thumb VA
+// (idm1 file = VA - 0x01100000 + 0x20). This one lands on idm1
+// `0x0112_2972=f:0x22992` = `str r1, [r0]; bx lr` — a plain
+// `*(u32 *)addr = val` store. Route-code alphabet: `0x801`, `0x802`,
+// `0x806`, `0xC01` (the §19 wave-2 cell encoding; `0x800` = internal).
+
+/// `C1BmcSetup` cell writes, stream order (84).
+pub const BMC_SETUP_WRITES: [(u32, u32); 84] = [
+    (0x4002_67C0, 0x801),
+    (0x4002_67C4, 0x801),
+    (0x4002_67C8, 0x801),
+    (0x4002_67CC, 0x801),
+    (0x4002_67D0, 0x802),
+    (0x4002_67D4, 0x802),
+    (0x4002_67D8, 0x802),
+    (0x4002_67DC, 0x806),
+    (0x4002_67E0, 0x801),
+    (0x4002_67E4, 0x801),
+    (0x4002_67E8, 0x801),
+    (0x4002_67EC, 0x801),
+    (0x4002_67F0, 0x801),
+    (0x4002_6704, 0x801),
+    (0x4002_6708, 0x801),
+    (0x4002_670C, 0x801),
+    (0x4002_6710, 0x801),
+    (0x4002_6714, 0x801),
+    (0x4002_6718, 0x801),
+    (0x4002_671C, 0x801),
+    (0x4002_6720, 0x801),
+    (0x4002_6724, 0x801),
+    (0x4002_6728, 0x801),
+    (0x4002_672C, 0x801),
+    (0x4002_6730, 0x801),
+    (0x4002_6734, 0x801),
+    (0x4002_6738, 0x801),
+    (0x4002_673C, 0x801),
+    (0x4002_6740, 0x801),
+    (0x4002_6744, 0x801),
+    (0x4002_6748, 0x801),
+    (0x4002_674C, 0x801),
+    (0x4002_6750, 0x801),
+    (0x4002_6754, 0x801),
+    (0x4002_6758, 0x801),
+    (0x4002_6768, 0x801),
+    (0x4002_6780, 0xC01),
+    (0x4002_6784, 0xC01),
+    (0x4002_6788, 0xC01),
+    (0x4002_678C, 0xC01),
+    (0x4002_6790, 0xC01),
+    (0x4002_6794, 0xC01),
+    (0x4002_6798, 0xC01),
+    (0x4002_679C, 0xC01),
+    (0x4002_67A0, 0xC01),
+    (0x4002_67A4, 0xC01),
+    (0x4002_67A8, 0xC01),
+    (0x4002_67AC, 0xC01),
+    (0x4002_67B0, 0xC01),
+    (0x4002_67B4, 0xC01),
+    (0x4002_67B8, 0xC01),
+    (0x4002_67BC, 0xC01),
+    (0x4002_6600, 0x801),
+    (0x4002_6604, 0x801),
+    (0x4002_6608, 0x801),
+    (0x4002_660C, 0x801),
+    (0x4002_6610, 0x801),
+    (0x4002_6614, 0x801),
+    (0x4002_6618, 0x801),
+    (0x4002_661C, 0x801),
+    (0x4002_6620, 0x801),
+    (0x4002_6624, 0x801),
+    (0x4002_6628, 0x801),
+    (0x4002_662C, 0x801),
+    (0x4002_6630, 0x801),
+    (0x4002_6634, 0x801),
+    (0x4002_6638, 0x801),
+    (0x4002_6640, 0x801),
+    (0x4002_6648, 0x801),
+    (0x4002_664C, 0x801),
+    (0x4002_6650, 0x801),
+    (0x4002_6654, 0x801),
+    (0x4002_65B0, 0xC01),
+    (0x4002_65B4, 0xC01),
+    (0x4002_65B8, 0xC01),
+    (0x4002_65BC, 0xC01),
+    (0x4002_65C0, 0xC01),
+    (0x4002_65C4, 0xC01),
+    (0x4002_65C8, 0xC01),
+    (0x4002_65CC, 0xC01),
+    (0x4002_65D0, 0xC01),
+    (0x4002_65D4, 0xC01),
+    (0x4002_65D8, 0xC01),
+    (0x4002_65DC, 0xC01),
+];
+
+/// `C1BmcInitEram/Dac/Udl` cell writes, stream order (30).
+pub const BMC_INIT_WRITES: [(u32, u32); 30] = [
+    (0x4002_65E4, 0xC01),
+    (0x4002_65E8, 0xC01),
+    (0x4002_65EC, 0xC01),
+    (0x4002_6640, 0x801),
+    (0x4002_6648, 0x801),
+    (0x4002_664C, 0x801),
+    (0x4002_6650, 0x801),
+    (0x4002_6654, 0x801),
+    (0x4002_6600, 0x801),
+    (0x4002_6604, 0x801),
+    (0x4002_6608, 0x801),
+    (0x4002_660C, 0x801),
+    (0x4002_6610, 0x801),
+    (0x4002_6614, 0x801),
+    (0x4002_6618, 0x801),
+    (0x4002_661C, 0x801),
+    (0x4002_6620, 0x801),
+    (0x4002_6624, 0x801),
+    (0x4002_6628, 0x801),
+    (0x4002_662C, 0x801),
+    (0x4002_6630, 0x801),
+    (0x4002_6634, 0x801),
+    (0x4002_6638, 0x801),
+    (0x4002_65B0, 0xC01),
+    (0x4002_65B4, 0xC01),
+    (0x4002_65DC, 0xC01),
+    (0x4002_65E0, 0xC01),
+    (0x4002_65E4, 0xC01),
+    (0x4002_65E8, 0xC01),
+    (0x4002_65EC, 0xC01),
 ];
 
 #[cfg(test)]
@@ -177,7 +320,29 @@ mod tests {
         assert_eq!(WAVE2_WRITES[19], (0x4002_6688, 0));
         assert_eq!(WAVE2_WRITES[23], (0x4002_66C4, 0x800));
         assert_eq!(WAVE2_ENABLE_BITS.len(), 23);
-        assert!(WAVE2_ENABLE_BITS.iter().all(|(a, b)| *b < 32));
+        assert!(WAVE2_ENABLE_BITS.iter().all(|(_a, b)| *b < 32));
+    }
+
+    #[test]
+    fn bmc_setup_writes() {
+        // Ledger #782: BMC cell streams (sdram1, register map §22).
+        assert_eq!(BMC_SETUP_WRITES.len(), 84);
+        assert_eq!(BMC_INIT_WRITES.len(), 30);
+        assert_eq!(BMC_SETUP_WRITES[0], (0x4002_67C0, 0x801));
+        assert_eq!(BMC_SETUP_WRITES[7], (0x4002_67DC, 0x806));
+        assert_eq!(BMC_SETUP_WRITES[36], (0x4002_6780, 0xC01));
+        assert_eq!(BMC_SETUP_WRITES[83], (0x4002_65DC, 0xC01));
+        assert_eq!(BMC_INIT_WRITES[0], (0x4002_65E4, 0xC01));
+        assert_eq!(BMC_INIT_WRITES[3], (0x4002_6640, 0x801));
+        assert_eq!(BMC_INIT_WRITES[29], (0x4002_65EC, 0xC01));
+        // All writes stay inside the ring/cell band and the legal
+        // route-code alphabet; no poweroff cells, no codec regs.
+        let codes = [0x801, 0x802, 0x806, 0xC01];
+        for (a, v) in BMC_SETUP_WRITES.iter().chain(BMC_INIT_WRITES.iter()) {
+            assert!((0x4002_65B0..=0x4002_67F0).contains(a), "{a:#x}");
+            assert!(codes.contains(v), "{v:#x}");
+            assert!(*a != 0x4002_6468 && *a != 0x4002_646C);
+        }
     }
 
     #[test]

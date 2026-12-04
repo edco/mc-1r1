@@ -523,7 +523,11 @@ SD path).
    (next number **#727**) → local-only commits (never push; stage exact paths,
    the worktree has pre-existing dirty files that must not be staged). Ghidra
    edits rotate the db snapshot (stage as rename pair). `python3
-   tools/ghidra/cite_lint.py` must PASS when touching `docs/` or `mc-1r1/*.md`.
+   tools/ghidra/cite_lint.py` must PASS when touching `docs/` or `mc-1r1/*.md`;
+   `make -C mc-1r1 lint` additionally gates the load-table anchors and
+   module reachability (`tools/mod_decl_lint.py` — a `.rs` file with no
+   `mod` declaration is dead code and its tests never run; audio_router
+   hid this way for five ledgers, #777..#781).
    Sector-0 law: never modify OVL_APP0*, OVL_BOOTSTUB, BOOTROM, OVL alias
    segments. `toolchain_fingerprint_ac5.md` collects the Ghidra-12.1.2 API +
    bridge pitfalls (stale build cache → `touch` script; REST write timeouts

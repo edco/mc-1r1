@@ -12,6 +12,7 @@
 //! 0x01121744 op-4/6 spin cap of 1,000,000 iterations, cross_core §5.4).
 
 pub mod audio_rings;
+pub mod audio_router;
 pub mod cipher;
 pub mod doorbell;
 pub mod dram_io;
