@@ -491,6 +491,40 @@ async fn dispatch(
                 }
             }
         }
+        proto::Cmd::Panic => {
+            // #848 self-test: prove the retained panic dump end-to-end
+            // (record -> auto-reboot -> `dump` after re-enumeration).
+            reply(tx, "OK panicking (retained dump test)\r\n").await;
+            busy_wait_ms(300);
+            panic!("console test panic #848: retained dump check");
+        }
+        proto::Cmd::Dump => {
+            let mut s = Sink::new();
+            match mmio::nvic::panic_dump() {
+                Some(d) => {
+                    let msg = core::str::from_utf8(&d.msg[..d.msg_len]).unwrap_or("?");
+                    let _ = write!(
+                        s,
+                        "PANI boot={seq} msp={msp:08X} loc={file:08X}:{line}\r\n\
+                         CFSR={cfsr:08X} HFSR={hfsr:08X} BFAR={bfar:08X} MMFAR={mmar:08X}\r\n\
+                         msg[{mlen}]: {msg}\r\n",
+                        seq = d.seq,
+                        msp = d.msp,
+                        file = d.file,
+                        line = d.line,
+                        cfsr = d.cfsr,
+                        hfsr = d.hfsr,
+                        bfar = d.bfar,
+                        mmar = d.mmar,
+                        mlen = d.msg_len,
+                    );
+                }
+                None => {
+                    let _ = write!(s, "no panic record (boot {})\r\n", mmio::nvic::boot_count());
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();

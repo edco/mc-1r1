@@ -147,11 +147,11 @@ pub unsafe extern "C" fn Reset_Entry() {
 #[link_section = ".text.entry"]
 #[no_mangle]
 pub unsafe extern "C" fn Reset_Handler() -> ! {
-    // 0. Retained-RAM boot count (#833): SRAM0 top is untouched by our
-    // startup (data/bss live in SDRAM, stack in ITCM), so the chain
-    // survives warm reboots; the census row-0 "B" digit proves whether
-    // any reset request ever landed.
-    mc1r1_shared::mmio::nvic::boot_tick();
+    // 0. Retained-RAM diagnostics (#848): boot count chain + SafeMode
+    //    (previous session died before its census heartbeat). The block
+    //    lives at SRAM0 mid band (top is loader stack, #833 law).
+    let safe = mc1r1_shared::mmio::nvic::boot_tick();
+    SAFE_MODE.store(safe, core::sync::atomic::Ordering::Relaxed);
 
     // 1. Copy vector table + ITCM code from SDRAM load image to 0x0100_0000.
     let mut src = &__siitcm as *const u32;
@@ -210,6 +210,9 @@ pub(crate) static C1_GREETED: AtomicBool = AtomicBool::new(false);
 /// Fault words carried from the exception banner into the thread-mode park.
 static FAULT_FAR: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
 static FAULT_PC: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+/// #848 SafeMode: this boot inherited a session that died before its
+/// census heartbeat (decided in `Reset_Handler` from the retained block).
+static SAFE_MODE: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
 
 /// Executed from relocated Core 0 ITCM (`0x0100_0040+`).
 #[link_section = ".itcm"]
@@ -346,6 +349,15 @@ async fn core1_ipc_task() {
         // bits [31:16] as 5 hex digits, bits [15:0] elided (all zero).
         polls = polls.wrapping_add(1);
         if polls % 2000 == 1 {
+            // #848 census heartbeat: this session is ALIVE (SafeMode
+            // breaker: a boot that reaches here clears the death chain).
+            mc1r1_shared::mmio::nvic::mark_alive();
+            // SafeMode boot paints its banner once, then normal census
+            // resumes (the console stays fully usable for forensics).
+            if SAFE_MODE.swap(false, Ordering::Relaxed) {
+                let b0 = *b"SAFE MODE BOOT  ";
+                let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: b0 }).await;
+            }
             let mut l = *b"S0000 U000 R0 G0";
             let (seq, ack) = unsafe {
                 (
@@ -1004,13 +1016,58 @@ unsafe extern "C" fn default_fault_with_sp(sp: *const u32) -> ! {
 }
 
 #[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
-    let sp: *const u32;
+fn panic(info: &PanicInfo) -> ! {
+    // #848 retained-RAM panic dump: record MSP + SCB fault words +
+    // location + message into the SRAM0-mid retained block, then
+    // AUTO-RECOVER with a warm reboot (the panic runs in thread
+    // context: SysTick delays and the proven reset sequence work).
+    // SafeMode (this boot inherited a pre-heartbeat death): park with
+    // the mc-101-boot soft-power law alive and NEVER reboot — the
+    // crash-loop breaker.
+    let msp: u32;
     unsafe {
-        asm!("mrs {}, MSP", out(reg) sp, options(nomem, nostack, preserves_flags));
-        fault_banner(sp, b"FAULT: PANIC    ");
+        asm!("mrs {}, MSP", out(reg) msp, options(nomem, nostack, preserves_flags));
+    }
+    {
+        use core::fmt::Write;
+        let mut mw = mc1r1_shared::mmio::nvic::MsgWriter::new();
+        // PanicMessage implements Display (empty when no message).
+        let _ = mw.write_fmt(format_args!("{}", info.message()));
+        let (file, line) = match info.location() {
+            Some(l) => (l.file().as_ptr() as u32, l.line() as u32),
+            None => (0, 0),
+        };
+        mc1r1_shared::mmio::nvic::record_panic(msp, file, line, &mw.buf[..mw.n]);
+    }
+    let safe = mc1r1_shared::mmio::nvic::safemode();
+
+    let mut lcd = LcdCh7::new();
+    lcd.init();
+    lcd.write_line(0, if safe { b"SAFE: PANIC HALT" } else { b"FAULT: PANIC    " });
+    // Row 1: this boot's count + retained panic-record presence. The
+    // dump is read over the console (`dump`) after the auto-reboot.
+    let mut l1 = *b"BOOT=0000     -P";
+    hex4(mc1r1_shared::mmio::nvic::boot_count(), &mut l1, 6);
+    l1[14] = b'-';
+    l1[15] = if mc1r1_shared::mmio::nvic::panic_dump().is_some() { b'P' } else { b'-' };
+    lcd.write_line(1, &l1);
+    lcd.flush();
+    usb::force_disconnect();
+
+    if safe {
+        // Park in THREAD context (mc-101-boot fault_halt law: poll_tick
+        // keeps the soft power switch live; a hardfault-context loop
+        // freezes it and forces a power pull).
+        let mut pwr = PowerCtl::new();
         loop {
-            core::hint::spin_loop();
+            if pwr.poll_tick() {
+                pwr.safe_shutdown(&mut lcd, || {});
+            }
+            time::delay_ms(20);
         }
     }
+    // Let the banner + USB disconnect settle, then reboot (#838 law:
+    // the swapped-key sequence lands from thread context).
+    time::delay_ms(1500);
+    mc1r1_shared::mmio::nvic::sysreset_req()
 }

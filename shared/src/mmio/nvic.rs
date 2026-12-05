@@ -93,26 +93,63 @@ pub const SCB_AIRCR: usize = 0xE000_ED0C;
 /// (console `reboot` was inert).
 pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0005;
 
-// ---- Retained reset-diagnostics cells (SRAM0 top, ledger #833) ------------
+// ---- Retained diagnostics block (SRAM0 mid band, ledger #848) -------------
 //
-// Core 0 places NO data in SRAM0 (code/data/bss live in SDRAM, the stack in
-// ITCM), so the top of SRAM0 survives every warm reboot untouched. The
-// console `reboot` writes both proven AIRCR words; these cells settle
-// on-panel whether the write latched (snapshot), was attempted (marker),
-// and whether any reboot loop ever ran (boot count).
+// #833 placed cells at SRAM0 TOP and hardware proved them clobbered every
+// boot (boot count read 0x1000, snapshot garbage: mc-101-boot's stack
+// lives at the top). Loader law: `.data/.bss` at 0x2000_0000, stack at
+// 0x2002_0000 growing down — so the MID band is the candidate free slot.
+// The whole block lives at 0x2001_8000; the survival law is EMPIRICAL:
+// the census `B` digit must increment across every reboot; if it never
+// leaves 0001, relocate (next candidate 0x2001_4000).
 
-/// Magic gate cell: boot count is trusted only when this reads `REST`.
-pub const RET_MAGIC: usize = 0x2001_FFF0;
+/// Base of the 256 B retained block.
+pub const RET_BLOCK: usize = 0x2001_8000;
+const fn slot(i: usize) -> usize {
+    RET_BLOCK + i * 4
+}
+
+/// Magic gate cell.
+pub const RET_MAGIC: usize = slot(0);
 /// Warm-reboot count (1 on the very first boot after power-on).
-pub const RET_BOOT_CNT: usize = 0x2001_FFF4;
-/// AIRCR read back AFTER the reset words were written (latched? cleared?).
-pub const RET_AIRCR_SNAP: usize = 0x2001_FFF8;
-/// `0xA1` = a reset was attempted during this boot session (cleared by the
-/// next boot's [`boot_tick`]: a reset that lands shows `0`, an inert one
-/// stays `0xA1` until the next real reboot).
-pub const RET_RESET_TRY: usize = 0x2001_FFFC;
-/// Magic value (`'REST'`).
-pub const RET_MAGIC_VAL: u32 = 0x5245_5354;
+pub const RET_BOOT_CNT: usize = slot(1);
+/// Alive checkpoint: census heartbeat sets it each boot; [`boot_tick`]
+/// reads the PREVIOUS session's value for the SafeMode decision.
+pub const RET_ALIVE: usize = slot(2);
+/// 1 = this boot inherited a session that died before its heartbeat
+/// (crash-loop breaker: the panic handler parks instead of rebooting).
+pub const RET_SAFEMODE: usize = slot(3);
+/// AIRCR read back after the reset words (latched? cleared?).
+pub const RET_AIRCR_SNAP: usize = slot(4);
+/// Reset-attempt step marker (0xA1..0xA4 = words fired; 0 cleared at boot).
+pub const RET_RESET_TRY: usize = slot(5);
+/// Panic record magic: valid only when `PANI`.
+pub const RET_PANIC_MAGIC: usize = slot(6);
+/// Boot count at the moment the panic was recorded.
+pub const RET_PANIC_SEQ: usize = slot(7);
+/// MSP captured at panic (the panel `ADDR` breadcrumb).
+pub const RET_PANIC_MSP: usize = slot(8);
+/// Panic location: `file()` string pointer (rodata in the SDRAM image).
+pub const RET_PANIC_FILE: usize = slot(9);
+/// Panic location line.
+pub const RET_PANIC_LINE: usize = slot(10);
+/// SCB CFSR at panic.
+pub const RET_PANIC_CFSR: usize = slot(11);
+/// SCB HFSR at panic.
+pub const RET_PANIC_HFSR: usize = slot(12);
+/// SCB BFAR at panic.
+pub const RET_PANIC_BFAR: usize = slot(13);
+/// SCB MMFAR at panic.
+pub const RET_PANIC_MMAR: usize = slot(14);
+/// Panic message length (bytes).
+pub const RET_PANIC_MSGLEN: usize = slot(15);
+/// Panic message bytes (64 B, little-endian words).
+pub const RET_PANIC_MSG: usize = slot(16);
+
+/// Magic value (`'MC1R'`).
+pub const RET_MAGIC_VAL: u32 = 0x4D43_3152;
+/// Panic-record magic (`'PANI'`).
+pub const RET_PANIC_VAL: u32 = 0x5041_4E49;
 
 #[inline(always)]
 fn ret_read(a: usize) -> u32 {
@@ -124,23 +161,40 @@ fn ret_write(a: usize, v: u32) {
     unsafe { core::ptr::write_volatile(a as *mut u32, v) }
 }
 
-/// Count this boot: call FIRST thing in `Reset_Handler` (SRAM0 is never
-/// initialized by our startup, so the chain survives warm reboots).
-pub fn boot_tick() {
-    let cnt = if ret_read(RET_MAGIC) == RET_MAGIC_VAL {
+/// Count this boot; call FIRST thing in `Reset_Handler`. Returns SafeMode:
+/// true when the PREVIOUS session never reached its census heartbeat
+/// (magic was valid: a real carried chain, not a cold power-on).
+pub fn boot_tick() -> bool {
+    let magic_ok = ret_read(RET_MAGIC) == RET_MAGIC_VAL;
+    let cnt = if magic_ok {
         ret_read(RET_BOOT_CNT).wrapping_add(1)
     } else {
         1
     };
+    let safe = magic_ok && ret_read(RET_ALIVE) == 0;
     ret_write(RET_MAGIC, RET_MAGIC_VAL);
     ret_write(RET_BOOT_CNT, cnt);
+    ret_write(RET_ALIVE, 0);
+    ret_write(RET_SAFEMODE, safe as u32);
     ret_write(RET_RESET_TRY, 0);
+    safe
 }
 
 /// Warm-reboot count carried across resets (0 pre-init / on cold power-up
 /// before the first [`boot_tick`]).
 pub fn boot_count() -> u32 {
     if ret_read(RET_MAGIC) == RET_MAGIC_VAL { ret_read(RET_BOOT_CNT) } else { 0 }
+}
+
+/// Census heartbeat: mark this session alive (SafeMode breaker).
+pub fn mark_alive() {
+    ret_write(RET_ALIVE, 1);
+}
+
+/// True when this boot inherited a pre-heartbeat death (panic handler
+/// parks on the panel instead of auto-rebooting).
+pub fn safemode() -> bool {
+    ret_read(RET_SAFEMODE) == 1
 }
 
 /// Read AIRCR live (bits [2:0] = VECTRESET|SYSRESETREQ pending state).
@@ -161,6 +215,112 @@ pub fn aircr_snapshot() -> u32 {
 /// Nonzero if a reset was attempted during this boot session.
 pub fn reset_try_marker() -> u32 {
     ret_read(RET_RESET_TRY)
+}
+
+/// Fixed 64 B formatter for panic messages (`core::fmt::Write`).
+pub struct MsgWriter {
+    /// Message bytes written so far (truncated at 64).
+    pub buf: [u8; 64],
+    /// Bytes used.
+    pub n: usize,
+}
+
+impl MsgWriter {
+    /// Empty writer.
+    pub const fn new() -> Self {
+        Self { buf: [0; 64], n: 0 }
+    }
+}
+
+impl core::fmt::Write for MsgWriter {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        for &b in s.as_bytes() {
+            if self.n < self.buf.len() {
+                self.buf[self.n] = b;
+                self.n += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Record a panic in the retained block (fault-status words read live
+/// from SCB; the panic runs in thread context so they are meaningful).
+pub fn record_panic(msp: u32, file: u32, line: u32, msg: &[u8]) {
+    let scb = 0xE000_ED00usize;
+    let rd = |off: usize| unsafe { core::ptr::read_volatile((scb + off) as *const u32) };
+    ret_write(RET_PANIC_SEQ, boot_count());
+    ret_write(RET_PANIC_MSP, msp);
+    ret_write(RET_PANIC_FILE, file);
+    ret_write(RET_PANIC_LINE, line);
+    ret_write(RET_PANIC_CFSR, rd(0x28));
+    ret_write(RET_PANIC_HFSR, rd(0x2C));
+    ret_write(RET_PANIC_BFAR, rd(0x30));
+    ret_write(RET_PANIC_MMAR, rd(0x34));
+    let n = msg.len().min(64);
+    ret_write(RET_PANIC_MSGLEN, n as u32);
+    for i in 0..16 {
+        let mut w = 0u32;
+        for j in 0..4 {
+            let k = i * 4 + j;
+            if k < n {
+                w |= (msg[k] as u32) << (8 * j);
+            }
+        }
+        ret_write(RET_PANIC_MSG + i * 4, w);
+    }
+    ret_write(RET_PANIC_MAGIC, RET_PANIC_VAL);
+}
+
+/// One retained panic record.
+pub struct PanicDump {
+    /// Boot count when the panic was recorded.
+    pub seq: u32,
+    /// MSP at panic.
+    pub msp: u32,
+    /// Location file pointer.
+    pub file: u32,
+    /// Location line.
+    pub line: u32,
+    /// CFSR.
+    pub cfsr: u32,
+    /// HFSR.
+    pub hfsr: u32,
+    /// BFAR.
+    pub bfar: u32,
+    /// MMFAR.
+    pub mmar: u32,
+    /// Message length.
+    pub msg_len: usize,
+    /// Message bytes.
+    pub msg: [u8; 64],
+}
+
+/// Read the retained panic record (None when absent/never armed).
+pub fn panic_dump() -> Option<PanicDump> {
+    if ret_read(RET_PANIC_MAGIC) != RET_PANIC_VAL {
+        return None;
+    }
+    let n = (ret_read(RET_PANIC_MSGLEN) as usize).min(64);
+    let mut msg = [0u8; 64];
+    for i in 0..16 {
+        let w = ret_read(RET_PANIC_MSG + i * 4);
+        for j in 0..4 {
+            msg[i * 4 + j] = (w >> (8 * j)) as u8;
+        }
+    }
+    Some(PanicDump {
+        seq: ret_read(RET_PANIC_SEQ),
+        msp: ret_read(RET_PANIC_MSP),
+        file: ret_read(RET_PANIC_FILE),
+        line: ret_read(RET_PANIC_LINE),
+        cfsr: ret_read(RET_PANIC_CFSR),
+        hfsr: ret_read(RET_PANIC_HFSR),
+        bfar: ret_read(RET_PANIC_BFAR),
+        mmar: ret_read(RET_PANIC_MMAR),
+        msg_len: n,
+        msg,
+    })
 }
 
 /// Fire the proven reset words AND the byte-swapped-key variants, spinning

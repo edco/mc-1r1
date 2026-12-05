@@ -68,6 +68,10 @@ pub enum Cmd<'a> {
     /// `poke <addr-hex> <val-hex>` — write one word (POSTCARD stage 1;
     /// the device enforces a range allowlist + word alignment).
     Poke { addr: u32, val: u32 },
+    /// `panic` — deliberately panic (exercises the #848 retained dump).
+    Panic,
+    /// `dump` — print the retained panic record.
+    Dump,
     /// Unrecognized line.
     Unknown,
 }
@@ -125,6 +129,18 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Poke { addr, val }
         }
+        Some("panic") => {
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Panic
+        }
+        Some("dump") => {
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Dump
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -135,7 +151,8 @@ pub fn help_text<W: Write>(w: &mut W) {
         "help|reboot|msc on|off|ver|log on|off|ls\n\
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
-         poke <addr-hex> <val-hex>\n",
+         poke <addr-hex> <val-hex>\n\
+         panic | dump\n",
     );
 }
 
@@ -259,6 +276,14 @@ mod tests {
         assert_eq!(parse_line("poke 2001fff0"), Cmd::Unknown);
         assert_eq!(parse_line("poke 2001fff0 zz"), Cmd::Unknown);
         assert_eq!(parse_line("poke 2001fff0 1 extra"), Cmd::Unknown);
+    }
+
+    #[test]
+    fn parse_panic_dump() {
+        assert_eq!(parse_line("panic"), Cmd::Panic);
+        assert_eq!(parse_line("dump"), Cmd::Dump);
+        assert_eq!(parse_line("panic now"), Cmd::Unknown);
+        assert_eq!(parse_line("dump all"), Cmd::Unknown);
     }
 
     #[test]

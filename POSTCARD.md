@@ -400,3 +400,27 @@ with the host tools `tools/serial_send.py` (file push) and
 4. **Console-read discipline**: replies stream only while a reader
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
+
+## Stage 2: retained panic dump + SafeMode (ledger #848)
+
+Retained block: 256 B at `0x2001_8000` (SRAM0 MID band — top band is
+loader stack, the #833 clobber law; loader `.data/.bss` live at the
+bottom). Layout + accessors: `shared::mmio::nvic` (`RET_*` slots).
+Survival law is EMPIRICAL: census row-0 `B` digit must increment
+across reboots; if it never leaves `0001`, relocate (0x2001_4000).
+
+Flow: panic (thread context) -> record {MSP, CFSR/HFSR/BFAR/MMFAR,
+file ptr + line, 64 B message, boot seq} -> panel `BOOT=<cnt> P` ->
+auto warm-reboot (proven swapped-key sequence). Console reads it back
+after re-enumeration: `dump`. Self-test: `panic` command (answers
+first, crashes after 300 ms).
+
+SafeMode: `boot_tick` (Reset_Handler) sees the PREVIOUS session died
+before its census heartbeat -> this boot parks on panic (soft-power
+law alive, no reboot loop) and paints `SAFE MODE BOOT`. Reaching the
+census heartbeat at all clears the chain.
+
+Panel law refinement: the old `FAULT: PANIC / ADDR=` banner read the
+panic-time MSP as an exception frame — garbage (`ADDR=43DE000E`);
+the HardFault path keeps its stacked-frame decode, the panic path
+now shows boot count + dump-presence instead.

@@ -13,6 +13,12 @@ MEMORY
     SDRAM (rwx) : ORIGIN = 0x60000000, LENGTH = 0x002CC000
     ITCM0 (rwx) : ORIGIN = 0x01000000, LENGTH = 0x00050000
     SRAM0 (rwx) : ORIGIN = 0x20000000, LENGTH = 0x00020000
+    /* #848 retained diagnostics block (shared::mmio::nvic::RET_BLOCK):
+       SRAM0 MID band, reserved for no-load. Loader law: mc-101-boot
+       .data/.bss sit at 0x2000_0000, its stack at 0x2002_0000 growing
+       down; the TOP band is stack scratch (#833 clobber law). Nothing
+       is placed here; RET_BLOCK in nvic.rs must equal this ORIGIN. */
+    RETAINED (rwx) : ORIGIN = 0x20018000, LENGTH = 0x00000100
 }
 
 ENTRY(Reset_Handler)
