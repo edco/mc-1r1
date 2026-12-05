@@ -374,7 +374,12 @@ with the host tools `tools/serial_send.py` (file push) and
    them can kill the rename mid-flight: the loader then boots the OLD
    pointer (observed 3× — three reboots ran the stale 68128 B image
    while a published `firmware.ini` pointed at the new file).
-   Discipline: read `OK saved`, sleep ~3 s, then reboot.
+   Discipline: read `OK saved`, sleep ~10 s (measured: a boot 3 s
+   after `OK saved` can still serve the OLD image — the rename
+   finishes after the boot; a second, settled boot applies. If a
+   deploy boots the old stamp once, REBOOT AGAIN BEFORE THEORISING;
+   `ls` (sizes) + panel `BOOT: LOAD C0A <path>` are the zero-write
+   discriminators.
 3. **8.3 creation law (embedded-sdmmc 0.10.0), accepted 2026-12-05**:
    ALL device-side file creation is 8.3 — `open_file_in_dir` is bound
    by `ToShortFileName`; LFN is READ-only (`iterate_dir_lfn`), in this
