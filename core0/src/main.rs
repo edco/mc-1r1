@@ -147,9 +147,10 @@ pub unsafe extern "C" fn Reset_Entry() {
 #[link_section = ".text.entry"]
 #[no_mangle]
 pub unsafe extern "C" fn Reset_Handler() -> ! {
-    // 0. Retained-RAM diagnostics (#848): boot count chain + SafeMode
-    //    (previous session died before its census heartbeat). The block
-    //    lives at SRAM0 mid band (top is loader stack, #833 law).
+    // 0. Retained-RAM diagnostics (#848/#850): boot count chain +
+    //    SafeMode (previous session died before its census heartbeat).
+    //    The block lives at the SRAM0 TOP band: hardware law (#850) is
+    //    that warm reset clears the mid band and preserves the top.
     let safe = mc1r1_shared::mmio::nvic::boot_tick();
     SAFE_MODE.store(safe, core::sync::atomic::Ordering::Relaxed);
 

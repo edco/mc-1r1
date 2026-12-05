@@ -413,13 +413,17 @@ with the host tools `tools/serial_send.py` (file push) and
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
 
-## Stage 2: retained panic dump + SafeMode (ledger #848)
+## Stage 2: retained panic dump + SafeMode (ledger #848, relocated #850)
 
-Retained block: 256 B at `0x2001_8000` (SRAM0 MID band — top band is
-loader stack, the #833 clobber law; loader `.data/.bss` live at the
-bottom). Layout + accessors: `shared::mmio::nvic` (`RET_*` slots).
-Survival law is EMPIRICAL: census row-0 `B` digit must increment
-across reboots; if it never leaves `0001`, relocate (0x2001_4000).
+Retained block: 256 B at `0x2001_FF00` (SRAM0 TOP band). Layout +
+accessors: `shared::mmio::nvic` (`RET_*` slots). Hardware law
+measured #850: Core 0 warm reset CLEARS the SRAM0 mid band
+(0x2001_8000 pokes read 0 at the next `Reset_Handler`) while the top
+band survives (0x2001_FF00/FFF0 sentinels persisted) — #848's mid-band
+placement was wrong and is relocated. A FULL boot (loader runs, its
+stack lives at the top) may scramble the band: magic dies, count
+restarts, panic record clears — acceptable, full boots reload the
+image and the record is consumed after the panic's WARM auto-reboot.
 
 Flow: panic (thread context) -> record {MSP, CFSR/HFSR/BFAR/MMFAR,
 file ptr + line, 64 B message, boot seq} -> panel `BOOT=<cnt> P` ->

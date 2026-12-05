@@ -93,18 +93,23 @@ pub const SCB_AIRCR: usize = 0xE000_ED0C;
 /// (console `reboot` was inert).
 pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0005;
 
-// ---- Retained diagnostics block (SRAM0 mid band, ledger #848) -------------
+// ---- Retained diagnostics block (SRAM0 top band, ledger #848/#850) -------
 //
-// #833 placed cells at SRAM0 TOP and hardware proved them clobbered every
-// boot (boot count read 0x1000, snapshot garbage: mc-101-boot's stack
-// lives at the top). Loader law: `.data/.bss` at 0x2000_0000, stack at
-// 0x2002_0000 growing down — so the MID band is the candidate free slot.
-// The whole block lives at 0x2001_8000; the survival law is EMPIRICAL:
-// the census `B` digit must increment across every reboot; if it never
-// leaves 0001, relocate (next candidate 0x2001_4000).
+// Hardware law (measured on-device, #850): a Core 0 warm reset (the
+// proven swapped-key SYSRESETREQ) CLEARS the SRAM0 MID band — words
+// poked at 0x2001_8000 read 0 at the next `Reset_Handler` — while the
+// TOP band survives: sentinels poked at 0x2001_FF00 and 0x2001_FFF0
+// came back intact after the same reset. So the block lives at the
+// top, where #833's boot-count chain was already proven to increment.
+// Loader law: mc-101-boot's stack sits at 0x2002_0000 growing down,
+// so this band is loader scratch DURING FULL BOOTS: a full boot may
+// scramble it (magic dies -> count restarts, panic record clears).
+// That is ACCEPTABLE by design: full boots legitimately re-load the
+// image, and the panic record is consumed (via `dump`) after the
+// panic's AUTO warm reboot, which preserves the band.
 
-/// Base of the 256 B retained block.
-pub const RET_BLOCK: usize = 0x2001_8000;
+/// Base of the 256 B retained block (top band: 0x2001_FF00..0x2001_FFFF).
+pub const RET_BLOCK: usize = 0x2001_FF00;
 const fn slot(i: usize) -> usize {
     RET_BLOCK + i * 4
 }
