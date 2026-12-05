@@ -365,7 +365,16 @@ async fn core1_ipc_task() {
                 let n = rx % 16;
                 if n < 10 { b'0' + n as u8 } else { b'a' + (n - 10) as u8 }
             };
-            l[15] = if crate::usb::bus_configured() { b'1' } else { b'0' };
+            // G = SET_CONFIG gate; #834: shown as `1`, `0`, or `e` =
+            // configured + last command FAILED parse (reset-probe
+            // visibility: does a `reboot` line reach the parser?).
+            l[15] = if !crate::usb::bus_configured() {
+                b'0'
+            } else if crate::console::last_cmd_ok() {
+                b'1'
+            } else {
+                b'e'
+            };
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf: l }).await;
 
             // Row 0: rotating EP/IRQ probe (#825). EP numbers from the
@@ -426,7 +435,11 @@ async fn core1_ipc_task() {
                         let x = (snap / d) % 16;
                         l0[i] = if x < 10 { b'0' + x as u8 } else { b'a' + (x - 10) as u8 };
                     }
-                    l0[15] = if mc1r1_shared::mmio::nvic::reset_try_marker() != 0 { b'1' } else { b'0' };
+                    // T digit = reset-word sequence step reached
+                    // (0xA1..0xA4 → 1..4 writes fired; 0 = none this
+                    // session: a landing reset clears the marker).
+                    let m = mc1r1_shared::mmio::nvic::reset_try_marker() & 0xF;
+                    l0[15] = if m < 10 { b'0' + m as u8 } else { b'a' + (m - 10) as u8 };
                 }
             }
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: l0 }).await;

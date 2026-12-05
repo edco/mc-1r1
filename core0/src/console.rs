@@ -24,7 +24,7 @@ use embassy_futures::join::join;
 use embassy_futures::select::{select, Either};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::blocking_mutex::Mutex as SyncMutex;
-use embassy_time::{Duration, Timer};
+use embassy_time::Timer;
 use embassy_usb::class::cdc_acm::{CdcAcmClass, ControlChanged, Receiver, Sender, State};
 use embassy_usb::{Builder, Config};
 use embedded_sdmmc::{Mode, VolumeIdx, VolumeManager};
@@ -69,6 +69,28 @@ pub static LOG_TX_ON: AtomicBool = AtomicBool::new(false);
 
 /// Bulk-OUT packets received by the console loop (#822 row-1 probe).
 static RX_PKTS: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
+/// Bytes of the most recent `dispatch` (1 = the last command succeeded
+/// at parse time). Census row 1 `G` digit: `1` = last command parsed OK,
+/// `0` = parse failure / none yet. The #834 reset probe reads the panel
+/// to learn whether a `reboot` line ever reached the parser at all.
+static LAST_CMD_OK: core::sync::atomic::AtomicBool = core::sync::atomic::AtomicBool::new(false);
+
+/// True when the last console command parsed successfully.
+pub fn last_cmd_ok() -> bool {
+    LAST_CMD_OK.load(Ordering::Relaxed)
+}
+
+/// Busy-wait `ms` using the SysTick-derived clock (`time::now_ms`,
+/// IRQ-context-safe, no executor Timer task): the #834 reboot leg must
+/// not depend on embassy timers, which proved fragile in this driver
+/// (observed: the leg parked forever, console RX died with it).
+pub fn busy_wait_ms(ms: u64) {
+    let t0 = crate::time::now_ms();
+    while crate::time::now_ms().wrapping_sub(t0) < ms {
+        core::hint::spin_loop();
+    }
+}
 
 /// Console RX packet census (the durable row-1 census line, #823).
 pub fn rx_pkts() -> u32 {
@@ -329,23 +351,39 @@ async fn dispatch(
     sd: &'static SharedSd,
     msc_eps: &mut Option<(BmcEndpointOut, BmcEndpointIn)>,
 ) {
-    match proto::parse_line(line) {
+    let cmd = proto::parse_line(line);
+    LAST_CMD_OK.store(!matches!(cmd, proto::Cmd::Unknown), Ordering::Relaxed);
+    match cmd {
         proto::Cmd::Help => {
             let mut s = Sink::new();
             proto::help_text(&mut s);
             wtx(tx, s.bytes()).await;
         }
         proto::Cmd::Reboot => {
-            wtx(tx, b"OK rebooting\r\n").await;
-            Timer::after(Duration::from_millis(100)).await;
+            // #834: this leg must NEVER return and must use NO embassy
+            // timers. Observed on hardware: the old `Timer::after_millis`
+            // + reply sequence left the console parked forever (RX dead,
+            // next command swallowed in the buffer) — the executor never
+            // came back from the timer/select path. Reply, then drive the
+            // whole reset attempt synchronously (the BusySpin law from
+            // `time.rs`); the census carries the result to the panel.
+            wtx(tx, b"OK rebooting (reset probe)\r\n").await;
+            busy_wait_ms(200);
             nvic::mark_reset_try();
-            // #833 probe: if BOTH proven AIRCR words are inert (observed
-            // on hardware), try_sysreset returns with the AIRCR read-back
-            // instead of the machine resetting; report + census it.
+            busy_wait_ms(50);
             let snap = nvic::try_sysreset();
             let mut s = Sink::new();
-            let _ = write!(s, "ERR reset inert: AIRCR={snap:08X} boot={}\r\n", nvic::boot_count());
+            let _ = write!(
+                s,
+                "ERR reset inert: AIRCR={snap:08X} boot={}\r\n",
+                nvic::boot_count()
+            );
             wtx(tx, s.bytes()).await;
+            // Nothing after this: the reset request is pending. Spin so
+            // this task can never re-enter the RX loop (see #834 note).
+            loop {
+                core::hint::spin_loop();
+            }
         }
         proto::Cmd::Ver => {
             let mut s = Sink::new();

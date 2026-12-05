@@ -163,35 +163,40 @@ pub fn reset_try_marker() -> u32 {
     ret_read(RET_RESET_TRY)
 }
 
-/// Fire BOTH proven reset words (Boot ROM `0x05FA0005`, then the kernel's
-/// `AircSysReqKey` RMW `(read & 0x0F8F_FFFF) | 0x05FA_0304`), spinning
-/// ~0.2 M cycles between/after. Returns the AIRCR read-back: a value with
-/// bit 2 (SYSRESETREQ) still set = request latched but the machine never
-/// reset (reset is gated upstream, e.g. by the SCI power controller);
-/// 0 = request consumed. Only returns if the machine SURVIVES both words
-/// — that answer is the #833 probe.
+/// Fire the proven reset words AND the byte-swapped-key variants, spinning
+/// ~0.2 M cycles after each, snapshotting AIRCR + a step marker after
+/// every write (`RET_RESET_TRY` = 0xA1..0xA4 = how far the sequence got:
+/// a landing reset shows `0` at the next boot, a full 0xA4 means ALL
+/// words were rejected). #834: hardware `peek E000ED0C` reads
+/// VECTKEYSTAT = `0xFA05` (NOT the ARM-standard `0x05FA`) — this SCB
+/// appears to check a byte-swapped key, so the standard-key writes
+/// (Boot ROM `0x05FA0005`, kernel `…05FA0304`) may all be silently
+/// REJECTED; the swapped pair `0xFA050005` / RMW `…FA050304` tests that
+/// law. Returns the final AIRCR read-back.
 #[inline(always)]
 pub fn try_sysreset() -> u32 {
     let _saved = irq_off();
-    unsafe {
-        core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-        for _ in 0..200_000u32 {
-            core::hint::spin_loop();
+    for (i, w) in [AIRCR_SYSRESETREQ, 0xFA05_0005u32].iter().enumerate() {
+        unsafe {
+            core::ptr::write_volatile(SCB_AIRCR as *mut u32, *w);
+            core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+            for _ in 0..200_000u32 {
+                core::hint::spin_loop();
+            }
+            // Kernel-style RMW with the same key: preserve PRIGROUP
+            // region, stamp PRIGROUP 0x300 | SYSRESETREQ.
+            let v = core::ptr::read_volatile(SCB_AIRCR as *const u32);
+            let key = *w & 0xFFFF_0000;
+            core::ptr::write_volatile(SCB_AIRCR as *mut u32, (v & 0x0F8F_FFFF) | key | 0x0304);
+            core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+            for _ in 0..200_000u32 {
+                core::hint::spin_loop();
+            }
         }
-        core::ptr::write_volatile(
-            SCB_AIRCR as *mut u32,
-            (core::ptr::read_volatile(SCB_AIRCR as *const u32) & 0x0F8F_FFFF)
-                | 0x05FA_0304,
-        );
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-        for _ in 0..200_000u32 {
-            core::hint::spin_loop();
-        }
+        ret_write(RET_AIRCR_SNAP, aircr_read());
+        ret_write(RET_RESET_TRY, 0xA0 + i as u32 + 1);
     }
-    let snap = aircr_read();
-    ret_write(RET_AIRCR_SNAP, snap);
-    snap
+    aircr_read()
 }
 
 /// Request a system reset (Cortex-M4F AIRCR, both proven words via
