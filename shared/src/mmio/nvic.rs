@@ -93,16 +93,26 @@ pub const SCB_AIRCR: usize = 0xE000_ED0C;
 /// (console `reboot` was inert).
 pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0005;
 
-/// Request a system reset (Cortex-M4F AIRCR `VECTRESET | SYSRESETREQ` —
-/// the Boot ROM's proven handoff word; the BMC Boot ROM re-enters on
-/// reset, so this is the debug-console `reboot` path).
-/// Spins until the reset lands (self-clearing request; PRIGMASK first via
-/// [`irq_off`] so pending IRQs cannot delay it).
+/// Request a system reset (Cortex-M4F AIRCR). #830's single write of the
+/// Boot ROM word `0x05FA0005` was inert in console context (observed),
+/// so `sysreset_req` fires BOTH proven words in sequence: the Boot ROM
+/// handoff, then the vendor kernel's exact soft-reboot write
+/// (`(read & 0xF8FF) | 0x05FA0300 | 0x04` — key + PRIGROUP 0x300 +
+/// SYSRESETREQ, `AircSysReqKey 0x01100DBA`, the kernel's in-system
+/// path, demonstrably live on this machine). Whichever lands, the spin
+/// follows (the request is self-clearing; PRIGMASK first via [`irq_off`]
+/// so pending IRQs cannot delay it).
 #[inline(always)]
 pub fn sysreset_req() -> ! {
     let _saved = irq_off();
     unsafe {
         core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        core::ptr::write_volatile(
+            SCB_AIRCR as *mut u32,
+            (core::ptr::read_volatile(SCB_AIRCR as *const u32) & 0x0F8F_FFFF)
+                | 0x05FA_0304,
+        );
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
     loop {

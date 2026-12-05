@@ -335,10 +335,18 @@ order; each maps to the module that reworks if it fails):
    `OK verify (publishing)`, host tool patient (60 s). #830 reboot
    law: AIRCR must carry the Boot ROM handoff word `0x05FA0005`
    (key | VECTRESET | SYSRESETREQ) — plain `0x05FA0004` is inert on
-   this silicon; kernel variant adds PRIGROUP 0x300. Verified:
+   this silicon; kernel variant adds PRIGROUP 0x300. #831 load
+   verdicts: publish round-trip VERIFIED (file reached the card);
+   `0x05FA0005` alone also inert from thread context → #832 writes
+   BOTH proven words (ROM word, then kernel `AircSysReqKey` RMW
+   `(val & 0xF8FF) | 0x05FA0304`); greeting moved to the DTR rising
+   edge (`split_with_control`, re-greet on reopen — first-RX trigger
+   missed pure readers); `parse_path` peek bug fixed (the final-
+   component test consumed a segment: `/firmware/mc1r1/X` streamed
+   into `/firmware`). Verified:
    `ttyACM0` binds, greeting + clean help + `send` streams the full
-   image. Remaining: `OK saved` publish round-trip + `reboot`
-   re-enumeration (device cycle in flight); MSC+CDC 3-iface composite
+   image. Remaining: `reboot` re-enumeration (dual-word in flight);
+   MSC+CDC 3-iface composite
    (DEV_MODE=2, same laws). Fails → `console_task` loop / embassy
    class legs only; the MSC path is untouched (verified 1-iface
    enumeration, #819 control).

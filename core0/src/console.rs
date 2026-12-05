@@ -25,7 +25,7 @@ use embassy_futures::select::{select, Either};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::blocking_mutex::Mutex as SyncMutex;
 use embassy_time::{Duration, Timer};
-use embassy_usb::class::cdc_acm::{CdcAcmClass, Receiver, Sender, State};
+use embassy_usb::class::cdc_acm::{CdcAcmClass, ControlChanged, Receiver, Sender, State};
 use embassy_usb::{Builder, Config};
 use embedded_sdmmc::{Mode, VolumeIdx, VolumeManager};
 
@@ -202,12 +202,12 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();
             lcd_trace(b"T:BUILT");
-            let (mut tx, mut rx) = cdc.split();
+            let (mut tx, mut rx, ctl) = cdc.split_with_control();
             crate::log!("console: CDC-only device (2 ifaces)");
             lcd_trace(b"CDC ONLY    ");
             join(
                 dev.run(),
-                console_loop(&mut tx, &mut rx, spawner, sd, None),
+                console_loop(&mut tx, &mut rx, &ctl, spawner, sd, None),
             )
             .await;
         }
@@ -220,12 +220,12 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
             lcd_trace(b"T:CDC");
             let mut dev = builder.build();
             lcd_trace(b"T:BUILT");
-            let (mut tx, mut rx) = cdc.split();
+            let (mut tx, mut rx, ctl) = cdc.split_with_control();
             crate::log!("console up (composite MSC+CDC, 3 ifaces)");
             lcd_trace(b"CONSOLE UP");
             join(
                 dev.run(),
-                console_loop(&mut tx, &mut rx, spawner, sd, msc_eps),
+                console_loop(&mut tx, &mut rx, &ctl, spawner, sd, msc_eps),
             )
             .await;
         }
@@ -235,6 +235,7 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
 async fn console_loop(
     tx: &mut Sender<'_, UsbDevice>,
     rx: &mut Receiver<'_, UsbDevice>,
+    ctl: &ControlChanged<'_>,
     spawner: Spawner,
     sd: &'static SharedSd,
     mut msc_eps: Option<(BmcEndpointOut, BmcEndpointIn)>,
@@ -252,12 +253,14 @@ async fn console_loop(
     // repaint, so the gate/counter state rides the census line instead
     // (main.rs core1_ipc_task paints "S… U… R… G…").
     //
-    // The greeting rides the FIRST received packet, not configure time
-    // (#828): the host resets data toggles / drops queued FIFO data
-    // during SET_CONFIG and interface setup, so an early FIFO write is
-    // silently discarded (observed on hardware: no greeting in `cat`
-    // until the first echo).
-    let mut greeted = false;
+    // The greeting rides the DTR rising edge, not configure time and not
+    // first RX (#832 supersedes #828's trigger): the host's tty layer
+    // sends SET_LINE_CODING/CTL_STREAM requests that assert DTR when the
+    // port opens, visible via `ControlChanged::dtr()`. First-RX missed
+    // pure-reader sessions (`cat` before any echo); configure-time FIFO
+    // writes are discarded by the host's toggle reset. Re-greets on
+    // every DTR rise (port close/reopen).
+    let mut dtr_prev = false;
     let mut buf = [0u8; 64];
     let mut line = [0u8; 128];
     let mut llen = 0usize;
@@ -265,10 +268,6 @@ async fn console_loop(
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
                 RX_PKTS.fetch_add(1, Ordering::Relaxed);
-                if !greeted {
-                    greeted = true;
-                    wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
-                }
                 for &b in &buf[..n] {
                     if b == b'\n' || b == b'\r' {
                         if llen > 0 {
@@ -291,6 +290,13 @@ async fn console_loop(
             Either::First(Err(_)) => Timer::after_millis(50).await,
             Either::Second(()) => flush_logs(tx).await,
         }
+        // DTR poll on every loop tick (the 200 ms timer bounds latency):
+        // greet on the rising edge.
+        let dtr = ctl.dtr();
+        if dtr && !dtr_prev {
+            wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
+        }
+        dtr_prev = dtr;
     }
     }
 }
@@ -523,7 +529,10 @@ fn parse_path(path: &str) -> Option<PathParts<'_>> {
         ndirs: 0,
         file: "",
     };
-    let mut it = path.split('/').filter(|s| !s.is_empty());
+    // Peekable: the "is this the final component?" test must NOT consume
+    // the next segment. Plain `it.next()` did — `/firmware/mc1r1/X.BIN`
+    // swallowed `mc1r1`, streamed into `/firmware` (observed, #831 load).
+    let mut it = path.split('/').filter(|s| !s.is_empty()).peekable();
     loop {
         let Some(seg) = it.next() else { return None };
         let valid = seg
@@ -532,7 +541,7 @@ fn parse_path(path: &str) -> Option<PathParts<'_>> {
         if !valid || seg.len() > 12 {
             return None;
         }
-        if it.next().is_none() {
+        if it.peek().is_none() {
             // Final component: FILE[.EXT], 8.3 shape.
             let (base, ext) = match seg.rsplit_once('.') {
                 Some((b, e)) => (b, e),
