@@ -82,13 +82,20 @@ pub fn irq_on(saved: u32) {
 
 // ---- System reset (debug console `reboot`) --------------------------------
 
-/// SCB AIRCR (`0xE000_ED0C`): write `0x05FA` key << 16 | SYSRESETREQ.
+/// SCB AIRCR (`0xE000_ED0C`): write `0x05FA` key << 16 | bits.
 pub const SCB_AIRCR: usize = 0xE000_ED0C;
-/// AIRCR key + SYSRESETREQ bit 2 (ARMv7-M GIC-less system reset request).
-pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0004;
+/// AIRCR key + VECTRESET | SYSRESETREQ: the Boot ROM's own machine-handoff
+/// value (`QspiBootJump 0x012025EA` writes `0x05FA0005` on EVERY QSPI boot
+/// and it demonstrably resets the BMC; the vendor kernel's soft reboot
+/// `AircSysReqKey 0x01100DBA` writes `(val & 0xF8FF) | 0x05FA0300 | 0x04`,
+/// key + PRIGROUP 0x300 + SYSRESETREQ). The plain `0x05FA0004` we wrote
+/// before #830 matches neither proven value and does nothing on hardware
+/// (console `reboot` was inert).
+pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0005;
 
-/// Request a system reset (Cortex-M4F AIRCR `SYSRESETREQ`; the BMC Boot
-/// ROM re-enters on reset, so this is the debug-console `reboot` path).
+/// Request a system reset (Cortex-M4F AIRCR `VECTRESET | SYSRESETREQ` —
+/// the Boot ROM's proven handoff word; the BMC Boot ROM re-enters on
+/// reset, so this is the debug-console `reboot` path).
 /// Spins until the reset lands (self-clearing request; PRIGMASK first via
 /// [`irq_off`] so pending IRQs cannot delay it).
 #[inline(always)]
@@ -96,6 +103,7 @@ pub fn sysreset_req() -> ! {
     let _saved = irq_off();
     unsafe {
         core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
     loop {
         core::hint::spin_loop();
