@@ -319,23 +319,29 @@ order; each maps to the module that reworks if it fails):
    (Phase 5) is unobserved. Rust legs are spin-capped (bounded `Timeout`),
    so worst case is the busy accounting path. Fails → `doorbell` leaf only.
 9. **Composite USB / CDC-ACM debug console** (`core0/src/console.rs`,
-   `usb.rs`) — **#813 vendor ground truth** (capstone, kernel
-   `UsbApplyDescRecords 0x60023190` + descriptor blob `0x602CA694`):
-   the BMC is **endpoint-centric** — the vendor runs a 4-interface
-   audio+MIDI composite with `0x4006_20FC` as an SCI-channel config
-   register (fields [19:2] channel enables, [31:28] PHY word: NO
-   interface-count field) and CFG-RAM words `ep|dir<<4|type<<5|mps<<19`
-   (no iface field). The #811/#812 `(n<<24)` + iface-stamp encodings
-   were the EP0 killers and are removed; `+0xFC` is the boot-verified
-   constant in every mode. **#820 verdict:** the composite EP0 killer
-   was the console loop polling `Disabled` endpoint futures
-   pre-SET_CONFIG (Ready-Err spin starving `dev.run()`); with the
-   bus-configured gate, CDC-only enumerates on hardware (`ttyACM0`
-   bound, #820/#821 loads). Remaining probes: (a) console traffic +
-   the `send` file-push flow over the bulk pair (probe #10 rides it),
-   (b) MSC+CDC 3-iface composite (DEV_MODE=2, same gate law).
-   Fails → `console_task` loop / embassy class legs only; the MSC
-   path is untouched (verified 1-iface enumeration, #819 control).
+   `usb.rs`) — **#829: SOLVED, console live on hardware.** The
+   composite-EP0/enable saga resolved in four laws: #820 (console loop
+   must not poll `Disabled` endpoint futures pre-SET_CONFIG — the
+   Ready-Err spin starved `dev.run()`); #826 (EP-zone law: interrupt
+   endpoints are slotless, Boot ROM EP12-style; bulk keeps the vendor
+   slot-pair map — the old allocation pushed bulk IN onto inert EP5);
+   #827 (CFG-RAM word carries the configuration-enable bit 7 —
+   mc-101-boot's hardware-proven CSW law; without it slots read
+   STAT=0000 and bulk IN parks). #828 protocol law: CDC bulk is a byte
+   stream (`PktStream` carries packet tails; the host packs frame hdr +
+   payload in one write); greeting rides the first RX packet (the
+   host's toggle reset discards configure-time FIFO writes); leading
+   control bytes are dropped. #829: publish is SD-slow, announced by
+   `OK verify (publishing)`, host tool patient (60 s). #830 reboot
+   law: AIRCR must carry the Boot ROM handoff word `0x05FA0005`
+   (key | VECTRESET | SYSRESETREQ) — plain `0x05FA0004` is inert on
+   this silicon; kernel variant adds PRIGROUP 0x300. Verified:
+   `ttyACM0` binds, greeting + clean help + `send` streams the full
+   image. Remaining: `OK saved` publish round-trip + `reboot`
+   re-enumeration (device cycle in flight); MSC+CDC 3-iface composite
+   (DEV_MODE=2, same laws). Fails → `console_task` loop / embassy
+   class legs only; the MSC path is untouched (verified 1-iface
+   enumeration, #819 control).
 10. **Send-publish copy**: `.NEW` → final copy runs at SD write speed
     (a 4 MiB C1A image costs ~2× transfer time); behavior of the FAT
     free-space path during repeated pushes unobserved. Fails →
