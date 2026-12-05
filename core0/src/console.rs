@@ -148,7 +148,13 @@ const DEV_MODE: u8 = 1;
 /// #835 staged reset: `false` = `reboot` answers "Rebooting..." and does
 /// nothing else (proves the RX→dispatch→TX path end-to-end for this
 /// command). `true` = fires the #834 AIRCR key matrix after the reply.
-const REBOOT_ARMED: bool = false;
+/// #838: ARMED — the #837 load proved the full chain for `reboot`
+/// (wire trace `reboot\n` intact, `disp:reboot`, `Rebooting...` seen),
+/// so the reset action is now the only unproven link. Evidence of a
+/// landing reset: the host session dies + dmesg detach/attach; if the
+/// console instead answers `ERR reset inert`, the census T digit
+/// (writes fired, 1..4) + A snapshot decode the key/gate law.
+const REBOOT_ARMED: bool = true;
 
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
