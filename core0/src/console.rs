@@ -145,6 +145,11 @@ macro_rules! log {
 /// hardware-inert EP5, wedging the IN gate spin).
 const DEV_MODE: u8 = 1;
 
+/// #835 staged reset: `false` = `reboot` answers "Rebooting..." and does
+/// nothing else (proves the RX→dispatch→TX path end-to-end for this
+/// command). `true` = fires the #834 AIRCR key matrix after the reply.
+const REBOOT_ARMED: bool = false;
+
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
 /// console loop runs beside `usb_dev.run()`.
@@ -360,29 +365,23 @@ async fn dispatch(
             wtx(tx, s.bytes()).await;
         }
         proto::Cmd::Reboot => {
-            // #834: this leg must NEVER return and must use NO embassy
-            // timers. Observed on hardware: the old `Timer::after_millis`
-            // + reply sequence left the console parked forever (RX dead,
-            // next command swallowed in the buffer) — the executor never
-            // came back from the timer/select path. Reply, then drive the
-            // whole reset attempt synchronously (the BusySpin law from
-            // `time.rs`); the census carries the result to the panel.
-            wtx(tx, b"OK rebooting (reset probe)\r\n").await;
-            busy_wait_ms(200);
-            nvic::mark_reset_try();
-            busy_wait_ms(50);
-            let snap = nvic::try_sysreset();
-            let mut s = Sink::new();
-            let _ = write!(
-                s,
-                "ERR reset inert: AIRCR={snap:08X} boot={}\r\n",
-                nvic::boot_count()
-            );
-            wtx(tx, s.bytes()).await;
-            // Nothing after this: the reset request is pending. Spin so
-            // this task can never re-enter the RX loop (see #834 note).
-            loop {
-                core::hint::spin_loop();
+            // #835: `reboot` is shaped exactly like the proven `peek`
+            // leg — one plain reply through `reply()` — and the reset
+            // action is COMPILED OUT (REBOOT_ARMED = false). Rationale:
+            // every prior reboot build showed no visible effect
+            // anywhere (panel, dmesg, census), so first prove the
+            // command reaches dispatch and the reply reaches the host.
+            // Flip REBOOT_ARMED once "Rebooting..." lands.
+            reply(tx, "Rebooting...\r\n").await;
+            if REBOOT_ARMED {
+                // Never returns; no embassy timers (BusySpin law).
+                busy_wait_ms(300);
+                nvic::mark_reset_try();
+                let snap = nvic::try_sysreset();
+                let _ = snap;
+                loop {
+                    core::hint::spin_loop();
+                }
             }
         }
         proto::Cmd::Ver => {
