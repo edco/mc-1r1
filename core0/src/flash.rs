@@ -120,9 +120,14 @@ pub unsafe fn relocate_and_jump(len: usize) -> ! {
     }
     core::arch::asm!("dsb", "isb", options(nomem, nostack));
 
-    let sp = core::ptr::read_volatile(DST as *const u32);
-    let entry = core::ptr::read_volatile((DST + 4) as *const u32) | 1;
-    // BASEPRI 0, enable, new MSP, jump (zero IRQ sources are enabled).
+    // Loader entry law (`handoff_to_target`): the payload base IS the
+    // entry function (`entry = (CORE0_SDRAM_BASE | 1)` called as a
+    // plain Thumb fn) -- payload offset 0 is `.text.entry` CODE (the
+    // image's entry stub), NOT a vector table (vectors live in ITCM
+    // via `.itcm`). Reading [DST]/[DST+4] as SP/PC jumps to garbage
+    // (first self-reload attempt hung exactly there). MSP: the app's
+    // initial stack (vector[0] = 0x0105_0800); the loader hands off
+    // on its own stack, so the entry stub relies on a sane SP.
     core::arch::asm!(
         "msr basepri, {zero}",
         "cpsie i",
@@ -130,8 +135,8 @@ pub unsafe fn relocate_and_jump(len: usize) -> ! {
         "isb",
         "bx {entry}",
         zero = in(reg) 0u32,
-        sp = in(reg) sp,
-        entry = in(reg) entry,
+        sp = in(reg) 0x0105_0800u32,
+        entry = in(reg) (DST | 1) as u32,
         options(nomem, nostack, noreturn),
     );
 }
