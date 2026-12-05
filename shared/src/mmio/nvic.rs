@@ -93,28 +93,114 @@ pub const SCB_AIRCR: usize = 0xE000_ED0C;
 /// (console `reboot` was inert).
 pub const AIRCR_SYSRESETREQ: u32 = 0x05FA_0005;
 
-/// Request a system reset (Cortex-M4F AIRCR). #830's single write of the
-/// Boot ROM word `0x05FA0005` was inert in console context (observed),
-/// so `sysreset_req` fires BOTH proven words in sequence: the Boot ROM
-/// handoff, then the vendor kernel's exact soft-reboot write
-/// (`(read & 0xF8FF) | 0x05FA0300 | 0x04` — key + PRIGROUP 0x300 +
-/// SYSRESETREQ, `AircSysReqKey 0x01100DBA`, the kernel's in-system
-/// path, demonstrably live on this machine). Whichever lands, the spin
-/// follows (the request is self-clearing; PRIGMASK first via [`irq_off`]
-/// so pending IRQs cannot delay it).
+// ---- Retained reset-diagnostics cells (SRAM0 top, ledger #833) ------------
+//
+// Core 0 places NO data in SRAM0 (code/data/bss live in SDRAM, the stack in
+// ITCM), so the top of SRAM0 survives every warm reboot untouched. The
+// console `reboot` writes both proven AIRCR words; these cells settle
+// on-panel whether the write latched (snapshot), was attempted (marker),
+// and whether any reboot loop ever ran (boot count).
+
+/// Magic gate cell: boot count is trusted only when this reads `REST`.
+pub const RET_MAGIC: usize = 0x2001_FFF0;
+/// Warm-reboot count (1 on the very first boot after power-on).
+pub const RET_BOOT_CNT: usize = 0x2001_FFF4;
+/// AIRCR read back AFTER the reset words were written (latched? cleared?).
+pub const RET_AIRCR_SNAP: usize = 0x2001_FFF8;
+/// `0xA1` = a reset was attempted during this boot session (cleared by the
+/// next boot's [`boot_tick`]: a reset that lands shows `0`, an inert one
+/// stays `0xA1` until the next real reboot).
+pub const RET_RESET_TRY: usize = 0x2001_FFFC;
+/// Magic value (`'REST'`).
+pub const RET_MAGIC_VAL: u32 = 0x5245_5354;
+
 #[inline(always)]
-pub fn sysreset_req() -> ! {
+fn ret_read(a: usize) -> u32 {
+    unsafe { core::ptr::read_volatile(a as *const u32) }
+}
+
+#[inline(always)]
+fn ret_write(a: usize, v: u32) {
+    unsafe { core::ptr::write_volatile(a as *mut u32, v) }
+}
+
+/// Count this boot: call FIRST thing in `Reset_Handler` (SRAM0 is never
+/// initialized by our startup, so the chain survives warm reboots).
+pub fn boot_tick() {
+    let cnt = if ret_read(RET_MAGIC) == RET_MAGIC_VAL {
+        ret_read(RET_BOOT_CNT).wrapping_add(1)
+    } else {
+        1
+    };
+    ret_write(RET_MAGIC, RET_MAGIC_VAL);
+    ret_write(RET_BOOT_CNT, cnt);
+    ret_write(RET_RESET_TRY, 0);
+}
+
+/// Warm-reboot count carried across resets (0 pre-init / on cold power-up
+/// before the first [`boot_tick`]).
+pub fn boot_count() -> u32 {
+    if ret_read(RET_MAGIC) == RET_MAGIC_VAL { ret_read(RET_BOOT_CNT) } else { 0 }
+}
+
+/// Read AIRCR live (bits [2:0] = VECTRESET|SYSRESETREQ pending state).
+pub fn aircr_read() -> u32 {
+    ret_read(SCB_AIRCR)
+}
+
+/// Record that a reset is being attempted (before firing the words).
+pub fn mark_reset_try() {
+    ret_write(RET_RESET_TRY, 0xA1);
+}
+
+/// AIRCR snapshot from the last completed [`try_sysreset`] attempt.
+pub fn aircr_snapshot() -> u32 {
+    ret_read(RET_AIRCR_SNAP)
+}
+
+/// Nonzero if a reset was attempted during this boot session.
+pub fn reset_try_marker() -> u32 {
+    ret_read(RET_RESET_TRY)
+}
+
+/// Fire BOTH proven reset words (Boot ROM `0x05FA0005`, then the kernel's
+/// `AircSysReqKey` RMW `(read & 0x0F8F_FFFF) | 0x05FA_0304`), spinning
+/// ~0.2 M cycles between/after. Returns the AIRCR read-back: a value with
+/// bit 2 (SYSRESETREQ) still set = request latched but the machine never
+/// reset (reset is gated upstream, e.g. by the SCI power controller);
+/// 0 = request consumed. Only returns if the machine SURVIVES both words
+/// — that answer is the #833 probe.
+#[inline(always)]
+pub fn try_sysreset() -> u32 {
     let _saved = irq_off();
     unsafe {
         core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        for _ in 0..200_000u32 {
+            core::hint::spin_loop();
+        }
         core::ptr::write_volatile(
             SCB_AIRCR as *mut u32,
             (core::ptr::read_volatile(SCB_AIRCR as *const u32) & 0x0F8F_FFFF)
                 | 0x05FA_0304,
         );
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        for _ in 0..200_000u32 {
+            core::hint::spin_loop();
+        }
     }
+    let snap = aircr_read();
+    ret_write(RET_AIRCR_SNAP, snap);
+    snap
+}
+
+/// Request a system reset (Cortex-M4F AIRCR, both proven words via
+/// [`try_sysreset`]). Diverges only if a reset lands; if it returns, the
+/// request was inert (the console answers; the panel census shows the
+/// snapshot).
+#[inline(always)]
+pub fn sysreset_req() -> ! {
+    let _ = try_sysreset();
     loop {
         core::hint::spin_loop();
     }

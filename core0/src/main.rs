@@ -147,6 +147,12 @@ pub unsafe extern "C" fn Reset_Entry() {
 #[link_section = ".text.entry"]
 #[no_mangle]
 pub unsafe extern "C" fn Reset_Handler() -> ! {
+    // 0. Retained-RAM boot count (#833): SRAM0 top is untouched by our
+    // startup (data/bss live in SDRAM, stack in ITCM), so the chain
+    // survives warm reboots; the census row-0 "B" digit proves whether
+    // any reset request ever landed.
+    mc1r1_shared::mmio::nvic::boot_tick();
+
     // 1. Copy vector table + ITCM code from SDRAM load image to 0x0100_0000.
     let mut src = &__siitcm as *const u32;
     let mut dst = &__sitcm as *const u32 as *mut u32;
@@ -369,8 +375,12 @@ async fn core1_ipc_task() {
             //   0: "EP5 ssss EL Nnnn" — bulk IN + SET_INTERFACE count
             //   1: "EP3 ssss EL Mmmm" — bulk OUT + EP_ENABLED_MASK hex
             //   2: "I-<cfg4><int_hi5>" = USB_CFG[31:28] + INT_STAT[31:16]
+            //   3: "Bnnnn Axxxxxxxx T" — #833 reset probe: warm-reboot
+            //      count, last AIRCR read-back after BOTH proven words,
+            //      T = reset-attempt marker this session (1 = attempted;
+            //      a landing reset clears it to 0 on the next boot).
             let mut l0 = *b"EP5 0000 00 N000";
-            match (polls / 2000) % 3 {
+            match (polls / 2000) % 4 {
                 0 => {
                     let (stat, enabled, listening) = crate::usb::ep_census(5);
                     hex4(stat, &mut l0, 4);
@@ -394,7 +404,7 @@ async fn core1_ipc_task() {
                         l0[i] = if x < 10 { b'0' + x as u8 } else { b'a' + (x - 10) as u8 };
                     }
                 }
-                _ => {
+                2 => {
                     l0 = *b"I-00000000000000";
                     crate::usb::irq_census(|status, cfg| {
                         hex4(cfg >> 28, &mut l0, 2);
@@ -404,6 +414,19 @@ async fn core1_ipc_task() {
                             l0[i] = if n < 10 { b'0' + n as u8 } else { b'a' + (n - 10) as u8 };
                         }
                     });
+                }
+                _ => {
+                    l0 = *b"B0000 A000000000";
+                    hex4(mc1r1_shared::mmio::nvic::boot_count(), &mut l0, 1);
+                    let snap = mc1r1_shared::mmio::nvic::aircr_snapshot();
+                    for (i, d) in [
+                        (14usize, 1u32), (13, 0x10), (12, 0x100), (11, 0x1000),
+                        (10, 0x1_0000), (9, 0x10_0000), (8, 0x100_0000), (7, 0x1000_0000),
+                    ] {
+                        let x = (snap / d) % 16;
+                        l0[i] = if x < 10 { b'0' + x as u8 } else { b'a' + (x - 10) as u8 };
+                    }
+                    l0[15] = if mc1r1_shared::mmio::nvic::reset_try_marker() != 0 { b'1' } else { b'0' };
                 }
             }
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: l0 }).await;

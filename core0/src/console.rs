@@ -338,7 +338,14 @@ async fn dispatch(
         proto::Cmd::Reboot => {
             wtx(tx, b"OK rebooting\r\n").await;
             Timer::after(Duration::from_millis(100)).await;
-            nvic::sysreset_req();
+            nvic::mark_reset_try();
+            // #833 probe: if BOTH proven AIRCR words are inert (observed
+            // on hardware), try_sysreset returns with the AIRCR read-back
+            // instead of the machine resetting; report + census it.
+            let snap = nvic::try_sysreset();
+            let mut s = Sink::new();
+            let _ = write!(s, "ERR reset inert: AIRCR={snap:08X} boot={}\r\n", nvic::boot_count());
+            wtx(tx, s.bytes()).await;
         }
         proto::Cmd::Ver => {
             let mut s = Sink::new();
