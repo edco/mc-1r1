@@ -65,6 +65,9 @@ pub enum Cmd<'a> {
     Send { path: &'a str, len: u32, crc: u32 },
     /// `mem <addr-hex> <words>` — peek MMIO/SRAM words (probe sessions).
     Peek { addr: u32, words: u32 },
+    /// `poke <addr-hex> <val-hex>` — write one word (POSTCARD stage 1;
+    /// the device enforces a range allowlist + word alignment).
+    Poke { addr: u32, val: u32 },
     /// Unrecognized line.
     Unknown,
 }
@@ -110,6 +113,18 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Peek { addr, words }
         }
+        Some("poke") => {
+            let (Some(addr), Some(val)) = (it.next(), it.next()) else { return Cmd::Unknown };
+            let (Ok(addr), Ok(val)) =
+                (u32::from_str_radix(addr, 16), u32::from_str_radix(val, 16))
+            else {
+                return Cmd::Unknown;
+            };
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Poke { addr, val }
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -119,7 +134,8 @@ pub fn help_text<W: Write>(w: &mut W) {
     let _ = w.write_str(
         "help|reboot|msc on|off|ver|log on|off|ls\n\
          send <path> <len> <crc32hex> [frames]\n\
-         peek <addr-hex> <words>\n",
+         peek <addr-hex> <words>\n\
+         poke <addr-hex> <val-hex>\n",
     );
 }
 
@@ -223,6 +239,21 @@ mod tests {
         assert_eq!(parse_line("peek 200800d8 1"), Cmd::Peek { addr: 0x2008_00D8, words: 1 });
         assert_eq!(parse_line("peek f 0"), Cmd::Unknown);
         assert_eq!(parse_line("peek f 65"), Cmd::Unknown);
+    }
+
+    #[test]
+    fn parse_poke() {
+        assert_eq!(
+            parse_line("poke 2001fff0 52455354"),
+            Cmd::Poke { addr: 0x2001_FFF0, val: 0x5245_5354 }
+        );
+        assert_eq!(
+            parse_line("poke e000ed0c fa050005"),
+            Cmd::Poke { addr: 0xE000_ED0C, val: 0xFA05_0005 }
+        );
+        assert_eq!(parse_line("poke 2001fff0"), Cmd::Unknown);
+        assert_eq!(parse_line("poke 2001fff0 zz"), Cmd::Unknown);
+        assert_eq!(parse_line("poke 2001fff0 1 extra"), Cmd::Unknown);
     }
 
     #[test]

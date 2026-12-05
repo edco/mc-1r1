@@ -457,6 +457,40 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::Poke { addr, val } => {
+            // POSTCARD stage 1 (#839): one guarded word write, echoing
+            // the read-back. The allowlist is the BusFault guard: every
+            // denied range is one a blind write could fault on (Boot ROM,
+            // apertures we have not mapped) or must never be touched
+            // (SCI power-off cells, anti-relapse law).
+            let deny = match addr & 3 {
+                0 => match addr {
+                    // SCI power-off cells: NEVER write (anti-relapse law).
+                    0x4002_6468 | 0x4002_646C => Some("sci"),
+                    0x2000_0000..0x2002_0000 => None, // SRAM0
+                    0x6000_0000..0x602C_C000 => None, // SDRAM (link.x)
+                    0x0100_0000..0x0105_0000 => None, // ITCM0
+                    0x4000_0000..0x5000_0000 => None, // BMC MMIO
+                    0xE000_0000..0xE001_0000 => None, // PPB (NVIC/SCB)
+                    _ => Some("range"),
+                },
+                _ => Some("align"),
+            };
+            match deny {
+                Some(why) => {
+                    let mut s = Sink::new();
+                    let _ = write!(s, "ERR poke {why} @ {addr:08X}\r\n");
+                    wtx(tx, s.bytes()).await;
+                }
+                None => {
+                    unsafe { core::ptr::write_volatile(addr as *mut u32, val) };
+                    let rb = unsafe { mmio::reg_read(addr as usize) };
+                    let mut s = Sink::new();
+                    let _ = write!(s, "{addr:08X}<={val:08X} read {rb:08X}\r\n");
+                    wtx(tx, s.bytes()).await;
+                }
+            }
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();
