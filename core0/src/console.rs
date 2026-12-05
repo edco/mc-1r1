@@ -295,10 +295,29 @@ async fn console_loop(
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
                 RX_PKTS.fetch_add(1, Ordering::Relaxed);
+                // #836 wire-trace: every OUT packet as hex + per-packet
+                // dropped-control-byte count, streamed by `log on`. The
+                // reboot/gibberish line-merge report (their bytes sat in
+                // the line buffer until `help` dispatched the merged
+                // line) points at trailing-newline loss; this proves
+                // whether the newlines ever reach the assembler.
+                {
+                    let seq = RX_PKTS.load(Ordering::Relaxed);
+                    let mut s = Sink::new();
+                    let _ = write!(s, "pkt{seq}[{n}]:");
+                    for &b in &buf[..n.min(24)] {
+                        let _ = write!(s, "{b:02x}");
+                    }
+                    let txt = core::str::from_utf8(s.bytes()).unwrap_or("pkt?");
+                    crate::log!("{txt}");
+                }
+                let mut dropped = 0u32;
                 for &b in &buf[..n] {
                     if b == b'\n' || b == b'\r' {
+                        crate::log!("nl@llen{llen}");
                         if llen > 0 {
                             let l = core::str::from_utf8(&line[..llen]).unwrap_or("");
+                            crate::log!("disp:{}", l);
                             dispatch(l, tx, rx, spawner, sd, &mut msc_eps).await;
                             llen = 0;
                         }
@@ -306,10 +325,14 @@ async fn console_loop(
                         // Drop leading control bytes: toggle-reset residue
                         // prefixed a stray NUL to the first command line
                         // (observed: "ERR ? (help)" on a clean `help`).
+                        dropped += 1;
                     } else if llen < line.len() {
                         line[llen] = b;
                         llen += 1;
                     }
+                }
+                if dropped > 0 {
+                    crate::log!("drop{dropped}");
                 }
             }
             // Disabled (EP torn down / bus dropped): yield, the outer
