@@ -525,6 +525,22 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::Poweroff => {
+            // #849 boot law (user-confirmed): console `reboot` is a
+            // CORE-0 warm reset only — the core re-enters Reset_Handler
+            // on the RAM/ITCM image; the boot ROM, App0, and mc-101-boot
+            // never run, so the SD card is never re-read. The ONLY
+            // full-boot reboot is the SCI soft power switch:
+            // `safe_shutdown` (mc-101-boot's proven off-switch law)
+            // cuts panel power; the panel button powers the full chain
+            // back on = fresh SD image load.
+            reply(tx, "OK powering off (press panel power to boot)\r\n").await;
+            busy_wait_ms(500);
+            let mut lcd = crate::display::LcdCh7::new();
+            lcd.init();
+            let mut pwr = crate::power::PowerCtl::new();
+            pwr.safe_shutdown(&mut lcd, || {});
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();

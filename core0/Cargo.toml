@@ -1,6 +1,6 @@
 [package]
 name = "mc1r1-core0"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2021"
 license = "MPL-2.0"
 

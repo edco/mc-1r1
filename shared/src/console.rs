@@ -72,6 +72,9 @@ pub enum Cmd<'a> {
     Panic,
     /// `dump` — print the retained panic record.
     Dump,
+    /// `poweroff` — SCI soft power-off (#849: the only full-boot
+    /// reboot; the panel button powers back on).
+    Poweroff,
     /// Unrecognized line.
     Unknown,
 }
@@ -141,6 +144,12 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Dump
         }
+        Some("poweroff") => {
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Poweroff
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -152,7 +161,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
-         panic | dump\n",
+         panic | dump | poweroff\n",
     );
 }
 
@@ -284,6 +293,8 @@ mod tests {
         assert_eq!(parse_line("dump"), Cmd::Dump);
         assert_eq!(parse_line("panic now"), Cmd::Unknown);
         assert_eq!(parse_line("dump all"), Cmd::Unknown);
+        assert_eq!(parse_line("poweroff"), Cmd::Poweroff);
+        assert_eq!(parse_line("poweroff now"), Cmd::Unknown);
     }
 
     #[test]

@@ -397,7 +397,19 @@ with the host tools `tools/serial_send.py` (file push) and
    `poke`/`peek` round-trip are the cheap "which image am I talking
    to" check after every deploy. RAM contents identical across a
    "boot" (same word at a scratch address) = the same image ran.
-4. **Console-read discipline**: replies stream only while a reader
+4. **Warm-reboot law (#849, user-confirmed)**: console `reboot`
+   (AIRCR SYSRESETREQ, swapped key) resets **Core 0 only**: the core
+   re-enters `Reset_Handler` on the RAM/ITCM image, USB re-enumerates
+   (detach+attach — what the #838 test observed), but the Boot ROM,
+   App0, and mc-101-boot NEVER run: the SD card is never re-read and
+   flash is never touched. Consequences: deploying a pushed image
+   requires a FULL boot = SCI soft power-off (`poweroff` command,
+   safe_shutdown, mc-101-boot off-switch law) + panel power button;
+   census `B` boot-count increments on warm resets (SRAM0 survives);
+   "ver answers old stamp after reboot" = core warm reset, not a
+   loader fault. The remote deploy loop: build -> push -> `poweroff`
+   -> user presses power -> `ver`.
+5. **Console-read discipline**: replies stream only while a reader
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
 
