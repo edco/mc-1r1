@@ -694,7 +694,10 @@ async fn send_file(
         Ok(_) => {}
     }
     // Publish: re-open the volume for the copy pass (the streaming `vm`
-    // and its guard borrow are gone).
+    // and its guard borrow are gone). The copy runs at SD write speed
+    // (seconds for a multi-MiB image), so announce it: the host tool's
+    // final read must stay patient (#829).
+    reply(tx, "OK verify (publishing)\r\n").await;
     let g2 = sd.lock().await;
     let vm2 = VolumeManager::new(ArbitratedSd(&*g2), Mc1r1TimeSource);
     let publish = open_vol_ok(&vm2)
