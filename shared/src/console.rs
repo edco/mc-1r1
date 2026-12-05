@@ -75,6 +75,10 @@ pub enum Cmd<'a> {
     /// `poweroff` — SCI soft power-off (#849: the only full-boot
     /// reboot; the panel button powers back on).
     Poweroff,
+    /// `bootrom` — jump to the mask Boot ROM reset handler (#851: the
+    /// ROM re-runs the full chain — flash header, App0/mc-101-boot
+    /// reload into ITCM, core reset — closing the remote deploy loop).
+    Bootrom,
     /// Unrecognized line.
     Unknown,
 }
@@ -150,6 +154,12 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Poweroff
         }
+        Some("bootrom") => {
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Bootrom
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -161,7 +171,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
-         panic | dump | poweroff\n",
+         panic | dump | poweroff | bootrom\n",
     );
 }
 
@@ -295,6 +305,8 @@ mod tests {
         assert_eq!(parse_line("dump all"), Cmd::Unknown);
         assert_eq!(parse_line("poweroff"), Cmd::Poweroff);
         assert_eq!(parse_line("poweroff now"), Cmd::Unknown);
+        assert_eq!(parse_line("bootrom"), Cmd::Bootrom);
+        assert_eq!(parse_line("bootrom now"), Cmd::Unknown);
     }
 
     #[test]

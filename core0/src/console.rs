@@ -541,6 +541,21 @@ async fn dispatch(
             let mut pwr = crate::power::PowerCtl::new();
             pwr.safe_shutdown(&mut lcd, || {});
         }
+        proto::Cmd::Bootrom => {
+            // #851 full-remote-loop leg: re-enter the silicon mask
+            // Boot ROM at its reset handler (docs/boot_rom_analysis.md
+            // §3: Mode-4 QSPI boot = header 'BMC ' check -> PLL setup
+            // (idempotent, same config) -> DMA the flashed App0 slot
+            // (= mc-101-boot) into ITCM0 -> ITCM remap -> core soft
+            // reset -> loader -> FRESH SD load -> app). The ROM's own
+            // reset key works from ROM context (it boots production
+            // units), and the jump touches no flash: the ROM only
+            // reads QSPI0 sector 0. Recovery if the chain traps:
+            // power button (panel shows the loader's banners).
+            reply(tx, "OK jumping to boot ROM (full chain)\r\n").await;
+            busy_wait_ms(500);
+            bootrom_jump();
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();
@@ -981,3 +996,34 @@ impl<'r, 'a> PktStream<'r, 'a> {
 }
 
 // Packet-spanning frame streaming lives in `PktStream` (#828).
+
+/// Re-enter the mask Boot ROM (#851): mask interrupts, load the ROM's
+/// own initial MSP (`boot_rom_analysis.md` §2 vector[0] = `0x0106_0000`,
+/// ITCM scratch ABOVE our ITCM0 code band), branch to its Reset_Handler
+/// (`vector[1] = 0x0120_00D1`). The ROM then runs the production Mode-4
+/// chain: 'BMC ' header check, PLL (same config, idempotent), App0 slot
+/// (= mc-101-boot) DMA'd into ITCM0, ITCM remap to 0, core soft reset
+/// -> loader -> fresh SD image load. Diverging: our SDRAM image dies
+/// when the ROM overwrites ITCM0; only the power button returns here
+/// (or the loader boots whatever the card holds).
+fn bootrom_jump() -> ! {
+    unsafe {
+        core::arch::asm!(
+            "cpsid i",
+            "dsb",
+            "isb",
+            "msr msp, {sp}",
+            "isb",
+            "bx {entry}",
+            sp = in(reg) 0x0106_0000u32,
+            entry = in(reg) 0x0120_00D1u32,
+            options(nostack, noreturn),
+        );
+    }
+    #[allow(unreachable_code)]
+    {
+        loop {
+            core::hint::spin_loop();
+        }
+    }
+}
