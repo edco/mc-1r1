@@ -375,6 +375,17 @@ with the host tools `tools/serial_send.py` (file push) and
    pointer (observed 3× — three reboots ran the stale 68128 B image
    while a published `firmware.ini` pointed at the new file).
    Discipline: read `OK saved`, sleep ~3 s, then reboot.
+3. **8.3 creation law (embedded-sdmmc 0.10.0), accepted 2026-12-05**:
+   ALL device-side file creation is 8.3 — `open_file_in_dir` is bound
+   by `ToShortFileName`; LFN is READ-only (`iterate_dir_lfn`), in this
+   crate and in mc-101-boot's helper. Long names on the card exist
+   because the HOST created them. So remote deploys use an 8.3
+   image name (current convention: `/firmware/mc1r1/MC1R1.C0A`) and
+   `firmware.ini` points at it (that ini write IS the deploy
+   mechanism under this law). #840's console LFN parser stays
+   (host-side convenience + future-ready). TODO: flip deploys to
+   natural names when embedded-sdmmc gains LFN creation (vendor +
+   implement LFN write entries, verify via MSC host `ls`).
 3. **Invisible-boot law**: an ordinary reboot runs the SD image named
    by `firmware.ini`; if that load fails the loader falls back
    silently — `ver` (build identity + uptime) and a benign
