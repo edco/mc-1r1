@@ -793,9 +793,17 @@ async fn send_file(
         return;
     }
 
-    // "<BASE>.NEW" in a fixed buffer (no alloc).
+    // "<BASE>.NEW" in a fixed buffer (no alloc). Sized for the #840 LFN
+    // law (base <= 80): the old [0u8; 12] matched 8.3 (8+4) and panicked
+    // slice-OOB on a 12-char base (`RPG69_C0A_up` + ".NEW" = 16 > 12),
+    // observed as FAULT: PANIC on the panel during a natural-name send
+    // (ledger #844).
     let (base, _) = pp.file.rsplit_once('.').unwrap_or((pp.file, ""));
-    let mut tmpb = [0u8; 12];
+    if base.len() > 80 {
+        reply(tx, "ERR name too long\r\n").await;
+        return;
+    }
+    let mut tmpb = [0u8; 84];
     let bl = base.len();
     tmpb[..bl].copy_from_slice(base.as_bytes());
     tmpb[bl..bl + 4].copy_from_slice(b".NEW");
