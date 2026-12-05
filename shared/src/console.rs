@@ -79,6 +79,9 @@ pub enum Cmd<'a> {
     /// ROM re-runs the full chain — flash header, App0/mc-101-boot
     /// reload into ITCM, core reset — closing the remote deploy loop).
     Bootrom,
+    /// `wdtreset` — watchdog-underflow full-chip reset (#853: Synergy
+    /// lineage; WDT reset asserts RESB = the true hardware reset).
+    Wdtreset,
     /// Unrecognized line.
     Unknown,
 }
@@ -160,6 +163,12 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Bootrom
         }
+        Some("wdtreset") => {
+            if it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Wdtreset
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -171,7 +180,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
-         panic | dump | poweroff | bootrom\n",
+         panic | dump | poweroff | bootrom | wdtreset\n",
     );
 }
 
@@ -307,6 +316,8 @@ mod tests {
         assert_eq!(parse_line("poweroff now"), Cmd::Unknown);
         assert_eq!(parse_line("bootrom"), Cmd::Bootrom);
         assert_eq!(parse_line("bootrom now"), Cmd::Unknown);
+        assert_eq!(parse_line("wdtreset"), Cmd::Wdtreset);
+        assert_eq!(parse_line("wdtreset now"), Cmd::Unknown);
     }
 
     #[test]

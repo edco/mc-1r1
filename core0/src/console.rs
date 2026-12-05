@@ -556,6 +556,33 @@ async fn dispatch(
             busy_wait_ms(500);
             bootrom_jump();
         }
+        proto::Cmd::Wdtreset => {
+            // #853 escalation Step C: the ROM's BUDW/BUDB protocols are
+            // Renesas Synergy "UD Writer" lineage -> the 0x4005_2000
+            // block is a Synergy WDT (probed: WDCSR=0 idle, WDCNTR=
+            // FFFFFFFF preset, WDSTKIP=0x20 default). Synergy WDT
+            // underflow asserts RESB = full-chip reset (the POR-class
+            // line the #849/#851 laws say owns the real boot chain).
+            // Arm minimal interval, mask interrupts, spin.
+            reply(tx, "OK arming WDT (underflow = chip reset)\r\n").await;
+            let wdt = 0x4005_2000usize;
+            let rdw = |o: usize| unsafe { mmio::reg_read(wdt + o) };
+            let wrw = |o: usize, v: u32| unsafe { mmio::reg_write(wdt + o, v) };
+            wrw(0x04, 0xFFFF_FFFF); // WDCNTR preset
+            wrw(0x08, 1); // WDSTKIP = 1 tick
+            wrw(0x0C, 3); // WDTOR = overflow 3
+            wrw(0x10, 0); // WDSTK = 0
+            wrw(0x00, 0xA600 | 0x20); // WDCSR: key | start
+            let mut s = Sink::new();
+            let _ = write!(s, "armed WDCSR={:08X} WDCNTR={:08X} spin 5s\r\n", rdw(0), rdw(4));
+            wtx(tx, s.bytes()).await;
+            let _mask = nvic::irq_off();
+            busy_wait_ms(5000);
+            // Survived: the WDT never fired; report what latched.
+            let mut s2 = Sink::new();
+            let _ = write!(s2, "WDT survived WDCSR={:08X} WDCNTR={:08X}\r\n", rdw(0), rdw(4));
+            wtx(tx, s2.bytes()).await;
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();
