@@ -17,6 +17,7 @@ mod crc32;
 mod display;
 mod dmac;
 mod fs;
+mod flash;
 mod hal;
 mod loader;
 mod msc;

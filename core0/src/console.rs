@@ -34,6 +34,7 @@ use mc1r1_shared::logstream::LogRing;
 use mc1r1_shared::mmio::{self, nvic};
 
 use crate::fs::{ArbitratedSd, Mc1r1TimeSource};
+use crate::hal::TextDisplay;
 use crate::msc::{
     set_storage_mode, storage_mode, AsyncMsc, MscControlHandler, SharedSd, StorageMode,
 };
@@ -583,6 +584,51 @@ async fn dispatch(
             let _ = write!(s2, "WDT survived WDCSR={:08X} WDCNTR={:08X}\r\n", rdw(0), rdw(4));
             wtx(tx, s2.bytes()).await;
         }
+        proto::Cmd::Flash { path } => {
+            // #852 self-reload: the true-reset ladder is exhausted
+            // (#853: live AIRCR = core reset only, ROM re-entry dead,
+            // no reset controller, WDT underflow inert) and POR is
+            // the button. So the running image replays mc-101-boot's
+            // load+handoff in software: stream + CRC-verify the C0A
+            // container from the card into SDRAM staging, copy it
+            // over the live image from the ITCM stub, jump.
+            let target = path.unwrap_or("/firmware/mc1r1/MC1R1.C0A");
+            let pp = match parse_path(target) {
+                Some(p) => p,
+                None => {
+                    reply(tx, "ERR bad path\r\n").await;
+                    return;
+                }
+            };
+            reply(tx, "OK flashing (staging)\r\n").await;
+            let staged = flash_stage(sd, &pp).await;
+            match staged {
+                Err(e) => {
+                    let mut s = Sink::new();
+                    let _ = write!(s, "ERR flash: {e}\r\n");
+                    wtx(tx, s.bytes()).await;
+                }
+                Ok(n) => {
+                    let kb = (n / 1024) as u32;
+                    let mut s = Sink::new();
+                    let _ = write!(s, "OK staged {} B (reloading)\r\n", n);
+                    wtx(tx, s.bytes()).await;
+                    busy_wait_ms(500);
+                    let mut lcd = crate::display::LcdCh7::new();
+                    lcd.init();
+                    lcd.write_line(0, b"FLASH: RELOAD   ");
+                    let mut l1 = *b"STAGED 000 KB   ";
+                    l1[7] = b'0' + (kb / 100 % 10) as u8;
+                    l1[8] = b'0' + (kb / 10 % 10) as u8;
+                    l1[9] = b'0' + (kb % 10) as u8;
+                    lcd.write_line(1, &l1);
+                    lcd.flush();
+                    busy_wait_ms(500);
+                    // Diverges: new image takes the core.
+                    unsafe { crate::flash::relocate_and_jump(n) }
+                }
+            }
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();
@@ -955,6 +1001,24 @@ async fn send_file(
         }
         Err(_) => reply(tx, "ERR publish\r\n").await,
     }
+}
+
+/// #852: stream + verify the C0A container on the card into the SDRAM
+/// staging band (see `crate::flash`). SD guard scoped to this fn: it
+/// is released before the caller's diverging jump.
+async fn flash_stage(sd: &'static SharedSd, pp: &PathParts<'_>) -> Result<usize, &'static str> {
+    let g = sd.lock().await;
+    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+    let mut vol = open_vol_ok(&vm).map_err(|_| "vol")?;
+    let mut dir = vol.open_root_dir().map_err(|_| "root")?;
+    for d in pp.dirs.iter().take(pp.ndirs) {
+        let d: &str = *d;
+        dir = dir.open_dir(d).map_err(|_| "dir")?;
+    }
+    let mut f = dir
+        .open_file_in_dir(pp.file, Mode::ReadOnly)
+        .map_err(|_| "open")?;
+    crate::flash::stage_image(&mut f)
 }
 
 /// Drain `n` payload bytes (frame resync path).
