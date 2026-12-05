@@ -251,7 +251,13 @@ async fn console_loop(
     // #823: transient row-1 markers are overwritten by the 10 s census
     // repaint, so the gate/counter state rides the census line instead
     // (main.rs core1_ipc_task paints "S… U… R… G…").
-    wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
+    //
+    // The greeting rides the FIRST received packet, not configure time
+    // (#828): the host resets data toggles / drops queued FIFO data
+    // during SET_CONFIG and interface setup, so an early FIFO write is
+    // silently discarded (observed on hardware: no greeting in `cat`
+    // until the first echo).
+    let mut greeted = false;
     let mut buf = [0u8; 64];
     let mut line = [0u8; 128];
     let mut llen = 0usize;
@@ -259,6 +265,10 @@ async fn console_loop(
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
                 RX_PKTS.fetch_add(1, Ordering::Relaxed);
+                if !greeted {
+                    greeted = true;
+                    wtx(tx, b"MC-1R1 debug console (help)\r\n").await;
+                }
                 for &b in &buf[..n] {
                     if b == b'\n' || b == b'\r' {
                         if llen > 0 {
@@ -266,6 +276,10 @@ async fn console_loop(
                             dispatch(l, tx, rx, spawner, sd, &mut msc_eps).await;
                             llen = 0;
                         }
+                    } else if llen == 0 && b < 0x20 {
+                        // Drop leading control bytes: toggle-reset residue
+                        // prefixed a stray NUL to the first command line
+                        // (observed: "ERR ? (help)" on a clean `help`).
                     } else if llen < line.len() {
                         line[llen] = b;
                         llen += 1;
@@ -586,23 +600,14 @@ async fn write_new_file(
     let mut crc_acc = Crc32::new();
     let mut written: u32 = 0;
     let mut ok = true;
-    let mut hdr = [0u8; FRAME_HDR];
-    let mut hdr_n = 0usize;
+    let mut stream = PktStream::new(rx);
     'stream: loop {
-        // Frame header (8 bytes, may span packets).
-        while hdr_n < FRAME_HDR {
-            match rx
-                .read_packet(&mut hdr[hdr_n..hdr_n + (FRAME_HDR - hdr_n)])
-                .await
-            {
-                Ok(n) if n > 0 => hdr_n += n,
-                _ => {
-                    ok = false;
-                    break 'stream;
-                }
-            }
+        // Frame header (8 bytes, may straddle packets; #828 stream law).
+        let mut hdr = [0u8; FRAME_HDR];
+        if !stream.read_exact(&mut hdr).await {
+            ok = false;
+            break 'stream;
         }
-        hdr_n = 0;
         match proto::frame_decode(hdr, len) {
             Frame::End => break 'stream,
             Frame::Bad => {
@@ -615,28 +620,27 @@ async fn write_new_file(
                     let mut s = Sink::new();
                     let _ = write!(s, "DATA {written}\r\n");
                     wtx(tx, s.bytes()).await;
-                    skip(rx, flen).await;
+                    if !stream.skip(flen).await {
+                        ok = false;
+                        break 'stream;
+                    }
                     continue;
                 }
                 let mut rem = flen;
                 let mut chunk = [0u8; 512];
                 while rem > 0 {
                     let want = rem.min(chunk.len() as u32);
-                    match rx.read_packet(&mut chunk[..want as usize]).await {
-                        Ok(n) if n > 0 => {
-                            crc_acc.update(&chunk[..n]);
-                            if file.write(&chunk[..n]).is_err() {
-                                ok = false;
-                                break 'stream;
-                            }
-                            written += n as u32;
-                            rem -= n as u32;
-                        }
-                        _ => {
-                            ok = false;
-                            break 'stream;
-                        }
+                    if !stream.read_exact(&mut chunk[..want as usize]).await {
+                        ok = false;
+                        break 'stream;
                     }
+                    crc_acc.update(&chunk[..want as usize]);
+                    if file.write(&chunk[..want as usize]).is_err() {
+                        ok = false;
+                        break 'stream;
+                    }
+                    written += want;
+                    rem -= want;
                 }
             }
         }
@@ -731,13 +735,68 @@ async fn send_file(
 }
 
 /// Drain `n` payload bytes (frame resync path).
-async fn skip(rx: &mut Receiver<'_, UsbDevice>, mut n: u32) {
-    let mut buf = [0u8; 64];
-    while n > 0 {
-        let want = n.min(buf.len() as u32) as usize;
-        match rx.read_packet(&mut buf[..want]).await {
-            Ok(m) if m > 0 => n -= m as u32,
-            _ => return,
+/// Bulk-OUT byte stream over whole packets (#828 protocol law): a
+/// `send` frame's 8-byte header and its payload share one host write,
+/// so they arrive coalesced in one 512-byte OUT packet; `read_packet`
+/// caps at the caller's buffer and drops the tail. `PktStream` carries
+/// the unread tail across reads — CDC bulk is a byte stream, packet
+/// boundaries are protocol-transparent.
+struct PktStream<'r, 'a> {
+    rx: &'r mut Receiver<'a, UsbDevice>,
+    buf: [u8; 512],
+    len: usize,
+    pos: usize,
+}
+
+impl<'r, 'a> PktStream<'r, 'a> {
+    fn new(rx: &'r mut Receiver<'a, UsbDevice>) -> Self {
+        Self { rx, buf: [0; 512], len: 0, pos: 0 }
+    }
+
+    /// True when the carry buffer has bytes; blocks on the next packet.
+    async fn fill(&mut self) -> bool {
+        loop {
+            if self.pos < self.len {
+                return true;
+            }
+            match self.rx.read_packet(&mut self.buf).await {
+                // Zero-length packets (host short-packet framing): drain.
+                Ok(n) if n > 0 => {
+                    self.pos = 0;
+                    self.len = n;
+                    return true;
+                }
+                Ok(_) => continue,
+                Err(_) => return false,
+            }
         }
     }
+
+    async fn read_exact(&mut self, dst: &mut [u8]) -> bool {
+        let mut filled = 0usize;
+        while filled < dst.len() {
+            if !self.fill().await {
+                return false;
+            }
+            let n = (dst.len() - filled).min(self.len - self.pos);
+            dst[filled..filled + n].copy_from_slice(&self.buf[self.pos..self.pos + n]);
+            self.pos += n;
+            filled += n;
+        }
+        true
+    }
+
+    async fn skip(&mut self, mut n: u32) -> bool {
+        while n > 0 {
+            if !self.fill().await {
+                return false;
+            }
+            let d = (n as usize).min(self.len - self.pos);
+            self.pos += d;
+            n -= d as u32;
+        }
+        true
+    }
 }
+
+// Packet-spanning frame streaming lives in `PktStream` (#828).
