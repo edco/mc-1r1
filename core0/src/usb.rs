@@ -381,16 +381,18 @@ unsafe fn dma_read_fifo(fifo_addr: usize, buf: &mut [u8]) {
         }
     }
     if rem > 0 {
-        wr32(USB_CTRL, rd32(USB_CTRL) & !3);
-        wr32(DMAC0_CH1 + 0x04, DMAC_CFG1_RD_FIFO & !0x0C00_0000);
-        wr32(DMAC0_CH1 + 0x00, DMAC_CFG0_BASE | ((rem - 1) as u32 & 0xFFFF));
-        for _ in 0..500_000u32 {
-            if (rd32(DMAC0_CH1 + 0x00) & (1 << 29)) == 0 {
-                break;
-            }
-            core::hint::spin_loop();
+        // #837 hardware law: the OUT FIFO data register answers BYTE reads
+        // only on lane 0 — byte DMA reads at +1/+2 return zero, so packets
+        // with len % 4 == 2 or 3 silently lost their tail bytes (proved on
+        // hardware via the #836 wire trace: `reboot\n` [7 B] arrived as
+        // `reboo\0\0`, `gibberish\n` [10 B] lost the `\n`, `log on` [7 B]
+        // lost `n\n`; 4-aligned and 1-byte-tail packets were clean).
+        // Pop the partial word ONCE and unpack its lanes in software.
+        let w = rd32(fifo_addr);
+        let base = dst_ptr as *mut u8;
+        for i in 0..rem {
+            core::ptr::write_volatile(base.add(words * 4 + i), (w >> (8 * i)) as u8);
         }
-        wr32(USB_CTRL, (rd32(USB_CTRL) & !3) | 2);
     }
     wr32(DMAC0_CH1 + 0x04, rd32(DMAC0_CH1 + 0x04) & !0x0007_0000);
     dsb();
