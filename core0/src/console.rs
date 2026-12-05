@@ -622,8 +622,10 @@ fn emit_entry(out: &mut Sink, e: &embedded_sdmmc::DirEntry) {
 
 // ---- `send <path> <len> <crc32>` frame stream ------------------------------------
 
-/// Validate `/dir.../FILE[.EXT]` into 8.3-safe components (dirs ≤ 8 chars,
-/// base 1..=8, ext ≤ 3). The returned `PathParts` borrows `path`.
+/// Validate `/dir.../FILE[.EXT]` into components (dirs ≤ 12 chars, base
+/// 1..=60, ext ≤ 3 — vfat-LFN shape; the loader and vendor firmware
+/// both accept long names, so 8.3 is NOT imposed, ledger #840). The
+/// returned `PathParts` borrows `path`.
 struct PathParts<'a> {
     dirs: [&'a str; 3],
     ndirs: usize,
@@ -645,18 +647,20 @@ fn parse_path(path: &str) -> Option<PathParts<'_>> {
         let valid = seg
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'!' | b'#' | b'-' | b'_' | b'~' | b'.'));
-        if !valid || seg.len() > 12 {
+        if !valid || seg.len() > 84 {
             return None;
         }
         if it.peek().is_none() {
-            // Final component: FILE[.EXT], 8.3 shape.
+            // Final component: FILE[.EXT], LFN shape (#840: mc-101-boot
+            // and the vendor firmware accept long names, e.g. the
+            // 12-char base `RPG69_C0A_up.bin`).
             let (base, ext) = match seg.rsplit_once('.') {
                 Some((b, e)) => (b, e),
                 None => (seg, ""),
             };
             if base.is_empty()
-                || base.len() > 8
-                || ext.len() > 3
+                || base.len() > 80
+                || ext.len() > 8
                 || base.contains('.')
                 || ext.contains('.')
             {
@@ -665,7 +669,7 @@ fn parse_path(path: &str) -> Option<PathParts<'_>> {
             parts.file = seg;
             return Some(parts);
         }
-        if seg.contains('.') || seg.len() > 8 || parts.ndirs >= 3 {
+        if seg.contains('.') || seg.len() > 12 || parts.ndirs >= 3 {
             return None;
         }
         parts.dirs[parts.ndirs] = seg;
@@ -781,7 +785,7 @@ async fn send_file(
     crc: u32,
 ) {
     let Some(pp) = parse_path(path) else {
-        reply(tx, "ERR path (8.3, /dir.../FILE.EXT)\r\n").await;
+        reply(tx, "ERR path (/dir.../FILE.ext)\r\n").await;
         return;
     };
     if storage_mode() != StorageMode::Firmware {

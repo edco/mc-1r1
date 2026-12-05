@@ -98,7 +98,7 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             else {
                 return Cmd::Unknown;
             };
-            if it.next().is_some() || !path.starts_with('/') || path.len() > 96 || len == 0 {
+            if it.next().is_some() || !path.starts_with('/') || path.len() > 100 || len == 0 {
                 return Cmd::Unknown;
             }
             Cmd::Send { path, len, crc }
@@ -231,6 +231,11 @@ mod tests {
         assert_eq!(parse_line("send /p 0 AB"), Cmd::Unknown);
         assert_eq!(parse_line("send /p xyz AB"), Cmd::Unknown);
         assert_eq!(parse_line("send /p 10"), Cmd::Unknown);
+        // LFN is legal (#840): 12-char base like the vendor's own names.
+        assert_eq!(
+            parse_line("send /firmware/mc1r1/RPG69_C0A_up.bin 68480 ABBACABB"),
+            Cmd::Send { path: "/firmware/mc1r1/RPG69_C0A_up.bin", len: 68480, crc: 0xABBACABB }
+        );
     }
 
     #[test]
