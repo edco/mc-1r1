@@ -397,7 +397,18 @@ with the host tools `tools/serial_send.py` (file push) and
    `poke`/`peek` round-trip are the cheap "which image am I talking
    to" check after every deploy. RAM contents identical across a
    "boot" (same word at a scratch address) = the same image ran.
-4. **Warm-reboot law (#849, user-confirmed)**: console `reboot`
+4. **Self-reload deploy law (#852/#852b, proven on v0.3.0)**: the
+   standard deploy is `flash [path]` (default `/firmware/mc1r1/
+   MC1R1.C0A`): the running image streams + CRC-verifies the card
+   container into SDRAM staging (`0x6010_0000`), relocates over the
+   live image from the ITCM stub, and enters via the loader handoff
+   law: `bx (0x6000_0000|1)` — payload offset 0 is `.text.entry`
+   CODE, NOT a vector table (vectors live in ITCM; reading SP/PC
+   from payload base jumps to garbage, the #852b bug) — with
+   `MSP = 0x0105_0800`, SysTick off, NVIC ICER0/1/2 cleared,
+   BASEPRI 0. A bad image => retained panic dump + SafeMode park
+   (#848/#850); `poweroff` + button = loader-level escape.
+5. **Warm-reboot law (#849, user-confirmed)**: console `reboot`
    (AIRCR SYSRESETREQ, swapped key) resets **Core 0 only**: the core
    re-enters `Reset_Handler` on the RAM/ITCM image, USB re-enumerates
    (detach+attach — what the #838 test observed), but the Boot ROM,
@@ -409,7 +420,7 @@ with the host tools `tools/serial_send.py` (file push) and
    "ver answers old stamp after reboot" = core warm reset, not a
    loader fault. The remote deploy loop: build -> push -> `poweroff`
    -> user presses power -> `ver`.
-5. **Console-read discipline**: replies stream only while a reader
+6. **Console-read discipline**: replies stream only while a reader
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
 
