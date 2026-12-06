@@ -445,6 +445,28 @@ order; each maps to the module that reworks if it fails):
     runtime boot data, not ROM. Probe = capture the argv strings
     (and the frame buffer) at core-1 boot on-device. Fails → the
     lane-cell geometry in §30 only.
+
+**Probe session results (over-the-wire, #856, live v0.3.0)**:
+- #2 `CORE1_TICK_RATE` `0x2008_00DC` = **`0x0ABA9500` (180 MHz = sysclk)**,
+  stable across samples — our Rust writer value matches the live cell.
+- #5 `MBOX2_CURSOR` `0x2008_203C` = 0 and `0x2008_0218` = 0 (no C1
+  engine running — consistent baseline).
+- #7 `g_pC1IPCBase` `0x0114_0000` = `0x0114_0000` **self-link confirmed**
+  (row: `01140000 011406AC 01140000 9A3F7650`).
+- #3 Wave-RAM: `0x6180_0000`, `0x61FF_C000`, `0x61FF_F000` all read 0
+  (our 8 MiB zero extent holds through boot; vendor extent stays static).
+- #8/#11 DSP doorbell: `0x4110_2320` = `0x0300038F` (static),
+  `0x4110_2324` = **idle-decaying activity counter, NOT free-running**
+  (130 → 88 → 35 over ~6 s, no engine loaded); `0x4110_2328/2C` =
+  `424D4342` ASCII tag.
+- #12 **law, paid in hardware**: `0x2009_B9C` (plate
+  `g_dwDspAckWordB9C`) is a **Core-1-view** SARAM cell; reading it
+  from Core 0 BusFaults → fault park. Core 0 SARAM window =
+  `0x2008_0000..0x2008_C000`; the Core-0-side probe target for the
+  ack word is `0x2008_B9C`/`0x2008_BA4`. `peek` now enforces a read
+  allowlist (register map §34f).
+- #13 coef tab `0x0113_82A0` (Core 1 ITCM view): probe queued — the
+  window is read-allowed; tab words are image-side evidence so far.
 ---
 
 ## 6. Knowledge map — where every answer lives
