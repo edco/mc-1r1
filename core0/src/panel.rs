@@ -35,11 +35,40 @@ pub mod button {
     pub const CLIP: u8 = 0x12;
 }
 
-/// Decoded event from the Sub-CPU front-panel stream.
+/// Hardware-verified MC-101 Sub-CPU analog ADC channel IDs (`PanelEvent::Pot`).
+/// Channels `0x00..=0x0A` verified live on MC-101; `0x0B`/`0x0C` verified from
+/// `App1_Main 0x6006_DEA4..0x6006_DF04` (`"BATT:  %4d"`, `"LED4V: %4d"`).
+pub mod pot {
+    pub const VOLUME: u8 = 0x00;
+    pub const FADER_1: u8 = 0x01;
+    pub const FADER_2: u8 = 0x02;
+    pub const FADER_3: u8 = 0x03;
+    pub const FADER_4: u8 = 0x04;
+    pub const FX_PRM: u8 = 0x05;
+    pub const FX_DEPTH: u8 = 0x06;
+    pub const KNOB_1: u8 = 0x07;
+    pub const KNOB_2: u8 = 0x08;
+    pub const KNOB_3: u8 = 0x09;
+    pub const KNOB_4: u8 = 0x0A;
+    /// Battery voltage monitor ADC (`App1_Main 0x6006_DEA4`, `"BATT"`).
+    pub const BATT_ADC: u8 = 0x0B;
+    /// 4V LED power rail voltage monitor ADC (`App1_Main 0x6006_DEAC`, `"LED4V"`).
+    pub const LED4V_ADC: u8 = 0x0C;
+}
+
+/// Decoded event from the Sub-CPU front-panel stream (`App1_Main 0x0101_2F5C`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PanelEvent {
     Press(u8),
     Release(u8),
+    /// Rotary encoder (Value dial) signed step delta (`cmd = 3`).
+    Encoder { id: u8, delta: i8 },
+    /// Analog knob / fader 12-bit ADC value (`cmd = 4` or `cmd = 10`).
+    Pot { id: u8, value: u16 },
+    /// Velocity-sensitive pad hit (`cmd = 0x0C`, 8-bit raw velocity).
+    PadPress { pad: u8, velocity: u8 },
+    /// Velocity-sensitive pad release (`cmd = 0x0B`).
+    PadRelease { pad: u8 },
 }
 
 #[inline(always)]
@@ -286,19 +315,53 @@ impl PanelCh4 {
 
     fn decode_word(&mut self, word: u32) -> Option<PanelEvent> {
         let cmd = (word & 0x1F) as u8;
-        let btn = ((word >> 8) & 0x7F) as u8;
+        let id7 = ((word >> 8) & 0x7F) as u8;
+        let id8 = id7 | (((word >> 16) as u8 & 1) << 7);
         match cmd {
             1 => {
-                if btn <= 0x25 {
-                    self.held_mask &= !(1u64 << btn);
+                if id8 <= 0x25 {
+                    self.held_mask &= !(1u64 << id8);
                 }
-                Some(PanelEvent::Release(btn))
+                Some(PanelEvent::Release(id8))
             }
             2 => {
-                if btn <= 0x25 {
-                    self.held_mask |= 1u64 << btn;
+                if id8 <= 0x25 {
+                    self.held_mask |= 1u64 << id8;
                 }
-                Some(PanelEvent::Press(btn))
+                Some(PanelEvent::Press(id8))
+            }
+            3 => {
+                // `App1_Main 0x0101_2F5C` case 3: signed 8-bit encoder delta packed in
+                // bits [27:24] (low nibble) and bits [22:19] (high nibble).
+                let lo = ((word >> 24) & 0x0F) as u8;
+                let hi = (((word >> 19) & 0x0F) as u8) << 4;
+                let delta = (lo | hi) as i8;
+                Some(PanelEvent::Encoder { id: id8, delta })
+            }
+            4 | 10 => {
+                // `App1_Main 0x0101_2F5C` cases 4 & 10: 12-bit analog pot/fader value
+                // (bits [30:24] = low 7 bits, bits [22:18] = high 5 bits).
+                let pot_id = id7 | ((((word >> 16) & 0x03) as u8) << 7);
+                let val = (((word >> 24) & 0x7F) | (((word >> 18) & 0x1F) << 7)) as u16;
+                Some(PanelEvent::Pot {
+                    id: pot_id,
+                    value: val,
+                })
+            }
+            7 | 8 => {
+                let val = (((word >> 24) & 0x7F) | (((word >> 16) & 0x7F) << 7)) as u16;
+                Some(PanelEvent::Pot {
+                    id: id7,
+                    value: val,
+                })
+            }
+            0x0B => Some(PanelEvent::PadRelease { pad: id7 }),
+            0x0C => {
+                let vel = (((word >> 24) & 0x7F) | (((word >> 16) & 1) << 7)) as u8;
+                Some(PanelEvent::PadPress {
+                    pad: id7,
+                    velocity: vel,
+                })
             }
             _ => None,
         }

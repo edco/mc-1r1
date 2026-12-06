@@ -23,6 +23,7 @@ mod midi_din;
 mod msc;
 mod panel;
 mod power;
+mod qspi0;
 mod sd;
 mod time;
 mod usb;
@@ -626,20 +627,70 @@ async fn power_monitor_task(mut pwr: PowerCtl) {
 
 fn fmt_panel_event(ev: PanelEvent) -> [u8; COLS] {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
-    let (tag, id) = match ev {
-        PanelEvent::Press(id) => (b"DN", id),
-        PanelEvent::Release(id) => (b"UP", id),
-    };
-    let mut line = *b"BTN XX: 00      ";
-    line[4] = tag[0];
-    line[5] = tag[1];
-    line[8] = HEX[((id >> 4) & 0xF) as usize];
-    line[9] = HEX[(id & 0xF) as usize];
-    let name = button_name(id);
-    let n = name.len().min(6);
-    line[10..10 + n].copy_from_slice(&name[..n]);
-    line
+    match ev {
+        PanelEvent::Press(id) | PanelEvent::Release(id) => {
+            let tag = if matches!(ev, PanelEvent::Press(_)) {
+                b"DN"
+            } else {
+                b"UP"
+            };
+            let mut line = *b"BTN XX: 00      ";
+            line[4] = tag[0];
+            line[5] = tag[1];
+            line[8] = HEX[((id >> 4) & 0xF) as usize];
+            line[9] = HEX[(id & 0xF) as usize];
+            let name = button_name(id);
+            let n = name.len().min(6);
+            line[10..10 + n].copy_from_slice(&name[..n]);
+            line
+        }
+        PanelEvent::Encoder { id, delta } => {
+            let mut line = *b"ENC 00: +000    ";
+            line[4] = HEX[((id >> 4) & 0xF) as usize];
+            line[5] = HEX[(id & 0xF) as usize];
+            line[8] = if delta < 0 { b'-' } else { b'+' };
+            let mag = delta.unsigned_abs();
+            line[9] = b'0' + (mag / 100);
+            line[10] = b'0' + ((mag / 10) % 10);
+            line[11] = b'0' + (mag % 10);
+            line
+        }
+        PanelEvent::Pot { id, value } => {
+            let mut line = *b"POT 00: 0000    ";
+            line[4] = HEX[((id >> 4) & 0xF) as usize];
+            line[5] = HEX[(id & 0xF) as usize];
+            line[8] = HEX[((value >> 12) & 0xF) as usize];
+            line[9] = HEX[((value >> 8) & 0xF) as usize];
+            line[10] = HEX[((value >> 4) & 0xF) as usize];
+            line[11] = HEX[(value & 0xF) as usize];
+            line
+        }
+        PanelEvent::PadPress { pad, velocity } => {
+            let mut line = *b"PAD 00: V000    ";
+            line[4] = HEX[((pad >> 4) & 0xF) as usize];
+            line[5] = HEX[(pad & 0xF) as usize];
+            line[9] = b'0' + (velocity / 100);
+            line[10] = b'0' + ((velocity / 10) % 10);
+            line[11] = b'0' + (velocity % 10);
+            line
+        }
+        PanelEvent::PadRelease { pad } => {
+            let mut line = *b"PAD 00: UP      ";
+            line[4] = HEX[((pad >> 4) & 0xF) as usize];
+            line[5] = HEX[(pad & 0xF) as usize];
+            line
+        }
+    }
 }
+
+/// Latest Sub-CPU battery & 4V LED rail ADC readings (`POT 0x0B` = BATT, `0x0C` = LED4V).
+pub(crate) static BATT_ADC: core::sync::atomic::AtomicU16 = core::sync::atomic::AtomicU16::new(0);
+pub(crate) static LED4V_ADC: core::sync::atomic::AtomicU16 = core::sync::atomic::AtomicU16::new(0);
+/// Boot-time QSPI0 (`RPG69_C0C`) & QSPI1 (`RPG69_C1C`) TOC probe counts + first entry flags.
+pub(crate) static QSPI0_C0C_INFO: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+pub(crate) static QSPI1_C1C_INFO: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+pub(crate) static QSPI0_C0C_HDR0: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+pub(crate) static QSPI1_C1C_HDR0: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
 
 #[embassy_executor::task]
 async fn panel_task(mut panel: PanelCh4) {
@@ -649,6 +700,33 @@ async fn panel_task(mut panel: PanelCh4) {
         ticker.next().await;
         crate::time::wd_pet();
         while let Some(ev) = panel.poll_event() {
+            // Suppress continuous BATT (0x0B) & LED4V (0x0C) ADC telemetry from LCD/log spam.
+            if let PanelEvent::Pot { id, value } = ev {
+                if id == panel::pot::BATT_ADC {
+                    BATT_ADC.store(value, Ordering::Relaxed);
+                    continue;
+                }
+                if id == panel::pot::LED4V_ADC {
+                    LED4V_ADC.store(value, Ordering::Relaxed);
+                    continue;
+                }
+            }
+            match ev {
+                PanelEvent::Press(id) => crate::log!("panel: BTN DN 0x{:02x}", id),
+                PanelEvent::Release(id) => crate::log!("panel: BTN UP 0x{:02x}", id),
+                PanelEvent::Encoder { id, delta } => {
+                    crate::log!("panel: ENC 0x{:02x} d={}", id, delta);
+                }
+                PanelEvent::Pot { id, value } => {
+                    crate::log!("panel: POT 0x{:02x} v={}", id, value);
+                }
+                PanelEvent::PadPress { pad, velocity } => {
+                    crate::log!("panel: PAD DN 0x{:02x} vel={}", pad, velocity);
+                }
+                PanelEvent::PadRelease { pad } => {
+                    crate::log!("panel: PAD UP 0x{:02x}", pad);
+                }
+            }
             let line = fmt_panel_event(ev);
             DISPLAY_CH
                 .send(DisplayCmd::WriteLine {
@@ -919,6 +997,72 @@ fn kernel_main() -> ! {
         // SAFETY: Called once before core1_ipc_task starts and before releasing Core 1.
         unsafe { HelloMailbox::get().init_core0() };
         p.qspi1.init();
+
+        // Hardware PoC: probe read-only QSPI0 RPG69_C0C (0x0100_0000) and QSPI1 RPG69_C1C (0x0040_0000).
+        {
+            let mut hdr = [0u8; 256];
+            if p.qspi0.read_c0c(0x0100_0000, &mut hdr).is_ok() {
+                QSPI0_C0C_HDR0.store(
+                    u32::from_le_bytes([hdr[0], hdr[1], hdr[2], hdr[3]]),
+                    Ordering::Relaxed,
+                );
+                let off = if &hdr[0..4] == b"QSPI" {
+                    0
+                } else if &hdr[0x20..0x24] == b"QSPI" {
+                    0x20
+                } else {
+                    0xFF
+                };
+                if off != 0xFF {
+                    let cnt = u32::from_le_bytes([
+                        hdr[off + 4],
+                        hdr[off + 5],
+                        hdr[off + 6],
+                        hdr[off + 7],
+                    ]);
+                    QSPI0_C0C_INFO.store(((off as u32) << 16) | (cnt & 0xFFFF), Ordering::Relaxed);
+                    let name0 = core::str::from_utf8(&hdr[off + 0x20..off + 0x30])
+                        .unwrap_or("?")
+                        .trim_end_matches('\0');
+                    crate::log!("qspi0 C0C: QSPI@{} cnt={} first={}", off, cnt, name0);
+                } else {
+                    crate::log!(
+                        "qspi0 C0C: no magic {:02x}{:02x}{:02x}{:02x} / {:02x}{:02x}{:02x}{:02x}",
+                        hdr[0], hdr[1], hdr[2], hdr[3], hdr[0x20], hdr[0x21], hdr[0x22], hdr[0x23]
+                    );
+                }
+            }
+            p.qspi1.read_pio(0x0040_0000, &mut hdr);
+            QSPI1_C1C_HDR0.store(
+                u32::from_le_bytes([hdr[0], hdr[1], hdr[2], hdr[3]]),
+                Ordering::Relaxed,
+            );
+            let off1 = if &hdr[0..4] == b"QSPI" {
+                0
+            } else if &hdr[0x20..0x24] == b"QSPI" {
+                0x20
+            } else {
+                0xFF
+            };
+            if off1 != 0xFF {
+                let cnt = u32::from_le_bytes([
+                    hdr[off1 + 4],
+                    hdr[off1 + 5],
+                    hdr[off1 + 6],
+                    hdr[off1 + 7],
+                ]);
+                QSPI1_C1C_INFO.store(((off1 as u32) << 16) | (cnt & 0xFFFF), Ordering::Relaxed);
+                let name0 = core::str::from_utf8(&hdr[off1 + 0x20..off1 + 0x30])
+                    .unwrap_or("?")
+                    .trim_end_matches('\0');
+                crate::log!("qspi1 C1C: QSPI@{} cnt={} first={}", off1, cnt, name0);
+            } else {
+                crate::log!(
+                    "qspi1 C1C: no magic {:02x}{:02x}{:02x}{:02x} / {:02x}{:02x}{:02x}{:02x}",
+                    hdr[0], hdr[1], hdr[2], hdr[3], hdr[0x20], hdr[0x21], hdr[0x22], hdr[0x23]
+                );
+            }
+        }
         let preloaded = unsafe {
             let ptr = CORE1_PRELOADED_MAGIC_ADDR as *mut u32;
             let ok = core::ptr::read_volatile(ptr) == CORE1_PRELOADED_MAGIC;

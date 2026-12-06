@@ -136,8 +136,9 @@ These cards require **no MC-101 hardware** and can be developed and verified pur
 - **Goal:**
   1. Write clean-room BMC DSP4 microcode implementing **4 independent saw/square oscillators** + simple 1-pole/SVF lowpass filter + stereo mix into **`IOMD0[6020]/[6021]`** (`0x4113_C080`/`84`), reading per-voice `(phase_step, amp, cutoff)` floats from **`DPC4` (`0x4112_4000+`, ISA `A000+`)**.
   2. Assemble/compile and verify bit-exact output offline using `external/roland-plugout-reveng/asm/dspref.py` (or `sdk/s1cc`).
-  3. On Core 1 M4F (`main.rs` 1 ms SysTick loop), handle `C0Cmd::NoteOn`, `NoteOff`, `AllNotesOff`, `SetParam`, `SetTrackMix` using `shared::synth_state::VoiceAllocator<4>` + `AdsrEnv` (Card T2), writing smoothed per-voice parameters to `DPC4` every 1 ms.
-  4. Keep `C0Cmd::SetTestTone` working (e.g. driving voice 0) so existing `tone 440` regression checks stay green.
+  3. On Core 1 M4F (`main.rs` 1 kHz SysTick loop), handle `C0Cmd::NoteOn`, `NoteOff`, `AllNotesOff`, `SetParam`, `SetTrackMix` using `shared::synth_state::VoiceAllocator<4>` + `AdsrEnv` (Card T2), writing smoothed per-voice parameters to `DPC4` every 1 ms.
+  4. **User-visible parity target:** Before finalizing polyphonic voice management, verify and match the vendor firmware's exact voice-stealing algorithm (priority rules, same-note retrigger, release-tail stealing, track/reserve allocation) from `sdram1.bin` rather than keeping the placeholder allocator in `synth_state.rs`.
+  5. Keep `C0Cmd::SetTestTone` working (e.g. driving voice 0) so existing `tone 440` regression checks stay green.
 - **Verification:** Send a 4-note chord over `amidi` (`C4-E4-G4-B4`) and hear clean 4-voice polyphony with ADSR envelope on MC-101 headphones/line-out!
 
 ### Card D2 — Wave-RAM Drum/Sample Playback, Stereo MFX & Live Peak Meters

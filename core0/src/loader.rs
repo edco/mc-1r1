@@ -89,6 +89,17 @@ impl Qspi1 {
         // SAFETY: Called after load_core1() populated Core 1 ITCM1 & SDRAM1.
         unsafe { release_core1() }
     }
+
+    /// Read `dst.len()` bytes from Chip 1 NOR flash (`0x0000_0000..0x0100_0000`, e.g. `RPG69_C1C` at `0x0040_0000`).
+    pub fn read_pio(&mut self, flash_addr: u32, dst: &mut [u8]) {
+        let mut done = 0usize;
+        while done < dst.len() {
+            let chunk = (dst.len() - done).min(CHUNK_SIZE);
+            // SAFETY: Exclusive QSPI1 ownership guaranteed by Peripherals::take().
+            unsafe { qspi1_read_pio(flash_addr + done as u32, &mut dst[done..done + chunk]) };
+            done += chunk;
+        }
+    }
 }
 
 /// Minimal QSPI1 (`0x4003_2000`) & DMAC1 (`0x4003_0000`) init from `App1 0x6001_FEC0..FFCA`.

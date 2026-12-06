@@ -357,7 +357,7 @@ async fn console_loop(
 /// - All received 4-byte packets are echoed back on USB-MIDI IN (with a 20 ms
 ///   timeout so an unread host MIDI IN port never stalls MIDI OUT).
 async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
-    use mc1r1_shared::midi_parse::{midi_note_to_hz, usb_midi_decode, MidiMsg};
+    use mc1r1_shared::midi_parse::{usb_midi_decode, MidiMsg};
     let mut buf = [0u8; 512];
     loop {
         while !usb::bus_configured() {
@@ -377,23 +377,22 @@ async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
                             pkt[3]
                         );
                         match usb_midi_decode(pkt) {
-                            Some(MidiMsg::NoteOn { note, vel, .. }) => {
-                                let hz = midi_note_to_hz(note);
-                                let gain = ((vel as f32) / 127.0) * 0.25;
+                            Some(MidiMsg::NoteOn { ch, note, vel }) => {
                                 let _ = crate::try_post_c1_cmd(
-                                    mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
-                                        enable: true,
-                                        freq_hz: hz,
-                                        gain,
+                                    mc1r1_shared::ipc_msg::C0Cmd::NoteOn {
+                                        track: ch & 3,
+                                        note,
+                                        velocity: vel,
+                                        detune_cents: 0,
                                     },
                                 );
                             }
-                            Some(MidiMsg::NoteOff { .. }) => {
+                            Some(MidiMsg::NoteOff { ch, note, vel }) => {
                                 let _ = crate::try_post_c1_cmd(
-                                    mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
-                                        enable: false,
-                                        freq_hz: 0.0,
-                                        gain: 0.0,
+                                    mc1r1_shared::ipc_msg::C0Cmd::NoteOff {
+                                        track: ch & 3,
+                                        note,
+                                        velocity: vel,
                                     },
                                 );
                             }
@@ -485,14 +484,16 @@ async fn dispatch(
             let mut s = Sink::new();
             let _ = write!(
                 s,
-                "MC1R1 core0 v{} up {}ms usb {}\r\n",
+                "MC1R1 core0 v{} up {}ms usb {} batt={} led4v={} q0={:08X}/{:08X} q1={:08X}/{:08X}\r\n",
                 env!("CARGO_PKG_VERSION"),
                 time::now_ms(),
-                if usb::is_high_speed() {
-                    "HS"
-                } else {
-                    "FS"
-                }
+                if usb::is_high_speed() { "HS" } else { "FS" },
+                crate::BATT_ADC.load(Ordering::Relaxed),
+                crate::LED4V_ADC.load(Ordering::Relaxed),
+                crate::QSPI0_C0C_INFO.load(Ordering::Relaxed),
+                crate::QSPI0_C0C_HDR0.load(Ordering::Relaxed),
+                crate::QSPI1_C1C_INFO.load(Ordering::Relaxed),
+                crate::QSPI1_C1C_HDR0.load(Ordering::Relaxed),
             );
             wtx(tx, s.bytes()).await;
         }

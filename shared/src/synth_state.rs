@@ -288,9 +288,13 @@ impl VoiceSlot {
     }
 }
 
-/// Deterministic fixed-capacity polyphonic voice allocator with oldest-voice stealing.
-/// Prefers: (1) retriggering same `(track, note)`, (2) free inactive slot, (3) oldest released
-/// slot (`active && !gate`), (4) oldest held slot.
+/// Deterministic fixed-capacity polyphonic voice allocator (bring-up placeholder).
+///
+/// **Target state:** Voice stealing is user-visible musical behavior, so the final
+/// Core 1 engine must match the vendor firmware's exact voice-stealing / priority /
+/// reserve algorithm from `sdram1.bin` (see `mc-1r1/TASKS.md` Card D1). This skeleton
+/// currently prefers: (1) retriggering same `(track, note)`, (2) free inactive slot,
+/// (3) oldest released slot (`active && !gate`), (4) oldest held slot.
 pub struct VoiceAllocator<const N: usize> {
     slots: [VoiceSlot; N],
     clock: u32,

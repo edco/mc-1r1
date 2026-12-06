@@ -253,6 +253,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     let mut audio_inited = false;
     let mut tone_on = false;
     let mut tone_gain: f32 = 0.25;
+    let mut voices = mc1r1_shared::synth_state::VoiceAllocator::<4>::new();
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
@@ -278,7 +279,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 let ok = audio_poc::init_audio_and_dsp();
                                 audio_inited = true;
                                 if !ok {
-                                    st = 2; // codec I2C timeout (DSP still armed)
+                                    st = 2;
                                 }
                             }
                             tone_on = enable;
@@ -288,6 +289,58 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 ack_seq: cmd_seq,
                                 status: st,
                                 detail: if tone_on { freq_hz as u32 } else { 0 },
+                            })
+                        }
+                        C0Cmd::NoteOn {
+                            track,
+                            note,
+                            velocity,
+                            ..
+                        } => {
+                            if !audio_inited {
+                                let _ = audio_poc::init_audio_and_dsp();
+                                audio_inited = true;
+                            }
+                            let slot = voices.note_on(track, note, velocity);
+                            let hz = mc1r1_shared::midi_parse::midi_note_to_hz(note);
+                            let gain = ((velocity as f32) / 127.0) * 0.15;
+                            audio_poc::set_voice(slot, true, hz, gain);
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: slot as u32,
+                            })
+                        }
+                        C0Cmd::NoteOff { track, note, .. } => {
+                            if audio_inited {
+                                voices.note_off(track, note);
+                                for i in 0..4usize {
+                                    let v = voices.slots()[i];
+                                    if v.active && !v.gate {
+                                        voices.finish_voice(i);
+                                        audio_poc::set_voice(i, false, 0.0, 0.0);
+                                    }
+                                }
+                            }
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: voices.active_count() as u32,
+                            })
+                        }
+                        C0Cmd::AllNotesOff { track_mask } => {
+                            voices.all_notes_off(track_mask);
+                            if audio_inited {
+                                for i in 0..4usize {
+                                    if !voices.slots()[i].active {
+                                        audio_poc::set_voice(i, false, 0.0, 0.0);
+                                    }
+                                }
+                            }
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: 0,
                             })
                         }
                         _ => Some(C1Event::CmdAck {
@@ -310,7 +363,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                 let hb = C1Event::Heartbeat {
                     uptime_ms: beat,
                     audio_irqs: 0,
-                    active_voices: u32::from(tone_on),
+                    active_voices: (voices.active_count() as u32).max(u32::from(tone_on)),
                     cpu_load_permille: (tone_gain * 1000.0) as u32,
                 };
                 if tx_q.post_batch(&hb.encode(tx_seq)).is_some() {

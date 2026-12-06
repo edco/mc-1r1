@@ -15,6 +15,7 @@ use crate::loader::Qspi1;
 use crate::midi_din::MidiDinCh6;
 use crate::panel::PanelCh4;
 use crate::power::PowerCtl;
+use crate::qspi0::Qspi0;
 use crate::sd::SdCard;
 use crate::usb::UsbDevice;
 
@@ -78,6 +79,7 @@ pub struct Peripherals {
     pub midi_din: MidiDinCh6,
     pub panel: PanelCh4,
     pub power: PowerCtl,
+    pub qspi0: Qspi0,
     pub qspi1: Qspi1,
     pub sd: SdCard,
     pub usb: UsbDevice,
@@ -101,6 +103,7 @@ impl Peripherals {
                 midi_din: MidiDinCh6::new(),
                 panel: PanelCh4::new(),
                 power: PowerCtl::new(),
+                qspi0: Qspi0::new(),
                 qspi1: Qspi1::new(),
                 sd: SdCard::new(),
                 usb: UsbDevice::new(),
