@@ -140,11 +140,11 @@ Because the Roland BMC (ESC2) is a proprietary SoC with no off-the-shelf vendor 
 
 ## 4. Phased Implementation Plan
 
-**Status snapshot: 2026-12-04.** `make package` + `make test` green (C0A 38,704 B,
-C1A 4 MiB, all constraint checks pass). The workspace is ahead of the phase
-bookkeeping below the phase headers: Core 0 carries substantial Phase 3/4
-driver code built after Phase 0; the true frontiers are **Phase 2 (stock IPC,
-green on both cores)** and **Phase 5 (Core 1 engine)**.
+**Status snapshot: 2026-12-06 (v0.3.9).** `make package` + `make test` + `make lint` green (`MC1R1.C0A` ~93 KiB, compact `MC1R1.C1A` ~9.5 KiB, full 4 MiB `RPG69_C1A_up.bin` also emitted). Fast SDRAM-buffered `send` + repeatable `mc-101-boot` `reboot` (`0x6035_65B1`) live on hardware (< 1 s deploy for both cores). Detailed uniform specs for all remaining frontiers live in `mc-1r1/docs/`:
+- [`docs/IPC_SCHEMA.md`](docs/IPC_SCHEMA.md) (implemented in `shared/src/ipc_msg.rs`)
+- [`docs/AUDIO_AND_DSP.md`](docs/AUDIO_AND_DSP.md) (Stage 5a PL080/Codec/Crossbar + Stage 5b `roland-plugout-reveng` DSP)
+- [`docs/PERIPHERALS.md`](docs/PERIPHERALS.md) (DIN MIDI, Panel LED TX, QSPI0 `RPG69_C0C`, USB-MIDI/Audio profiles)
+- [`docs/CORE0_APP_ARCH.md`](docs/CORE0_APP_ARCH.md) (Core 0 Embassy task topology & host-testable app modules)
 
 ### Phase 0: Bare-Metal Bring-Up & Hello World (**COMPLETE — HARDWARE-VERIFIED 2026-11-22**)
 - **Core 0 SDRAM (`0x6000_0000`) + ITCM0 (`0x0100_0000`):** Boots from `0x6000_0001`, relocates vector table + `.itcm` to `0x0100_0000`, sets `MSP = 0x0105_0800` and `VTOR = 0x0100_0000`, enables FPU, displays `"Hello, MC-1R1!"` on physical 16×2 LCD row 0 from ITCM0, loads `idm1.bin` + `sdram1.bin` via `QSPI1` PIO (`0x4003_2000`), releases Core 1 (`0x4005_1054`/`0x4005_1058`/`0x4005_4028`), and polls `HelloMailbox` (`0x0114_0800`).
@@ -172,24 +172,17 @@ preemptive kernel core in userland.
   `CRC32` `dmac.rs`/`crc32.rs`; SysTick 1 ms `embassy-time` driver `time.rs`.)
 
 ### Phase 2: Boot-Compatible Core 1 Loader & Dual-Window Inter-Core IPC
-**Status 2026-12-06: dual-window SPSC transport + hands-free Core 1 deploy
-LANDED (audit-hardened) — Rust↔Rust traffic live on hardware; stir-wake +
-boot-level swap probes remain.**
+**Status 2026-12-06: dual-window SPSC transport + typed `ipc_msg` schema + full `mc-101-boot` SD reload LANDED — Rust↔Rust traffic live on hardware; stir-wake + Core 1 command dispatch + boot-level swap probes remain.**
 `shared::ipc::StockQ` implements two dedicated SPSC windows over the
 `0x4004_8000` / `0x4004_8128` hardware SARAM block: **Window A** (`0x4004_8000`)
-for Core 1→Core 0 telemetry/acks and **Window B** (`0x4004_8128`) for
-Core 0→Core 1 control-plane records (`C1RELOC`), eliminating dual-producer
-races. Core 0 zeroes both windows at boot, responds to Core 1's CH2 handshake
-(`HSK_C0`→`HSK_D0`) without waiting on `HelloMailbox`, and `c1_relocate`
-quiesces Core 1 IRQs/SysTick before overwriting ITCM1.
-Wake is currently POLLED; CH9 stir wake rides the Phase 5 IRQ layer.
-`HelloMailbox` keeps the bring-up greeting.
-Unused vendor-internal transliterations (`record.rs`, `dsp_drv.rs`,
-`midi_rings.rs`, `c1_loader.rs`, `import_veneer.rs`) were pruned from
-`mc1r1-shared` under the §1 DESIGN LAW.
-- **Remaining:** CH9 stir-wake wiring, boot-level cross-swap probes
-  (Rust Core 0 + Stock Core 1 boot, Stock Core 0 + Rust Core 1 boot),
-  and our self-owned Rust Core 0 ↔ Core 1 audio/MIDI/control command set.
+for Core 1→Core 0 telemetry/acks (`C1Event`) and **Window B** (`0x4004_8128`) for
+Core 0→Core 1 commands (`C0Cmd`), defined in `shared/src/ipc_msg.rs` and specified
+in [`docs/IPC_SCHEMA.md`](docs/IPC_SCHEMA.md). Core 0 zeroes both windows at boot
+and responds to Core 1's CH2 handshake (`HSK_C0`→`HSK_D0`) without waiting on
+`HelloMailbox`. `HelloMailbox` keeps the bring-up greeting.
+- **Remaining:** Wire `C0Cmd`/`C1Event` dispatch on both cores (`Ping`→`CmdAck`
+  smoke test), CH9 stir-wake (`0xE000_EF00`), and boot-level cross-swap probes
+  (Rust Core 0 + Stock Core 1 boot, Stock Core 0 + Rust Core 1 boot).
 
 ### Phase 3: Physical Display, Sub-CPU & Storage
 **Status 2026-12-06: PARTIAL.** LCD + backlight done, hardware-verified
@@ -203,9 +196,11 @@ hardware-verified (`sd.rs`, `fs.rs`, `msc.rs`).
 `/firmware/...` (CRC-verified `.NEW` publish), toggles MSC mode, peeks/pokes
 memory, and reboots into `mc-101-boot` (`0x6035_65B1`) to reload both cores from SD over
 CDC-ACM (`tools/serial_send.py` host tool).
-**Remaining:** QSPI0 (`0x4001_0000`) `RPG69_C0C` asset reader (tones/kits/
-`init.lzs`), removing the `lcd_trace` dual-owner SPI bypass.
-- Implement `QSPI0` (`0x4001_0000`) asset reader (`RPG69_C0C` tones/kits/init) and SD/MMC project/WAV/SMF import/export.
+**Remaining (see [`docs/PERIPHERALS.md`](docs/PERIPHERALS.md) & [`docs/CORE0_APP_ARCH.md`](docs/CORE0_APP_ARCH.md)):**
+- QSPI0 (`0x4000_4000`/`0x4208_0000`) read-only `RPG69_C0C` (`0x0100_0000..0x017F_FFB0`) asset reader (`core0/src/qspi0.rs` + host-tested TOC/preset decoders in `shared`).
+- Panel LED TX packet format + full MC-101 button/encoder ID map (`core0/src/panel.rs`).
+- Remove `lcd_trace` dual-owner SPI bypass (`core0/src/main.rs`).
+- SD project/WAV/SMF import/export (`shared/src/project_fmt.rs`).
 
 ### Phase 4: MIDI, USB & Audio Crossbar
 **Status 2026-12-04: PARTIAL.** USB device-controller driver implemented
@@ -213,15 +208,13 @@ CDC-ACM (`tools/serial_send.py` host tool).
 DMAC0 CH1 DMA, IRQ 20/107/108, silicon setup-intercept + HS/FS negotiation
 quirks; bootROM/App1-anchored per USB_STORAGE_HW.md Part C) plus the MSC
 class (`msc.rs`) — §5.4 CLOSED in code.
-**Remaining:** USB-MIDI, 20-channel USB Audio + `0x4002_66xx` crossbar
-programming, 5-pin DIN MIDI UART (§5.6 OPEN), sequencer / clip launcher /
-parameter state / UI state machine (manuals as spec).
-- 5-pin DIN MIDI UART driver.
-- USB Device stack (CDC/Vendor, USB-MIDI, 20-channel USB Audio matching `0x4002_66xx` crossbar & `0x4002_6688`/`0x4002_66BC` streaming FIFOs).
-- Sequencer, clip launcher, parameter state, and UI state machine.
+**Remaining (see [`docs/PERIPHERALS.md`](docs/PERIPHERALS.md) & [`docs/CORE0_APP_ARCH.md`](docs/CORE0_APP_ARCH.md)):**
+- 5-pin DIN MIDI on serial channel 10 (`0x4005_6000`, `DIN_IRQ = 22`) + host-tested MIDI byte/USB-MIDI codec (`shared/src/midi_parse.rs`).
+- Music USB profile: class-compliant USB-MIDI (`EP3/EP4`) + USB-Audio (`EP13/EP14`, stereo first → 20-channel crossbar).
+- Host-testable Core 0 app modules in `mc1r1-shared` (`synth_state.rs`, `sequencer.rs`, `ui_model.rs`) wired to thin Embassy tasks in `core0`.
 
 ### Phase 5: Core 1 Audio & Clean-Room BMC DSP Engine
-**Status 2026-12-06: NOT STARTED (two-step roadmap defined).** Core 1 runs
+**Status 2026-12-06: NOT STARTED (full spec in [`docs/AUDIO_AND_DSP.md`](docs/AUDIO_AND_DSP.md)).** Core 1 runs
 the boot contract, heartbeat, and dual-window IPC skeleton. Phase 5 is
 sequenced in two clean-room stages:
 - **Stage 5a (Pure Cortex-M4F Audio Bring-Up):** Implement `PL080` Audio DMAC
