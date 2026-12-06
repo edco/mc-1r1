@@ -67,10 +67,9 @@ unsafe fn init_pinmux_and_clocks() {
         core::ptr::write_volatile(addr as *mut u32, val);
     }
 
-    // From App0_UPD 0x6000_363E(0) & 0x6000_3682(1): board GPIO enables on 0x4002_6200.
-    bitband_write(0x4002_6200, 0x18, 0);
-    bitband_write(0x4002_6200, 0x17, 1);
-    bitband_write(0x4002_6200, 0x15, 0);
+    // Power-cut latches (0x4002_6200 bits 24/23) are owned by `power.rs`,
+    // and SD rail GPIOs (bits 21/20) are owned by `sd.rs` — do not touch
+    // them here.
 
     // From App0_UPD 0x6000_3754: peripheral gates & Channel 7 SPI / panel pinmux.
     bitband_write(0x4002_6200, 0, 1);

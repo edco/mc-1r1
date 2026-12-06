@@ -2,25 +2,25 @@
  *
  * Drop-in compatibility constraints enforced here:
  * - Loaded into SDRAM at 0x6000_0000, jumped to at 0x6000_0001 (Thumb).
- * - SDRAM code/data/BSS strictly < 0x602C_C000 (below g_bDispDirty 0x602C_C114,
- *   g_abDispBuf0 0x6096_2A34, and shared IPC pool 0x60F0_0000).
+ * - SDRAM_RO (0x6000_0000..0x6010_0000): .text, .rodata, and read-only load
+ *   images for .itcm and .data (1 MiB).
+ * - SDRAM_RW (0x6010_0000..0x602C_C000): runtime .data + .bss, strictly below
+ *   g_bDispDirty (0x602C_C114), resident mc-101-boot (0x6035_65B0), and IPC
+ *   pool (0x60F0_0000). Keeping Core 0 strictly below 0x6035_65B0 guarantees
+ *   `reboot` can always re-enter mc-101-boot to reload both cores from SD.
  * - ITCM0 code/vectors strictly < 0x0105_0000 (below initial MSP 0x0105_0800).
- * - SRAM0 strictly within 0x2000_0000..0x2001_FFFF (never overlapping Core 1 SRAM).
+ * - SRAM0 (0x2000_0000..0x2001_FF00) non-overlapping with RETAINED
+ *   (0x2001_FF00..0x2002_0000) and Core 1 SRAM (0x2002_0000+).
  */
 
 MEMORY
 {
-    SDRAM (rwx) : ORIGIN = 0x60000000, LENGTH = 0x002CC000
-    ITCM0 (rwx) : ORIGIN = 0x01000000, LENGTH = 0x00050000
-    SRAM0 (rwx) : ORIGIN = 0x20000000, LENGTH = 0x00020000
+    SDRAM_RO (rx)  : ORIGIN = 0x60000000, LENGTH = 0x00100000
+    SDRAM_RW (rw)  : ORIGIN = 0x60100000, LENGTH = 0x001CC000
+    ITCM0    (rwx) : ORIGIN = 0x01000000, LENGTH = 0x00050000
+    SRAM0    (rwx) : ORIGIN = 0x20000000, LENGTH = 0x0001FF00
     /* #848/#850 retained diagnostics block (shared::mmio::nvic::RET_BLOCK):
-       SRAM0 TOP band, reserved for no-load. Hardware law (#850): Core 0
-       warm reset CLEARS the SRAM0 mid band (0x2001_8000 pokes read 0 at
-       the next Reset_Handler) while the top band survives (sentinels at
-       0x2001_FF00/0x2001_FFF0 persisted). mc-101-boot's stack lives
-       here (0x2002_0000 growing down), so FULL boots may scramble it --
-       acceptable: full boots reload the image and clear the record by
-       design; the panic record is consumed after the warm auto-reboot.
+       SRAM0 TOP band, reserved for no-load. Survives Core 0 warm reset.
        Nothing is placed here; RET_BLOCK in nvic.rs must equal ORIGIN. */
     RETAINED (rwx) : ORIGIN = 0x2001FF00, LENGTH = 0x00000100
 }
@@ -36,9 +36,9 @@ SECTIONS
         *(.text .text.*)
         *(.rodata .rodata.*)
         . = ALIGN(4);
-    } > SDRAM
+    } > SDRAM_RO
 
-    /* Vector table + ITCM code, relocated from SDRAM load image to 0x0100_0000. */
+    /* Vector table + ITCM code, relocated from SDRAM_RO load image to 0x0100_0000. */
     .itcm : ALIGN(4)
     {
         __sitcm = .;
@@ -46,19 +46,22 @@ SECTIONS
         *(.itcm .itcm.*)
         . = ALIGN(4);
         __eitcm = .;
-    } > ITCM0 AT > SDRAM
+    } > ITCM0 AT > SDRAM_RO
     __siitcm = LOADADDR(.itcm);
 
-    /* Initialized writable data in SDRAM (in-place). */
+    /* Initialized writable data: VMA in SDRAM_RW, read-only LMA in SDRAM_RO
+       so warm resets re-copy pristine initializers cleanly. */
     .data : ALIGN(4)
     {
         __sdata = .;
         *(.data .data.*)
         . = ALIGN(4);
         __edata = .;
-    } > SDRAM
+    } > SDRAM_RW AT > SDRAM_RO
+    __sidata = LOADADDR(.data);
+    __eimage = LOADADDR(.data) + SIZEOF(.data);
 
-    /* Zero-initialized BSS in SDRAM. */
+    /* Zero-initialized BSS in SDRAM_RW. */
     .bss (NOLOAD) : ALIGN(4)
     {
         __sbss = .;
@@ -66,7 +69,7 @@ SECTIONS
         *(COMMON)
         . = ALIGN(4);
         __ebss = .;
-    } > SDRAM
+    } > SDRAM_RW
 
     /DISCARD/ :
     {
@@ -76,4 +79,5 @@ SECTIONS
 }
 
 ASSERT(__eitcm <= 0x01050000, "Core 0 ITCM collides with initial MSP stack (0x0105_0800)");
-ASSERT(__ebss <= 0x602CC000, "Core 0 SDRAM collides with g_bDispDirty / g_abDispBuf0 / IPC pool");
+ASSERT(__eimage <= 0x60100000, "Core 0 load image exceeds 1 MiB (SDRAM_RO)");
+ASSERT(__ebss <= 0x602CC000, "Core 0 SDRAM_RW collides with g_bDispDirty (0x602C_C114) / mc-101-boot (0x6035_65B0)");

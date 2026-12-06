@@ -147,16 +147,6 @@ macro_rules! log {
 const DEV_MODE: u8 = 1;
 
 /// #835 staged reset: `false` = `reboot` answers "Rebooting..." and does
-/// nothing else (proves the RX→dispatch→TX path end-to-end for this
-/// command). `true` = fires the #834 AIRCR key matrix after the reply.
-/// #838: ARMED — the #837 load proved the full chain for `reboot`
-/// (wire trace `reboot\n` intact, `disp:reboot`, `Rebooting...` seen),
-/// so the reset action is now the only unproven link. Evidence of a
-/// landing reset: the host session dies + dmesg detach/attach; if the
-/// console instead answers `ERR reset inert`, the census T digit
-/// (writes fired, 1..4) + A snapshot decode the key/gate law.
-const REBOOT_ARMED: bool = true;
-
 /// Composite debug device: MSC (if0, endpoints move into `msc_run_task` on
 /// the `msc on` command) + CDC-ACM console (if1 comm / if2 data). The
 /// console loop runs beside `usb_dev.run()`.
@@ -295,7 +285,7 @@ async fn console_loop(
     // writes are discarded by the host's toggle reset. Re-greets on
     // every DTR rise (port close/reopen).
     let mut dtr_prev = false;
-    let mut buf = [0u8; 64];
+    let mut buf = [0u8; 512];
     let mut line = [0u8; 128];
     let mut llen = 0usize;
     while usb::bus_configured() {
@@ -395,20 +385,31 @@ async fn dispatch(
             wtx(tx, s.bytes()).await;
         }
         proto::Cmd::Reboot => {
-            // #835: `reboot` is shaped exactly like the proven `peek`
-            // leg — one plain reply through `reply()` — and the reset
-            // action is COMPILED OUT (REBOOT_ARMED = false). Rationale:
-            // every prior reboot build showed no visible effect
-            // anywhere (panel, dmesg, census), so first prove the
-            // command reaches dispatch and the reply reaches the host.
-            // Flip REBOOT_ARMED once "Rebooting..." lands.
-            reply(tx, "Rebooting...\r\n").await;
-            if REBOOT_ARMED {
-                // Never returns; no embassy timers (BusySpin law).
-                busy_wait_ms(300);
+            let m0 = unsafe { core::ptr::read_volatile(0x6035_65B0 as *const u32) };
+            let m1 = unsafe { core::ptr::read_volatile(0x6035_65B4 as *const u32) };
+            let has_loader = m0 == 0x2000_4674 && m1 == 0x8811_F380;
+            reply(
+                tx,
+                if has_loader {
+                    "Rebooting via mc-101-boot...\r\n"
+                } else {
+                    "Rebooting (warm SYSRESETREQ)...\r\n"
+                },
+            )
+            .await;
+            busy_wait_ms(300);
+            if has_loader {
+                let mut lcd = crate::display::LcdCh7::new();
+                lcd.init();
+                lcd.write_line(0, b"REBOOTING TO    ");
+                lcd.write_line(1, b"MC-101-BOOT...  ");
+                lcd.flush();
+                busy_wait_ms(200);
+                crate::usb::force_disconnect();
+                jump_to_bootloader();
+            } else {
                 nvic::mark_reset_try();
-                let snap = nvic::try_sysreset();
-                let _ = snap;
+                let _ = nvic::try_sysreset();
                 loop {
                     core::hint::spin_loop();
                 }
@@ -450,8 +451,9 @@ async fn dispatch(
         }
         proto::Cmd::Peek { addr, words } => {
             // #856 read guard: an unmapped read from Core 0 BusFaults into
-            // fault park (observed: 0x2009_B9C, a Core-1-view SARAM cell —
-            // the Core 0 SARAM window is 0x2008_0000..0x2008_C000). Same
+            // fault park (observed: 7-digit typo 0x0200_9B9C in the unmapped
+            // gap; the true DSP ack cell 0x2008_5B9C sits inside Core 0's
+            // readable SARAM window 0x2008_0000..0x2008_C000). Same
             // allowlist law as poke, plus the read windows proven on HW.
             let allow = |a: u32| {
                 a & 3 == 0
@@ -561,127 +563,6 @@ async fn dispatch(
             lcd.init();
             let mut pwr = crate::power::PowerCtl::new();
             pwr.safe_shutdown(&mut lcd, || {});
-        }
-        proto::Cmd::Bootrom => {
-            // #851 full-remote-loop leg: re-enter the silicon mask
-            // Boot ROM at its reset handler (docs/boot_rom_analysis.md
-            // §3: Mode-4 QSPI boot = header 'BMC ' check -> PLL setup
-            // (idempotent, same config) -> DMA the flashed App0 slot
-            // (= mc-101-boot) into ITCM0 -> ITCM remap -> core soft
-            // reset -> loader -> FRESH SD load -> app). The ROM's own
-            // reset key works from ROM context (it boots production
-            // units), and the jump touches no flash: the ROM only
-            // reads QSPI0 sector 0. Recovery if the chain traps:
-            // power button (panel shows the loader's banners).
-            reply(tx, "OK jumping to boot ROM (full chain)\r\n").await;
-            busy_wait_ms(500);
-            bootrom_jump();
-        }
-        proto::Cmd::Wdtreset => {
-            // #853 escalation Step C: the ROM's BUDW/BUDB protocols are
-            // Renesas Synergy "UD Writer" lineage -> the 0x4005_2000
-            // block is a Synergy WDT (probed: WDCSR=0 idle, WDCNTR=
-            // FFFFFFFF preset, WDSTKIP=0x20 default). Synergy WDT
-            // underflow asserts RESB = full-chip reset (the POR-class
-            // line the #849/#851 laws say owns the real boot chain).
-            // Arm minimal interval, mask interrupts, spin.
-            reply(tx, "OK arming WDT (underflow = chip reset)\r\n").await;
-            let wdt = 0x4005_2000usize;
-            let rdw = |o: usize| unsafe { mmio::reg_read(wdt + o) };
-            let wrw = |o: usize, v: u32| unsafe { mmio::reg_write(wdt + o, v) };
-            wrw(0x04, 0xFFFF_FFFF); // WDCNTR preset
-            wrw(0x08, 1); // WDSTKIP = 1 tick
-            wrw(0x0C, 3); // WDTOR = overflow 3
-            wrw(0x10, 0); // WDSTK = 0
-            wrw(0x00, 0xA600 | 0x20); // WDCSR: key | start
-            let mut s = Sink::new();
-            let _ = write!(s, "armed WDCSR={:08X} WDCNTR={:08X} spin 5s\r\n", rdw(0), rdw(4));
-            wtx(tx, s.bytes()).await;
-            let _mask = nvic::irq_off();
-            busy_wait_ms(5000);
-            // Survived: the WDT never fired; report what latched.
-            let mut s2 = Sink::new();
-            let _ = write!(s2, "WDT survived WDCSR={:08X} WDCNTR={:08X}\r\n", rdw(0), rdw(4));
-            wtx(tx, s2.bytes()).await;
-        }
-        proto::Cmd::Flash { path } => {
-            // #852 self-reload: the true-reset ladder is exhausted
-            // (#853: live AIRCR = core reset only, ROM re-entry dead,
-            // no reset controller, WDT underflow inert) and POR is
-            // the button. So the running image replays mc-101-boot's
-            // load+handoff in software: stream + CRC-verify the C0A
-            // container from the card into SDRAM staging, copy it
-            // over the live image from the ITCM stub, jump.
-            let target = path.unwrap_or("/firmware/mc1r1/MC1R1.C0A");
-            let pp = match parse_path(target) {
-                Some(p) => p,
-                None => {
-                    reply(tx, "ERR bad path\r\n").await;
-                    return;
-                }
-            };
-            reply(tx, "OK flashing (staging)\r\n").await;
-            let staged = flash_stage(sd, &pp).await;
-            match staged {
-                Err(e) => {
-                    let mut s = Sink::new();
-                    let _ = write!(s, "ERR flash: {e}\r\n");
-                    wtx(tx, s.bytes()).await;
-                }
-                Ok(n) => {
-                    let kb = (n / 1024) as u32;
-                    let mut s = Sink::new();
-                    let _ = write!(s, "OK staged {} B (reloading)\r\n", n);
-                    wtx(tx, s.bytes()).await;
-                    busy_wait_ms(500);
-                    let mut lcd = crate::display::LcdCh7::new();
-                    lcd.init();
-                    lcd.write_line(0, b"FLASH: RELOAD   ");
-                    let mut l1 = *b"STAGED 000 KB   ";
-                    l1[7] = b'0' + (kb / 100 % 10) as u8;
-                    l1[8] = b'0' + (kb / 10 % 10) as u8;
-                    l1[9] = b'0' + (kb % 10) as u8;
-                    lcd.write_line(1, &l1);
-                    lcd.flush();
-                    busy_wait_ms(500);
-                    // Diverges: new image takes the core.
-                    unsafe { crate::flash::relocate_and_jump(n) }
-                }
-            }
-        }
-        proto::Cmd::C1Flash { path } => {
-            // #862 hands-free Core 1 deploy: stage the C1A payload
-            // prefix from the card into SDRAM staging, validate the
-            // "QSPI" TOC, and post the C1RELOC record over window A.
-            // Core 1's consumer leg copies its own images (sdram1 from
-            // ITCM1, idm1 via the fixed trampoline page) and enters the
-            // new vectors. Completion signal: the census S word drops
-            // to the new stamp stream.
-            let target = path.unwrap_or("/firmware/mc1r1/MC1R1.C1A");
-            let pp = match parse_path(target) {
-                Some(p) => p,
-                None => {
-                    reply(tx, "ERR bad path\r\n").await;
-                    return;
-                }
-            };
-            reply(tx, "OK c1 staging\r\n").await;
-            match c1_stage_reloc(sd, &pp).await {
-                Ok((idm, sd1)) => {
-                    let mut s = Sink::new();
-                    let _ = write!(
-                        s,
-                        "OK c1 reloc posted (idm {} B, sdram {} B)\r\n",
-                        idm, sd1
-                    );
-                    wtx(tx, s.bytes()).await;
-                }
-                Err(e) => {
-                    let mut s = Sink::new();
-                    let _ = write!(s, "ERR c1flash: {e}\r\n");
-                    wtx(tx, s.bytes()).await;
-                }
-            }
         }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
@@ -1059,139 +940,6 @@ async fn send_file(
     }
 }
 
-/// #852: stream + verify the C0A container on the card into the SDRAM
-/// staging band (see `crate::flash`). SD guard scoped to this fn: it
-/// is released before the caller's diverging jump.
-async fn flash_stage(sd: &'static SharedSd, pp: &PathParts<'_>) -> Result<usize, &'static str> {
-    let g = sd.lock().await;
-    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
-    let vol = open_vol_ok(&vm).map_err(|_| "vol")?;
-    let mut dir = vol.open_root_dir().map_err(|_| "root")?;
-    for d in pp.dirs.iter().take(pp.ndirs) {
-        let d: &str = *d;
-        dir = dir.open_dir(d).map_err(|_| "dir")?;
-    }
-    let mut f = dir
-        .open_file_in_dir(pp.file, Mode::ReadOnly)
-        .map_err(|_| "open")?;
-    crate::flash::stage_image(&mut f)
-}
-
-/// #862 hands-free Core 1 deploy: stream the C1A prefix (header + TOC +
-/// `idm1` + `sdram1` payloads) into `flash::STG`, validate the "QSPI"
-/// TOC, and post the C1RELOC record. Returns the payload lengths.
-async fn c1_stage_reloc(
-    sd: &'static SharedSd,
-    pp: &PathParts<'_>,
-) -> Result<(usize, usize), &'static str> {
-    // Covers header+TOC, a 256 KiB `idm1.bin` (the #862 tramp page is
-    // inside it), and a 64 KiB `sdram1.bin` — the real payloads are
-    // far smaller; this is a ceiling, not a read-ahead requirement.
-    const PREFIX: usize = 0x0005_0000;
-    const QSPI_TAG: u32 = 0x4950_5351; // "QSPI" LE
-    let g = sd.lock().await;
-    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
-    let vol = open_vol_ok(&vm).map_err(|_| "vol")?;
-    let mut dir = vol.open_root_dir().map_err(|_| "root")?;
-    for d in pp.dirs.iter().take(pp.ndirs) {
-        let d: &str = *d;
-        dir = dir.open_dir(d).map_err(|_| "dir")?;
-    }
-    let f = dir
-        .open_file_in_dir(pp.file, Mode::ReadOnly)
-        .map_err(|_| "open")?;
-    let mut total = 0usize;
-    let mut chunk = [0u8; 4096];
-    while total < PREFIX {
-        crate::time::wd_pet(); // multi-second card leg
-        let want = chunk.len().min(PREFIX - total);
-        let n = f.read(&mut chunk[..want]).map_err(|_| "read")?;
-        if n == 0 {
-            break; // short file: TOC validation below gates it
-        }
-        // SAFETY: STG.. is the reserved staging band (flash.rs docs);
-        // the payloads land inside PREFIX and are validated before use.
-        unsafe {
-            let p = (crate::flash::STG + total) as *mut u8;
-            for i in 0..n {
-                core::ptr::write_volatile(p.add(i), chunk[i]);
-            }
-        }
-        total += n;
-    }
-    if total < 0x100 {
-        return Err("short");
-    }
-    let rd = |o: usize| unsafe { mc1r1_shared::mmio::reg_read(crate::flash::STG + o) };
-    let qspi_off = if rd(0x20) == QSPI_TAG {
-        0x20
-    } else if rd(0x00) == QSPI_TAG {
-        0x00
-    } else {
-        return Err("toc magic");
-    };
-    if rd(qspi_off + 0x08) != 32 {
-        return Err("toc entry");
-    }
-    let num = rd(qspi_off + 0x0C);
-    if num == 0 || num > 6 {
-        return Err("toc count");
-    }
-    // TOC entry: 16-byte NUL-padded name, file_off at +16 (relative to
-    // the "QSPI" header), file_len at +20 (loader.rs law).
-    const IDM_W0: u32 = 0x316D_6469; // "idm1"
-    const BIN_W1: u32 = 0x6E69_622E; // ".bin"
-    const SDR_W0: u32 = 0x6172_6473; // "sdra"
-    const SDR_W1: u32 = 0x622E_316D; // "m1.b"
-    const SDR_W2: u32 = 0x0000_6E69; // "in"
-    let mut idm: Option<(usize, usize)> = None;
-    let mut sd1: Option<(usize, usize)> = None;
-    for i in 0..num as usize {
-        let e = qspi_off + 0x10 + i * 32;
-        let (w0, w1, w2) = (rd(e), rd(e + 4), rd(e + 8));
-        let off = qspi_off + rd(e + 16) as usize;
-        let len = rd(e + 20) as usize;
-        if w0 == IDM_W0 && w1 == BIN_W1 {
-            idm = Some((off, len));
-        } else if w0 == SDR_W0 && w1 == SDR_W1 && w2 == SDR_W2 {
-            sd1 = Some((off, len));
-        }
-    }
-    let (idm_off, idm_len) = idm.ok_or("no idm1")?;
-    let (sd_off, sd_len) = sd1.ok_or("no sdram1")?;
-    if idm_len == 0 || idm_len > 0x0004_0000 || sd_len == 0 || sd_len > 0x0010_0000 {
-        return Err("toc length");
-    }
-    if idm_off + idm_len > total || sd_off + sd_len > total {
-        return Err("toc range");
-    }
-    // Post the reloc record; the window breathes (stamps drain), so
-    // retry for ~2 s before declaring the consumer dead.
-    let rec = [
-        mc1r1_shared::ipc::C1RELOC_MAGIC,
-        crate::flash::STG as u32,
-        idm_off as u32,
-        idm_len as u32,
-        sd_off as u32,
-        sd_len as u32,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-    ];
-    let q = mc1r1_shared::ipc::StockQ::window_a();
-    for _ in 0..2000 {
-        crate::time::wd_pet();
-        if unsafe { q.post_batch(&rec).is_some() } {
-            return Ok((idm_len, sd_len));
-        }
-        busy_wait_ms(1);
-    }
-    Err("window full")
-}
-
 /// Drain `n` payload bytes (frame resync path).
 /// Bulk-OUT byte stream over whole packets (#828 protocol law): a
 /// `send` frame's 8-byte header and its payload share one host write,
@@ -1259,26 +1007,44 @@ impl<'r, 'a> PktStream<'r, 'a> {
 
 // Packet-spanning frame streaming lives in `PktStream` (#828).
 
-/// Re-enter the mask Boot ROM (#851): mask interrupts, load the ROM's
-/// own initial MSP (`boot_rom_analysis.md` §2 vector[0] = `0x0106_0000`,
-/// ITCM scratch ABOVE our ITCM0 code band), branch to its Reset_Handler
-/// (`vector[1] = 0x0120_00D1`). The ROM then runs the production Mode-4
-/// chain: 'BMC ' header check, PLL (same config, idempotent), App0 slot
-/// (= mc-101-boot) DMA'd into ITCM0, ITCM remap to 0, core soft reset
-/// -> loader -> fresh SD image load. Diverging: our SDRAM image dies
-/// when the ROM overwrites ITCM0; only the power button returns here
-/// (or the loader boots whatever the card holds).
-fn bootrom_jump() -> ! {
+/// Re-enter the resident `mc-101-boot` SD bootloader at `0x6035_65B1`
+/// (Thumb) in SDRAM.
+///
+/// Stock App0 loads `App1_Main` + `mc-101-boot` into SDRAM at boot;
+/// `mc-101-boot`'s position-independent `Reset_Handler` stub, `.itcm`
+/// payload, and `.data` initializer remain intact at `0x6035_65B0`
+/// (well above `mc1r1-core0`'s `0x6000_0000..0x6010_0000` band).
+/// Branching to `0x6035_65B1` cleanly re-copies `mc-101-boot` into
+/// ITCM0/SRAM0, re-probes the panel and SD card, and reloads both
+/// `MC1R1.C0A` and `MC1R1.C1A` from the SD card.
+fn jump_to_bootloader() -> ! {
     unsafe {
+        core::arch::asm!("cpsid i", "dsb", "isb", options(nomem, nostack));
+        // Disable SysTick (CTRL + LOAD).
+        core::ptr::write_volatile(0xE000_E010 as *mut u32, 0);
+        core::ptr::write_volatile(0xE000_E014 as *mut u32, 0);
+        // Clear all NVIC enables (ICER0..2) and pending bits (ICPR0..2).
+        for off in [0xE000_E180usize, 0xE000_E184, 0xE000_E188] {
+            core::ptr::write_volatile(off as *mut u32, 0xFFFF_FFFF);
+        }
+        for off in [0xE000_E280usize, 0xE000_E284, 0xE000_E288] {
+            core::ptr::write_volatile(off as *mut u32, 0xFFFF_FFFF);
+        }
+        // Hold Core 1 in reset so mc-101-boot can cleanly reload MC1R1.C1A.
+        let rst = core::ptr::read_volatile(0x4005_4028 as *const u32);
+        core::ptr::write_volatile(0x4005_4028 as *mut u32, rst & !1);
         core::arch::asm!(
-            "cpsid i",
+            "msr control, {zero}",
+            "isb",
+            "msr basepri, {zero}",
+            "msr msp, {sp}",
             "dsb",
             "isb",
-            "msr msp, {sp}",
-            "isb",
+            "cpsie i",
             "bx {entry}",
-            sp = in(reg) 0x0106_0000u32,
-            entry = in(reg) 0x0120_00D1u32,
+            zero = in(reg) 0u32,
+            sp = in(reg) 0x0105_0800u32,
+            entry = in(reg) 0x6035_65B1u32,
             options(nostack, noreturn),
         );
     }

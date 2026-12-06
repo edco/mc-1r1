@@ -24,7 +24,7 @@ const CORE0_SRAM_LIMIT: u32 = 0x2002_0000; // Strictly below Core 1 SRAM (0x2002
 const CORE1_ITCM_START: u32 = 0x0110_0000;
 const CORE1_ITCM_LIMIT: u32 = 0x0114_0000; // 256 KiB ITCM1 limit
 const CORE1_SRAM_START: u32 = 0x2002_0000; // Strictly above Core 0 SRAM
-const CORE1_SRAM_LIMIT: u32 = 0x200A_9000; // Below Core 1 initial MSP (0x200A_91C8)
+const CORE1_SRAM_LIMIT: u32 = 0x2008_0000; // Strictly below 0x2008_0000+ shared contract cells & stack (0x200A_91C8)
 const CORE1_SDRAM_START: u32 = 0x6100_0000;
 const CORE1_SDRAM_LIMIT: u32 = 0x6170_0000; // Strictly below upper BSS / wave RAM (0x6180_0000)
 
@@ -106,8 +106,6 @@ fn run() -> Result<(), String> {
             ".text",
             "-j",
             ".data",
-            "-j",
-            ".tramp",
         ],
     )?;
     objcopy_bin(&core1_elf_path, &sdram1_bin_path, &["-j", ".sdram"])?;

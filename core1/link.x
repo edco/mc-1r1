@@ -2,18 +2,20 @@
  * idm1.bin @ 0x0110_0000 and sdram1.bin @ 0x6100_0000).
  *
  * Drop-in compatibility constraints enforced here:
- * - ITCM1 (0x0110_0000, 256 KiB): 32-byte zero header at +0x00, Cortex-M4
- *   vector table at +0x20 (MSP = 0x200A_91C8).
- * - SRAM1 (0x2002_0000..0x200A_9000): strictly above Core 0's SRAM
- *   (0x2000_0000..0x2001_FFFF) and below Core 1's initial stack (0x200A_91C8).
- * - SDRAM1 (0x6100_0000..0x6170_0000): 32-byte zero header at +0x00, entry at
- *   +0x20, strictly below wave RAM (0x6180_0000).
+ * - ITCM1 (0x0110_0000, 256 KiB): Cortex-M4 vector table at 0x0110_0000
+ *   (MSP = 0x200A_91C8) and hot code/ISRs.
+ * - SRAM1 (0x2002_0000..0x2008_0000, 384 KiB): strictly above Core 0's SRAM
+ *   (0x2000_0000..0x2001_FFFF) and strictly below the 0x2008_0000+ shared
+ *   contract cells (sram.rs, CMD_RING, DSP ack/desc blocks) and Core 1 stack
+ *   (0x200A_91C8).
+ * - SDRAM1 (0x6100_0000..0x6170_0000): entry at 0x6100_0000, strictly below
+ *   wave RAM (0x6180_0000).
  */
 
 MEMORY
 {
     ITCM1  (rx)  : ORIGIN = 0x01100000, LENGTH = 0x00040000
-    SRAM1  (rwx) : ORIGIN = 0x20020000, LENGTH = 0x00089000
+    SRAM1  (rwx) : ORIGIN = 0x20020000, LENGTH = 0x00060000
     SDRAM1 (rwx) : ORIGIN = 0x61000000, LENGTH = 0x00700000
 }
 
@@ -44,14 +46,6 @@ SECTIONS
     __sidata = LOADADDR(.data);
     __eitcm = LOADADDR(.data) + SIZEOF(.data);
 
-    /* Relocation trampoline (#862): fixed at the ITCM1 top page, far
-     * outside the copied payload range [0x01100000, 0x0113FC00), so it
-     * survives its own copy loop and jumps the new vectors. */
-    .tramp 0x0113FC00 :
-    {
-        KEEP(*(.tramp .tramp.*))
-    } > ITCM1
-
     .bss (NOLOAD) : ALIGN(4)
     {
         __sbss = .;
@@ -78,6 +72,5 @@ SECTIONS
 }
 
 ASSERT(__eitcm <= 0x01140000, "Core 1 ITCM (idm1.bin) overflows 256 KiB");
-ASSERT(__eitcm <= 0x0113FC00, "Core 1 ITCM payload reaches the #862 reloc trampoline page");
-ASSERT(__sdata >= 0x20020000 && __ebss <= 0x200A9000, "Core 1 SRAM collides with Core 0 or stack");
+ASSERT(__sdata >= 0x20020000 && __ebss <= 0x20080000, "Core 1 SRAM collides with Core 0 or 0x2008_0000+ shared contract cells");
 ASSERT(__esdram <= 0x61700000, "Core 1 SDRAM (sdram1.bin) collides with upper BSS / wave RAM");

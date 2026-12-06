@@ -788,3 +788,26 @@ the whole SPM/devblock/kernel stack.
 4. `read_raw(0x3D000, 0x6100_0000, 0x389A3C)` — DMA destination may be SDRAM1 directly
    (loader itself CPU-copies into the `0x0C00_0000` window = same SDRAM1).
 5. `release_core1()` per §7.1 (`[0x4110_0010]=5` → bit31 → `0x16`).
+
+
+## 9. Hardware-Verified Dual-Core Bring-Up Summary (2026-11-22)
+
+Confirmed on real Roland MC-101 hardware (`"Hello, MC-1R1!"` on row 0, `"Hello from C1!"` on row 1 — exercising all 4 execution sections: Core 0 SDRAM, Core 0 ITCM0, Core 1 ITCM1, Core 1 SDRAM1):
+
+1. **16×2 LCD + Backlight (Core 0, Ch7 `0x4002_2C00`):**
+   - Backlight: `*(0x4002_676C) = 0x806`, `0x4002_5028` bits 1 & 5 = 1, `0x4002_5300` bit 1 = 0 and bit 9 = 1 (steady ON).
+   - Ch7 clock & pinmux: `*(0x4002_9504) = 3`, `0x4002_657C/6578 = 0x803`, `0x4002_6574/656C = 0x800`, `0x4002_6570 = 0x806`, `bitband(0x4002_6218, 0x1B) = 1`.
+   - Ch7 config: `desc[0] = 0x0147` written last; status poll on `0x4002_2C04` **bits 8 & 9 (`0x100`/`0x200`)**; RS GPIO bit-band `0x424C_4374` (`0` = cmd, `1` = data).
+2. **QSPI1 (`0x4003_2000`, bit-band `0x4264_0000`) Pure-PIO `0x0B` Fast Read:**
+   - Must enable controller: `*(0x4264_0000) = 1`, wait `*(0x4264_0010) != 0` (`App1 0x6001_FFAE`).
+   - Push `0x0B` + 24-bit addr + dummy byte to `0x4003_2050`, set `*(0x4264_09A8) = 1`, then push a kick byte (`0x00`) to `0x4003_2050` (`App1 0x6001_FABA`) to start shifting.
+   - `RPG69_C1A_up.bin` TOC `file_off` values are **relative to `"QSPI"` at `+0x20`** (`App1 0x6009_A668` adds `+0x20`). `idm1.bin` starts directly with the Cortex-M4 vector table at `0x0110_0000`; `sdram1.bin` starts directly at `0x6100_0000`.
+3. **Core 1 ARM Reset Release (CORRECTION to §7.1):**
+   - `0x4110_0010` is the DSP/SMC1 engine, NOT Core 1 ARM reset.
+   - Actual Core 1 ARM reset release is `App1` ITCM0 kernel `0x0101_0E10` (called via veneer `0x6001_A8F0`):
+     - `*(0x4005_1054) = 1`
+     - `*(0x4005_1058) &= ~1`
+     - `*(0x4005_4028) &= ~1` (assert Core 1 reset)
+     - `*(0x4005_4028) |= 1` (release Core 1 reset)
+4. **`RPG69_C0A_up.bin` Packaging:**
+   - Payload length must be **16-byte aligned** for `App0_UPD`.

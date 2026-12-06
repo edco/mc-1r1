@@ -18,7 +18,7 @@
 //! - NOP fill source word `0x10001` (NOP pair `1 | 1<<0x10`), capacity
 //!   `0x21`, chunk `0xFFF`, ctl clear `0x7BFFF000`.
 //!
-//! Ack leg: RAM word `0x2009_B9C` **bit 4** is the DSP→core0 handshake
+//! Ack leg: RAM word `0x2008_5B9C` **bit 4** is the DSP→core0 handshake
 //! (cell in [`crate::sram::DSP_ACK_WORD`]).
 
 use crate::ipc::dsb;

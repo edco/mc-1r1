@@ -14,6 +14,7 @@
 //! slot maps to is *not* static in the corpus — the kick helpers take the
 //! vector directly ([`stir`]), and slot bookkeeping lives in Phase 5 code.
 
+#[cfg(target_arch = "arm")]
 use core::arch::asm;
 
 /// NVIC software trigger register (CORTEX_E0000000 aperture).
@@ -260,8 +261,9 @@ pub fn record_panic(msp: u32, file: u32, line: u32, msg: &[u8]) {
     ret_write(RET_PANIC_LINE, line);
     ret_write(RET_PANIC_CFSR, rd(0x28));
     ret_write(RET_PANIC_HFSR, rd(0x2C));
-    ret_write(RET_PANIC_BFAR, rd(0x30));
+    // ARMv7-M SCB: 0x30 = DFSR, 0x34 = MMFAR, 0x38 = BFAR.
     ret_write(RET_PANIC_MMAR, rd(0x34));
+    ret_write(RET_PANIC_BFAR, rd(0x38));
     let n = msg.len().min(64);
     ret_write(RET_PANIC_MSGLEN, n as u32);
     for i in 0..16 {
@@ -328,38 +330,40 @@ pub fn panic_dump() -> Option<PanicDump> {
     })
 }
 
-/// Fire the proven reset words AND the byte-swapped-key variants, spinning
-/// ~0.2 M cycles after each, snapshotting AIRCR + a step marker after
-/// every write (`RET_RESET_TRY` = 0xA1..0xA4 = how far the sequence got:
-/// a landing reset shows `0` at the next boot, a full 0xA4 means ALL
-/// words were rejected). #834: hardware `peek E000ED0C` reads
-/// VECTKEYSTAT = `0xFA05` (NOT the ARM-standard `0x05FA`) — this SCB
-/// appears to check a byte-swapped key, so the standard-key writes
-/// (Boot ROM `0x05FA0005`, kernel `…05FA0304`) may all be silently
-/// REJECTED; the swapped pair `0xFA050005` / RMW `…FA050304` tests that
-/// law. Returns the final AIRCR read-back.
+/// Request a Cortex-M4 warm reset via `SCB->AIRCR` (`0xE000_ED0C`).
+///
+/// ARMv7-M architecture law (§B3.2.6): `AIRCR` always reads `VECTKEYSTAT =
+/// 0xFA05` in bits `[31:16]`, and requires `VECTKEY = 0x05FA` on writes.
+/// Writes the Boot ROM handoff word (`0x05FA_0005`: VECTKEY | VECTRESET |
+/// SYSRESETREQ) followed by the kernel RMW form (`(v & 0x0000_F8FF) |
+/// 0x05FA_0304`, preserving non-PRIGROUP bits and stamping PRIGROUP=3 |
+/// SYSRESETREQ). Returns the final AIRCR read-back if the reset is inert.
 #[inline(always)]
 pub fn try_sysreset() -> u32 {
     let _saved = irq_off();
-    for (i, w) in [AIRCR_SYSRESETREQ, 0xFA05_0005u32].iter().enumerate() {
-        unsafe {
-            core::ptr::write_volatile(SCB_AIRCR as *mut u32, *w);
-            core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-            for _ in 0..200_000u32 {
-                core::hint::spin_loop();
-            }
-            // Kernel-style RMW with the same key: preserve PRIGROUP
-            // region, stamp PRIGROUP 0x300 | SYSRESETREQ.
-            let v = core::ptr::read_volatile(SCB_AIRCR as *const u32);
-            let key = *w & 0xFFFF_0000;
-            core::ptr::write_volatile(SCB_AIRCR as *mut u32, (v & 0x0F8F_FFFF) | key | 0x0304);
-            core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-            for _ in 0..200_000u32 {
-                core::hint::spin_loop();
-            }
+    unsafe {
+        // 1. Boot ROM handoff word (0x05FA_0005).
+        core::ptr::write_volatile(SCB_AIRCR as *mut u32, AIRCR_SYSRESETREQ);
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        for _ in 0..200_000u32 {
+            core::hint::spin_loop();
         }
         ret_write(RET_AIRCR_SNAP, aircr_read());
-        ret_write(RET_RESET_TRY, 0xA0 + i as u32 + 1);
+        ret_write(RET_RESET_TRY, 0xA1);
+
+        // 2. Kernel-style RMW: clear VECTKEYSTAT [31:16] and PRIGROUP [10:8],
+        //    stamp VECTKEY (0x05FA) | PRIGROUP (0x300) | SYSRESETREQ (0x4).
+        let v = core::ptr::read_volatile(SCB_AIRCR as *const u32);
+        core::ptr::write_volatile(
+            SCB_AIRCR as *mut u32,
+            (v & 0x0000_F8FF) | 0x05FA_0304,
+        );
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        for _ in 0..200_000u32 {
+            core::hint::spin_loop();
+        }
+        ret_write(RET_AIRCR_SNAP, aircr_read());
+        ret_write(RET_RESET_TRY, 0xA2);
     }
     aircr_read()
 }

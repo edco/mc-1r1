@@ -12,7 +12,7 @@
 //!   0x0112D6C4, census 34/33 refs — hot): full fire/ack ordering CLOSED
 //!   2026-12-04 via #337 read-through — see [`mailbox_fire`] (ctl word
 //!   `cmd | ack<<0x1c | 0xC0000000`, strobe lane pair, ack word
-//!   `0x2009_B9C` bit-0 leg).
+//!   `0x2008_5B9C` bit-0 leg).
 
 use crate::ipc::{dmb, dsb};
 use crate::memmap::KERNEL_CTL_BASE;
@@ -119,7 +119,7 @@ pub enum Port {
 ///
 /// ```text
 /// 1. spin while (ctl & 0x8000_0000) — vendor yields via IpcTxBytes(ctx, 0x28, 1)
-/// 2. if ack_wait: pre-clear ack word 0x2009_B9C &= ~1
+/// 2. if ack_wait: pre-clear ack word 0x2008_5B9C &= ~1
 /// 3. ctl word = cmd | ack_wait << 0x1c | 0xC000_0000
 /// 4. port B: strobe(+0x50) = port_word; ctl(+0x54) = ctl word
 ///    port A: ctl(+0x44) = ctl word; strobe(+0x40) = port_word

@@ -17,7 +17,6 @@ mod crc32;
 mod display;
 mod dmac;
 mod fs;
-mod flash;
 mod hal;
 mod loader;
 mod msc;
@@ -62,6 +61,9 @@ extern "C" {
     static __sitcm: u32;
     static __eitcm: u32;
     static __siitcm: u32;
+    static __sidata: u32;
+    static mut __sdata: u32;
+    static mut __edata: u32;
     static mut __sbss: u32;
     static mut __ebss: u32;
 }
@@ -150,10 +152,9 @@ pub unsafe extern "C" fn Reset_Entry() {
 pub unsafe extern "C" fn Reset_Handler() -> ! {
     // 0. Retained-RAM diagnostics (#848/#850): boot count chain +
     //    SafeMode (previous session died before its census heartbeat).
-    //    The block lives at the SRAM0 TOP band: hardware law (#850) is
-    //    that warm reset clears the mid band and preserves the top.
+    //    Compute `safe` now, and store into `SAFE_MODE` AFTER `.bss` zero-init
+    //    so the `.bss` wipe does not clobber it.
     let safe = mc1r1_shared::mmio::nvic::boot_tick();
-    SAFE_MODE.store(safe, core::sync::atomic::Ordering::Relaxed);
 
     // 1. Copy vector table + ITCM code from SDRAM load image to 0x0100_0000.
     let mut src = &__siitcm as *const u32;
@@ -165,13 +166,27 @@ pub unsafe extern "C" fn Reset_Handler() -> ! {
         dst = dst.add(1);
     }
 
-    // 2. Zero-initialize .bss in SDRAM.
+    // 2. Copy initialized .data from SDRAM_RO load image to SDRAM_RW so warm
+    //    resets restore pristine non-zero statics.
+    let mut dsrc = &__sidata as *const u32;
+    let mut ddst = &raw mut __sdata;
+    let dend = &raw mut __edata;
+    while ddst < dend {
+        core::ptr::write_volatile(ddst, core::ptr::read_volatile(dsrc));
+        dsrc = dsrc.add(1);
+        ddst = ddst.add(1);
+    }
+
+    // 3. Zero-initialize .bss in SDRAM_RW.
     let mut bss = &raw mut __sbss;
     let bss_end = &raw mut __ebss;
     while bss < bss_end {
         core::ptr::write_volatile(bss, 0);
         bss = bss.add(1);
     }
+
+    // Publish SafeMode flag now that `.bss` is initialized.
+    SAFE_MODE.store(safe, core::sync::atomic::Ordering::Relaxed);
 
     // 3. Enable FPU (CP10/CP11 + lazy stacking) before any hard-float code.
     enable_fpu();
@@ -249,10 +264,10 @@ async fn display_task(mut lcd: LcdCh7) {
     }
 }
 
-/// 4 hex digits of `v` into `buf[at..at+4]`.
+/// 4 hex digits of `v` (big-endian / MSB first) into `buf[at..at+4]`.
 fn hex4(v: u32, buf: &mut [u8; COLS], at: usize) {
-    for i in (0..4).rev() {
-        let n = ((v >> (4 * i)) & 0xF) as u8;
+    for i in 0..4 {
+        let n = ((v >> (4 * (3 - i))) & 0xF) as u8;
         buf[at + i] = n + if n < 10 { b'0' } else { b'A' - 10 };
     }
 }
@@ -328,7 +343,9 @@ async fn c1_probe_task() {
     send_trace(b"T:PROBE").await;
     for _ in 0..10 {
         let buf = fmt_c1_status();
-        let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 1, len: COLS, buf });
+        DISPLAY_CH
+            .send(DisplayCmd::WriteLine { row: 1, len: COLS, buf })
+            .await;
         Timer::after_millis(1000).await;
     }
 }
@@ -345,25 +362,12 @@ async fn core1_ipc_task() {
     let mut rec = [0u32; 12];
     let mut stock_seq: u32 = 0;
     let mut stock_ok = true;
-    // #862: after a Core 1 relocation the stamp counter restarts; the
-    // ack record opens a grace window so the restart reads as healthy.
-    let mut reloc_grace = false;
     loop {
         crate::time::wd_pet();
         if let Some(w0) = unsafe { stockq.recv(&mut rec) } {
-            if w0 == mc1r1_shared::ipc::C1RELOC_MAGIC {
-                // This record belongs to Core 1: the census never owns
-                // it — re-post it for Core 1's consumer leg.
-                unsafe { stockq.post_batch(&rec) };
-            } else if w0 == mc1r1_shared::ipc::C1ACK_MAGIC {
-                reloc_grace = true;
-            } else {
-                let batch_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1));
-                stock_ok = batch_ok
-                    && (reloc_grace || stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
-                reloc_grace = false;
-                stock_seq = w0;
-            }
+            let batch_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1));
+            stock_ok = batch_ok && (stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
+            stock_seq = w0;
         }
         // Every ~10 s paint the console/USB census on row 1:
         // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ is the #861
@@ -487,26 +491,20 @@ async fn core1_ipc_task() {
             let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: l0 }).await;
         }
         // CH2 boot-completion ack leg (cross_core §12.4: "Peer posts
-        // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): when Core 1
-        // raises its C-lane request bit0, post our peer marker.
-        // Gated on the greeting (probe session law): this is Core 0's
-        // FIRST touch of the 0x4005_9000 lane window, so it must never
-        // ride the first poll batch — a bus fault here pre-display looks
-        // like a dead executor. The mailbox (0x0114_0800) is the proven
-        // channel; greet first, handshake second.
-        if C1_GREETED.load(Ordering::Relaxed) {
-            unsafe {
-                if mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_C0)
-                    & mc1r1_shared::mmio::ipc_lanes::HSK_REQUEST
-                    != 0
-                    && mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_D0)
-                        < mc1r1_shared::mmio::ipc_lanes::HSK_MARKER
-                {
-                    mc1r1_shared::mmio::reg_write(
-                        mc1r1_shared::mmio::ipc_lanes::HSK_D0,
-                        mc1r1_shared::mmio::ipc_lanes::HSK_MARKER,
-                    );
-                }
+        // D0 = 0x1A4; IpcHandshakeD0Spin clears boot hsk"): respond as soon
+        // as Core 1 raises HSK_C0 bit0 (must NOT wait for C1_GREETED,
+        // because Core 1 waits for HSK_D0 before posting its greeting).
+        unsafe {
+            if mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_C0)
+                & mc1r1_shared::mmio::ipc_lanes::HSK_REQUEST
+                != 0
+                && mc1r1_shared::mmio::reg_read(mc1r1_shared::mmio::ipc_lanes::HSK_D0)
+                    < mc1r1_shared::mmio::ipc_lanes::HSK_MARKER
+            {
+                mc1r1_shared::mmio::reg_write(
+                    mc1r1_shared::mmio::ipc_lanes::HSK_D0,
+                    mc1r1_shared::mmio::ipc_lanes::HSK_MARKER,
+                );
             }
         }
         // SAFETY: HelloMailbox is at fixed shared SRAM 0x0114_0800 and accessed
@@ -521,7 +519,7 @@ async fn core1_ipc_task() {
             // the exact protocol words instead of blanking the row.
             let mut line = [b' '; COLS];
             if len == 0 {
-                let mut l = *b"C1 PHNTM SEQ=00 ";
+                let mut l = *b"C1 PHNTM S=0000 ";
                 let (seq, ack, mlen) = unsafe {
                     (
                         mc1r1_shared::mmio::reg_read(
@@ -535,7 +533,7 @@ async fn core1_ipc_task() {
                         ),
                     )
                 };
-                hex4(seq, &mut l, 12);
+                hex4(seq, &mut l, 11);
                 let _ = (ack, mlen);
                 line = l;
             } else {
@@ -876,6 +874,7 @@ fn kernel_main() -> ! {
         unsafe {
             mc1r1_shared::boot::publish_anchors();
             mc1r1_shared::boot::seed_core1_ipc_base();
+            mc1r1_shared::mmio::ipc_queue::zero_windows();
             mc1r1_shared::mmio::reg_write(
                 mc1r1_shared::sram::CORE1_TICK_RATE,
                 p.clocks.sysclk_hz(),
@@ -922,8 +921,8 @@ unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     #[inline(always)]
     fn hex8(v: u32, buf: &mut [u8], at: usize) {
-        for i in (0..8).rev() {
-            buf[at + i] = HEX[((v >> (4 * i)) & 0xF) as usize];
+        for i in 0..8 {
+            buf[at + i] = HEX[((v >> (4 * (7 - i))) & 0xF) as usize];
         }
     }
     // Reads of 0xE000_EDxx are always safe on Cortex-M4; the stacked frame
@@ -941,7 +940,7 @@ unsafe fn fault_banner(sp: *const u32, tag: &[u8; 16]) {
     // set, else MMFAR) and the stacked PC every ~2 s, so both critical
     // words are readable on the two available rows.
     let mut l1 = *b"ADDR=00000000   ";
-    hex8(far, &mut l1, 6);
+    hex8(far, &mut l1, 5);
     let mut lpc = *b"PC =00000000    ";
     hex8(pc, &mut lpc, 4);
     lcd.write_line(1, &l1);
@@ -970,14 +969,14 @@ fn fault_park() -> ! {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     #[inline(always)]
     fn hex8(v: u32, buf: &mut [u8], at: usize) {
-        for i in (0..8).rev() {
-            buf[at + i] = HEX[((v >> (4 * i)) & 0xF) as usize];
+        for i in 0..8 {
+            buf[at + i] = HEX[((v >> (4 * (7 - i))) & 0xF) as usize];
         }
     }
     let far = FAULT_FAR.load(Ordering::Relaxed);
     let pc = FAULT_PC.load(Ordering::Relaxed);
     let mut l1 = *b"ADDR=00000000   ";
-    hex8(far, &mut l1, 6);
+    hex8(far, &mut l1, 5);
     let mut lpc = *b"PC =00000000    ";
     hex8(pc, &mut lpc, 4);
     let mut lcd = LcdCh7::new();
@@ -1106,7 +1105,7 @@ fn panic(info: &PanicInfo) -> ! {
     // Row 1: this boot's count + retained panic-record presence. The
     // dump is read over the console (`dump`) after the auto-reboot.
     let mut l1 = *b"BOOT=0000     -P";
-    hex4(mc1r1_shared::mmio::nvic::boot_count(), &mut l1, 6);
+    hex4(mc1r1_shared::mmio::nvic::boot_count(), &mut l1, 5);
     l1[14] = b'-';
     l1[15] = if mc1r1_shared::mmio::nvic::panic_dump().is_some() { b'P' } else { b'-' };
     lcd.write_line(1, &l1);

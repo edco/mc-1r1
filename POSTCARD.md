@@ -397,45 +397,23 @@ with the host tools `tools/serial_send.py` (file push) and
    `poke`/`peek` round-trip are the cheap "which image am I talking
    to" check after every deploy. RAM contents identical across a
    "boot" (same word at a scratch address) = the same image ran.
-4. **Self-reload deploy law (#852/#852b, proven on v0.3.0)**: the
-   standard deploy is `flash [path]` (default `/firmware/mc1r1/
-   MC1R1.C0A`): the running image streams + CRC-verifies the card
-   container into SDRAM staging (`0x6010_0000`), relocates over the
-   live image from the ITCM stub, and enters via the loader handoff
-   law: `bx (0x6000_0000|1)` — payload offset 0 is `.text.entry`
-   CODE, NOT a vector table (vectors live in ITCM; reading SP/PC
-   from payload base jumps to garbage, the #852b bug) — with
-   `MSP = 0x0105_0800`, SysTick off, NVIC ICER0/1/2 cleared,
-   BASEPRI 0. A bad image => retained panic dump + SafeMode park
-   (#848/#850); `poweroff` + button = loader-level escape.
-5. **Warm-reboot law (#849, user-confirmed)**: console `reboot`
-   (AIRCR SYSRESETREQ, swapped key) resets **Core 0 only**: the core
-   re-enters `Reset_Handler` on the RAM/ITCM image, USB re-enumerates
-   (detach+attach — what the #838 test observed), but the Boot ROM,
-   App0, and mc-101-boot NEVER run: the SD card is never re-read and
-   flash is never touched. Consequences: deploying a pushed image
-   requires a FULL boot = SCI soft power-off (`poweroff` command,
-   safe_shutdown, mc-101-boot off-switch law) + panel power button;
-   census `B` boot-count increments on warm resets (SRAM0 survives);
-   "ver answers old stamp after reboot" = core warm reset, not a
-   loader fault. The remote deploy loop: build -> push -> `poweroff`
-   -> user presses power -> `ver`.
-6. **Console-read discipline**: replies stream only while a reader
+4. **Full bootloader reboot law (proven on v0.3.7)**: `mc-101-boot` is
+   appended to stock `App1_Main` at **`0x6035_65B0`** in SDRAM, and its
+   position-independent `Reset_Handler` stub (`4674 2000 F380 8811 ...`),
+   `.itcm` image, and `.data` initializer remain intact there because
+   `mc1r1-core0` is linker-guarded strictly below `0x602C_C000`. Console
+   `reboot` verifies the `0x6035_65B0` signature, disconnects USB, disables
+   SysTick and NVIC IRQs, holds Core 1 in reset (`0x4005_4028 &= !1`), and
+   branches to **`0x6035_65B1`**. `mc-101-boot` re-runs cleanly from scratch,
+   re-probes the panel/SD card, and reloads **both** `MC1R1.C0A` and
+   `MC1R1.C1A` from the SD card (repeatable indefinitely; falls back to
+   `AIRCR` warm reset only if `0x6035_65B0` does not hold `mc-101-boot`).
+   The remote deploy loop is simply: `serial_send` C0A/C1A → `reboot` → `ver`.
+   (Note: `poweroff` + panel power button remains available as a full
+   power-cycle escape.)
+5. **Console-read discipline**: replies stream only while a reader
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
-7. **Core 1 hands-free deploy law (#862)**: `c1flash [path]` (default
-   `/firmware/mc1r1/MC1R1.C1A`) — no power, no card, no button. Core 0
-   stages the C1A prefix into SDRAM staging (`flash::STG`), validates
-   the QSPI TOC, posts a C1RELOC record on window A (the census re-posts
-   it — the census never owns it). Core 1's consumer leg acks (C1ACK),
-   copies staged `sdram1` from ITCM1, then copies the `idm1` payload via
-   the fixed trampoline page (`link.x .tramp` @ `0x0113_F000`; `idm1.bin`
-   is the full 256 KiB ITCM1 span) and jumps the new MSP + Reset. CH2
-   round 2 passes: the `D0` marker persists, so Core 1's ack-spin takes
-   it immediately. Completion: the census S word drops to the new stamp
-   stream (the ack opens the continuity grace); watch `peek 40048008 1`.
-   Bootstrap: the FIRST #862-era C1A needs one full boot (button); from
-   then on the loop is fully remote: `send` → `c1flash` → `peek`.
 
 ## Stage 2: retained panic dump + SafeMode (ledger #848, relocated #850)
 
@@ -444,10 +422,10 @@ accessors: `shared::mmio::nvic` (`RET_*` slots). Hardware law
 measured #850: Core 0 warm reset CLEARS the SRAM0 mid band
 (0x2001_8000 pokes read 0 at the next `Reset_Handler`) while the top
 band survives (0x2001_FF00/FFF0 sentinels persisted) — #848's mid-band
-placement was wrong and is relocated. A FULL boot (loader runs, its
-stack lives at the top) may scramble the band: magic dies, count
-restarts, panic record clears — acceptable, full boots reload the
-image and the record is consumed after the panic's WARM auto-reboot.
+placement was wrong and is relocated. Because `mc-101-boot` only uses
+`0x2000_0000..0x2000_2C70` in SRAM0 and keeps its stack in ITCM0
+(`0x0105_0800`), the `0x2001_FF00` block also survives `mc-101-boot`
+reboots; only a full power-off clears it.
 
 Flow: panic (thread context) -> record {MSP, CFSR/HFSR/BFAR/MMFAR,
 file ptr + line, 64 B message, boot seq} -> panel `BOOT=<cnt> P` ->

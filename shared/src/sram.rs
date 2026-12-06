@@ -86,38 +86,37 @@ pub const SLOT_BASE_PTR: usize = 0x2008_108C;
 pub const LANE_BASE_LITERAL: usize = 0x2008_021C;
 
 // ---- CH7: DRAM-IO loader handshake ----------------------------------------
+// Addresses verified directly from idm1.bin literal pools via Capstone
+// (`DspListKick 0x0112C20A` -> `0x2008_5B84`, `DspListFlush 0x0112C4F4` /
+// `DspAckBit2SpinClear 0x0112D46C` -> `0x2008_5B94` + 8 = `0x2008_5B9C`).
 
 /// DSP→core ack word (`g_dwDspAckWordB9C`): **bit 4** = PROG ack leg
 /// (cross_core §7); **bit 2** = coef/env ack leg (#336,
 /// `DspAckBit2SpinClear 0x0112D46C`); **bit 0** = KernelCtl mailbox ack leg
-/// (`KernelCtlMailboxCmdFire 0x0112D6C4`, ledger #337). Cell identity vs
-/// the decompiler's `g_dwDspIrqCntWdBa4` (`0x2009_BA4`) print: probe item
-/// (PLAN §5.9).
-pub const DSP_ACK_WORD: usize = 0x2009_B9C;
+/// (`KernelCtlMailboxCmdFire 0x0112D6C4`, ledger #337).
+pub const DSP_ACK_WORD: usize = 0x2008_5B9C;
 /// NOP fill source word cell (`g_dwDspFillSrcWdB88`, cross_core §7).
-pub const DSP_FILL_SRC: usize = 0x2009_B88;
+pub const DSP_FILL_SRC: usize = 0x2008_5B88;
 /// DSP event pointer cell (`g_dwDspEventPtrB84`, #335: `DspListKick` leg).
-pub const DSP_EVENT_PTR: usize = 0x2009_B84;
+pub const DSP_EVENT_PTR: usize = 0x2008_5B84;
 /// Desc-list enqueue index (`g_dwDspDescIdxB8C`, #335).
-pub const DSP_DESC_IDX: usize = 0x2009_B8C;
+pub const DSP_DESC_IDX: usize = 0x2008_5B8C;
 /// Desc-list control word (`g_dwDspListCtlB90`, seed `0x8001`, #335).
-pub const DSP_LIST_CTL: usize = 0x2009_B90;
+pub const DSP_LIST_CTL: usize = 0x2008_5B90;
 /// List state byte cell (`g_abDspListStateB94`, #335/#336: char compare
-/// `'\x01'`/`'\x02'`; the coef env ack-clear rides the `+4` word).
-pub const DSP_LIST_STATE: usize = 0x2009_B94;
+/// `'\x01'`/`'\x02'`).
+pub const DSP_LIST_STATE: usize = 0x2008_5B94;
 /// DSP init counter cell (`g_dwDspInitCntB98`, #335 bootstrap clamp).
-pub const DSP_INIT_CNT: usize = 0x2009_B98;
+pub const DSP_INIT_CNT: usize = 0x2008_5B98;
 /// Global DSP flag word (`g_dwDspFlagWordBA0`, seed `0x2000_0000`;
 /// mirrored to `0x4110_0004`, `DspFlagOrStore 0x0112C2F6`, #335).
-pub const DSP_FLAG_WORD: usize = 0x2009_BA0;
+pub const DSP_FLAG_WORD: usize = 0x2008_5BA0;
 /// Prog-writer busy bytes (`g_abDspProgBusyWdBB0`, #337 bodies):
 /// byte[0] = DSP prog busy (`WriteDspProgAllImpl`), byte[1] = dram-io
 /// prog busy (`WriteDramIOProgAllImpl`).
-pub const DSP_PROG_BUSY: usize = 0x2009_BB0;
+pub const DSP_PROG_BUSY: usize = 0x2008_5BB0;
 /// Per-chan dram-io prog busy flag bytes (`g_abDramIoProgFlagsBB4`,
-/// full address `0x2008_5BB4 + chan` per the #337 decompiles: set by
-/// `WriteUniqueDramIOProgSegmentPreImpl`, cleared by
-/// `DramIOProgFlagClearKick 0x0112F2C6`).
+/// `0x2008_5BB4 + chan`, #337).
 pub const DRAM_IO_PROG_FLAGS: usize = 0x2008_5BB4;
 
 // ---- CH9: stir bus bookkeeping ---------------------------------------------

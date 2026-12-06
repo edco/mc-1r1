@@ -8,8 +8,8 @@ pub const CORE0_ITCM_BASE: usize = 0x0100_0000;
 pub const CORE0_ITCM_SIZE: usize = 512 * 1024;
 pub const CORE0_INITIAL_MSP: u32 = 0x0105_0800;
 
-/// Core 1 ITCM (256 KiB): 32-byte zero header at +0x00, vector table at +0x20.
-/// Also aliased locally on Core 1 at 0x0000_0000..0x0003_FFFF.
+/// Core 1 ITCM (256 KiB): Cortex-M4 vector table at `0x0110_0000`.
+/// Also aliased locally on Core 1 at `0x0000_0000..0x0003_FFFF`.
 pub const CORE1_ITCM_BASE: usize = 0x0110_0000;
 pub const CORE1_ITCM_SIZE: usize = 256 * 1024;
 pub const CORE1_INITIAL_MSP: u32 = 0x200A_91C8;
@@ -26,9 +26,9 @@ pub const CORE1_PRELOADED_MAGIC: u32 = 0x4331_5344; // "C1SD"
 pub const BOOTROM_BASE: usize = 0x0120_0000;
 pub const BOOTROM_SIZE: usize = 16 * 1024;
 
-/// Direct AXI Aperture for QSPI1 NOR Flash (16 MiB, Core 1 / DMAC1).
-pub const QSPI1_AXI_BASE: usize = 0x0C00_0000;
-pub const QSPI1_AXI_SIZE: usize = 16 * 1024 * 1024;
+/// SMC1 Aperture onto SDRAM1 (16 MiB; NOT a QSPI1 NOR XIP window — Chip 1 NOR is read via QSPI1 `0x4003_2000`).
+pub const SMC1_SDRAM_APERTURE_BASE: usize = 0x0C00_0000;
+pub const SMC1_SDRAM_APERTURE_SIZE: usize = 16 * 1024 * 1024;
 
 /// Main Shared System SRAM (768 KiB+).
 pub const SYSTEM_SRAM_BASE: usize = 0x2000_0000;
@@ -49,7 +49,7 @@ pub const IPC_CORE1_MBOX_HDR: usize = 0x60F0_0000;
 pub const IPC_CORE1_MBOX_TAIL: usize = 0x60F0_0004;
 pub const IPC_CORE1_MBOX_ANCHOR: usize = 0x60F0_0008;
 
-/// Core 1 sdram1.bin load & entry address in SDRAM (entry code at +0x20).
+/// Core 1 sdram1.bin load & entry address in SDRAM (`0x6100_0000`).
 pub const CORE1_SDRAM_BASE: usize = 0x6100_0000;
 
 // -----------------------------------------------------------------------------
@@ -61,18 +61,14 @@ pub const CORE1_SDRAM_BASE: usize = 0x6100_0000;
 /// boots autonomously via mask ROM / hardware.
 pub const SYSCTRL_BASE: usize = 0x4000_0000;
 
-/// DSP Peripheral IPC Core-A / Core-B bases.
+/// DSP Peripheral IPC Core-A base (`0x4000_2000`).
 pub const DSP_IPC_COREA_BASE: usize = 0x4000_2000;
-pub const DSP_IPC_COREB_BASE: usize = 0x4003_1000;
 
 /// Master System DMA Controller 0 (used by Core 0 CRT0 scatter-load).
 pub const DMAC0_BASE: usize = 0x4000_1000;
 
-/// QSPI0 Hardware Controller (Chip 0 Flash).
-pub const QSPI0_BASE: usize = 0x4000_4000;
-
-/// System Interconnect & Bus Remap.
-pub const REMAP_BASE: usize = 0x4000_5000;
+/// QSPI0 Hardware Controller (Chip 0 Flash, register map §3: `0x4001_0000`).
+pub const QSPI0_BASE: usize = 0x4001_0000;
 
 /// Hardware DES/3DES Cipher Engine.
 pub const CIPHER_BASE: usize = 0x4002_0000;

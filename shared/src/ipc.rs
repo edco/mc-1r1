@@ -8,6 +8,7 @@
 //! firmware's full `0x0114_0000` / `0x60F0_0000` / `0x4110_0000` ring protocol.
 //! See `mc-1r1/PLAN.md` for the migration path to full stock compatibility.
 
+#[cfg(target_arch = "arm")]
 use core::arch::asm;
 use core::sync::atomic::{AtomicU32, Ordering};
 
@@ -119,11 +120,21 @@ pub struct StockQ {
 }
 
 impl StockQ {
-    /// Window A (the core0-side queue window, pool literal `g_dwIpcQueueReg`).
+    /// Window A (`0x4004_8000`, SPSC: Core 1 -> Core 0 telemetry/acks).
     #[inline(always)]
     pub const fn window_a() -> Self {
         Self {
             base: crate::mmio::ipc_queue::IPC_QUEUE,
+        }
+    }
+
+    /// Window B (`0x4004_8128`, SPSC: Core 0 -> Core 1 control/commands).
+    /// Separate from Window A so each direction has a single producer and
+    /// single consumer with zero cross-core slot races.
+    #[inline(always)]
+    pub const fn window_b() -> Self {
+        Self {
+            base: crate::mmio::ipc_queue::WINDOW_B,
         }
     }
 
@@ -188,25 +199,6 @@ impl StockQ {
         None
     }
 }
-
-// ---------------------------------------------------------------------------
-// Control-plane records (hands-free Core 1 deploy, ledger #862)
-//
-// `c1flash`: Core 0 stages the C1A payload prefix from the card into
-// SDRAM staging, posts a C1RELOC record over the queue, and Core 1
-// (consumer leg in its heartbeat loop) copies its own images into
-// place and jumps the new vectors — the #852 self-reload law applied
-// per-core. Record layouts (12 words, word 0 = the tag):
-//   C1RELOC: [tag, stage_base, idm_off, idm_len, sd_off, sd_len, 0..]
-//   C1ACK:   [tag, 0..] (Core 1's last act before relocating)
-// The census task routes tagged records (they are NOT stamps: they
-// open a fresh continuity stream instead of gap-marking `E`).
-// ---------------------------------------------------------------------------
-
-/// Core 0 -> Core 1: relocate-and-reboot record (see layout above).
-pub const C1RELOC_MAGIC: u32 = 0x4331_524C; // "C1RL"
-/// Core 1 -> Core 0: relocation acknowledged, jumping.
-pub const C1ACK_MAGIC: u32 = 0x4331_414B; // "C1AK"
 
 // ARM core intrinsics, with host no-op fallbacks so the crate is
 // host-compilable for the pure-logic unit tests (PLAN §8 law 7(c)).
@@ -281,30 +273,17 @@ mod stockq_tests {
     }
 
     #[test]
-    fn stockq_control_record_ledger_862() {
-        // Control-plane records ride the same producer law (arbitrary
-        // 12 words, arm-flag-last) and arrive intact.
+    fn stockq_batch_record_roundtrip() {
+        // Arbitrary 12-word records ride the same producer law
+        // (arm-flag-last) and arrive intact.
         let mut win = [0u32; WINDOW_STRIDE / 4];
         let q = StockQ {
             base: core::ptr::addr_of_mut!(win) as usize,
         };
-        let rec = [
-            C1RELOC_MAGIC,
-            0x6010_0000,
-            0x0020,
-            0x0004_0000,
-            0x0004_0020,
-            0x0000_04F4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-        ];
+        let rec = [0xCAFE_BABE, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
         assert_eq!(unsafe { q.post_batch(&rec) }, Some(0));
         let mut out = [0u32; 12];
-        assert_eq!(unsafe { q.recv(&mut out) }, Some(C1RELOC_MAGIC));
+        assert_eq!(unsafe { q.recv(&mut out) }, Some(0xCAFE_BABE));
         assert_eq!(out, rec);
         assert_eq!(unsafe { q.recv(&mut out) }, None);
     }

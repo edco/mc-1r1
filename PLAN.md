@@ -13,7 +13,11 @@
 1. **Core 0 (`mc1r1-core0`)** — replaces `RPG69_C0A_up.bin` (`App1_Main`, host OS, UI, sequencer, MIDI, USB, SD card, Core 1 loader).
 2. **Core 1 (`mc1r1-core1` + `mc1r1-core1-sdram`)** — replaces `RPG69_C1A_up.bin` (`idm1.bin` + `sdram1.bin`, real-time Zen-Core sound engine & DSP coprocessor).
 
-**Interface Swap Goal:** Either core's Rust firmware must match the stock firmware's external and inter-core interfaces so that **either Core 0 or Core 1 can be swapped independently** with the stock v1.82 binary and the device continues to boot and function identically, with equal or better real-time performance.
+**Compatibility Contract (updated 2026-12-06):**
+- **Boot-Level Core Swap:** Both cores preserve the hardware boot/handshake contract (`RPG69_C0A_up.bin` / `RPG69_C1A_up.bin` containers, memory partitioning, CH1 anchors, CH2 handshake, `g_dwCore1DspReadyFlag`, PINMUX/SCI) so either core can be boot-tested alongside the stock v1.82 counterpart to validate hardware bring-up.
+- **External Compatibility:** Full fidelity to external hardware & user interfaces — QSPI0/QSPI1/SD content (`RPG69_C0C`, `RPG69_C1C`, SD projects/WAV/SMF), USB VID/PID (`0x0582`), USB-MIDI, 20-ch USB Audio (`0x4002_66xx` crossbar), 5-pin DIN MIDI, front panel/LCD, and Roland SysEx/ZEN-Core parameter semantics.
+- **Self-Owned Rust Core 0 ↔ Core 1 Protocol:** Because stock Core 0 calls directly into fixed `idm1` code addresses and shares internal C++ vtables/refcounted objects across cores, **app-level stock-ABI cross-swap is explicitly out of scope**. Rust Core 0 and Rust Core 1 communicate over a clean, self-owned dual-window SPSC protocol (`0x4004_8000` Window A = C1→C0, `0x4004_8128` Window B = C0→C1) + hardware IRQ/doorbell primitives.
+- **Ground-Truth Verification Rule:** Any RE documentation (`.md` files, Ghidra comments/plates) or prior Rust code may contain mistakes or misinterpretations; always verify contested addresses, bitmasks, and sequences against raw disassembly (Ghidra/Capstone) before basing major decisions on them.
 
 **DESIGN LAW (read this before every ledger; it wins over anything below):**
 **vendor fidelity ends at the wire.** The compatibility contract binds us
@@ -93,11 +97,11 @@ mc-1r1/
 To guarantee that **either Core 0 (`RPG69_C0A_up.bin`) or Core 1 (`RPG69_C1A_up.bin`)** can be swapped independently alongside stock v1.82 firmware, `mc-1r1` must satisfy the following constraints (items marked **[Build-Enforced]** are verified automatically by linker `ASSERT`s and `xtask`):
 
 1. **Shared Memory Partitioning (Strict Non-Overlap) [Build-Enforced]:**
-   - **Core 0 SDRAM**: `0x6000_0000..0x602C_C000` (strictly below `g_bDispDirty` `0x602C_C114`, `g_abDispBuf0` `0x6096_2A34`, and the `0x60F0_0000..0x60FF_FFFF` shared IPC pool).
+   - **Core 0 SDRAM**: `SDRAM_RO` `0x6000_0000..0x6010_0000` (`.text`/`.rodata`/load images, 1 MiB) + `SDRAM_RW` `0x6010_0000..0x602C_C000` (`.data`/`.bss`, strictly below `g_bDispDirty` `0x602C_C114`, resident `mc-101-boot` `0x6035_65B0`, `g_abDispBuf0` `0x6096_2A34`, and the `0x60F0_0000..0x60FF_FFFF` shared IPC pool). Keeping Core 0 strictly below `0x6035_65B0` guarantees `reboot` can always re-enter `mc-101-boot` to reload both cores from the SD card.
    - **Core 0 ITCM0**: `0x0100_0000..0x0105_0000` (strictly below initial `MSP = 0x0105_0800`).
-   - **Core 0 SRAM0**: `0x2000_0000..0x2001_FFFF` (strictly below Core 1 SRAM).
+   - **Core 0 SRAM0**: `0x2000_0000..0x2001_FF00` (non-overlapping with `RETAINED` `0x2001_FF00..0x2002_0000` and strictly below Core 1 SRAM).
    - **Core 1 ITCM1 (`idm1.bin`)**: `0x0110_0000..0x0114_0000` (≤ 256 KiB), Cortex-M4 vector table at `0x0110_0000` (`MSP = 0x200A_91C8`), stored in `RPG69_C1A_up.bin` at `0x20 + toc.file_off`.
-   - **Core 1 SRAM1**: `0x2002_0000..0x200A_9000` (strictly above Core 0 SRAM and below Core 1 initial stack).
+   - **Core 1 SRAM1**: `0x2002_0000..0x2008_0000` (strictly above Core 0 SRAM and strictly below the `0x2008_0000+` shared contract cells and Core 1 initial stack `0x200A_91C8`).
    - **Core 1 SDRAM1 (`sdram1.bin`)**: `0x6100_0000..0x6170_0000` (strictly below wave RAM `0x6180_0000`), entry at `0x6100_0000`, stored in `RPG69_C1A_up.bin` at `0x20 + toc.file_off`.
 2. **Entry & Container Contracts [Build-Enforced]:**
    - Core 0 ELF entry at `0x6000_0001` (Thumb); `RPG69_C0A_up.bin` 16-byte aligned payload, header Word 20 payload CRC-32, Word 21 `0x0000_0000` plaintext DMA mode, IEEE 802.3 CRC-32 trailer, `Roland RPG69_C0A...` build tag.
@@ -108,11 +112,11 @@ To guarantee that **either Core 0 (`RPG69_C0A_up.bin`) or Core 1 (`RPG69_C1A_up.
    - Swapping Core 1 with stock Core 0 requires Core 1 to initialize `PINMUX` (`0x4002_6704..0x4002_67F0`), `SCI |= 0x31`, `g_dwCore1DspReadyFlag` (`0x2008_00D8 = 1`), and `KernelCtl` (`0x4110_0000`) / `SEV`.
    - Swapping Core 0 with stock Core 1 requires Core 0 to publish `0x60F0_0000`/`0x60F0_0004`/`0x2000_03E0`, seed `0x0114_0000`, zero wave RAM (`0x6180_0000`), and speak `KernelCtl`/`Periph12`.
 5. **Hardware Minefields:**
-   - Never write `0x4002_6468`/`0x4002_646C` (triggers immediate power shutdown on MC-101).
-   - Never read `>= 0x0120_4000` (Boot ROM boundary) or unmapped ITCM ranges (bus timeout/lockup).
+   - Never write `0x4002_6468`/`0x4002_646C` blindly (power-cut latch A & power-switch pinmux; `core0/src/power.rs` owns their safe init — clear bit-bands `0x424C_4060`/`0x424C_405C` to `0` before configuring outputs `0x800`).
+   - Never read `>= 0x0120_4000` (Boot ROM boundary) or unmapped ITCM/gap ranges (bus timeout/lockup).
    - Never modify QSPI0 Sector 0 (`0x0000_0000..0x000B_FFFF`, preserves `[SHIFT]` SD recovery).
 6. **Read-Only Content & External Interfaces:**
-   - Parse stock `RPG69_C0C` (QSPI0), `RPG69_C1C` (Chip 1 AXI `0x0C40_0000`), and SD card project formats identically.
+   - Parse stock `RPG69_C0C` (QSPI0 `0x4001_0000`), `RPG69_C1C` (Chip 1 QSPI1 `0x4003_2000`), and SD card project formats identically.
    - Preserve USB VID/PID (`0x0582`), USB-MIDI, 20-ch USB Audio (`0x4002_66xx` crossbar & `0x4002_6688`/`0x4002_66BC` streaming FIFOs), 5-pin DIN MIDI, and Roland SysEx/ZEN-Core parameter maps.
    - Keep Core 1 audio DMA ISRs (`PL080` `0x4003_1000`, 44.1 kHz) in ITCM with zero heap allocation.
 
@@ -126,10 +130,10 @@ Because the Roland BMC (ESC2) is a proprietary SoC with no off-the-shelf vendor 
 - **Core 0 (`embassy-executor` + `embassy-sync` + `embassy-time`):**
   - Core 0 handles I/O-heavy, concurrent subsystems (SD/MMC filesystem, QSPI0 asset loading, Sub-CPU serial link, USB-MIDI/Audio, 5-pin DIN MIDI, display UI, and sequencer).
   - `embassy-executor` (hardware-agnostic) provides `async/await` with multi-priority preemption (`InterruptExecutor` for low-jitter MIDI/sequencer/IPC, thread-mode `Executor` for UI/storage) without per-task stack RAM overhead.
-  - Our custom CRT0 (`0x6000_0000` entry -> ITCM `0x0100_0000` vector relocation) initializes hardware and launches the Embassy executors, backed by a custom `embassy_time_driver::Driver` on `DSP_MICROS_CNT` (`0x4010_B000`) + SysTick.
+  - Our custom CRT0 (`0x6000_0000` entry -> ITCM `0x0100_0000` vector relocation + `.data` copy to `SDRAM_RW`) initializes hardware and launches the Embassy executors, backed by a custom `embassy_time_driver::Driver` on 1 ms SysTick (`DSP_MICROS_CNT` `0x4010_B000` is available for future high-res profiling).
 - **Core 1 (Hand-coded bare-metal Rust, optionally RTIC):**
   - Stock Core 1 runs **no RTOS**—only hard-real-time audio synthesis driven by `PL080` Audio DMAC (`0x4003_1000`) ping-pong interrupts, `IRQ22` IPC interrupts, and a `WFI` heartbeat loop.
-  - Hand-coded bare-metal Rust (`no_std`, lock-free SPSC queues, direct FPU/ITCM placement) avoids fighting `cortex-m-rt` assumptions around the 32-byte zero header + `0x0110_0020` vector table and the `idm1.bin`/`sdram1.bin` split.
+  - Hand-coded bare-metal Rust (`no_std`, lock-free SPSC queues, direct FPU/ITCM placement) avoids fighting `cortex-m-rt` assumptions around the `0x0110_0000` ITCM1 vector table and the `idm1.bin`/`sdram1.bin` split.
   - **RTIC** remains a zero-overhead option for Core 1 later if compile-time `BASEPRI` resource-sharing guarantees between `IRQ22` and `PL080` DMA ISRs are desired.
 
 ---
@@ -147,12 +151,14 @@ green on both cores)** and **Phase 5 (Core 1 engine)**.
 - **Core 1 ITCM1 (`0x0110_0000`) + SDRAM1 (`0x6100_0000`):** Boots from `idm1.bin` vector table at `0x0110_0000`, initializes `.data`/`.bss` in `SRAM1`, enables FPU, waits for `HELLO_MAGIC`, jumps to `sdram1_entry` at `0x6100_0000`, posts `"Hello from C1!"` to `HelloMailbox` (displayed on LCD row 1), and parks in `WFI`.
 
 ### Phase 1: Core 0 Hardware Bring-Up & Async/RTOS Executor
-**Status 2026-12-04: PARTIAL.** `clocks.rs` (SYSCTRL/PLL), `dmac.rs` (DMAC0),
-`crc32.rs`, `time.rs` (SysTick 1 ms + `DSP_MICROS_CNT` embassy-time driver),
+**Status 2026-12-06: PARTIAL.** `clocks.rs` (SYSCTRL/PLL), `dmac.rs` (DMAC0),
+`crc32.rs`, `time.rs` (SysTick 1 ms `embassy-time` driver + watchdog),
 and `power.rs` exist; the Embassy executor runs Core 0 tasks (`main.rs`).
 **Remaining:** the Core 0 event layer (Embassy-native: IRQ wakers for
-the CH9 stir bus, `embassy-sync` objects for the CH3 queues/mailboxes,
-`embassy-time` timers) + boot-sequence parity. Per the §1 design law,
+the CH9 stir bus, `embassy-sync` objects for inter-task messaging,
+`embassy-time` timers), moving blocking SD/busy-wait paths off the
+cooperative executor or splitting high-priority tasks onto an
+`InterruptExecutor`, plus boot-sequence parity. Per the §1 design law,
 µT-Kernel semantics are the **acceptance tests** for this band (wake
 latency, wake ordering, boot order measured against
 `docs/core0_tkernel_boot_tree.md`), NOT the implementation target: do
@@ -163,74 +169,43 @@ preemptive kernel core in userland.
   Escalate scheduling machinery (priority executors, RTOS) only on
   measured P6 WCET data, never preventively.
 - (Landed: `SYSCTRL`/PLL clocking `clocks.rs`; `DMAC0` scatter-copy +
-  `CRC32` `dmac.rs`/`crc32.rs`; SysTick 1 ms + `DSP_MICROS_CNT`
-  embassy-time driver `time.rs`.)
+  `CRC32` `dmac.rs`/`crc32.rs`; SysTick 1 ms `embassy-time` driver `time.rs`.)
 
-### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
-**Status 2026-12-06: record-queue transport LANDED (#861) + hands-free
-Core 1 deploy LANDED (#862) — Rust↔Rust traffic live on hardware;
-stir-wake + stock Core-0 pairing remain.**
-`shared::ipc::StockQ` implements the §5/#784 window law
-(`IpcSendPacket`/`IpcQueueState`/`IpcSlotFlagSet`): 12-word stamp record
-at `slot_record`, arm-flag-last (DMB release), consumer copy + disarm.
-Core 1 posts every ~10 ticks; Core 0 drains per census poll and the
-panel S word rides the stamp counter (`E` = continuity gap). Live-
-verified on the full-boot pair: window A stamps advance monotonically
-(0x15F6 → 0x1A06 in 3 s) with the consumer draining. Wake is POLLED;
-the CH9 stir wake leg rides the Phase 5 IRQ layer. `HelloMailbox` keeps
-the bring-up greeting.
-(The 2026-12-04 frontier note follows.)
-The register substrate is in: `shared/src/mmio/` — 13 per-window driver
-modules from `docs/mmio_register_map.md` (KernelCtl cells + SWI sequence,
-doorbell cells + slot window + canonical op-3 post + cmd-ring producer,
-flag lanes + CH2 post/ack, IPC queue, audio rings + push/pop, DRAM-IO
-ack leg, lane triads, NVIC stir + IRQ-guard, QSPI0, cipher, SYSCTRL,
-System Info) and `shared/src/sram.rs` (CH4 contract cells + CH5 ring
-bookkeeping + CH1 anchors). The boot contract (PLAN §3.6 item 4) landed
-on both cores: Core 0 runs the stock CRT0 publish sequence
-(`shared/src/boot.rs`: CH1 anchors + `InitIpcKernelPrep` clamp leg,
-`g_pC1IPCBase` seed `0x0114_0000` = self-link heap base (`LibInitRun
-0x0110_0496` AC5 heap law; value = probe item §5.9 #7),
-Core 1 tick-rate word `0x2008_00DC`, shared-SRAM BSS zero span
-`0x2000_0D3C +0x18EB8`, wave-RAM zero `0x6180_0000 +0x0080_0000`);
-Core 1 runs the verified `Core1BootInit 0x01101A1A` skeleton (PINMUX/SCI,
-1 ms SysTick tick pump on `g_dwIpcStateWord 0x2008_00D4`, IRQ6 prio,
-`SvcInitLateD` slot-window init + CH2 `hsk_post`/`hsk_ack_wait`,
-DSP-ready flag `0x2008_00D8 = 1`, heartbeat kick loop). The loader half
-is done since Phase 0 (`loader.rs`, hardware-verified DISPLAY.md §7–§9).
-**Hardware-verified scope is unchanged by the boot-contract block above**
-(code-landed, build-green, not yet flashed): `HelloMailbox` stays as the
-bring-up proof channel — the existing Rust firmware boots both cores and
-exchanges the hello over it — so the next flash probe isolates any
-boot-contract regression from the protocol layer. The CH5 cmd-ring
-**consumer** landed (`drain_dispatch` in `doorbell.rs`: full §5.4 op table
-1–9 with gates/accounting/pause law; ops 4/6 timed-leg `val` packing is a
-documented probe item, reported busy like the vendor busy leg).
-Remaining frontier: the stock message protocol glue
-(`shared/src/ipc.rs` is still the Phase-0 `HelloMailbox` placeholder) +
-both-direction swap probes. Schema
-questions are CLOSED (§5.3; cross_core §2/§12).
-- Core 0: Load `idm1.bin` from Chip 1 / QSPI (`0x0110_0000`) and `sdram1.bin` (`0x6100_0000`), initialize `0x60F0_0000..0x60F0_0008` and `0x2000_03E0`, and release Core 1 reset via `SYSCTRL`.
-- Replace `HelloMailbox` with the exact stock `0x0114_0000` ring-buffer + `0x4110_0000` (`KernelCtl`) + `IRQ22` / `0x0100_5DAC` doorbell protocol so either core can talk to the stock counterpart.
+### Phase 2: Boot-Compatible Core 1 Loader & Dual-Window Inter-Core IPC
+**Status 2026-12-06: dual-window SPSC transport + hands-free Core 1 deploy
+LANDED (audit-hardened) — Rust↔Rust traffic live on hardware; stir-wake +
+boot-level swap probes remain.**
+`shared::ipc::StockQ` implements two dedicated SPSC windows over the
+`0x4004_8000` / `0x4004_8128` hardware SARAM block: **Window A** (`0x4004_8000`)
+for Core 1→Core 0 telemetry/acks and **Window B** (`0x4004_8128`) for
+Core 0→Core 1 control-plane records (`C1RELOC`), eliminating dual-producer
+races. Core 0 zeroes both windows at boot, responds to Core 1's CH2 handshake
+(`HSK_C0`→`HSK_D0`) without waiting on `HelloMailbox`, and `c1_relocate`
+quiesces Core 1 IRQs/SysTick before overwriting ITCM1.
+Wake is currently POLLED; CH9 stir wake rides the Phase 5 IRQ layer.
+`HelloMailbox` keeps the bring-up greeting.
+Unused vendor-internal transliterations (`record.rs`, `dsp_drv.rs`,
+`midi_rings.rs`, `c1_loader.rs`, `import_veneer.rs`) were pruned from
+`mc1r1-shared` under the §1 DESIGN LAW.
+- **Remaining:** CH9 stir-wake wiring, boot-level cross-swap probes
+  (Rust Core 0 + Stock Core 1 boot, Stock Core 0 + Rust Core 1 boot),
+  and our self-owned Rust Core 0 ↔ Core 1 audio/MIDI/control command set.
 
 ### Phase 3: Physical Display, Sub-CPU & Storage
-**Status 2026-12-04: PARTIAL.** LCD + backlight done, hardware-verified
+**Status 2026-12-06: PARTIAL.** LCD + backlight done, hardware-verified
 (`display.rs`, DISPLAY.md §6/§9). Sub-CPU Ch4 panel driver implemented with
 RX framing solved (`panel.rs`: 4-byte `0x81` Release / `0x82` Press packets +
 10-byte Roland SysEx, anchored to `0x0102_41B4` + `0x0101_2F5C`; §5.1 CLOSED).
-SDHI SD/MMC driver, FAT filesystem, and async USB-MSC bridge implemented
-(`sd.rs`, `fs.rs`, `msc.rs`) — address-anchored per DISPLAY.md and
-USB_STORAGE_HW.md, **not yet hardware-probed against the Rust drivers**.
+SDHI SD/MMC driver, FAT filesystem, and async USB-MSC bridge implemented and
+hardware-verified (`sd.rs`, `fs.rs`, `msc.rs`).
 **Debug cycle landed 2026-12-04:** the USB-serial console (`core0/src/console.rs`
 + `shared/src/console.rs` protocol + `logstream.rs`) streams firmware to
-`/firmware/...` (CRC-verified `.NEW` publish), toggles MSC mode, peeks memory,
-and reboots over CDC-ACM (`tools/serial_send.py` host tool) — the full
-flash-free debug cycle, probe items §5.9 #9–#10.
-**Remaining:** QSPI0 (`0x4000_4000`) `RPG69_C0C` asset reader (tones/kits/
-`init.lzs`), on-device probes of the SD/MSC paths.
-- Implement the physical 2-line display driver (wiring `core0/src/display.rs` to the hardware MMIO / Sub-CPU link).
-- Implement the Sub-CPU serial/SPI protocol (buttons, pads, encoders, pots, LEDs).
-- Implement `QSPI0` (`0x4000_4000`) asset reader (`RPG69_C0C` tones/kits/init) and SD/MMC filesystem driver for projects and WAV/SMF import/export.
+`/firmware/...` (CRC-verified `.NEW` publish), toggles MSC mode, peeks/pokes
+memory, and reboots into `mc-101-boot` (`0x6035_65B1`) to reload both cores from SD over
+CDC-ACM (`tools/serial_send.py` host tool).
+**Remaining:** QSPI0 (`0x4001_0000`) `RPG69_C0C` asset reader (tones/kits/
+`init.lzs`), removing the `lcd_trace` dual-owner SPI bypass.
+- Implement `QSPI0` (`0x4001_0000`) asset reader (`RPG69_C0C` tones/kits/init) and SD/MMC project/WAV/SMF import/export.
 
 ### Phase 4: MIDI, USB & Audio Crossbar
 **Status 2026-12-04: PARTIAL.** USB device-controller driver implemented
@@ -245,21 +220,31 @@ parameter state / UI state machine (manuals as spec).
 - USB Device stack (CDC/Vendor, USB-MIDI, 20-channel USB Audio matching `0x4002_66xx` crossbar & `0x4002_6688`/`0x4002_66BC` streaming FIFOs).
 - Sequencer, clip launcher, parameter state, and UI state machine.
 
-### Phase 5: Core 1 Zen-Core DSP Engine
-**Status 2026-12-04: NOT STARTED.** Core 1 is the Phase-0 skeleton only
-(boot, `.data`/`.bss`, FPU, hello mailbox, WFI). The engine is the longest
-pole; sequence it by the C1 structural map (§7 P5 row) and schedule the
-BMC DSP register-semantics RE band (§9 ranked gaps) early.
-- `PL080` Audio DMAC (`0x4003_1000`) ping-pong double-buffered ISR in `0x2002_0000`.
-- `BMC DSP` hardware accelerator driver (`0x4006_0000..0x4007_5000`) and `CBmcDspDrv` DRAM-IO.
-- Direct AXI `0x0C00_0000` wavetable/patch streaming (`RPG69_C1C`), voice allocation, envelopes, LFOs, filters, MFX, and mixer.
+### Phase 5: Core 1 Audio & Clean-Room BMC DSP Engine
+**Status 2026-12-06: NOT STARTED (two-step roadmap defined).** Core 1 runs
+the boot contract, heartbeat, and dual-window IPC skeleton. Phase 5 is
+sequenced in two clean-room stages:
+- **Stage 5a (Pure Cortex-M4F Audio Bring-Up):** Implement `PL080` Audio DMAC
+  (`0x4003_1000`) ping-pong double-buffered ISR in Core 1 ITCM/SRAM1
+  (`0x2002_0000..0x2008_0000`), hardware DAC/ADC codec initialization
+  (`audio_router.rs` codec pairs + Core 0 codec consumer), and `0x4002_66xx`
+  audio crossbar routing to output a verified M4F test tone on physical audio
+  outs.
+- **Stage 5b (Clean-Room BMC DSP Microcode via `external/roland-plugout-reveng`):**
+  Build clean-room BMC DSP programs using the `external/roland-plugout-reveng`
+  toolchain (`s1cc` LLVM-19 C/C++ → BMC DSP compiler, `asm/` assembler +
+  scheduler) and verify them offline in its bit-exact C DSP emulator before
+  loading them via a clean Rust `BMC DSP` driver (`dram_io.rs`,
+  `dsp_channels.rs`, `dsp_lanes.rs`, `doorbell.rs`). Layer voice allocation,
+  wavetable/PCM streaming (`RPG69_C1C` via QSPI1 `0x4003_2000` into wave RAM
+  `0x6180_0000`), envelopes, LFOs, filters, MFX, and mixer on top.
 
-### Phase 6: Cross-Swap & Performance Verification
-**Status 2026-12-04: NOT STARTED.** The DISPLAY.md probe method is
-established; the swap matrix runs once Phase 2 protocol work lands.
-- Test **Rust Core 0 + Stock Core 1** on hardware.
-- Test **Stock Core 0 + Rust Core 1** on hardware.
-- Profile audio callback worst-case execution time (WCET) against stock DSP budgets.
+### Phase 6: Boot-Level Swap & Performance Verification
+**Status 2026-12-06: NOT STARTED.**
+- Boot-test **Rust Core 0 + Stock Core 1** and **Stock Core 0 + Rust Core 1**
+  on hardware to verify boot-contract & hardware-init parity.
+- Profile audio callback worst-case execution time (WCET) and DSP cycle
+  budgets on hardware and in the `roland-plugout-reveng` emulator.
 
 ---
 
@@ -510,13 +495,14 @@ order; each maps to the module that reworks if it fails):
   no engine — accept-behavior probing is Phase 5 (needs a kick leg).
 - #10 **CLOSED by operation**: dozens of publish rounds (repeated
   pushes + `flash` loop) all verified; FAT free-space path is good.
-- #12 correction (post-guard re-probe, v0.3.1): the faulting probe
-  string was 7 digits — `2009B9C` parses to `0x0200_9B9C`, the
-  **unmapped gap** `0x0121_0000..0x2000_0000` (blind reads there =
-  fault, the hard-lock law). The plate cells are `0x2009_0B9C`/
-  `0x2009_0BA4` (8-digit, Core-1-view SARAM window, above the proven
-  Core-0 window `0x2008_0000..0x2008_C000`). Settle = Core 1 side
-  (Phase 5) or a measured window extension; NOT Core-0-probeable now.
+- #12 **CLOSED by Capstone ground-truth disassembly (2026-12-06)**: the
+  faulting `2009B9C` string was a 7-digit typo (`0x0200_9B9C` in the unmapped
+  gap), AND the earlier `0x2009_0B9C` guess was also wrong. Direct disassembly
+  of `idm1.bin` (`DspListKick 0x0112C20A`, `DspListFlush 0x0112C4F4`,
+  `DspAckBit2SpinClear 0x0112D46C`) proves the literal-pool base is
+  **`0x2008_5B84..0x2008_5BB0`** (`DSP_ACK_WORD = 0x2008_5B9C`, contiguous
+  with `DRAM_IO_PROG_FLAGS = 0x2008_5BB4`, inside Core 0's readable SARAM
+  window `0x2008_0000..0x2008_C000`). `shared/src/sram.rs` updated.
 - **Probeability boundary (items 16–21)**: those probe the *stock App1
   runtime* in RAM — our firmware replaced App1, so their RAM cells hold
   no vendor state. They settle with implementation (Phase 5+), not the
@@ -589,8 +575,12 @@ SD path).
 - `MC-101_update_eng09_W.pdf` — update procedure (how the containers get
   flashed; the [SHIFT] SD recovery path).
 
-### 6.4 Tooling
+### 6.4 Tooling & External DSP SDK
 
+- `external/roland-plugout-reveng/` — **7-volume BMC DSP TRM (`docs/`),
+  bit-exact C DSP emulator (`examples/from_scratch/emu/`), DSP microcode
+  assembler/disassembler/scheduler (`asm/`), and `s1cc` LLVM-19 C/C++ →
+  BMC DSP compiler**. Primary foundation for clean-room Phase 5b DSP microcode.
 - `tools/package_c0a_firmware.py`, `8-track/tools/repack_qspi_container.py` —
   container builders the Rust `xtask` packager mirrors (bit-exact
   parity tests available).
@@ -609,11 +599,11 @@ SD path).
 | Phase | Consume | Notes |
 |---|---|---|
 | **P1 Core 0 HAL + executor** (PARTIAL) | `mmio_register_map.md` (SYSCTRL/PLL/DMA/CRC/MICROS), `core0_tkernel_boot_tree.md`, Ghidra: `KernelMainEntry` 0x0100_8F28 tree, T-Kernel module functions (`K*`/`Svc*Kern*` names) | HAL + timebase + Embassy executor landed (§4 P1 status). The RTOS replacement is the Embassy-native event layer (§4 P1 rewrite + §1 design law): the mapped T-Kernel functions are the *acceptance oracle* for boot order and wake semantics, not a code-shape blueprint; the µT-Kernel object IDs cross into Core 1 via cross_core CH3 (that wire is the contract). |
-| **P2 Loader + IPC** (NOT STARTED — frontier) | `cross_core_protocol.md` (CH1/CH2/CH4/CH5/CH9), `mmio_register_map.md` (KernelCtl, doorbell, flag lanes), `DISPLAY.md` (release sequence, hardware-verified) | Loader half done since Phase 0 (`loader.rs`). The 0x0114_0000/0x60F0_0000 schema question (§5.3) is CLOSED: cross_core §2/§12. Implement queue invariants exactly; test both swap directions. |
-| **P3 Panel, Sub-CPU, storage** (PARTIAL) | `cross_core_protocol.md` CH6 (byte-IPC TX / SCI DMA panel link), `DISPLAY.md` (display solved), `update_pack_file_formats.md` (QSPI0 assets), manuals (UI behavior) | Sub-CPU input framing CLOSED in code (§5.1) — `panel.rs` RX decoder anchored to 0x0102_41B4 + 0x0101_2F5C. Remaining: QSPI0 C0C asset reader; SD/MSC paths hardware probes. |
-| **P4 MIDI / USB / audio crossbar** (PARTIAL) | `8-track/8-TRACK.md`, `mmio_register_map.md` (QSPI0 USB leg 0x4002_194..1AC), MIDI chart + Reference manuals | USB device MMIO CLOSED in code (§5.4, `usb.rs` + `msc.rs`). **Open gaps** (§5.6): DIN MIDI UART instance, codec init — RE follow-up; entry points: `SCI`/UART drivers 0x4002_1xxx. Remaining code: USB-MIDI, 20-ch USB Audio, crossbar programming, sequencer/UI. |
-| **P5 Core 1 DSP engine** (NOT STARTED) | `mc101_core1_structural_map.md`, `cross_core_protocol.md` CH5/CH7/CH8, `muse_pcmx_sound_table_formats.md`, `mmio_register_map.md` (DSP lane/param/slot windows, DRAM-IO) | The engine is the deepest work: voice alloc, envelopes, MFX, mixer live in C1_SDRAM_SDRAM1 functions (all named/plated; the KitClsCtor/DspGlue clusters from the census notes are the object-model constructors). DRAM-IO PROG loader = CH7. BMC DSP 0x4006_0000..75000 register semantics are the largest documented-thin area (§5.7). |
-| **P6 Swap + WCET** (NOT STARTED) | §3.6, §4 Phase 6 | Acceptance = this document's contract; add per-module equivalence tests (§8.5). |
+| **P2 Loader + IPC** (IN PROGRESS — dual-window SPSC landed) | `cross_core_protocol.md` (CH1/CH2/CH4/CH5/CH9), `mmio_register_map.md` (KernelCtl, doorbell, flag lanes), `DISPLAY.md` (release sequence, hardware-verified) | Loader done (`loader.rs`); dual-window SPSC (`Window A` C1→C0, `Window B` C0→C1) + full `mc-101-boot` SD reload via `reboot` landed. Remaining: CH9 stir-wake + boot-level swap probes + self-owned Rust IPC command schema. |
+| **P3 Panel, Sub-CPU, storage** (PARTIAL) | `cross_core_protocol.md` CH6 (byte-IPC TX / SCI DMA panel link), `DISPLAY.md` (display solved), `update_pack_file_formats.md` (QSPI0 assets), manuals (UI behavior) | LCD, Sub-CPU RX (`panel.rs`), SDHI DMA, FAT, USB-MSC, and CDC debug console are hardware-verified. Remaining: QSPI0 (`0x4001_0000`) `RPG69_C0C` asset reader; remove `lcd_trace` SPI bypass. |
+| **P4 MIDI / USB / audio crossbar** (PARTIAL) | `8-track/8-TRACK.md`, `mmio_register_map.md` (QSPI0 USB leg 0x4002_194..1AC), MIDI chart + Reference manuals | USB device MMIO CLOSED in code (§5.4, `usb.rs` + `msc.rs`). **Open gaps** (§5.6): panel-MCU DIN-jack init, hardware codec init. Remaining code: USB-MIDI, 20-ch USB Audio, crossbar programming, sequencer/UI. |
+| **P5 Core 1 audio & DSP engine** (NOT STARTED) | `external/roland-plugout-reveng/` (BMC DSP TRM, bit-exact emulator, `asm/`, `s1cc`), `mc101_core1_structural_map.md`, `cross_core_protocol.md` CH5/CH7/CH8, `muse_pcmx_sound_table_formats.md` | Two-step clean-room plan: Stage 5a pure-M4F test tone (`PL080` DMA + codec + crossbar), then Stage 5b clean-room BMC DSP microcode built/tested with `roland-plugout-reveng` + wavetable/voice/MFX engine. |
+| **P6 Boot-Swap + WCET** (NOT STARTED) | §3.6, §4 Phase 6 | Boot-level swap verification (Rust C0 + Stock C1, Stock C0 + Rust C1) + audio callback WCET and DSP cycle-budget profiling. |
 
 ---
 
@@ -717,69 +707,25 @@ SD path).
 
 ## 9. Execution order
 
-(Former `CODEGEN_PLAN.md` §5, updated 2026-12-04 against the §4 status
-snapshot: Phase 0 done, P3/P4 drivers landed, P2 green on both cores.
-Step 1 **landed 2026-12-04**: `shared/src/mmio/` + `shared/src/sram.rs`.)
+(Updated 2026-12-06 against the narrowed boot-level swap contract,
+`mc1r1-shared` cleanup, and `external/roland-plugout-reveng` DSP SDK.)
 
 1. ✅ `shared/`: register driver modules straight from `mmio_register_map.md`
-   (one module per window; each cell's observed writers/readers cited from
-   the census in that doc) + shared-SRAM layout constants from cross_core CH4.
-2. **Stock IPC protocol on both cores (P2)** — replace `HelloMailbox` with
-   the CH1 publish + CH2 handshake lane + KernelCtl/doorbell + CH9 stir
-   protocol; implement the §3.6 item 4 handshakes on each side; run the
-   Rust-Core1-against-stock-Core0 swap probe (and reverse). The protocol is
-   fully documented and the hardware probe method is proven — this is the
-   earliest end-to-end signal.
-   **Architecture note (2026-12-04, from the CH3/CH5 census):** the stock
-   Core 0 app reaches Core 1 by **direct calls into idm1 addresses** (the
-   `QueueSlot*`/kit-app functions physically live in Core 1's ITCM; core0
-   borrows Core 1's CPU for its own app legs). Consequence: the
-   boot-level swap probe (CH1/CH2/CH4/CH5 init + ready stamp) is fully
-   covered by the Rust Core 1 skeleton, but **app-level** stock-Core0
-   pairing additionally requires address-pinned ABI shims at the vendor
-   entry points (linker-placed exports in the Rust Core 1 image) — a P6
-   swap-matrix work item, not a Phase 2 blocker.
-3. Core 0 event layer + boot-sequence parity (P1 remainder): Embassy-native
-   event primitives (§4 P1 rewrite + §1 design law). The
-   `core0_tkernel_boot_tree.md` map pins the boot-order contract and the
-   wake-latency/ordering acceptance tests — not the code shape.
-4. Then P3 remainder (QSPI0 asset reader, SD/MSC on-device probes), P4
-   remainder (USB-MIDI, USB Audio + crossbar, DIN MIDI — schedule the DIN
-   MIDI + codec RE gap-probe bands **early**, they gate the most external
-   surface), P5 full engine (longest pole; sequence by the C1 structural map
-   and schedule the BMC DSP register band early).
-5. P6 swap matrix + WCET profiling.
-
-Open RE gaps, ranked by codegen dependency (updated 2026-12-04 — USB device
-MMIO, SD/MMC, and Sub-CPU input framing CLOSED in code, §5.1/§5.4/§5.5;
-**BMC DSP register semantics CLOSED in code** ledgers #727–#731: full
-`CBmcDspDrv` CH7 leaf surface in `mmio/{dram_io,dsp_drv}.rs` — coef/env
-band, literal x3 windows, data-memory sextet, page band, desc-list PROG
-writer, mappers, `drv_init` bootstrap; physical probes deferred §5.9
-#12/#13; **prog band window #337 fully CLOSED** ledgers #735–#742
-(PROG/NOP writers, seg-pages façade, unique+seg façades, dram-io band,
-FillDramIONopSeg, busy-byte fixes; **MIDI ring band CLOSED** #738/#741
-— RX/TX/Msg rings + DrainFwd pack/flush + MsgSend9 producer in
-`mmio/midi_rings.rs`, accessor band byte-verified on `idm1.bin` #747;
-**CH3 relay pair + msg-slot producer CLOSED** #743–#745
-(`ipc_queue::relay_*` twins + `msg_slot_post2/bytes`, copier direction
-and twin-cursor offsets pinned by Capstone on-disk); **DIN MIDI byte
-source CLOSED as a census** #748 (`RxByteToMidiRingPush` has zero
-static callers and no literal in any extract image — runtime-dispatched
-codegen module only; Core1 IRQ1 = default stub, so no UART IRQ):
-**DIN UART *hardware init*
-(panel-side probe + codec init scan; serial-chan registration law
-CLOSED, register map §18 #749) → record **field-map mechanism CLOSED**
-(#751–#759: Tpl 16-B descriptors, nibble packer, eval/clamp laws,
-win-session records + B-variants #760, relay dispatch legs + vtab trio
-#754/#761, record→SysEx 0x35E broadcast + kernel twins #758, stream
-splitter #762 — the producer→relay→vtab→splitter chain is fully
-pinned; rec-id→service binding **CLOSED as static code** #764/#766 —
-171 `ParamTbl*ValGetSvc` services, all on the 12-B scan-record →
-`TplFieldReadEval` chain #765, content = flash descriptor bands
-#763 census, win-sweep + map-copy bands #767–#768, factory band +
-grid/gate geometry #769/#771/#772 — console geometry: 64 units,
-64 tracks, 500 track ids) → **SCB sample-stream band mapped**
-#773 (signature `RPG68   `, 64 KiB-window chunk law, fill-cursor
-legs; body transcription = P4/P5 work item) →
-SYSCTRL bitmasks (probe-only; cold-boot path documented).**
+   + shared-SRAM layout constants (`sram.rs`, Capstone-verified `0x2008_5Bxx`).
+2. **Dual-window IPC + Boot-Level Swap (P2)** — `StockQ` dual-window SPSC
+   (`Window A` C1→C0, `Window B` C0→C1) + full `mc-101-boot` reload via `reboot` landed;
+   finish CH9 stir-wake wiring, run boot-level swap probes (Rust Core 1
+   against stock Core 0 and reverse), and define our self-owned Rust
+   Core 0 ↔ Core 1 command/audio/MIDI message schema.
+3. **Core 0 event layer & concurrency cleanup (P1 remainder):** Embassy-native
+   event primitives + move blocking SD/busy-wait paths off the cooperative
+   executor (or split high-priority tasks onto an `InterruptExecutor`), and
+   remove the `lcd_trace` dual-owner SPI bypass.
+4. **P3 & P4 remainder:** QSPI0 (`0x4001_0000`) `RPG69_C0C` asset reader;
+   USB-MIDI, 20-ch USB Audio + `0x4002_66xx` crossbar, panel-side DIN MIDI
+   & hardware codec init; sequencer/UI.
+5. **P5 two-step Core 1 engine:** Stage 5a pure-M4F test tone (`PL080` DMA +
+   codec + crossbar), then Stage 5b clean-room BMC DSP microcode via
+   `external/roland-plugout-reveng` (`s1cc` / `asm` + bit-exact C emulator)
+   + `RPG69_C1C` wavetable/voice/MFX engine.
+6. **P6 Boot-level swap verification + WCET profiling.**

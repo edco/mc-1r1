@@ -72,24 +72,8 @@ pub enum Cmd<'a> {
     Panic,
     /// `dump` — print the retained panic record.
     Dump,
-    /// `poweroff` — SCI soft power-off (#849: the only full-boot
-    /// reboot; the panel button powers back on).
+    /// `poweroff` — SCI soft power-off (cuts panel power; panel button powers on).
     Poweroff,
-    /// `bootrom` — jump to the mask Boot ROM reset handler (#851: the
-    /// ROM re-runs the full chain — flash header, App0/mc-101-boot
-    /// reload into ITCM, core reset — closing the remote deploy loop).
-    Bootrom,
-    /// `wdtreset` — watchdog-underflow full-chip reset (#853: Synergy
-    /// lineage; WDT reset asserts RESB = the true hardware reset).
-    Wdtreset,
-    /// `flash [path]` — self-reload (#852): stream + verify the C0A
-    /// container from the card into SDRAM staging, relocate over the
-    /// live image from an ITCM stub, jump (mc-101-boot handoff law).
-    /// Default path: `/firmware/mc1r1/MC1R1.C0A`.
-    Flash { path: Option<&'a str> },
-    /// `c1flash [path]` — hands-free Core 1 deploy (#862): stage the
-    /// C1A payload from the card and post the relocation record.
-    C1Flash { path: Option<&'a str> },
     /// Unrecognized line.
     Unknown,
 }
@@ -165,46 +149,6 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Poweroff
         }
-        Some("bootrom") => {
-            if it.next().is_some() {
-                return Cmd::Unknown;
-            }
-            Cmd::Bootrom
-        }
-        Some("wdtreset") => {
-            if it.next().is_some() {
-                return Cmd::Unknown;
-            }
-            Cmd::Wdtreset
-        }
-        Some("flash") => {
-            match it.next() {
-                None => Cmd::Flash { path: None },
-                Some(p) => {
-                    if !p.starts_with('/') {
-                        return Cmd::Unknown;
-                    }
-                    if it.next().is_some() {
-                        return Cmd::Unknown;
-                    }
-                    Cmd::Flash { path: Some(p) }
-                }
-            }
-        }
-        Some("c1flash") => {
-            match it.next() {
-                None => Cmd::C1Flash { path: None },
-                Some(p) => {
-                    if !p.starts_with('/') {
-                        return Cmd::Unknown;
-                    }
-                    if it.next().is_some() {
-                        return Cmd::Unknown;
-                    }
-                    Cmd::C1Flash { path: Some(p) }
-                }
-            }
-        }
         _ => Cmd::Unknown,
     }
 }
@@ -216,8 +160,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
-         panic | dump | poweroff | bootrom | wdtreset\n\
-         flash [path] | c1flash [path]\n",
+         panic | dump | poweroff\n",
     );
 }
 
@@ -351,29 +294,6 @@ mod tests {
         assert_eq!(parse_line("dump all"), Cmd::Unknown);
         assert_eq!(parse_line("poweroff"), Cmd::Poweroff);
         assert_eq!(parse_line("poweroff now"), Cmd::Unknown);
-        assert_eq!(parse_line("bootrom"), Cmd::Bootrom);
-        assert_eq!(parse_line("bootrom now"), Cmd::Unknown);
-        assert_eq!(parse_line("wdtreset"), Cmd::Wdtreset);
-        assert_eq!(parse_line("wdtreset now"), Cmd::Unknown);
-    }
-
-    #[test]
-    fn parse_flash() {
-        assert_eq!(parse_line("flash"), Cmd::Flash { path: None });
-        assert_eq!(parse_line("c1flash"), Cmd::C1Flash { path: None });
-        assert_eq!(
-            parse_line("c1flash /firmware/mc1r1/MC1R1.C1A"),
-            Cmd::C1Flash {
-                path: Some("/firmware/mc1r1/MC1R1.C1A")
-            }
-        );
-        assert_eq!(parse_line("c1flash x"), Cmd::Unknown);
-        assert_eq!(
-            parse_line("flash /firmware/mc1r1/MC1R1.C0A"),
-            Cmd::Flash { path: Some("/firmware/mc1r1/MC1R1.C0A") }
-        );
-        assert_eq!(parse_line("flash relative/path"), Cmd::Unknown);
-        assert_eq!(parse_line("flash /a/b extra"), Cmd::Unknown);
     }
 
     #[test]

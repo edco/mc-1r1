@@ -903,8 +903,8 @@ impl Bus for BmcBus {
                 let burst = crate::usb::usb_irq_burst();
                 const HEX: &[u8; 16] = b"0123456789ABCDEF";
                 let mut l = *b"USB U=00000000 ";
-                for i in (0..8).rev() {
-                    l[6 + i] = HEX[((burst >> (4 * i)) & 0xF) as usize];
+                for i in 0..8 {
+                    l[6 + i] = HEX[((burst >> (4 * (7 - i))) & 0xF) as usize];
                 }
                 if burst > 5000 {
                     crate::console::lcd_trace(b"USB STORM QUENCH");
@@ -1328,6 +1328,7 @@ impl EndpointIn for BmcEndpointIn {
         let stat = ep_stat_addr(ep);
         let fifo = ep_in_fifo_addr(ep);
 
+        let mut fifo_loaded = false;
         poll_fn(|cx| {
             EP_WAKERS[ep].register(cx.waker());
             if (EP_ENABLED_MASK.load(Ordering::Acquire) & (1 << ep)) == 0 {
@@ -1335,27 +1336,24 @@ impl EndpointIn for BmcEndpointIn {
             }
             // SAFETY: Dedicated endpoint registers owned by this EndpointIn.
             unsafe {
-                if (rd32(stat) & 0x04) == 0 {
-                    // App0_UPD 0x6001_F892 (0xFFFE_F00F) & 0x6001_6240: bit 16 (0x0001_0000) is the
-                    // packet-complete IRQ bit for BOTH Bulk OUT and Bulk IN endpoints.
-                    // Clear any stale bit 16 (W0C: !0x0001_000C = 0xFFFE_FFF3) and re-check FIFO
-                    // empty (0x04).
-                    wr32(stat, 0x00FA_6000);
+                if !fifo_loaded {
                     if (rd32(stat) & 0x04) == 0 {
-                        // The IN FIFO is not ready (#826): do NOT spin into the bounded loop
-                        // and commit a length-less packet — that is what wedged the
-                        // CDC composite (EP5 reads STAT=0000, a hardware-inert slot, so the
-                        // spin ran to completion and committed garbage, starving EP0/RX).
-                        // Unmask bit 16 + this EP and park; the waker re-polls on the IRQ.
-                        critical_section::with(|_| {
-                            wr32(ctrl, (rd32(ctrl) | EP_IRQ_MASK_ALL) & !0x0001_0000);
-                            wr32(USB_EP_INT_MASK, rd32(USB_EP_INT_MASK) & !(1u32 << ep));
-                        });
-                        return Poll::Pending;
+                        // App0_UPD 0x6001_F892 (0xFFFE_F00F) & 0x6001_6240: bit 16 (0x0001_0000) is the
+                        // packet-complete IRQ bit for BOTH Bulk OUT and Bulk IN endpoints.
+                        // Clear any stale bit 16 and re-check FIFO empty (0x04).
+                        wr32(stat, 0x00FA_6000);
+                        if (rd32(stat) & 0x04) == 0 {
+                            critical_section::with(|_| {
+                                wr32(ctrl, (rd32(ctrl) | EP_IRQ_MASK_ALL) & !0x0001_0000);
+                                wr32(USB_EP_INT_MASK, rd32(USB_EP_INT_MASK) & !(1u32 << ep));
+                            });
+                            return Poll::Pending;
+                        }
                     }
-                }
-                if !buf.is_empty() {
-                    dma_write_fifo(fifo, buf);
+                    if !buf.is_empty() {
+                        dma_write_fifo(fifo, buf);
+                    }
+                    fifo_loaded = true;
                 }
                 for _ in 0..50_000u32 {
                     if (rd32(stat) & 0x04) != 0 {
@@ -1368,8 +1366,7 @@ impl EndpointIn for BmcEndpointIn {
                 }
                 if (rd32(stat) & 0x04) == 0 {
                     // The FIFO did not accept the payload within the bounded window:
-                    // park (IRQ-armed) rather than commit a packet the hardware has
-                    // no length for (#826, the length-less-commit wedge).
+                    // park (IRQ-armed) without reloading the FIFO on the next poll.
                     critical_section::with(|_| {
                         wr32(ctrl, (rd32(ctrl) | EP_IRQ_MASK_ALL) & !0x0001_0000);
                         wr32(USB_EP_INT_MASK, rd32(USB_EP_INT_MASK) & !(1u32 << ep));
