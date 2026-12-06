@@ -984,10 +984,32 @@ pub unsafe extern "C" fn HardFault_Handler() {
     )
 }
 
-unsafe extern "C" fn hard_fault_with_sp(sp: *const u32) -> ! {
+/// Record a hardware fault into the retained panic slots (#856): the
+/// same `record_panic` formatter is reused (CFSR/HFSR/BFAR/MMFAR are
+/// read live, valid in fault context); `file`/`line` are 0 and the
+/// message carries the dispatcher tag + stacked PC. `dump` shows it
+/// after the auto-recovery reboot.
+unsafe fn record_fault(sp: *const u32, tag: &[u8]) {
+    use core::fmt::Write;
+    let pc = core::ptr::read_volatile(sp.add(6));
+    let mut mw = mc1r1_shared::mmio::nvic::MsgWriter::new();
+    let _ = mw.write_fmt(format_args!(
+        "{} PC={pc:08X}",
+        core::str::from_utf8(tag).unwrap_or("FAULT")
+    ));
+    mc1r1_shared::mmio::nvic::record_panic(sp as *const u32 as u32, 0, 0, &mw.buf[..mw.n]);
+}
+
+unsafe extern "C" fn hard_fault_with_sp(sp: *const u32) {
     fault_banner(sp, b"FAULT: HARDFAULT");
-    loop {
-        core::hint::spin_loop();
+    // #856: a fault (e.g. a blind probe read) records forensics and
+    // AUTO-RECOVERS with a warm reboot (swapped-key law #838: fires
+    // fine from fault context, the sequence spins cycles not SysTick).
+    // SafeMode (crash-loop breaker): park via the patched stacked PC
+    // (return = exception return into fault_park, switch stays live).
+    record_fault(sp, b"HARDFAULT");
+    if !mc1r1_shared::mmio::nvic::safemode() {
+        mc1r1_shared::mmio::nvic::sysreset_req();
     }
 }
 
@@ -1004,7 +1026,7 @@ pub unsafe extern "C" fn Default_Handler() {
     )
 }
 
-unsafe extern "C" fn default_fault_with_sp(sp: *const u32) -> ! {
+unsafe extern "C" fn default_fault_with_sp(sp: *const u32) {
     const HEX: &[u8; 16] = b"0123456789ABCDEF";
     let ipsr: u32;
     asm!("mrs {}, ipsr", out(reg) ipsr, options(nomem, nostack, preserves_flags));
@@ -1012,8 +1034,12 @@ unsafe extern "C" fn default_fault_with_sp(sp: *const u32) -> ! {
     msg[13] = HEX[((ipsr >> 4) & 0xF) as usize];
     msg[14] = HEX[(ipsr & 0xF) as usize];
     fault_banner(sp, &msg);
-    loop {
-        core::hint::spin_loop();
+    // #856: same record + auto-recover law as the HardFault dispatcher
+    // (an unexpected IRQ firing on an armed peripheral is a routine
+    // outcome of the probe agenda's pokes; the console must live again).
+    record_fault(sp, &msg[7..15]);
+    if !mc1r1_shared::mmio::nvic::safemode() {
+        mc1r1_shared::mmio::nvic::sysreset_req();
     }
 }
 

@@ -449,9 +449,29 @@ async fn dispatch(
             }
         }
         proto::Cmd::Peek { addr, words } => {
+            // #856 read guard: an unmapped read from Core 0 BusFaults into
+            // fault park (observed: 0x2009_B9C, a Core-1-view SARAM cell —
+            // the Core 0 SARAM window is 0x2008_0000..0x2008_C000). Same
+            // allowlist law as poke, plus the read windows proven on HW.
+            let allow = |a: u32| {
+                a & 3 == 0
+                    && matches!(a,
+                        0x0100_0000..0x0105_0000  // ITCM0
+                        | 0x0110_0000..0x0115_0000 // ITCM1 + IPC mailbox
+                        | 0x0120_0000..0x0120_4000 // Boot ROM (>= 0x4000 times out)
+                        | 0x2000_0000..0x2002_0000 // SRAM0
+                        | 0x2008_0000..0x2008_C000 // SARAM (Core 0 view)
+                        | 0x4000_0000..0x5000_0000 // BMC MMIO
+                        | 0x6000_0000..0x6200_0000 // SDRAM (full 32 MiB)
+                        | 0xE000_0000..0xE001_0000) // PPB (NVIC/SCB)
+            };
             let mut s = Sink::new();
             let mut a = addr;
             for _ in 0..words {
+                if !allow(a) {
+                    let _ = write!(s, "ERR peek range @ {a:08X}\r\n");
+                    break;
+                }
                 let v = unsafe { mmio::reg_read(a as usize) };
                 let _ = write!(s, "{a:08X}={v:08X}\r\n");
                 a = a.wrapping_add(4);
