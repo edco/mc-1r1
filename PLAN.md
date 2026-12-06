@@ -140,8 +140,18 @@ boot-tree parity.
 - Build a lightweight `no_std` priority scheduler / RTOS executor (matching µT-Kernel's deterministic IRQ-driven preemption without requiring binary µT-Kernel ABI compatibility internally).
 
 ### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
-**Status 2026-12-04: substrate LANDED + boot contract LANDED, protocol NOT
-STARTED — frontier.**
+**Status 2026-12-06: record-queue transport LANDED (#861) — Rust↔Rust
+traffic live on hardware; stir-wake + stock Core-0 pairing remain.**
+`shared::ipc::StockQ` implements the §5/#784 window law
+(`IpcSendPacket`/`IpcQueueState`/`IpcSlotFlagSet`): 12-word stamp record
+at `slot_record`, arm-flag-last (DMB release), consumer copy + disarm.
+Core 1 posts every ~10 ticks; Core 0 drains per census poll and the
+panel S word rides the stamp counter (`E` = continuity gap). Live-
+verified on the full-boot pair: window A stamps advance monotonically
+(0x15F6 → 0x1A06 in 3 s) with the consumer draining. Wake is POLLED;
+the CH9 stir wake leg rides the Phase 5 IRQ layer. `HelloMailbox` keeps
+the bring-up greeting.
+(The 2026-12-04 frontier note follows.)
 The register substrate is in: `shared/src/mmio/` — 13 per-window driver
 modules from `docs/mmio_register_map.md` (KernelCtl cells + SWI sequence,
 doorbell cells + slot window + canonical op-3 post + cmd-ring producer,

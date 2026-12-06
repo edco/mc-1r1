@@ -15,7 +15,7 @@
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
-use mc1r1_shared::ipc::{dsb, wfi, HelloMailbox, HELLO_MAGIC};
+use mc1r1_shared::ipc::{dsb, wfi, HelloMailbox, StockQ, HELLO_MAGIC};
 use mc1r1_shared::memmap::{CORE1_INITIAL_MSP, SCI_BASE, enable_fpu};
 use mc1r1_shared::mmio::{self, audio_rings, doorbell, ipc_lanes};
 use mc1r1_shared::sram;
@@ -238,6 +238,10 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
         mmio::reg_write(sram::CORE1_DSP_READY_FLAG, 1);
         dsb();
     }
+    // #861: stock-queue producer state (window A, stamp counter 1-based).
+    let stockq = StockQ::window_a();
+    let mut seq: u32 = 1;
+    let mut beat: u32 = 0;
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
@@ -253,6 +257,16 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
             // tree #319); the write is inert until the IRQ layer enables
             // the vector.
             doorbell::drain_wait_release(9);
+            // #861 stock-queue producer: one 12-word stamp record every
+            // ~10 ticks over window A (`IpcSendPacket` law, `StockQ`).
+            // Full window = drop (the consumer stalling shows as a frozen
+            // census S word, `E` marker).
+            beat = beat.wrapping_add(1);
+            if beat % 10 == 0 {
+                if stockq.post(seq).is_some() {
+                    seq = seq.wrapping_add(1);
+                }
+            }
         }
         wfi();
     }

@@ -338,14 +338,28 @@ async fn core1_ipc_task() {
     send_trace(b"T:IPC").await;
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
+    // #861 stock-queue consumer (window A): drain armed slots each poll,
+    // track the stamp counter and its continuity (record law: the 12
+    // words are consecutive stamps).
+    let stockq = mc1r1_shared::ipc::StockQ::window_a();
+    let mut rec = [0u32; 12];
+    let mut stock_seq: u32 = 0;
+    let mut stock_ok = true;
     loop {
         crate::time::wd_pet();
+        if let Some(w0) = unsafe { stockq.recv(&mut rec) } {
+            stock_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1))
+                && (stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
+            stock_seq = w0;
+        }
         // Every ~10 s paint the console/USB census on row 1:
-        // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ words prove Core 1
-        // post health, U counts USB IRQ 20 bursts, R counts console
-        // bulk-OUT packets (mod 16), G is the SET_CONFIG gate flag
-        // (#823: transient row-1 trace markers are overwritten by this
-        // line's repaint, so console state must ride the census itself).
+        // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ is the #861
+        // stock-queue stamp counter drained from Core 1 (row-1 `E`
+        // replaces `S` on a continuity gap), U counts USB IRQ 20 bursts,
+        // R counts console bulk-OUT packets (mod 16), G is the SET_CONFIG
+        // gate flag (#823: transient row-1 trace markers are overwritten
+        // by this line's repaint, so console state must ride the census
+        // itself).
         // Row 0 rides the same 10 s beat with a rotating register probe
         // (#824): "EPn ssss E? L?" = EPn STAT word, enabled (E), IRQ
         // unmasked/listening (L) — for n=3 (bulk OUT), n=4 (bulk IN);
@@ -366,14 +380,10 @@ async fn core1_ipc_task() {
                 let _ = DISPLAY_CH.send(DisplayCmd::WriteLine { row: 0, len: COLS, buf: b0 }).await;
             }
             let mut l = *b"S0000 U000 R0 G0";
-            let (seq, ack) = unsafe {
-                (
-                    mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 4),
-                    mc1r1_shared::mmio::reg_read(mc1r1_shared::ipc::HELLO_MBOX_ADDR + 8),
-                )
-            };
-            hex4(seq, &mut l, 1);
-            let _ = ack;
+            // #861: S word = stock-queue stamp counter (Core 1 liveness
+            // over the stock window law); `E` = continuity gap.
+            l[0] = if stock_ok { b'S' } else { b'E' };
+            hex4(stock_seq, &mut l, 1);
             let burst = crate::usb::usb_irq_burst();
             for (i, d) in [(6usize, 0x100u32), (7, 0x10), (8, 1)] {
                 let n = (burst / d) % 16;

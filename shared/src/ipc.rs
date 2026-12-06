@@ -92,6 +92,96 @@ impl HelloMailbox {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Stock IPC queue transport (Phase 2, ledger #861)
+//
+// The stock core0<->core1 record-queue window law (register map §5,
+// window law #784): a window is 2 slots of 0x90 B; slot 0's first two
+// words are the QUEUE WORDS = the slot arm flags. Producer
+// (`IpcSendPacket 0x60074524`): `queue_state(flags)` picks the free slot,
+// stamps 12 consecutive record words at `slot_record` (4 head + 8
+// payload words, the debug-dumper span), then arms the flag. The
+// consumer leg (core-box walker mirror): armed flag → copy the record →
+// disarm (`IpcSlotFlagSet 0x6003CB14(base, slot, 0)`).
+//
+// Rust<->Rust pairing uses window A (`ipc_queue::IPC_QUEUE`, zero-filled
+// 2 x 0x128 B by the DSP loader #783); wake is polled (the Rust core-1
+// heartbeat loop, 1 ms tick) — the stir/semaphore wake legs ride the
+// Phase 5 IRQ layer. Since #861 the panel census S word rides THIS path
+// (Core 1 stamp counter + continuity marker); `HelloMailbox` keeps the
+// bring-up greeting.
+// ---------------------------------------------------------------------------
+
+/// Stock queue transport over one window (`ipc_queue::IPC_QUEUE`).
+pub struct StockQ {
+    /// Window base (A-law call sites use `ipc_queue::IPC_QUEUE`).
+    pub base: usize,
+}
+
+impl StockQ {
+    /// Window A (the core0-side queue window, pool literal `g_dwIpcQueueReg`).
+    #[inline(always)]
+    pub const fn window_a() -> Self {
+        Self {
+            base: crate::mmio::ipc_queue::IPC_QUEUE,
+        }
+    }
+
+    /// Queue state (`IpcQueueState 0x6003CAFC`): `0` = not registered,
+    /// `1` = free slot index, `-1` = both slots armed (full).
+    #[inline]
+    pub unsafe fn state(&self) -> i32 {
+        use crate::mmio::ipc_queue::queue_state;
+        queue_state(
+            crate::mmio::reg_read(self.base),
+            crate::mmio::reg_read(self.base + 4),
+        )
+    }
+
+    /// Producer leg (`IpcSendPacket` law): stamp the 12-word record
+    /// `stamp_batch(counter)` at the free slot's record span, DMB, then
+    /// arm the slot flag LAST (release ordering). `None` = full.
+    #[inline]
+    pub unsafe fn post(&self, counter: u32) -> Option<u32> {
+        use crate::mmio::ipc_queue::{slot_record, stamp_batch, SLOT_COUNT};
+        let slot = match self.state() {
+            s if (0..SLOT_COUNT as i32).contains(&s) => s as usize,
+            _ => return None,
+        };
+        let rec = slot_record(self.base, slot)?;
+        let batch = stamp_batch(counter);
+        for (i, w) in batch.iter().enumerate() {
+            crate::mmio::reg_write(rec + i * 4, *w);
+        }
+        dmb();
+        crate::mmio::reg_write(self.base + slot * 4, 1);
+        dmb();
+        Some(slot as u32)
+    }
+
+    /// Consumer leg: scan armed slots, copy the record out, disarm
+    /// (`IpcSlotFlagSet` val 0). `Some(counter)` = record word[0].
+    #[inline]
+    pub unsafe fn recv(&self, out: &mut [u32; 12]) -> Option<u32> {
+        use crate::mmio::ipc_queue::{slot_record, STAMP_BATCH};
+        for slot in 0..crate::mmio::ipc_queue::SLOT_COUNT {
+            let flag = self.base + slot * 4;
+            if crate::mmio::reg_read(flag) == 0 {
+                continue;
+            }
+            let rec = slot_record(self.base, slot)?;
+            dmb();
+            for i in 0..STAMP_BATCH {
+                out[i] = crate::mmio::reg_read(rec + i * 4);
+            }
+            crate::mmio::reg_write(flag, 0);
+            dmb();
+            return Some(out[0]);
+        }
+        None
+    }
+}
+
 // ARM core intrinsics, with host no-op fallbacks so the crate is
 // host-compilable for the pure-logic unit tests (PLAN §8 law 7(c)).
 
@@ -123,4 +213,44 @@ pub fn wfi() {
 pub fn wfe() {
     #[cfg(target_arch = "arm")]
     unsafe { asm!("wfe", options(nostack, preserves_flags)) };
+}
+
+#[cfg(test)]
+mod stockq_tests {
+    use super::*;
+    use crate::mmio::ipc_queue::{stamp_batch, WINDOW_STRIDE};
+
+    #[test]
+    fn stockq_window_law_ledger_861() {
+        // Stack-backed window: the transport only ever touches `base`,
+        // so a local array exercises the full law on the host.
+        let mut win = [0u32; WINDOW_STRIDE / 4];
+        let q = StockQ {
+            base: core::ptr::addr_of_mut!(win) as usize,
+        };
+        // Fresh (loader-zeroed) window: state 0, post arms slot 0 with
+        // the 12-word stamp batch at the slot-0 record span (+0x08).
+        assert_eq!(unsafe { q.state() }, 0);
+        assert_eq!(unsafe { q.post(0x100) }, Some(0));
+        assert_eq!(unsafe { q.state() }, 1);
+        let b0 = stamp_batch(0x100);
+        for (i, w) in b0.iter().enumerate() {
+            assert_eq!(unsafe { crate::mmio::reg_read(q.base + 0x08 + i * 4) }, *w);
+        }
+        // Second post arms slot 1 (record span +0x98); third: full.
+        assert_eq!(unsafe { q.post(0x200) }, Some(1));
+        assert_eq!(unsafe { q.state() }, -1);
+        assert_eq!(unsafe { q.post(0x300) }, None);
+        // Consumer drains slot order, copies the record, disarms last.
+        let mut rec = [0u32; 12];
+        assert_eq!(unsafe { q.recv(&mut rec) }, Some(0x100));
+        assert_eq!(rec, b0);
+        // Vendor queue_state quirk: word 0 == 0 short-circuits to 0.
+        assert_eq!(unsafe { q.state() }, 0);
+        assert_eq!(unsafe { q.recv(&mut rec) }, Some(0x200));
+        assert_eq!(rec, stamp_batch(0x200));
+        assert_eq!(unsafe { q.recv(&mut rec) }, None);
+        assert_eq!(win[0], 0);
+        assert_eq!(win[1], 0);
+    }
 }
