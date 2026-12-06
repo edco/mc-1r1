@@ -14,9 +14,12 @@
 #![no_std]
 #![no_main]
 
+mod audio_poc;
+
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
 use mc1r1_shared::ipc::{dsb, wfi, HelloMailbox, StockQ, HELLO_MAGIC};
+use mc1r1_shared::ipc_msg::{C0Cmd, C1Event};
 use mc1r1_shared::memmap::{CORE1_INITIAL_MSP, SCI_BASE, enable_fpu};
 use mc1r1_shared::mmio::{self, audio_rings, doorbell, ipc_lanes};
 use mc1r1_shared::sram;
@@ -239,31 +242,79 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
         mmio::reg_write(sram::CORE1_DSP_READY_FLAG, 1);
         dsb();
     }
-    // Dedicated SPSC window A: Core 1 -> Core 0 (heartbeat stamps).
+    // Dedicated SPSC windows:
+    // - Window A (`0x4004_8000`): Core 1 -> Core 0 (`C1Event` telemetry & acks)
+    // - Window B (`0x4004_8128`): Core 0 -> Core 1 (`C0Cmd` commands)
     let tx_q = StockQ::window_a();
-    let mut seq: u32 = 1;
+    let rx_q = StockQ::window_b();
+    let mut tx_seq: u32 = 1;
     let mut beat: u32 = 0;
+    let mut rx_rec = [0u32; 12];
+    let mut audio_inited = false;
+    let mut tone_on = false;
+    let mut tone_gain: f32 = 0.25;
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
-            // CH5 drain: the vendor fires this from the slot-9 stir; the
-            // Rust v1 loop polls it each 1 ms tick (no stir wiring needed
-            // until the Phase 5 IRQ layer).
             doorbell::drain_dispatch();
-            // Drain pump `DspCmdDrainWait 0x01121706` (#318): the vendor
-            // evaluates the timer target every tick and clears the pause
-            // bytes + re-kicks; a dispatch `Timeout` sets pause byte[0],
-            // which ONLY this pump clears, so the polling loop must run it
-            // too. STIR vector 9 = "MTCB_CTRL" (kernel stir slot 9, boot
-            // tree #319); the write is inert until the IRQ layer enables
-            // the vector.
             doorbell::drain_wait_release(9);
-            // Stock-queue producer (Window A, SPSC Core 1 -> Core 0):
-            // one 12-word stamp record every ~10 ticks.
+
+            // Drain Core 0 -> Core 1 commands from Window B.
+            while rx_q.recv(&mut rx_rec).is_some() {
+                if let Some((cmd_seq, cmd)) = C0Cmd::decode(&rx_rec) {
+                    let ack = match cmd {
+                        C0Cmd::Ping { cookie } => Some(C1Event::CmdAck {
+                            ack_seq: cmd_seq,
+                            status: 0,
+                            detail: cookie,
+                        }),
+                        C0Cmd::SetTestTone {
+                            enable,
+                            freq_hz,
+                            gain,
+                        } => {
+                            let mut st = 0u32;
+                            if !audio_inited {
+                                let ok = audio_poc::init_audio_and_dsp();
+                                audio_inited = true;
+                                if !ok {
+                                    st = 2; // codec I2C timeout (DSP still armed)
+                                }
+                            }
+                            tone_on = enable;
+                            tone_gain = gain;
+                            audio_poc::set_test_tone(enable, freq_hz, gain);
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: if tone_on { freq_hz as u32 } else { 0 },
+                            })
+                        }
+                        _ => Some(C1Event::CmdAck {
+                            ack_seq: cmd_seq,
+                            status: 1, // unimplemented opcode
+                            detail: 0,
+                        }),
+                    };
+                    if let Some(ev) = ack {
+                        if tx_q.post_batch(&ev.encode(tx_seq)).is_some() {
+                            tx_seq = tx_seq.wrapping_add(1);
+                        }
+                    }
+                }
+            }
+
+            // Periodic Core 1 -> Core 0 Heartbeat every ~50 ms on Window A.
             beat = beat.wrapping_add(1);
-            if beat % 10 == 0 {
-                if tx_q.post(seq).is_some() {
-                    seq = seq.wrapping_add(1);
+            if beat % 50 == 0 {
+                let hb = C1Event::Heartbeat {
+                    uptime_ms: beat,
+                    audio_irqs: 0,
+                    active_voices: u32::from(tone_on),
+                    cpu_load_permille: (tone_gain * 1000.0) as u32,
+                };
+                if tx_q.post_batch(&hb.encode(tx_seq)).is_some() {
+                    tx_seq = tx_seq.wrapping_add(1);
                 }
             }
         }

@@ -23,14 +23,18 @@ pub const WAVE1_CLEAR_BITS: [(u32, u32); 1] = [
     (0x4002_6228, 0), // alias 0x424C_4500
 ];
 
-/// Wave 1 router writes (`0x0101ABB0`, all via the store veneer;
-/// exact match to the 8-TRACK §9.6 hardware-verified list).
+/// Wave 1 router writes (`0x0101ABB0`, all via the store veneer).
+/// Hardware-verified via live `0x4002_622C` pin-toggle sampling against
+/// `tone 440` vs `tone off`:
+/// - `0x4002_6660 = 0x800`: DAC reset GPIO (`0x4002_6228` bit 0, `0x424C_4500`).
+/// - `0x4002_6668 = 0xC02`: I2S `SDATA` from BMC DSP to DAC (`0x4002_6228` bit 2).
+/// - `0x4002_666C/6678/6684 = 0xC01`: I2S clocks (`MCLK`/`BCLK`/`LRCLK`, bits 3/6/9).
 pub const WAVE1_WRITES: [(u32, u32); 5] = [
-    (0x4002_6660, 0x800), // downmix L/R
-    (0x4002_6684, 0xC01), // track 4
-    (0x4002_6678, 0xC01), // track 3
-    (0x4002_666C, 0xC01), // track 2
-    (0x4002_6668, 0xC02), // track 1 (tail call)
+    (0x4002_6660, 0x800), // DAC reset GPIO (0x4002_6228 bit 0)
+    (0x4002_6684, 0xC01), // I2S clock (0x4002_6228 bit 9)
+    (0x4002_6678, 0xC01), // I2S clock (0x4002_6228 bit 6)
+    (0x4002_666C, 0xC01), // I2S clock (0x4002_6228 bit 3)
+    (0x4002_6668, 0xC02), // I2S SDATA (0x4002_6228 bit 2, tail call)
 ];
 
 /// Wave 2 enable bits (`0x0101AC6C`, set via bit-band `str 1`,
@@ -42,7 +46,7 @@ pub const WAVE2_ENABLE_BITS: [(u32, u32); 23] = [
     (0x4002_6200, 3),
     (0x4002_6208, 12),
     (0x4002_6208, 13),
-    (0x4002_6210, 9),
+    (0x4002_6210, 13), // bit-band 0x424C_4234 (0x34 / 4 = 13)
     (0x4002_6218, 16),
     (0x4002_6218, 17),
     (0x4002_6218, 18),
@@ -61,13 +65,10 @@ pub const WAVE2_ENABLE_BITS: [(u32, u32); 23] = [
     (0x4002_6248, 15),
 ];
 
-/// Wave 2 router writes (`0x0101AC6C`, in stream order; `0x800` is the
-/// internal-source selector materialized by `lsls r1,r0,#0xb` and by
-/// `asrs r4,#0x13` on the register address itself). Net-state note:
-/// 8-TRACK §9.6 lists `0x66B0/B4/B8 = 0xC01` and `0x66C0/64 = 0` as the
-/// post-boot final state — later stock writers set those; this function
-/// writes `0x800` to `0x66B0/66C0/66C4` (the `0x6688` DMA-FIFO caveat
-/// is respected: stock writes only `0` there).
+/// Wave 2 router writes (`0x0101AC6C`, byte-verified against `App1_Main`
+/// `0x6001AC6C..0x6001AE54` and stock snapshot `router_state_1795000566.json`).
+/// All entries except `0x6450`/`0x6454` (`0`) and `0x6460` (`6`) write `0x800`
+/// (`mov.w r1, #0x800`, `4F F4 00 61`).
 pub const WAVE2_WRITES: [(u32, u32); 24] = [
     (0x4002_6400, 0x800),
     (0x4002_6404, 0x800),
@@ -77,22 +78,22 @@ pub const WAVE2_WRITES: [(u32, u32); 24] = [
     (0x4002_6454, 0),
     (0x4002_6460, 6),
     (0x4002_64A0, 0x800),
-    (0x4002_64A4, 0),
+    (0x4002_64A4, 0x800),
     (0x4002_64E4, 0x800),
     (0x4002_6540, 0x800),
-    (0x4002_6544, 0),
-    (0x4002_6548, 0),
-    (0x4002_654C, 0),
-    (0x4002_6550, 0),
+    (0x4002_6544, 0x800),
+    (0x4002_6548, 0x800),
+    (0x4002_654C, 0x800),
+    (0x4002_6550, 0x800),
     (0x4002_6588, 0x800),
-    (0x4002_658C, 0),
+    (0x4002_658C, 0x800),
     (0x4002_667C, 0x800),
-    (0x4002_6680, 0),
-    (0x4002_6688, 0),
-    (0x4002_668C, 0),
+    (0x4002_6680, 0x800),
+    (0x4002_6688, 0x800),
+    (0x4002_668C, 0x800),
     (0x4002_66B0, 0x800),
     (0x4002_66C0, 0x800),
-    (0x4002_66C4, 0x800), // ×3 total (two repeats + tail call)
+    (0x4002_66C4, 0x800),
 ];
 
 // ---- Core 1 codec consumer path (register map §21, ledger #781) ---------
@@ -114,9 +115,10 @@ pub const fn chan_lane_cell(chan: u32) -> u32 {
     0x4005_6000 + chan * 0x400
 }
 
-/// The codec init pair sequence (`C1CodecInitSeq 0x6101B4F2/0x6101B5D0
-/// = f:0x1B512/f:0x1B5F0`, 8-bit `(reg, value)` pairs; the block runs
-/// twice — 30 sends total).
+/// WARNING — DEAD EVAL-BOARD CODE (DO NOT CALL ON MC-101):
+/// `C1CodecInitSeq` (`0x6101B4F2..0x6101B6B3`, TI TLV320AIC3104 @ I2C1)
+/// has zero callers or address references anywhere in `idm1.bin`, `sdram1.bin`,
+/// or `App1_Main`. Retained only as a historical reference constant.
 pub const CODEC_INIT_PAIRS: [(u8, u8); 15] = [
     (0x01, 0x00),
     (0x01, 0x80),
@@ -135,11 +137,10 @@ pub const CODEC_INIT_PAIRS: [(u8, u8); 15] = [
     (0x33, 0x0D),
 ];
 
-/// The core-1 router re-init direct writes
-/// (`C1RouterReinit 0x6101B360..=f:0x1B380`, via veneer `0x6107D472`
-/// → idm1 `0x0112_2972=f:0x22992` = `str r1,[r0]`, register map §21/§22),
-/// stream order. Resolves the §19 net-state caveat: the `0xC01`-class
-/// router values come from core 1, not the kernel waves.
+/// WARNING — DEAD EVAL-BOARD CODE (DO NOT APPLY ON MC-101):
+/// `C1RouterReinit` (`0x6101B360`) has zero callers on MC-101 and actively
+/// clobbers MC-101 DAC reset (`0x4002_6660`), analog mute #1 (`0x4002_6664`),
+/// and I2S clock (`0x4002_666C`). Stock MC-101 leaves `0x4002_6450/6454/6D00 = 0`.
 pub const C1_ROUTER_WRITES: [(u32, u32); 8] = [
     (0x4002_6454, 0xC01),
     (0x4002_6450, 0xC01),
@@ -173,11 +174,13 @@ pub const C1_ROUTER_WRITES: [(u32, u32); 8] = [
 // `0x806`, `0xC01` (the §19 wave-2 cell encoding; `0x800` = internal).
 
 /// `C1BmcSetup` cell writes, stream order (84).
+/// Verified against `Core1BootModeSvc` (`0x6100_0C40`) and stock snapshot
+/// `router_state_1795000566.json` (`0x4002_67C8`/`67CC` are `0x800`).
 pub const BMC_SETUP_WRITES: [(u32, u32); 84] = [
     (0x4002_67C0, 0x801),
     (0x4002_67C4, 0x801),
-    (0x4002_67C8, 0x801),
-    (0x4002_67CC, 0x801),
+    (0x4002_67C8, 0x800),
+    (0x4002_67CC, 0x800),
     (0x4002_67D0, 0x802),
     (0x4002_67D4, 0x802),
     (0x4002_67D8, 0x802),
@@ -314,12 +317,13 @@ mod tests {
         assert_eq!(WAVE1_WRITES[0], (0x4002_6660, 0x800));
         assert_eq!(WAVE1_WRITES[4], (0x4002_6668, 0xC02));
         assert_eq!(WAVE1_CLEAR_BITS[0], (0x4002_6228, 0));
-        // Wave 2 stream order + DMA-FIFO caveat (0x6688 written 0 only).
+        // Wave 2 stream order (byte-verified against App1_Main 0x6001AC6C).
         assert_eq!(WAVE2_WRITES.len(), 24);
         assert_eq!(WAVE2_WRITES[6], (0x4002_6460, 6));
-        assert_eq!(WAVE2_WRITES[19], (0x4002_6688, 0));
+        assert_eq!(WAVE2_WRITES[19], (0x4002_6688, 0x800));
         assert_eq!(WAVE2_WRITES[23], (0x4002_66C4, 0x800));
         assert_eq!(WAVE2_ENABLE_BITS.len(), 23);
+        assert_eq!(WAVE2_ENABLE_BITS[6], (0x4002_6210, 13));
         assert!(WAVE2_ENABLE_BITS.iter().all(|(_a, b)| *b < 32));
     }
 
@@ -329,6 +333,7 @@ mod tests {
         assert_eq!(BMC_SETUP_WRITES.len(), 84);
         assert_eq!(BMC_INIT_WRITES.len(), 30);
         assert_eq!(BMC_SETUP_WRITES[0], (0x4002_67C0, 0x801));
+        assert_eq!(BMC_SETUP_WRITES[2], (0x4002_67C8, 0x800));
         assert_eq!(BMC_SETUP_WRITES[7], (0x4002_67DC, 0x806));
         assert_eq!(BMC_SETUP_WRITES[36], (0x4002_6780, 0xC01));
         assert_eq!(BMC_SETUP_WRITES[83], (0x4002_65DC, 0xC01));
@@ -337,7 +342,7 @@ mod tests {
         assert_eq!(BMC_INIT_WRITES[29], (0x4002_65EC, 0xC01));
         // All writes stay inside the ring/cell band and the legal
         // route-code alphabet; no poweroff cells, no codec regs.
-        let codes = [0x801, 0x802, 0x806, 0xC01];
+        let codes = [0x800, 0x801, 0x802, 0x806, 0xC01];
         for (a, v) in BMC_SETUP_WRITES.iter().chain(BMC_INIT_WRITES.iter()) {
             assert!((0x4002_65B0..=0x4002_67F0).contains(a), "{a:#x}");
             assert!(codes.contains(v), "{v:#x}");

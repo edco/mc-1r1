@@ -350,24 +350,73 @@ async fn c1_probe_task() {
     }
 }
 
+/// Latest Core 1 `C1Event::CmdAck` received on Window A (used by console `ping`/`tone`).
+static C1_ACK_SEQ: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+static C1_ACK_STATUS: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+static C1_ACK_DETAIL: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+static C0_CMD_SEQ: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(1);
+
+/// Send a typed `C0Cmd` to Core 1 on Window B and wait up to `timeout_ms`
+/// for a matching `C1Event::CmdAck` on Window A.
+pub async fn send_c1_cmd(
+    cmd: mc1r1_shared::ipc_msg::C0Cmd,
+    timeout_ms: u32,
+) -> Option<(u32, u32, u32)> {
+    let seq = C0_CMD_SEQ.fetch_add(1, Ordering::Relaxed);
+    let rec = cmd.encode(seq);
+    let q = mc1r1_shared::ipc::StockQ::window_b();
+    let mut posted = false;
+    for _ in 0..50 {
+        if unsafe { q.post_batch(&rec).is_some() } {
+            posted = true;
+            break;
+        }
+        Timer::after(Duration::from_millis(1)).await;
+    }
+    if !posted {
+        return None;
+    }
+    let start = time::now_ms();
+    while time::now_ms().wrapping_sub(start) < timeout_ms as u64 {
+        if C1_ACK_SEQ.load(Ordering::Acquire) == seq {
+            return Some((
+                seq,
+                C1_ACK_STATUS.load(Ordering::Relaxed),
+                C1_ACK_DETAIL.load(Ordering::Relaxed),
+            ));
+        }
+        Timer::after(Duration::from_millis(2)).await;
+    }
+    None
+}
+
 #[embassy_executor::task]
 async fn core1_ipc_task() {
     send_trace(b"T:IPC").await;
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
-    // #861 stock-queue consumer (window A): drain armed slots each poll,
-    // track the stamp counter and its continuity (record law: the 12
-    // words are consecutive stamps).
+    // Window A consumer (Core 1 -> Core 0): typed `C1Event` records.
     let stockq = mc1r1_shared::ipc::StockQ::window_a();
     let mut rec = [0u32; 12];
     let mut stock_seq: u32 = 0;
     let mut stock_ok = true;
     loop {
         crate::time::wd_pet();
-        if let Some(w0) = unsafe { stockq.recv(&mut rec) } {
-            let batch_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1));
-            stock_ok = batch_ok && (stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
-            stock_seq = w0;
+        while unsafe { stockq.recv(&mut rec).is_some() } {
+            if let Some((seq, ev)) = mc1r1_shared::ipc_msg::C1Event::decode(&rec) {
+                stock_ok = stock_seq == 0 || seq == stock_seq.wrapping_add(1);
+                stock_seq = seq;
+                if let mc1r1_shared::ipc_msg::C1Event::CmdAck {
+                    ack_seq,
+                    status,
+                    detail,
+                } = ev
+                {
+                    C1_ACK_STATUS.store(status, Ordering::Relaxed);
+                    C1_ACK_DETAIL.store(detail, Ordering::Relaxed);
+                    C1_ACK_SEQ.store(ack_seq, Ordering::Release);
+                }
+            }
         }
         // Every ~10 s paint the console/USB census on row 1:
         // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ is the #861

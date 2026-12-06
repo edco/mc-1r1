@@ -1,90 +1,126 @@
 # Audio Bring-Up & Clean-Room BMC DSP Spec (Phase 5)
 
-**Scope:** Stage 5a (pure Cortex-M4F audio output on Core 1) and Stage 5b (clean-room BMC DSP microcode via `external/roland-plugout-reveng/`).
-**Hardware truth sources:** `docs/mc101_core1_structural_map.md` §3.1, `docs/mmio_register_map.md` §11–14, §19, §21–22, `mc-1r1/shared/src/mmio/{audio_router,audio_rings,dram_io,doorbell}.rs`, and `external/roland-plugout-reveng/docs/`.
+**Status:** **Hardware-verified on live MC-101** (`core1/src/audio_poc.rs` produces an audible 440 Hz stereo sawtooth on physical headphones & line-out from cold boot via `tone 440` with zero manual pokes).
+**Hardware truth sources:** Live MC-101 silicon verification (`4002_622C` I2S pin toggle proof + `router_state_1795000566.json` diff), `App1_Main` (`0x600A_9E40..9ED4`, `0x6001_ABB0..AE54`, `0x6001_B120..B1A8`), `sdram1.bin` (`Core1BootModeSvc` `0x6100_0C40`, `Core1DevRegSetup` `0x6103_238C`, `Core1CfgBlkStore` `0x6100_1D2A`, `Core1DevBit7Fire` `0x6100_140A`), and `external/roland-plugout-reveng/docs/`.
 
 ---
 
-## 1. Stage 5a: Pure Cortex-M4F Audio Bring-Up
+## 1. Ground-Truth MC-101 Audio Signal Chain
 
-**Goal:** Output a clean, verified 440 Hz stereo sine wave from Core 1's Cortex-M4F onto the MC-101's physical headphone/line outputs — with **zero** BMC DSP microcode involved yet. This de-risks clocks, crossbar routing, codec init, and PL080 DMA before touching DSP microcode.
+The MC-101 DAC is fed directly over I2S from the **BMC DSP hardware engine (`0x4110_0000`)** at **44,100 Hz** (live-measured `0x4110_0030` = 44,112 Hz). There is **no** I2C codec init on MC-101.
 
-### 1.1 Hardware Blocks & Verified Registers
-
-1. **Audio Crossbar (`0x4002_64xx..0x4002_67xx`) — already encoded in `shared/src/mmio/audio_router.rs`:**
-   - **Core 0 side (boot init):**
-     - `WAVE1_CLEAR_BITS`: clear `0x4002_6228` bit 0 (bit-band `0x424C_4500`).
-     - `WAVE1_WRITES`: `0x4002_6660 = 0x800` (downmix L/R), `0x4002_6684/6678/666C = 0xC01`, `0x4002_6668 = 0xC02`.
-     - `WAVE2_ENABLE_BITS` (23 bit-band enables) + `WAVE2_WRITES`.
-     - **Minefield:** NEVER touch `0x4002_6468` or `0x4002_646C` (poweroff-adjacent).
-   - **Core 1 side (audio init):**
-     - `C1_ROUTER_WRITES`: `0x4002_6454/6450 = 0xC01`; codec mailbox `0x4002_6CEC = 0`, `0x4002_6CE8 = 0`, `0x4002_6D00 = 1`; `0x4002_6660/6664 = 0xC02`, `0x4002_666C/6678 = 0x801`.
-     - `BMC_SETUP_WRITES` (84 route-cell writes) + `BMC_INIT_WRITES` (30 ERAM/DAC/ring writes).
-
-2. **Hardware Audio Codec (DAC/ADC):**
-   - `CODEC_INIT_PAIRS` in `shared/src/mmio/audio_router.rs` — 15 `(reg, val)` pairs sent **twice** (30 writes) over Core 1's serial channel 1 (`chan_lane_cell(1) = 0x4005_6400`, busy flag `cell[+4] & 3`):
-     `(0x01,0x00), (0x01,0x80), (0x07,0x8A), (0x08,0x00), (0x09,0xF0), (0x0F,0x00), (0x10,0x00), (0x13,0x07), (0x16,0x07), (0x29,0xA2), (0x2B,0x00), (0x25,0xC0), (0x2F,0x80), (0x40,0x80), (0x33,0x0D)`.
-
-3. **PL080 Audio DMAC (`0x4003_1000`):**
-   - Base: `0x4003_1000`. Global config / raw IRQ enable at `+0x30`.
-   - Channel `n` register block: `0x4003_1100 + n * 0x20` (5-word descriptor: `+0x00` SrcAddr, `+0x04` DstAddr, `+0x08` LLI, `+0x0C` Control, `+0x10` Config; active bit = `[ch + 0x10] & 1`).
-   - Core 1 NVIC completion IRQs (from `idm1.bin` vector table): `IRQ 18` (`0x0112_C049` DMA callback dispatch), `IRQ 21` (`0x0110_0FE7`), `IRQ 22` (`0x0110_0EE5`).
-   - **Pre-PoC verification item:** Disassemble `0x6100_1600..0x6100_1882` (in `sdram1.bin`) and `0x0112_2800` / `0x0112_C000` (in `idm1.bin`) with Capstone to extract the exact PL080 channel number, peripheral FIFO destination address, sample format (24-bit in 32-bit word vs 16-bit), sample rate (44.1 kHz vs 48 kHz), and LLI ping-pong buffer size.
-
-4. **Audio HW Rings (`0xE004_3000`, `shared/src/mmio/audio_rings.rs`):**
-   - `HEARTBEAT` (`+0x04`), `SAMPLE_RING` (`0xE004_3038`, 64 entries), `HW_RING` (`0xE004_3138`, 64 entries).
-
-### 1.2 Stage 5a Software Architecture (Core 1)
-
+```text
+Core 1 M4F (control rate)
+  └─ writes IEEE-754 params to DPC4 (0x4112_4000, ISA A000+)
+       │
+       ▼
+BMC DSP4 (44.1 kHz audio rate, PRG4 @ 0x4186_0000, CTL @ 0x4110_8000)
+  └─ writes stereo L/R samples to IOMD0[6020]/[6021] (0x4113_C080 / 0x4113_C084)
+       │
+       ▼
+BMC DAI TX Slot 2 (0x4110_0110 = 0x9C00_2020 -> IOMD0 index 0x20)
+  └─ I2S physical pins (0x4002_6228):
+       • bit 2 (0x4002_6668 = 0xC02): I2S SDATA  (verified toggling live on tone on/off)
+       • bit 3 (0x4002_666C = 0xC01): I2S clock
+       • bit 6 (0x4002_6678 = 0xC01): I2S clock
+       • bit 9 (0x4002_6684 = 0xC01): I2S clock
+       │
+       ▼
+External DAC + Analog Output Stage
+  • Analog/DAC Power Rail (active-low): 0x424C_4050 = 0 (0x4002_6200 bit 20, pinmux 0x4002_6458 = 0x800)
+  • DAC Reset (active-low):             0x424C_4500 = 1 (0x4002_6228 bit 0,  pinmux 0x4002_6660 = 0x800)
+  • Analog Mute #1 (active-low):        0x424C_4504 = 1 (0x4002_6228 bit 1,  pinmux 0x4002_6664 = 0x800)
+  • Analog Mute #2 (active-low):        0x424C_4510 = 1 (0x4002_6228 bit 4,  pinmux 0x4002_6670 = 0x800)
 ```
-Core 1 SRAM1 (0x2002_0000..0x2008_0000)
-├── AUDIO_BUF_A: [i32; FRAMES * CHANNELS]   <-- PL080 LLI 0
-├── AUDIO_BUF_B: [i32; FRAMES * CHANNELS]   <-- PL080 LLI 1
-└── AudioEngine (M4F)
-    ├── PL080 IRQ handler: swap active buffer flag, wake render loop
-    ├── TestTone (440 Hz phase accumulator)
-    └── SynthEngine (voices, envelopes, LFOs, mixer -> fills inactive buffer)
-```
-
-### 1.3 Stage 5a Acceptance Criteria
-- [ ] Capstone-verified PL080 channel number, FIFO address, sample format, and frame size documented in `core1/src/audio_dma.rs`.
-- [ ] `core1` outputs a steady 440 Hz stereo sine wave on physical MC-101 headphones/line-out without clicks or DMA underruns.
-- [ ] Core 0 console command (over Window B `C0Cmd::SetTestTone`) toggles frequency/gain live and reads back Core 1 `C1Event::Heartbeat` + `C1Event::Meters` on Window A.
 
 ---
 
-## 2. Stage 5b: Clean-Room BMC DSP Engine (`external/roland-plugout-reveng/`)
+## 2. Verified Cold-Boot Bring-Up Sequence (`core1/src/audio_poc.rs`)
 
-**Goal:** Offload heavy per-sample synthesis & effects (multi-oscillator VA, resonant filters, chorus/reverb/delay, MFX) to the BMC's dedicated DSP core using clean-room microcode built and verified offline.
+### 2.1 Critical Hardware Minefields (Do Not Violate)
 
-### 2.1 Offline Toolchain & Verification Loop
+1. **Analog/DAC power rail (`0x424C_4050`, `0x4002_6200` bit 20) — active-low:**
+   - `App0` (`0x0100_1228`) boots with bit 20 = `1` (OFF).
+   - `App1_Main` (`0x600A_9E40` → `0x6001_B120(1)`) sets `0x424C_4050 = 0` and waits **200 ms** before releasing DAC reset.
+   - **Owner boundary:** `0x424C_4054` (bit 21) is the SD card 3.3V power rail (`core0/src/sd.rs`). `0x424C_4050` (bit 20) is the **analog/DAC rail** (`core1/src/audio_poc.rs`). Core 0 `sd.rs` must **never** write `0x424C_4050`!
+   - Bits 23 & 24 (`0x424C_405C` / `0x424C_4060`) are the BATT/LED4V selector & power-cut latches (`0x6001_B134` / `0x6001_B174`); writing `1` to **both** cuts board power. Never touch them from audio code.
+2. **Dead eval-board code (`C1CodecInitSeq` / `C1_ROUTER_WRITES`) — DO NOT CALL:**
+   - `C1CodecInitSeq` (`0x6101_B4F2..0x6101_B6B3`, TI TLV320AIC3104 over I2C1) and `C1RouterReinit` (`0x6101_B360`, `C1_ROUTER_WRITES` in `audio_router.rs`) have **zero callers or address references** across `idm1.bin`, `sdram1.bin`, and `App1_Main`.
+   - Applying `C1_ROUTER_WRITES` overwrites `0x4002_6660`/`6664`/`666C` and **breaks MC-101 DAC reset and analog mute #1**.
+3. **Mute #2 (`0x424C_4510`, `0x4002_6228` bit 4) is safe:**
+   - Verified on live hardware and against `App1_Main 0x600A_9ECE` (`0x6001_B198(0)`): setting `0x424C_4510 = 1` releases the second analog mute and brings `0x4002_6228` to the exact stock value `0x0000_0D93`.
+4. **Never write `0x4002_6468`, `0x4002_646C`, or unmapped `0x4002_6A3C`.**
 
-Everything lives in `external/roland-plugout-reveng/`:
+### 2.2 Step-by-Step Bring-Up Order
+
+1. **Core 0 audio clock:** `clocks.init_audio_pll_44k1()` configures the 44.1 kHz audio PLL before releasing Core 1.
+2. **Pinmux & router waves (`shared/src/mmio/audio_router.rs`):**
+   - Assert DAC reset (`0x424C_4500 = 0`) and both analog mutes (`0x424C_4504 = 0`, `0x424C_4510 = 0`).
+   - Apply `WAVE1_WRITES` (`0x4002_6660 = 0x800`, `6668 = 0xC02`, `666C/6678/6684 = 0xC01`), keep `0x4002_6664 = 0x800` & `0x4002_6670 = 0x800` as GPIO outputs.
+   - Enable the analog/DAC rail: `0x4002_6458 = 0x800`, `0x424C_4050 = 0`.
+   - Apply `WAVE2_ENABLE_BITS` (note `0x4002_6210` bit **13**, `0x424C_4234`), `WAVE2_WRITES` (all `0x800` except `6450=0`, `6454=0`, `6460=6`), `BMC_SETUP_WRITES` (note `67C8/67CC = 0x800`), and `BMC_INIT_WRITES`.
+3. **BMC clock & reset release (`Core1BootModeSvc` + `Core1DevRegSetup`):**
+   - `0x4002_6000 |= 0x0001_0131` (mandatory before accessing `0x4110_xxxx`; without bits `0x31`, `0x4110_0030` does not tick and DSP control regs return `0xF000_0000`).
+   - `0x4110_0000` reads `0x424D_4342` (`"BMCB"`).
+   - Write `0x4110_0020 = 0x20`, wait for `0x4110_0030 & 0x7F_FFFF` to tick (44.1 kHz sample counter), write `0x4110_003C = 7`, wait 2 ms.
+   - Soft-reset BMC: `0x4110_000C = 0x8000_0000` and spin until bit 31 clears.
+   - Initialize `0x4110_002C = 0x3422_222F`, `0x4110_0004 = 0x2400_0000`, `0x4110_0080..9C`, clear internal RAMs via `+0x50/+0x54` and `+0x40/+0x44`, raise `+0x04 |= 0x0200_0000`.
+4. **DAI / IOMD0 slot routing (`0x4110_0100..0x4110_0188`):**
+   - Read board mode bit `0x424C_40D8` (reads `1` on MC-101):
+     - `+0x180 = 0x8013_2000`, `+0x184 = 0x8111_0003`, `+0x188 = 0x8013_2000`
+     - `+0x100 = 0x0C00_3000`, `+0x104 = 0x3800_8200`
+     - `+0x108 = 0x0C00_3000`, `+0x10C = 0x3800_8000`
+     - `+0x110 = 0x9C00_2020` (**bit 31 = enable, bit 28 = TX, bits 7:0 = `0x20` → `IOMD0[6020..6021]`**)
+     - `+0x118..+0x178 (step 8) = 0x0C00_3000`, `+0x114..+0x17C (step 8) = 0`
+   - Raise `+0x04 |= 0x0100_0000`, zero `+0x380..+0x3A4`, halt all 7 DSP slots (`0x2000_0000` to `0x4110_{4,5,6,7,8,9,2}310`).
+5. **DSP4 bank/page maps, SDRAM timing, FIR unity & audio gate:**
+   - Initialize DSP4 (`0x4110_8000`) `+0x20..+0x3C`, `+0x100..+0x140`, `+0x200..+0x240`.
+   - Write `Core1CfgBlkStore` (`0x4110_00C0..+0xF0`, `+0x70`).
+   - Write unity impulse `0x7FFF_0000` at FIR centers `0x4115_21C0` (225-tap) and `0x4115_3380` (449-tap).
+   - Enable audio gate (`Core1DevBit7Fire`): `0x4005_4028 |= 0x80`.
+6. **Clock DSP slots BEFORE loading PRG RAM, then start DSP4:**
+   - Write `0x4110_0004 = 0x2700_7FFF` and wait 2 ms (**PRG4 drops writes while DSP4 is unclocked**).
+   - Halt DSP4 (`0x4110_8310 = 0x2000_0000`), write microcode to `PRG4` (`0x4186_0000`) as 32-bit words packed **high halfword first** `(w[2i] << 16) | w[2i+1]`.
+   - Zero `DPC4` parameters (`0x4112_4000+`), then start DSP4 in **standalone run mode**: `0x4110_8310 = 0x3000_0000` (runs from `0x0000` every 44.1 kHz sample; do NOT use `0x3200_0000` standalone).
+7. **Pop-free DAC reset & analog unmute (`App1_Main 0x600A_9E44..9ED4`):**
+   - Wait **200 ms** (using `0x4110_0030` sample counter) for the `0x424C_4050` analog rail to settle with I2S clocks running.
+   - Release DAC reset: `0x424C_4500 = 1`, wait **100 ms**.
+   - Release analog mute #1: `0x424C_4504 = 1`, wait **10 ms**.
+   - Release analog mute #2: `0x424C_4510 = 1`, and set `0x424C_4924 = 0`.
+
+---
+
+## 3. BMC DSP Memory & Core Ownership Reference
+
+| DSP Core | Control Base | Run Reg (`+0x310`) | Program RAM | Owned `IOMD` Bank (ISA) | CPU IEEE-754 Window |
+|---|---|---|---|---|---|
+| DSP0 / DSP1 | `0x4110_4000` / `5000` | `0x4110_4310` / `5310` | `0x4146_0000` / `4156_0000` | `IOMD2` (`60E0..60FF`) | `0x4113_C380..C3FF` |
+| DSP2 / DSP3 | `0x4110_6000` / `7000` | `0x4110_6310` / `7310` | `0x4166_0000` / `4176_0000` | `IOMD1` (`60C0..60DF`) | `0x4113_C300..C37F` |
+| **DSP4 / DSP5** | **`0x4110_8000` / `9000`** | **`0x4110_8310` / `9310`** | **`0x4186_0000`** / `4196_0000` | **`IOMD0` (`6000..60BF`)** | **`0x4113_C000..C2FF`** |
+| DSPM | `0x4110_2000` | `0x4110_2310` | `0x4126_0000` | Inter-DSP mixer | — |
+
+- **DAC L/R output addresses:** `IOMD0[6020]` = `0x4113_C080` (IEEE-754) / `0x4113_D080` (SD31), `IOMD0[6021]` = `0x4113_C084` / `0x4113_D084`. Only DSP4/DSP5 can store to `IOMD0`!
+- **DSP4 live parameter bank (`DPC4`):** `0x4112_4000` (IEEE-754 float view, ISA `A000..AFFF`), writable from Core 1 M4F while DSP4 is running.
+- **DSP4 data RAM (`DT40`):** `0x4180_0000` (ISA `0000..3FFF`).
+
+---
+
+## 4. Clean-Room BMC DSP Workflow (`external/roland-plugout-reveng/`)
+
+Everything needed to author, compile, and verify clean-room DSP programs offline lives in `external/roland-plugout-reveng/`:
 - **C/C++ → BMC DSP compiler:** `sdk/s1cc` (LLVM-19 backend + `s1dsp.h` SDK header).
 - **Assembler & Scheduler:** `asm/` (`dspsched.py`, `s1rules.py`, `tools/check_optimized.py`).
-- **Bit-Exact C Emulator:** `examples/from_scratch/emu/` (`cchain.py` / `dspcore.*`, ~3.5× real-time).
-- **Reference Designs:** `docs/vol2_dsp_core_isa/`, `docs/vol5_toolchain_compiler_sdk/`, `docs/vol6_reference_designs_applications/` (including Mutable Instruments ports `sdk/mport` and wavetable engines).
+- **Bit-Exact Reference Emulator:** `asm/dspref.py` & `examples/from_scratch/emu/` (`cchain.py` / `dspcore.*`).
+- **Reference Designs:** `docs/vol2_dsp_core_isa/`, `docs/vol5_toolchain_compiler_sdk/`, `docs/vol6_reference_designs_applications/`.
 
-**Mandatory workflow for every DSP program:**
+### Mandatory Workflow for New DSP Programs
 1. Write clean-room C (`s1dsp.h`) or DSP assembly in `mc-1r1/dsp/`.
-2. Compile with `s1cc` / `asm/` and verify bit-exactness against a native reference (`s1cc check` / emulator WAV output).
-3. Embed the verified microcode blob (or load from SD via `C0Cmd::LoadDspProg`) into Core 1.
+2. Assemble/compile and verify bit-exact output offline (`dspref.py` / `s1cc check` / WAV output).
+3. Embed the verified microcode halfword array in `mc-1r1/core1` (or load via `C0Cmd::LoadDspProg`).
+4. Control at block/control rate from Core 1 M4F via `DPC4` (`0x4112_4000+`), with Core 0 driving Core 1 over Window B (`C0Cmd`).
 
-### 2.2 Core 1 Hardware DSP Driver Boundaries
-
-Already mapped in `mc-1r1/shared/src/mmio/` and `sram.rs` (Capstone-verified):
-- **DRAM-IO Program/Page Loader:** `0x4144_0000` (`shared/src/mmio/dram_io.rs`).
-- **DSP Lane Windows:** `0x4118_4000`, `0x411C_0000`, `0x411C_C000` (parameter/coefficient/state writes).
-- **DSP Slot Window:** `0x4128_0000` (CH5 slot dispatch).
-- **DSP Doorbell Cells:** `0x4110_23xx` (`shared/src/mmio/doorbell.rs`).
-- **DSP State Cells (Core 1 SRAM):** `0x2008_5B84..0x2008_5BB0` (`shared/src/sram.rs`, `DSP_ACK_WORD = 0x2008_5B9C`).
-- **Wave RAM:** `0x6180_0000..0x61FF_FFFF` (8 MiB, populated from QSPI1 `RPG69_C1C` or SD WAV samples).
-
-### 2.3 Clean Division of Labor (M4F vs BMC DSP)
-- **Core 1 M4F runs (control rate, per-block):** IPC command consumption, polyphonic voice allocation/stealing, ADSR envelopes, LFOs, modulation matrix, wave-RAM sample management, and writing smoothed coefficients into DSP lane windows.
-- **BMC DSP runs (audio rate, per-sample):** Band-limited oscillators / wavetable interpolation, resonant filters, distortion/EQ, chorus/delay/reverb MFX, and stereo summing.
-
-### 2.4 Stage 5b Acceptance Criteria
-- [ ] Trivial clean-room DSP program (pass-through + stereo gain or 440 Hz sawtooth) passes bit-exact emulator check in `external/roland-plugout-reveng/`.
-- [ ] Core 1 loads the microcode via `dram_io.rs`, updates gain/frequency live via DSP lane windows, and produces verified audio on hardware.
-- [ ] Polyphonic 4-track synth voice + basic MFX running within Core 1 WCET and DSP cycle budget.
+### Division of Labor (M4F Core 1 vs BMC DSP4)
+- **Core 1 M4F (control rate, 1 ms SysTick / Window B IPC):** Consume `C0Cmd` (`NoteOn`, `NoteOff`, `SetParam`, `SetTestTone`, etc.), run pure-Rust polyphonic voice allocator, ADSR envelopes, LFOs, modulation matrix, and write smoothed per-voice frequencies/gains/filter cutoffs to `DPC4` (`0x4112_4000+`).
+- **BMC DSP4 (audio rate, 44.1 kHz):** PolyBLEP/VA oscillators, drum voices / wavetable playback, resonant filters, chorus/delay/reverb MFX, stereo bus summing into `IOMD0[6020..6021]`.
+- **Stage 5a (DONE):** 71-halfword clean-room DSP4 sawtooth oscillator (`core1/src/audio_poc.rs`), live-controlled via `tone <hz|off>`, cold-boot audible on MC-101 headphones & line-out.
+- **Stage 5b (Next — local-agent tasks in `TASKS.md`):** Multi-voice polyphonic VA + basic drum synth DSP4 microcode driven by `shared::synth_state` on Core 1 M4F.

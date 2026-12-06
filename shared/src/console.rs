@@ -74,6 +74,10 @@ pub enum Cmd<'a> {
     Dump,
     /// `poweroff` — SCI soft power-off (cuts panel power; panel button powers on).
     Poweroff,
+    /// `ping [cookie-hex]` — send `C0Cmd::Ping` to Core 1 over Window B and await `CmdAck` on Window A.
+    Ping { cookie: u32 },
+    /// `tone <freq-hz|off>` — toggle Stage 5a/5b Core 1 test tone via `C0Cmd::SetTestTone`.
+    Tone { enable: bool, freq_hz: u32 },
     /// Unrecognized line.
     Unknown,
 }
@@ -149,6 +153,44 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             Cmd::Poweroff
         }
+        Some("ping") => match it.next() {
+            None => Cmd::Ping {
+                cookie: 0xCAFE_BABE,
+            },
+            Some(hex) => {
+                let Ok(cookie) = u32::from_str_radix(hex, 16) else {
+                    return Cmd::Unknown;
+                };
+                if it.next().is_some() {
+                    return Cmd::Unknown;
+                }
+                Cmd::Ping { cookie }
+            }
+        },
+        Some("tone") => match it.next() {
+            Some("off") | Some("0") => {
+                if it.next().is_some() {
+                    return Cmd::Unknown;
+                }
+                Cmd::Tone {
+                    enable: false,
+                    freq_hz: 0,
+                }
+            }
+            Some(hz) => {
+                let Ok(freq_hz) = hz.parse::<u32>() else {
+                    return Cmd::Unknown;
+                };
+                if it.next().is_some() || !(20..=20000).contains(&freq_hz) {
+                    return Cmd::Unknown;
+                }
+                Cmd::Tone {
+                    enable: true,
+                    freq_hz,
+                }
+            }
+            None => Cmd::Unknown,
+        },
         _ => Cmd::Unknown,
     }
 }
@@ -160,6 +202,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          send <path> <len> <crc32hex> [frames]\n\
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
+         ping [cookie-hex] | tone <hz|off>\n\
          panic | dump | poweroff\n",
     );
 }

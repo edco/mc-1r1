@@ -564,6 +564,43 @@ async fn dispatch(
             let mut pwr = crate::power::PowerCtl::new();
             pwr.safe_shutdown(&mut lcd, || {});
         }
+        proto::Cmd::Ping { cookie } => {
+            let t0 = time::now_ms();
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(mc1r1_shared::ipc_msg::C0Cmd::Ping { cookie }, 500).await {
+                Some((seq, status, detail)) => {
+                    let dt = time::now_ms().wrapping_sub(t0);
+                    let _ = write!(
+                        s,
+                        "OK pong seq={seq} status={status} cookie={detail:08X} ({dt}ms)\r\n"
+                    );
+                }
+                None => {
+                    let _ = write!(s, "ERR ping timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Tone { enable, freq_hz } => {
+            let cmd = mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
+                enable,
+                freq_hz: freq_hz as f32,
+                gain: if enable { 0.25 } else { 0.0 },
+            };
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(cmd, 500).await {
+                Some((seq, status, detail)) => {
+                    let _ = write!(
+                        s,
+                        "OK tone seq={seq} status={status} hz={detail}\r\n"
+                    );
+                }
+                None => {
+                    let _ = write!(s, "ERR tone timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();

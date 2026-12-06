@@ -175,7 +175,7 @@ impl SdCard {
         // SAFETY: Exclusive ownership of SDHI & pinmux guaranteed by Peripherals::take().
         unsafe {
             // 1. SDHI pinmux (`App1 0x6001_AF98`), clock gate (`0x6001_AAE8`: 0x4005_4028 |= 0x40),
-            //    and SD card 3.3V power switch (`0x6001_B120(1)` / `0x6001_B160(1)`).
+            //    and SD card 3.3V power switch (`0x6001_B160(1)` -> `0x424C_4054 = 0`).
             for addr in [
                 0x4002_6690usize,
                 0x4002_6694,
@@ -195,10 +195,10 @@ impl SdCard {
             let gate = PLL_CFG_BASE + 0x28; // 0x4005_4028
             wr32(gate, rd32(gate) | 0x40);
 
-            // SD power rail GPIOs matching App0_UPD 0x600035F0..3616 + 0x60003682(1):
-            // bit 20 (0x424C_4050) = 1, bit 21 (0x424C_4054) = 0.
-            wr32(0x424C_4050, 1);
-            wr32(0x4002_6458, 0x0800);
+            // SD 3.3V power rail GPIO (`App1 0x6001_B160(1)` / `App0_UPD 0x60003682(1)`):
+            // active-low bit 21 (`0x424C_4054 = 0`). Do NOT touch bit 20 (`0x424C_4050`):
+            // bit 20 is the active-low analog/DAC audio power rail (`App1 0x6001_B120(1)`),
+            // owned by Core 1 audio bring-up; writing `1` to `0x424C_4050` powers off the DAC!
             wr32(0x424C_4054, 0);
             wr32(0x4002_645C, 0x0800);
 
