@@ -12,6 +12,7 @@ use crate::crc32::HwCrc32;
 use crate::display::LcdCh7;
 use crate::dmac::Dmac0;
 use crate::loader::Qspi1;
+use crate::midi_din::MidiDinCh6;
 use crate::panel::PanelCh4;
 use crate::power::PowerCtl;
 use crate::sd::SdCard;
@@ -74,6 +75,7 @@ pub trait BlockDevice {
 pub struct Peripherals {
     pub clocks: Clocks,
     pub lcd: LcdCh7,
+    pub midi_din: MidiDinCh6,
     pub panel: PanelCh4,
     pub power: PowerCtl,
     pub qspi1: Qspi1,
@@ -96,6 +98,7 @@ impl Peripherals {
             Some(Self {
                 clocks: Clocks::new(),
                 lcd: LcdCh7::new(),
+                midi_din: MidiDinCh6::new(),
                 panel: PanelCh4::new(),
                 power: PowerCtl::new(),
                 qspi1: Qspi1::new(),

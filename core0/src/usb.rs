@@ -1119,8 +1119,8 @@ impl ControlPipe for BmcControlPipe {
             && (self.last_setup[0] & 0x60) == 0
             && self.last_setup[1] == 6
             && self.last_setup[3] == 2;
-        if is_cfg_desc && !is_high_speed() && data.len() <= 128 {
-            let mut patched = [0u8; 128];
+        if is_cfg_desc && !is_high_speed() && data.len() <= 384 {
+            let mut patched = [0u8; 384];
             let n = data.len();
             patched[..n].copy_from_slice(data);
             let mut pos = 0;

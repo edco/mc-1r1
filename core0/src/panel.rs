@@ -117,6 +117,41 @@ impl PanelCh4 {
         self.tx_bytes(&[0x80, 0x20, 0x00, 0x0D]); // 0x600A_0814()
         self.tx_bytes(&[0x80, 0x0C, 0x00, 0x00]); // 0x600A_083A()
         self.tx_bytes(&[0x80, 0x14, 0x00, 0x00]); // 0x600A_08D4()
+        self.set_led_brightness(0x0A); // 0x600A_08AE(10) default LED brightness
+    }
+
+    /// Set global front-panel LED brightness (`App1_Main 0x600A_08AE`, param `0xE3`).
+    pub fn set_led_brightness(&mut self, level: u8) {
+        self.tx_bytes(&[0x80, 0x30, level & 0x7F, 0x00]);
+    }
+
+    /// Set a single Sub-CPU LED PWM channel (`App1_Main 0x600A_0884`, opcode `0x85`).
+    ///
+    /// - `led_ch`: 10-bit LED channel index (`0x34 + pad * 3 + {0,1,2}` for the 16 RGB pads).
+    /// - `mode`: `0` = off, `1` = steady on, `2..=5` = Sub-CPU blink patterns (`0x6009_60A0`).
+    /// - `val`: 8-bit PWM intensity (`0..=255`).
+    pub fn set_led(&mut self, led_ch: u16, mode: u8, val: u8) {
+        let b0 = 0x85u8;
+        let b1 = (led_ch & 0x7F) as u8;
+        let b2 = (((led_ch >> 7) & 0x07) as u8)
+            | ((mode & 0x07) << 3)
+            | (((val >> 7) & 0x01) << 6);
+        let b3 = val & 0x7F;
+        self.tx_bytes(&[b0, b1, b2, b3]);
+    }
+
+    /// Set RGB color (`0..=255` per channel) for one of the 16 MC-101 step pads (`pad = 0..16`).
+    /// Channel mapping verified from `App1_Main SlotByteLaneSet` (`0x0102_52B0`):
+    /// pad `n` uses LED channels `0x34 + n * 3 + {0, 1, 2}`.
+    pub fn set_pad_rgb(&mut self, pad: u8, r: u8, g: u8, b: u8) {
+        if pad >= 16 {
+            return;
+        }
+        let base = 0x34u16 + (pad as u16) * 3;
+        let mode = if (r | g | b) == 0 { 0 } else { 1 };
+        self.set_led(base, mode, r);
+        self.set_led(base + 1, mode, g);
+        self.set_led(base + 2, mode, b);
     }
 
     fn tx_bytes(&mut self, bytes: &[u8]) {

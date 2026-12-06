@@ -20,12 +20,13 @@ use core::ops::ControlFlow;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 use embassy_executor::Spawner;
-use embassy_futures::join::join;
+use embassy_futures::join::{join, join3};
 use embassy_futures::select::{select, Either};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::blocking_mutex::Mutex as SyncMutex;
 use embassy_time::Timer;
 use embassy_usb::class::cdc_acm::{CdcAcmClass, ControlChanged, Receiver, Sender, State};
+use embassy_usb::class::midi::MidiClass;
 use embassy_usb::{Builder, Config};
 use embedded_sdmmc::{Mode, VolumeIdx, VolumeManager};
 
@@ -164,8 +165,9 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
     cfg.max_packet_size_0 = 64;
     cfg.self_powered = true;
     cfg.max_power = 0;
+    cfg.composite_with_iads = true;
 
-    let mut config_desc = [0u8; 256];
+    let mut config_desc = [0u8; 384];
     let mut bos_desc = [0u8; 64];
     let mut msos_desc = [0u8; 64];
     let mut control_buf = [0u8; 128];
@@ -215,23 +217,21 @@ pub async fn console_task(usb: UsbDevice, spawner: Spawner, sd: &'static SharedS
             dev.run().await;
         }
         1 => {
-            // CDC-ACM only: comm iface 0 (notif-IN) + data iface 1
-            // (bulk pair). Software routing: the CFG-RAM words carry no
-            // iface field (vendor law); EP0/config/descriptors are all
-            // embassy-usb software. Enumeration is the probe.
-            // Data mps 512: High Speed bulk (the host flags 64-byte HS
-            // bulk as "invalid maxpacket"; the vendor's HS composites
-            // use 512 B bulk too).
+            // Composite CDC-ACM + Class-Compliant USB-MIDI (4 ifaces):
+            // - CDC-ACM: comm iface 0 (slotless EP12 int-IN) + data iface 1 (EP3 OUT / EP4 IN)
+            // - USB-MIDI: AC iface 2 + MS iface 3 (EP5 OUT / EP6 IN)
             let cdc = CdcAcmClass::new(&mut builder, &mut cdc_state, 512);
-            lcd_trace(b"T:CDC");
+            let midi = MidiClass::new(&mut builder, 1, 1, 512);
+            lcd_trace(b"T:CDC+MIDI");
             let mut dev = builder.build();
             lcd_trace(b"T:BUILT");
             let (mut tx, mut rx, ctl) = cdc.split_with_control();
-            crate::log!("console: CDC-only device (2 ifaces)");
-            lcd_trace(b"CDC ONLY    ");
-            join(
+            crate::log!("console: composite CDC-ACM + USB-MIDI (4 ifaces)");
+            lcd_trace(b"CDC+MIDI UP ");
+            join3(
                 dev.run(),
                 console_loop(&mut tx, &mut rx, &ctl, spawner, sd, None),
+                usb_midi_loop(midi),
             )
             .await;
         }
@@ -345,6 +345,100 @@ async fn console_loop(
         }
         dtr_prev = dtr;
     }
+    }
+}
+
+/// Convert MIDI note number `0..=127` to Hz (`A4 = 69 = 440.0 Hz`, 12-TET).
+fn midi_note_hz(note: u8) -> f32 {
+    const SEMI: [f32; 12] = [
+        1.0,
+        1.059_463_1,
+        1.122_462,
+        1.189_207_1,
+        1.259_921_1,
+        1.334_839_8,
+        1.414_213_5,
+        1.498_307_1,
+        1.587_401,
+        1.681_792_9,
+        1.781_797_4,
+        1.887_748_6,
+    ];
+    let n = (note & 0x7F) as i32;
+    let rel = n - 69;
+    let oct = rel.div_euclid(12);
+    let semi = rel.rem_euclid(12) as usize;
+    let mut hz = 440.0f32 * SEMI[semi];
+    if oct > 0 {
+        for _ in 0..oct {
+            hz *= 2.0;
+        }
+    } else if oct < 0 {
+        for _ in 0..(-oct) {
+            hz *= 0.5;
+        }
+    }
+    hz
+}
+
+/// Class-compliant USB-MIDI endpoint loop (EP5 OUT / EP6 IN).
+///
+/// Respects the `#820` bus-configured gate so pre-SET_CONFIG polls never
+/// spin-starve `dev.run()`. Parses standard 4-byte USB-MIDI Event Packets:
+/// - Note On / Note Off drive Core 1's BMC DSP4 test tone live over Window B.
+/// - All received 4-byte packets are echoed back on USB-MIDI IN (with a 20 ms
+///   timeout so an unread host MIDI IN port never stalls MIDI OUT).
+async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
+    let mut buf = [0u8; 512];
+    loop {
+        while !usb::bus_configured() {
+            Timer::after_millis(50).await;
+        }
+        while usb::bus_configured() {
+            match midi.read_packet(&mut buf).await {
+                Ok(n) if n >= 4 => {
+                    let aligned = n & !3;
+                    for chunk in buf[..aligned].chunks_exact(4) {
+                        let [cin_cable, st, d1, d2] = [chunk[0], chunk[1], chunk[2], chunk[3]];
+                        let kind = st & 0xF0;
+                        crate::log!(
+                            "usb-midi: {:02x} {:02x} {:02x} {:02x}",
+                            cin_cable,
+                            st,
+                            d1,
+                            d2
+                        );
+                        if kind == 0x90 && d2 > 0 {
+                            let hz = midi_note_hz(d1);
+                            let gain = ((d2 as f32) / 127.0) * 0.25;
+                            let _ = crate::try_post_c1_cmd(
+                                mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
+                                    enable: true,
+                                    freq_hz: hz,
+                                    gain,
+                                },
+                            );
+                        } else if kind == 0x80 || (kind == 0x90 && d2 == 0) {
+                            let _ = crate::try_post_c1_cmd(
+                                mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
+                                    enable: false,
+                                    freq_hz: 0.0,
+                                    gain: 0.0,
+                                },
+                            );
+                        }
+                    }
+                    // Echo packet back to USB-MIDI IN (bounded so unread host IN never stalls).
+                    let _ = select(
+                        midi.write_packet(&buf[..aligned]),
+                        Timer::after_millis(20),
+                    )
+                    .await;
+                }
+                Ok(_) => {}
+                Err(_) => Timer::after_millis(50).await,
+            }
+        }
     }
 }
 

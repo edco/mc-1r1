@@ -1,33 +1,52 @@
 # Remaining Phase 3 & Phase 4 Peripheral Specs
 
-**Scope:** Ground-truth hardware contracts for the peripherals not yet fully wired in `mc-1r1/core0` and `mc-1r1/core1`: 5-pin DIN MIDI, Front-Panel LED TX & full key map, QSPI0 `RPG69_C0C` asset reader, and USB-MIDI / USB-Audio composite modes.
+**Scope:** Ground-truth hardware contracts for 5-pin DIN MIDI, Front-Panel Sub-CPU LED TX & button map, QSPI0 `RPG69_C0C` asset reader, and USB Composite modes (CDC-ACM + USB-MIDI / USB-Audio).
 
 ---
 
-## 1. 5-Pin DIN MIDI (RX & TX)
+## 1. 5-Pin DIN MIDI (RX & TX — SCI Channel 6, `0x4002_2800`)
 
-**Ground truth (`docs/mmio_register_map.md` §18, §30; `shared/src/mmio/serial_chan.rs`):**
-- DIN MIDI rides **serial channel 10** at `chan_cell_base(10) = 0x4005_6000` (owned by Core 1 in stock firmware; accessible via BMC MMIO).
-- **Pinmux (`DIN_INIT_WRITES` in `serial_chan.rs`):**
-  - `0x4002_6458 = 6`
-  - `0x4002_645C = 1`
-  - `0x4002_6A78 = 0x803`
-  - **Minefield:** `0x4002_6458`/`645C` are adjacent to `0x4002_6468`/`646C` (power-off) — NEVER touch `0x6468`/`0x646C`.
-- **IRQ:** `DIN_IRQ = 22` (`NVIC ISER0/ISPR0` bit 22 = `0x0040_0000` on Core 1; `RxByteToMidiRingPush` / STIR slot 1).
-- **Open hardware probe (Pass 2 PoC):** Confirm the 5-word channel-10 baud/framing config (`0x4005_6000 + 0x00/0x04/0x0C/0x14/0x18`) for 31,250 baud 8N1 (in stock `idm1`, `DinLaneInit` receives these from `argv`; dumping live values under stock firmware or probing the baud divider closes this in one session).
-- **Ownership in `mc-1r1`:** Core 0 (or Core 1 forwarding over Window A) parses raw MIDI bytes with a clean, host-tested 3-byte running-status MIDI parser in `mc1r1-shared` (handling Note On/Off, CC, Pitch Bend, Program Change, Clock `0xF8`/Start `0xFA`/Stop `0xFC`, Active Sensing `0xFE`, SysEx).
+**Status:** **Hardware-verified on MC-101** (`core0/src/midi_din.rs` initializes Channel 6 matching stock `router_state_1795000566.json` on cold boot).
+**Ground truth (`App1_Main 0x6001_B030`, `0x6002_666C` `IrqChan6CbRegSvc`, `0x600A_9ED4`, `tools/router_state_1795000566.json`):**
+- **Base register:** **Core 0 SCI Channel 6** at `0x4002_2800` (`0x4002_1000 + 6 * 0x400`).
+- **Pinmux (`0x6001_B030` + `0x600A_9ED4`):**
+  - `0x4002_66B8 = 0x0000` (DIN MIDI IN RX pin)
+  - `0x4002_6A48 = 0x0001` (Channel 6 RX mux select)
+  - `0x4002_66BC = 0x0803` (DIN MIDI OUT TX pin)
+  - `0x4002_66B4 = 0x0800`, `0x424C_4924 = 0` (`0x4002_6248` bit 9)
+- **Channel 6 UART config (31,250 baud 8N1):**
+  - `+0x00 = 0xFFFF_8000` (reset) → `+0x14 = 0x000C` → `+0x14 = 0x0803` → `+0x18 = 0x2000` → `+0x04 = 0x0000` → **`+0x0C = 0x0B3F`** (`90 MHz / 2880 = 31,250 Hz`) → `+0x00 = 0xB301` (reads `0xFFFF_3301`).
+- **CRITICAL WARNING — DO NOT USE CHANNEL 10 (`0x4005_6000`) ON MC-101:**
+  - Earlier notes assumed DIN MIDI lived on Core 1 Channel 10 (`0x4005_6000`) with pinmux `0x4002_6458 = 6` / `0x4002_645C = 1`.
+  - On MC-101, `0x4002_6458` and `0x4002_645C` are the **Analog/DAC power rail (`0x424C_4050`) and SD card 3.3V power rail (`0x424C_4054`)**! Writing `6`/`1` there breaks both audio and SD storage. Channel 10 is unused on MC-101 (`App1_Main` has zero references to `0x4005_6xxx`, and stock `router_state_1795000566.json` confirms Channel 6 `0x4002_2800` is the active 31,250 baud DIN MIDI port).
+- **Ownership in `mc-1r1`:** `core0/src/midi_din.rs` (`MidiDinCh6` in `hal::Peripherals`) polls/sends raw bytes; `mc1r1-shared::midi_parse` parses running-status MIDI messages and merges them with USB-MIDI in Core 0's MIDI router.
 
 ---
 
 ## 2. Front-Panel Sub-CPU (STM32G0 on Channel 4, `0x4002_2000`)
 
-**Already landed in `core0/src/panel.rs`:**
-- Pinmux, `NRST`/`BOOT0` reset sequence, 115,200 baud Channel 4 init, 4 boot-query packets, and RX parser (`0x81` Release / `0x82` Press + 10-byte Roland SysEx `F0 41 60 00 ... F7`).
+**Status:** **RX + LED TX implemented in `core0/src/panel.rs`** (protocol byte-verified from `App1_Main 0x600A_07B4..0x600A_0918` and `0x0102_52B0`).
+- **RX wire format (verified):**
+  - 4-byte binary packet (byte 0 bit 7 set): `cmd = word & 0x1F` (`1` = Release, `2` = Press), `btn = (word >> 8) & 0x7F` (`0x00..0x25`; 16 step pads are logical slots `0x20..0x2F` per `0x0102_564E`).
+  - Or 10-byte Roland SysEx `F0 41 60 00 <msb> <b0..b3> F7` carrying the same 32-bit word.
+- **TX wire format (`App1_Main 0x600A_07B4..0x600A_0918`):**
+  - **Global LED brightness (`0x600A_08AE`, param `0xE3`):** `[0x80, 0x30, level & 0x7F, 0x00]` (default `0x0A`, sent in `PanelCh4::init()`).
+  - **Set LED PWM channel (`0x600A_0884`, opcode `0x85`, `PanelCh4::set_led`):**
+    ```text
+    b0 = 0x85
+    b1 = led_ch & 0x7F
+    b2 = ((led_ch >> 7) & 0x07) | ((mode & 0x07) << 3) | (((val >> 7) & 1) << 6)
+    b3 = val & 0x7F
+    ```
+    where `mode` (`0x6009_60A0`) is `0` = off, `1` = steady on, `2..=5` = Sub-CPU blink patterns, and `val` is 8-bit PWM brightness (`0..=255`).
+  - **16 RGB Step Pads (`SlotByteLaneSet 0x0102_52B0`, `PanelCh4::set_pad_rgb`):**
+    Pad `n` (`0..16`) maps to 3 consecutive LED PWM channels **`0x34 + n * 3 + {0, 1, 2}`** (`0x34..0x63`).
+  - **Alternate trigger LED command (`0x600A_0854`, opcode `0x86`):** Same packing with `b2 |= 0x04` (used for single-color/triggered indicator updates).
+  - **LED off shorthand (`0x600A_08EE`):** Opcode `0x85` with `val = 0`.
 
-**Remaining work (Pass 2 PoC + local-agent task):**
-1. **Complete button & encoder ID map (`panel.rs`):** Record all physical MC-101 button IDs (16 step pads, Track 1–4 select/mute, Play/Stop/Rec, Value encoder CW/CCW + push, 4×4 knobs C1–C4 if multiplexed via Sub-CPU or ADC). Easy live console probe: log raw `PanelEvent` / SysEx bytes while pressing each control.
-2. **LED TX packet format:** Inspect `App1_Main` callers of Channel 4 TX (`0x600A_0918`) in Ghidra/Capstone to extract the exact Sub-CPU LED update packet (pad RGB colors, transport/track LEDs) and implement `PanelCh4::set_led(id, r, g, b)` + `flush_leds()`.
-3. **Remove `lcd_trace` dual-owner bypass (`core0/src/main.rs`):** Route all LCD writes exclusively through `DISPLAY_CH` and the single `display_task` owner.
+**Remaining local-agent tasks:**
+1. Record the remaining physical button & encoder IDs (`0x00..0x25`, plus encoder CW/CCW events) in `core0/src/panel.rs` using console logging while pressing each physical button, and map single-color indicator LED channel IDs (`0x00..0x33`).
+2. Route all runtime LCD writes exclusively through `DISPLAY_CH` / `display_task` (retire `console::lcd_trace` once boot debugging is no longer needed).
 
 ---
 
@@ -40,24 +59,23 @@
   - **`0x0100_0000..0x017F_FFB0` (8 MiB): `RPG69_C0C`** — standard Roland `"QSPI"` flat archive containing 12 read-only factory files (`tone_pcmx_cmn.bin`, `tone_pcmEx_*.bin`, `kit_pcmx_*.bin`, `init.lzs`).
 - **Controller:** QSPI0 hardware registers at `0x4000_4000` / `0x4208_0000` (Boot ROM driver-state RAM is `0x4001_0000..0x4001_0200` — do NOT confuse with the QSPI0 controller).
 - **Driver design (`core0/src/qspi0.rs`):** Read-only PIO/XIP reader supporting `find_entry(name) -> Option<(u32, u32)>` and `read_at(flash_off, buf)` with a hard compile-time/runtime guard refusing any write command and any read below `0x0100_0000`.
-- **Local-agent friendly:** Once `qspi0.rs` reads `"QSPI"` at `0x0100_0000`, the TOC parser and `tone_pcmx` / `kit_pcmx` / `init.lzs` decoders live in `mc1r1-shared` and can be unit-tested on `x86_64` directly against `vendor/mc101_sys_v182/extracts/RPG69_C0C/`!
+- **Local-agent friendly:** Once `qspi0.rs` reads `"QSPI"` at `0x0100_0000`, the TOC parser and `tone_pcmx` / `kit_pcmx` / `init.lzs` decoders live in `mc1r1-shared` and can be unit-tested on `x86_64` directly against `vendor/mc101_sys_v182/extracts/RPG69_C0C/`.
 
 ---
 
-## 4. USB Composite Modes (`core0/src/usb.rs`)
+## 4. USB Composite Modes (`core0/src/usb.rs` + `core0/src/console.rs`)
+
+**Status:** **Composite CDC-ACM + Class-Compliant USB-MIDI hardware-verified live at USB 2.0 High Speed** (`lsusb` + `amidi -l` → `IO hw:X,0,0 MC-1R1 debug MIDI 1`, bidirectional loopback + live Note-On/Off → Core 1 BMC DSP4 verified!).
 
 **Ground truth (`docs/mmio_register_map.md` §35, hardware-verified in `core0/src/usb.rs`):**
 - Keep `+0xFC = (1 << 24) | (1 << 2)` (never stamp interface count into `+0xFC`).
 - Every CFG-RAM slot (`0x4006_2200 + slot*4`) MUST set **bit 7** (`1 << 7`, config-enable).
-- **EP-zone law:**
-  - Interrupt endpoints → **EP12** (slotless, register-driven).
-  - Bulk endpoints → `SLOT_PAIRS` table (e.g., EP1/EP2 for MSC, EP3 OUT / EP4 IN for CDC-ACM or USB-MIDI).
-  - Isochronous endpoints → **EP13 OUT / EP14 IN** (slots `0x0C/0x15` and `0x16/0x1F`, 524 B HS / 360 B FS).
-
-### Two Clean USB Profiles (Selected at Boot)
-Because the MC-101 has a fixed set of hardware endpoint slots, split USB into two clean profiles (selected via `/firmware/mc1r1.ini` or holding a panel button at boot):
-1. **Dev Profile (default during development):** CDC-ACM Console (`EP3/EP4` + `EP12`) + USB-MSC (`EP1/EP2`) — already working at USB HS.
-2. **Music Profile (Phase 4 target):**
-   - **USB-MIDI** (class-compliant, Bulk `EP3 OUT / EP4 IN`) — standard 4-byte USB-MIDI Event Packets bridged directly to Core 0's `midi_router`.
-   - **USB-Audio** (UAC1/UAC2 Isochronous `EP13 OUT / EP14 IN`, stereo first, expandable to 20-channel matching `0x4002_66xx` crossbar).
-   - *(Optional)* CDC-ACM debug console on a spare bulk pair if endpoint slots permit, or switch back to Dev Profile via reboot/button.
+- **Bus-configured gate (`#820`):** Every USB endpoint task MUST wait `while !usb::bus_configured() { Timer::after_millis(50).await; }` before awaiting `read_packet`/`write_packet`, or pre-config `Disabled` errors busy-spin and starve `dev.run()`.
+- **Non-blocking IN writes:** Wrap `midi.write_packet(...)` in a short timeout (`select(..., Timer::after_millis(20))`) so an unread host MIDI IN port never stalls MIDI OUT reception.
+- **Verified EP Allocation (Active Composite CDC-ACM + USB-MIDI, 4 interfaces):**
+  - `EP0`: Control (64 B, slot 1)
+  - `EP12` IN (slotless): CDC-ACM Interrupt Notification
+  - `EP3` OUT (slot 2) / `EP4` IN (slot 4): CDC-ACM Bulk Data (512 B HS) — `/dev/ttyACM0`
+  - `EP5` OUT (slot 5) / `EP6` IN (slot 7): USB-MIDI Bulk Streaming (512 B HS) — ALSA rawmidi
+  - **Free for future expansion:** `EP7` (slot 8), `EP8` (slot 9), `EP9` (slot 10), `EP10` (slot 11, mutually exclusive with EP12), and Isochronous `EP13` OUT (slots `12..21`) / `EP14` IN (slots `22..31`) for USB-Audio!
+- **Storage Mode (hold `PROJECT` at boot):** Standalone USB-MSC (`EP3` OUT / `EP4` IN, 512 B HS).

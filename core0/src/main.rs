@@ -19,6 +19,7 @@ mod dmac;
 mod fs;
 mod hal;
 mod loader;
+mod midi_din;
 mod msc;
 mod panel;
 mod power;
@@ -355,6 +356,14 @@ static C1_ACK_SEQ: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32
 static C1_ACK_STATUS: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
 static C1_ACK_DETAIL: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
 static C0_CMD_SEQ: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(1);
+
+/// Non-blocking post of a typed `C0Cmd` to Core 1 on Window B (for real-time MIDI / panel hooks).
+pub fn try_post_c1_cmd(cmd: mc1r1_shared::ipc_msg::C0Cmd) -> bool {
+    let seq = C0_CMD_SEQ.fetch_add(1, Ordering::Relaxed);
+    let rec = cmd.encode(seq);
+    let q = mc1r1_shared::ipc::StockQ::window_b();
+    unsafe { q.post_batch(&rec).is_some() }
+}
 
 /// Send a typed `C0Cmd` to Core 1 on Window B and wait up to `timeout_ms`
 /// for a matching `C1Event::CmdAck` on Window A.
@@ -856,6 +865,9 @@ fn kernel_main() -> ! {
     p.clocks.init_audio_pll_44k1();
 
     itcm_show_banner(&mut p.lcd);
+
+    // Initialize 5-pin DIN MIDI UART (Channel 6 @ 31,250 baud) alongside the panel Sub-CPU.
+    p.midi_din.init();
 
     // Initialize Sub-CPU AFTER LCD init (which blocks ~210 ms) and immediately
     // drain the Sub-CPU's initial state dump so Channel 4's RX FIFO never overruns.
