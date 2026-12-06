@@ -125,11 +125,20 @@ fn run() -> Result<(), String> {
 
     let c0a_path = dist_dir.join("RPG69_C0A_up.bin");
     let c1a_path = dist_dir.join("RPG69_C1A_up.bin");
+    let c1a_sd_path = dist_dir.join("MC1R1.C1A");
     fs::write(&c0a_path, &c0a).map_err(|e| format!("write {}: {e}", c0a_path.display()))?;
     fs::write(&c1a_path, &c1a).map_err(|e| format!("write {}: {e}", c1a_path.display()))?;
 
     verify_c0a(&c0a)?;
     verify_c1a(&c1a)?;
+
+    // Compact C1A for SD boot via mc-101-boot (trims trailing 4 MiB padding
+    // after sdram1.bin; mc-101-boot only reads the "QSPI" TOC + payloads).
+    let idm1_padded_len = align_up(idm1_raw.len(), 2);
+    let sdram1_off = align_up(C1A_FIRST_FILE_OFFSET + idm1_padded_len, C1A_ALIGN);
+    let c1a_sd_len = align_up(0x20 + sdram1_off + align_up(sdram1_raw.len(), 2), 512);
+    fs::write(&c1a_sd_path, &c1a[..c1a_sd_len])
+        .map_err(|e| format!("write {}: {e}", c1a_sd_path.display()))?;
 
     println!(
         "  OK  {} ({} bytes, payload {} bytes, CRC-32 0x{:08X})",
@@ -145,6 +154,11 @@ fn run() -> Result<(), String> {
         idm1_raw.len(),
         sdram1_raw.len(),
         read_u32_le(&c1a, c1a.len() - 0x34),
+    );
+    println!(
+        "  OK  {} ({} bytes, compact SD image for mc-101-boot)",
+        c1a_sd_path.display(),
+        c1a_sd_len,
     );
 
     Ok(())

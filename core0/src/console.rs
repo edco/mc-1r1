@@ -850,6 +850,106 @@ async fn write_new_file(
     })
 }
 
+/// Free SDRAM staging buffer for fast USB-HS `send` (`0x6040_0000..0x6090_0000`,
+/// 5 MiB): strictly above resident `mc-101-boot` (`0x6035_65B0`) and strictly
+/// below `g_abDispBuf0` (`0x6096_2A34`) and the IPC pool (`0x60F0_0000`).
+const SEND_SDRAM_BUF: usize = 0x6040_0000;
+const SEND_SDRAM_MAX: usize = 0x0050_0000;
+
+/// Fast path for `send`: receive all frames directly into SDRAM at USB HS
+/// speed (zero SD stalls), verify length + CRC-32 in RAM, then write once to
+/// the final SD file in 64 KiB chunks (no `.NEW` temp copy, 128x fewer FAT
+/// directory updates).
+async fn send_file_buffered(
+    tx: &mut Sender<'_, UsbDevice>,
+    rx: &mut Receiver<'_, UsbDevice>,
+    sd: &'static SharedSd,
+    path: &str,
+    pp: &PathParts<'_>,
+    len: u32,
+    crc: u32,
+) {
+    reply(tx, "DATA 0\r\n").await;
+
+    let buf = unsafe { core::slice::from_raw_parts_mut(SEND_SDRAM_BUF as *mut u8, len as usize) };
+    let mut crc_acc = Crc32::new();
+    let mut written: u32 = 0;
+    let mut ok = true;
+    let mut stream = PktStream::new(rx);
+
+    'stream: loop {
+        crate::time::wd_pet();
+        let mut hdr = [0u8; FRAME_HDR];
+        if !stream.read_exact(&mut hdr).await {
+            ok = false;
+            break 'stream;
+        }
+        match proto::frame_decode(hdr, len) {
+            Frame::End => break 'stream,
+            Frame::Bad => {
+                ok = false;
+                break 'stream;
+            }
+            Frame::Data { offset, len: flen } => {
+                if offset != written || written.saturating_add(flen) > len {
+                    let mut s = Sink::new();
+                    let _ = write!(s, "DATA {written}\r\n");
+                    wtx(tx, s.bytes()).await;
+                    if !stream.skip(flen).await {
+                        ok = false;
+                        break 'stream;
+                    }
+                    continue;
+                }
+                let start = written as usize;
+                let end = start + flen as usize;
+                if !stream.read_exact(&mut buf[start..end]).await {
+                    ok = false;
+                    break 'stream;
+                }
+                crc_acc.update(&buf[start..end]);
+                written += flen;
+            }
+        }
+    }
+
+    if !ok || written != len || crc_acc.finish() != crc {
+        reply(tx, "ERR transfer\r\n").await;
+        return;
+    }
+
+    reply(tx, "OK verify (saving)\r\n").await;
+    let g = sd.lock().await;
+    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+    let saved = open_vol_ok(&vm).and_then(|vol| {
+        let mut dir = vol.open_root_dir()?;
+        for d in pp.dirs.iter().take(pp.ndirs) {
+            let d: &str = *d;
+            if dir.open_dir(d).is_err() {
+                let _ = dir.make_dir_in_dir(d);
+            }
+            dir = dir.open_dir(d)?;
+        }
+        let _ = dir.delete_entry_in_dir(pp.file);
+        let dst = dir.open_file_in_dir(pp.file, Mode::ReadWriteCreateOrTruncate)?;
+        for chunk in buf.chunks(65536) {
+            crate::time::wd_pet();
+            dst.write(chunk)?;
+        }
+        dst.flush()?;
+        Ok(())
+    });
+    drop(g);
+    match saved {
+        Ok(()) => {
+            let mut s = Sink::new();
+            let _ = write!(s, "OK saved {path}\r\n");
+            wtx(tx, s.bytes()).await;
+        }
+        Err(_) => reply(tx, "ERR save\r\n").await,
+    }
+}
+
 async fn send_file(
     tx: &mut Sender<'_, UsbDevice>,
     rx: &mut Receiver<'_, UsbDevice>,
@@ -864,6 +964,11 @@ async fn send_file(
     };
     if storage_mode() != StorageMode::Firmware {
         reply(tx, "ERR SD busy (msc)\r\n").await;
+        return;
+    }
+
+    if (len as usize) <= SEND_SDRAM_MAX {
+        send_file_buffered(tx, rx, sd, path, &pp, len, crc).await;
         return;
     }
 
