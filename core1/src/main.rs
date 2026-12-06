@@ -15,7 +15,7 @@
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
-use mc1r1_shared::ipc::{dsb, wfi, HelloMailbox, StockQ, HELLO_MAGIC};
+use mc1r1_shared::ipc::{dsb, dmb, wfi, HelloMailbox, StockQ, C1ACK_MAGIC, C1RELOC_MAGIC, HELLO_MAGIC};
 use mc1r1_shared::memmap::{CORE1_INITIAL_MSP, SCI_BASE, enable_fpu};
 use mc1r1_shared::mmio::{self, audio_rings, doorbell, ipc_lanes};
 use mc1r1_shared::sram;
@@ -242,6 +242,8 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     let stockq = StockQ::window_a();
     let mut seq: u32 = 1;
     let mut beat: u32 = 0;
+    // #862: control-plane consumer record buffer (c1flash relocation).
+    let mut crec = [0u32; 12];
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
@@ -265,6 +267,14 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
             if beat % 10 == 0 {
                 if stockq.post(seq).is_some() {
                     seq = seq.wrapping_add(1);
+                }
+            }
+            // #862 control-plane consumer: a C1RELOC record = "the new
+            // C1A payload is staged; copy it and reboot into it". This
+            // is the hands-free Core 1 deploy leg (no power, no card).
+            if let Some(w0) = stockq.recv(&mut crec) {
+                if w0 == C1RELOC_MAGIC {
+                    c1_relocate(&stockq, &crec);
                 }
             }
         }
@@ -291,4 +301,84 @@ fn panic(_info: &PanicInfo) -> ! {
     loop {
         wfi();
     }
+}
+
+// ---------------------------------------------------------------------------
+// Hands-free Core 1 relocation (ledger #862)
+//
+// The #852 self-reload law applied per-core: Core 0 stages the C1A
+// payload prefix in SDRAM and posts a C1RELOC record; this leg copies
+// the new `sdram1` image (runs from ITCM1, safe), then calls the
+// fixed-address trampoline in the ITCM1 top page — outside the copied
+// payload range — which copies the new `idm1` payload to `0x0110_0000`
+// and enters it via MSP + Reset from the new vector table. The new
+// image re-runs the full boot contract (CH2 round 2 passes: the Core 0
+// ack marker `D0` already carries `HSK_MARKER`, so Core 1's ack spin
+// takes it immediately).
+// ---------------------------------------------------------------------------
+
+/// Copy ceiling for the trampoline: the payload range below its own page.
+const TRAMP_COPY_MAX_WORDS: usize = (0x0113_FC00 - 0x0110_0000) / 4;
+/// Guard ceiling for the `sdram1` copy (payload is ~1.3 KiB; a corrupt
+/// record must never stream past the SDRAM1 image band).
+const SDRAM1_COPY_MAX_WORDS: usize = 0x0001_0000;
+
+/// Relocation entry (`C1RELOC` record: `[tag, stage, idm_off, idm_len,
+/// sd_off, sd_len, ..]`). Diverges into the new image.
+unsafe fn c1_relocate(q: &StockQ, rec: &[u32; 12]) -> ! {
+    // Last words on the old image: ack the record (retry while the
+    // census drains stamps), so Core 0 and the host see the handover.
+    let ack = [C1ACK_MAGIC, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let mut tries = 0u32;
+    while q.post_batch(&ack).is_none() {
+        tries += 1;
+        if tries > 2000 {
+            break; // Census stalled: relocate un-acknowledged anyway.
+        }
+    }
+
+    let stage = rec[1] as usize;
+    let (idm_off, idm_len) = (rec[2] as usize, rec[3] as usize);
+    let (sd_off, sd_len) = (rec[4] as usize, rec[5] as usize);
+
+    // Phase 1 (runs from ITCM1): stage -> SDRAM1.
+    let sd_words = (sd_len / 4).min(SDRAM1_COPY_MAX_WORDS);
+    let sd_src = (stage + sd_off) as *const u32;
+    let mut i = 0;
+    while i < sd_words {
+        core::ptr::write_volatile((mc1r1_shared::memmap::CORE1_SDRAM_BASE + i * 4) as *mut u32, core::ptr::read_volatile(sd_src.add(i)));
+        i += 1;
+    }
+    dmb();
+
+    // Phase 2: the trampoline copies idm1 (capped below its own page)
+    // and jumps the new MSP + Reset.
+    let words = (idm_len / 4).min(TRAMP_COPY_MAX_WORDS);
+    c1_reloc_tramp((stage + idm_off) as *const u32, words, mc1r1_shared::memmap::CORE1_ITCM_BASE)
+}
+
+/// The #862 trampoline: resident at the fixed ITCM1 top page
+/// (`link.x .tramp` @ `0x0113_FC00`), outside the copy range, so it
+/// survives copying the payload over `0x0110_0000`.
+#[link_section = ".tramp"]
+#[no_mangle]
+pub unsafe extern "C" fn c1_reloc_tramp(src: *const u32, words: usize, vec: usize) -> ! {
+    let mut i = 0;
+    while i < words {
+        core::ptr::write_volatile(
+            (vec + i * 4) as *mut u32,
+            core::ptr::read_volatile(src.add(i)),
+        );
+        i += 1;
+    }
+    dsb();
+    let msp = core::ptr::read_volatile(vec as *const u32);
+    let reset = core::ptr::read_volatile((vec + 4) as *const u32);
+    core::arch::asm!(
+        "msr MSP, r1",
+        "bx r2",
+        in("r1") msp,
+        in("r2") reset,
+        options(noreturn)
+    );
 }

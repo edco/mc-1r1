@@ -44,6 +44,14 @@ SECTIONS
     __sidata = LOADADDR(.data);
     __eitcm = LOADADDR(.data) + SIZEOF(.data);
 
+    /* Relocation trampoline (#862): fixed at the ITCM1 top page, far
+     * outside the copied payload range [0x01100000, 0x0113FC00), so it
+     * survives its own copy loop and jumps the new vectors. */
+    .tramp 0x0113FC00 :
+    {
+        KEEP(*(.tramp .tramp.*))
+    } > ITCM1
+
     .bss (NOLOAD) : ALIGN(4)
     {
         __sbss = .;
@@ -70,5 +78,6 @@ SECTIONS
 }
 
 ASSERT(__eitcm <= 0x01140000, "Core 1 ITCM (idm1.bin) overflows 256 KiB");
+ASSERT(__eitcm <= 0x0113FC00, "Core 1 ITCM payload reaches the #862 reloc trampoline page");
 ASSERT(__sdata >= 0x20020000 && __ebss <= 0x200A9000, "Core 1 SRAM collides with Core 0 or stack");
 ASSERT(__esdram <= 0x61700000, "Core 1 SDRAM (sdram1.bin) collides with upper BSS / wave RAM");

@@ -87,6 +87,9 @@ pub enum Cmd<'a> {
     /// live image from an ITCM stub, jump (mc-101-boot handoff law).
     /// Default path: `/firmware/mc1r1/MC1R1.C0A`.
     Flash { path: Option<&'a str> },
+    /// `c1flash [path]` — hands-free Core 1 deploy (#862): stage the
+    /// C1A payload from the card and post the relocation record.
+    C1Flash { path: Option<&'a str> },
     /// Unrecognized line.
     Unknown,
 }
@@ -188,6 +191,20 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 }
             }
         }
+        Some("c1flash") => {
+            match it.next() {
+                None => Cmd::C1Flash { path: None },
+                Some(p) => {
+                    if !p.starts_with('/') {
+                        return Cmd::Unknown;
+                    }
+                    if it.next().is_some() {
+                        return Cmd::Unknown;
+                    }
+                    Cmd::C1Flash { path: Some(p) }
+                }
+            }
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -200,7 +217,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
          panic | dump | poweroff | bootrom | wdtreset\n\
-         flash [path]\n",
+         flash [path] | c1flash [path]\n",
     );
 }
 
@@ -343,6 +360,14 @@ mod tests {
     #[test]
     fn parse_flash() {
         assert_eq!(parse_line("flash"), Cmd::Flash { path: None });
+        assert_eq!(parse_line("c1flash"), Cmd::C1Flash { path: None });
+        assert_eq!(
+            parse_line("c1flash /firmware/mc1r1/MC1R1.C1A"),
+            Cmd::C1Flash {
+                path: Some("/firmware/mc1r1/MC1R1.C1A")
+            }
+        );
+        assert_eq!(parse_line("c1flash x"), Cmd::Unknown);
         assert_eq!(
             parse_line("flash /firmware/mc1r1/MC1R1.C0A"),
             Cmd::Flash { path: Some("/firmware/mc1r1/MC1R1.C0A") }

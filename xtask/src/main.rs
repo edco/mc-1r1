@@ -99,7 +99,16 @@ fn run() -> Result<(), String> {
     objcopy_bin(
         &core1_elf_path,
         &idm1_bin_path,
-        &["-j", ".vector_table", "-j", ".text", "-j", ".data"],
+        &[
+            "-j",
+            ".vector_table",
+            "-j",
+            ".text",
+            "-j",
+            ".data",
+            "-j",
+            ".tramp",
+        ],
     )?;
     objcopy_bin(&core1_elf_path, &sdram1_bin_path, &["-j", ".sdram"])?;
 

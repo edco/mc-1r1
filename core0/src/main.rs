@@ -345,12 +345,25 @@ async fn core1_ipc_task() {
     let mut rec = [0u32; 12];
     let mut stock_seq: u32 = 0;
     let mut stock_ok = true;
+    // #862: after a Core 1 relocation the stamp counter restarts; the
+    // ack record opens a grace window so the restart reads as healthy.
+    let mut reloc_grace = false;
     loop {
         crate::time::wd_pet();
         if let Some(w0) = unsafe { stockq.recv(&mut rec) } {
-            stock_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1))
-                && (stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
-            stock_seq = w0;
+            if w0 == mc1r1_shared::ipc::C1RELOC_MAGIC {
+                // This record belongs to Core 1: the census never owns
+                // it — re-post it for Core 1's consumer leg.
+                unsafe { stockq.post_batch(&rec) };
+            } else if w0 == mc1r1_shared::ipc::C1ACK_MAGIC {
+                reloc_grace = true;
+            } else {
+                let batch_ok = rec.windows(2).all(|w| w[1] == w[0].wrapping_add(1));
+                stock_ok = batch_ok
+                    && (reloc_grace || stock_seq == 0 || w0 == stock_seq.wrapping_add(1));
+                reloc_grace = false;
+                stock_seq = w0;
+            }
         }
         // Every ~10 s paint the console/USB census on row 1:
         // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ is the #861

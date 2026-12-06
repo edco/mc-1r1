@@ -649,6 +649,40 @@ async fn dispatch(
                 }
             }
         }
+        proto::Cmd::C1Flash { path } => {
+            // #862 hands-free Core 1 deploy: stage the C1A payload
+            // prefix from the card into SDRAM staging, validate the
+            // "QSPI" TOC, and post the C1RELOC record over window A.
+            // Core 1's consumer leg copies its own images (sdram1 from
+            // ITCM1, idm1 via the fixed trampoline page) and enters the
+            // new vectors. Completion signal: the census S word drops
+            // to the new stamp stream.
+            let target = path.unwrap_or("/firmware/mc1r1/MC1R1.C1A");
+            let pp = match parse_path(target) {
+                Some(p) => p,
+                None => {
+                    reply(tx, "ERR bad path\r\n").await;
+                    return;
+                }
+            };
+            reply(tx, "OK c1 staging\r\n").await;
+            match c1_stage_reloc(sd, &pp).await {
+                Ok((idm, sd1)) => {
+                    let mut s = Sink::new();
+                    let _ = write!(
+                        s,
+                        "OK c1 reloc posted (idm {} B, sdram {} B)\r\n",
+                        idm, sd1
+                    );
+                    wtx(tx, s.bytes()).await;
+                }
+                Err(e) => {
+                    let mut s = Sink::new();
+                    let _ = write!(s, "ERR c1flash: {e}\r\n");
+                    wtx(tx, s.bytes()).await;
+                }
+            }
+        }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
             let mut s = Sink::new();
@@ -1031,7 +1065,7 @@ async fn send_file(
 async fn flash_stage(sd: &'static SharedSd, pp: &PathParts<'_>) -> Result<usize, &'static str> {
     let g = sd.lock().await;
     let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
-    let mut vol = open_vol_ok(&vm).map_err(|_| "vol")?;
+    let vol = open_vol_ok(&vm).map_err(|_| "vol")?;
     let mut dir = vol.open_root_dir().map_err(|_| "root")?;
     for d in pp.dirs.iter().take(pp.ndirs) {
         let d: &str = *d;
@@ -1041,6 +1075,121 @@ async fn flash_stage(sd: &'static SharedSd, pp: &PathParts<'_>) -> Result<usize,
         .open_file_in_dir(pp.file, Mode::ReadOnly)
         .map_err(|_| "open")?;
     crate::flash::stage_image(&mut f)
+}
+
+/// #862 hands-free Core 1 deploy: stream the C1A prefix (header + TOC +
+/// `idm1` + `sdram1` payloads) into `flash::STG`, validate the "QSPI"
+/// TOC, and post the C1RELOC record. Returns the payload lengths.
+async fn c1_stage_reloc(
+    sd: &'static SharedSd,
+    pp: &PathParts<'_>,
+) -> Result<(usize, usize), &'static str> {
+    // Covers header+TOC, a 256 KiB `idm1.bin` (the #862 tramp page is
+    // inside it), and a 64 KiB `sdram1.bin` — the real payloads are
+    // far smaller; this is a ceiling, not a read-ahead requirement.
+    const PREFIX: usize = 0x0005_0000;
+    const QSPI_TAG: u32 = 0x4950_5351; // "QSPI" LE
+    let g = sd.lock().await;
+    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+    let vol = open_vol_ok(&vm).map_err(|_| "vol")?;
+    let mut dir = vol.open_root_dir().map_err(|_| "root")?;
+    for d in pp.dirs.iter().take(pp.ndirs) {
+        let d: &str = *d;
+        dir = dir.open_dir(d).map_err(|_| "dir")?;
+    }
+    let f = dir
+        .open_file_in_dir(pp.file, Mode::ReadOnly)
+        .map_err(|_| "open")?;
+    let mut total = 0usize;
+    let mut chunk = [0u8; 4096];
+    while total < PREFIX {
+        crate::time::wd_pet(); // multi-second card leg
+        let want = chunk.len().min(PREFIX - total);
+        let n = f.read(&mut chunk[..want]).map_err(|_| "read")?;
+        if n == 0 {
+            break; // short file: TOC validation below gates it
+        }
+        // SAFETY: STG.. is the reserved staging band (flash.rs docs);
+        // the payloads land inside PREFIX and are validated before use.
+        unsafe {
+            let p = (crate::flash::STG + total) as *mut u8;
+            for i in 0..n {
+                core::ptr::write_volatile(p.add(i), chunk[i]);
+            }
+        }
+        total += n;
+    }
+    if total < 0x100 {
+        return Err("short");
+    }
+    let rd = |o: usize| unsafe { mc1r1_shared::mmio::reg_read(crate::flash::STG + o) };
+    let qspi_off = if rd(0x20) == QSPI_TAG {
+        0x20
+    } else if rd(0x00) == QSPI_TAG {
+        0x00
+    } else {
+        return Err("toc magic");
+    };
+    if rd(qspi_off + 0x08) != 32 {
+        return Err("toc entry");
+    }
+    let num = rd(qspi_off + 0x0C);
+    if num == 0 || num > 6 {
+        return Err("toc count");
+    }
+    // TOC entry: 16-byte NUL-padded name, file_off at +16 (relative to
+    // the "QSPI" header), file_len at +20 (loader.rs law).
+    const IDM_W0: u32 = 0x316D_6469; // "idm1"
+    const BIN_W1: u32 = 0x6E69_622E; // ".bin"
+    const SDR_W0: u32 = 0x6172_6473; // "sdra"
+    const SDR_W1: u32 = 0x622E_316D; // "m1.b"
+    const SDR_W2: u32 = 0x0000_6E69; // "in"
+    let mut idm: Option<(usize, usize)> = None;
+    let mut sd1: Option<(usize, usize)> = None;
+    for i in 0..num as usize {
+        let e = qspi_off + 0x10 + i * 32;
+        let (w0, w1, w2) = (rd(e), rd(e + 4), rd(e + 8));
+        let off = qspi_off + rd(e + 16) as usize;
+        let len = rd(e + 20) as usize;
+        if w0 == IDM_W0 && w1 == BIN_W1 {
+            idm = Some((off, len));
+        } else if w0 == SDR_W0 && w1 == SDR_W1 && w2 == SDR_W2 {
+            sd1 = Some((off, len));
+        }
+    }
+    let (idm_off, idm_len) = idm.ok_or("no idm1")?;
+    let (sd_off, sd_len) = sd1.ok_or("no sdram1")?;
+    if idm_len == 0 || idm_len > 0x0004_0000 || sd_len == 0 || sd_len > 0x0010_0000 {
+        return Err("toc length");
+    }
+    if idm_off + idm_len > total || sd_off + sd_len > total {
+        return Err("toc range");
+    }
+    // Post the reloc record; the window breathes (stamps drain), so
+    // retry for ~2 s before declaring the consumer dead.
+    let rec = [
+        mc1r1_shared::ipc::C1RELOC_MAGIC,
+        crate::flash::STG as u32,
+        idm_off as u32,
+        idm_len as u32,
+        sd_off as u32,
+        sd_len as u32,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    let q = mc1r1_shared::ipc::StockQ::window_a();
+    for _ in 0..2000 {
+        crate::time::wd_pet();
+        if unsafe { q.post_batch(&rec).is_some() } {
+            return Ok((idm_len, sd_len));
+        }
+        busy_wait_ms(1);
+    }
+    Err("window full")
 }
 
 /// Drain `n` payload bytes (frame resync path).

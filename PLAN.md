@@ -140,8 +140,9 @@ boot-tree parity.
 - Build a lightweight `no_std` priority scheduler / RTOS executor (matching µT-Kernel's deterministic IRQ-driven preemption without requiring binary µT-Kernel ABI compatibility internally).
 
 ### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
-**Status 2026-12-06: record-queue transport LANDED (#861) — Rust↔Rust
-traffic live on hardware; stir-wake + stock Core-0 pairing remain.**
+**Status 2026-12-06: record-queue transport LANDED (#861) + hands-free
+Core 1 deploy LANDED (#862) — Rust↔Rust traffic live on hardware;
+stir-wake + stock Core-0 pairing remain.**
 `shared::ipc::StockQ` implements the §5/#784 window law
 (`IpcSendPacket`/`IpcQueueState`/`IpcSlotFlagSet`): 12-word stamp record
 at `slot_record`, arm-flag-last (DMB release), consumer copy + disarm.

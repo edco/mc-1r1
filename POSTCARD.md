@@ -423,6 +423,19 @@ with the host tools `tools/serial_send.py` (file push) and
 6. **Console-read discipline**: replies stream only while a reader
    holds the port; `acm_cli.py` opens, sends, and reads for N s.
    A bare `echo cmd > ttyACM0` with no reader is invisible by design.
+7. **Core 1 hands-free deploy law (#862)**: `c1flash [path]` (default
+   `/firmware/mc1r1/MC1R1.C1A`) — no power, no card, no button. Core 0
+   stages the C1A prefix into SDRAM staging (`flash::STG`), validates
+   the QSPI TOC, posts a C1RELOC record on window A (the census re-posts
+   it — the census never owns it). Core 1's consumer leg acks (C1ACK),
+   copies staged `sdram1` from ITCM1, then copies the `idm1` payload via
+   the fixed trampoline page (`link.x .tramp` @ `0x0113_F000`; `idm1.bin`
+   is the full 256 KiB ITCM1 span) and jumps the new MSP + Reset. CH2
+   round 2 passes: the `D0` marker persists, so Core 1's ack-spin takes
+   it immediately. Completion: the census S word drops to the new stamp
+   stream (the ack opens the continuity grace); watch `peek 40048008 1`.
+   Bootstrap: the FIRST #862-era C1A needs one full boot (button); from
+   then on the loop is fully remote: `send` → `c1flash` → `peek`.
 
 ## Stage 2: retained panic dump + SafeMode (ledger #848, relocated #850)
 
