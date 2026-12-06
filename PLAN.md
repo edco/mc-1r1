@@ -459,14 +459,30 @@ order; each maps to the module that reworks if it fails):
   `0x4110_2324` = **idle-decaying activity counter, NOT free-running**
   (130 → 88 → 35 over ~6 s, no engine loaded); `0x4110_2328/2C` =
   `424D4342` ASCII tag.
-- #12 **law, paid in hardware**: `0x2009_B9C` (plate
-  `g_dwDspAckWordB9C`) is a **Core-1-view** SARAM cell; reading it
-  from Core 0 BusFaults → fault park. Core 0 SARAM window =
-  `0x2008_0000..0x2008_C000`; the Core-0-side probe target for the
-  ack word is `0x2008_B9C`/`0x2008_BA4`. `peek` now enforces a read
-  allowlist (register map §34f).
-- #13 coef tab `0x0113_82A0` (Core 1 ITCM view): probe queued — the
-  window is read-allowed; tab words are image-side evidence so far.
+- #13 **SETTLED by live readback**: tab at `0x0113_82A0` =
+  `414A0000, 415A0000, 416A0000, 417A0000, 418A0000, 419A0000, 800, 800`
+  → **1 MiB coef-slot stride confirmed**; Rust
+  `dsp_drv::COEF_SLOT_CHAN_STRIDE = 0x10_0000` matches (plate prose's
+  `chan*0x10000` was wrong). PASS, no rework.
+- #6 `BOOT_HSK_WORD` `0x2008_0218` = 0 with the system running — the
+  `0`-state baseline Rust relies on is the live state (full set-side
+  pairing rides Phase 2, Core 1 boot: hello mailbox `0x0114_0804..0C`
+  all 0 = Core 1 not booted in the Rust stack, as designed).
+- #8 doorbell baseline: `0x4110_2320` = `0x0300038F`, bit31 clear with
+  no engine — accept-behavior probing is Phase 5 (needs a kick leg).
+- #10 **CLOSED by operation**: dozens of publish rounds (repeated
+  pushes + `flash` loop) all verified; FAT free-space path is good.
+- #12 correction (post-guard re-probe, v0.3.1): the faulting probe
+  string was 7 digits — `2009B9C` parses to `0x0200_9B9C`, the
+  **unmapped gap** `0x0121_0000..0x2000_0000` (blind reads there =
+  fault, the hard-lock law). The plate cells are `0x2009_0B9C`/
+  `0x2009_0BA4` (8-digit, Core-1-view SARAM window, above the proven
+  Core-0 window `0x2008_0000..0x2008_C000`). Settle = Core 1 side
+  (Phase 5) or a measured window extension; NOT Core-0-probeable now.
+- **Probeability boundary (items 16–21)**: those probe the *stock App1
+  runtime* in RAM — our firmware replaced App1, so their RAM cells hold
+  no vendor state. They settle with implementation (Phase 5+), not the
+  console. Register/ROM/SDRAM-geometry items are done.
 ---
 
 ## 6. Knowledge map — where every answer lives
