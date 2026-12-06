@@ -348,47 +348,16 @@ async fn console_loop(
     }
 }
 
-/// Convert MIDI note number `0..=127` to Hz (`A4 = 69 = 440.0 Hz`, 12-TET).
-fn midi_note_hz(note: u8) -> f32 {
-    const SEMI: [f32; 12] = [
-        1.0,
-        1.059_463_1,
-        1.122_462,
-        1.189_207_1,
-        1.259_921_1,
-        1.334_839_8,
-        1.414_213_5,
-        1.498_307_1,
-        1.587_401,
-        1.681_792_9,
-        1.781_797_4,
-        1.887_748_6,
-    ];
-    let n = (note & 0x7F) as i32;
-    let rel = n - 69;
-    let oct = rel.div_euclid(12);
-    let semi = rel.rem_euclid(12) as usize;
-    let mut hz = 440.0f32 * SEMI[semi];
-    if oct > 0 {
-        for _ in 0..oct {
-            hz *= 2.0;
-        }
-    } else if oct < 0 {
-        for _ in 0..(-oct) {
-            hz *= 0.5;
-        }
-    }
-    hz
-}
-
 /// Class-compliant USB-MIDI endpoint loop (EP5 OUT / EP6 IN).
 ///
 /// Respects the `#820` bus-configured gate so pre-SET_CONFIG polls never
-/// spin-starve `dev.run()`. Parses standard 4-byte USB-MIDI Event Packets:
+/// spin-starve `dev.run()`. Decodes standard 4-byte USB-MIDI Event Packets via
+/// `mc1r1_shared::midi_parse::usb_midi_decode`:
 /// - Note On / Note Off drive Core 1's BMC DSP4 test tone live over Window B.
 /// - All received 4-byte packets are echoed back on USB-MIDI IN (with a 20 ms
 ///   timeout so an unread host MIDI IN port never stalls MIDI OUT).
 async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
+    use mc1r1_shared::midi_parse::{midi_note_to_hz, usb_midi_decode, MidiMsg};
     let mut buf = [0u8; 512];
     loop {
         while !usb::bus_configured() {
@@ -399,33 +368,36 @@ async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
                 Ok(n) if n >= 4 => {
                     let aligned = n & !3;
                     for chunk in buf[..aligned].chunks_exact(4) {
-                        let [cin_cable, st, d1, d2] = [chunk[0], chunk[1], chunk[2], chunk[3]];
-                        let kind = st & 0xF0;
+                        let pkt = [chunk[0], chunk[1], chunk[2], chunk[3]];
                         crate::log!(
                             "usb-midi: {:02x} {:02x} {:02x} {:02x}",
-                            cin_cable,
-                            st,
-                            d1,
-                            d2
+                            pkt[0],
+                            pkt[1],
+                            pkt[2],
+                            pkt[3]
                         );
-                        if kind == 0x90 && d2 > 0 {
-                            let hz = midi_note_hz(d1);
-                            let gain = ((d2 as f32) / 127.0) * 0.25;
-                            let _ = crate::try_post_c1_cmd(
-                                mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
-                                    enable: true,
-                                    freq_hz: hz,
-                                    gain,
-                                },
-                            );
-                        } else if kind == 0x80 || (kind == 0x90 && d2 == 0) {
-                            let _ = crate::try_post_c1_cmd(
-                                mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
-                                    enable: false,
-                                    freq_hz: 0.0,
-                                    gain: 0.0,
-                                },
-                            );
+                        match usb_midi_decode(pkt) {
+                            Some(MidiMsg::NoteOn { note, vel, .. }) => {
+                                let hz = midi_note_to_hz(note);
+                                let gain = ((vel as f32) / 127.0) * 0.25;
+                                let _ = crate::try_post_c1_cmd(
+                                    mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
+                                        enable: true,
+                                        freq_hz: hz,
+                                        gain,
+                                    },
+                                );
+                            }
+                            Some(MidiMsg::NoteOff { .. }) => {
+                                let _ = crate::try_post_c1_cmd(
+                                    mc1r1_shared::ipc_msg::C0Cmd::SetTestTone {
+                                        enable: false,
+                                        freq_hz: 0.0,
+                                        gain: 0.0,
+                                    },
+                                );
+                            }
+                            _ => {}
                         }
                     }
                     // Echo packet back to USB-MIDI IN (bounded so unread host IN never stalls).

@@ -700,25 +700,25 @@ SD path).
 
 ## 9. Execution order
 
-(Updated 2026-12-06 against the narrowed boot-level swap contract,
-`mc1r1-shared` cleanup, and `external/roland-plugout-reveng` DSP SDK.)
+(Updated 2026-12-07 after hardware-verified dual-core audio, DIN MIDI, Panel LED TX,
+composite CDC-ACM + USB-MIDI, and pure-Rust shared skeletons. See `mc-1r1/TASKS.md`
+for scoped local-agent work cards.)
 
-1. ✅ `shared/`: register driver modules straight from `mmio_register_map.md`
-   + shared-SRAM layout constants (`sram.rs`, Capstone-verified `0x2008_5Bxx`).
-2. **Dual-window IPC + Boot-Level Swap (P2)** — `StockQ` dual-window SPSC
-   (`Window A` C1→C0, `Window B` C0→C1) + full `mc-101-boot` reload via `reboot` landed;
-   finish CH9 stir-wake wiring, run boot-level swap probes (Rust Core 1
-   against stock Core 0 and reverse), and define our self-owned Rust
-   Core 0 ↔ Core 1 command/audio/MIDI message schema.
-3. **Core 0 event layer & concurrency cleanup (P1 remainder):** Embassy-native
-   event primitives + move blocking SD/busy-wait paths off the cooperative
-   executor (or split high-priority tasks onto an `InterruptExecutor`), and
-   remove the `lcd_trace` dual-owner SPI bypass.
-4. **P3 & P4 remainder:** QSPI0 (`0x4001_0000`) `RPG69_C0C` asset reader;
-   USB-MIDI, 20-ch USB Audio + `0x4002_66xx` crossbar, panel-side DIN MIDI
-   & hardware codec init; sequencer/UI.
-5. **P5 two-step Core 1 engine:** Stage 5a pure-M4F test tone (`PL080` DMA +
-   codec + crossbar), then Stage 5b clean-room BMC DSP microcode via
-   `external/roland-plugout-reveng` (`s1cc` / `asm` + bit-exact C emulator)
-   + `RPG69_C1C` wavetable/voice/MFX engine.
-6. **P6 Boot-level swap verification + WCET profiling.**
+1. ✅ `shared/`: register driver modules, typed Core 0 ↔ Core 1 IPC (`ipc_msg.rs`),
+   and host-tested pure-Rust domain skeletons (`midi_parse.rs`, `synth_state.rs`,
+   `sequencer.rs`, `ui_model.rs`, `project_fmt.rs` — 56/56 unit tests green).
+2. ✅ **Hardware Bring-Up Proven on Live MC-101:**
+   - Dual-window SPSC IPC (`Window A`/`Window B`) + resident `mc-101-boot` fast reload.
+   - Clean-room 44.1 kHz BMC DSP4 audio output (`core1/src/audio_poc.rs` → `IOMD0[6020..6021]`
+     → I2S `SDATA`, with active-low analog rail `0x424C_4050 = 0` and DAC reset/mutes).
+   - 5-pin DIN MIDI (`core0/src/midi_din.rs`, SCI Channel 6 @ 31,250 baud).
+   - Front-panel STM32G0 Sub-CPU button RX + RGB pad LED TX (`core0/src/panel.rs`).
+   - Composite USB 2.0 HS CDC-ACM console + Class-Compliant USB-MIDI (`core0/src/console.rs`,
+     bidirectional `amidi` loopback + live MIDI Note-On/Off → BMC DSP4 verified).
+3. **Next (see `mc-1r1/TASKS.md` Cards T1–T5, H1–H4, D1–D2, U1):**
+   - Pure-host feature completion (`midi_parse`, `synth_state` ADSR/LFO, `sequencer`
+     chords/swing, `ui_model` full menus, `project_fmt` + `qspi_toc` WAV/QSPI codecs).
+   - Core 0 integration (`LED_CH` + full button map, unified DIN+USB MIDI router,
+     `seq_task`/`ui_task` + SD `.m1p` load/save, read-only QSPI0 `RPG69_C0C` reader).
+   - Core 1 clean-room polyphonic VA + drum/sample BMC DSP4 engine (`external/roland-plugout-reveng/`)
+     + live `C1Event::Meters`, followed by optional USB-Audio (`EP13`/`EP14`) & WCET profiling.
