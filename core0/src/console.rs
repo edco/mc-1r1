@@ -880,6 +880,7 @@ async fn write_new_file(
     let mut ok = true;
     let mut stream = PktStream::new(rx);
     'stream: loop {
+        crate::time::wd_pet(); // stream frames: pet per frame
         // Frame header (8 bytes, may straddle packets; #828 stream law).
         let mut hdr = [0u8; FRAME_HDR];
         if !stream.read_exact(&mut hdr).await {
@@ -1000,6 +1001,7 @@ async fn send_file(
             let dst = dir.open_file_in_dir(pp.file, Mode::ReadWriteCreate)?;
             let mut buf = [0u8; 512];
             loop {
+                crate::time::wd_pet(); // SD copies can run minutes
                 let n = src.read(&mut buf)?;
                 if n == 0 {
                     break;

@@ -26,6 +26,50 @@ static TICKS_LO: AtomicU32 = AtomicU32::new(0);
 static TICKS_HI: AtomicU32 = AtomicU32::new(0);
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 
+// ---------------------------------------------------------------------------
+// Thread-liveness watchdog (#858)
+//
+// The fault-resilience stack's last layer: SysTick is the ONLY execution
+// that survives an executor stall (blocking loop, task starvation, hung
+// driver call) in thread context — exactly the state that freezes
+// poll_tick and kills the soft power switch (mc-101-boot fault_halt law).
+// Arm at the first census heartbeat (boot stages are exempt); thread
+// loops pet; if the pet goes stale for > WD_TIMEOUT_MS, record the
+// retained block and fire the proven warm reboot (cycle-spin, fires
+// from exception context). SafeMode parking pets, so a deliberate park
+// is never reaped.
+// ---------------------------------------------------------------------------
+
+/// Stall budget: 15 s (the census heartbeat repaints every ~10 s).
+const WD_TIMEOUT_MS: u32 = 15_000;
+static WD_PET: AtomicU32 = AtomicU32::new(0);
+static WD_ARMED: AtomicBool = AtomicBool::new(false);
+
+/// Arm the watchdog (pets first). Call from the first liveness
+/// checkpoint of a boot (census heartbeat).
+pub fn wd_arm() {
+    wd_pet();
+    WD_ARMED.store(true, Ordering::Release);
+}
+
+/// Stamp thread-context liveness (cheap: two relaxed atomics).
+pub fn wd_pet() {
+    WD_PET.store(TICKS_LO.load(Ordering::Relaxed), Ordering::Relaxed);
+}
+
+/// Fire path (SysTick context): retained record + warm reboot.
+fn wd_fire() -> ! {
+    let msp: u32;
+    unsafe { asm!("mrs {}, MSP", out(reg) msp, options(nomem, nostack, preserves_flags)) };
+    mc1r1_shared::mmio::nvic::record_panic(
+        msp,
+        0,
+        0,
+        b"WATCHDOG: thread stall > 15s (SysTick reboot)",
+    );
+    mc1r1_shared::mmio::nvic::sysreset_req()
+}
+
 struct SysTickDriver {
     queue: Mutex<RefCell<Queue>>,
     next_alarm: Mutex<Cell<u64>>,
@@ -105,6 +149,12 @@ pub unsafe extern "C" fn SysTick_Handler() {
     };
     let now = ((hi as u64) << 32) | (lo as u64);
     DRIVER.on_tick(now);
+    // #858 liveness watchdog: check pet staleness every tick.
+    if WD_ARMED.load(Ordering::Relaxed)
+        && lo.wrapping_sub(WD_PET.load(Ordering::Relaxed)) > WD_TIMEOUT_MS
+    {
+        wd_fire();
+    }
 }
 
 /// Monotonic milliseconds elapsed since `time::init()`.

@@ -230,6 +230,7 @@ fn itcm_show_banner(lcd: &mut LcdCh7) {
 async fn display_task(mut lcd: LcdCh7) {
     send_trace(b"T:DISPLAY").await;
     loop {
+        crate::time::wd_pet();
         match DISPLAY_CH.receive().await {
             DisplayCmd::WriteLine { row, len, buf } => {
                 lcd.write_line(row, &buf[..len]);
@@ -338,6 +339,7 @@ async fn core1_ipc_task() {
     let mut rx_buf = [0u8; MAX_MSG_LEN];
     let mut polls: u32 = 0;
     loop {
+        crate::time::wd_pet();
         // Every ~10 s paint the console/USB census on row 1:
         // "S<seq4> U<irq3hex> R<rx1hex> G<gate>" — SEQ words prove Core 1
         // post health, U counts USB IRQ 20 bursts, R counts console
@@ -354,6 +356,9 @@ async fn core1_ipc_task() {
             // #848 census heartbeat: this session is ALIVE (SafeMode
             // breaker: a boot that reaches here clears the death chain).
             mc1r1_shared::mmio::nvic::mark_alive();
+            // #858: first heartbeat also arms the thread-liveness
+            // watchdog (boot stages run armed: no, armed FROM HERE on).
+            crate::time::wd_arm();
             // SafeMode boot paints its banner once, then normal census
             // resumes (the console stays fully usable for forensics).
             if SAFE_MODE.swap(false, Ordering::Relaxed) {
@@ -532,6 +537,7 @@ async fn power_monitor_task(mut pwr: PowerCtl) {
     let mut ticker = Ticker::every(Duration::from_millis(power::POLL_INTERVAL_MS));
     loop {
         ticker.next().await;
+        crate::time::wd_pet();
         if pwr.poll_tick() {
             DISPLAY_CH.send(DisplayCmd::Shutdown(pwr)).await;
             return;
@@ -562,6 +568,7 @@ async fn panel_task(mut panel: PanelCh4) {
     let mut ticker = Ticker::every(Duration::from_millis(2));
     loop {
         ticker.next().await;
+        crate::time::wd_pet();
         while let Some(ev) = panel.poll_event() {
             let line = fmt_panel_event(ev);
             DISPLAY_CH
@@ -954,6 +961,7 @@ fn fault_park() -> ! {
     let mut pwr = PowerCtl::new();
     let mut flip = false;
     loop {
+        crate::time::wd_pet(); // deliberate park: never reap the park
         if pwr.poll_tick() {
             pwr.safe_shutdown(&mut lcd, || {});
         }
@@ -1088,6 +1096,7 @@ fn panic(info: &PanicInfo) -> ! {
         // freezes it and forces a power pull).
         let mut pwr = PowerCtl::new();
         loop {
+            crate::time::wd_pet(); // deliberate park: never reap
             if pwr.poll_tick() {
                 pwr.safe_shutdown(&mut lcd, || {});
             }

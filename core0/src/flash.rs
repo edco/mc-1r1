@@ -64,6 +64,7 @@ pub fn stage_image(f: &mut FlFile<'_>) -> Result<usize, &'static str> {
     let mut chunk = [0u8; 4096];
     let mut total = 0usize;
     while total < plen {
+        crate::time::wd_pet(); // 4 KiB/chunk leg can run seconds: pet
         let want = chunk.len().min(plen - total);
         let n = f.read(&mut chunk[..want]).map_err(|_| "payload read")?;
         if n == 0 {
