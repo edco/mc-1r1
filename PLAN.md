@@ -15,6 +15,25 @@
 
 **Interface Swap Goal:** Either core's Rust firmware must match the stock firmware's external and inter-core interfaces so that **either Core 0 or Core 1 can be swapped independently** with the stock v1.82 binary and the device continues to boot and function identically, with equal or better real-time performance.
 
+**DESIGN LAW (read this before every ledger; it wins over anything below):**
+**vendor fidelity ends at the wire.** The compatibility contract binds us
+to the *observable interface*: registers, cell values, wire protocols,
+container formats, timings, IRQ/stir semantics, boot sequence.
+Everything *inside* that boundary — module structure, control flow,
+object systems, data structures, function boundaries — is ours to design
+in clean, modern, idiomatic Rust (Embassy tasks + `embassy-sync` /
+IRQ-waker event primitives, typed enums, `Result`, data tables over
+switchfests). The decompilation corpus, plates, and RE docs are the
+**acceptance oracle** for behavior, never the blueprint for code shape:
+transliterating vendor control flow, reproducing vendor object systems
+(TCBs, relay/vtab chains, service families, mega-case dispatchers), or
+mirroring vendor function boundaries in Rust is a **defect** even when
+behavior matches. Any instruction in this file (or a §35-style mega-case
+plate, census row, or "implement X exactly" note) that reads as a
+directive to reproduce vendor structure must be read as pinning a wire
+contract: extract the contract, design the Rust yourself, keep the
+vendor shape as the test.
+
 The RE corpus prerequisites are CLOSED (ROADMAP §4.1–§4.4, ledger #717–#725,
 2026-12-04): 11,360 in-scope functions named/typed/plated, audit mean 93.98,
 median 95. This is a documented project to consume, not an RE project to run
@@ -131,13 +150,21 @@ green on both cores)** and **Phase 5 (Core 1 engine)**.
 **Status 2026-12-04: PARTIAL.** `clocks.rs` (SYSCTRL/PLL), `dmac.rs` (DMAC0),
 `crc32.rs`, `time.rs` (SysTick 1 ms + `DSP_MICROS_CNT` embassy-time driver),
 and `power.rs` exist; the Embassy executor runs Core 0 tasks (`main.rs`).
-**Remaining:** the µT-Kernel semantic-compatible scheduler layer (TCB/queue/
-timer semantics per `docs/core0_tkernel_boot_tree.md`, §7 P1 row) and full
-boot-tree parity.
-- Implement `SYSCTRL` (`0x4000_0000`) & PLL (`0x4005_4000`) verification/clocking.
-- Implement `DMAC0` (`0x4000_1000`) fast scatter-copy and `CRC32` (`0x4010_5000`).
-- Implement SysTick (1 ms) + `DSP_MICROS_CNT` (`0x4010_B000`) timebase.
-- Build a lightweight `no_std` priority scheduler / RTOS executor (matching µT-Kernel's deterministic IRQ-driven preemption without requiring binary µT-Kernel ABI compatibility internally).
+**Remaining:** the Core 0 event layer (Embassy-native: IRQ wakers for
+the CH9 stir bus, `embassy-sync` objects for the CH3 queues/mailboxes,
+`embassy-time` timers) + boot-sequence parity. Per the §1 design law,
+µT-Kernel semantics are the **acceptance tests** for this band (wake
+latency, wake ordering, boot order measured against
+`docs/core0_tkernel_boot_tree.md`), NOT the implementation target: do
+NOT build TCBs, ready queues, sysmod/dispatch-lock emulation, or a
+preemptive kernel core in userland.
+- Deliver the event layer as Embassy tasks + IRQ wakers; deterministic
+  latency legs run in ISRs (the vendor's own IRQ-driven model).
+  Escalate scheduling machinery (priority executors, RTOS) only on
+  measured P6 WCET data, never preventively.
+- (Landed: `SYSCTRL`/PLL clocking `clocks.rs`; `DMAC0` scatter-copy +
+  `CRC32` `dmac.rs`/`crc32.rs`; SysTick 1 ms + `DSP_MICROS_CNT`
+  embassy-time driver `time.rs`.)
 
 ### Phase 2: Stock-Compatible Core 1 Loader & Inter-Core IPC
 **Status 2026-12-06: record-queue transport LANDED (#861) + hands-free
@@ -538,7 +565,7 @@ order; each maps to the module that reworks if it fails):
 | `muse_pcmx_sound_table_formats.md` | Sound/patch table formats + the Wave ROM §7 (16 banks × 16 MiB). |
 | `firmware_format_and_contents.md`, `sibling_package_extraction_summary.md` | Container headers/CRCs, sibling (C0C/C1C) content. |
 | `core0_boot_and_memory_architecture.md`, `system_architecture_and_boot_flow.md`, `boot_rom_analysis.md` | Boot chain App0→App1, scatter load, DMAC0 ITCM relocation, vector/VTOR, Core 1 release sequence. |
-| `core0_tkernel_boot_tree.md` | µT-Kernel 2.00.01: 47-fn boot tree, TCB/queue/timer/sem/flag/mbox/cyclic modules — maps 1:1 onto the Phase 1 scheduler work. |
+| `core0_tkernel_boot_tree.md` | µT-Kernel 2.00.01: 47-fn boot tree, TCB/queue/timer/sem/flag/mbox/cyclic modules — the **acceptance oracle** for Phase 1 (boot-order contract + wake semantics); per the §1 design law it is not a code-shape blueprint. |
 | `mc101_core1_structural_map.md` | Core 1 (idm1/sdram1) subsystem map. |
 | `probe_results.md` | Hardware probe log (runtime-verified values). |
 | `toolchain_fingerprint_ac5.md` | ArmCC v5 build fingerprint + the **scorer laws** (read §"laws" only if you plan to touch Ghidra). |
@@ -581,7 +608,7 @@ SD path).
 
 | Phase | Consume | Notes |
 |---|---|---|
-| **P1 Core 0 HAL + executor** (PARTIAL) | `mmio_register_map.md` (SYSCTRL/PLL/DMA/CRC/MICROS), `core0_tkernel_boot_tree.md`, Ghidra: `KernelMainEntry` 0x0100_8F28 tree, T-Kernel module functions (`K*`/`Svc*Kern*` names) | HAL + timebase + Embassy executor landed (§4 P1 status). The RTOS replacement is semantic-compatible only (§3.5) — map TCB/queue semantics from the mapped T-Kernel functions; the µT-Kernel object IDs cross into Core 1 via cross_core CH3. |
+| **P1 Core 0 HAL + executor** (PARTIAL) | `mmio_register_map.md` (SYSCTRL/PLL/DMA/CRC/MICROS), `core0_tkernel_boot_tree.md`, Ghidra: `KernelMainEntry` 0x0100_8F28 tree, T-Kernel module functions (`K*`/`Svc*Kern*` names) | HAL + timebase + Embassy executor landed (§4 P1 status). The RTOS replacement is the Embassy-native event layer (§4 P1 rewrite + §1 design law): the mapped T-Kernel functions are the *acceptance oracle* for boot order and wake semantics, not a code-shape blueprint; the µT-Kernel object IDs cross into Core 1 via cross_core CH3 (that wire is the contract). |
 | **P2 Loader + IPC** (NOT STARTED — frontier) | `cross_core_protocol.md` (CH1/CH2/CH4/CH5/CH9), `mmio_register_map.md` (KernelCtl, doorbell, flag lanes), `DISPLAY.md` (release sequence, hardware-verified) | Loader half done since Phase 0 (`loader.rs`). The 0x0114_0000/0x60F0_0000 schema question (§5.3) is CLOSED: cross_core §2/§12. Implement queue invariants exactly; test both swap directions. |
 | **P3 Panel, Sub-CPU, storage** (PARTIAL) | `cross_core_protocol.md` CH6 (byte-IPC TX / SCI DMA panel link), `DISPLAY.md` (display solved), `update_pack_file_formats.md` (QSPI0 assets), manuals (UI behavior) | Sub-CPU input framing CLOSED in code (§5.1) — `panel.rs` RX decoder anchored to 0x0102_41B4 + 0x0101_2F5C. Remaining: QSPI0 C0C asset reader; SD/MSC paths hardware probes. |
 | **P4 MIDI / USB / audio crossbar** (PARTIAL) | `8-track/8-TRACK.md`, `mmio_register_map.md` (QSPI0 USB leg 0x4002_194..1AC), MIDI chart + Reference manuals | USB device MMIO CLOSED in code (§5.4, `usb.rs` + `msc.rs`). **Open gaps** (§5.6): DIN MIDI UART instance, codec init — RE follow-up; entry points: `SCI`/UART drivers 0x4002_1xxx. Remaining code: USB-MIDI, 20-ch USB Audio, crossbar programming, sequencer/UI. |
@@ -594,14 +621,21 @@ SD path).
 
 (Former `CODEGEN_PLAN.md` §4, ledger number updated 2026-12-04.)
 
-0. **Idiomatic Rust, not transliteration.** The corpus specifies *behavior*
-   (the compatibility contract of §3.6); it does not prescribe code shape.
+0. **Idiomatic Rust, not transliteration.** The blanket statement is §1's
+   **DESIGN LAW** (vendor fidelity ends at the wire) — it wins over any
+   narrower instruction below, and over any plate/census/"implement X
+   exactly" reading. The corpus specifies *behavior* (the compatibility
+   contract of §3.6); it does not prescribe code shape.
    Reimplement clean, modern, idiomatic Rust — safe abstraction boundaries
    around MMIO, typed bitfields/enums over magic numbers, `Result` over
    status codes, iterators over hand-rolled loops — while keeping the
    externally observable behavior faithful (registers, timings, formats,
-   IRQ semantics). The §8.5(b) structural diff checks constants and
-   observable control flow against the decompile; it is not a shape audit,
+   IRQ semantics). Concretely forbidden as design inputs: copying vendor
+   control flow into Rust functions, reproducing vendor object systems
+   (TCBs, relay/vtab chains, `MsgCmdDispatchSvc` mega-case shapes,
+   `ParamTbl*` service families as one-fn-per-vendor-service), mirroring
+   vendor function boundaries. The §8.5(b) structural diff checks constants
+   and observable control flow against the decompile; it is not a shape audit,
    and Rust code is not expected to mirror vendor function boundaries
    one-for-one.
 
@@ -705,8 +739,10 @@ Step 1 **landed 2026-12-04**: `shared/src/mmio/` + `shared/src/sram.rs`.)
    pairing additionally requires address-pinned ABI shims at the vendor
    entry points (linker-placed exports in the Rust Core 1 image) — a P6
    swap-matrix work item, not a Phase 2 blocker.
-3. Core 0 scheduler + boot tree (P1 remainder), mirroring the T-Kernel boot
-   semantics documented in `core0_tkernel_boot_tree.md`.
+3. Core 0 event layer + boot-sequence parity (P1 remainder): Embassy-native
+   event primitives (§4 P1 rewrite + §1 design law). The
+   `core0_tkernel_boot_tree.md` map pins the boot-order contract and the
+   wake-latency/ordering acceptance tests — not the code shape.
 4. Then P3 remainder (QSPI0 asset reader, SD/MSC on-device probes), P4
    remainder (USB-MIDI, USB Audio + crossbar, DIN MIDI — schedule the DIN
    MIDI + codec RE gap-probe bands **early**, they gate the most external
