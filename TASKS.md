@@ -132,14 +132,14 @@ These cards require **no MC-101 hardware** and can be developed and verified pur
 ## 3. Core 1 & Clean-Room BMC DSP Cards (`mc1r1-core1` + `mc-1r1/dsp/`)
 
 ### Card D1 — 4-Voice Polyphonic VA Synth on BMC DSP4
-- **Files:** new `mc-1r1/dsp/va4.s` (or `.c` for `s1cc`), `mc-1r1/core1/src/audio_poc.rs` → `synth_dsp.rs`, `mc-1r1/core1/src/main.rs`
+- **Files:** `mc-1r1/dsp/poly4_saw.rs` (extend to `va4.rs`), `mc-1r1/tools/build_dsp.py`, `mc-1r1/core1/src/audio_poc.rs` → `synth_dsp.rs`, `mc-1r1/core1/src/main.rs`
 - **Goal:**
-  1. Write clean-room BMC DSP4 microcode implementing **4 independent saw/square oscillators** + simple 1-pole/SVF lowpass filter + stereo mix into **`IOMD0[6020]/[6021]`** (`0x4113_C080`/`84`), reading per-voice `(phase_step, amp, cutoff)` floats from **`DPC4` (`0x4112_4000+`, ISA `A000+`)**.
-  2. Assemble/compile and verify bit-exact output offline using `external/roland-plugout-reveng/asm/dspref.py` (or `sdk/s1cc`).
+  1. Extend the Rust-to-BMC-DSP4 kernel (`mc-1r1/dsp/poly4_saw.rs`, compiled automatically by `xtask` via `tools/build_dsp.py`: `rustc --emit=llvm-ir` → `s1cc` → `dspsched.py` → `asm.py` → `core1/src/dsp_gen.rs`) to add saw/square waveform selection + 1-pole/SVF lowpass filter reading per-voice `(phase_step, amp, cutoff)` floats from **`DPC4` (`0x4112_4000+`, ISA `A000+`)** into **`IOMD0[6020]/[6021]`**.
+  2. Move `init_audio_and_dsp()` to Core 1 boot (instead of lazy init on first note) so the very first chord never drops notes during the 200 ms analog-rail settle.
   3. On Core 1 M4F (`main.rs` 1 kHz SysTick loop), handle `C0Cmd::NoteOn`, `NoteOff`, `AllNotesOff`, `SetParam`, `SetTrackMix` using `shared::synth_state::VoiceAllocator<4>` + `AdsrEnv` (Card T2), writing smoothed per-voice parameters to `DPC4` every 1 ms.
-  4. **User-visible parity target:** Before finalizing polyphonic voice management, verify and match the vendor firmware's exact voice-stealing algorithm (priority rules, same-note retrigger, release-tail stealing, track/reserve allocation) from `sdram1.bin` rather than keeping the placeholder allocator in `synth_state.rs`.
+  4. **User-visible parity target (deferred to ZEN-Core phase):** Exact vendor voice-stealing (4-partial dynamic DSP-budget model across tracks) will be implemented as part of the ZEN-Core engine.
   5. Keep `C0Cmd::SetTestTone` working (e.g. driving voice 0) so existing `tone 440` regression checks stay green.
-- **Verification:** Send a 4-note chord over `amidi` (`C4-E4-G4-B4`) and hear clean 4-voice polyphony with ADSR envelope on MC-101 headphones/line-out!
+- **Verification:** Send a 4-note chord over `amidi` (`C4-E4-G4-B4`) and hear clean 4-voice polyphony with ADSR envelope and filter sweep on MC-101 headphones/line-out!
 
 ### Card D2 — Wave-RAM Drum/Sample Playback, Stereo MFX & Live Peak Meters
 - **Files:** `mc-1r1/dsp/`, `mc-1r1/core1/src/`

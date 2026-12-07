@@ -76,7 +76,14 @@ fn run() -> Result<(), String> {
     let dist_dir = root.join("target").join("dist");
     fs::create_dir_all(&dist_dir).map_err(|e| format!("mkdir {}: {e}", dist_dir.display()))?;
 
-    println!("[1/5] Building embedded firmware ELFs ({TARGET_TRIPLE}, --release)...");
+    println!("[1/6] Compiling Rust BMC DSP kernels (dsp/*.rs -> core1/src/dsp_gen.rs)...");
+    run_cmd(
+        Command::new("python3")
+            .current_dir(root)
+            .args(["tools/build_dsp.py"]),
+    )?;
+
+    println!("[2/6] Building embedded firmware ELFs ({TARGET_TRIPLE}, --release)...");
     run_cmd(
         Command::new("cargo")
             .current_dir(root)
@@ -86,11 +93,11 @@ fn run() -> Result<(), String> {
     let core0_elf_path = target_release.join("mc1r1-core0");
     let core1_elf_path = target_release.join("mc1r1-core1");
 
-    println!("[2/5] Checking ELF memory-map & non-overlap constraints...");
+    println!("[3/6] Checking ELF memory-map & non-overlap constraints...");
     verify_elf_constraints(&core0_elf_path, CoreId::Core0)?;
     verify_elf_constraints(&core1_elf_path, CoreId::Core1)?;
 
-    println!("[3/5] Extracting raw binaries (splitting mc1r1-core1 -> idm1.bin + sdram1.bin)...");
+    println!("[4/6] Extracting raw binaries (splitting mc1r1-core1 -> idm1.bin + sdram1.bin)...");
     let core0_bin_path = dist_dir.join("mc1r1-core0.bin");
     let idm1_bin_path = dist_dir.join("idm1.bin");
     let sdram1_bin_path = dist_dir.join("sdram1.bin");
@@ -114,12 +121,12 @@ fn run() -> Result<(), String> {
     let idm1_raw = fs::read(&idm1_bin_path).map_err(|e| format!("read idm1.bin: {e}"))?;
     let sdram1_raw = fs::read(&sdram1_bin_path).map_err(|e| format!("read sdram1.bin: {e}"))?;
 
-    println!("[4/5] Verifying extracted binary headers, vector tables, and size bounds...");
+    println!("[5/6] Verifying extracted binary headers, vector tables, and size bounds...");
     verify_core0_binary(&core0_raw)?;
     verify_idm1_binary(&idm1_raw)?;
     verify_sdram1_binary(&sdram1_raw)?;
 
-    println!("[5/5] Packaging & verifying RPG69_C0A_up.bin and RPG69_C1A_up.bin...");
+    println!("[6/6] Packaging & verifying RPG69_C0A_up.bin and RPG69_C1A_up.bin...");
     let c0a = package_c0a(&core0_raw)?;
     let c1a = package_c1a(&idm1_raw, &sdram1_raw)?;
 

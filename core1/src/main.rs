@@ -15,6 +15,7 @@
 #![no_main]
 
 mod audio_poc;
+mod dsp_gen;
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;

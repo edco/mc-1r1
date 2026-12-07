@@ -86,10 +86,12 @@ mc-1r1/
 ├── DISPLAY.md              # Verified display/panel/Core 1 bring-up findings
 ├── USB_STORAGE_HW.md       # Address-anchored trace: sub-CPU link, USB storage, SD path
 ├── README.md               # Build & packaging instructions
-├── shared/                 # mc1r1-shared: memory map, FPU init, IPC primitives
+├── shared/                 # mc1r1-shared: memory map, FPU init, IPC primitives, pure-Rust host-tested logic
+├── dsp/                    # Rust BMC DSP kernels (`*.rs` -> LLVM IR -> s1cc -> dspsched -> core1/src/dsp_gen.rs)
+├── tools/                  # build_dsp.py (Rust-to-BMC-DSP compiler driver invoked by xtask)
 ├── core0/                  # mc1r1-core0: SDRAM @ 0x6000_0000 + ITCM @ 0x0100_0000
 ├── core1/                  # mc1r1-core1: single ELF split by xtask into idm1.bin + sdram1.bin
-└── xtask/                  # mc1r1-xtask: build, constraint checks, C0A/C1A packager
+└── xtask/                  # mc1r1-xtask: DSP build, ARM ELF build, constraint checks, C0A/C1A packager
 ```
 
 ## 3.6 Drop-In Compatibility Constraints

@@ -115,22 +115,32 @@ External DAC + Analog Output Stage
 
 ---
 
-## 4. Clean-Room BMC DSP Workflow (`external/roland-plugout-reveng/`)
+## 4. Clean-Room Rust → BMC DSP Pipeline (`mc-1r1/dsp/` + `tools/build_dsp.py`)
 
-Everything needed to author, compile, and verify clean-room DSP programs offline lives in `external/roland-plugout-reveng/`:
-- **C/C++ → BMC DSP compiler:** `sdk/s1cc` (LLVM-19 backend + `s1dsp.h` SDK header).
-- **Assembler & Scheduler:** `asm/` (`dspsched.py`, `s1rules.py`, `tools/check_optimized.py`).
-- **Bit-Exact Reference Emulator:** `asm/dspref.py` & `examples/from_scratch/emu/` (`cchain.py` / `dspcore.*`).
-- **Reference Designs:** `docs/vol2_dsp_core_isa/`, `docs/vol5_toolchain_compiler_sdk/`, `docs/vol6_reference_designs_applications/`.
+**Hardware-verified live on MC-101:** BMC DSP kernels are authored in **plain `#![no_std]` Rust** (`mc-1r1/dsp/*.rs`) and compiled automatically by `mc-1r1/xtask` (`[1/6]`) into BMC DSP microcode arrays in `mc-1r1/core1/src/dsp_gen.rs`:
+
+```text
+mc-1r1/dsp/poly4_saw.rs  (plain #![no_std] Rust: structs, loops, f32 math, s1_wrap, dpc(slot))
+  │  rustc --edition 2021 -O --emit=llvm-ir -C panic=abort
+  ▼
+LLVM IR (.ll)  (+ 2-line LLVM 20+ attribute normalizer + tiny S1_PARAM(dpc) shim)
+  │  external/roland-plugout-reveng/sdk/s1cc/build/s1cc  (LLVM 19 range profiler + DAG lowerer)
+  ▼
+.s1k kernel  (asserts unity DPC4 scale s = 1.0; maps {P:dpc:k} -> A000+k, {S<k>} -> DT40, {OUT} -> 6020/6021)
+  │  external/roland-plugout-reveng/asm/dspsched.py + asm.py
+  ▼
+mc-1r1/core1/src/dsp_gen.rs  (pub const POLY4_SAW_MICROCODE: [u16; 62] = [...]; // 13 VLIW insns, 124 B)
+```
 
 ### Mandatory Workflow for New DSP Programs
-1. Write clean-room C (`s1dsp.h`) or DSP assembly in `mc-1r1/dsp/`.
-2. Assemble/compile and verify bit-exact output offline (`dspref.py` / `s1cc check` / WAV output).
-3. Embed the verified microcode halfword array in `mc-1r1/core1` (or load via `C0Cmd::LoadDspProg`).
-4. Control at block/control rate from Core 1 M4F via `DPC4` (`0x4112_4000+`), with Core 0 driving Core 1 over Window B (`C0Cmd`).
+1. Write a clean-room `#![no_std]` Rust DSP kernel in `mc-1r1/dsp/` using `dpc(slot)` (maps 1-to-1 to `DPC4[A000 + slot]` at `0x4112_4000 + 4 * slot`) and BMC intrinsics (`s1_wrap`, `s1_clamp`, `s1_tri`, `s1_exp2`, `s1_floor`, `s1_abs`, `s1_mac2`, `s1_sum3`, etc.).
+2. Run `make -C mc-1r1` (or `python3 mc-1r1/tools/build_dsp.py --force`): `xtask` automatically compiles the Rust kernel through `s1cc` + `dspsched.py` + `asm.py`, asserts unity `DPC4` scaling (`1.0`), and regenerates `mc-1r1/core1/src/dsp_gen.rs`.
+3. Optionally verify SNR against native Rust offline with `external/roland-plugout-reveng/sdk/s1cc/tools/s1check.py` (101.3 dB SNR verified on `poly4_saw.rs`).
+4. Control at 1 kHz control rate from Core 1 M4F via `DPC4` (`0x4112_4000+`), with Core 0 driving Core 1 over Window B (`C0Cmd`).
 
 ### Division of Labor (M4F Core 1 vs BMC DSP4)
 - **Core 1 M4F (control rate, 1 ms SysTick / Window B IPC):** Consume `C0Cmd` (`NoteOn`, `NoteOff`, `SetParam`, `SetTestTone`, etc.), run pure-Rust polyphonic voice allocator, ADSR envelopes, LFOs, modulation matrix, and write smoothed per-voice frequencies/gains/filter cutoffs to `DPC4` (`0x4112_4000+`).
-- **BMC DSP4 (audio rate, 44.1 kHz):** PolyBLEP/VA oscillators, drum voices / wavetable playback, resonant filters, chorus/delay/reverb MFX, stereo bus summing into `IOMD0[6020..6021]`.
-- **Stage 5a (DONE):** 71-halfword clean-room DSP4 sawtooth oscillator (`core1/src/audio_poc.rs`), live-controlled via `tone <hz|off>`, cold-boot audible on MC-101 headphones & line-out.
-- **Stage 5b (Next — local-agent tasks in `TASKS.md`):** Multi-voice polyphonic VA + basic drum synth DSP4 microcode driven by `shared::synth_state` on Core 1 M4F.
+- **BMC DSP4 (audio rate, 44.1 kHz, Rust-compiled microcode):** PolyBLEP/VA oscillators, resonant filters, chorus/delay/reverb MFX, stereo bus summing into `IOMD0[6020..6021]`.
+- **Stage 5a (DONE):** Cold-boot audible BMC DSP4 audio on MC-101 headphones & line-out (`tone <hz|off>`).
+- **Stage 5b (DONE — hardware-verified):** 4-voice polyphonic sawtooth oscillator authored in pure Rust ([dsp/poly4_saw.rs](../dsp/poly4_saw.rs) → 13 VLIW instructions / 62 halfwords = 124 B), compiled automatically by `xtask` and verified playing polyphonic chords on live MC-101 hardware.
+- **Stage 5c (Next — local-agent tasks in `TASKS.md`):** Multi-voice polyphonic VA + filter + ADSR envelopes + Hardware PCM Wave Generator (`0x4118_4000`) drum/sample playback.
