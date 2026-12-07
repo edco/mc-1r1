@@ -1,12 +1,13 @@
-# MC-1R1 Work Cards for Local / Feature Agents
+# MC-1R1 Implementation Roadmap & Task Index
 
-This file breaks remaining `mc-1r1` feature development into self-contained, scoped work cards built on top of our **hardware-verified dual-core foundation**:
-- Core 0 (`mc1r1-core0`) + Core 1 (`mc1r1-core1`) boot, IPC (`Window A`/`Window B`, `C0Cmd`/`C1Event`), 16×2 LCD, Sub-CPU Panel RX + RGB LED TX, SD FAT32 + USB-MSC, 5-pin DIN MIDI (SCI Ch 6 @ 31,250 baud), Composite CDC-ACM + Class-Compliant USB-MIDI, and audible 44.1 kHz BMC DSP4 audio output are **all live-verified on MC-101 hardware**.
-- Pure-Rust domain skeletons (`midi_parse`, `synth_state`, `sequencer`, `ui_model`, `project_fmt`) already compile and pass unit tests on `x86_64` in `mc1r1-shared`.
+This index organizes all remaining `mc-1r1` implementation into **20 dependency-ordered, agent-ready task specs** under [`tasks/`](tasks/). Each task file contains verified **Vendor Oracle** ground truth from Ghidra (`App1_Main_decrypted.bin`), non-obvious vendor pitfalls, concrete `#![no_std]` Rust API boundaries, and unit/hardware verification gates.
+
+**Hardware-verified foundation already working on MC-101:**
+Core 0 + Core 1 boot, dual-window IPC (`StockQ`), 16×2 LCD (SPI Ch 7), Panel Sub-CPU RX + 100-ch LED TX (Ch 4), SD FAT32 + USB-MSC, Read-Only QSPI0 `RPG69_C0C`, 5-pin DIN MIDI (SCI Ch 6 @ 31,250 baud), USB-HS Composite CDC+MIDI, `rustc` → `s1cc` → BMC DSP microcode pipeline, Hardware PCM Wave ROM playback (`0x4118_4000`/`0x411C_C000`/`0x411C_0000`), and ERAM burst write/read (`0x4110_00E0`/`0x4110_00F8`/`0x4110_00E8`).
 
 ---
 
-## 0. Mandatory Rules & Verification Commands
+## 0. Mandatory Rules, Design Laws & Hardware Minefields
 
 ### Build, Test, Lint, Deploy
 ```bash
@@ -20,140 +21,78 @@ make -C mc-1r1 package
 make -C mc-1r1 lint
 
 # 4. Fast live deploy over USB CDC-ACM (0.8s total) + reboot into mc-101-boot
-python3 tools/serial_send.py /dev/ttyACM0 mc-1r1/target/dist/RPG69_C0A_up.bin /firmware/mc1r1/MC1R1.C0A
-python3 tools/serial_send.py /dev/ttyACM0 mc-1r1/target/dist/MC1R1.C1A /firmware/mc1r1/MC1R1.C1A
-python3 tools/acm_cli.py reboot 0.5
+python3 mc-101-re/tools/serial_send.py /dev/ttyACM0 mc-1r1/target/dist/RPG69_C0A_up.bin /firmware/mc1r1/MC1R1.C0A
+python3 mc-101-re/tools/serial_send.py /dev/ttyACM0 mc-1r1/target/dist/MC1R1.C1A /firmware/mc1r1/MC1R1.C1A
+python3 mc-101-re/tools/acm_cli.py reboot 0.5
 ```
 
 ### Design Laws
-1. **Pure logic in `mc1r1-shared` (`#![no_std]`, zero `unsafe`, zero MMIO):** Every algorithm, state machine, parser, and serializer MUST live in `mc1r1-shared` with unit tests that pass on `x86_64`. Thin async hardware glue lives in `core0/src/` or `core1/src/`.
-2. **Every new `.rs` file in `shared/src/` MUST be declared in `shared/src/lib.rs`** (`make lint` enforces zero orphan files).
-3. **Read the architecture docs first:**
-   - `mc-1r1/docs/IPC_SCHEMA.md` (Core 0 ↔ Core 1 `C0Cmd` / `C1Event`)
-   - `mc-1r1/docs/AUDIO_AND_DSP.md` (verified BMC DSP4 + DAC power/reset/mute chain)
-   - `mc-1r1/docs/PERIPHERALS.md` (verified DIN MIDI Ch 6, Panel Ch 4 LEDs, QSPI0, USB Composite)
-   - `mc-1r1/docs/CORE0_APP_ARCH.md` (Embassy task topology & state ownership)
+1. **Bit-identical observable output, clean idiomatic Rust:** Match stock MC-101 v1.82 observable behavior (audio, MIDI, SysEx, LCD/LEDs, `.mpj`/WAV/SMF, USB) by consulting each task's **Vendor Oracle** functions in Ghidra (`App1_Main_decrypted.bin`), then implement in clean, idiomatic Rust without cloning vendor boilerplate or inventing unrequested abstractions.
+2. **Manual + vendor fidelity:** Only implement features described in `manuals/` or observed in the vendor firmware (plus debug tools and explicitly requested features). Where the manual is ambiguous, Ghidra (`App1_Main_decrypted.bin`) and `mc-101-re/docs/` are the tie-breaker.
+3. **Pure logic in `mc1r1-shared` (`#![no_std]`, zero `unsafe`, zero MMIO):** Every parser, codec, state machine, and algorithm MUST live in `mc1r1-shared` with `x86_64` unit tests; thin hardware/async glue lives in `core0/src/` or `core1/src/`.
+4. **Declare every new `shared/src/*.rs` module in `shared/src/lib.rs`** (`make lint` enforces zero orphan files).
+5. **Parameterize on `NUM_TRACKS` (`4` → `8` MC-707 readiness):** Never hardcode `0..=3` or `4`; use `shared::synth_state::NUM_TRACKS`.
+6. **Read your task spec + primary references before editing:**
+   - `manuals/roland_mc_101_reference_manual_firmware_specification.md`
+   - `mc707-toolbox/docs/{MC707-SYSEX.md, ZENCORE-PARAMETERS.md}` & `mc707-toolbox/src/{zen/, core/mpj.js}`
+   - `mc-101-re/docs/{cross_core_protocol.md, mmio_register_map.md, muse_pcmx_sound_table_formats.md, update_pack_file_formats.md}`
+   - `mc-1r1/docs/{IPC_SCHEMA.md, AUDIO_AND_DSP.md, PERIPHERALS.md, CORE0_APP_ARCH.md}`
 
 ### Hardware Minefields (NEVER Violate)
-- **`0x424C_4050` (`0x4002_6200` bit 20):** Active-low **Analog/DAC audio power rail** (`0` = ON, `1` = OFF), owned strictly by `core1/src/audio_poc.rs`. **NEVER write `0x424C_4050` from `core0/src/sd.rs`!**
-- **`0x424C_4054` (`0x4002_6200` bit 21):** Active-low **SD card 3.3V power rail**, owned strictly by `core0/src/sd.rs`.
+- **`0x424C_4050` (`0x4002_6200` bit 20):** Active-low **Analog/DAC power rail** (`0` = ON), owned strictly by Core 1. **NEVER write from `core0/src/sd.rs`!**
+- **`0x424C_4054` (`0x4002_6200` bit 21):** Active-low **SD 3.3V power rail**, owned strictly by `core0/src/sd.rs`.
 - **`0x424C_405C` & `0x424C_4060` (bits 23/24):** BATT/LED4V & **power-cut latch** (writing `1` to both cuts board power), owned strictly by `core0/src/power.rs`.
-- **NEVER write `0x4002_6468`, `0x4002_646C`, or unmapped `0x4002_6A3C`.**
-- **NEVER call `C1_ROUTER_WRITES` or `CODEC_INIT_PAIRS`** in `audio_router.rs` — both are dead eval-board code; `C1_ROUTER_WRITES` clobbers MC-101 DAC reset (`0x4002_6660`) and analog mute #1 (`0x4002_6664`).
-- **DIN MIDI is Core 0 SCI Channel 6 (`0x4002_2800`, 31,250 baud `0x0B3F`)**, NOT Core 1 Channel 10 (`0x4005_6000`).
+- **Wave-Bus `0x4110_00E4` Latch:** Out-of-range `0x4118_4004` addresses (e.g., ARM SDRAM `0x6180_0000`) or invalid `ctrl`/`loop == end` combinations latch `0x4110_00E4 = 0xC000_0000` until a **full power cycle**. Validate Wave ROM (`0x1000_0000..0x17FF_FFFF`) and ERAM (`0x0000_0000..0x03FF_FFFF`) bounds and `>= 0x10`-byte start/end separation before arming Hardware PCM.
+- **NEVER write `0x4002_6468`/`0x4002_646C` (instant power-off), `0x4002_6688`/`0x4002_66BC` (streaming DMA FIFOs, not router slots), or unmapped `0x4002_6A3C`.**
+- **NEVER call `C1_ROUTER_WRITES` or `CODEC_INIT_PAIRS`** in `audio_router.rs` — dead eval-board code that clobbers MC-101 DAC reset (`0x4002_6660`) and analog mute #1 (`0x4002_6664`).
+- **DIN MIDI is Core 0 SCI Ch 6 (`0x4002_2800`, 31,250 baud `0x0B3F`)**, NOT Core 1 Ch 10 (`0x4005_6000`).
 - **NEVER erase or write QSPI0 `< 0x0100_0000`** (`App0` & `mc-101-boot` live there).
-- **USB endpoint loops** (`core0/src/console.rs`) MUST wait `while !usb::bus_configured()` before awaiting endpoint I/O and MUST bound IN writes with a timeout so an unread host port never stalls OUT reads.
+- **USB endpoint loops** MUST gate on `while !usb::bus_configured()` (`#820`) and bound IN writes with a timeout so an unread host port never stalls OUT reads.
 
 ---
 
-## 1. Pure-Host Cards (`mc1r1-shared` — Zero Hardware Required)
+## Execution Order & Task Specs
 
-These cards require **no MC-101 hardware** and can be developed and verified purely with `make -C mc-1r1 test && make -C mc-1r1 package && make -C mc-1r1 lint`.
+### Phase 1 — Core Data Models, Static Asset Formats & Cross-Core Contract (`mc1r1-shared`)
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.1** | [`tasks/task_1_1.md`](tasks/task_1_1.md) | `shared/src/qspi_toc.rs` | — | `FileOpenFind` (`0x0112_3BD0`), `FileQspiNameCmpI` (`0x0112_3B70`), `SvcInitLateA` (`0x0112_415C`) |
+| **1.2** | [`tasks/task_1_2.md`](tasks/task_1_2.md) | `shared/src/wave_table.rs` | 1.1 | `CurveParamApply` (`0x0110_D96A`), `CurveParamCalc` (`0x0110_D9B8`), `InstPcmxSlotRead` (`0x0110_DCC6`) |
+| **1.3** | [`tasks/task_1_3.md`](tasks/task_1_3.md) | `shared/src/zencore_fmt.rs`, `synth_state.rs` | 1.2 | `ParamTbl*ValGetSvc` (`0x6008_0000+`), `TonePcmExSlotRead`, `RecDesc*` (`0x0101_8A28+`) |
+| **1.4** | [`tasks/task_1_4.md`](tasks/task_1_4.md) | `shared/src/ipc_msg.rs`, `docs/IPC_SCHEMA.md` | 1.3 | `AssignMsgConsume` (`0x0110_FDFA`), `WinSendNote` (`0x0101_F158`), `DspMboxPost` (`0x0112_13A2`) |
 
-### Card T1 — MIDI Router & SysEx / SMF Helpers
-- **Files:** `mc-1r1/shared/src/midi_parse.rs`
-- **Goal:**
-  1. Add a fixed-buffer SysEx collector (`MidiSysExBuf<const N: usize>`) for Roland DT1/RQ1 messages (`F0 41 ... F7`) with Roland checksum verification.
-  2. Add `MidiRouter` mapping incoming `MidiMsg` (by channel `0..=15`) onto MC-101 tracks `0..=3` using `ProjectState::tracks[t].midi_channel`, returning `C0Cmd` values (`NoteOn`, `NoteOff`, `ControlChange`, `PitchBend`).
-  3. Add unit tests for multi-channel routing, omni mode, SysEx checksum validation, and oversized SysEx truncation safety.
-- **Done when:** `make -C mc-1r1 test && make -C mc-1r1 lint` passes with zero warnings.
+### Phase 2 — MIDI, SysEx & Complete Front-Panel Hardware I/O
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **2.1** | [`tasks/task_2_1.md`](tasks/task_2_1.md) | `shared/src/midi_parse.rs` (`sysex.rs`) | 1.3, 1.4 | `DispatchMidiStatusRingEmit` (`0x6009_9594`), `MsgSlotEventKindDispatch` (`0x0101_4F8C`) |
+| **2.2** | [`tasks/task_2_2.md`](tasks/task_2_2.md) | `core0/src/{midi_din.rs, console.rs, main.rs}` | 2.1 | `IrqChan6CbRegSvc` (`0x6002_666C`), `MsgRingEmitSvc` (`0x6001_D938`), `MsgRingDrainDispatchSvc` (`0x6001_DE38`) |
+| **2.3** | [`tasks/task_2_3.md`](tasks/task_2_3.md) | `core0/src/{panel.rs, display.rs, main.rs, console.rs}` | — | `MidiMsgWordEventParse` (`0x0101_2F5C`), `KitSlotNotifyDispatchSvc` (`0x601D_0554`), `SendVoiceParamWord` (`0x6009_60A0`), `ArmPlayWorker` (`0x6009_6C84`) |
 
-### Card T2 — Control-Rate ADSR Envelope & LFO Engine
-- **Files:** `mc-1r1/shared/src/synth_state.rs` (or new `mc-1r1/shared/src/mod_engine.rs` declared in `lib.rs`)
-- **Goal:**
-  1. Implement `AdsrEnv` (Idle / Attack / Decay / Sustain / Release, ticked at 1 kHz control rate using `SynthPatch` ms times, returning linear gain `0.0..=1.0` and reporting completion so `VoiceAllocator::finish_voice` frees slots cleanly).
-  2. Implement `LfoGen` (Sine / Triangle / Square / S&H, ticked at 1 kHz, returning `-1.0..=1.0`).
-  3. Add deterministic host unit tests verifying attack/decay/sustain/release curve endpoints, retrigger without clicks, and `finish_voice` handoff.
-- **Done when:** `make -C mc-1r1 test && make -C mc-1r1 package && make -C mc-1r1 lint` passes with zero warnings.
+### Phase 3 — Sequencer, Performance Logic & Native Storage Codecs (`mc1r1-shared`)
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **3.1** | [`tasks/task_3_1.md`](tasks/task_3_1.md) | `shared/src/sequencer.rs` | 1.3, 1.4 | `SeqTrackActiveSync` (`0x600A_10DC`), `PatNoteSlotInit15Svc` (`0x6005_1098`), `MetronomeKeyToggleSvc` (`0x6003_9350`) |
+| **3.2** | [`tasks/task_3_2.md`](tasks/task_3_2.md) | `shared/src/{sequencer.rs, scatter.rs}` | 3.1 | `SceneCtlViewSetSvc` (`0x6006_9AEC`), `DrawCreateMotionPage` (`0x6007_9E6A`), `InitScatterPage` (`0x6009_EB3C`) |
+| **3.3** | [`tasks/task_3_3.md`](tasks/task_3_3.md) | `shared/src/{project_fmt.rs, smf.rs}` | 1.3, 3.1, 3.2 | `PatProjInitSvc` (`0x6005_13C6`), `SongHdrParseSvc` (`0x6004_5450`), `FileFmtPostSvc` (`0x6004_7780`) |
 
-### Card T3 — Step Sequencer Extensions (Chords, Swing, Scale, Live Rec)
-- **Files:** `mc-1r1/shared/src/sequencer.rs`
-- **Goal:**
-  1. Upgrade `Step` from single-note to up to 4 simultaneous notes (`notes: [u8; 4]`, `note_count: u8`) for polyphonic Tone tracks while keeping `Step` `Copy` and compact.
-  2. Implement micro-timing / swing delay (`ProjectState::swing_pct`) on odd 16th-note steps.
-  3. Add `record_live_note(&mut self, track, note, vel)` quantizing incoming MIDI/pad notes onto the nearest step while `playing == true`.
-  4. Update `project_fmt.rs` (`FORMAT_VERSION = 2` or backwards-compatible v1/v2 decode) + add unit tests for polyphonic chords, swing timing, and live recording.
-- **Done when:** `make -C mc-1r1 test && make -C mc-1r1 package && make -C mc-1r1 lint` passes with zero warnings.
+### Phase 4 — ZEN-Core Core 1 Sound Engine & BMC DSP Architecture
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **4.1** | [`tasks/task_4_1.md`](tasks/task_4_1.md) | `core1/src/{main.rs, dsp_runtime.rs}`, `shared/src/mmio/dram_io.rs`, `dsp/` | 1.4 | `Core1BootInit` (`0x0110_19B4`), `Core1DevRegSetup` (`0x6103_238C`), `StackWriteDramIOProg` (`0x0112_C7B4`), `WriteDspCoefFloatWithEnv` (`0x0112_D2CC`) |
+| **4.2** | [`tasks/task_4_2.md`](tasks/task_4_2.md) | `core1/src/pcm_gen.rs`, `dsp/dsp0_osc.rs`, `shared/src/{mmio/dsp_lanes.rs, osc_math.rs}` | 1.2, 4.1 | `PatchDspProgLaneWrite` (`0x0110_A106`), `PatchDspLaneBoot` (`0x0110_A610`), `VoiceLaneCtlValidSet` (`0x0111_19DC`), `DspVoicePairKick` (`0x0111_9282`) |
+| **4.3** | [`tasks/task_4_3.md`](tasks/task_4_3.md) | `shared/src/mod_engine.rs`, `core1/src/partial_ctl.rs`, `dsp/dsp2_filt.rs` | 1.3, 4.2 | `PatchRecParamCurveA/B` (`0x0110_4F06`/`5D1E`), `VoicePresetApply` (`0x0111_0850`), `DspParamFWrite` (`0x0112_2D12`) |
+| **4.4** | [`tasks/task_4_4.md`](tasks/task_4_4.md) | `shared/src/{synth_state.rs, drum_kit.rs}`, `core1/src/voice_mgr.rs`, `dsp/dsp4_mix.rs` | 1.3, 4.2, 4.3 | `PolyVoiceSteal` (`0x0110_FFDE`), `KitSlotLoadGate` (`0x0111_0972`), `CFspRCompCOMP2CH1BAND` (`0x612B_F2B3`) |
+| **4.5** | [`tasks/task_4_5.md`](tasks/task_4_5.md) | `shared/src/eram_alloc.rs`, `core1/src/{eram.rs, looper.rs}`, `core0/src/fs.rs` | 3.3, 4.2 | `KernelDmaAddrWrite` (`0x6033_E8D4`), `KernelMemReadHalfword` (`0x0101_1D5E`), `KernelSmplCtlInit` (`0x6033_59C8`) |
+| **4.6** | [`tasks/task_4_6.md`](tasks/task_4_6.md) | `dsp/`, `core1/src/` (FX, IDM/EDM, RAMCLR, Metronome) | 4.1, 4.4 | `WriteIdmEdmMemoryRaw` (`0x0112_D79A`), `CFspCho/Mfx/RevRAMCLR` (`0x6104_40E6`/`6105_CCEA`/`6106_FD4A`), `CFspSCompCOMP2CH3BAND` (`0x612B_F2CB`) |
 
-### Card T4 — Full Front-Panel UI State Machine & Pad Palette
-- **Files:** `mc-1r1/shared/src/ui_model.rs`
-- **Goal:**
-  1. Complete all 4 screens (`StepEdit`, `TrackMix`, `SoundEdit`, `ClipLaunch`) plus `Shift` modifier combos (e.g. Shift+Pad = mute/solo or page select 1..4 for 64-step clips).
-  2. Add a transient 1-second parameter-edit overlay on LCD row 1 (e.g. `"CUTOFF: 075%    "`) when knobs/encoder change a value.
-  3. Add a `UiDiff` helper comparing previous vs current `UiFrame` so Core 0 only transmits changed LCD rows and changed RGB pads over Channel 7 / Channel 4.
-  4. Add unit tests for every screen, Shift combo, overlay expiry, and dirty-pad diffing.
-- **Done when:** `make -C mc-1r1 test && make -C mc-1r1 package && make -C mc-1r1 lint` passes with zero warnings.
+### Phase 5 — Complete MC-101 Front-Panel UI & Core 0 App Integration
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **5.1** | [`tasks/task_5_1.md`](tasks/task_5_1.md) | `shared/src/{ui_model.rs, synth_state.rs}` | 2.3, 3.1, 3.2 | `MsgCmdDispatchSvc` (`0x6001_DA18` cases `5/6/7/9/0x21`), `ArmPlayWorker` (`0x6009_6C84`), `SceneCtlViewSetSvc` (`0x6006_9AEC`) |
+| **5.2** | [`tasks/task_5_2.md`](tasks/task_5_2.md) | `shared/src/ui_model.rs` (or `shared/src/ui/`) | 1.3, 3.3, 5.1 | `DrawCreateMotionPage` (`0x6007_9E6A`), `MetronomeKeyToggleSvc` (`0x6003_9350`), `FactoryRstConfirmThunk` (`0x6006_94F8+`) |
+| **5.3** | [`tasks/task_5_3.md`](tasks/task_5_3.md) | `core0/src/{app.rs, main.rs, fs.rs, display.rs}` | 2.2, 2.3, 3.3, 5.1, 5.2 | `ProjOpenBootSvc`/`ReloadSvc` (`0x600A_11B0`/`1264`), `PatProjInitSvc` (`0x6005_13C6`) |
 
-### Card T5 — Roland `"QSPI"` Archive Parser & WAV Header Codec
-- **Files:** new `mc-1r1/shared/src/qspi_toc.rs` (declare in `lib.rs`) + `mc-1r1/shared/src/project_fmt.rs`
-- **Goal:**
-  1. Implement a `#![no_std]` zero-copy parser for Roland `"QSPI"` container headers (`0x20` TOC entry layout, filename, offset, size, `sum16le` verification).
-  2. Add a host unit test that parses the header of `vendor/mc101_sys_v182/extracts/RPG69_C0C/` (or fixture bytes) and verifies entry names (`tone_pcmx_cmn.bin`, `kit_pcmx_*.bin`, `init.lzs`).
-  3. Add a `#![no_std]` RIFF/PCM WAV header parser/writer (16-bit & 24-bit mono/stereo @ 44.1 kHz) with round-trip unit tests.
-- **Done when:** `make -C mc-1r1 test && make -C mc-1r1 package && make -C mc-1r1 lint` passes with zero warnings.
-
----
-
-## 2. Core 0 Hardware Integration Cards (`mc1r1-core0`)
-
-### Card H1 — Complete Panel Button Map, LED Channel & Display Owner Cleanup
-- **Files:** `mc-1r1/core0/src/panel.rs`, `mc-1r1/core0/src/main.rs`, `mc-1r1/core0/src/console.rs`
-- **Goal:**
-  1. Add a `LED_CH: Channel<CriticalSectionRawMutex, PanelLedCmd, 32>` consumed by `panel_task` (which exclusively owns `PanelCh4`), supporting `SetPadRgb(u8, u8, u8, u8)`, `SetLed(u16, u8, u8)`, and `SetBrightness(u8)`.
-  2. Add a `led <pad> <r> <g> <b>` console command (in `shared/src/console.rs` + `core0/src/console.rs`) to test individual RGB pads and single-color LEDs `0x00..0x33` live.
-  3. Record all remaining physical MC-101 button/encoder IDs (`0x00..0x25` + encoder events) into `panel::button` constants.
-  4. Gate/retire `console::lcd_trace` once `display_task` is running so `display_task` is the sole runtime owner of `LcdCh7`.
-- **Verification:** Deploy to MC-101, verify `led 0 255 0 0` lights Pad 1 red, press buttons and verify LCD + log output.
-
-### Card H2 — Unified MIDI Task (DIN Ch 6 + USB-MIDI)
-- **Files:** `mc-1r1/core0/src/midi_din.rs`, `mc-1r1/core0/src/console.rs`, `mc-1r1/core0/src/main.rs`
-- **Goal:**
-  1. Spawn `midi_din_task(mut midi_din: MidiDinCh6)` polling `midi_din.poll_rx_byte()` through `shared::midi_parse::MidiByteParser`.
-  2. Route both USB-MIDI and DIN MIDI messages through `shared::midi_parse::MidiRouter` into `C0Cmd` posts on Window B (and optional MIDI Thru / Clock Out to DIN Ch 6 + USB-MIDI IN).
-- **Verification:** `amidi -p hw:X,0,0 -S '90 3C 7F'` plays C4 on MC-101 and `80 3C 00` stops it; DIN MIDI OUT/IN loopback verifies Ch 6 RX/TX.
-
-### Card H3 — Core 0 Sequencer, UI Task & SD Project Load/Save
-- **Files:** `mc-1r1/core0/src/main.rs`, new `mc-1r1/core0/src/app.rs`
-- **Goal:**
-  1. Hold `ProjectState` + `Sequencer` in `Mutex<CriticalSectionRawMutex, AppState>` (never held across `.await` or SD I/O).
-  2. Spawn `seq_task` ticking at `24 PPQN` (`interval_us = 60_000_000 / (bpm_tenths * 24 / 10)`), emitting `C0Cmd::NoteOn`/`NoteOff`/`SetParam` to Core 1 Window B.
-  3. Connect `panel_task` events → `ui_model::UiState::handle_input` → `DISPLAY_CH` + `LED_CH`.
-  4. Add `save <name>` / `load <name>` console commands writing/reading `/ROLAND/MC1R1/<name>.M1P` via `shared::project_fmt` and `SharedSd`.
-- **Verification:** Toggle steps on pads, press Play, hear sequenced notes on MC-101 headphones/line-out, save to SD, reboot, load back and confirm identical pattern.
-
-### Card H4 — Read-Only QSPI0 `RPG69_C0C` Asset Driver
-- **Files:** new `mc-1r1/core0/src/qspi0.rs`, `mc-1r1/core0/src/hal/mod.rs`
-- **Goal:**
-  1. Implement read-only `Qspi0` (`0x4000_4000` / `0x4208_0000`, mirroring `core0/src/loader.rs`'s proven PIO `0x0B` Fast Read for `QSPI1`) with a hard guard rejecting any read `< 0x0100_0000` and omitting all erase/program opcodes.
-  2. Verify reading `"QSPI"` magic + 12 factory TOC entries at `0x0100_0000` via a console diagnostic command.
-
----
-
-## 3. Core 1 & Clean-Room BMC DSP Cards (`mc1r1-core1` + `mc-1r1/dsp/`)
-
-### Card D1 — 4-Voice Polyphonic VA Synth on BMC DSP4
-- **Files:** `mc-1r1/dsp/poly4_saw.rs` (extend to `va4.rs`), `mc-1r1/tools/build_dsp.py`, `mc-1r1/core1/src/audio_poc.rs` → `synth_dsp.rs`, `mc-1r1/core1/src/main.rs`
-- **Goal:**
-  1. Extend the Rust-to-BMC-DSP4 kernel (`mc-1r1/dsp/poly4_saw.rs`, compiled automatically by `xtask` via `tools/build_dsp.py`: `rustc --emit=llvm-ir` → `s1cc` → `dspsched.py` → `asm.py` → `core1/src/dsp_gen.rs`) to add saw/square waveform selection + 1-pole/SVF lowpass filter reading per-voice `(phase_step, amp, cutoff)` floats from **`DPC4` (`0x4112_4000+`, ISA `A000+`)** into **`IOMD0[6020]/[6021]`**.
-  2. Move `init_audio_and_dsp()` to Core 1 boot (instead of lazy init on first note) so the very first chord never drops notes during the 200 ms analog-rail settle.
-  3. On Core 1 M4F (`main.rs` 1 kHz SysTick loop), handle `C0Cmd::NoteOn`, `NoteOff`, `AllNotesOff`, `SetParam`, `SetTrackMix` using `shared::synth_state::VoiceAllocator<4>` + `AdsrEnv` (Card T2), writing smoothed per-voice parameters to `DPC4` every 1 ms.
-  4. **User-visible parity target (deferred to ZEN-Core phase):** Exact vendor voice-stealing (4-partial dynamic DSP-budget model across tracks) will be implemented as part of the ZEN-Core engine.
-  5. Keep `C0Cmd::SetTestTone` working (e.g. driving voice 0) so existing `tone 440` regression checks stay green.
-- **Verification:** Send a 4-note chord over `amidi` (`C4-E4-G4-B4`) and hear clean 4-voice polyphony with ADSR envelope and filter sweep on MC-101 headphones/line-out!
-
-### Card D2 — Wave-RAM Drum/Sample Playback, Stereo MFX & Live Peak Meters
-- **Files:** `mc-1r1/dsp/`, `mc-1r1/core1/src/`
-- **Goal:**
-  1. Add a clean-room drum/sample playback voice reading PCM from Wave RAM (`0x6180_0000..0x61FF_FFFF`, populated from SD WAV or `RPG69_C1C` via Core 0).
-  2. Add a stereo feedback delay / chorus MFX stage in DSP4 (or DSP0..3 → DSPM → DSP4) before `IOMD0[6020..6021]`.
-  3. Read live peak levels from `IOMD0` / `DT40` on Core 1 M4F and emit `C1Event::Meters` on Window A every ~50 ms.
-
----
-
-## 4. USB Expansion Card
-
-### Card U1 — USB-Audio Class (UAC1/UAC2 Isochronous `EP13`/`EP14`)
-- **Files:** `mc-1r1/core0/src/usb.rs`, `mc-1r1/core0/src/console.rs`
-- **Goal:**
-  1. Add Isochronous endpoint support (`EP13` OUT slots `12..21`, `EP14` IN slots `22..31`) to `core0/src/usb.rs` behind a boot-selectable USB Music Profile (keeping Dev Profile CDC+MIDI as the safe default or selectable via button/INI).
-  2. Stream stereo 44.1 kHz audio between USB Isochronous endpoints and BMC `IOMD0` via Core 1 / crossbar.
+### Phase 6 — USB Audio Streaming (`VENDOR` Multi-Track & `GENERIC` Class-Compliant)
+| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| **6.1** | [`tasks/task_6_1.md`](tasks/task_6_1.md) | `core0/src/{usb.rs, usb_audio.rs, main.rs}`, `core1/src/` | 4.1, 4.6, 5.3 | `SetConfHandler` (`0x600A_AD74`), `SetMidiIntfAssign` (`0x600A_B480`), `SrtrimCfgApplySvc` (`0x6002_3190`), HS desc `0x602C_A674` |
