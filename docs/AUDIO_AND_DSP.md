@@ -107,10 +107,14 @@ External DAC + Analog Output Stage
 1. **256 MiB External Wave ROM (hardware-verified live, `idm1 0x0113_0DD8`):**
    - Shared identically between MC-101 and MC-707 (16 × 16 MiB banks, `ITGR7 WRom00v100..WRom15v100`).
    - **Direct CPU read port:** write 32-bit even byte address to `0x4110_00E0`, write `0` to `0x4110_00E8` to trigger read, spin until `0x4110_00E4` bit 31 clears, read 16-bit halfword from `0x4110_00E8 & 0xFFFF`.
-   - **Hardware PCM Wave Generator (`0x4118_4000` / `0x411C_0000` / `0x411C_C000`, 100% hardware-verified end-to-end):**
+   - **Hardware PCM Wave Generator (`0x4118_4000` / `0x411C_0000` / `0x411C_C000`, 100% hardware-verified audibly on MC-101):**
+     - **Verified Wave-Bus physical address map (`0x4110_00E0` & `0x4118_4004`):**
+       - `0x0000_0000..0x03FF_FFFF` (64 MiB, CS0): **External Wave RAM (ERAM)** — writable SDRAM for user samples & delay lines (uninitialized at power-on).
+       - `0x1000_0000..0x13FF_FFFF` (64 MiB, CS1): **`"RolandPCM-EX      1.0009"`** (Wave ROM partition 1).
+       - `0x1400_0000..0x17FF_FFFF` (64 MiB, CS1): **`"RolandPCMX        1.0001"`** (`wpf_muse_cmn.bin`, 4 × 16 MiB banks: `0x1400_0000`, `0x1500_0000`, `0x1600_0000`, `0x1700_0000`).
      - **End-to-end verified signal chain:**
        ```text
-       256 MiB Wave ROM -> Hardware PCM Wave Generator (0x4118_4000 / 0x411C_C000 / 0x411C_0000)
+       Wave ROM (0x1400_0000+ RolandPCMX) -> Hardware PCM Wave Generator (0x4118_4000 / 0x411C_C000 / 0x411C_0000)
          -> MXM0M[slot] (0x411D_0000 + slot*4, DSP0 bank 4 ISA 8000+slot)
          -> DSP0 (Z 8405) -> MXM2M[005] (0x4143_0014)
          -> DSP2 (Z 8405) -> MXM4M[005] (0x4163_0014)
@@ -118,7 +122,7 @@ External DAC + Analog Output Stage
        ```
      - **Voice routing word (`0x411C_C00C`):** bits `17..8` select the `MXM0` output slot (`0x000..0x1FF`, e.g. `0x8001_FC00` → `MXM0M[0x1FC]` at `0x411D_07F0`, DSP0 ISA `81FC`). All Hardware PCM voices feed **`MXM0` (DSP0's input mixer)**!
      - **Verified pitch-rate format (`0x411C_C004`):** linear **4.28 fixed-point**, where **`0x1000_0000` = 1.0× playback speed** (~65.8 KB/s ≈ 44,100 Hz × 1.5 B/sample Roland compressed ROM; `0x0800_0000` = 0.5×, `0x0400_0000` = 0.25×, `0x0100_0000` = 0.0625×).
-     - **Verified Wave ROM playback:** Programming Voice 0 with `wpf_muse_metro.bin` `metro[0]` (`ctrl=0x0800_0800`, `base=0x0000_0000`, `start=0x0080_0200`, `end=0x015F_6900`, `routing=0x8001_FC00`, `pitch_rate=0x1000_0000`) and triggering Key-On (`0x411C_0000 = 0x8400_0000`) streamed live 44.1 kHz audio through `MXM0M[1FC]` → `DSP0` → `DSP2` → `DSP4` → `IOMD0[6020..6021]` → Stereo DAC!
+     - **Audible verification:** Played `wpf_muse_cmn.bin` Grand Piano E2 (`cmn[9]` @ `0x1400_0000`), G2 (`cmn[11]` @ `0x1500_0000`), and F3 (`cmn[21]` @ `0x1500_0000`) cleanly through `MXM0M[81FC]` → `DSP0` → `DSP2` → `DSP4` → `IOMD0[6020..6021]` → Stereo DAC!
      - **MINEFIELD — Out-of-range Wave-Bus addresses latch `0x4110_00E4`:** Passing an invalid/unmapped address to `0x4118_4004` (e.g. ARM SDRAM `0x6180_0000`) or using invalid `ctrl`/`loop == end` combinations latches the Wave-Bus controller (`0x4110_00E4 = 0xC000_0000`, `0x4110_00EC |= 0x0800_0000`) until a full power cycle.
 2. **BMC IDM (Internal Delay Memory) & EDM / ERAM (External Delay Memory) (`idm1 0x0112_D6E2..0x0112_D950`):**
    - **Port A (IDM):** address `0x4110_0040`, read strobe `0x4110_0044 = 0xA000_0000`, data `0x4115_8000` (float) / `0x4115_8004` (fixed) / `0x4115_8008` (raw).
