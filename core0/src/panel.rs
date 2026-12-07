@@ -35,6 +35,40 @@ pub mod button {
     pub const CLIP: u8 = 0x12;
 }
 
+/// Hardware-verified MC-101 Sub-CPU LED PWM channel IDs (`App1_Main 0x601D_0554`).
+///
+/// The MC-101 front panel has 48 logical LED slots (`0x00..=0x2F`) backed by
+/// **100 PWM channels (`0x00..=0x63`)**:
+/// - `0x00..=0x1B`: 28 single-color LEDs (buttons, knobs, and 4 Measure LEDs)
+/// - `0x1C..=0x33`: 4 Track Fader RGB groups (2 RGB LEDs = 6 channels per fader)
+/// - `0x34..=0x63`: 16 Step Pad RGB LEDs (1 RGB LED = 3 channels per pad)
+pub mod led {
+    pub const PLAY: u8 = 0x02;
+    pub const MEASURE_PREV: u8 = 0x03;
+    pub const MEASURE_NEXT: u8 = 0x04;
+    pub const REC: u8 = 0x05;
+    pub const TRACK_1: u8 = 0x06;
+    pub const TRACK_2: u8 = 0x07;
+    pub const TRACK_3: u8 = 0x08;
+    pub const TRACK_4: u8 = 0x09;
+    pub const KNOB_ASSIGN_1: u8 = 0x0B;
+    pub const KNOB_ASSIGN_2: u8 = 0x0C;
+    pub const KNOB_ASSIGN_3: u8 = 0x0D;
+    pub const KNOB_ASSIGN_4: u8 = 0x0E;
+    pub const PAD_MODE_1: u8 = 0x11;
+    pub const PAD_MODE_2: u8 = 0x12;
+    pub const PAD_MODE_3: u8 = 0x13;
+    pub const PAD_MODE_4: u8 = 0x14;
+    pub const MEASURE_1: u8 = 0x18;
+    pub const MEASURE_2: u8 = 0x19;
+    pub const MEASURE_3: u8 = 0x1A;
+    pub const MEASURE_4: u8 = 0x1B;
+    /// Base PWM channel for Fader 1..4 RGB LEDs (6 channels per fader: 2 × RGB).
+    pub const FADER_RGB_BASE: u8 = 0x1C;
+    /// Base PWM channel for Pad 1..16 RGB LEDs (3 channels per pad: 1 × RGB).
+    pub const PAD_RGB_BASE: u8 = 0x34;
+}
+
 /// Hardware-verified MC-101 Sub-CPU analog ADC channel IDs (`PanelEvent::Pot`).
 /// Channels `0x00..=0x0A` verified live on MC-101; `0x0B`/`0x0C` verified from
 /// `App1_Main 0x6006_DEA4..0x6006_DF04` (`"BATT:  %4d"`, `"LED4V: %4d"`).
@@ -181,6 +215,23 @@ impl PanelCh4 {
         self.set_led(base, mode, r);
         self.set_led(base + 1, mode, g);
         self.set_led(base + 2, mode, b);
+    }
+
+    /// Set the RGB color of one of the 4 track faders (`fader` in `0..4`).
+    /// Each fader has 2 RGB LEDs (`6` consecutive PWM channels starting at
+    /// `0x1C + fader * 6`, per `App1_Main 0x601D_0554` slots `0x1C..=0x1F`).
+    pub fn set_fader_rgb(&mut self, fader: u8, r: u8, g: u8, b: u8) {
+        if fader >= 4 {
+            return;
+        }
+        let base = (led::FADER_RGB_BASE as u16) + (fader as u16) * 6;
+        let mode = if (r | g | b) == 0 { 0 } else { 1 };
+        for led_idx in 0..2u16 {
+            let ch = base + led_idx * 3;
+            self.set_led(ch, mode, r);
+            self.set_led(ch + 1, mode, g);
+            self.set_led(ch + 2, mode, b);
+        }
     }
 
     fn tx_bytes(&mut self, bytes: &[u8]) {
