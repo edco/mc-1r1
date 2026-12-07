@@ -107,7 +107,9 @@ External DAC + Analog Output Stage
 1. **256 MiB External Wave ROM (hardware-verified live, `idm1 0x0113_0DD8`):**
    - Shared identically between MC-101 and MC-707 (16 × 16 MiB banks, `ITGR7 WRom00v100..WRom15v100`).
    - **Direct CPU read port:** write 32-bit even byte address to `0x4110_00E0`, write `0` to `0x4110_00E8` to trigger read, spin until `0x4110_00E4` bit 31 clears, read 16-bit halfword from `0x4110_00E8 & 0xFFFF`.
-   - **Hardware PCM Wave Generator (`0x4118_4000` / `0x411C_0000` / `0x411C_C000`):** streams both compressed Wave ROM waveforms (`dsp_ctrl` bit 11 set) and 16-bit linear user samples from **SDRAM Wave RAM (`0x6180_0000..0x61FC_5890`)**.
+   - **Hardware PCM Wave Generator (`0x4118_4000` / `0x411C_0000` / `0x411C_C000`, hardware-verified live):**
+     - Verified live on MC-101 with DSP4 completely halted: programming Voice 0 (`0x411C_C000 + v*0x20`, `0x4118_4000 + v*0x20`) with `wpf_muse_metro.bin` `metro[0]` (`ctrl=0x0800_0800`, `base=0x0000_0000`, `start=0x0080_0200`, `end=0x015F_6900`, `routing=0x8001_FC00`) and triggering Key-On (`0x411C_0000 + v*4 = 0x8400_0000`) advances the hardware playhead (`0x4118_4008`) and streams decompressed stereo float PCM **directly into `IOMD0[6020..6021]` (`0x4113_C080`/`84`, the DAC output bus)**!
+     - **MINEFIELD — NEVER pass an ARM AXI address (`0x6180_0000`) to `0x4118_4004` (`partition_base`):** `0x4118_4004` is a **BMC Wave-Bus address** (`0x0000_0000..0x0FFF_FFFF` for the 16 × 16 MiB Wave ROM banks). Passing an invalid address like `0x6180_0000` latches the Wave-Bus controller (`0x4110_00E4 = 0xC000_0000`, `0x4110_00EC |= 0x0800_0000`) until a full power cycle.
 2. **BMC IDM (Internal Delay Memory) & EDM / ERAM (External Delay Memory) (`idm1 0x0112_D6E2..0x0112_D950`):**
    - **Port A (IDM):** address `0x4110_0040`, read strobe `0x4110_0044 = 0xA000_0000`, data `0x4115_8000` (float) / `0x4115_8004` (fixed) / `0x4115_8008` (raw).
    - **Port B (EDM / ERAM):** address `0x4110_0050`, read strobe `0x4110_0054 = 0xA000_0000`, data `0x4115_8010` (float) / `0x4115_8014` (fixed) / `0x4115_8018` (raw).
