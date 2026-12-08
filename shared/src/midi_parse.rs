@@ -2,7 +2,10 @@
 //!
 //! Used by both Core 0 (`midi_din.rs` SCI Channel 6 + USB-MIDI) and host tests.
 //! Handles running status, velocity-0 Note-Off normalization, interleaved real-time
-//! bytes (`0xF8..=0xFF`), SysEx skipping, and standard 12-TET MIDI note → Hz conversion.
+//! bytes (`0xF8..=0xFF`), SysEx collection/RQ1/DT1 (re-exported from [`crate::sysex`]),
+//! and standard 12-TET MIDI note → Hz conversion.
+
+pub use crate::sysex::*;
 
 /// Decoded MIDI 1.0 message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -11,6 +11,7 @@
 #![no_std]
 #![no_main]
 
+mod app;
 mod clocks;
 mod console;
 mod crc32;
@@ -27,6 +28,7 @@ mod qspi0;
 mod sd;
 mod time;
 mod usb;
+mod usb_audio;
 
 use core::arch::asm;
 use core::panic::PanicInfo;
@@ -213,10 +215,13 @@ pub unsafe extern "C" fn Reset_Handler() -> ! {
 
 pub(crate) enum DisplayCmd {
     WriteLine { row: usize, len: usize, buf: [u8; COLS] },
+    WriteFrame([[u8; COLS]; 2]),
+    SetContrast(u8),
     Shutdown(PowerCtl),
 }
 
-pub(crate) static DISPLAY_CH: Channel<CriticalSectionRawMutex, DisplayCmd, 4> = Channel::new();
+pub(crate) static DISPLAY_CH: Channel<CriticalSectionRawMutex, DisplayCmd, 8> = Channel::new();
+pub(crate) static DISPLAY_TASK_LIVE: AtomicBool = AtomicBool::new(false);
 static EXECUTOR: StaticCell<Executor> = StaticCell::new();
 static SHUTDOWN_REQ: AtomicBool = AtomicBool::new(false);
 static STORAGE_QUIESCED: AtomicBool = AtomicBool::new(true);
@@ -245,24 +250,35 @@ fn itcm_show_banner(lcd: &mut LcdCh7) {
 
 #[embassy_executor::task]
 async fn display_task(mut lcd: LcdCh7) {
+    DISPLAY_TASK_LIVE.store(true, Ordering::Release);
     send_trace(b"T:DISPLAY").await;
     loop {
         crate::time::wd_pet();
-        match DISPLAY_CH.receive().await {
-            DisplayCmd::WriteLine { row, len, buf } => {
-                lcd.write_line(row, &buf[..len]);
-                lcd.flush();
-            }
-            DisplayCmd::Shutdown(mut pwr) => {
-                SHUTDOWN_REQ.store(true, Ordering::Release);
-                // Allow usb_msc_task to flush SD and detach USB before cutting power.
-                let deadline = time::now_ms().wrapping_add(1000);
-                while !STORAGE_QUIESCED.load(Ordering::Acquire) && time::now_ms() < deadline {
-                    Timer::after_millis(5).await;
+        let first = DISPLAY_CH.receive().await;
+        let mut cur = Some(first);
+        while let Some(cmd) = cur {
+            match cmd {
+                DisplayCmd::WriteLine { row, len, buf } => {
+                    lcd.write_line(row, &buf[..len]);
                 }
-                pwr.safe_shutdown(&mut lcd, || {});
+                DisplayCmd::WriteFrame(frame) => {
+                    lcd.write_frame(&frame);
+                }
+                DisplayCmd::SetContrast(c) => {
+                    lcd.set_contrast(c);
+                }
+                DisplayCmd::Shutdown(mut pwr) => {
+                    SHUTDOWN_REQ.store(true, Ordering::Release);
+                    let deadline = time::now_ms().wrapping_add(1000);
+                    while !STORAGE_QUIESCED.load(Ordering::Acquire) && time::now_ms() < deadline {
+                        Timer::after_millis(5).await;
+                    }
+                    pwr.safe_shutdown(&mut lcd, || {});
+                }
             }
+            cur = DISPLAY_CH.try_receive().ok();
         }
+        lcd.flush();
     }
 }
 
@@ -315,6 +331,7 @@ async fn boot_seq(
     spawner: Spawner,
     power: PowerCtl,
     panel: PanelCh4,
+    midi_din: midi_din::MidiDinCh6,
     usb: UsbDevice,
     sd: &'static SharedSd,
 ) {
@@ -327,10 +344,12 @@ async fn boot_seq(
     send_trace(b"SEQ: IPC").await;
     Timer::after_millis(20).await;
     spawner.spawn(panel_task(panel).unwrap());
-    send_trace(b"SEQ: PANEL").await;
-    Timer::after_millis(20).await;
-    spawner.spawn(c1_probe_task().unwrap());
-    send_trace(b"SEQ: PROBE").await;
+    spawner.spawn(midi_din::midi_din_task(midi_din).unwrap());
+    spawner.spawn(midi_din::midi_router_task().unwrap());
+    spawner.spawn(app::seq_task().unwrap());
+    spawner.spawn(app::ui_task().unwrap());
+    spawner.spawn(app::storage_task(sd).unwrap());
+    send_trace(b"SEQ: APP").await;
     Timer::after_millis(20).await;
     spawner.spawn(console::console_task(usb, spawner, sd).unwrap());
     send_trace(b"SEQ: CONSOLE").await;
@@ -727,14 +746,30 @@ async fn panel_task(mut panel: PanelCh4) {
                     crate::log!("panel: PAD UP 0x{:02x}", pad);
                 }
             }
+            let _ = panel::PANEL_CH.try_send(ev);
             let line = fmt_panel_event(ev);
-            DISPLAY_CH
-                .send(DisplayCmd::WriteLine {
-                    row: 1,
-                    len: COLS,
-                    buf: line,
-                })
-                .await;
+            let _ = DISPLAY_CH.try_send(DisplayCmd::WriteLine {
+                row: 1,
+                len: COLS,
+                buf: line,
+            });
+        }
+        while let Ok(cmd) = panel::LED_CH.try_receive() {
+            match cmd {
+                panel::PanelLedCmd::SetLed { ch, mode, val } => panel.set_led(ch, mode, val),
+                panel::PanelLedCmd::SetPadRgb { pad, mode, r, g, b } => {
+                    panel.set_pad_rgb_mode(pad, mode, r, g, b)
+                }
+                panel::PanelLedCmd::SetFaderRgb {
+                    fader,
+                    mode,
+                    r,
+                    g,
+                    b,
+                } => panel.set_fader_rgb_mode(fader, mode, r, g, b),
+                panel::PanelLedCmd::SetBrightness(v) => panel.set_led_brightness(v),
+                panel::PanelLedCmd::AllOff => panel.all_leds_off(),
+            }
         }
     }
 }
@@ -1000,31 +1035,27 @@ fn kernel_main() -> ! {
 
         // Hardware PoC: probe read-only QSPI0 RPG69_C0C (0x0100_0000) and QSPI1 RPG69_C1C (0x0040_0000).
         {
+            use mc1r1_shared::qspi_toc::{QspiEntry, QspiHeader, QSPI_HEADER_LEN};
+
             let mut hdr = [0u8; 256];
             if p.qspi0.read_c0c(0x0100_0000, &mut hdr).is_ok() {
                 QSPI0_C0C_HDR0.store(
                     u32::from_le_bytes([hdr[0], hdr[1], hdr[2], hdr[3]]),
                     Ordering::Relaxed,
                 );
-                let off = if &hdr[0..4] == b"QSPI" {
-                    0
-                } else if &hdr[0x20..0x24] == b"QSPI" {
-                    0x20
-                } else {
-                    0xFF
-                };
-                if off != 0xFF {
-                    let cnt = u32::from_le_bytes([
-                        hdr[off + 4],
-                        hdr[off + 5],
-                        hdr[off + 6],
-                        hdr[off + 7],
-                    ]);
-                    QSPI0_C0C_INFO.store(((off as u32) << 16) | (cnt & 0xFFFF), Ordering::Relaxed);
-                    let name0 = core::str::from_utf8(&hdr[off + 0x20..off + 0x30])
-                        .unwrap_or("?")
-                        .trim_end_matches('\0');
-                    crate::log!("qspi0 C0C: QSPI@{} cnt={} first={}", off, cnt, name0);
+                if let Ok(qh) = QspiHeader::parse(&hdr) {
+                    QSPI0_C0C_INFO.store(
+                        ((qh.qspi_off as u32) << 16) | (qh.num_files & 0xFFFF),
+                        Ordering::Relaxed,
+                    );
+                    let ent0 = QspiEntry::parse(&hdr[qh.qspi_off + QSPI_HEADER_LEN..]).ok();
+                    let first = ent0.as_ref().map(|e| e.name_str()).unwrap_or("?");
+                    crate::log!(
+                        "qspi0 C0C: QSPI@{} cnt={} first={}",
+                        qh.qspi_off,
+                        qh.num_files,
+                        first
+                    );
                 } else {
                     crate::log!(
                         "qspi0 C0C: no magic {:02x}{:02x}{:02x}{:02x} / {:02x}{:02x}{:02x}{:02x}",
@@ -1037,25 +1068,19 @@ fn kernel_main() -> ! {
                 u32::from_le_bytes([hdr[0], hdr[1], hdr[2], hdr[3]]),
                 Ordering::Relaxed,
             );
-            let off1 = if &hdr[0..4] == b"QSPI" {
-                0
-            } else if &hdr[0x20..0x24] == b"QSPI" {
-                0x20
-            } else {
-                0xFF
-            };
-            if off1 != 0xFF {
-                let cnt = u32::from_le_bytes([
-                    hdr[off1 + 4],
-                    hdr[off1 + 5],
-                    hdr[off1 + 6],
-                    hdr[off1 + 7],
-                ]);
-                QSPI1_C1C_INFO.store(((off1 as u32) << 16) | (cnt & 0xFFFF), Ordering::Relaxed);
-                let name0 = core::str::from_utf8(&hdr[off1 + 0x20..off1 + 0x30])
-                    .unwrap_or("?")
-                    .trim_end_matches('\0');
-                crate::log!("qspi1 C1C: QSPI@{} cnt={} first={}", off1, cnt, name0);
+            if let Ok(qh1) = QspiHeader::parse(&hdr) {
+                QSPI1_C1C_INFO.store(
+                    ((qh1.qspi_off as u32) << 16) | (qh1.num_files & 0xFFFF),
+                    Ordering::Relaxed,
+                );
+                let ent0 = QspiEntry::parse(&hdr[qh1.qspi_off + QSPI_HEADER_LEN..]).ok();
+                let first = ent0.as_ref().map(|e| e.name_str()).unwrap_or("?");
+                crate::log!(
+                    "qspi1 C1C: QSPI@{} cnt={} first={}",
+                    qh1.qspi_off,
+                    qh1.num_files,
+                    first
+                );
             } else {
                 crate::log!(
                     "qspi1 C1C: no magic {:02x}{:02x}{:02x}{:02x} / {:02x}{:02x}{:02x}{:02x}",
@@ -1100,9 +1125,11 @@ fn kernel_main() -> ! {
     p.lcd.flush();
     let lcd = p.lcd;
     let panel = p.panel;
+    let midi_din = p.midi_din;
     let power = p.power;
     let sd = p.sd;
     let usb = p.usb;
+    let _usb_profile = unsafe { usb_audio::consume_oneshot_usb_profile() };
     executor.run(|spawner| {
         spawner.spawn(display_task(lcd).unwrap());
         if storage_mode {
@@ -1112,7 +1139,7 @@ fn kernel_main() -> ! {
             }
         } else {
             let sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));
-            spawner.spawn(boot_seq(spawner, power, panel, usb, sd_mutex).unwrap());
+            spawner.spawn(boot_seq(spawner, power, panel, midi_din, usb, sd_mutex).unwrap());
         }
     });
 }

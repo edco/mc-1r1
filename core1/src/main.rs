@@ -16,6 +16,17 @@
 
 mod audio_poc;
 mod dsp_gen;
+mod dsp_runtime;
+mod eram;
+mod fx_engine;
+mod fx_swap;
+mod idm_edm;
+mod looper;
+mod metronome;
+mod partial_ctl;
+mod pcm_gen;
+mod usb_audio_dsp;
+mod voice_mgr;
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
@@ -251,10 +262,15 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     let mut tx_seq: u32 = 1;
     let mut beat: u32 = 0;
     let mut rx_rec = [0u32; 12];
-    let mut audio_inited = false;
+    let mut dsp = dsp_runtime::DspDriver::new();
     let mut tone_on = false;
     let mut tone_gain: f32 = 0.25;
     let mut voices = mc1r1_shared::synth_state::VoiceAllocator::<4>::new();
+    let mut voice_mgr = voice_mgr::VoiceManager::new();
+    let mut fx_engine = fx_engine::FxEngine::new();
+    let mut metronome = metronome::Metronome::new();
+    let mut looper = looper::LooperEngine::new();
+    let mut project = mc1r1_shared::synth_state::ProjectState::new();
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
@@ -275,14 +291,8 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                             freq_hz,
                             gain,
                         } => {
-                            let mut st = 0u32;
-                            if !audio_inited {
-                                let ok = audio_poc::init_audio_and_dsp();
-                                audio_inited = true;
-                                if !ok {
-                                    st = 2;
-                                }
-                            }
+                            let ok = dsp.cold_boot_init();
+                            let st = if ok { 0 } else { 2 };
                             tone_on = enable;
                             tone_gain = gain;
                             audio_poc::set_test_tone(enable, freq_hz, gain);
@@ -298,10 +308,8 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                             velocity,
                             ..
                         } => {
-                            if !audio_inited {
-                                let _ = audio_poc::init_audio_and_dsp();
-                                audio_inited = true;
-                            }
+                            let _ = dsp.cold_boot_init();
+                            let _ = voice_mgr.note_on(track, note, velocity, 0);
                             let slot = voices.note_on(track, note, velocity);
                             let hz = mc1r1_shared::midi_parse::midi_note_to_hz(note);
                             let gain = ((velocity as f32) / 127.0) * 0.15;
@@ -313,7 +321,8 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                             })
                         }
                         C0Cmd::NoteOff { track, note, .. } => {
-                            if audio_inited {
+                            if dsp.initialized {
+                                voice_mgr.note_off(track, note);
                                 voices.note_off(track, note);
                                 for i in 0..4usize {
                                     let v = voices.slots()[i];
@@ -331,7 +340,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                         }
                         C0Cmd::AllNotesOff { track_mask } => {
                             voices.all_notes_off(track_mask);
-                            if audio_inited {
+                            if dsp.initialized {
                                 for i in 0..4usize {
                                     if !voices.slots()[i].active {
                                         audio_poc::set_voice(i, false, 0.0, 0.0);
@@ -342,6 +351,48 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 ack_seq: cmd_seq,
                                 status: 0,
                                 detail: 0,
+                            })
+                        }
+                        C0Cmd::SetTrackMix {
+                            track,
+                            gain,
+                            pan,
+                            mute_solo,
+                        } => {
+                            let idx = (track as usize).min(mc1r1_shared::synth_state::NUM_TRACKS - 1);
+                            project.tracks[idx].mix.level = (gain * 127.0).clamp(0.0, 127.0) as u8;
+                            project.tracks[idx].mix.pan = (pan * 64.0).clamp(-64.0, 63.0) as i8;
+                            project.tracks[idx].mix.mute = (mute_solo & 1) != 0;
+                            project.tracks[idx].mix.solo = (mute_solo & 2) != 0;
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: track as u32,
+                            })
+                        }
+                        C0Cmd::ControlChange { track, cc, value } => {
+                            if cc == 64 {
+                                voice_mgr.set_sustain(track, value >= 64);
+                            }
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: ((cc as u32) << 8) | (value as u32),
+                            })
+                        }
+                        C0Cmd::LooperCtl { track, op, .. } => {
+                            let st = match op {
+                                mc1r1_shared::ipc_msg::LooperOp::Record => looper::LooperState::Recording,
+                                mc1r1_shared::ipc_msg::LooperOp::Play => looper::LooperState::Playing,
+                                mc1r1_shared::ipc_msg::LooperOp::Overdub => looper::LooperState::Overdubbing,
+                                mc1r1_shared::ipc_msg::LooperOp::Stop => looper::LooperState::Stopped,
+                                mc1r1_shared::ipc_msg::LooperOp::SetStretch => looper.state[(track as usize).min(3)],
+                            };
+                            looper.set_state(track as usize, st);
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: 0,
+                                detail: track as u32,
                             })
                         }
                         _ => Some(C1Event::CmdAck {
@@ -356,6 +407,11 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                         }
                     }
                 }
+            }
+
+            if dsp.initialized {
+                voice_mgr.tick_1ms(&dsp, &project);
+                fx_engine.tick_1ms(&dsp);
             }
 
             // Periodic Core 1 -> Core 0 Heartbeat every ~50 ms on Window A.

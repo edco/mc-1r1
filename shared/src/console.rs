@@ -46,6 +46,16 @@ impl Crc32 {
     }
 }
 
+/// Sub-commands for `led` debug CLI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LedCmd {
+    Ch { ch: u8, mode: u8, val: u8 },
+    Pad { pad: u8, mode: u8, r: u8, g: u8, b: u8 },
+    Fader { fader: u8, mode: u8, r: u8, g: u8, b: u8 },
+    Bright(u8),
+    Off,
+}
+
 /// A parsed console command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cmd<'a> {
@@ -78,6 +88,8 @@ pub enum Cmd<'a> {
     Ping { cookie: u32 },
     /// `tone <freq-hz|off>` — toggle Stage 5a/5b Core 1 test tone via `C0Cmd::SetTestTone`.
     Tone { enable: bool, freq_hz: u32 },
+    /// `led <ch|pad|fader|bright|off> ...` — direct Sub-CPU LED test command.
+    Led(LedCmd),
     /// Unrecognized line.
     Unknown,
 }
@@ -191,6 +203,78 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             }
             None => Cmd::Unknown,
         },
+        Some("led") => parse_led(&mut it),
+        _ => Cmd::Unknown,
+    }
+}
+
+fn parse_led<'a>(it: &mut core::str::SplitAsciiWhitespace<'a>) -> Cmd<'a> {
+    match it.next() {
+        Some("off") if it.next().is_none() => Cmd::Led(LedCmd::Off),
+        Some("bright") => {
+            let Some(v) = it.next().and_then(|s| s.parse::<u8>().ok()) else {
+                return Cmd::Unknown;
+            };
+            if v > 127 || it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Led(LedCmd::Bright(v))
+        }
+        Some("ch") => {
+            let (Some(ch), Some(mode), Some(val)) = (
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+            ) else {
+                return Cmd::Unknown;
+            };
+            if ch > 99 || mode > 5 || it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Led(LedCmd::Ch { ch, mode, val })
+        }
+        Some("pad") => {
+            let (Some(pad), Some(r), Some(g), Some(b)) = (
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+            ) else {
+                return Cmd::Unknown;
+            };
+            let mode = match it.next() {
+                Some(m) => match m.parse::<u8>() {
+                    Ok(v) if v <= 5 => v,
+                    _ => return Cmd::Unknown,
+                },
+                None => if (r | g | b) == 0 { 0 } else { 1 },
+            };
+            if pad >= 16 || it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Led(LedCmd::Pad { pad, mode, r, g, b })
+        }
+        Some("fader") => {
+            let (Some(fader), Some(r), Some(g), Some(b)) = (
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+                it.next().and_then(|s| s.parse::<u8>().ok()),
+            ) else {
+                return Cmd::Unknown;
+            };
+            let mode = match it.next() {
+                Some(m) => match m.parse::<u8>() {
+                    Ok(v) if v <= 5 => v,
+                    _ => return Cmd::Unknown,
+                },
+                None => if (r | g | b) == 0 { 0 } else { 1 },
+            };
+            if fader >= 4 || it.next().is_some() {
+                return Cmd::Unknown;
+            }
+            Cmd::Led(LedCmd::Fader { fader, mode, r, g, b })
+        }
         _ => Cmd::Unknown,
     }
 }
@@ -203,6 +287,7 @@ pub fn help_text<W: Write>(w: &mut W) {
          peek <addr-hex> <words>\n\
          poke <addr-hex> <val-hex>\n\
          ping [cookie-hex] | tone <hz|off>\n\
+         led <ch|pad|fader|bright|off> ...\n\
          panic | dump | poweroff\n",
     );
 }
@@ -337,6 +422,40 @@ mod tests {
         assert_eq!(parse_line("dump all"), Cmd::Unknown);
         assert_eq!(parse_line("poweroff"), Cmd::Poweroff);
         assert_eq!(parse_line("poweroff now"), Cmd::Unknown);
+    }
+
+    #[test]
+    fn parse_led_commands() {
+        assert_eq!(
+            parse_line("led ch 2 1 255"),
+            Cmd::Led(LedCmd::Ch { ch: 2, mode: 1, val: 255 })
+        );
+        assert_eq!(
+            parse_line("led pad 0 255 0 0"),
+            Cmd::Led(LedCmd::Pad { pad: 0, mode: 1, r: 255, g: 0, b: 0 })
+        );
+        assert_eq!(
+            parse_line("led pad 3 0 0 0"),
+            Cmd::Led(LedCmd::Pad { pad: 3, mode: 0, r: 0, g: 0, b: 0 })
+        );
+        assert_eq!(
+            parse_line("led pad 15 10 20 30 3"),
+            Cmd::Led(LedCmd::Pad { pad: 15, mode: 3, r: 10, g: 20, b: 30 })
+        );
+        assert_eq!(
+            parse_line("led fader 2 0 128 255 4"),
+            Cmd::Led(LedCmd::Fader { fader: 2, mode: 4, r: 0, g: 128, b: 255 })
+        );
+        assert_eq!(parse_line("led bright 10"), Cmd::Led(LedCmd::Bright(10)));
+        assert_eq!(parse_line("led off"), Cmd::Led(LedCmd::Off));
+
+        // Reject out-of-range values
+        assert_eq!(parse_line("led ch 100 1 255"), Cmd::Unknown);
+        assert_eq!(parse_line("led ch 2 6 255"), Cmd::Unknown);
+        assert_eq!(parse_line("led ch 2 1 256"), Cmd::Unknown);
+        assert_eq!(parse_line("led pad 16 1 2 3"), Cmd::Unknown);
+        assert_eq!(parse_line("led fader 4 1 2 3"), Cmd::Unknown);
+        assert_eq!(parse_line("led bright 128"), Cmd::Unknown);
     }
 
     #[test]

@@ -129,3 +129,147 @@ impl MidiDinCh6 {
         self.tx_bytes
     }
 }
+
+use embassy_futures::yield_now;
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::channel::Channel;
+use embassy_time::{Duration, Ticker};
+use mc1r1_shared::midi_parse::{
+    encode_identity_reply, parse_roland_sysex, MidiByteParser, MidiMsg, MidiRouter,
+    MidiRouterConfig, RolandSysEx, RoutedAction, SysExCollector, SysExStep, DEFAULT_DEVICE_ID,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MidiPort {
+    Din,
+    Usb,
+}
+
+#[allow(clippy::large_enum_variant)]
+pub enum MidiInEvent {
+    Msg { port: MidiPort, msg: MidiMsg },
+    SysEx { port: MidiPort, len: u16, data: [u8; 512] },
+}
+
+#[allow(clippy::large_enum_variant)]
+pub enum MidiTxPacket {
+    Short(MidiMsg),
+    Raw { len: u16, data: [u8; 512] },
+}
+
+pub static MIDI_IN_CH: Channel<CriticalSectionRawMutex, MidiInEvent, 32> = Channel::new();
+pub static MIDI_DIN_TX_CH: Channel<CriticalSectionRawMutex, MidiTxPacket, 32> = Channel::new();
+pub static MIDI_USB_TX_CH: Channel<CriticalSectionRawMutex, MidiTxPacket, 32> = Channel::new();
+
+#[embassy_executor::task]
+pub async fn midi_din_task(mut din: MidiDinCh6) {
+    let mut parser = MidiByteParser::new();
+    let mut sysex = SysExCollector::<512>::new();
+    let mut ticker = Ticker::every(Duration::from_millis(1));
+
+    loop {
+        ticker.next().await;
+        crate::time::wd_pet();
+
+        while let Some(b) = din.poll_rx_byte() {
+            if let Some(msg) = parser.feed(b) {
+                let _ = MIDI_IN_CH.try_send(MidiInEvent::Msg {
+                    port: MidiPort::Din,
+                    msg,
+                });
+            }
+            match sysex.feed_byte(b) {
+                SysExStep::Complete(len) => {
+                    let mut data = [0u8; 512];
+                    let n = len.min(512);
+                    data[..n].copy_from_slice(&sysex.as_slice()[..n]);
+                    let _ = MIDI_IN_CH.try_send(MidiInEvent::SysEx {
+                        port: MidiPort::Din,
+                        len: n as u16,
+                        data,
+                    });
+                }
+                SysExStep::Realtime(_) | SysExStep::None | SysExStep::Overflow => {}
+            }
+        }
+
+        while let Ok(pkt) = MIDI_DIN_TX_CH.try_receive() {
+            match pkt {
+                MidiTxPacket::Short(msg) => {
+                    let raw = mc1r1_shared::midi_parse::usb_midi_encode(0, msg);
+                    let len = match msg {
+                        MidiMsg::ProgramChange { .. } | MidiMsg::ChannelPressure { .. } => 2,
+                        MidiMsg::Clock
+                        | MidiMsg::Start
+                        | MidiMsg::Continue
+                        | MidiMsg::Stop
+                        | MidiMsg::ActiveSensing
+                        | MidiMsg::SystemReset => 1,
+                        _ => 3,
+                    };
+                    din.tx_bytes(&raw[1..1 + len]);
+                }
+                MidiTxPacket::Raw { len, data } => {
+                    let n = (len as usize).min(data.len());
+                    for chunk in data[..n].chunks(32) {
+                        din.tx_bytes(chunk);
+                        yield_now().await;
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[embassy_executor::task]
+pub async fn midi_router_task() {
+    let mut router = MidiRouter::new();
+    let cfg = MidiRouterConfig::default();
+
+    loop {
+        match MIDI_IN_CH.receive().await {
+            MidiInEvent::Msg { port: _, msg } => {
+                router.route_msg(&cfg, 0, msg, &mut |act| {
+                    if let RoutedAction::SynthCmd(cmd) = act {
+                        let _ = crate::try_post_c1_cmd(cmd);
+                    }
+                });
+            }
+            MidiInEvent::SysEx { port, len, data } => {
+                let slice = &data[..(len as usize).min(data.len())];
+                match parse_roland_sysex(slice) {
+                    Ok(RolandSysEx::DebugConsoleCmd(cmd)) if port == MidiPort::Usb => {
+                        crate::console::dispatch_sysex_cmd(cmd);
+                    }
+                    Ok(RolandSysEx::IdentityReq { dev })
+                        if dev == 0x7F || dev == cfg.device_id =>
+                    {
+                        let mut reply = [0u8; 512];
+                        let mut id = [0u8; 15];
+                        encode_identity_reply(DEFAULT_DEVICE_ID, &mut id);
+                        reply[..15].copy_from_slice(&id);
+                        let pkt = MidiTxPacket::Raw {
+                            len: 15,
+                            data: reply,
+                        };
+                        let _ = match port {
+                            MidiPort::Din => MIDI_DIN_TX_CH.try_send(pkt),
+                            MidiPort::Usb => MIDI_USB_TX_CH.try_send(pkt),
+                        };
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+}
+
+/// Emit a clock/transport message to DIN and/or USB TX channels.
+pub fn midi_tx_clock_event(msg: MidiMsg, sync_din: bool, sync_usb: bool) {
+    if sync_din {
+        let _ = MIDI_DIN_TX_CH.try_send(MidiTxPacket::Short(msg));
+    }
+    if sync_usb {
+        let _ = MIDI_USB_TX_CH.try_send(MidiTxPacket::Short(msg));
+    }
+}

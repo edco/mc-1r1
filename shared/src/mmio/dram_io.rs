@@ -26,12 +26,76 @@ use crate::memmap::KERNEL_CTL_BASE;
 use crate::sram::DSP_ACK_WORD;
 use super::{reg_clear, reg_read, reg_write, SPIN_CAP};
 
-/// Channel base tabs (cross_core §7):
-/// `g_adDspDramIo1BaseTab180 = 0x4144_0000 + chan*0x10000`,
-/// `g_adDramIo2BaseTab198  = 0x4144_4000 + chan*0x10000`.
+/// Channel base tabs (`cross_core` §7, Ghidra `WriteDspDramIo1Prog` / `WriteDspDramIo2Prog`):
+/// `g_adDspDramIo1BaseTab180 = 0x4144_0000 + chan * 0x10_0000`,
+/// `g_adDramIo2BaseTab198  = 0x4144_4000 + chan * 0x10_0000`.
 pub const DRAM_IO1_BASE: usize = 0x4144_0000;
 pub const DRAM_IO2_BASE: usize = 0x4144_4000;
-pub const DRAM_IO_CHAN_STRIDE: usize = 0x1_0000;
+pub const DRAM_IO_CHAN_STRIDE: usize = 0x10_0000;
+
+/// Number of BMC DSP channels (`DSP0`..`DSP5`).
+pub const NUM_DSP_CHANS: u8 = 6;
+
+/// Page control base (`0x4110_4200 + chan * 0x1000` for `chan in 0..6`).
+pub const PAGE_CTL_BASE: usize = 0x4110_4200;
+pub const PAGE_CTL_STRIDE: usize = 0x1000;
+
+/// Envelope / ramped-coefficient slot base (`0x414A_0000 + chan * 0x10_0000 + env * 0x1000 + slot * 8`).
+pub const ENV_SLOT_BASE: usize = 0x414A_0000;
+pub const ENV_NUM_BANKS: u8 = 4;
+pub const ENV_BANK_STRIDE: usize = 0x1000;
+
+/// DPC IEEE-754 float bank base (`0x4112_0000 + chan * 0x1000 + word * 4`).
+pub const DPC_IEEE_BASE: usize = 0x4112_0000;
+pub const DPC_CHAN_STRIDE: usize = 0x1000;
+
+/// Return the page-control MMIO register address for DSP `chan` (`0..6`).
+#[inline]
+pub const fn page_ctl_reg(chan: u8) -> Option<usize> {
+    if chan < NUM_DSP_CHANS {
+        Some(PAGE_CTL_BASE + (chan as usize) * PAGE_CTL_STRIDE)
+    } else {
+        None
+    }
+}
+
+/// Return the `ENVn` 8-byte slot address (`+0` IEEE float, `+4` control word)
+/// for DSP `chan` (`0..6`), envelope bank `env` (`0..4`), and `slot`.
+#[inline]
+pub const fn env_slot_addr(chan: u8, env: u8, slot: u8) -> Option<usize> {
+    if chan < NUM_DSP_CHANS && env < ENV_NUM_BANKS {
+        Some(
+            ENV_SLOT_BASE
+                + (chan as usize) * DRAM_IO_CHAN_STRIDE
+                + (env as usize) * ENV_BANK_STRIDE
+                + (slot as usize) * 8,
+        )
+    } else {
+        None
+    }
+}
+
+/// Return the DPC IEEE-754 float word address for DSP `chan` (`0..6`) and `word` (`0..0x400`).
+#[inline]
+pub const fn dpc_ieee_addr(chan: u8, word: u16) -> Option<usize> {
+    if chan < NUM_DSP_CHANS && (word as usize) < (DPC_CHAN_STRIDE / 4) {
+        Some(DPC_IEEE_BASE + (chan as usize) * DPC_CHAN_STRIDE + (word as usize) * 4)
+    } else {
+        None
+    }
+}
+
+/// Build the 32-bit `ENVn` control word (`WriteDspCoefFloatWithEnv` `0x0110_82C8`).
+///
+/// `tc_idx == 0` selects immediate write (no ramp); `tc_idx > 0` sets bit 24 (ramp enable)
+/// and encodes the time-constant index in bits `25..`.
+#[inline]
+pub const fn build_env_ctl(tc_idx: u8, slot: u8, bank: u8) -> u32 {
+    ((tc_idx as u32) << 25)
+        | (if tc_idx == 0 { 0 } else { 1 << 24 })
+        | ((slot as u32) << 12)
+        | ((bank as u32) << 16)
+}
 
 /// Small-write threshold (`len < 0x40` = 2-word unrolled copy, cross_core §7).
 pub const SMALL_WRITE_MAX: usize = 0x40;
@@ -183,5 +247,30 @@ mod tests {
         assert_eq!(mute_lane(0), 4);
         assert_eq!(mute_lane(0x10), 0x14);
         assert_eq!(mute_lane(0x13), 0x14); // low bits masked
+    }
+
+    #[test]
+    fn dsp_driver_addresses_and_env_ctl() {
+        assert_eq!(DRAM_IO_CHAN_STRIDE, 0x10_0000);
+        assert_eq!(page_ctl_reg(0), Some(0x4110_4200));
+        assert_eq!(page_ctl_reg(4), Some(0x4110_8200));
+        assert_eq!(page_ctl_reg(6), None);
+
+        assert_eq!(env_slot_addr(0, 0, 0), Some(0x414A_0000));
+        assert_eq!(env_slot_addr(4, 2, 3), Some(0x418A_2018));
+        assert_eq!(env_slot_addr(6, 0, 0), None);
+        assert_eq!(env_slot_addr(0, 4, 0), None);
+
+        assert_eq!(dpc_ieee_addr(4, 0), Some(0x4112_4000));
+        assert_eq!(dpc_ieee_addr(4, 10), Some(0x4112_4028));
+        assert_eq!(dpc_ieee_addr(5, 0x3FF), Some(0x4112_5FFC));
+        assert_eq!(dpc_ieee_addr(5, 0x400), None);
+        assert_eq!(dpc_ieee_addr(6, 0), None);
+
+        assert_eq!(build_env_ctl(0, 2, 1), (2 << 12) | (1 << 16));
+        assert_eq!(
+            build_env_ctl(4, 3, 2),
+            (4 << 25) | (1 << 24) | (3 << 12) | (2 << 16)
+        );
     }
 }

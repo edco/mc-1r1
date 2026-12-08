@@ -54,45 +54,45 @@ python3 mc-101-re/tools/acm_cli.py reboot 0.5
 ## Execution Order & Task Specs
 
 ### Phase 1 — Core Data Models, Static Asset Formats & Cross-Core Contract (`mc1r1-shared`)
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **1.1** | [`tasks/task_1_1.md`](tasks/task_1_1.md) | `shared/src/qspi_toc.rs` | — | `FileOpenFind` (`0x0112_3BD0`), `FileQspiNameCmpI` (`0x0112_3B70`), `SvcInitLateA` (`0x0112_415C`) |
-| **1.2** | [`tasks/task_1_2.md`](tasks/task_1_2.md) | `shared/src/wave_table.rs` | 1.1 | `CurveParamApply` (`0x0110_D96A`), `CurveParamCalc` (`0x0110_D9B8`), `InstPcmxSlotRead` (`0x0110_DCC6`) |
-| **1.3** | [`tasks/task_1_3.md`](tasks/task_1_3.md) | `shared/src/zencore_fmt.rs`, `synth_state.rs` | 1.2 | `ParamTbl*ValGetSvc` (`0x6008_0000+`), `TonePcmExSlotRead`, `RecDesc*` (`0x0101_8A28+`) |
-| **1.4** | [`tasks/task_1_4.md`](tasks/task_1_4.md) | `shared/src/ipc_msg.rs`, `docs/IPC_SCHEMA.md` | 1.3 | `AssignMsgConsume` (`0x0110_FDFA`), `WinSendNote` (`0x0101_F158`), `DspMboxPost` (`0x0112_13A2`) |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1.1** | Done | [`tasks/task_1_1.md`](tasks/task_1_1.md) | `shared/src/qspi_toc.rs` | — | `FileOpenFind` (`0x0112_3BD0`), `FileQspiNameCmpI` (`0x0112_3B70`), `SvcInitLateA` (`0x0112_415C`) |
+| **1.2** | Done | [`tasks/task_1_2.md`](tasks/task_1_2.md) | `shared/src/wave_table.rs` | 1.1 | `CurveParamApply` (`0x0110_D96A`), `CurveParamCalc` (`0x0110_D9B8`), `InstPcmxSlotRead` (`0x0110_DCC6`) |
+| **1.3** | Done | [`tasks/task_1_3.md`](tasks/task_1_3.md) | `shared/src/zencore_fmt.rs`, `synth_state.rs` | 1.2 | `ParamTbl*ValGetSvc` (`0x6008_0000+`), `TonePcmExSlotRead`, `RecDesc*` (`0x0101_8A28+`) |
+| **1.4** | Done | [`tasks/task_1_4.md`](tasks/task_1_4.md) | `shared/src/ipc_msg.rs`, `docs/IPC_SCHEMA.md` | 1.3 | `AssignMsgConsume` (`0x0110_FDFA`), `WinSendNote` (`0x0101_F158`), `DspMboxPost` (`0x0112_13A2`) |
 
 ### Phase 2 — MIDI, SysEx & Complete Front-Panel Hardware I/O
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **2.1** | [`tasks/task_2_1.md`](tasks/task_2_1.md) | `shared/src/midi_parse.rs` (`sysex.rs`) | 1.3, 1.4 | `DispatchMidiStatusRingEmit` (`0x6009_9594`), `MsgSlotEventKindDispatch` (`0x0101_4F8C`) |
-| **2.2** | [`tasks/task_2_2.md`](tasks/task_2_2.md) | `core0/src/{midi_din.rs, console.rs, main.rs}` | 2.1 | `IrqChan6CbRegSvc` (`0x6002_666C`), `MsgRingEmitSvc` (`0x6001_D938`), `MsgRingDrainDispatchSvc` (`0x6001_DE38`) |
-| **2.3** | [`tasks/task_2_3.md`](tasks/task_2_3.md) | `core0/src/{panel.rs, display.rs, main.rs, console.rs}` | — | `MidiMsgWordEventParse` (`0x0101_2F5C`), `KitSlotNotifyDispatchSvc` (`0x601D_0554`), `SendVoiceParamWord` (`0x6009_60A0`), `ArmPlayWorker` (`0x6009_6C84`) |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **2.1** | Done | [`tasks/task_2_1.md`](tasks/task_2_1.md) | `shared/src/midi_parse.rs` (`sysex.rs`) | 1.3, 1.4 | `DispatchMidiStatusRingEmit` (`0x6009_9594`), `MsgSlotEventKindDispatch` (`0x0101_4F8C`) |
+| **2.2** | Done | [`tasks/task_2_2.md`](tasks/task_2_2.md) | `core0/src/{midi_din.rs, console.rs, main.rs}` | 2.1 | `IrqChan6CbRegSvc` (`0x6002_666C`), `MsgRingEmitSvc` (`0x6001_D938`), `MsgRingDrainDispatchSvc` (`0x6001_DE38`) |
+| **2.3** | Done | [`tasks/task_2_3.md`](tasks/task_2_3.md) | `core0/src/{panel.rs, display.rs, main.rs, console.rs}` | — | `MidiMsgWordEventParse` (`0x0101_2F5C`), `KitSlotNotifyDispatchSvc` (`0x601D_0554`), `SendVoiceParamWord` (`0x6009_60A0`), `ArmPlayWorker` (`0x6009_6C84`) |
 
 ### Phase 3 — Sequencer, Performance Logic & Native Storage Codecs (`mc1r1-shared`)
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **3.1** | [`tasks/task_3_1.md`](tasks/task_3_1.md) | `shared/src/sequencer.rs` | 1.3, 1.4 | `SeqTrackActiveSync` (`0x600A_10DC`), `PatNoteSlotInit15Svc` (`0x6005_1098`), `MetronomeKeyToggleSvc` (`0x6003_9350`) |
-| **3.2** | [`tasks/task_3_2.md`](tasks/task_3_2.md) | `shared/src/{sequencer.rs, scatter.rs}` | 3.1 | `SceneCtlViewSetSvc` (`0x6006_9AEC`), `DrawCreateMotionPage` (`0x6007_9E6A`), `InitScatterPage` (`0x6009_EB3C`) |
-| **3.3** | [`tasks/task_3_3.md`](tasks/task_3_3.md) | `shared/src/{project_fmt.rs, smf.rs}` | 1.3, 3.1, 3.2 | `PatProjInitSvc` (`0x6005_13C6`), `SongHdrParseSvc` (`0x6004_5450`), `FileFmtPostSvc` (`0x6004_7780`) |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **3.1** | Done | [`tasks/task_3_1.md`](tasks/task_3_1.md) | `shared/src/sequencer.rs` | 1.3, 1.4 | `SeqTrackActiveSync` (`0x600A_10DC`), `PatNoteSlotInit15Svc` (`0x6005_1098`), `MetronomeKeyToggleSvc` (`0x6003_9350`) |
+| **3.2** | Done | [`tasks/task_3_2.md`](tasks/task_3_2.md) | `shared/src/{sequencer.rs, scatter.rs}` | 3.1 | `SceneCtlViewSetSvc` (`0x6006_9AEC`), `DrawCreateMotionPage` (`0x6007_9E6A`), `InitScatterPage` (`0x6009_EB3C`) |
+| **3.3** | Done | [`tasks/task_3_3.md`](tasks/task_3_3.md) | `shared/src/{project_fmt.rs, smf.rs}` | 1.3, 3.1, 3.2 | `PatProjInitSvc` (`0x6005_13C6`), `SongHdrParseSvc` (`0x6004_5450`), `FileFmtPostSvc` (`0x6004_7780`) |
 
 ### Phase 4 — ZEN-Core Core 1 Sound Engine & BMC DSP Architecture
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **4.1** | [`tasks/task_4_1.md`](tasks/task_4_1.md) | `core1/src/{main.rs, dsp_runtime.rs}`, `shared/src/mmio/dram_io.rs`, `dsp/` | 1.4 | `Core1BootInit` (`0x0110_19B4`), `Core1DevRegSetup` (`0x6103_238C`), `StackWriteDramIOProg` (`0x0112_C7B4`), `WriteDspCoefFloatWithEnv` (`0x0112_D2CC`) |
-| **4.2** | [`tasks/task_4_2.md`](tasks/task_4_2.md) | `core1/src/pcm_gen.rs`, `dsp/dsp0_osc.rs`, `shared/src/{mmio/dsp_lanes.rs, osc_math.rs}` | 1.2, 4.1 | `PatchDspProgLaneWrite` (`0x0110_A106`), `PatchDspLaneBoot` (`0x0110_A610`), `VoiceLaneCtlValidSet` (`0x0111_19DC`), `DspVoicePairKick` (`0x0111_9282`) |
-| **4.3** | [`tasks/task_4_3.md`](tasks/task_4_3.md) | `shared/src/mod_engine.rs`, `core1/src/partial_ctl.rs`, `dsp/dsp2_filt.rs` | 1.3, 4.2 | `PatchRecParamCurveA/B` (`0x0110_4F06`/`5D1E`), `VoicePresetApply` (`0x0111_0850`), `DspParamFWrite` (`0x0112_2D12`) |
-| **4.4** | [`tasks/task_4_4.md`](tasks/task_4_4.md) | `shared/src/{synth_state.rs, drum_kit.rs}`, `core1/src/voice_mgr.rs`, `dsp/dsp4_mix.rs` | 1.3, 4.2, 4.3 | `PolyVoiceSteal` (`0x0110_FFDE`), `KitSlotLoadGate` (`0x0111_0972`), `CFspRCompCOMP2CH1BAND` (`0x612B_F2B3`) |
-| **4.5** | [`tasks/task_4_5.md`](tasks/task_4_5.md) | `shared/src/eram_alloc.rs`, `core1/src/{eram.rs, looper.rs}`, `core0/src/fs.rs` | 3.3, 4.2 | `KernelDmaAddrWrite` (`0x6033_E8D4`), `KernelMemReadHalfword` (`0x0101_1D5E`), `KernelSmplCtlInit` (`0x6033_59C8`) |
-| **4.6** | [`tasks/task_4_6.md`](tasks/task_4_6.md) | `dsp/`, `core1/src/` (FX, IDM/EDM, RAMCLR, Metronome) | 4.1, 4.4 | `WriteIdmEdmMemoryRaw` (`0x0112_D79A`), `CFspCho/Mfx/RevRAMCLR` (`0x6104_40E6`/`6105_CCEA`/`6106_FD4A`), `CFspSCompCOMP2CH3BAND` (`0x612B_F2CB`) |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **4.1** | Done | [`tasks/task_4_1.md`](tasks/task_4_1.md) | `core1/src/{main.rs, dsp_runtime.rs}`, `shared/src/mmio/dram_io.rs`, `dsp/` | 1.4 | `Core1BootInit` (`0x0110_19B4`), `Core1DevRegSetup` (`0x6103_238C`), `StackWriteDramIOProg` (`0x0112_C7B4`), `WriteDspCoefFloatWithEnv` (`0x0112_D2CC`) |
+| **4.2** | Done | [`tasks/task_4_2.md`](tasks/task_4_2.md) | `core1/src/pcm_gen.rs`, `dsp/dsp0_osc.rs`, `shared/src/{mmio/dsp_lanes.rs, osc_math.rs}` | 1.2, 4.1 | `PatchDspProgLaneWrite` (`0x0110_A106`), `PatchDspLaneBoot` (`0x0110_A610`), `VoiceLaneCtlValidSet` (`0x0111_19DC`), `DspVoicePairKick` (`0x0111_9282`) |
+| **4.3** | Done | [`tasks/task_4_3.md`](tasks/task_4_3.md) | `shared/src/mod_engine.rs`, `core1/src/partial_ctl.rs`, `dsp/dsp2_filt.rs` | 1.3, 4.2 | `PatchRecParamCurveA/B` (`0x0110_4F06`/`5D1E`), `VoicePresetApply` (`0x0111_0850`), `DspParamFWrite` (`0x0112_2D12`) |
+| **4.4** | Done | [`tasks/task_4_4.md`](tasks/task_4_4.md) | `shared/src/{synth_state.rs, drum_kit.rs}`, `core1/src/voice_mgr.rs`, `dsp/dsp4_mix.rs` | 1.3, 4.2, 4.3 | `PolyVoiceSteal` (`0x0110_FFDE`), `KitSlotLoadGate` (`0x0111_0972`), `CFspRCompCOMP2CH1BAND` (`0x612B_F2B3`) |
+| **4.5** | Done | [`tasks/task_4_5.md`](tasks/task_4_5.md) | `shared/src/eram_alloc.rs`, `core1/src/{eram.rs, looper.rs}`, `core0/src/fs.rs` | 3.3, 4.2 | `KernelDmaAddrWrite` (`0x6033_E8D4`), `KernelMemReadHalfword` (`0x0101_1D5E`), `KernelSmplCtlInit` (`0x6033_59C8`) |
+| **4.6** | Done | [`tasks/task_4_6.md`](tasks/task_4_6.md) | `dsp/`, `core1/src/` (FX, IDM/EDM, RAMCLR, Metronome) | 4.1, 4.4 | `WriteIdmEdmMemoryRaw` (`0x0112_D79A`), `CFspCho/Mfx/RevRAMCLR` (`0x6104_40E6`/`6105_CCEA`/`6106_FD4A`), `CFspSCompCOMP2CH3BAND` (`0x612B_F2CB`) |
 
 ### Phase 5 — Complete MC-101 Front-Panel UI & Core 0 App Integration
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **5.1** | [`tasks/task_5_1.md`](tasks/task_5_1.md) | `shared/src/{ui_model.rs, synth_state.rs}` | 2.3, 3.1, 3.2 | `MsgCmdDispatchSvc` (`0x6001_DA18` cases `5/6/7/9/0x21`), `ArmPlayWorker` (`0x6009_6C84`), `SceneCtlViewSetSvc` (`0x6006_9AEC`) |
-| **5.2** | [`tasks/task_5_2.md`](tasks/task_5_2.md) | `shared/src/ui_model.rs` (or `shared/src/ui/`) | 1.3, 3.3, 5.1 | `DrawCreateMotionPage` (`0x6007_9E6A`), `MetronomeKeyToggleSvc` (`0x6003_9350`), `FactoryRstConfirmThunk` (`0x6006_94F8+`) |
-| **5.3** | [`tasks/task_5_3.md`](tasks/task_5_3.md) | `core0/src/{app.rs, main.rs, fs.rs, display.rs}` | 2.2, 2.3, 3.3, 5.1, 5.2 | `ProjOpenBootSvc`/`ReloadSvc` (`0x600A_11B0`/`1264`), `PatProjInitSvc` (`0x6005_13C6`) |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **5.1** | Done | [`tasks/task_5_1.md`](tasks/task_5_1.md) | `shared/src/{ui_model.rs, synth_state.rs}` | 2.3, 3.1, 3.2 | `MsgCmdDispatchSvc` (`0x6001_DA18` cases `5/6/7/9/0x21`), `ArmPlayWorker` (`0x6009_6C84`), `SceneCtlViewSetSvc` (`0x6006_9AEC`) |
+| **5.2** | Done | [`tasks/task_5_2.md`](tasks/task_5_2.md) | `shared/src/ui_model.rs` (or `shared/src/ui/`) | 1.3, 3.3, 5.1 | `DrawCreateMotionPage` (`0x6007_9E6A`), `MetronomeKeyToggleSvc` (`0x6003_9350`), `FactoryRstConfirmThunk` (`0x6006_94F8+`) |
+| **5.3** | Done | [`tasks/task_5_3.md`](tasks/task_5_3.md) | `core0/src/{app.rs, main.rs, fs.rs, display.rs}` | 2.2, 2.3, 3.3, 5.1, 5.2 | `ProjOpenBootSvc`/`ReloadSvc` (`0x600A_11B0`/`1264`), `PatProjInitSvc` (`0x6005_13C6`) |
 
 ### Phase 6 — USB Audio Streaming (`VENDOR` Multi-Track & `GENERIC` Class-Compliant)
-| Task | Spec | Target Files | Depends On | Primary Vendor Oracle |
-| :--- | :--- | :--- | :--- | :--- |
-| **6.1** | [`tasks/task_6_1.md`](tasks/task_6_1.md) | `core0/src/{usb.rs, usb_audio.rs, main.rs}`, `core1/src/` | 4.1, 4.6, 5.3 | `SetConfHandler` (`0x600A_AD74`), `SetMidiIntfAssign` (`0x600A_B480`), `SrtrimCfgApplySvc` (`0x6002_3190`), HS desc `0x602C_A674` |
+| Task | Status | Spec | Target Files | Depends On | Primary Vendor Oracle |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **6.1** | Done | [`tasks/task_6_1.md`](tasks/task_6_1.md) | `core0/src/{usb.rs, usb_audio.rs, main.rs}`, `core1/src/` | 4.1, 4.6, 5.3 | `SetConfHandler` (`0x600A_AD74`), `SetMidiIntfAssign` (`0x600A_B480`), `SrtrimCfgApplySvc` (`0x6002_3190`), HS desc `0x602C_A674` |

@@ -42,20 +42,36 @@ Every record is `[u32; 12]`:
 | `0x0012` | `AllNotesOff` | `track_mask: u32` | 0 | 0 | 0 | Bitmask of tracks (`0x0F` = all 4 tracks) |
 | `0x0013` | `ControlChange` | `track: u8 \| cc: u8<<8 \| val: u8<<16` | 0 | 0 | 0 | MIDI CC 0..127 |
 | `0x0014` | `PitchBend` | `track: u8` | `bend: i32` (`-8192..8191`) | 0 | 0 | Per-track pitch bend |
-| `0x0020` | `SetParam` | `track: u8 \| param_id: u16<<8` | `value_bits: u32` (`f32::to_bits`) | 0 | 0 | Typed synth/FX parameter update |
+| `0x0015` | `Aftertouch` | `track \| note<<8 \| press<<16 \| poly<<24` | 0 | 0 | 0 | Poly (`poly=1`) or Channel (`poly=0, note=0`) |
+| `0x0020` | `SetParam` | `track: u8 \| param_id: u16<<8` | `value_bits: u32` (`f32::to_bits`) | 0 | 0 | Legacy/bring-up typed synth parameter |
 | `0x0021` | `SetTrackMix` | `track: u8` | `gain_bits: u32` (`f32`) | `pan_bits: u32` (`f32`, `-1..1`) | `mute_solo: u32` | Mixer level, pan, mute/solo flags |
+| `0x0022` | `SetTrackKind` | `track: u8 \| kind: u8<<8` | 0 | 0 | 0 | `0=Tone, 1=Drum, 2=Looper, 3=DrumComp, 0xFF=None` |
+| `0x0023` | `SetZenParam` | `target \| track<<8 \| sub<<16` | `param_id: u16` | `value: i32` | 0 | `ParamTarget` (`0..=14`: Tone/Kit/EQ/TotalFX) |
+| `0x0024` | `LoadTone` | `track: u8` | `sdram_addr` | `byte_len` | `crc32` | Stage `0x598`/`0x660` `ZenTone` via SDRAM |
+| `0x0025` | `LoadKit` | `track: u8` | `sdram_addr` | `byte_len` | `crc32` | Stage `0xD00` `ZenKit` (+ optional `88×0xD8` Inst) |
 | `0x0030` | `SetTestTone` | `enable: u32` (`0`/`1`) | `freq_hz_bits: u32` (`f32`) | `gain_bits: u32` (`f32`) | 0 | Stage 5a M4F audio PoC generator |
+| `0x0031` | `TriggerPcm` | `slot: u8 \| mxm0_slot: u16<<8` | `ctrl` | `base_addr` | `start_24_8` | `w[6..9]`: `loop_24_8, end_24_8, pitch_4_28, gain` |
+| `0x0032` | `LooperCtl` | `track: u8 \| op: u8<<8` | `eram_addr` | `sample_frames` | `pitch_4_28` | `w[6]=flags`; `LooperOp` (`0..=4`) |
 | `0x0040` | `LoadDspProg` | `slot: u32` | `sdram_addr: u32` | `byte_len: u32` | `crc32: u32` | Stage 5b: load clean-room DSP program from shared SDRAM |
 | `0x0050` | `SetTransport` | `playing: u32` | `bpm_x100: u32` | `tick_24ppqn: u32` | 0 | Sync LFOs/delays to sequencer tempo |
+| `0x0051` | `MetronomeTrig` | `accent \| level<<8 \| routing<<16` | 0 | 0 | 0 | `routing`: `0=MixOut, 1=PreTfx, 2=PostTfx` |
+| `0x0052` | `ScatterCtl` | `active \| pad<<8 \| step<<16` | `track_mask: u32` | `fx_flags: u32` | 0 | Scatter slice / FX control |
 
 ### 2.2 Core 1 → Core 0 Telemetry (Window A, `0xC100_xxxx`)
 
 | Opcode | Variant | `w[2]` | `w[3]` | `w[4]` | `w[5]` | Notes |
 |---|---|---|---|---|---|---|
 | `0x0001` | `Heartbeat` | `uptime_ms` | `audio_irqs` | `active_voices` | `cpu_load_permille` | Posted periodically (~10–50 ms) |
-| `0x0002` | `CmdAck` | `ack_seq` | `status` (`0`=OK, else err) | `detail` | 0 | Confirms `Ping`, `LoadDspProg`, etc. |
-| `0x0010` | `Meters` | `master_l_r` (`u16\|u16<<16`) | `trk0_1` (`u16\|u16<<16`) | `trk2_3` (`u16\|u16<<16`) | `clip_mask` | Peak levels (0..65535) for LCD/LEDs |
+| `0x0002` | `CmdAck` | `ack_seq` | `status` (`0`=OK, `1`=BadAddr, `2`=CrcErr, `3`=FmtErr) | `detail` | 0 | Confirms `Ping`, `LoadTone`, `LoadKit`, `LoadDspProg`, etc. |
 | `0x00FF` | `Fault` | `code` | `pc` | `cfsr` | `detail` | Non-fatal DSP/DMA overrun or fault report |
+
+*(Opcode `0x0010 Meters` was removed: Core 0 does not consume audio meter telemetry.)*
+
+### 2.3 Shared-SDRAM Staging Window (`0x60F1_0000 .. 0x6100_0000`)
+
+- `0x60F0_0000..0x60F0_0FFF` (4 KiB): reserved for `IPC_CORE1_MBOX_*` headers/anchor.
+- `IPC_STAGING_BASE = 0x60F1_0000`, `IPC_STAGING_SIZE = 0x000F_0000` (960 KiB): bulk payload staging for `LoadTone`, `LoadKit`, `LoadDspProg`, and sample chunks.
+- **Ordering contract:** (1) Core 0 writes 4-byte-aligned payload inside `[0x60F1_0000, 0x6100_0000)`, (2) computes `crc32_ieee`, (3) executes `dmb sy`, (4) posts the `C0Cmd`, and (5) waits for `C1Event::CmdAck` before reusing that staging region.
 
 ---
 

@@ -24,18 +24,49 @@ use mc1r1_shared::memmap::{
     PANEL_RX_MUX, PANEL_RX_PINMUX, PANEL_TX_PINMUX,
 };
 
-/// Known MC-101 logical button IDs (`docs/core0_boot_and_memory_architecture.md` §5.2).
+/// Complete 38-button MC-101 logical IDs (`App1_Main 0x602C_ABA4`).
 pub mod button {
     pub const SHIFT: u8 = 0x00;
     pub const PROJECT: u8 = 0x01;
+    pub const REC: u8 = 0x02;
+    pub const MEAS_L: u8 = 0x03;
+    pub const MEAS_R: u8 = 0x04;
+    pub const START: u8 = 0x05;
+    pub const TRACK_1: u8 = 0x06;
+    pub const TRACK_2: u8 = 0x07;
+    pub const TRACK_3: u8 = 0x08;
+    pub const TRACK_4: u8 = 0x09;
+    pub const MULTI_FX: u8 = 0x0A;
     pub const SOUND: u8 = 0x0B;
     pub const FILTER: u8 = 0x0C;
     pub const MOD: u8 = 0x0D;
+    pub const FX: u8 = 0x0E;
+    pub const TEMPO: u8 = 0x0F;
+    pub const EXIT: u8 = 0x10;
     pub const ENTER: u8 = 0x11;
     pub const CLIP: u8 = 0x12;
+    pub const SEQ: u8 = 0x13;
+    pub const NOTE: u8 = 0x14;
+    pub const SCATTER: u8 = 0x15;
+    pub const PAD_1: u8 = 0x16;
+    pub const PAD_2: u8 = 0x17;
+    pub const PAD_3: u8 = 0x18;
+    pub const PAD_4: u8 = 0x19;
+    pub const PAD_5: u8 = 0x1A;
+    pub const PAD_6: u8 = 0x1B;
+    pub const PAD_7: u8 = 0x1C;
+    pub const PAD_8: u8 = 0x1D;
+    pub const PAD_9: u8 = 0x1E;
+    pub const PAD_10: u8 = 0x1F;
+    pub const PAD_11: u8 = 0x20;
+    pub const PAD_12: u8 = 0x21;
+    pub const PAD_13: u8 = 0x22;
+    pub const PAD_14: u8 = 0x23;
+    pub const PAD_15: u8 = 0x24;
+    pub const PAD_16: u8 = 0x25;
 }
 
-/// Hardware-verified MC-101 Sub-CPU LED PWM channel IDs (`App1_Main 0x601D_0554`).
+/// Hardware-verified MC-101 Sub-CPU LED PWM channel IDs (`App1_Main 0x601D_0554` & `0x602C_AC44`).
 ///
 /// The MC-101 front panel has 48 logical LED slots (`0x00..=0x2F`) backed by
 /// **100 PWM channels (`0x00..=0x63`)**:
@@ -43,22 +74,30 @@ pub mod button {
 /// - `0x1C..=0x33`: 4 Track Fader RGB groups (2 RGB LEDs = 6 channels per fader)
 /// - `0x34..=0x63`: 16 Step Pad RGB LEDs (1 RGB LED = 3 channels per pad)
 pub mod led {
-    pub const PLAY: u8 = 0x02;
+    pub const SHIFT: u8 = 0x00;
+    pub const PROJECT: u8 = 0x01;
+    pub const REC: u8 = 0x02;
     pub const MEASURE_PREV: u8 = 0x03;
     pub const MEASURE_NEXT: u8 = 0x04;
-    pub const REC: u8 = 0x05;
+    pub const PLAY: u8 = 0x05;
     pub const TRACK_1: u8 = 0x06;
     pub const TRACK_2: u8 = 0x07;
     pub const TRACK_3: u8 = 0x08;
     pub const TRACK_4: u8 = 0x09;
+    pub const MULTI_FX: u8 = 0x0A;
     pub const KNOB_ASSIGN_1: u8 = 0x0B;
     pub const KNOB_ASSIGN_2: u8 = 0x0C;
     pub const KNOB_ASSIGN_3: u8 = 0x0D;
     pub const KNOB_ASSIGN_4: u8 = 0x0E;
-    pub const PAD_MODE_1: u8 = 0x11;
-    pub const PAD_MODE_2: u8 = 0x12;
-    pub const PAD_MODE_3: u8 = 0x13;
-    pub const PAD_MODE_4: u8 = 0x14;
+    pub const TEMPO: u8 = 0x0F;
+    pub const EXIT: u8 = 0x10;
+    pub const CLIP: u8 = 0x11;
+    pub const SEQ: u8 = 0x12;
+    pub const NOTE: u8 = 0x13;
+    pub const SCATTER: u8 = 0x14;
+    pub const FX_PRM: u8 = 0x15;
+    pub const FX_DEPTH: u8 = 0x16;
+    pub const VALUE: u8 = 0x17;
     pub const MEASURE_1: u8 = 0x18;
     pub const MEASURE_2: u8 = 0x19;
     pub const MEASURE_3: u8 = 0x1A;
@@ -207,30 +246,47 @@ impl PanelCh4 {
     /// Channel mapping verified from `App1_Main SlotByteLaneSet` (`0x0102_52B0`):
     /// pad `n` uses LED channels `0x34 + n * 3 + {0, 1, 2}`.
     pub fn set_pad_rgb(&mut self, pad: u8, r: u8, g: u8, b: u8) {
+        let mode = if (r | g | b) == 0 { 0 } else { 1 };
+        self.set_pad_rgb_mode(pad, mode, r, g, b);
+    }
+
+    pub fn set_pad_rgb_mode(&mut self, pad: u8, mode: u8, r: u8, g: u8, b: u8) {
         if pad >= 16 {
             return;
         }
-        let base = 0x34u16 + (pad as u16) * 3;
-        let mode = if (r | g | b) == 0 { 0 } else { 1 };
-        self.set_led(base, mode, r);
-        self.set_led(base + 1, mode, g);
-        self.set_led(base + 2, mode, b);
+        let m = mode.min(5);
+        let base = (led::PAD_RGB_BASE as u16) + (pad as u16) * 3;
+        self.set_led(base, m, r);
+        self.set_led(base + 1, m, g);
+        self.set_led(base + 2, m, b);
     }
 
     /// Set the RGB color of one of the 4 track faders (`fader` in `0..4`).
     /// Each fader has 2 RGB LEDs (`6` consecutive PWM channels starting at
     /// `0x1C + fader * 6`, per `App1_Main 0x601D_0554` slots `0x1C..=0x1F`).
     pub fn set_fader_rgb(&mut self, fader: u8, r: u8, g: u8, b: u8) {
+        let mode = if (r | g | b) == 0 { 0 } else { 1 };
+        self.set_fader_rgb_mode(fader, mode, r, g, b);
+    }
+
+    pub fn set_fader_rgb_mode(&mut self, fader: u8, mode: u8, r: u8, g: u8, b: u8) {
         if fader >= 4 {
             return;
         }
+        let m = mode.min(5);
         let base = (led::FADER_RGB_BASE as u16) + (fader as u16) * 6;
-        let mode = if (r | g | b) == 0 { 0 } else { 1 };
         for led_idx in 0..2u16 {
             let ch = base + led_idx * 3;
-            self.set_led(ch, mode, r);
-            self.set_led(ch + 1, mode, g);
-            self.set_led(ch + 2, mode, b);
+            self.set_led(ch, m, r);
+            self.set_led(ch + 1, m, g);
+            self.set_led(ch + 2, m, b);
+        }
+    }
+
+    /// Turn off all 100 Sub-CPU LED PWM channels (`0..100`).
+    pub fn all_leds_off(&mut self) {
+        for ch in 0..100u16 {
+            self.set_led(ch, 0, 0);
         }
     }
 
@@ -419,16 +475,63 @@ impl PanelCh4 {
     }
 }
 
-/// Short human-readable label (up to 6 ASCII chars) for known MC-101 buttons.
+/// Short human-readable label (up to 6 ASCII chars) for all 38 MC-101 buttons.
 pub fn button_name(id: u8) -> &'static [u8] {
     match id {
         button::SHIFT => b"SHIFT ",
         button::PROJECT => b"PROJ  ",
+        button::REC => b"REC   ",
+        button::MEAS_L => b"MEAS< ",
+        button::MEAS_R => b"MEAS> ",
+        button::START => b"START ",
+        button::TRACK_1 => b"SEL1  ",
+        button::TRACK_2 => b"SEL2  ",
+        button::TRACK_3 => b"SEL3  ",
+        button::TRACK_4 => b"SEL4  ",
+        button::MULTI_FX => b"MFX   ",
         button::SOUND => b"SOUND ",
         button::FILTER => b"FILTER",
         button::MOD => b"MOD   ",
+        button::FX => b"FX    ",
+        button::TEMPO => b"TEMPO ",
+        button::EXIT => b"EXIT  ",
         button::ENTER => b"ENTER ",
         button::CLIP => b"CLIP  ",
+        button::SEQ => b"SEQ   ",
+        button::NOTE => b"NOTE  ",
+        button::SCATTER => b"SCAT  ",
+        button::PAD_1 => b"PAD01 ",
+        button::PAD_2 => b"PAD02 ",
+        button::PAD_3 => b"PAD03 ",
+        button::PAD_4 => b"PAD04 ",
+        button::PAD_5 => b"PAD05 ",
+        button::PAD_6 => b"PAD06 ",
+        button::PAD_7 => b"PAD07 ",
+        button::PAD_8 => b"PAD08 ",
+        button::PAD_9 => b"PAD09 ",
+        button::PAD_10 => b"PAD10 ",
+        button::PAD_11 => b"PAD11 ",
+        button::PAD_12 => b"PAD12 ",
+        button::PAD_13 => b"PAD13 ",
+        button::PAD_14 => b"PAD14 ",
+        button::PAD_15 => b"PAD15 ",
+        button::PAD_16 => b"PAD16 ",
         _ => b"KEY   ",
     }
 }
+
+use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::channel::Channel;
+
+/// Commands routed to `panel_task` (sole owner of `PanelCh4`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PanelLedCmd {
+    SetLed { ch: u16, mode: u8, val: u8 },
+    SetPadRgb { pad: u8, mode: u8, r: u8, g: u8, b: u8 },
+    SetFaderRgb { fader: u8, mode: u8, r: u8, g: u8, b: u8 },
+    SetBrightness(u8),
+    AllOff,
+}
+
+pub static LED_CH: Channel<CriticalSectionRawMutex, PanelLedCmd, 32> = Channel::new();
+pub static PANEL_CH: Channel<CriticalSectionRawMutex, PanelEvent, 32> = Channel::new();

@@ -604,6 +604,22 @@ pub fn is_suspended() -> bool {
     USB_SUSPENDED.load(Ordering::Acquire)
 }
 
+/// Program `EP13` OUT (slot 12) and `EP14` IN (slot 22) in BMC USB CFG-RAM (`0x4006_2200+`)
+/// for Isochronous audio streaming (`type = 1`, config-enable `1 << 7`).
+pub unsafe fn configure_iso_audio_eps(out_mps: u16, in_mps: u16) {
+    wr32(USB_CTRL, rd32(USB_CTRL) | 0x0001_0000);
+    wr32(
+        USB_CFG_RAM_BASE + 12 * 4,
+        mc1r1_shared::usb_audio_desc::cfg_ram_iso_word(13, false, out_mps),
+    );
+    wr32(
+        USB_CFG_RAM_BASE + 22 * 4,
+        mc1r1_shared::usb_audio_desc::cfg_ram_iso_word(14, true, in_mps),
+    );
+    wr32(USB_CTRL, rd32(USB_CTRL) & !0x0001_0000);
+    dsb();
+}
+
 /// Set or clear hardware STALL on any endpoint `ep_idx` (`USB_EPn_CTRL` bit 1).
 pub fn ep_set_stalled(ep_idx: usize, stalled: bool) {
     if ep_idx == 0 || ep_idx >= 15 {

@@ -190,6 +190,40 @@ impl LcdCh7 {
         }
         self.dirty = true;
     }
+
+    pub fn write_frame(&mut self, frame: &[[u8; COLS]; ROWS]) {
+        self.write_line(0, &frame[0]);
+        self.write_line(1, &frame[1]);
+    }
+
+    /// Update ST7032 contrast (`0..=63`, `OVL_APP0UPD 0x6000_7260`).
+    pub fn set_contrast(&mut self, contrast: u8) {
+        let c = contrast.min(63);
+        unsafe {
+            lcd_cmd(0x39);
+            lcd_cmd(0x70 | (c & 0x0F));
+            lcd_cmd(0x54 | ((c >> 4) & 0x03));
+            lcd_cmd(0x38);
+        }
+    }
+
+    /// Set LCD backlight duty (`0..=100`%, `OVL_APP0UPD 0x6000_729E`).
+    pub fn set_backlight_pct(&mut self, pct: u8) {
+        unsafe {
+            if pct == 0 {
+                bitband_write(LCD_BL_CTL_REG, 1, 0);
+                bitband_write(LCD_BL_CTL_REG, 9, 0);
+            } else if pct >= 100 {
+                bitband_write(LCD_BL_CTL_REG, 1, 0);
+                bitband_write(LCD_BL_CTL_REG, 9, 1);
+            } else {
+                let cmp = (((100u32 - pct as u32) * 0x1194) / 100).saturating_sub(1);
+                core::ptr::write_volatile(0x4002_5384 as *mut u32, cmp);
+                bitband_write(LCD_BL_CTL_REG, 1, 1);
+            }
+            dsb();
+        }
+    }
 }
 
 impl TextDisplay for LcdCh7 {

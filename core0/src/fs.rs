@@ -203,3 +203,105 @@ pub fn write_root_file(sd: &SdCard, name: &str, data: &[u8]) -> Result<(), FsErr
     file.flush().map_err(|_| FsError::FileIo)?;
     Ok(())
 }
+
+/// List up to 8 directory entries starting at `offset` inside `path` (e.g. `&["ROLAND", "GROOVEBOX", "PROJECT"]`).
+pub fn list_dir_page(
+    sd: &SdCard,
+    path: &[&str],
+    offset: usize,
+) -> Result<(usize, [[u8; 16]; 8]), FsError> {
+    if storage_mode() != StorageMode::Firmware {
+        return Err(FsError::BusyUsbMsc);
+    }
+    let vol_mgr = VolumeManager::new(ArbitratedSd(sd), Mc1r1TimeSource);
+    let volume = vol_mgr
+        .open_volume(VolumeIdx(0))
+        .map_err(|_| FsError::VolumeOpen)?;
+    let mut dir = volume.open_root_dir().map_err(|_| FsError::RootDirOpen)?;
+    for &seg in path {
+        dir = dir.open_dir(seg).map_err(|_| FsError::RootDirOpen)?;
+    }
+    let mut total = 0usize;
+    let mut entries = [[b' '; 16]; 8];
+    let _ = dir.iterate_dir(|entry| {
+        if total >= offset && total < offset + 8 {
+            let slot = &mut entries[total - offset];
+            let base = entry.name.base_name();
+            let ext = entry.name.extension();
+            let bn = base.len().min(8);
+            slot[..bn].copy_from_slice(&base[..bn]);
+            if !ext.is_empty() && bn < 12 {
+                slot[bn] = b'.';
+                let en = ext.len().min(3);
+                slot[bn + 1..bn + 1 + en].copy_from_slice(&ext[..en]);
+            }
+        }
+        total += 1;
+        ControlFlow::Continue(())
+    });
+    Ok((total, entries))
+}
+
+/// Read an 8.3 file at `dirs` + `file_name` in `<= 64 KiB` chunks.
+pub fn read_path_file(
+    sd: &SdCard,
+    dirs: &[&str],
+    file_name: &str,
+    buf: &mut [u8],
+) -> Result<usize, FsError> {
+    if storage_mode() != StorageMode::Firmware {
+        return Err(FsError::BusyUsbMsc);
+    }
+    let vol_mgr = VolumeManager::new(ArbitratedSd(sd), Mc1r1TimeSource);
+    let volume = vol_mgr
+        .open_volume(VolumeIdx(0))
+        .map_err(|_| FsError::VolumeOpen)?;
+    let mut dir = volume.open_root_dir().map_err(|_| FsError::RootDirOpen)?;
+    for &seg in dirs {
+        dir = dir.open_dir(seg).map_err(|_| FsError::RootDirOpen)?;
+    }
+    let file = dir
+        .open_file_in_dir(file_name, Mode::ReadOnly)
+        .map_err(|_| FsError::FileOpen)?;
+    let mut total = 0usize;
+    while total < buf.len() && !file.is_eof() {
+        let end = (total + 65_536).min(buf.len());
+        let n = file.read(&mut buf[total..end]).map_err(|_| FsError::FileIo)?;
+        if n == 0 {
+            break;
+        }
+        total += n;
+    }
+    Ok(total)
+}
+
+/// Write an 8.3 file at `dirs` + `file_name` in `<= 64 KiB` chunks and flush.
+pub fn write_path_file(
+    sd: &SdCard,
+    dirs: &[&str],
+    file_name: &str,
+    data: &[u8],
+) -> Result<(), FsError> {
+    if storage_mode() != StorageMode::Firmware {
+        return Err(FsError::BusyUsbMsc);
+    }
+    let vol_mgr = VolumeManager::new(ArbitratedSd(sd), Mc1r1TimeSource);
+    let volume = vol_mgr
+        .open_volume(VolumeIdx(0))
+        .map_err(|_| FsError::VolumeOpen)?;
+    let mut dir = volume.open_root_dir().map_err(|_| FsError::RootDirOpen)?;
+    for &seg in dirs {
+        dir = dir.open_dir(seg).map_err(|_| FsError::RootDirOpen)?;
+    }
+    let file = dir
+        .open_file_in_dir(file_name, Mode::ReadWriteCreateOrTruncate)
+        .map_err(|_| FsError::FileOpen)?;
+    let mut off = 0usize;
+    while off < data.len() {
+        let end = (off + 65_536).min(data.len());
+        file.write(&data[off..end]).map_err(|_| FsError::FileIo)?;
+        off = end;
+    }
+    file.flush().map_err(|_| FsError::FileIo)?;
+    Ok(())
+}

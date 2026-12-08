@@ -51,6 +51,9 @@ use crate::time;
 /// so the markers must bypass the channel. The boot-time write path
 /// (new + write_line + flush) is the proven one.
 pub(crate) fn lcd_trace(label: &[u8]) {
+    if crate::DISPLAY_TASK_LIVE.load(Ordering::Relaxed) {
+        return;
+    }
     use crate::hal::TextDisplay;
     let mut lcd = crate::display::LcdCh7::new();
     let mut buf = [b' '; 16];
@@ -351,65 +354,159 @@ async fn console_loop(
 /// Class-compliant USB-MIDI endpoint loop (EP5 OUT / EP6 IN).
 ///
 /// Respects the `#820` bus-configured gate so pre-SET_CONFIG polls never
-/// spin-starve `dev.run()`. Decodes standard 4-byte USB-MIDI Event Packets via
-/// `mc1r1_shared::midi_parse::usb_midi_decode`:
-/// - Note On / Note Off drive Core 1's BMC DSP4 test tone live over Window B.
-/// - All received 4-byte packets are echoed back on USB-MIDI IN (with a 20 ms
-///   timeout so an unread host MIDI IN port never stalls MIDI OUT).
+/// spin-starve `dev.run()`. Uses a USB-owned `SysExCollector<512>` and
+/// forwards all decoded messages/SysEx frames to `MIDI_IN_CH`, while draining
+/// `MIDI_USB_TX_CH` with a 20 ms write timeout.
 async fn usb_midi_loop(mut midi: MidiClass<'_, UsbDevice>) {
-    use mc1r1_shared::midi_parse::{usb_midi_decode, MidiMsg};
+    use crate::midi_din::{MidiInEvent, MidiPort, MidiTxPacket, MIDI_IN_CH, MIDI_USB_TX_CH};
+    use mc1r1_shared::midi_parse::{
+        encode_sysex_to_usb_packets, usb_midi_encode, SysExCollector, UsbMidiEvent,
+    };
+
     let mut buf = [0u8; 512];
+    let mut sysex = SysExCollector::<512>::new();
+
     loop {
         while !usb::bus_configured() {
             Timer::after_millis(50).await;
         }
         while usb::bus_configured() {
-            match midi.read_packet(&mut buf).await {
-                Ok(n) if n >= 4 => {
+            match select(midi.read_packet(&mut buf), MIDI_USB_TX_CH.receive()).await {
+                Either::First(Ok(n)) if n >= 4 => {
                     let aligned = n & !3;
                     for chunk in buf[..aligned].chunks_exact(4) {
                         let pkt = [chunk[0], chunk[1], chunk[2], chunk[3]];
-                        crate::log!(
-                            "usb-midi: {:02x} {:02x} {:02x} {:02x}",
-                            pkt[0],
-                            pkt[1],
-                            pkt[2],
-                            pkt[3]
-                        );
-                        match usb_midi_decode(pkt) {
-                            Some(MidiMsg::NoteOn { ch, note, vel }) => {
-                                let _ = crate::try_post_c1_cmd(
-                                    mc1r1_shared::ipc_msg::C0Cmd::NoteOn {
-                                        track: ch & 3,
-                                        note,
-                                        velocity: vel,
-                                        detune_cents: 0,
-                                    },
-                                );
+                        match sysex.feed_usb_packet(pkt) {
+                            UsbMidiEvent::Msg(msg) => {
+                                let _ = MIDI_IN_CH.try_send(MidiInEvent::Msg {
+                                    port: MidiPort::Usb,
+                                    msg,
+                                });
                             }
-                            Some(MidiMsg::NoteOff { ch, note, vel }) => {
-                                let _ = crate::try_post_c1_cmd(
-                                    mc1r1_shared::ipc_msg::C0Cmd::NoteOff {
-                                        track: ch & 3,
-                                        note,
-                                        velocity: vel,
-                                    },
-                                );
+                            UsbMidiEvent::SysEx(len) => {
+                                let mut data = [0u8; 512];
+                                let copy_len = len.min(512);
+                                data[..copy_len].copy_from_slice(&sysex.as_slice()[..copy_len]);
+                                let _ = MIDI_IN_CH.try_send(MidiInEvent::SysEx {
+                                    port: MidiPort::Usb,
+                                    len: copy_len as u16,
+                                    data,
+                                });
                             }
-                            _ => {}
+                            UsbMidiEvent::None | UsbMidiEvent::Overflow => {}
                         }
                     }
-                    // Echo packet back to USB-MIDI IN (bounded so unread host IN never stalls).
-                    let _ = select(
-                        midi.write_packet(&buf[..aligned]),
-                        Timer::after_millis(20),
-                    )
-                    .await;
                 }
-                Ok(_) => {}
-                Err(_) => Timer::after_millis(50).await,
+                Either::First(Ok(_)) => {}
+                Either::First(Err(_)) => Timer::after_millis(50).await,
+                Either::Second(tx_pkt) => {
+                    let mut out_pkts = [[0u8; 4]; 128];
+                    let pkt_count = match tx_pkt {
+                        MidiTxPacket::Short(msg) => {
+                            out_pkts[0] = usb_midi_encode(0, msg);
+                            1
+                        }
+                        MidiTxPacket::Raw { len, data } => {
+                            let n = (len as usize).min(data.len());
+                            encode_sysex_to_usb_packets(&data[..n], 0, &mut out_pkts)
+                        }
+                    };
+                    if pkt_count > 0 {
+                        let byte_len = pkt_count * 4;
+                        let mut raw = [0u8; 512];
+                        for i in 0..pkt_count {
+                            raw[i * 4..i * 4 + 4].copy_from_slice(&out_pkts[i]);
+                        }
+                        let _ = select(
+                            midi.write_packet(&raw[..byte_len]),
+                            Timer::after_millis(20),
+                        )
+                        .await;
+                    }
+                }
             }
         }
+    }
+}
+
+/// Dispatch an ASCII console command arriving over the MIDI SysEx Debug Tunnel
+/// (`F0 7D 4D 31 <ascii> F7`) and enqueue the SysEx reply on `MIDI_USB_TX_CH`.
+pub(crate) fn dispatch_sysex_cmd(cmd_bytes: &[u8]) {
+    use crate::midi_din::{MidiTxPacket, MIDI_USB_TX_CH};
+    use mc1r1_shared::midi_parse::encode_debug_sysex_reply;
+
+    let mut reply_ascii = [0u8; 256];
+    let reply_len = match core::str::from_utf8(cmd_bytes).map(str::trim) {
+        Ok(line) if line.starts_with("usb next ") => {
+            let arg = line.trim_start_matches("usb next ").trim();
+            let prof = match arg {
+                "dev" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::DevCdcMidi),
+                "generic" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::GenericAudioMidi),
+                "vendor" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::VendorAudioMidi),
+                _ => None,
+            };
+            if let Some(p) = prof {
+                unsafe { crate::usb_audio::arm_oneshot_usb_profile(p); }
+                let s = b"OK usb next armed";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            } else {
+                let s = b"ERR usb next <dev|generic|vendor>";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            }
+        }
+        Ok(line) => match proto::parse_line(line) {
+            proto::Cmd::Ver => {
+                let s = b"MC1R1 core0 v0.3.9";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            }
+            proto::Cmd::Ping { .. } => {
+                let s = b"PONG";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            }
+            proto::Cmd::Reboot => {
+                let mut frame = [0u8; 512];
+                if let Some(n) = encode_debug_sysex_reply(b"OK rebooting", &mut frame) {
+                    let _ = MIDI_USB_TX_CH.try_send(MidiTxPacket::Raw {
+                        len: n as u16,
+                        data: frame,
+                    });
+                }
+                busy_wait_ms(20);
+                unsafe {
+                    core::ptr::write_volatile(0xE000_ED0C as *mut u32, 0x05FA_0004);
+                }
+                loop {
+                    core::hint::spin_loop();
+                }
+            }
+            proto::Cmd::Unknown => {
+                let s = b"ERR bad_cmd";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            }
+            _ => {
+                let s = b"OK";
+                reply_ascii[..s.len()].copy_from_slice(s);
+                s.len()
+            }
+        },
+        Err(_) => {
+            let s = b"ERR utf8";
+            reply_ascii[..s.len()].copy_from_slice(s);
+            s.len()
+        }
+    };
+
+    let mut frame = [0u8; 512];
+    if let Some(n) = encode_debug_sysex_reply(&reply_ascii[..reply_len], &mut frame) {
+        let _ = MIDI_USB_TX_CH.try_send(MidiTxPacket::Raw {
+            len: n as u16,
+            data: frame,
+        });
     }
 }
 
@@ -441,6 +538,23 @@ async fn dispatch(
     sd: &'static SharedSd,
     msc_eps: &mut Option<(BmcEndpointOut, BmcEndpointIn)>,
 ) {
+    let trimmed = line.trim();
+    if let Some(arg) = trimmed.strip_prefix("usb next ") {
+        let prof = match arg.trim() {
+            "dev" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::DevCdcMidi),
+            "generic" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::GenericAudioMidi),
+            "vendor" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::VendorAudioMidi),
+            _ => None,
+        };
+        if let Some(p) = prof {
+            unsafe { crate::usb_audio::arm_oneshot_usb_profile(p); }
+            reply(tx, "OK usb next armed (run reboot)\r\n").await;
+        } else {
+            reply(tx, "ERR usb next <dev|generic|vendor>\r\n").await;
+        }
+        LAST_CMD_OK.store(prof.is_some(), Ordering::Relaxed);
+        return;
+    }
     let cmd = proto::parse_line(line);
     LAST_CMD_OK.store(!matches!(cmd, proto::Cmd::Unknown), Ordering::Relaxed);
     match cmd {
@@ -667,6 +781,39 @@ async fn dispatch(
                 }
             }
             wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::Led(led_cmd) => {
+            use crate::panel::{PanelLedCmd, LED_CH};
+            let pcmd = match led_cmd {
+                proto::LedCmd::Ch { ch, mode, val } => PanelLedCmd::SetLed {
+                    ch: ch as u16,
+                    mode,
+                    val,
+                },
+                proto::LedCmd::Pad { pad, mode, r, g, b } => {
+                    PanelLedCmd::SetPadRgb { pad, mode, r, g, b }
+                }
+                proto::LedCmd::Fader {
+                    fader,
+                    mode,
+                    r,
+                    g,
+                    b,
+                } => PanelLedCmd::SetFaderRgb {
+                    fader,
+                    mode,
+                    r,
+                    g,
+                    b,
+                },
+                proto::LedCmd::Bright(v) => PanelLedCmd::SetBrightness(v),
+                proto::LedCmd::Off => PanelLedCmd::AllOff,
+            };
+            if LED_CH.try_send(pcmd).is_ok() {
+                reply(tx, "OK\r\n").await;
+            } else {
+                reply(tx, "ERR busy\r\n").await;
+            }
         }
         proto::Cmd::Ls => {
             let mut g = sd.lock().await;
