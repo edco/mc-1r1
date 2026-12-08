@@ -1,0 +1,247 @@
+# Kernel Survey — Pass 1 (static inventory of `sdram1`)
+
+Task: [G9.1](../tasks-gap/task_G9_1.md) · date 2026-12-08 · method: scan over
+`vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin` (file `+0x20` →
+VMA `0x6100_0000`) using the ISA decoder from `roland-plugout-reveng/asm`
+(`isa.Table.load()` + `disasm.program`), scripts in `/tmp/opencode/kernscan/`
+(`scan1.py` chain-walk, `scan2.py` decoder validation, `scan3.py` full
+inventory; data `inventory_raw.json`). Status tags per census law:
+**VERIFIED** = reproduced by decoder + cross-check, **HYPOTHESIS** = needs
+probe/decompile.
+
+> Deliverables live: catalogue [`KERNELS.md`](KERNELS.md), machine data
+> [`kernels/programs.json`](kernels/programs.json) +
+> [`kernels/registry.json`](kernels/registry.json), family stubs
+> [`../tasks-gap/kernels/`](../tasks-gap/kernels/README.md).
+
+## 1. Where the kernels are (VERIFIED)
+
+- The ARM executable region of `sdram1` is `0x6100_0000..~0x6108_9B00`
+  (2,646 identified functions). **Everything after `0x6109_0000` is
+  data-to-DSP, not ARM code.**
+- The ISA decoder finds **428 self-consistent microcode streams** spanning
+  `0x6109_0000..0x6138_64B8`: 358,664 halfwords, 256 streams decoding
+  ≥ 90 % clean (`exact`/`measured` statuses), the rest 0.5–0.9 (partial
+  table coverage — the decoder’s honesty rules keep unknown classes verbatim).
+- **Every accepted stream is exactly 838 words** (1,676 B = `0x68C`).
+  Streams tile contiguously in dense bands (gaps of 2 halfwords between
+  adjacent slots). 838 ≈ the measured per-sample instruction budget
+  (`roland-plugout-reveng` Vol. II ch. 3: “≈ 925–945 instructions per
+  sample”, slot programs measured at 733 ran / 753 did not) — so the
+  uniform size is **HYPOTHESIS: a program-slot image sized to the engine’s
+  slot budget**, i.e. this band is the vendor’s program-slot array.
+
+## 2. Encoding law (VERIFIED — the loader-critical fact)
+
+Microcode streams in `sdram1` are stored with the **two halfwords of each
+32-bit cell swapped** relative to the ISA stream order:
+
+- plain byte order → best candidate decodes 5–10 % (noise floor);
+- per-`u32` halfword swap → the same regions decode 70–100 %, 14 K-word
+  continuous streams.
+
+This is the image-side law at the loader boundary. Consequences:
+- `G9.2` load sequencer: the swap must be applied when staging images
+  (Ghidra `DSP_DramIo_41440000` block; PROG writes are 32-bit, consistent
+  with a cell-swap on store).
+- Note `roland-plugout-reveng/asm/isa_discrepancies.md` exists for ISA
+  edge cases — check it before trusting any `raw` line as “unknown opcode”.
+
+## 3. Descriptor / program-table layer (VERIFIED existence, layout OPEN)
+
+> **Superseded by Pass 2 (§7):** the “~4,400 undiscovered kernels” reading
+> below was wrong — those targets are **data records**, not code.
+
+Scanning the ARM region for `u32` pointers into the kernel bands:
+
+- **5,459 pointer sites → 4,629 distinct targets**, clustered in
+  **114 descriptor-table regions** (≥ 20 sites each), concentrated in the
+  `0x6101_C000..0x6101_E800` and `0x6103_3500..0x6103_4800` zones — the
+  same zones as the census’s `DspPset4/64/B0/Ext*` accessor function
+  clusters (already-named ARM functions).
+- Sample descriptor neighborhood at `0x6100_E720` mixes stream-adjacent
+  values (`0x612C_2F98`, `0x612C_28EC`), RAM cells (`0x2009_41D8`), and
+  opaque words → descriptors are structured records, not flat pointers.
+- Only 202/4,629 targets fall **inside** the 428 detected 838-word streams:
+  the descriptor set references **~4,400 images the chain-walk did not
+  accept** (threshold `words ≥ 150` + merging suppresses short kernels).
+  Pass 2 must re-scan with no minimum and per-descriptor targeted decode.
+
+## 4. Preliminary family split (stream signatures, VERIFIED counts)
+
+Per-stream instruction references from the decoded text
+(**updated by Pass 2 §7** to the 301 high-confidence programs, `scan5.py`,
+and with the correct delay bank — Vol. II: delay memory is reached through
+the **bank-2 `4nnn`** DMA window, *not* `fNNN`; the pass-1 regex missed all
+delay kernels):
+
+| signature | programs | reading |
+| :--- | :-: | :--- |
+| `[4NNN]` delay-bank + `[cNNN]` param | 107 | delay/FX core (echo/chorus/reverb/comp families) |
+| `[cNNN]` param only | 103 | standard parameterized slot kernels (voice/MFX bulk) |
+| no memory refs | 63 | pure compute (oscillators, algebra) |
+| delay + param + SFU | 16 | delay + transcendental (pitch/log-delay paths) |
+| delay only | 1 | — |
+| mailbox `[22NN]` + param | 2 | cross-DSP/messaging kernels |
+| MXM `[8NNN]` + param | 1 | inter-DSP routing kernel |
+
+**116/301 programs touch the delay memory** — the FX backbone is present
+in the image set; there is no missing-delay-kernel mystery.
+
+## 5. Gaps & pass-2 agenda
+
+1. **Lower-threshold decode**: targeted decode at each of the 4,629
+   descriptor targets (removes the chain-walk bias; expected yield: short
+   kernels, delay kernels, metronome, loader stubs).
+2. **Descriptor record decode**: sample the 114 table regions → record
+   layout (id, image ptr, param ptr, RAM ptr, size/role fields) →
+   **the program table** (G9.1 acceptance item).
+3. **MFX-type → kernel mapping**: correlate descriptor ids with the
+   `spf_muse_*` effect tables (mapped in Ghidra at the C1C window) and the
+   `Efct*`/`Kit*` ARM function zones (`0x6102_xxxx`, `0x6103_xxxx`,
+   `0x6105_xxxx`).
+4. **Ghidra naming pass**: mark the 428 stream starts as data labels
+   `KPROG_<n>` with comments (sizes + signatures), and name the descriptor
+   tables in the ARM image.
+5. **Probe agenda (G8.3, rig attached)**: trace one vendor program load
+   through the DRAM-IO PROG/PAGE boundary (expect the swap law to invert at
+   write time), dump the destination program-RAM window
+   (`0x4148_0000 + n*0x100_0000` per Vol. II §1 — note this window is **not
+   in `setup_ghidra_layout.py`**: layout gap to fix), and confirm slot size.
+6. `build_dsp.py:33-34` points at `REPO/external/roland-plugout-reveng`;
+   the directory lives at `REPO/roland-plugout-reveng` — path was stale
+   (packaging of the s1cc chain failed). **Fixed 2026-12-08** (G8.4
+   session): `REVENG = REPO / "roland-plugout-reveng"`; `make` now
+   packages `RPG69_C0A_up.bin` + `RPG69_C1A_up.bin` + `MC1R1.C1A` clean.
+
+## 6. Caveats
+
+- Decoder coverage is partial by design (`raw` = “table does not explain”,
+  not “invalid”); `frac` is a signal, not a verdict.
+- 838-uniformity is strong evidence of slot tiling but was derived
+  statically; probe #5 closes it.
+- The plugout corpus (SYSTEM-8 family) is the same ISA per Vol. II;
+  MC-101-specific classes may appear as `raw` lines — those are RE items,
+  not scan failures.
+
+## 7. Pass 2 (same day): program unit confirmed; descriptors are parameter records
+
+Scripts: `/tmp/opencode/kernscan/scan4.py` (targeted probes),
+`scan5.py` (code-run enumeration); data `programs.json` (301 entries).
+
+1. **The program unit is 838 words — VERIFIED.** Three independent scan
+   variants converge, including 16-byte-aligned seeding (no merge
+   artifact): 1,838 code-run regions enumerated, **301 decode ≥ 0.85, every
+   one exactly 838 words** (252 K words covered). The engine’s programs are
+   fixed-size blocks, consistent with the measured per-sample budget
+   (Vol. II ch. 3).
+2. **The 4,629 ARM-referenced band targets are DATA, not code — VERIFIED
+   (negative).** 174 ground-truth zone pointers (from the `DspPset` zones
+   `0x6101_D264`, `0x6103_3990`, `0x6100_E720`, `0x6105_9574`) decode at
+   f < 0.8 with chains dying at word 0. The zones are **parameter-set
+   pointer tables** matching the census’s `DspPset*` accessor semantics:
+   records interleaving data-record pointers (`0x612C_xxxx`) with live RAM
+   instances (`0x2009_41xx`) — record → runtime-copy pairs.
+3. **Slot-pairing data law — HYPOTHESIS → probe item.** Gap sizes are
+   multiples of **1,678 halfwords** (= 838 code + 840 data): 84 exact-1680
+   gaps; 2,361/4,629 data targets sit within the first 16 KiB after a
+   program end. Pattern: `program block (1,676 B) + parameter data`,
+   repeating. One 1,680-gap decoded 98 % (adjacent code), the pure-data
+   gaps decode 0 — the bimodality is the pairing, not noise.
+4. **Method note:** delay refs are bank-2 `[4NNN]` (Vol. II §9.1), not
+   `fNNN` — pass 1’s “no delay kernels” was a regex bug; §4 is corrected
+   (116/301 programs use the delay memory).
+5. **Enumeration law:** program starts seed at 16-byte alignment (runs
+   found there; records precede blocks). Chain-walks over data seed spurious
+   runs — always validate with decoder fraction (`scan5.py` filter).
+
+## 8. Pass 3 agenda
+
+1. **MFX type → program mapping**: Ghidra decompile of the `DspPset`
+   writer/reader functions (zones above) + `Efct*` zones, cross-referenced
+   with the `spf_muse_*` effect tables (C1C window) → the 94-type registry
+   rows (G9.1 acceptance item).
+2. Ghidra naming pass: label the 301 programs (`KPROG_<n>` data labels with
+   size/signature comments), the descriptor zones (`DSPSET_<n>`), and the
+   parameter record clusters.
+3. On-device probes (G8.3, rig attached): load trace at the DRAM-IO
+   boundary (expect the §2 swap law to invert at write time), program-RAM
+   window dump (`0x4148_0000 + n·0x100_0000` — add the block to
+   `setup_ghidra_layout.py`), confirm the 838-word slot law and the
+   program+param pairing.
+
+## 9. Pass 3 (same day): loader contract + DSP window map from the decompiler
+
+Method: Ghidra decompile (`ghidra-mcp`) over the named census functions.
+All items **VERIFIED** from decompiled source unless marked HYPOTHESIS.
+
+### 9.1 The program loader (idm1 driver layer, C0A ITCM twin)
+
+`WriteDramIOProgAllImpl 0x0112_EA48` (named; twin family
+`WriteDspProgAllImpl 0x0112_EAA2`, `WriteDramIOProgSegImpl 0x0112_EDE6`,
+`WriteUniqueDspProgSegment(Pre)Impl 0x0112_EFA2/0x0112_F246`,
+`FillDspProgNopImpl 0x0112_F2FA`) implements the load contract:
+
+- Input `ProgListPkt { bPktMode(==1), bPktChan(==devChan, ≤5/6),
+  bPktEntCnt, aAstEnt[16] }`; descriptor stride **0x10**:
+  `{ dwBlkAdrs@0, dwBlkSize@4, ?@8, pBlkData@0xC }`.
+- **CLEAR pass**: descending scan of each block (size>>3, stride 8) for the
+  NOP-sentinel pair `(0x807FFFFF, 0)` → 8-byte clear write. `0x807FFFFF`
+  is the engine **NOP instruction word** — a manifest law for our own
+  kernel images.
+- **WRITE pass**: per entry `StackWriteDramIOProg 0x0112C7B4 (chan, adrs,
+  size, data, 0)`; if `size < bound`, `StackFillDramIOProgNop 0x0112CB3E
+  (adrs+size, bound-size)` pads the slot with NOPs — i.e. **slot padding is
+  NOP fill, not truncation**.
+- Busy handshake: `g_abDspProgBusyWdBB0` / `g_abDramIoProgBusyWdBB1`;
+  completion `DspListFlush 0x0112C4F4 (1)`.
+
+### 9.2 Address law + the DSP window map (`g_adDspWinBaseTab @ 0113_8184`)
+
+`GetDspProgAdrs 0x0112_C77A` = `g_adDspProgBaseTab[chan] + off`
+(chan ≤ 6, off even ⇒ halfword addressing; sdram1 twin `0x6107_D49A`,
+called by `Core1VecTblInit` = boot vector-table write). The in-image base
+table at `0x0113_8184` (idm1) holds the full MMIO window map (VERIFIED raw):
+
+| window class | channel stride | bases (chan 0..6) |
+| :-- | :-- | :-- |
+| **program RAM** | +0x100_0000 | `4148_0000, 4158_0000, 4168_0000, 4178_0000, 4188_0000, 4198_0000, 4126_0000` |
+| DRAM-IO PROG | +0x100_0000 | `4144_0000, 4154_0000, …, 4194_0000` (+`4124_0000` lane) |
+| DRAM-IO sub-pages | +0x4000 | `4144_4000/8000/C000` per channel |
+| param windows | +0x100_0000, +0x2000 pages | `4140_0000, 4150_0000, …, 4120_0000`, size rows **0x800** |
+| `414A_0000` class | +0x100_0000 | size rows `0x800,0x800,0x400,0x400,0x400,0x400` |
+| control blocks | – | `4110_2600, 4110_4700…4110_9700` (KernelCtl block family) |
+
+This is the ground truth for the Ghidra layout gap in §5.5 (the program-RAM
+window blocks are missing from `setup_ghidra_layout.py`) and closes most of
+G8.3 open item 4 (kernel-substrate facts) statically; the RAM *size* rows
+need one probe to bind rows to window classes.
+
+### 9.3 Kernel object system (sdram1)
+
+- `KernelObjCreateSvc 0x6100_33C0`: vtable-proto `0x612C_51AC` + ctor
+  `0x6107_D526`; kernel instances are vtable objects.
+- **Boot handshake** `KernelIpcBootFireSvc 0x6101_C0DC`: four kernel-group
+  objects; per group `vtbl+0x64 (0, obj, msg-pool)` with pool words at
+  `0x610A_39F4 / 3B1C / 3798 / 3EEC`, then `vtbl+0x58 (obj, 0, 0x400,
+  0x2C00, 0)` (RAM cell window `0x400`, param block `0x2C00` = 11 KiB),
+  then `AssignBusySetLeg` + `IpcTxBytes` to Core 0. (HYPOTHESIS: the four
+  groups = the four DSP lanes/groups, 4201 boot msg.)
+- **Param dispatch** `KernelParamGateDispatch 0x6100_A960`:
+  `KernelObjTabDeref(grp, idx)` → param object, mode byte 0–8; modes 5–8
+  emit descriptors with **type 0x14** (`DescriptorTypeSet/SubIndexSet`).
+  Modes 2–4 fold a gate fire. This is the wire law G9.2 must reproduce.
+
+### 9.4 Naming pass (done)
+
+301 program starts labeled `KPROG_001..KPROG_301` (ordered by address,
+matching `docs/kernels/programs.json` after sort); 16 descriptor zones
+labeled `DSPSET_001..016`; `g_adDspWinBaseTab @ 0113_8184`.
+
+### 9.5 Remaining for G9.1 closure
+
+- MFX-type→KPROG rows: need the caller walk from `Efct*`/`Kit*` zones to
+  `DSPSET_*` tables (vtable indirection — decompilable, needs a dedicated
+  session; the 4 boot msg pools + `DspPset` record law are the entry
+  points).
+- Bind size rows to window classes (one G8.3 probe).

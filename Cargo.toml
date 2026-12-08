@@ -4,6 +4,7 @@ members = [
     "shared",
     "core0",
     "core1",
+    "dsp-model",
 ]
 exclude = ["xtask"]
 

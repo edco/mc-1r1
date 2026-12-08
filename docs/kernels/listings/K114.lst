@@ -1,0 +1,163 @@
+; KPROG_114 @ 0x611ab746
+; 838 words, 118 instructions: 118 decoded, 0 kept verbatim
+; status: exact 72, inferred 4, measured 42
+;
+st r5, [0221]@0 | ld r0, [0222]@1 | ld r1, [021f]@2
+mul r0, r0, #0@4:24 | mul r1, r1, #0@7:24 | ld r2, [0220]@0 | ld r3, [0221]@1
+mul r2, r2, #0@0:24 | mul r3, r3, #0@3:24
+mul r0, r0, #0@0:24 | mul r4, r0, #0@3:24
+mad r0, r1, #0@0:24 | mad r4, r1, #0@3:24
+mad r0, r2, #0@0:24 | mad r4, r2, #0@3:24
+mad r0, r3, #0@0:24 | mad r4, r3, #0@3:24
+st r0, [0214]@0 | st r4, [0215]@1
+ld r0, [2040]@0 | ld r4, [2041]@1
+ld r1, [0211]@0 | ld r5, [0212]@1 | ld r3, [c244]@2
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | ld r1, [0214]@2 | ld r5, [0215]@3 | ld r3, [c245]@4
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | ld r3, [c246]@2
+mul r0, r0, r3 | mul r4, r4, r3 | cond 0, 15, 8
+st r0, [2042]@0 | st r4, [2043]@1
+ld r0, [2044]@0 | ld r4, [2045]@1
+mul r0, r0, #0.707107@0:24 | mul r4, r4, #0.707107@3:24
+addxy r1, r0, r4 | addxy r2, r0, -r4
+st r1, [0274]@0 | st r2, [0277]@1
+ld r0, [0274]@0 | ld r3, [027e]@1 | ld r6, [c25b]@2
+ymacd r3, r6, r0 | ld r1, [0280]@0 | ld r2, [0281]@1
+mul r1, r1, #0@0:24
+mac_p1p2c2r r0, r3, #0@6:24, #0@1, r2, r1 | st r3, [027f]@1 | ld r4, [0282]@2
+mul r4, r4, #0.996094@2:24 | st r0, [0280]@0
+mac_p1p2c2 r0, r0, #0.998047@4:24, #-0.998047@7, r2, r4 | mov r7, #1.414@10:24 | ld r5, [c25c]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | st r0, [0281]@1 | st r0, [40b4]@2
+mov r7, #1.414@2:24 | ph_clamp r0, r3, -r5 | ld r5, [c25d]@0
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40b5]@1 | ld r4, [40b6]@2
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c25e]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40b7]@1 | ld r4, [40b8]@2 | st r1, [027d]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c25f]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40b9]@1 | ld r4, [40ba]@2 | st r1, [027a]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | ph_clamp r0, r3, -r5
+ph_clamp r1, r3, -r6 | ld r3, [40bb]@0 | ld r4, [40bc]@1 | st r1, [027b]@2
+.free @1 0x0008
+mac_p1w r5, r3, r0, r4, r1
+st r5, [027c]@0 | ld r0, [027d]@1 | ld r1, [027a]@2
+mul r0, r0, #0@4:24 | mul r1, r1, #0@7:24 | ld r2, [027b]@0 | ld r3, [027c]@1
+mul r2, r2, #0@0:24 | mul r3, r3, #0@3:24
+mul r0, r0, #0@0:24 | mul r4, r0, #0@3:24
+mad r0, r1, #0@0:24 | mad r4, r1, #0@3:24
+mad r0, r2, #0@0:24 | mad r4, r2, #0@3:24
+mad r0, r3, #0@0:24 | mad r4, r3, #0@3:24
+st r0, [0275]@0 | st r4, [0276]@1
+ld r0, [0277]@0 | ld r3, [0287]@1 | ld r6, [c260]@2
+ymacd r3, r6, r0 | ld r1, [0289]@0 | ld r2, [028a]@1
+mul r1, r1, #0@0:24
+mac_p1p2c2r r0, r3, #0@6:24, #0@1, r2, r1 | st r3, [0288]@1 | ld r4, [028b]@2
+mul r4, r4, #0.996094@2:24 | st r0, [0289]@0
+mac_p1p2c2 r0, r0, #0.998047@4:24, #-0.998047@7, r2, r4 | mov r7, #1.414@10:24 | ld r5, [c261]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | st r0, [028a]@1 | st r0, [40bd]@2
+mov r7, #1.414@2:24 | ph_clamp r0, r3, -r5 | ld r5, [c262]@0
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40be]@1 | ld r4, [40bf]@2
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c263]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40c0]@1 | ld r4, [40c1]@2 | st r1, [0286]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c264]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40c2]@1 | ld r4, [40c3]@2 | st r1, [0283]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | ph_clamp r0, r3, -r5
+ph_clamp r1, r3, -r6 | ld r3, [40c4]@0 | ld r4, [40c5]@1 | st r1, [0284]@2
+.free @1 0x0008
+mac_p1w r5, r3, r0, r4, r1
+st r5, [0285]@0 | ld r0, [0286]@1 | ld r1, [0283]@2
+mul r0, r0, #0@4:24 | mul r1, r1, #0@7:24 | ld r2, [0284]@0 | ld r3, [0285]@1
+mul r2, r2, #0@0:24 | mul r3, r3, #0@3:24
+mul r0, r0, #0@0:24 | mul r4, r0, #0@3:24
+mad r0, r1, #0@0:24 | mad r4, r1, #0@3:24
+mad r0, r2, #0@0:24 | mad r4, r2, #0@3:24
+mad r0, r3, #0@0:24 | mad r4, r3, #0@3:24
+st r0, [0278]@0 | st r4, [0279]@1
+ld r0, [2044]@0 | ld r4, [2045]@1
+ld r1, [0275]@0 | ld r5, [0276]@1 | ld r3, [c258]@2
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | ld r1, [0278]@2 | ld r5, [0279]@3 | ld r3, [c259]@4
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | ld r3, [c25a]@2
+mul r0, r0, r3 | mul r4, r4, r3 | cond 0, 15, 8
+st r0, [2046]@0 | st r4, [2047]@1
+ld r0, [2048]@0 | ld r4, [2049]@1
+mul r0, r0, #0.707107@0:24 | mul r4, r4, #0.707107@3:24
+addxy r1, r0, r4 | addxy r2, r0, -r4
+st r1, [02d8]@0 | st r2, [02db]@1
+ld r0, [02d8]@0 | ld r3, [02e2]@1 | ld r6, [c26f]@2
+ymacd r3, r6, r0 | ld r1, [02e4]@0 | ld r2, [02e5]@1
+mul r1, r1, #0@0:24
+mac_p1p2c2r r0, r3, #0@6:24, #0@1, r2, r1 | st r3, [02e3]@1 | ld r4, [02e6]@2
+mul r4, r4, #0.996094@2:24 | st r0, [02e4]@0
+mac_p1p2c2 r0, r0, #0.998047@4:24, #-0.998047@7, r2, r4 | mov r7, #1.414@10:24 | ld r5, [c270]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | st r0, [02e5]@1 | st r0, [40d6]@2
+mov r7, #1.414@2:24 | ph_clamp r0, r3, -r5 | ld r5, [c271]@0
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40d7]@1 | ld r4, [40d8]@2
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c272]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40d9]@1 | ld r4, [40da]@2 | st r1, [02e1]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c273]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40db]@1 | ld r4, [40dc]@2 | st r1, [02de]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | ph_clamp r0, r3, -r5
+ph_clamp r1, r3, -r6 | ld r3, [40dd]@0 | ld r4, [40de]@1 | st r1, [02df]@2
+.free @1 0x0008
+mac_p1w r5, r3, r0, r4, r1
+st r5, [02e0]@0 | ld r0, [02e1]@1 | ld r1, [02de]@2
+mul r0, r0, #0@4:24 | mul r1, r1, #0@7:24 | ld r2, [02df]@0 | ld r3, [02e0]@1
+mul r2, r2, #0@0:24 | mul r3, r3, #0@3:24
+mul r0, r0, #0@0:24 | mul r4, r0, #0@3:24
+mad r0, r1, #0@0:24 | mad r4, r1, #0@3:24
+mad r0, r2, #0@0:24 | mad r4, r2, #0@3:24
+mad r0, r3, #0@0:24 | mad r4, r3, #0@3:24
+st r0, [02d9]@0 | st r4, [02da]@1
+ld r0, [02db]@0 | ld r3, [02eb]@1 | ld r6, [c274]@2
+ymacd r3, r6, r0 | ld r1, [02ed]@0 | ld r2, [02ee]@1
+mul r1, r1, #0@0:24
+mac_p1p2c2r r0, r3, #0@6:24, #0@1, r2, r1 | st r3, [02ec]@1 | ld r4, [02ef]@2
+mul r4, r4, #0.996094@2:24 | st r0, [02ed]@0
+mac_p1p2c2 r0, r0, #0.998047@4:24, #-0.998047@7, r2, r4 | mov r7, #1.414@10:24 | ld r5, [c275]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | st r0, [02ee]@1 | st r0, [40df]@2
+mov r7, #1.414@2:24 | ph_clamp r0, r3, -r5 | ld r5, [c276]@0
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40e0]@1 | ld r4, [40e1]@2
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c277]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40e2]@1 | ld r4, [40e3]@2 | st r1, [02ea]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | mov r7, #1.414@4:24 | ph_clamp r0, r3, -r5 | ld r5, [c278]@1
+.free @1 0x0008
+mac_p1w2 r6, r5, r7, r7 | mul r5, r5, r7 | ph_clamp r1, r3, -r6 | ld r3, [40e4]@1 | ld r4, [40e5]@2 | st r1, [02e7]@3
+.free @1 0x0008
+mac_p1w r1, r3, r0, r4, r1 | ph_clamp r0, r3, -r5
+ph_clamp r1, r3, -r6 | ld r3, [40e6]@0 | ld r4, [40e7]@1 | st r1, [02e8]@2
+.free @1 0x0008
+mac_p1w r5, r3, r0, r4, r1
+st r5, [02e9]@0 | ld r0, [02ea]@1 | ld r1, [02e7]@2
+mul r0, r0, #0@4:24 | mul r1, r1, #0@7:24 | ld r2, [02e8]@0 | ld r3, [02e9]@1
+.words 1506 24a0 34e3 0000 0000

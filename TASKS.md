@@ -5,6 +5,8 @@ This index organizes all remaining `mc-1r1` implementation into **20 dependency-
 **Hardware-verified foundation already working on MC-101:**
 Core 0 + Core 1 boot, dual-window IPC (`StockQ`), 16×2 LCD (SPI Ch 7), Panel Sub-CPU RX + 100-ch LED TX (Ch 4), SD FAT32 + USB-MSC, Read-Only QSPI0 `RPG69_C0C`, 5-pin DIN MIDI (SCI Ch 6 @ 31,250 baud), USB-HS Composite CDC+MIDI, `rustc` → `s1cc` → BMC DSP microcode pipeline, Hardware PCM Wave ROM playback (`0x4118_4000`/`0x411C_C000`/`0x411C_0000`), and ERAM burst write/read (`0x4110_00E0`/`0x4110_00F8`/`0x4110_00E8`).
 
+**Gap roadmap (all 20 tasks below are Done):** the delta between these skeletons and observable MC-101 v1.82 behavior is indexed in [`TASKS-GAP.md`](TASKS-GAP.md) — 46 `G*` task specs under [`tasks-gap/`](tasks-gap/), with the same rules, laws, minefields, and vendor-oracle discipline.
+
 ---
 
 ## 0. Mandatory Rules, Design Laws & Hardware Minefields

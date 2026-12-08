@@ -163,6 +163,10 @@ pub struct PanelCh4 {
     in_sysex: bool,
     held_mask: u64,
     rx_bytes: u32,
+    /// Count of decoded RX words whose command kind is not modeled
+    /// (G8.4 census law: an unmodelled panel command must be visible on
+    /// device, never silently dropped; see `docs/PANEL_PROTOCOL.md` §3/§6).
+    rx_unmodelled: u32,
 }
 
 impl PanelCh4 {
@@ -175,6 +179,7 @@ impl PanelCh4 {
             in_sysex: false,
             held_mask: 0,
             rx_bytes: 0,
+            rx_unmodelled: 0,
         }
     }
 
@@ -470,8 +475,19 @@ impl PanelCh4 {
                     velocity: vel,
                 })
             }
-            _ => None,
+            // Kinds 0 (note gate), 5/6/9 (vendor-verified dead) and 0xA
+            // (sample send) + the default: counted, not silent
+            // (`App1_Main 0x0101_2F5C`; census tickets P1/P2, PANEL_PROTOCOL §3).
+            _ => {
+                self.rx_unmodelled += 1;
+                None
+            }
         }
+    }
+
+    /// Number of RX words dropped for lack of a modeled decode (G8.4).
+    pub fn rx_unmodelled(&self) -> u32 {
+        self.rx_unmodelled
     }
 }
 

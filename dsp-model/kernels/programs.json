@@ -1,0 +1,2727 @@
+[
+ {
+  "start": 1627981466,
+  "words": 838,
+  "instr": 185,
+  "frac": 0.865,
+  "sig": {}
+ },
+ {
+  "start": 1627986536,
+  "words": 838,
+  "instr": 184,
+  "frac": 0.902,
+  "sig": {}
+ },
+ {
+  "start": 1627989916,
+  "words": 838,
+  "instr": 195,
+  "frac": 0.897,
+  "sig": {}
+ },
+ {
+  "start": 1627996676,
+  "words": 838,
+  "instr": 209,
+  "frac": 0.895,
+  "sig": {}
+ },
+ {
+  "start": 1628018646,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628065966,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628094696,
+  "words": 838,
+  "instr": 18,
+  "frac": 0.889,
+  "sig": {
+   "mxm": 7,
+   "param": 1
+  }
+ },
+ {
+  "start": 1628099766,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628109906,
+  "words": 838,
+  "instr": 78,
+  "frac": 0.91,
+  "sig": {
+   "param": 44,
+   "mailbox": 110
+  }
+ },
+ {
+  "start": 1628114976,
+  "words": 838,
+  "instr": 77,
+  "frac": 0.857,
+  "sig": {
+   "param": 51,
+   "mailbox": 46
+  }
+ },
+ {
+  "start": 1628123426,
+  "words": 838,
+  "instr": 82,
+  "frac": 0.976,
+  "sig": {
+   "param": 39
+  }
+ },
+ {
+  "start": 1628170746,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628251866,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628304256,
+  "words": 838,
+  "instr": 241,
+  "frac": 0.963,
+  "sig": {}
+ },
+ {
+  "start": 1628316086,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628326226,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628339746,
+  "words": 838,
+  "instr": 49,
+  "frac": 0.857,
+  "sig": {
+   "param": 4,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1628344816,
+  "words": 838,
+  "instr": 7,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628368476,
+  "words": 838,
+  "instr": 173,
+  "frac": 1.0,
+  "sig": {
+   "param": 13
+  }
+ },
+ {
+  "start": 1628370166,
+  "words": 838,
+  "instr": 205,
+  "frac": 0.99,
+  "sig": {
+   "param": 14
+  }
+ },
+ {
+  "start": 1628371856,
+  "words": 838,
+  "instr": 170,
+  "frac": 0.953,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1628373546,
+  "words": 838,
+  "instr": 128,
+  "frac": 0.969,
+  "sig": {
+   "param": 7
+  }
+ },
+ {
+  "start": 1628383686,
+  "words": 838,
+  "instr": 3,
+  "frac": 1.0,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1628392136,
+  "words": 838,
+  "instr": 129,
+  "frac": 0.938,
+  "sig": {
+   "delay2": 11,
+   "param": 5
+  }
+ },
+ {
+  "start": 1628403966,
+  "words": 838,
+  "instr": 134,
+  "frac": 0.94,
+  "sig": {
+   "delay2": 13,
+   "param": 6
+  }
+ },
+ {
+  "start": 1628409036,
+  "words": 838,
+  "instr": 126,
+  "frac": 0.889,
+  "sig": {
+   "delay2": 24,
+   "param": 15
+  }
+ },
+ {
+  "start": 1628417486,
+  "words": 838,
+  "instr": 137,
+  "frac": 0.964,
+  "sig": {
+   "delay2": 24,
+   "param": 17
+  }
+ },
+ {
+  "start": 1628422556,
+  "words": 838,
+  "instr": 144,
+  "frac": 0.972,
+  "sig": {
+   "delay2": 25,
+   "param": 17
+  }
+ },
+ {
+  "start": 1628424246,
+  "words": 838,
+  "instr": 143,
+  "frac": 0.972,
+  "sig": {
+   "delay2": 28,
+   "param": 18
+  }
+ },
+ {
+  "start": 1628434386,
+  "words": 838,
+  "instr": 132,
+  "frac": 0.955,
+  "sig": {
+   "delay2": 2,
+   "param": 8
+  }
+ },
+ {
+  "start": 1628436076,
+  "words": 838,
+  "instr": 126,
+  "frac": 0.921,
+  "sig": {
+   "delay2": 2,
+   "param": 11
+  }
+ },
+ {
+  "start": 1628437766,
+  "words": 838,
+  "instr": 126,
+  "frac": 0.929,
+  "sig": {
+   "delay2": 4,
+   "param": 12
+  }
+ },
+ {
+  "start": 1628451286,
+  "words": 838,
+  "instr": 109,
+  "frac": 0.936,
+  "sig": {
+   "delay2": 10,
+   "param": 25
+  }
+ },
+ {
+  "start": 1628458046,
+  "words": 838,
+  "instr": 101,
+  "frac": 0.911,
+  "sig": {
+   "delay2": 10,
+   "param": 22
+  }
+ },
+ {
+  "start": 1628464806,
+  "words": 838,
+  "instr": 54,
+  "frac": 0.889,
+  "sig": {
+   "delay2": 5,
+   "param": 11
+  }
+ },
+ {
+  "start": 1628496916,
+  "words": 838,
+  "instr": 15,
+  "frac": 1.0,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1628500296,
+  "words": 838,
+  "instr": 23,
+  "frac": 1.0,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1628501986,
+  "words": 838,
+  "instr": 33,
+  "frac": 0.97,
+  "sig": {
+   "delay2": 2,
+   "param": 5
+  }
+ },
+ {
+  "start": 1628503676,
+  "words": 838,
+  "instr": 47,
+  "frac": 0.936,
+  "sig": {
+   "delay2": 2,
+   "param": 5
+  }
+ },
+ {
+  "start": 1628505366,
+  "words": 838,
+  "instr": 38,
+  "frac": 0.921,
+  "sig": {
+   "delay2": 2,
+   "param": 5
+  }
+ },
+ {
+  "start": 1628513816,
+  "words": 838,
+  "instr": 187,
+  "frac": 1.0,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1628515506,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628522266,
+  "words": 838,
+  "instr": 220,
+  "frac": 1.0,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1628527336,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.987,
+  "sig": {
+   "delay2": 14,
+   "param": 15
+  }
+ },
+ {
+  "start": 1628529026,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.975,
+  "sig": {
+   "delay2": 14,
+   "param": 15
+  }
+ },
+ {
+  "start": 1628534096,
+  "words": 838,
+  "instr": 156,
+  "frac": 0.942,
+  "sig": {
+   "delay2": 14,
+   "param": 14
+  }
+ },
+ {
+  "start": 1628535786,
+  "words": 838,
+  "instr": 158,
+  "frac": 0.987,
+  "sig": {
+   "delay2": 14,
+   "param": 15
+  }
+ },
+ {
+  "start": 1628540856,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.981,
+  "sig": {
+   "delay2": 14,
+   "param": 16
+  }
+ },
+ {
+  "start": 1628600006,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628601696,
+  "words": 838,
+  "instr": 28,
+  "frac": 0.964,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1628603386,
+  "words": 838,
+  "instr": 32,
+  "frac": 0.969,
+  "sig": {
+   "delay2": 3,
+   "param": 8
+  }
+ },
+ {
+  "start": 1628627046,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628633806,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628640566,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628647326,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628667606,
+  "words": 838,
+  "instr": 98,
+  "frac": 0.929,
+  "sig": {
+   "delay2": 2,
+   "param": 13
+  }
+ },
+ {
+  "start": 1628676056,
+  "words": 838,
+  "instr": 105,
+  "frac": 0.952,
+  "sig": {
+   "delay2": 1,
+   "param": 17
+  }
+ },
+ {
+  "start": 1628677746,
+  "words": 838,
+  "instr": 99,
+  "frac": 0.929,
+  "sig": {
+   "delay2": 1,
+   "param": 20
+  }
+ },
+ {
+  "start": 1628679436,
+  "words": 838,
+  "instr": 97,
+  "frac": 0.948,
+  "sig": {
+   "delay2": 1,
+   "param": 13
+  }
+ },
+ {
+  "start": 1628687886,
+  "words": 838,
+  "instr": 49,
+  "frac": 0.898,
+  "sig": {
+   "param": 2,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1628689576,
+  "words": 838,
+  "instr": 64,
+  "frac": 0.953,
+  "sig": {
+   "param": 3,
+   "sfu": 8
+  }
+ },
+ {
+  "start": 1628691266,
+  "words": 838,
+  "instr": 77,
+  "frac": 0.935,
+  "sig": {
+   "param": 3,
+   "sfu": 12
+  }
+ },
+ {
+  "start": 1628694646,
+  "words": 838,
+  "instr": 26,
+  "frac": 0.962,
+  "sig": {
+   "param": 2,
+   "sfu": 2
+  }
+ },
+ {
+  "start": 1628698026,
+  "words": 838,
+  "instr": 56,
+  "frac": 0.911,
+  "sig": {
+   "param": 2,
+   "sfu": 7
+  }
+ },
+ {
+  "start": 1628709856,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628723376,
+  "words": 838,
+  "instr": 94,
+  "frac": 0.872,
+  "sig": {
+   "param": 48
+  }
+ },
+ {
+  "start": 1628731826,
+  "words": 838,
+  "instr": 20,
+  "frac": 1.0,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1628733516,
+  "words": 838,
+  "instr": 41,
+  "frac": 0.976,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1628741966,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1628750416,
+  "words": 838,
+  "instr": 143,
+  "frac": 0.993,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1628752106,
+  "words": 838,
+  "instr": 148,
+  "frac": 0.993,
+  "sig": {
+   "param": 11
+  }
+ },
+ {
+  "start": 1628755486,
+  "words": 838,
+  "instr": 141,
+  "frac": 1.0,
+  "sig": {
+   "param": 9
+  }
+ },
+ {
+  "start": 1628779146,
+  "words": 838,
+  "instr": 91,
+  "frac": 0.989,
+  "sig": {
+   "delay2": 4,
+   "param": 10
+  }
+ },
+ {
+  "start": 1628799426,
+  "words": 838,
+  "instr": 93,
+  "frac": 0.968,
+  "sig": {
+   "delay2": 4,
+   "param": 10
+  }
+ },
+ {
+  "start": 1628826466,
+  "words": 838,
+  "instr": 87,
+  "frac": 0.931,
+  "sig": {
+   "delay2": 10,
+   "param": 12
+  }
+ },
+ {
+  "start": 1628836606,
+  "words": 838,
+  "instr": 87,
+  "frac": 0.943,
+  "sig": {
+   "delay2": 7,
+   "param": 13
+  }
+ },
+ {
+  "start": 1628843366,
+  "words": 838,
+  "instr": 86,
+  "frac": 0.907,
+  "sig": {
+   "delay2": 7,
+   "param": 11
+  }
+ },
+ {
+  "start": 1628867026,
+  "words": 838,
+  "instr": 100,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 6,
+   "param": 17
+  }
+ },
+ {
+  "start": 1628872096,
+  "words": 838,
+  "instr": 92,
+  "frac": 0.978,
+  "sig": {
+   "delay2": 5,
+   "param": 13
+  }
+ },
+ {
+  "start": 1628877166,
+  "words": 838,
+  "instr": 95,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 5,
+   "param": 15
+  }
+ },
+ {
+  "start": 1628880546,
+  "words": 838,
+  "instr": 94,
+  "frac": 0.989,
+  "sig": {
+   "delay2": 5,
+   "param": 13
+  }
+ },
+ {
+  "start": 1628882236,
+  "words": 838,
+  "instr": 99,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 8,
+   "param": 18
+  }
+ },
+ {
+  "start": 1628899136,
+  "words": 838,
+  "instr": 75,
+  "frac": 0.973,
+  "sig": {
+   "delay2": 2,
+   "param": 9
+  }
+ },
+ {
+  "start": 1628904206,
+  "words": 838,
+  "instr": 39,
+  "frac": 0.949,
+  "sig": {
+   "delay2": 2,
+   "param": 4
+  }
+ },
+ {
+  "start": 1628914346,
+  "words": 838,
+  "instr": 50,
+  "frac": 0.96,
+  "sig": {
+   "delay2": 2,
+   "param": 6
+  }
+ },
+ {
+  "start": 1628924486,
+  "words": 838,
+  "instr": 58,
+  "frac": 0.966,
+  "sig": {
+   "delay2": 2,
+   "param": 9
+  }
+ },
+ {
+  "start": 1628926176,
+  "words": 838,
+  "instr": 44,
+  "frac": 0.909,
+  "sig": {
+   "delay2": 2,
+   "param": 5
+  }
+ },
+ {
+  "start": 1628929556,
+  "words": 838,
+  "instr": 74,
+  "frac": 0.959,
+  "sig": {
+   "delay2": 2,
+   "param": 6
+  }
+ },
+ {
+  "start": 1628934626,
+  "words": 838,
+  "instr": 52,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 2,
+   "param": 6
+  }
+ },
+ {
+  "start": 1628944766,
+  "words": 838,
+  "instr": 30,
+  "frac": 0.9,
+  "sig": {
+   "delay2": 3,
+   "param": 4
+  }
+ },
+ {
+  "start": 1628946456,
+  "words": 838,
+  "instr": 56,
+  "frac": 0.893,
+  "sig": {
+   "delay2": 5,
+   "param": 4
+  }
+ },
+ {
+  "start": 1628959976,
+  "words": 838,
+  "instr": 56,
+  "frac": 0.911,
+  "sig": {
+   "delay2": 5,
+   "param": 4
+  }
+ },
+ {
+  "start": 1628990396,
+  "words": 838,
+  "instr": 71,
+  "frac": 0.915,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629008986,
+  "words": 838,
+  "instr": 40,
+  "frac": 1.0,
+  "sig": {
+   "param": 8
+  }
+ },
+ {
+  "start": 1629010676,
+  "words": 838,
+  "instr": 19,
+  "frac": 0.947,
+  "sig": {
+   "param": 8
+  }
+ },
+ {
+  "start": 1629015746,
+  "words": 838,
+  "instr": 57,
+  "frac": 0.982,
+  "sig": {
+   "param": 8
+  }
+ },
+ {
+  "start": 1629017436,
+  "words": 838,
+  "instr": 36,
+  "frac": 0.917,
+  "sig": {
+   "param": 8
+  }
+ },
+ {
+  "start": 1629024196,
+  "words": 838,
+  "instr": 33,
+  "frac": 0.97,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1629025886,
+  "words": 838,
+  "instr": 20,
+  "frac": 0.95,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1629046166,
+  "words": 838,
+  "instr": 7,
+  "frac": 1.0,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1629069826,
+  "words": 838,
+  "instr": 117,
+  "frac": 0.949,
+  "sig": {
+   "delay2": 4,
+   "param": 5,
+   "sfu": 4
+  }
+ },
+ {
+  "start": 1629073206,
+  "words": 838,
+  "instr": 115,
+  "frac": 0.957,
+  "sig": {
+   "delay2": 3,
+   "param": 7,
+   "sfu": 4
+  }
+ },
+ {
+  "start": 1629078276,
+  "words": 838,
+  "instr": 83,
+  "frac": 0.904,
+  "sig": {
+   "delay2": 9,
+   "param": 10
+  }
+ },
+ {
+  "start": 1629083346,
+  "words": 838,
+  "instr": 28,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629091796,
+  "words": 838,
+  "instr": 27,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629098556,
+  "words": 838,
+  "instr": 76,
+  "frac": 0.868,
+  "sig": {
+   "delay2": 4,
+   "param": 3,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1629100246,
+  "words": 838,
+  "instr": 24,
+  "frac": 0.875,
+  "sig": {
+   "delay2": 1,
+   "param": 1,
+   "sfu": 1
+  }
+ },
+ {
+  "start": 1629101936,
+  "words": 838,
+  "instr": 52,
+  "frac": 0.865,
+  "sig": {
+   "delay2": 3,
+   "param": 2,
+   "sfu": 3
+  }
+ },
+ {
+  "start": 1629107006,
+  "words": 838,
+  "instr": 58,
+  "frac": 0.879,
+  "sig": {
+   "delay2": 3,
+   "param": 2,
+   "sfu": 4
+  }
+ },
+ {
+  "start": 1629108696,
+  "words": 838,
+  "instr": 7,
+  "frac": 0.857,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1629118836,
+  "words": 838,
+  "instr": 152,
+  "frac": 1.0,
+  "sig": {
+   "param": 31
+  }
+ },
+ {
+  "start": 1629122216,
+  "words": 838,
+  "instr": 147,
+  "frac": 0.993,
+  "sig": {
+   "param": 30
+  }
+ },
+ {
+  "start": 1629128976,
+  "words": 838,
+  "instr": 150,
+  "frac": 1.0,
+  "sig": {
+   "param": 32
+  }
+ },
+ {
+  "start": 1629140806,
+  "words": 838,
+  "instr": 118,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 36,
+   "param": 26
+  }
+ },
+ {
+  "start": 1629142496,
+  "words": 838,
+  "instr": 119,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 36,
+   "param": 26
+  }
+ },
+ {
+  "start": 1629147566,
+  "words": 838,
+  "instr": 116,
+  "frac": 0.991,
+  "sig": {
+   "delay2": 36,
+   "param": 26
+  }
+ },
+ {
+  "start": 1629149256,
+  "words": 838,
+  "instr": 113,
+  "frac": 0.956,
+  "sig": {
+   "delay2": 28,
+   "param": 23
+  }
+ },
+ {
+  "start": 1629150946,
+  "words": 838,
+  "instr": 104,
+  "frac": 0.99,
+  "sig": {
+   "delay2": 33,
+   "param": 23
+  }
+ },
+ {
+  "start": 1629157706,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.962,
+  "sig": {
+   "param": 16
+  }
+ },
+ {
+  "start": 1629159396,
+  "words": 838,
+  "instr": 158,
+  "frac": 0.981,
+  "sig": {
+   "param": 16
+  }
+ },
+ {
+  "start": 1629164466,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.987,
+  "sig": {
+   "param": 16
+  }
+ },
+ {
+  "start": 1629166156,
+  "words": 838,
+  "instr": 151,
+  "frac": 0.94,
+  "sig": {
+   "param": 16
+  }
+ },
+ {
+  "start": 1629169536,
+  "words": 838,
+  "instr": 159,
+  "frac": 0.981,
+  "sig": {
+   "param": 16
+  }
+ },
+ {
+  "start": 1629171226,
+  "words": 838,
+  "instr": 142,
+  "frac": 0.972,
+  "sig": {
+   "param": 13
+  }
+ },
+ {
+  "start": 1629206716,
+  "words": 838,
+  "instr": 9,
+  "frac": 0.889,
+  "sig": {}
+ },
+ {
+  "start": 1629215166,
+  "words": 838,
+  "instr": 54,
+  "frac": 0.907,
+  "sig": {}
+ },
+ {
+  "start": 1629216856,
+  "words": 838,
+  "instr": 49,
+  "frac": 0.918,
+  "sig": {}
+ },
+ {
+  "start": 1629218546,
+  "words": 838,
+  "instr": 43,
+  "frac": 0.977,
+  "sig": {}
+ },
+ {
+  "start": 1629223616,
+  "words": 838,
+  "instr": 124,
+  "frac": 0.976,
+  "sig": {
+   "param": 13
+  }
+ },
+ {
+  "start": 1629235446,
+  "words": 838,
+  "instr": 124,
+  "frac": 0.976,
+  "sig": {
+   "param": 15
+  }
+ },
+ {
+  "start": 1629240516,
+  "words": 838,
+  "instr": 130,
+  "frac": 0.962,
+  "sig": {
+   "param": 14
+  }
+ },
+ {
+  "start": 1629252346,
+  "words": 838,
+  "instr": 22,
+  "frac": 0.955,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629254036,
+  "words": 838,
+  "instr": 61,
+  "frac": 0.967,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629257416,
+  "words": 838,
+  "instr": 57,
+  "frac": 0.982,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629259106,
+  "words": 838,
+  "instr": 14,
+  "frac": 0.929,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629260796,
+  "words": 838,
+  "instr": 48,
+  "frac": 0.938,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629264176,
+  "words": 838,
+  "instr": 46,
+  "frac": 0.978,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629272626,
+  "words": 838,
+  "instr": 68,
+  "frac": 0.897,
+  "sig": {
+   "delay2": 6,
+   "param": 22
+  }
+ },
+ {
+  "start": 1629297976,
+  "words": 838,
+  "instr": 11,
+  "frac": 1.0,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629308116,
+  "words": 838,
+  "instr": 68,
+  "frac": 0.912,
+  "sig": {
+   "delay2": 13,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629321636,
+  "words": 838,
+  "instr": 212,
+  "frac": 0.976,
+  "sig": {
+   "param": 25
+  }
+ },
+ {
+  "start": 1629326706,
+  "words": 838,
+  "instr": 234,
+  "frac": 0.987,
+  "sig": {
+   "param": 26
+  }
+ },
+ {
+  "start": 1629335156,
+  "words": 838,
+  "instr": 134,
+  "frac": 0.963,
+  "sig": {
+   "delay2": 14,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629336846,
+  "words": 838,
+  "instr": 143,
+  "frac": 0.944,
+  "sig": {
+   "delay2": 17,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629341916,
+  "words": 838,
+  "instr": 143,
+  "frac": 0.965,
+  "sig": {
+   "delay2": 15,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629390926,
+  "words": 838,
+  "instr": 136,
+  "frac": 0.949,
+  "sig": {
+   "delay2": 17,
+   "param": 15
+  }
+ },
+ {
+  "start": 1629394306,
+  "words": 838,
+  "instr": 129,
+  "frac": 0.984,
+  "sig": {
+   "delay2": 17,
+   "param": 22
+  }
+ },
+ {
+  "start": 1629402756,
+  "words": 838,
+  "instr": 140,
+  "frac": 0.979,
+  "sig": {
+   "delay2": 16,
+   "param": 17
+  }
+ },
+ {
+  "start": 1629404446,
+  "words": 838,
+  "instr": 135,
+  "frac": 0.97,
+  "sig": {
+   "delay2": 10,
+   "param": 18
+  }
+ },
+ {
+  "start": 1629406136,
+  "words": 838,
+  "instr": 132,
+  "frac": 0.985,
+  "sig": {
+   "delay2": 17,
+   "param": 22
+  }
+ },
+ {
+  "start": 1629411206,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629426416,
+  "words": 838,
+  "instr": 115,
+  "frac": 0.974,
+  "sig": {
+   "delay2": 9,
+   "param": 27
+  }
+ },
+ {
+  "start": 1629429796,
+  "words": 838,
+  "instr": 113,
+  "frac": 0.982,
+  "sig": {
+   "delay2": 9,
+   "param": 25
+  }
+ },
+ {
+  "start": 1629436556,
+  "words": 838,
+  "instr": 67,
+  "frac": 0.955,
+  "sig": {
+   "delay2": 3,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629443316,
+  "words": 838,
+  "instr": 2,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629445006,
+  "words": 838,
+  "instr": 34,
+  "frac": 1.0,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629453456,
+  "words": 838,
+  "instr": 64,
+  "frac": 0.984,
+  "sig": {
+   "delay2": 3,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629458526,
+  "words": 838,
+  "instr": 146,
+  "frac": 0.979,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629465286,
+  "words": 838,
+  "instr": 148,
+  "frac": 1.0,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629468666,
+  "words": 838,
+  "instr": 147,
+  "frac": 1.0,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629472046,
+  "words": 838,
+  "instr": 142,
+  "frac": 0.993,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629475426,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629478806,
+  "words": 838,
+  "instr": 193,
+  "frac": 0.943,
+  "sig": {
+   "delay2": 4,
+   "param": 16
+  }
+ },
+ {
+  "start": 1629480496,
+  "words": 838,
+  "instr": 169,
+  "frac": 0.947,
+  "sig": {
+   "delay2": 4,
+   "param": 14
+  }
+ },
+ {
+  "start": 1629485566,
+  "words": 838,
+  "instr": 193,
+  "frac": 0.938,
+  "sig": {
+   "delay2": 4,
+   "param": 14
+  }
+ },
+ {
+  "start": 1629488946,
+  "words": 838,
+  "instr": 95,
+  "frac": 0.958,
+  "sig": {
+   "delay2": 2,
+   "param": 9
+  }
+ },
+ {
+  "start": 1629492326,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629502466,
+  "words": 838,
+  "instr": 25,
+  "frac": 1.0,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629515986,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629522746,
+  "words": 838,
+  "instr": 140,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 6,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629531196,
+  "words": 838,
+  "instr": 142,
+  "frac": 0.972,
+  "sig": {
+   "delay2": 6,
+   "param": 10
+  }
+ },
+ {
+  "start": 1629534576,
+  "words": 838,
+  "instr": 136,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 6,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629549786,
+  "words": 838,
+  "instr": 101,
+  "frac": 0.97,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629551476,
+  "words": 838,
+  "instr": 105,
+  "frac": 0.981,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629554856,
+  "words": 838,
+  "instr": 102,
+  "frac": 0.922,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629558236,
+  "words": 838,
+  "instr": 108,
+  "frac": 0.963,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629581896,
+  "words": 838,
+  "instr": 108,
+  "frac": 0.88,
+  "sig": {
+   "param": 21
+  }
+ },
+ {
+  "start": 1629590346,
+  "words": 838,
+  "instr": 108,
+  "frac": 0.852,
+  "sig": {
+   "param": 24
+  }
+ },
+ {
+  "start": 1629602176,
+  "words": 838,
+  "instr": 190,
+  "frac": 0.995,
+  "sig": {
+   "param": 30
+  }
+ },
+ {
+  "start": 1629605556,
+  "words": 838,
+  "instr": 164,
+  "frac": 0.994,
+  "sig": {
+   "param": 36
+  }
+ },
+ {
+  "start": 1629608936,
+  "words": 838,
+  "instr": 164,
+  "frac": 1.0,
+  "sig": {
+   "param": 30
+  }
+ },
+ {
+  "start": 1629617386,
+  "words": 838,
+  "instr": 4,
+  "frac": 1.0,
+  "sig": {
+   "param": 1
+  }
+ },
+ {
+  "start": 1629620766,
+  "words": 838,
+  "instr": 31,
+  "frac": 0.968,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629622456,
+  "words": 838,
+  "instr": 41,
+  "frac": 0.878,
+  "sig": {
+   "delay2": 2,
+   "param": 4
+  }
+ },
+ {
+  "start": 1629627526,
+  "words": 838,
+  "instr": 6,
+  "frac": 1.0,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629629216,
+  "words": 838,
+  "instr": 15,
+  "frac": 1.0,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629634286,
+  "words": 838,
+  "instr": 72,
+  "frac": 0.986,
+  "sig": {
+   "delay2": 6,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629637666,
+  "words": 838,
+  "instr": 7,
+  "frac": 1.0,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629639356,
+  "words": 838,
+  "instr": 13,
+  "frac": 1.0,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629641046,
+  "words": 838,
+  "instr": 55,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 2,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629642736,
+  "words": 838,
+  "instr": 69,
+  "frac": 0.986,
+  "sig": {
+   "delay2": 4,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629644426,
+  "words": 838,
+  "instr": 75,
+  "frac": 0.973,
+  "sig": {
+   "delay2": 6,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629671466,
+  "words": 838,
+  "instr": 211,
+  "frac": 0.995,
+  "sig": {
+   "delay2": 12,
+   "param": 13
+  }
+ },
+ {
+  "start": 1629673156,
+  "words": 838,
+  "instr": 231,
+  "frac": 0.991,
+  "sig": {
+   "delay2": 12,
+   "param": 15
+  }
+ },
+ {
+  "start": 1629679916,
+  "words": 838,
+  "instr": 195,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 12,
+   "param": 15
+  }
+ },
+ {
+  "start": 1629681606,
+  "words": 838,
+  "instr": 40,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629684986,
+  "words": 838,
+  "instr": 69,
+  "frac": 0.913,
+  "sig": {
+   "delay2": 4,
+   "param": 5
+  }
+ },
+ {
+  "start": 1629688366,
+  "words": 838,
+  "instr": 12,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629691746,
+  "words": 838,
+  "instr": 42,
+  "frac": 0.976,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629696816,
+  "words": 838,
+  "instr": 11,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629701886,
+  "words": 838,
+  "instr": 75,
+  "frac": 0.947,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629703576,
+  "words": 838,
+  "instr": 62,
+  "frac": 0.952,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629705266,
+  "words": 838,
+  "instr": 50,
+  "frac": 0.9,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629706956,
+  "words": 838,
+  "instr": 41,
+  "frac": 0.951,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1629708646,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629712026,
+  "words": 838,
+  "instr": 82,
+  "frac": 0.89,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629715406,
+  "words": 838,
+  "instr": 70,
+  "frac": 0.943,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629717096,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629718786,
+  "words": 838,
+  "instr": 36,
+  "frac": 0.944,
+  "sig": {
+   "param": 4,
+   "sfu": 2
+  }
+ },
+ {
+  "start": 1629720476,
+  "words": 838,
+  "instr": 33,
+  "frac": 0.909,
+  "sig": {
+   "param": 4,
+   "sfu": 1
+  }
+ },
+ {
+  "start": 1629725546,
+  "words": 838,
+  "instr": 17,
+  "frac": 0.941,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629732306,
+  "words": 838,
+  "instr": 60,
+  "frac": 0.917,
+  "sig": {
+   "param": 6,
+   "sfu": 2
+  }
+ },
+ {
+  "start": 1629744136,
+  "words": 838,
+  "instr": 68,
+  "frac": 0.897,
+  "sig": {
+   "delay2": 5,
+   "param": 4
+  }
+ },
+ {
+  "start": 1629750896,
+  "words": 838,
+  "instr": 36,
+  "frac": 0.944,
+  "sig": {
+   "delay2": 2,
+   "param": 4
+  }
+ },
+ {
+  "start": 1629759346,
+  "words": 838,
+  "instr": 209,
+  "frac": 0.971,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1629761036,
+  "words": 838,
+  "instr": 234,
+  "frac": 0.974,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1629764416,
+  "words": 838,
+  "instr": 129,
+  "frac": 0.977,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629769486,
+  "words": 838,
+  "instr": 69,
+  "frac": 0.971,
+  "sig": {
+   "param": 5
+  }
+ },
+ {
+  "start": 1629772866,
+  "words": 838,
+  "instr": 42,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629774556,
+  "words": 838,
+  "instr": 47,
+  "frac": 0.957,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629779626,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1629783006,
+  "words": 838,
+  "instr": 112,
+  "frac": 0.929,
+  "sig": {
+   "delay2": 12,
+   "param": 11
+  }
+ },
+ {
+  "start": 1629786386,
+  "words": 838,
+  "instr": 114,
+  "frac": 0.921,
+  "sig": {
+   "delay2": 12,
+   "param": 11
+  }
+ },
+ {
+  "start": 1629789766,
+  "words": 838,
+  "instr": 120,
+  "frac": 0.942,
+  "sig": {
+   "delay2": 14,
+   "param": 11
+  }
+ },
+ {
+  "start": 1629794836,
+  "words": 838,
+  "instr": 117,
+  "frac": 0.957,
+  "sig": {
+   "delay2": 20,
+   "param": 10
+  }
+ },
+ {
+  "start": 1629798216,
+  "words": 838,
+  "instr": 117,
+  "frac": 0.966,
+  "sig": {
+   "delay2": 20,
+   "param": 12
+  }
+ },
+ {
+  "start": 1629801596,
+  "words": 838,
+  "instr": 8,
+  "frac": 0.875,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629806666,
+  "words": 838,
+  "instr": 89,
+  "frac": 0.966,
+  "sig": {
+   "param": 6,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1629808356,
+  "words": 838,
+  "instr": 93,
+  "frac": 0.925,
+  "sig": {
+   "param": 8,
+   "sfu": 8
+  }
+ },
+ {
+  "start": 1629810046,
+  "words": 838,
+  "instr": 94,
+  "frac": 1.0,
+  "sig": {
+   "param": 9,
+   "sfu": 8
+  }
+ },
+ {
+  "start": 1629811736,
+  "words": 838,
+  "instr": 92,
+  "frac": 0.967,
+  "sig": {
+   "param": 6,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1629816806,
+  "words": 838,
+  "instr": 88,
+  "frac": 0.966,
+  "sig": {
+   "param": 6,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1629825256,
+  "words": 838,
+  "instr": 91,
+  "frac": 0.945,
+  "sig": {
+   "param": 6,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1629828636,
+  "words": 838,
+  "instr": 95,
+  "frac": 1.0,
+  "sig": {
+   "param": 10,
+   "sfu": 8
+  }
+ },
+ {
+  "start": 1629843846,
+  "words": 838,
+  "instr": 15,
+  "frac": 0.933,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1629850606,
+  "words": 838,
+  "instr": 29,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 2,
+   "param": 4
+  }
+ },
+ {
+  "start": 1629852296,
+  "words": 838,
+  "instr": 43,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 2,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629860746,
+  "words": 838,
+  "instr": 39,
+  "frac": 1.0,
+  "sig": {
+   "delay2": 2,
+   "param": 4
+  }
+ },
+ {
+  "start": 1629864126,
+  "words": 838,
+  "instr": 68,
+  "frac": 0.971,
+  "sig": {
+   "delay2": 2,
+   "param": 6
+  }
+ },
+ {
+  "start": 1629881026,
+  "words": 838,
+  "instr": 127,
+  "frac": 0.969,
+  "sig": {
+   "delay2": 4,
+   "param": 11
+  }
+ },
+ {
+  "start": 1629884406,
+  "words": 838,
+  "instr": 129,
+  "frac": 0.953,
+  "sig": {
+   "delay2": 2,
+   "param": 8
+  }
+ },
+ {
+  "start": 1629908066,
+  "words": 838,
+  "instr": 110,
+  "frac": 0.873,
+  "sig": {
+   "delay2": 2,
+   "param": 8
+  }
+ },
+ {
+  "start": 1629914826,
+  "words": 838,
+  "instr": 107,
+  "frac": 0.897,
+  "sig": {
+   "delay2": 3,
+   "param": 8
+  }
+ },
+ {
+  "start": 1629918206,
+  "words": 838,
+  "instr": 110,
+  "frac": 0.882,
+  "sig": {
+   "delay2": 2,
+   "param": 8
+  }
+ },
+ {
+  "start": 1629924966,
+  "words": 838,
+  "instr": 105,
+  "frac": 0.857,
+  "sig": {
+   "delay2": 2,
+   "param": 15
+  }
+ },
+ {
+  "start": 1629928346,
+  "words": 838,
+  "instr": 101,
+  "frac": 0.851,
+  "sig": {
+   "delay2": 2,
+   "param": 12
+  }
+ },
+ {
+  "start": 1629933416,
+  "words": 838,
+  "instr": 102,
+  "frac": 0.873,
+  "sig": {
+   "delay2": 2,
+   "param": 13
+  }
+ },
+ {
+  "start": 1629936796,
+  "words": 838,
+  "instr": 103,
+  "frac": 0.874,
+  "sig": {
+   "delay2": 4,
+   "param": 12
+  }
+ },
+ {
+  "start": 1629940176,
+  "words": 838,
+  "instr": 105,
+  "frac": 0.857,
+  "sig": {
+   "delay2": 2,
+   "param": 15
+  }
+ },
+ {
+  "start": 1629941866,
+  "words": 838,
+  "instr": 119,
+  "frac": 0.874,
+  "sig": {
+   "delay2": 2,
+   "param": 11
+  }
+ },
+ {
+  "start": 1629963836,
+  "words": 838,
+  "instr": 46,
+  "frac": 0.913,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629967216,
+  "words": 838,
+  "instr": 63,
+  "frac": 0.921,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629970596,
+  "words": 838,
+  "instr": 81,
+  "frac": 0.901,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1629972286,
+  "words": 838,
+  "instr": 38,
+  "frac": 0.895,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1629985806,
+  "words": 838,
+  "instr": 114,
+  "frac": 0.991,
+  "sig": {
+   "param": 9
+  }
+ },
+ {
+  "start": 1629987496,
+  "words": 838,
+  "instr": 112,
+  "frac": 1.0,
+  "sig": {
+   "param": 9
+  }
+ },
+ {
+  "start": 1629990876,
+  "words": 838,
+  "instr": 109,
+  "frac": 0.991,
+  "sig": {
+   "param": 10
+  }
+ },
+ {
+  "start": 1630002706,
+  "words": 838,
+  "instr": 80,
+  "frac": 0.875,
+  "sig": {
+   "delay2": 69
+  }
+ },
+ {
+  "start": 1630036506,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630039886,
+  "words": 838,
+  "instr": 46,
+  "frac": 0.935,
+  "sig": {
+   "delay2": 22,
+   "param": 29
+  }
+ },
+ {
+  "start": 1630070306,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630077066,
+  "words": 838,
+  "instr": 86,
+  "frac": 0.93,
+  "sig": {
+   "delay2": 10,
+   "param": 2,
+   "sfu": 6
+  }
+ },
+ {
+  "start": 1630082136,
+  "words": 838,
+  "instr": 57,
+  "frac": 0.93,
+  "sig": {
+   "delay2": 6,
+   "param": 1,
+   "sfu": 4
+  }
+ },
+ {
+  "start": 1630095656,
+  "words": 838,
+  "instr": 43,
+  "frac": 0.977,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1630097346,
+  "words": 838,
+  "instr": 51,
+  "frac": 0.941,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1630099036,
+  "words": 838,
+  "instr": 56,
+  "frac": 0.946,
+  "sig": {
+   "param": 6
+  }
+ },
+ {
+  "start": 1630100726,
+  "words": 838,
+  "instr": 69,
+  "frac": 1.0,
+  "sig": {
+   "param": 8
+  }
+ },
+ {
+  "start": 1630104106,
+  "words": 838,
+  "instr": 15,
+  "frac": 1.0,
+  "sig": {
+   "param": 2
+  }
+ },
+ {
+  "start": 1630105796,
+  "words": 838,
+  "instr": 23,
+  "frac": 1.0,
+  "sig": {
+   "param": 3
+  }
+ },
+ {
+  "start": 1630110866,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630114246,
+  "words": 838,
+  "instr": 22,
+  "frac": 0.955,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1630115936,
+  "words": 838,
+  "instr": 74,
+  "frac": 1.0,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1630122696,
+  "words": 838,
+  "instr": 63,
+  "frac": 1.0,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1630129456,
+  "words": 838,
+  "instr": 52,
+  "frac": 1.0,
+  "sig": {
+   "param": 4
+  }
+ },
+ {
+  "start": 1630149736,
+  "words": 838,
+  "instr": 97,
+  "frac": 0.897,
+  "sig": {
+   "delay2": 68,
+   "param": 35
+  }
+ },
+ {
+  "start": 1630151426,
+  "words": 838,
+  "instr": 99,
+  "frac": 0.909,
+  "sig": {
+   "delay2": 68,
+   "param": 35
+  }
+ },
+ {
+  "start": 1630154806,
+  "words": 838,
+  "instr": 96,
+  "frac": 0.917,
+  "sig": {
+   "delay2": 76,
+   "param": 34
+  }
+ },
+ {
+  "start": 1630166636,
+  "words": 838,
+  "instr": 246,
+  "frac": 0.984,
+  "sig": {
+   "param": 12
+  }
+ },
+ {
+  "start": 1630170016,
+  "words": 838,
+  "instr": 274,
+  "frac": 0.989,
+  "sig": {
+   "param": 13
+  }
+ },
+ {
+  "start": 1630171706,
+  "words": 838,
+  "instr": 250,
+  "frac": 0.988,
+  "sig": {
+   "param": 13
+  }
+ },
+ {
+  "start": 1630188606,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630191986,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630195366,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630198746,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630202126,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630205506,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630208886,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630212266,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630235926,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630428586,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630830806,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630874746,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630878126,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630889956,
+  "words": 838,
+  "instr": 3,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630893336,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630898406,
+  "words": 838,
+  "instr": 4,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630932206,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630938966,
+  "words": 838,
+  "instr": 3,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630944036,
+  "words": 838,
+  "instr": 247,
+  "frac": 0.87,
+  "sig": {}
+ },
+ {
+  "start": 1630957556,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ },
+ {
+  "start": 1630977836,
+  "words": 838,
+  "instr": 1,
+  "frac": 1.0,
+  "sig": {}
+ }
+]

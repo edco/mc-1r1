@@ -1,0 +1,191 @@
+# Boot, Container & Distribution Contract (G9.4)
+
+The shipping contract for MC-1R1: what gets flashed, what lives on the SD
+card, what mc-101-boot does with them, and what mc-1r1 must satisfy on
+arrival. Status tags: **VERIFIED** = read from source/images with file:line;
+**GAP** = required by G9.4, not yet built. Companion specs: PLAN §2.1,
+`mc-101-re/docs/firmware_format_and_contents.md`, mc-101-boot
+(`../mc-101-boot/`).
+
+## 1. Distribution model (the requirement, VERIFIED framing)
+
+- Users flash the **four vendor files** (`RPG69_C0A/C0C/C1A/C1C`); the C0A
+  carries the **mc-101-boot patch**. mc-101-boot is delivered as a
+  copy/append patch over the stock encrypted C0A: stock ciphertext copied
+  verbatim, changed header bytes, the single 3DES-ECB hook block at
+  `0x78..0x7F`, the encrypted boot payload, updated 64-byte footer
+  (`../mc-101-boot/ROADMAP.md` §Clean-Room). The boot payload hooks stock
+  `App1_Main` at `0x6000_001C` (appended body at `0x6035_65B0`) **or** runs
+  standalone at `0x6000_0000` (`mc-101-boot/core0/src/main.rs:3-4`).
+- MC-1R1 ships as **two unencrypted binaries on SD** replacing C0A/C1A,
+  loaded by mc-101-boot before the stock chain. Factory data (C0C/C1C,
+  panel MCU) is never touched (never redistributed).
+- Chain: QSPI flash → BootROM/App0 → C0A (stock + mc-101-boot hook) →
+  boot payload runs (SD) → loads MC-1R1 C0A to `0x6000_0000` (+ C1A preload)
+  → jumps → mc-1r1 Core 0 → Core 1.
+
+## 2. C0A container law (VERIFIED both sides agree)
+
+96-byte header, payload, 64-byte footer. Fields pinned by matching the
+builder to the consumer:
+
+| offset | field | builder (mc-1r1 `xtask/src/main.rs`) | consumer (mc-101-boot `core0/src/main.rs:359-380`) |
+| :-- | :-- | :-- | :-- |
+| `+0x00` | name, `"App1_Main"` | `hdr[0..9]` (main.rs:443) | magic test `&data[0..9] == b"App1_Main"` |
+| `+0x44` | payload length | (header writer) | read, streams exactly `plen` bytes |
+| `+0x50` | payload CRC-32 (word 20) | `write_u32_le(hdr, 0x50, payload_crc)` (main.rs:454) | — (loader streams; integrity = footer CRC) |
+| `+0x54` | control word (word 21) = **`0` ⇒ unencrypted** | `C0A_CONTROL_NO_DECRYPT` (main.rs:455) | **`control != 0` → reject `"C0A ENCRYPTED"`** (main.rs:361-364) |
+| footer | CRC-32 + 48-byte build tag | (footer writer) | — |
+
+Load law (VERIFIED): payload → `0x6000_0000`, max `0x0080_0000` (8 MiB,
+`C0A_MAX_IMAGE_SIZE`, main.rs:64), minimum 64 bytes (main.rs:425); entry =
+`0x6000_0001` Thumb (main.rs:612). A **raw (headerless) binary** is also
+accepted — streamed to `0x6000_0000` as-is (main.rs:382-396). mc-1r1's
+Core 0 ELF links at `0x6000_0000` and its CRT0 reproduces the stock
+relocation (`ScatterLoadAndLaunchKernel 0x6000_0040` → ITCM `0x0100_0000`,
+`MSP`, `VTOR`, `KernelMainEntry` law, PLAN §2.1).
+
+## 3. C1A container law (VERIFIED)
+
+32-byte header + `"QSPI"` TOC at `+0x20` (the boot loader also accepts the
+TOC at `+0x00` — a container with no 32-byte header, `parse_and_stage_c1a`
+mc-101-boot/core0/src/c1a_stub.rs:150-153). TOC: count @TOC+8 (≤16 entries
+consumed), 32-byte entries `{name[16], file_off u32, len u32, ?, ?}` with
+**`file_off` TOC-relative** (c1a_stub.rs:163-169). Consumer constraints
+(VERIFIED, c1a_stub.rs:173-187):
+
+| file | load | size cap | note |
+| :-- | :-- | :-- | :-- |
+| `idm1.bin` | staging `0x6180_0000` (→ `0x0110_0000` per path, §5) | ≤ 256 KiB | vector table at base |
+| `sdram1.bin` | **directly to `0x6100_0000`** | ≤ `0x0070_0000` | entry `0x6100_0020` |
+
+Both must be present + in-bounds, else `"BAD C1A TOC"` (main.rs:501).
+Vendor checksum laws (PLAN §2.1): `sum16le` per file, IEEE CRC-32 + 48-byte
+build tag in the footer; mc-1r1 emits all of them (`xtask/src/main.rs:548-560`).
+
+`MC1R1.C1A` = the **compact SD image**: `RPG69_C1A_up.bin` trimmed after
+`sdram1.bin` (512-byte aligned), header + TOC layout unchanged
+(`xtask/src/main.rs:142-148`). mc-101-boot stages at most 5 MiB
+(`C1A_TEMP_MAX`, `0x61A0_0000`, c1a_stub.rs:21-22).
+
+## 4. SD layout & configuration (VERIFIED, mc-101-boot)
+
+- FAT volume on the SD card; boot reads **`/firmware/firmware.ini`**
+  (≤ 4096 B, main.rs:232-234).
+- ini schema (`shared/src/firmware_cfg.rs:315-380`): sections `[c0a]`,
+  `[c1a]`; keys `image` (alias `firmware`) = one container path, `patch` =
+  comma-separated list (≤ 4/core, `MAX_PATCHES_PER_CORE`), paths ≤ 96 chars,
+  `;` comments, values quoted or bare. Case-insensitive.
+- Shipping ini (the MC-1R1 configuration — name paths as shipped):
+  `[c0a] image = /firmware/mc1r1/MC1R1.C0A` +
+  `[c1a] image = /firmware/mc1r1/MC1R1.C1A` (file names free; the ini
+  pins them). Both SD images ship from `make package`: `MC1R1.C1A` is
+  the compact C1A (§3), `MC1R1.C0A` is the standard C0A container
+  (header + payload + footer, no padding to trim, byte-identical to
+  `RPG69_C0A_up.bin`; xtask main.rs:136, 156-157).
+
+## 5. Boot flow (VERIFIED, mc-101-boot/core0/src/main.rs:195-336, cited)
+
+1. Entry stub (64 B, main.rs:79-120): copy `.itcm` → `0x0100_0000`,
+   `.data` → `0x2000_0000`, zero `.bss`, enable FPU, jump to ITCM; full
+   32 MiB SDRAM free.
+2. Power init, DMAC0, LCD; banner `MC-101 BOOT v0.2`; panel probe 120 ms;
+   **MULTI_FX held → USB storage mode** (§8), else continue (main.rs:216-218).
+3. `CORE1_PRELOADED_MAGIC_ADDR` (`IPC_MBOX+0x0FF0`) cleared to 0
+   (main.rs:225).
+4. SD mount → FAT → ini. Missing card/ini/volume → skip everything,
+   silent vendor boot (main.rs:228-333 nesting).
+5. `[c0a] image` → §2 load law; failure ⇒ **fault halt** (§7).
+6. `[c0a] patch` MC1P applied over the loaded C0A (RAM patching,
+   main.rs:431-476); failure ⇒ fault halt.
+7. `[c1a]` dual path (main.rs:259-329):
+   - **stock Core 0** (`is_stock_app1()` byte-matching the three loader
+     `bl` sites at `0x600A_A528/A548/A56C`, c1a_stub.rs:29-43): stage
+     `idm1 → 0x6180_0000`, `sdram1 → 0x6100_0000`, patches →
+     `0x6160_0000`; install CAVE-02 (`0x602D_2B00`) trampolines that
+     swap the idm1 loader, skip the sdram1 loader (already staged), and
+     run the MC1P record stub right before the Core 1 release call
+     (c1a_stub.rs:198-274).
+   - **custom Core 0 (mc-1r1)**: copy staged `idm1` → `0x0110_0000`,
+     apply `[c1a]` patches, write `CORE1_PRELOADED_MAGIC = 0x4331_5344`
+     (`"C1SD"`) at `IPC_MBOX+0x0FF0` (main.rs:323-328).
+8. Handoff (main.rs:611-620): C0A from SD → jump `0x6000_0001`; else
+   stock path (`APP1_STOCK_PREINIT = 0x6000_0199`, then hook-return).
+9. mc-1r1 Core 0 boot reads the magic and **skips its own QSPI1
+   `load_core1()`** when `"C1SD"` is set (`core0/src/main.rs:1092-1093`,
+   `shared/src/memmap.rs:22-23`), then releases Core 1. **This magic
+   handshake is the boot-side IPC contract; it is VERIFIED implemented
+   on both sides.**
+
+## 6. MC1P v2 patch format (VERIFIED, shared/src/firmware_cfg.rs)
+
+16-byte header `{magic "MC1P", u16 version = 2, u16 record_count, u32
+flags, u32 crc32(=IEEE over the records)}`; records 8-byte header
+`{addr u32, len u16, kind u16}` + payload, 4-byte aligned (`Write` carries
+`expected_crc32` pre-image check). Kinds (firmware_cfg.rs:16-24):
+`Write 0` (verify `crc32_ieee(mem) == expected` then write), `Copy 1`,
+`Fill 2`, `WriteRaw 3` (free regions, no pre-image). Verification runs
+**before any target write** (`verify_mc1p` is read-only,
+firmware_cfg.rs:87-106); `Apply` only after clean verify. Patch files
+≤ 1 MiB staging (`STAGED_PATCH_MAX`); clean-room rule: patches never
+embed vendor bytes — target integrity = `expected_crc32` (ROADMAP §2).
+
+## 7. Recovery law (as-built, VERIFIED) — and the target (GAP)
+
+As-built (mc-101-boot today):
+
+| condition | behavior |
+| :-- | :-- |
+| no SD / no FAT vol / no ini | silent vendor boot (step 4) |
+| `[c0a]`/`[c1a]` image missing, corrupt, encrypted, oversize, bad TOC | **LCD error + `fault_halt`** (main.rs:636-649: show, then safe-shutdown on power tick) — **no automatic vendor fallback once an image is configured** |
+| MC1P verify/apply failure | same fault halt (`ERR: C0A PATCH …` family, main.rs:246-320) |
+| power cut at any stage | next boot clean: SD is read-only at boot, staged targets are RAM; flash untouched |
+
+Target additions (G9.4 req. 4, **GAP**, device-tested): N-consecutive-
+failure latch to vendor boot with a user gesture to re-arm; logged reason
+on the console once mc-1r1 Core 0 runs (G8.2 logstream); the halt-on-error
+law must be recorded in the user docs (it is a deliberate fail-loud: a
+configured image that fails is a support case, not a silent downgrade).
+
+## 8. Co-existence (VERIFIED law)
+
+mc-101-boot owns the SD **only before handoff**; runtime storage-mode MSC
+(G7.4) runs inside mc-1r1 Core 0 with the same card. The overlap window is
+zero: boot never writes the card; MSC mode is entered **only** by the
+MULTI_FX boot gesture (main.rs:216) → USB MSC `0x0582:0x022C`
+`"Roland MC-101 BOOT"` (main.rs:704-707), which then quiesces the card on
+shutdown (`STORAGE_QUIESCED`, main.rs:699-700, 672-677). Our FAT driver
+exists only after handoff; the boot-time window ends at the jump.
+
+## 9. Factory-data dependency contract (G9.4 req. 6)
+
+MC-1R1 assumes flashed C0C/C1C (tones, kits, wave tables) reached through
+the QSPI1 TOC census (`shared/src/qspi_toc.rs`); the panel MCU firmware
+lives outside our containers (vendor C1A/DD01x family, §1). Boot-side rule
+to encode: **never proceed to audio with an unloaded asset set** — census
+check, vendor-equivalent failure display (no audio init) when
+foreign/missing (device gate, G9.4 acceptance).
+
+## 10. Version & build tag
+
+Footer carries the 48-byte build tag (both containers, emitted + verified
+by `xtask`, §2/§3); the boot banner is `MC-101 BOOT v0.2`
+(main.rs:208). **GAP:** `make package` should stamp the mc-1r1 git sha into
+the build tags; the Core 0 console banner + DISPLAY version screen read
+them back after handoff (G9.4 acceptance).
+
+## 11. Open items (roll-up of the GAPs above)
+
+1. ~~`MC1R1.C0A` SD image builder in `xtask package`~~ — **done
+   2026-12-08**: `xtask` package step now writes `MC1R1.C0A`
+   (byte-identical to the verified C0A container, main.rs:136/156-157).
+2. `xtask validate-dist` host validator + negative fixtures (bad CRC,
+   TOC off-by-0x20, oversized, control-word ≠ 0) — G9.4 req. 2.
+3. Recovery latch (N-failure) design + device matrix (G9.4 reqs. 3–4;
+   §7 target rows).
+4. Git-sha build tags + version screens (G9.4 req. 1).
+5. Boot matrix on device: ≥ 6 SD cards, 100 power-on cycles, boot time,
+   G8.2 §1 SD-load column (device gates; rig session).
+6. Pin this contract against the mc-101-boot release cited here
+   (`../mc-101-boot`, payload v0.2): file names/paths/flags verified §4–5
+   — review at each boot release.

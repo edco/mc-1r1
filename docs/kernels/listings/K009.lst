@@ -1,0 +1,141 @@
+; KPROG_009 @ 0x610afc52
+; 838 words, 78 instructions: 71 decoded, 7 kept verbatim
+; status: exact 62, measured 9, raw 7
+;
+ymsubd r2, r3, r2 | ymsubd r6, r3, r6 | st r1, [2206]@0 | st r5, [2216]@1 | ld r0, [21c7]@2 | ld r4, [21d7]@3 | ld r7, [c1b4]@4
+ymsubd r0, r7, r0 | ymsubd r4, r7, r4 | st r2, [2226]@0 | st r6, [2236]@1 | ld r1, [2207]@2 | ld r5, [2217]@3
+ymacd r1, r7, r0 | ymacd r5, r7, r4 | ld r2, [21e7]@0 | ld r6, [21f7]@1
+ymsubd r2, r7, r2 | ymsubd r6, r7, r6 | st r1, [2207]@0 | st r5, [2217]@1 | ld r0, [21c8]@2 | ld r4, [21d8]@3 | ld r3, [c1ad]@4
+ymsubd r0, r3, r0 | ymsubd r4, r3, r4 | st r2, [2227]@0 | st r6, [2237]@1 | ld r1, [2208]@2 | ld r5, [2218]@3
+ymacd r1, r3, r0 | ymacd r5, r3, r4 | ld r2, [21e8]@0 | ld r6, [21f8]@1
+ymsubd r2, r3, r2 | ymsubd r6, r3, r6 | st r1, [2208]@0 | st r5, [2218]@1 | ld r0, [21c9]@2 | ld r4, [21d9]@3 | ld r7, [c1ae]@4
+ymsubd r0, r7, r0 | ymsubd r4, r7, r4 | st r2, [2228]@0 | st r6, [2238]@1 | ld r1, [2209]@2 | ld r5, [2219]@3
+ymacd r1, r7, r0 | ymacd r5, r7, r4 | ld r2, [21e9]@0 | ld r6, [21f9]@1
+ymsubd r2, r7, r2 | ymsubd r6, r7, r6 | st r1, [2209]@0 | st r5, [2219]@1 | ld r0, [21ca]@2 | ld r4, [21da]@3 | ld r3, [c1af]@4
+ymsubd r0, r3, r0 | ymsubd r4, r3, r4 | st r2, [2229]@0 | st r6, [2239]@1 | ld r1, [220a]@2 | ld r5, [221a]@3
+ymacd r1, r3, r0 | ymacd r5, r3, r4 | ld r2, [21ea]@0 | ld r6, [21fa]@1
+ymsubd r2, r3, r2 | ymsubd r6, r3, r6 | st r1, [220a]@0 | st r5, [221a]@1 | ld r0, [21cb]@2 | ld r4, [21db]@3 | ld r7, [c1b0]@4
+ymsubd r0, r7, r0 | ymsubd r4, r7, r4 | st r2, [222a]@0 | st r6, [223a]@1 | ld r1, [220b]@2 | ld r5, [221b]@3
+ymacd r1, r7, r0 | ymacd r5, r7, r4 | ld r2, [21eb]@0 | ld r6, [21fb]@1
+ymsubd r2, r7, r2 | ymsubd r6, r7, r6 | st r1, [220b]@0 | st r5, [221b]@1 | ld r0, [21cc]@2 | ld r4, [21dc]@3 | ld r3, [c1b1]@4
+ymsubd r0, r3, r0 | ymsubd r4, r3, r4 | st r2, [222b]@0 | st r6, [223b]@1 | ld r1, [220c]@2 | ld r5, [221c]@3
+ymacd r1, r3, r0 | ymacd r5, r3, r4 | ld r2, [21ec]@0 | ld r6, [21fc]@1
+ymsubd r2, r3, r2 | ymsubd r6, r3, r6 | st r1, [220c]@0 | st r5, [221c]@1 | ld r0, [21cd]@2 | ld r4, [21dd]@3 | ld r7, [c1b2]@4
+ymsubd r0, r7, r0 | ymsubd r4, r7, r4 | st r2, [222c]@0 | st r6, [223c]@1 | ld r1, [220d]@2 | ld r5, [221d]@3
+ymacd r1, r7, r0 | ymacd r5, r7, r4 | ld r2, [21ed]@0 | ld r6, [21fd]@1
+ymsubd r2, r7, r2 | ymsubd r6, r7, r6 | st r1, [220d]@0 | st r5, [221d]@1 | ld r0, [21ce]@2 | ld r4, [21de]@3 | ld r3, [c1b3]@4
+ymsubd r0, r3, r0 | ymsubd r4, r3, r4 | st r2, [222d]@0 | st r6, [223d]@1 | ld r1, [220e]@2 | ld r5, [221e]@3
+ymacd r1, r3, r0 | ymacd r5, r3, r4 | ld r2, [21ee]@0 | ld r6, [21fe]@1
+ymsubd r2, r3, r2 | ymsubd r6, r3, r6 | st r1, [220e]@0 | st r5, [221e]@1 | ld r0, [21cf]@2 | ld r4, [21df]@3 | ld r7, [c1b4]@4
+ymsubd r0, r7, r0 | ymsubd r4, r7, r4 | st r2, [222e]@0 | st r6, [223e]@1 | ld r1, [220f]@2 | ld r5, [221f]@3
+ymacd r1, r7, r0 | ymacd r5, r7, r4 | ld r2, [21ef]@0 | ld r6, [21ff]@1
+ymsubd r2, r7, r2 | ymsubd r6, r7, r6 | st r1, [220f]@0 | st r5, [221f]@1 | ld r0, [2200]@2 | ld r3, [c097]@3 | ld r4, [2210]@4
+.class 0x05c6
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r6 | ld r2, [000b]@2 | ld r3, [c0b7]@3 | ld r6, [2244]@4 | st r4, [2242]@5
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r2, r3, r0 | mac_p1 r4, r6, r3, r4 | ld r7, [c0d7]@2
+mul r2, r2, r7 | mul r6, r6, r7 | ld r3, [c0c7]@0 | st r0, [000a]@1 | st r4, [2243]@2
+ymacd r0, r3, r2 | ymacd r4, r3, r6 | ld r1, [000c]@0 | ld r7, [c0e7]@1 | ld r5, [2245]@2
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r4 | ld r2, [0012]@2 | ld r3, [0010]@3 | ld r1, [c0f7]@4
+.class 0x047c
+.free @1 0x0008
+.free @1 0x0009
+mac_p1p2c0 r6, r6, r6, r7 | mac_p1 r4, r4, #0.5@4:16, -r6 | ld r3, [000e]@3 | st r3, [000f]@4 | ld r7, [2247]@5 | st r4, [2246]@6
+mac_p1 r0, r3, #0.5@4:16, r0 | mac_p1 r4, r7, #0.5@6:16, r4 | ld r3, [000f]@4 | ld r5, [c107]@5 | st r6, [2248]@6
+ymacd r0, r5, -r3 | ymacd r4, r5, -r6 | ld r6, [224b]@0
+.free @1 0x0008
+.free @1 0x0009
+.free @2 0x0008
+.free @2 0x0009
+mac_p1p2c0 r1, r0, r0, r2 | mac_p1p2c0 r5, r4, r4, r6 | ld r0, [000d]@2 | ld r3, [c117]@3 | ld r4, [2246]@4
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | st r1, [0011]@2 | ld r3, [c087]@3 | st r5, [224a]@4
+mul r0, r0, r3 | mul r4, r4, r3 | ld r7, [c077]@0
+mul r0, r0, r7 | mul r4, r4, r7 | ld r1, [2200]@0 | st r0, [2240]@1 | ld r5, [2210]@2 | st r4, [2241]@3
+.free @1 0x0008
+.free @1 0x000f
+.free @2 0x0008
+.free @2 0x000f
+mac_p1p2wp2c0 r1, r1, r1, r0 | mac_p1p2wp2c0 r5, r5, r5, r4 | ld r0, [2201]@2 | ld r3, [c098]@3 | ld r4, [2211]@4
+.class 0x05c6
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r6 | ld r2, [0015]@2 | ld r3, [c0b8]@3 | ld r6, [2250]@4 | st r4, [224e]@5
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r2, r3, r0 | mac_p1 r4, r6, r3, r4 | ld r7, [c0d8]@2
+mul r2, r2, r7 | mul r6, r6, r7 | ld r3, [c0c8]@0 | st r0, [0014]@1 | st r4, [224f]@2
+ymacd r0, r3, r2 | ymacd r4, r3, r6 | ld r1, [0016]@0 | ld r7, [c0e8]@1 | ld r5, [2251]@2
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r4 | ld r2, [001c]@2 | ld r3, [001a]@3 | ld r1, [c0f8]@4
+.class 0x047c
+.free @1 0x0008
+.free @1 0x0009
+mac_p1p2c0 r6, r6, r6, r7 | mac_p1 r4, r4, #0.5@4:16, -r6 | ld r3, [0018]@3 | st r3, [0019]@4 | ld r7, [2253]@5 | st r4, [2252]@6
+mac_p1 r0, r3, #0.5@4:16, r0 | mac_p1 r4, r7, #0.5@6:16, r4 | ld r3, [0019]@4 | ld r5, [c108]@5 | st r6, [2254]@6
+ymacd r0, r5, -r3 | ymacd r4, r5, -r6 | ld r6, [2257]@0
+.free @1 0x0008
+.free @1 0x0009
+.free @2 0x0008
+.free @2 0x0009
+mac_p1p2c0 r1, r0, r0, r2 | mac_p1p2c0 r5, r4, r4, r6 | ld r0, [0017]@2 | ld r3, [c118]@3 | ld r4, [2252]@4
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | st r1, [001b]@2 | ld r3, [c088]@3 | st r5, [2256]@4
+mul r0, r0, r3 | mul r4, r4, r3 | ld r7, [c078]@0
+mul r0, r0, r7 | mul r4, r4, r7 | ld r1, [2201]@0 | st r0, [224c]@1 | ld r5, [2211]@2 | st r4, [224d]@3
+.free @1 0x0008
+.free @1 0x000f
+.free @2 0x0008
+.free @2 0x000f
+mac_p1p2wp2c0 r1, r1, r1, r0 | mac_p1p2wp2c0 r5, r5, r5, r4 | ld r0, [2202]@2 | ld r3, [c099]@3 | ld r4, [2212]@4
+.class 0x05c6
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r6 | ld r2, [001f]@2 | ld r3, [c0b9]@3 | ld r6, [225c]@4 | st r4, [225a]@5
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r2, r3, r0 | mac_p1 r4, r6, r3, r4 | ld r7, [c0d9]@2
+mul r2, r2, r7 | mul r6, r6, r7 | ld r3, [c0c9]@0 | st r0, [001e]@1 | st r4, [225b]@2
+ymacd r0, r3, r2 | ymacd r4, r3, r6 | ld r1, [0020]@0 | ld r7, [c0e9]@1 | ld r5, [225d]@2
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r4 | ld r2, [0026]@2 | ld r3, [0024]@3 | ld r1, [c0f9]@4
+.class 0x047c
+.free @1 0x0008
+.free @1 0x0009
+mac_p1p2c0 r6, r6, r6, r7 | mac_p1 r4, r4, #0.5@4:16, -r6 | ld r3, [0022]@3 | st r3, [0023]@4 | ld r7, [225f]@5 | st r4, [225e]@6
+mac_p1 r0, r3, #0.5@4:16, r0 | mac_p1 r4, r7, #0.5@6:16, r4 | ld r3, [0023]@4 | ld r5, [c109]@5 | st r6, [2260]@6
+ymacd r0, r5, -r3 | ymacd r4, r5, -r6 | ld r6, [2263]@0
+.free @1 0x0008
+.free @1 0x0009
+.free @2 0x0008
+.free @2 0x0009
+mac_p1p2c0 r1, r0, r0, r2 | mac_p1p2c0 r5, r4, r4, r6 | ld r0, [0021]@2 | ld r3, [c119]@3 | ld r4, [225e]@4
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r3, r0 | mac_p1 r4, r5, r3, r4 | st r1, [0025]@2 | ld r3, [c089]@3 | st r5, [2262]@4
+mul r0, r0, r3 | mul r4, r4, r3 | ld r7, [c079]@0
+mul r0, r0, r7 | mul r4, r4, r7 | ld r1, [2202]@0 | st r0, [2258]@1 | ld r5, [2212]@2 | st r4, [2259]@3
+.free @1 0x0008
+.free @1 0x000f
+.free @2 0x0008
+.free @2 0x000f
+mac_p1p2wp2c0 r1, r1, r1, r0 | mac_p1p2wp2c0 r5, r5, r5, r4 | ld r0, [2203]@2 | ld r3, [c09a]@3 | ld r4, [2213]@4
+.class 0x05c6
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r1, r7, r0 | mac_p1 r4, r5, r7, r6 | ld r2, [0029]@2 | ld r3, [c0ba]@3 | ld r6, [2268]@4 | st r4, [2266]@5
+.free @1 0x0008
+.free @2 0x0008
+mac_p1 r0, r2, r3, r0 | mac_p1 r4, r6, r3, r4 | ld r7, [c0da]@2
+mul r2, r2, r7 | mul r6, r6, r7 | ld r3, [c0ca]@0 | st r0, [0028]@1 | st r4, [2267]@2
+ymacd r0, r3, r2 | ymacd r4, r3, r6 | ld r1, [002a]@0 | ld r7, [c0ea]@1 | ld r5, [2269]@2
+.words 8f0b 044f 454f 2fe4 3fe6 1fe8 0000 0004 0030 002e

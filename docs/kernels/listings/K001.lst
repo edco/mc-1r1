@@ -1,0 +1,214 @@
+; KPROG_001 @ 0x6109069a
+; 838 words, 185 instructions: 160 decoded, 25 kept verbatim
+; status: exact 88, fitted 6, measured 66, raw 25
+;
+.class 0x0718
+st r6, [001e]@0 | st r7, [001f]@1 | ld r6, [e060]@2 | ld r7, [e061]@3
+st r6, [0020]@0 | st r7, [0021]@1 | ld r6, [e062]@2 | ld r7, [e063]@3
+st r6, [0022]@0 | st r7, [0023]@1 | ld r6, [e064]@2 | ld r7, [e065]@3
+st r6, [0024]@0 | st r7, [0025]@1 | ld r6, [e066]@2 | ld r7, [e067]@3
+st r6, [0026]@0 | st r7, [0027]@1 | ld r6, [e068]@2 | ld r7, [e069]@3
+st r6, [0028]@0 | st r7, [0029]@1 | ld r6, [e06a]@2 | ld r7, [e06b]@3
+.class 0x0718
+st r6, [002c]@0 | st r7, [002d]@1 | ld r6, [e060]@2 | ld r7, [e061]@3
+cond 0, 4, 15 | st r6, [002e]@0 | st r7, [002f]@1 | ld r6, [e062]@2
+cond 0, 4, 15 | st r6, [0030]@0
+cond 0, 4, 15
+cond 0, 4, 15
+ld r1, [e064]@0
+cmp r1, r0, #0@0:16 | setflags 3, 1
+.class 0x0060
+addxy r1, r1, #0.03418@0:16 | addxy r1, r1, #0.03516@2:16 | cond 12, 1, 2
+.class 0x0060
+st r2, [0047]@0
+.class 0x00f0
+addxy r3, r2, #0.03027344@0:16 | cmp r4, r0, #-1@2:16 | ld r5, [e066]@2 | setflags 4, 2
+.class 0x0170
+.class 0x01f0
+mov r5, r6 | cond 16, 1, 0
+cmp r5, r0, -r6 | setflags 3, 1
+.class 0x0000
+mov r7, r6 | cond 12, 1, 0
+.class 0x00f0
+.class 0x00f0
+addxy r3, r2, #0.033203125@0:16 | cmp r4, r0, #-1@2:16 | ld r5, [e068]@2 | setflags 4, 2
+.class 0x0170
+.class 0x01f0
+mov r5, r6 | cond 16, 1, 0
+cmp r5, r0, -r6 | setflags 3, 1
+.class 0x0000
+mov r7, r6 | cond 12, 1, 0
+.class 0x00f0
+mov r7, #511@0:16 | ld r4, [000f]@1
+cmp r4, r0, -r7 | setflags 3, 1
+mov r6, #0@0:16
+mov r6, #6.104e-05@0:16 | cond 12, 1, 0
+.class 0x00e8
+st r0, [000f]@0 | ld r3, [000e]@1
+mov r4, r0 | st r0, [000d]@0
+.slot @0 41dc
+cond 0, 10, 0
+ld r1, [000d]@0 | ld r2, [a013]@1
+st r3, [000e]@0 | st r4, [000f]@1
+st r1, [000d]@0 | ld r6, [0006]@1
+cmp r6, r0, #0@0:16 | setflags 3, 1
+mov r6, #0.0001221@0:16 | mov r7, #0.0001221@2:16
+jmp .+66@0 | cond 12, 1, 0
+st r6, [0050]@0 | st r7, [004f]@1
+mov r7, #0.000244141@0:16 | ld r6, [0005]@1
+cmp r6, r0, #0@0:16 | ld r3, [000a]@1 | ld r1, [0003]@2 | setflags 3, 1
+mov r2, #6.104e-05@0:16 | mov r5, #0@2:16 | cmp r3, r0, -r7 | setflags 4, 3
+cond 12, 1, 2 | st r5, [000c]@0 | ld r5, [000c]@1
+.class 0x00b0
+mul r5, r0, r2 | ld r0, [0007]@0 | ld r7, [e021]@1
+.class 0x0058
+.class 0x0000
+jmp .+24@0 | cond !17, 1, 0
+st r7, [000c]@0
+mov r1, #0@0:16 | jmp .+12@1 | ld r3, [0004]@2 | st r0, [0008]@3
+st r3, [000a]@0 | st r1, [0003]@1
+mov r6, #0.000244141@0:16 | ld r3, [000a]@1 | ld r1, [0003]@2
+cmp r3, r0, -r6 | setflags 3, 1
+addxy r6, r3, -r6
+jmp .+61@0 | cond 13, 1, 0
+.class 0x0000
+.class 0x0058
+.class 0x0000
+mov r3, #0@0:16 | mov r7, #0.00018311@2:16 | ld r0, [e069]@2
+.slot @0 42bb
+cond 0, 10, 0 | st r3, [0009]@1 | st r7, [0050]@2
+ld r1, [000d]@0
+mul r4, r0, r1 | jmp .+45@0 | ld r1, [0003]@1
+st r4, [004d]@0
+.class 0x0160
+mov r4, #0@0:16 | mov r6, #0@2:16 | bic r7, r1, #6.104e-05@4:16
+.class 0x02f0
+ph_add r3, r3, r7 | st r6, [0009]@0
+mov r6, #0@0:16 | jmp .+155@1 | ld r4, [e06d]@2
+mov r5, r4 | mov r2, r6 | st r6, [0009]@0
+.class 0x0058
+.class 0x0000
+mov r6, #0.00018311@0:16 | jmp .+73@1
+addxy r6, r3, -r6
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e060]@1 | ld r6, [0000]@2
+addxy r2, r2, r6 | ld r4, [e069]@0
+cmp r2, r0, #-1@0:16 | setflags 3, 1
+ld r5, [e06a]@0
+jmp .+9@0 | cond !13, 1, 0
+mov r7, #6.104e-05@0:16 | ld r6, [000d]@1
+jmp .+108@0
+.class 0x0000
+.class 0x00b0
+mul r5, r5, r6 | ph_add r3, r3, r7
+st r5, [004d]@0
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e061]@1 | ld r6, [0001]@2
+addxy r2, r2, r6 | ld r4, [e06a]@0
+jmp .+85@0 | ld r5, [e06b]@1
+.class 0x0000
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e062]@1 | ld r6, [0001]@2
+addxy r2, r2, r6 | ld r4, [e06b]@0
+jmp .+68@0 | ld r5, [e06c]@1
+.class 0x0000
+ld r7, [0006]@0
+.class 0x0058
+.class 0x0000
+.class 0x0058
+.class 0x0000
+jmp .+49@0 | ld r4, [e06c]@1 | ld r6, [e021]@2
+mov r5, r4 | mov r2, #0@0:16 | st r6, [0009]@1
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e063]@1 | ld r6, [0002]@2
+addxy r2, r2, r6 | ld r4, [0008]@0
+jmp .+27@0 | ld r5, [e06d]@1
+.class 0x0000
+ld r5, [e06d]@0
+cmp r5, r0, #0@0:16 | setflags 3, 1
+mov r2, #0@0:16
+jmp .+12@0 | cond !12, 1, 0
+.class 0x0000
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e063]@1 | ld r6, [0002]@2
+addxy r2, r2, r6 | ld r4, [0008]@0
+addxy r1, r1, r2
+min r1, r1, #1@0:16
+.slot @0 42e9
+cond 0, 10, 0 | st r1, [0003]@1
+.class 0x0000
+.free @1 0x0008
+mac_p1p2 r0, r5, r1, -r4, r1, r4
+.slot @0 42bb
+cond 0, 10, 0 | st r0, [0007]@1
+ld r1, [0003]@0
+cmp r1, r0, #-1@0:16 | setflags 3, 1
+ld r6, [000d]@0 | st r0, [000b]@1
+jmp .+9@0 | cond 13, 1, 0
+mov r7, #6.104e-05@0:16
+mov r1, #0@0:16 | ph_add r3, r3, r7 | st r5, [0008]@1
+mul r0, r0, r6 | st r1, [0003]@0
+st r0, [004e]@0 | st r3, [000a]@1
+.slot @0 429e
+cond 0, 10, 0 | ld r2, [e063]@1 | ld r6, [0002]@2
+addxy r2, r2, r6
+ld r0, [0014]@0 | ld r1, [0015]@1
+.class 0x00e8
+cmp r1, r0, #0@0:16 | setflags 3, 1
+ld r1, [0010]@0 | ld r7, [e021]@1
+addxy r1, r7, -r1
+.class 0x00b0
+mov r6, #0.0163374739@2:32 | max r1, r1, #0@0:16
+.class 0x0160
+mul r2, r1, r6 | mul r4, r1, r1 | bic r6, r1, #0.163807567@0:32
+.free @1 0x0008
+mac_p1 r2, r6, r4, r2 | mul r4, r4, r1 | bic r6, r1, #-0.764420167@2:32
+.free @1 0x0008
+mac_p1 r2, r6, r4, r2 | mul r4, r4, r1 | bic r6, r1, #3.0485873@2:32
+.free @1 0x0008
+mac_p1 r2, r6, r4, r2 | mul r4, r4, r1 | bic r6, r1, #-4.12557274@2:32
+.free @1 0x0008
+mac_p1 r2, r6, r4, r2 | mul r4, r4, r1 | bic r6, r1, #2.6612605@2:32
+.free @1 0x0008
+mac_p1 r2, r6, r4, r2
+addxy r1, r7, -r2 | ld r2, [e021]@0
+addxy r7, r2, -r1 | ld r0, [000b]@0
+mul r0, r0, r7 | ld r1, [0010]@0
+mov r7, #1@0:16 | cond !12, 3, 1 | ld r2, [0011]@1 | ld r7, [0047]@2
+mul r2, r2, r7 | ld r7, [e001]@0
+addxy r1, r1, r2 | cmp r0, r0, -r7 | setflags 3, 2
+mov r7, #6.104e-05@0:16 | min r1, r1, #1@2:16 | ld r6, [e06e]@2
+mul r0, r0, r6 | st r1, [0010]@0
+jmp .+6@0 | cond 15, 1, 0
+st r0, [004e]@0
+.class 0x0060
+mov r7, #511@0:16 | ld r4, [002a]@1
+cmp r4, r0, -r7 | setflags 3, 1
+mov r6, #0@0:16
+mov r6, #6.104e-05@0:16 | cond 12, 1, 0
+.class 0x01c8
+st r0, [002a]@0 | ld r3, [002b]@1
+mov r4, r0 | st r0, [002f]@0
+.slot @0 41dc
+cond 0, 10, 0
+.free @2 0x0140
+mov r2, #0.3@0:16 | f6 r6, r1 | ld r1, [002f]@1
+st r3, [002b]@0 | st r4, [002a]@1
+st r1, [002f]@0
+.class 0x01e8
+st r0, [002c]@0 | ld r3, [002d]@1
+mov r4, r0 | st r0, [0030]@0
+.slot @0 41dc
+cond 0, 10, 0
+mov r2, #0.3@0:16 | ld r1, [0030]@1
+st r3, [002d]@0 | st r4, [002c]@1
+st r1, [0030]@0
+ld r0, [004a]@0 | ld r7, [0024]@1
+.class 0x00e8
+mul r1, r0, r1 | ld r4, [0017]@0 | ld r5, [0018]@1
+cmp r4, r0, #0@0:16 | setflags 3, 1
+.free @1 0x0140
+f5 r7, -r2
+addxy r4, r4, -r1 | addxy r4, r4, r1 | jmp .+53@0 | cond 13, 1, 2
+min r4, r4, #0@0:16 | max r4, r4, #0@2:16 | cond 13, 1, 2
+.words 1b04 de10

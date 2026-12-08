@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # mc-1r1/
 REPO = ROOT.parent                                     # repo root
-REVENG = REPO / "external" / "roland-plugout-reveng"
+REVENG = REPO / "roland-plugout-reveng"
 S1CC_DIR = REVENG / "sdk" / "s1cc"
 S1CC_BIN = S1CC_DIR / "build" / "s1cc"
 ASM_DIR = REVENG / "asm"

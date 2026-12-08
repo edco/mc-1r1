@@ -2,3 +2,4 @@ target/
 xtask/target/
 **/*.rs.bk
 *.bin
+__pycache__/

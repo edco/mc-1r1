@@ -1,0 +1,177 @@
+; KPROG_113 @ 0x611a8910
+; 838 words, 150 instructions: 150 decoded, 0 kept verbatim
+; status: exact 108, inferred 36, measured 6
+;
+mul r2, r0, r3 | st r0, [05a8]@0 | ld r1, [05ab]@1 | ld r3, [c304]@2
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [05ac]@1 | st r0, [05aa]@2 | ld r3, [c306]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [05ae]@1
+st r0, [05ab]@0 | ld r2, [05af]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [05ae]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [05ad]@0 | ld r3, [05b1]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [05b2]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [05b1]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [05b0]@0 | ld r3, [05b4]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [05b5]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [05b4]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [05b3]@0
+mac_p1 r0, r2, #0@2:24, r1
+st r0, [0597]@0
+ld r1, [0595]@0 | ld r5, [0594]@1 | ld r3, [c2f8]@2
+.free @1 0x0008
+mac_p1p2 r1, r1, r3, -r5, r3, r5 | ld r2, [0597]@1 | ld r5, [0596]@2 | ld r3, [c2f9]@3
+.free @1 0x0008
+mac_p1p2 r2, r2, r3, -r5, r3, r5
+mul r1, r1, #0.707107@0:24 | mul r2, r2, #0.707107@3:24
+addxy r0, r1, r2 | addxy r4, r1, -r2 | ld r3, [c2fa]@0
+mul r0, r0, r3 | mul r4, r4, r3 | cond 0, 15, 8
+st r0, [2066]@0 | st r4, [2067]@1
+ld r0, [2068]@0 | ld r4, [2069]@1
+mul r0, r0, #0.707107@0:24 | mul r4, r4, #0.707107@3:24
+addxy r1, r0, r4 | addxy r2, r0, -r4
+st r1, [05f8]@0 | st r2, [05fa]@1
+mov r3, #1@2:24 | ld r0, [05f8]@0
+mul r0, r0, r3 | ld r3, [c30f]@0
+mul r2, r0, r3 | ld r1, [05fd]@0 | ld r3, [c311]@1
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [05fe]@1 | st r0, [05fc]@2 | ld r3, [c313]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [c310]@1
+mul r2, r0, r3 | st r0, [05fd]@0 | ld r1, [0600]@1 | ld r3, [c312]@2
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0601]@1 | st r0, [05ff]@2 | ld r3, [c314]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [0603]@1
+st r0, [0600]@0 | ld r2, [0604]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0603]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0602]@0 | ld r3, [0606]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [0607]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0606]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0605]@0 | ld r3, [0609]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [060a]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0609]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0608]@0
+mac_p1 r0, r2, #0@2:24, r1
+st r0, [05f9]@0
+mov r3, #1@2:24 | ld r0, [05fa]@0
+mul r0, r0, r3 | ld r3, [c315]@0
+mul r2, r0, r3 | ld r1, [060c]@0 | ld r3, [c317]@1
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [060d]@1 | st r0, [060b]@2 | ld r3, [c319]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [c316]@1
+mul r2, r0, r3 | st r0, [060c]@0 | ld r1, [060f]@1 | ld r3, [c318]@2
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0610]@1 | st r0, [060e]@2 | ld r3, [c31a]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [0612]@1
+st r0, [060f]@0 | ld r2, [0613]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0612]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0611]@0 | ld r3, [0615]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [0616]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0615]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0614]@0 | ld r3, [0618]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [0619]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0618]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0617]@0
+mac_p1 r0, r2, #0@2:24, r1
+st r0, [05fb]@0
+ld r1, [05f9]@0 | ld r5, [05f8]@1 | ld r3, [c30c]@2
+.free @1 0x0008
+mac_p1p2 r1, r1, r3, -r5, r3, r5 | ld r2, [05fb]@1 | ld r5, [05fa]@2 | ld r3, [c30d]@3
+.free @1 0x0008
+mac_p1p2 r2, r2, r3, -r5, r3, r5
+mul r1, r1, #0.707107@0:24 | mul r2, r2, #0.707107@3:24
+addxy r0, r1, r2 | addxy r4, r1, -r2 | ld r3, [c30e]@0
+mul r0, r0, r3 | mul r4, r4, r3 | cond 0, 15, 8
+st r0, [206a]@0 | st r4, [206b]@1
+ld r0, [206c]@0 | ld r4, [206d]@1
+mul r0, r0, #0.707107@0:24 | mul r4, r4, #0.707107@3:24
+addxy r1, r0, r4 | addxy r2, r0, -r4
+st r1, [065c]@0 | st r2, [065e]@1
+mov r3, #1@2:24 | ld r0, [065c]@0
+mul r0, r0, r3 | ld r3, [c323]@0
+mul r2, r0, r3 | ld r1, [0661]@0 | ld r3, [c325]@1
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0662]@1 | st r0, [0660]@2 | ld r3, [c327]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [c324]@1
+mul r2, r0, r3 | st r0, [0661]@0 | ld r1, [0664]@1 | ld r3, [c326]@2
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0665]@1 | st r0, [0663]@2 | ld r3, [c328]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [0667]@1
+st r0, [0664]@0 | ld r2, [0668]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [0667]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0666]@0 | ld r3, [066a]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [066b]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [066a]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [0669]@0 | ld r3, [066d]@1
+mac_p1 r0, r2, #0@4:24, r1 | ld r2, [066e]@1
+mac_p1p2c0y r2, r3, #0@2:24, r3, r0, r2
+mac_p1p2c0y r2, r3, #0@4:24, -r2, r0, r0 | st r2, [066d]@1
+mul r1, r2, #0@0:24
+mac_p1 r1, r0, #1@2:24, r1
+mac_p1p2c0y r2, r2, #0@2:24, r2, r0, r3
+addxy r2, r2, r3 | st r2, [066c]@0
+mac_p1 r0, r2, #0@2:24, r1
+st r0, [065d]@0
+mov r3, #1@2:24 | ld r0, [065e]@0
+mul r0, r0, r3 | ld r3, [c329]@0
+mul r2, r0, r3 | ld r1, [0670]@0 | ld r3, [c32b]@1
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0671]@1 | st r0, [066f]@2 | ld r3, [c32d]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [c32a]@1
+mul r2, r0, r3 | st r0, [0670]@0 | ld r1, [0673]@1 | ld r3, [c32c]@2
+.free @1 0x0008
+mac_p1 r2, r1, r3, r2 | ld r1, [0674]@1 | st r0, [0672]@2 | ld r3, [c32e]@3
+.free @1 0x0008
+mac_p1 r0, r1, r3, r2 | ld r3, [0676]@1
+st r0, [0673]@0 | ld r2, [0677]@1
+.words 0805 2ce2 3002

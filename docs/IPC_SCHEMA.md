@@ -81,3 +81,121 @@ Every record is `[u32; 12]`:
 - **Encoding law:** `C0Cmd::encode(seq) -> [u32; 12]` / `C0Cmd::decode(&[u32; 12]) -> Option<(u32, C0Cmd)>`, and identically for `C1Event`.
 - **Host unit tests:** Round-trip every variant of `C0Cmd` and `C1Event`, reject wrong magic/unknown opcodes, and verify full `StockQ` post/recv round-trip on stack-backed windows.
 - **Hardware smoke test (Phase 2/5a):** Core 0 console sends `Ping` → Core 1 returns `CmdAck` with matching `cookie`; Core 0 sends `SetTestTone(1, 440.0, 0.25)` → Core 1 outputs 440 Hz tone.
+
+---
+
+## 4. Vendor IPC command-surface census (2026-12-08, G1.4 ground truth)
+
+Census of the **stock** Core 0 ⇄ kernel protocol in `App1_Main_decrypted.bin`
+(C0A, VMA `0x6000_0000`) + the C1 kernel band in `sdram1`
+(`0x6100_0000`). This is the command surface mc-1r1's schema must cover:
+every vendor service arm = one product function. Status tags: **VERIFIED** =
+decompiled with cited address; **HYPOTHESIS** = inference pending probe.
+
+### 4.1 Transport channels (VERIFIED — four, above the shared windows)
+
+| # | channel | post side | wake | consumer side |
+| :-: | :-- | :-- | :-- | :-- |
+| 1 | **stamp/event ring** (4-byte stamps) | `DspMsgIrqKick3 0x0110_AE6A`: mask NVIC slot 3 (`IrqSlotNvicDisable16(3)` + `IRQ->ICER`), `EventStampRingPush(stamp)`, `IrqSlotStirPulse(5)` | stir slot 5 | `IpcDrainSweep 0x0111_CBBA` → `IpcRingPop 0x0111_CA26` → `IpcWordHandlerDispatch 0x0111_CFB8` = tail-jump `[[ptr @0x0111_D1EC → 0x2101_4010], word[0]<<2]` — handler table lives in **shared SDRAM cell `0x2101_4010`** (runtime-installed; contents = probe) |
+| 2 | **lane msg stream** | `LaneMsgWordPush` + `IrqSlotStirPulse(2)` | stir slot 2 | lane consumer (probe) |
+| 3 | **bulk TX** | `IpcTxBytes 0x0112_4C76`: chunks ≤ `0xFFFE` via `IpcTxPostClamp`; done flag `0x2008_390C`, init flag `0x2008_390D`; first call installs ack cb `0x0112_4C51` via `IpcCbSlotInstall 0x0110_2864`, IRQ 91 prio `0x12` | IRQ 91 | ack flag + callback |
+| 4 | **flags/handshake** | 8-lane flag block `0x4005_9000 + n·0x40` (`IpcFlagLaneGet8 0x0110_2554`; lane 2 word0 = notify gate `0x4005_9080`, `IpcGateNotifyBit3Set 0x0110_28C6`) | lane0 bit0 | ack: `IpcFlagAckCbFire 0x0110_2568` (clear bit0, guarded `blx [0x2008_5FBC]`, counter `0x2008_5FFC++`, DSB); cb slots `0x2008_5FBC..FC8` + counters `0x2008_5FFC..6018` (bound-8 accessors `0x0110_283E/284C`) |
+
+Boot handshake (VERIFIED): `IpcHandshakeC0Post 0x0110_2994` — clear lane0
+bit0 (loop), DMB, write `D4 = 0`, `C4 = 0x1A4`, set lane0 bit0; kernel side
+`IpcHandshakeD0Spin 0x0110_2974` spins `D0 ≥ 0x1A4` (the mc-1r1
+`HSK_MARKER` law). Kernel prep `InitIpcKernelPrep 0x0100_6044`: IPC window
+base cell (+0x2DC), SDRAM base `0x6100_0000`, IRQ `0xB7` prio `0xE0`.
+
+### 4.2 Stamp record (VERIFIED, `MsgBuildIdA3 0x0113_26A0` + senders)
+
+4 bytes: `b0` = class (`0x21` = id+index service; `0x34/0x44` = stream
+tags), `b1` = device/service id, `b2` = **service tag** (arm table §4.3),
+`b3` = slot (7 bit). Word 1 = `idx & 0x3F | (slot & 0x7F) << 6`, plus
+attribute bits `0xD/0xE/0xF` merged from ctl-byte 6 bits 0–2
+(`AssignCtlWordMergeSend 0x0110_C220`). Every dispatch arm latches the tag
+nibble to `g_adBootKickWords 0x2008_0538`.
+
+### 4.3 Vendor service-arm table (`AssignMsgGenericDispatch 0x0110_F522`, VERIFIED)
+
+Stamp low nibble = class; `b2` = service tag. Arms (class 1 sweep):
+
+| tag | arm (handler) | product function |
+| :-: | :-- | :-- |
+| `0x76` | `PatchDspProgLaneWrite(&g_dwPatchDspSlotCtx, b2, b3)` | DSP program lane write (program load) |
+| `0x77` | `PatchDspSlotRelease` | program slot release |
+| `0x7c` | `PatchRecIdxGate 0x0111_FB78` → vtable `+0x18` | patch-record index gate |
+| `0x80` | `IpcKickPollInit 0x0111_07EC` queue pop sweep: 0 = vtable `+0x10` patch sweep · 2 = `LaneInitCallB 0x0111_04C4` · 3 = `PerformModePtr` + `PerformTempoSet 0x0111_08EA` · 4 = `DspMasterTuneSet 0x0111_FD20`(ctl·0.01) + vtable `+0x78` · 5 = `DspLaneTblByteWrite` · 6 = `IpcStateHandshake` + LCG mod-3 refill | init / performance mode / tempo / **master tune** / lane table / state handshake |
+| `0x88`, `0xee` | `PatchMuseLoadApply 0x0110_F1F6`(p2&0x3F) + stamp `0x2000_0000` → vtable `+0x68` | MUSE patch-load apply |
+| `0x99` | no-op | — |
+| `0x9d` | `PartKbdScanA/B 0x0111_04A4/0484` | keyboard-scan trigger |
+| `0x9e` | `PartSysCtlScan 0x0111_0564` | system-ctl scan |
+| `0xa0`/`0xa2` | vtable `+0x6c(0)` | preset-arm legs |
+| `0xa6` | vtable `+0x6c((word>>6)&0x1FFF)` | indexed preset arm |
+| `0xaa` | `VoicePresetGate 0x0111_0AB0` + `0x8521` flush frame | voice-preset gate |
+| `0xab` | `VoicePresetApply 0x0111_0850` + vtable `+0x6c` | voice-preset apply |
+| `0xb1/0xb2/0xb4` | vtable `+0x70` | assign arms |
+| `0xb3/0xb5/0xb6/0xb7` | vtable `+0x6c` legs | assign arms |
+| `0xef` | full-reset sweep | engine reset |
+
+Class nibbles (same dispatcher): `0` = vtable `+0x10` sweep; `2` = tune
+arm (`g_awPatchRecTune 0x2008_6238[idx*2] = stamp>>0x16 & 0xFF` + vtable
+`+0xc`); `4–7` = **DSP byte-ring fills** (ring `0x6140_0F00..02`, count
+`0x6140_1100`, gates `0x1FC..0x1FF`, 3/1/2/3-byte legs, overflow → `0x10`)
+= realtime DSP parameter stream; `8/a/b/d/e` = object-write legs (vtable
+`+4/+0x30/+0x5c/+0x60`, SysTick-delta magic `0x5B05B05B` → kick ctl
+`0x2008_0544/548`, kick max `0x2008_0542`, blk `+0xA8/+0x138`, pair base
+`0xE000`). Band context `0x0110_E288..0x0110_FFDD` (core1 post-init pair,
+32-slot `PatchStatusMsgSend 0x0110_E36C`, queue-drain sweep, mod-matrix
+kick sweep, perf-span msg quartet).
+
+Stream framing (VERIFIED, `MsgSend34Packet 0x0112_0E86` /
+`MsgSend44Packet 0x0112_0E8E`): payload split 3 bytes/word under tag
+`0x34`/`0x44`; remainders 1/2/3 bytes → tail tags `0x35/0x36/0x37` and
+`0x45/0x46/0x47`. Each word = one `LaneMsgWordPush` + stir 2.
+
+C0-internal note consumer (VERIFIED, `Core1QueueDrainSweep 0x0110_E4E8`):
+note-on = vtable `+0xB0` (flush via `PerformLaneSwitch` +
+`PatchStatusMsgSend` at count > `0x1E`), note-off = vtable `+0xB4` +
+`DspEnvMsgDrain`, note-start = scale-lane writes (`DspScaleLaneMulWrite`
+tag `0x70` + nibble + vtable `+0x24`), 3-queue patch-rec kill chains
+(`0x9C`-byte records, flags `0x2000/0x200`), slot reset 0x20×
+(pitch `0xFFFF`, gate 1, vel `0x80`).
+
+Kernel side (from G9.1/G9.2): boot fire `KernelIpcBootFireSvc
+0x6101_C0DC` (4 groups, param block `0x2C00`, RAM window `0x400`); param
+transport `KernelParamGateDispatch 0x6100_A960` (modes 0–8, descriptor
+type `0x14`).
+
+### 4.4 Coverage mapping — vendor arms × mc-1r1 `C0Cmd` (20 opcodes)
+
+Core 1 dispatcher wiring (`core1/src/main.rs:282–406`): **8 wired**
+(`Ping 0x0001, NoteOn 0x0010, NoteOff 0x0011, AllNotesOff 0x0012,
+ControlChange 0x0013, SetTrackMix 0x0021, SetTestTone 0x0030, LooperCtl
+0x0032`); 12 declared-unwired (ack `status:1`): `PitchBend 0x0014,
+Aftertouch 0x0015, SetParam 0x0020, SetTrackKind 0x0022, SetZenParam
+0x0023, LoadTone 0x0024, LoadKit 0x0025, TriggerPcm 0x0031, LoadDspProg
+0x0040, SetTransport 0x0050, MetronomeTrig 0x0051, ScatterCtl 0x0052`.
+
+| vendor arm | mc-1r1 opcode | status |
+| :-- | :-- | :-- |
+| note-on/off dispatch (drain sweep) | `NoteOn/NoteOff 0x0010/0x0011` | wired ✓ |
+| tempo (`0x80` sweep 3) | `SetTransport 0x0050` | declared, unwired |
+| program lane write (`0x76`) | `LoadDspProg 0x0040` | declared, unwired (G9.2 substrate) |
+| patch/rec load (`0x7c`, `0x88/0xee`) | `LoadTone/LoadKit 0x0024/0x0025` | declared, unwired |
+| realtime DSP param stream (class 4–7 ring) | `SetZenParam 0x0023` (per-value records) | declared, unwired |
+| lane msg stream (bulk SysEx/kit relay) | `LoadTone/LoadKit` SDRAM staging §2.3 | declared, unwired |
+| **master tune (sweep 4 + tune class 2)** | — | **opcode gap** |
+| **performance mode (sweep 3 `PerformModePtr`)** | — | **opcode gap** |
+| **lane table byte write (sweep 5)** | — | **opcode gap** |
+| **voice-preset gate/apply (`0xaa/0xab`)** | — | **opcode gap** (G1.3 registry) |
+| **program slot release (`0x77`)** | — | **opcode gap** |
+| **engine full reset (`0xef`)** | `AllNotesOff` (partial) | **opcode gap** |
+| state handshake (sweep 6) | boot hello + `Heartbeat` | covered by design |
+| kbd/sys-ctl scan (`0x9d/0x9e`) | — | N/A by design (panel events land in Core 0) |
+
+Consequence for G1.4: the opcode extension set = master tune, performance
+mode, lane table, voice preset, slot release, engine reset (6), plus
+wiring of the 12 declared opcodes. Probes: handler-table contents
+(`0x2101_4010`), lane-stream consumer, kernel-side stamp-ring consumer
+(`EventStampRing*` in `sdram1`) — G8.3 agenda.

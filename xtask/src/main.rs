@@ -133,6 +133,7 @@ fn run() -> Result<(), String> {
     let c0a_path = dist_dir.join("RPG69_C0A_up.bin");
     let c1a_path = dist_dir.join("RPG69_C1A_up.bin");
     let c1a_sd_path = dist_dir.join("MC1R1.C1A");
+    let c0a_sd_path = dist_dir.join("MC1R1.C0A");
     fs::write(&c0a_path, &c0a).map_err(|e| format!("write {}: {e}", c0a_path.display()))?;
     fs::write(&c1a_path, &c1a).map_err(|e| format!("write {}: {e}", c1a_path.display()))?;
 
@@ -146,6 +147,14 @@ fn run() -> Result<(), String> {
     let c1a_sd_len = align_up(0x20 + sdram1_off + align_up(sdram1_raw.len(), 2), 512);
     fs::write(&c1a_sd_path, &c1a[..c1a_sd_len])
         .map_err(|e| format!("write {}: {e}", c1a_sd_path.display()))?;
+
+    // C0A SD image for mc-101-boot `[c0a] image`: the container is already
+    // header + payload + footer with no trailing padding, so the SD file is
+    // byte-identical to the flashable container. The boot loader checks the
+    // "App1_Main" magic, requires control word @+0x54 == 0 (unencrypted),
+    // and streams payload_len @+0x44 bytes to 0x6000_0000 (BOOT.md §2).
+    fs::write(&c0a_sd_path, &c0a)
+        .map_err(|e| format!("write {}: {e}", c0a_sd_path.display()))?;
 
     println!(
         "  OK  {} ({} bytes, payload {} bytes, CRC-32 0x{:08X})",
@@ -166,6 +175,11 @@ fn run() -> Result<(), String> {
         "  OK  {} ({} bytes, compact SD image for mc-101-boot)",
         c1a_sd_path.display(),
         c1a_sd_len,
+    );
+    println!(
+        "  OK  {} ({} bytes, SD image for mc-101-boot; verify_c0a above covers these bytes)",
+        c0a_sd_path.display(),
+        c0a.len(),
     );
 
     Ok(())

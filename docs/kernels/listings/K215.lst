@@ -1,0 +1,220 @@
+; KPROG_215 @ 0x61242772
+; 838 words, 209 instructions: 203 decoded, 6 kept verbatim
+; status: exact 163, fitted 3, inferred 2, measured 35, raw 6
+;
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+cond 0, 15, 8
+.free @1 0x0140
+f7 r7, r0
+.free @1 0x0140
+f7 r7, r1
+ld r0, [040d]@0
+addxy r1, r0, #0@0:32
+ph_wrap r1, r3, r1
+mov r0, r1 | ph_abs r1, r3, r1 | st r1, [040c]@0
+st r1, [040f]@0 | ld r4, [040c]@1
+mul r4, r4, #0@0:16 | ph_tri r0, r3, -r0 | ld r5, [040c]@1
+mul r0, r0, #0@0:16 | mul r7, r0, #7.2@2:16 | ld r1, [040d]@2 | ld r6, [040e]@3
+.class 0x0588
+mac_p1 r0, r7, #0@2:16, r0 | addxy r4, r4, -r5 | ph_wrap r1, r3, r1 | ld r2, [040f]@2
+.class 0x0580
+mul r1, r1, r2 | mul r6, r6, #0@0:16
+mul r1, r1, #0@0:16 | addxy r4, r4, r6 | st r1, [040e]@1
+sum8 r0, r1, r4, r0
+mul r0, r0, #0.0097656248@2:32 | ld r1, [0411]@0
+mac_p1 r0, r1, #0.990234375@2:32, r0
+st r0, [0410]@0
+mov r2, #0.5@0:16 | ld r1, [0410]@1 | ld r5, [0410]@2
+mac_p1 r5, r5, #0.5@2:16, #0.5@4:16 | ymacd r1, r2, #0.5@6:16 | bic r6, r1, #1@8:16
+ld r3, [c2aa]@0
+mul r1, r1, r3 | mul r5, r5, r3
+addxy r3, r6, -r3 | ld r0, [2054]@0 | ld r2, [c2a8]@1 | ld r4, [2055]@2
+addxy r1, r3, r1 | addxy r5, r3, r5
+mul r0, r0, r2 | mul r4, r4, r2
+mul r0, r0, r1 | mul r4, r4, r5
+ld r1, [0405]@0 | st r0, [0404]@1 | ld r5, [0409]@2 | st r4, [0408]@3
+mul r1, r1, #0@0:24 | mul r5, r5, #0@3:24
+mac_p1 r0, r0, #1@8:24, r1 | mac_p1 r4, r4, #1@11:24, r5 | ld r2, [0406]@2 | ld r6, [040a]@3
+mac_p1 r0, r2, #0@4:24, r0 | mac_p1 r4, r6, #0@7:24, r4
+mul r2, r2, #0@4:24 | mul r6, r6, #0@7:24 | st r0, [0405]@0 | st r4, [0409]@1
+mac_p1 r0, r0, #1@8:24, r2 | mac_p1 r4, r4, #1@11:24, r6 | ld r3, [0407]@2 | ld r7, [040b]@3
+mac_p1 r0, r3, #0@4:24, r0 | mac_p1 r4, r7, #0@7:24, r4
+st r0, [0406]@0 | ld r1, [c2a9]@1 | st r4, [040a]@2
+mul r0, r0, r1 | mul r4, r4, r1 | ld r3, [c2a8]@0
+mul r0, r0, r3 | mul r4, r4, r3
+st r0, [2056]@0 | st r4, [2057]@1
+mov r2, #0@4:24 | mov r5, #0@7:24 | ld r0, [040c]@0 | ld r7, [0413]@1
+mac_p1p2wp2c0 r5, r0, r5, #-1@6:24 | cmp r7, r0, -r2 | ld r1, [0415]@1 | st r2, [0412]@2 | setflags 3, 2
+ph_wrap r5, r3, r5
+mov r3, r1 | mov r3, r5 | cond !13, 1, 2
+mac_p1p2wp2c0y r5, r3, #0.992188@2:24, r3, r0, r0 | mul r2, r3, #0.992188@5:24
+ph_wrap r5, r3, r5 | st r2, [0414]@0
+st r5, [040c]@0
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+cond 0, 15, 8
+.free @1 0x0140
+f7 r7, r0
+.free @1 0x0140
+f7 r7, r1
+ld r0, [0471]@0
+addxy r1, r0, #0@0:32
+ph_wrap r1, r3, r1
+mov r0, r1 | ph_abs r1, r3, r1 | st r1, [0470]@0
+st r1, [0473]@0 | ld r4, [0470]@1
+mul r4, r4, #0@0:16 | ph_tri r0, r3, -r0 | ld r5, [0470]@1
+mul r0, r0, #0@0:16 | mul r7, r0, #7.2@2:16 | ld r1, [0471]@2 | ld r6, [0472]@3
+.class 0x0588
+mac_p1 r0, r7, #0@2:16, r0 | addxy r4, r4, -r5 | ph_wrap r1, r3, r1 | ld r2, [0473]@2
+.class 0x0580
+mul r1, r1, r2 | mul r6, r6, #0@0:16
+mul r1, r1, #0@0:16 | addxy r4, r4, r6 | st r1, [0472]@1
+sum8 r0, r1, r4, r0
+mul r0, r0, #0.0097656248@2:32 | ld r1, [0475]@0
+mac_p1 r0, r1, #0.990234375@2:32, r0
+st r0, [0474]@0
+mov r2, #0.5@0:16 | ld r1, [0474]@1 | ld r5, [0474]@2
+mac_p1 r5, r5, #0.5@2:16, #0.5@4:16 | ymacd r1, r2, #0.5@6:16 | bic r6, r1, #1@8:16
+ld r3, [c2be]@0
+mul r1, r1, r3 | mul r5, r5, r3
+addxy r3, r6, -r3 | ld r0, [2058]@0 | ld r2, [c2bc]@1 | ld r4, [2059]@2
+addxy r1, r3, r1 | addxy r5, r3, r5
+mul r0, r0, r2 | mul r4, r4, r2
+mul r0, r0, r1 | mul r4, r4, r5
+ld r1, [0469]@0 | st r0, [0468]@1 | ld r5, [046d]@2 | st r4, [046c]@3
+mul r1, r1, #0@0:24 | mul r5, r5, #0@3:24
+mac_p1 r0, r0, #1@8:24, r1 | mac_p1 r4, r4, #1@11:24, r5 | ld r2, [046a]@2 | ld r6, [046e]@3
+mac_p1 r0, r2, #0@4:24, r0 | mac_p1 r4, r6, #0@7:24, r4
+mul r2, r2, #0@4:24 | mul r6, r6, #0@7:24 | st r0, [0469]@0 | st r4, [046d]@1
+mac_p1 r0, r0, #1@8:24, r2 | mac_p1 r4, r4, #1@11:24, r6 | ld r3, [046b]@2 | ld r7, [046f]@3
+mac_p1 r0, r3, #0@4:24, r0 | mac_p1 r4, r7, #0@7:24, r4
+st r0, [046a]@0 | ld r1, [c2bd]@1 | st r4, [046e]@2
+mul r0, r0, r1 | mul r4, r4, r1 | ld r3, [c2bc]@0
+mul r0, r0, r3 | mul r4, r4, r3
+st r0, [205a]@0 | st r4, [205b]@1
+mov r2, #0@4:24 | mov r5, #0@7:24 | ld r0, [0470]@0 | ld r7, [0477]@1
+mac_p1p2wp2c0 r5, r0, r5, #-1@6:24 | cmp r7, r0, -r2 | ld r1, [0479]@1 | st r2, [0476]@2 | setflags 3, 2
+ph_wrap r5, r3, r5
+mov r3, r1 | mov r3, r5 | cond !13, 1, 2
+mac_p1p2wp2c0y r5, r3, #0.992188@2:24, r3, r0, r0 | mul r2, r3, #0.992188@5:24
+ph_wrap r5, r3, r5 | st r2, [0478]@0
+st r5, [0470]@0
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+.class 0x0000
+cond 0, 15, 8
+.free @1 0x0140
+f7 r7, r0
+.free @1 0x0140
+f7 r7, r1
+ld r0, [04d5]@0
+addxy r1, r0, #0@0:32
+ph_wrap r1, r3, r1
+mov r0, r1 | ph_abs r1, r3, r1 | st r1, [04d4]@0
+st r1, [04d7]@0 | ld r4, [04d4]@1
+mul r4, r4, #0@0:16 | ph_tri r0, r3, -r0 | ld r5, [04d4]@1
+mul r0, r0, #0@0:16 | mul r7, r0, #7.2@2:16 | ld r1, [04d5]@2 | ld r6, [04d6]@3
+.class 0x0588
+mac_p1 r0, r7, #0@2:16, r0 | addxy r4, r4, -r5 | ph_wrap r1, r3, r1 | ld r2, [04d7]@2
+.class 0x0580
+mul r1, r1, r2 | mul r6, r6, #0@0:16
+mul r1, r1, #0@0:16 | addxy r4, r4, r6 | st r1, [04d6]@1
+sum8 r0, r1, r4, r0
+mul r0, r0, #0.0097656248@2:32 | ld r1, [04d9]@0
+mac_p1 r0, r1, #0.990234375@2:32, r0
+st r0, [04d8]@0
+mov r2, #0.5@0:16 | ld r1, [04d8]@1 | ld r5, [04d8]@2
+mac_p1 r5, r5, #0.5@2:16, #0.5@4:16 | ymacd r1, r2, #0.5@6:16 | bic r6, r1, #1@8:16
+ld r3, [c2d2]@0
+mul r1, r1, r3 | mul r5, r5, r3
+addxy r3, r6, -r3 | ld r0, [205c]@0 | ld r2, [c2d0]@1 | ld r4, [205d]@2
+addxy r1, r3, r1 | addxy r5, r3, r5
+mul r0, r0, r2 | mul r4, r4, r2
+mul r0, r0, r1 | mul r4, r4, r5
+ld r1, [04cd]@0 | st r0, [04cc]@1 | ld r5, [04d1]@2 | st r4, [04d0]@3
+mul r1, r1, #0@0:24 | mul r5, r5, #0@3:24
+mac_p1 r0, r0, #1@8:24, r1 | mac_p1 r4, r4, #1@11:24, r5 | ld r2, [04ce]@2 | ld r6, [04d2]@3
+mac_p1 r0, r2, #0@4:24, r0 | mac_p1 r4, r6, #0@7:24, r4
+mul r2, r2, #0@4:24 | mul r6, r6, #0@7:24 | st r0, [04cd]@0 | st r4, [04d1]@1
+mac_p1 r0, r0, #1@8:24, r2 | mac_p1 r4, r4, #1@11:24, r6 | ld r3, [04cf]@2 | ld r7, [04d3]@3
+mac_p1 r0, r3, #0@4:24, r0 | mac_p1 r4, r7, #0@7:24, r4
+st r0, [04ce]@0 | ld r1, [c2d1]@1 | st r4, [04d2]@2
+mul r0, r0, r1 | mul r4, r4, r1 | ld r3, [c2d0]@0
+mul r0, r0, r3 | mul r4, r4, r3
+st r0, [205e]@0 | st r4, [205f]@1
+mov r2, #0@4:24 | mov r5, #0@7:24 | ld r0, [04d4]@0 | ld r7, [04db]@1
+mac_p1p2wp2c0 r5, r0, r5, #-1@6:24 | cmp r7, r0, -r2 | ld r1, [04dd]@1 | st r2, [04da]@2 | setflags 3, 2
+ph_wrap r5, r3, r5
+mov r3, r1 | mov r3, r5 | cond !13, 1, 2
+.words 1107 5ee2 24e5 3000
