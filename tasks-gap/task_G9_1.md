@@ -151,3 +151,14 @@ an uncounted pile.
   dispatch is vtable+pool, no direct xrefs, no pointer tables — fingerprint
   law replaces it); (b) G8.3 probe confirmations (swap-inversion, size
   rows, vendor load trace).
+- **2026-12-09, extraction bug fixed (`tools/extract_dsp_progs.py`):**
+  `/tmp/opencode/kernscan/scan5.py`'s `walk(i)` had `j = 0`, walking from
+  offset 0 on every seed and producing the spurious constant `838` halfwords
+  (259/301 mid-program slices + 40 non-code entries). Replaced with direct
+  `ProgListPkt` (`mode=0/1`) + `ProgListEnt` extraction per `WriteDspProgAllImpl`
+  (`0x0112_EAA2`) & `StackWriteDspProg` (`0x0112_C3D2`): **108 `mode=0` packets**
+  yielding **1,567 unique DSP segments** (`0x6108_A510..0x612A_8514`, 832,053
+  halfwords) + **88 `mode=1` DRAM-IO packets**. Regenerated
+  `docs/kernels/programs.json` and `dsp-model/kernels/programs.json`;
+  `docs/KERNELS.md` family/candidate tables still need re-indexing against the
+  1,567 real segments.

@@ -90,6 +90,12 @@ pub enum Cmd<'a> {
     Tone { enable: bool, freq_hz: u32 },
     /// `led <ch|pad|fader|bright|off> ...` — direct Sub-CPU LED test command.
     Led(LedCmd),
+    /// `dspprobe <read_off_hex> <read_words_dec> <hex_words...>` — run a DSP4 probe via Core 1.
+    DspProbe {
+        read_off: u16,
+        read_words: u8,
+        hex_words: &'a str,
+    },
     /// Unrecognized line.
     Unknown,
 }
@@ -164,6 +170,26 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 return Cmd::Unknown;
             }
             Cmd::Poweroff
+        }
+        Some("dspprobe") => {
+            let (Some(off_s), Some(cnt_s)) = (it.next(), it.next()) else {
+                return Cmd::Unknown;
+            };
+            let (Ok(read_off), Ok(read_words)) =
+                (u16::from_str_radix(off_s, 16), cnt_s.parse::<u8>())
+            else {
+                return Cmd::Unknown;
+            };
+            let end_off = (cnt_s.as_ptr() as usize) - (line.as_ptr() as usize) + cnt_s.len();
+            let rest = line[end_off..].trim();
+            if rest.is_empty() || read_words == 0 || read_words > 32 {
+                return Cmd::Unknown;
+            }
+            Cmd::DspProbe {
+                read_off,
+                read_words,
+                hex_words: rest,
+            }
         }
         Some("ping") => match it.next() {
             None => Cmd::Ping {

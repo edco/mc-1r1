@@ -4,547 +4,4824 @@
    "id": 0,
    "name": "Thru",
    "slots": 0,
-   "family": "thru"
+   "family": "thru",
+   "candidates": [
+    {
+     "seg_id": 750,
+     "start": "0x611baff8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 403,
+     "params": 0,
+     "delays": 0
+    },
+    {
+     "seg_id": 751,
+     "start": "0x611bb320",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 403,
+     "params": 0,
+     "delays": 0
+    },
+    {
+     "seg_id": 752,
+     "start": "0x611bb648",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 403,
+     "params": 0,
+     "delays": 0
+    },
+    {
+     "seg_id": 753,
+     "start": "0x611bb970",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 403,
+     "params": 0,
+     "delays": 0
+    },
+    {
+     "seg_id": 754,
+     "start": "0x611bbc98",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 403,
+     "params": 0,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 1,
    "name": "Equalizer",
    "slots": 11,
-   "family": "eq"
+   "family": "eq",
+   "candidates": [
+    {
+     "seg_id": 560,
+     "start": "0x6117ff2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 561,
+     "start": "0x6118052c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 562,
+     "start": "0x61180b2c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 563,
+     "start": "0x6118112c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 564,
+     "start": "0x6118172c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 2,
    "name": "Spectrum",
    "slots": 10,
-   "family": "eq"
+   "family": "eq",
+   "candidates": [
+    {
+     "seg_id": 560,
+     "start": "0x6117ff2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 561,
+     "start": "0x6118052c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 562,
+     "start": "0x61180b2c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 563,
+     "start": "0x6118112c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 564,
+     "start": "0x6118172c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 3,
    "name": "Isolator",
    "slots": 10,
-   "family": "eq"
+   "family": "eq",
+   "candidates": [
+    {
+     "seg_id": 560,
+     "start": "0x6117ff2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 561,
+     "start": "0x6118052c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 562,
+     "start": "0x61180b2c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 563,
+     "start": "0x6118112c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 564,
+     "start": "0x6118172c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 4,
    "name": "Low Boost",
    "slots": 6,
-   "family": "eq"
+   "family": "eq",
+   "candidates": [
+    {
+     "seg_id": 1301,
+     "start": "0x6124de28",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1302,
+     "start": "0x6124e3c0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1303,
+     "start": "0x6124e958",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1304,
+     "start": "0x6124eef0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1305,
+     "start": "0x6124f488",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 5,
    "name": "Super Filter",
    "slots": 13,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 674,
+     "start": "0x611a5e4c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 675,
+     "start": "0x611a6174",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 676,
+     "start": "0x611a649c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 677,
+     "start": "0x611a67c4",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 678,
+     "start": "0x611a6aec",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 6,
    "name": "Step Filter",
    "slots": 25,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 1130,
+     "start": "0x61227744",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1131,
+     "start": "0x61227b18",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1132,
+     "start": "0x61227eec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1133,
+     "start": "0x612282c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1134,
+     "start": "0x61228694",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 7,
    "name": "Enhancer",
    "slots": 5,
-   "family": "misc"
+   "family": "misc",
+   "candidates": [
+    {
+     "seg_id": 997,
+     "start": "0x61201b10",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 998,
+     "start": "0x61201fd4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 999,
+     "start": "0x61202498",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1000,
+     "start": "0x6120295c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1001,
+     "start": "0x61202e20",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 8,
    "name": "Auto Wah",
    "slots": 13,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 674,
+     "start": "0x611a5e4c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 675,
+     "start": "0x611a6174",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 676,
+     "start": "0x611a649c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 677,
+     "start": "0x611a67c4",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 678,
+     "start": "0x611a6aec",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 9,
    "name": "Humanizer",
    "slots": 15,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 674,
+     "start": "0x611a5e4c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 675,
+     "start": "0x611a6174",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 676,
+     "start": "0x611a649c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 677,
+     "start": "0x611a67c4",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 678,
+     "start": "0x611a6aec",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 10,
    "name": "Speaker Simulator",
    "slots": 5,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 997,
+     "start": "0x61201b10",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 998,
+     "start": "0x61201fd4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 999,
+     "start": "0x61202498",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1000,
+     "start": "0x6120295c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1001,
+     "start": "0x61202e20",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 11,
    "name": "Phaser 1",
    "slots": 13,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 12,
    "name": "Phaser 2",
    "slots": 5,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 617,
+     "start": "0x611966bc",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 618,
+     "start": "0x61196aec",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 619,
+     "start": "0x61196f1c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 620,
+     "start": "0x6119734c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 621,
+     "start": "0x6119777c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    }
+   ]
   },
   {
    "id": 13,
    "name": "Phaser 3",
    "slots": 5,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 617,
+     "start": "0x611966bc",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 618,
+     "start": "0x61196aec",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 619,
+     "start": "0x61196f1c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 620,
+     "start": "0x6119734c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    },
+    {
+     "seg_id": 621,
+     "start": "0x6119777c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 536,
+     "params": 5,
+     "delays": 3
+    }
+   ]
   },
   {
    "id": 14,
    "name": "Step Phaser",
    "slots": 16,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 15,
    "name": "Multi Stage Phaser",
    "slots": 10,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 16,
    "name": "Infinite Phaser",
    "slots": 8,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 1567,
+     "start": "0x612a7f34",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 752,
+     "params": 8,
+     "delays": 65
+    },
+    {
+     "seg_id": 275,
+     "start": "0x61115a54",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 276,
+     "start": "0x61115da0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 277,
+     "start": "0x611160ec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 278,
+     "start": "0x61116438",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    }
+   ]
   },
   {
    "id": 17,
    "name": "Ring Modulator",
    "slots": 7,
-   "family": "ringmod"
+   "family": "ringmod",
+   "candidates": [
+    {
+     "seg_id": 788,
+     "start": "0x611c4984",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 789,
+     "start": "0x611c4dd8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 790,
+     "start": "0x611c522c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 791,
+     "start": "0x611c5680",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 792,
+     "start": "0x611c5ad4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 18,
    "name": "Tremolo",
    "slots": 8,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 1567,
+     "start": "0x612a7f34",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 752,
+     "params": 8,
+     "delays": 65
+    },
+    {
+     "seg_id": 275,
+     "start": "0x61115a54",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 276,
+     "start": "0x61115da0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 277,
+     "start": "0x611160ec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 278,
+     "start": "0x61116438",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    }
+   ]
   },
   {
    "id": 19,
    "name": "Auto Pan",
    "slots": 8,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 1567,
+     "start": "0x612a7f34",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 752,
+     "params": 8,
+     "delays": 65
+    },
+    {
+     "seg_id": 275,
+     "start": "0x61115a54",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 276,
+     "start": "0x61115da0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 277,
+     "start": "0x611160ec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 278,
+     "start": "0x61116438",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    }
+   ]
   },
   {
    "id": 20,
    "name": "Slicer",
    "slots": 25,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 807,
+     "start": "0x611ca3c8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 808,
+     "start": "0x611ca830",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 809,
+     "start": "0x611cac98",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 810,
+     "start": "0x611cb100",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 811,
+     "start": "0x611cb568",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 21,
    "name": "Rotary",
    "slots": 11,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 465,
+     "start": "0x6115c2f8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 466,
+     "start": "0x6115c8e8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 467,
+     "start": "0x6115ced8",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 468,
+     "start": "0x6115d4c8",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 469,
+     "start": "0x6115dab8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    }
+   ]
   },
   {
    "id": 22,
    "name": "VK Rotary",
    "slots": 20,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 313,
+     "start": "0x61124024",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 314,
+     "start": "0x6112471c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 315,
+     "start": "0x61124e14",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 316,
+     "start": "0x6112550c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 317,
+     "start": "0x61125c04",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 23,
    "name": "Chorus",
    "slots": 12,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 484,
+     "start": "0x611669b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 485,
+     "start": "0x61166f28",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 486,
+     "start": "0x61167498",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 487,
+     "start": "0x61167a08",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 488,
+     "start": "0x61167f78",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    }
+   ]
   },
   {
    "id": 24,
    "name": "Flanger",
    "slots": 13,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 25,
    "name": "Step Flanger",
    "slots": 16,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 26,
    "name": "Hexa-Chorus",
    "slots": 10,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 27,
    "name": "Tremolo Chorus",
    "slots": 12,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 484,
+     "start": "0x611669b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 485,
+     "start": "0x61166f28",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 486,
+     "start": "0x61167498",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 487,
+     "start": "0x61167a08",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    },
+    {
+     "seg_id": 488,
+     "start": "0x61167f78",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 696,
+     "params": 12,
+     "delays": 5
+    }
+   ]
   },
   {
    "id": 28,
    "name": "Space-D",
    "slots": 10,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 29,
    "name": "Overdrive",
    "slots": 8,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 598,
+     "start": "0x6118ecdc",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 599,
+     "start": "0x6118f270",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 600,
+     "start": "0x6118f804",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 601,
+     "start": "0x6118fd98",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 602,
+     "start": "0x6119032c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 30,
    "name": "Distortion",
    "slots": 8,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 598,
+     "start": "0x6118ecdc",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 599,
+     "start": "0x6118f270",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 600,
+     "start": "0x6118f804",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 601,
+     "start": "0x6118fd98",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 602,
+     "start": "0x6119032c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 31,
    "name": "T-Scream",
    "slots": 3,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1035,
+     "start": "0x6120d438",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1036,
+     "start": "0x6120d920",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1037,
+     "start": "0x6120de08",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1038,
+     "start": "0x6120e2f0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1039,
+     "start": "0x6120e7d8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 32,
    "name": "Guitar Amp Simulator",
    "slots": 17,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1054,
+     "start": "0x612146c4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1055,
+     "start": "0x61214ba8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1056,
+     "start": "0x6121508c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1057,
+     "start": "0x61215570",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1058,
+     "start": "0x61215a54",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 33,
    "name": "Compressor",
    "slots": 7,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 788,
+     "start": "0x611c4984",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 789,
+     "start": "0x611c4dd8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 790,
+     "start": "0x611c522c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 791,
+     "start": "0x611c5680",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 792,
+     "start": "0x611c5ad4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 34,
    "name": "Limiter",
    "slots": 7,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 788,
+     "start": "0x611c4984",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 789,
+     "start": "0x611c4dd8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 790,
+     "start": "0x611c522c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 791,
+     "start": "0x611c5680",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 792,
+     "start": "0x611c5ad4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 35,
    "name": "Sustainer",
    "slots": 7,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 788,
+     "start": "0x611c4984",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 789,
+     "start": "0x611c4dd8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 790,
+     "start": "0x611c522c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 791,
+     "start": "0x611c5680",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 792,
+     "start": "0x611c5ad4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 36,
    "name": "Gate",
    "slots": 7,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 788,
+     "start": "0x611c4984",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 789,
+     "start": "0x611c4dd8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 790,
+     "start": "0x611c522c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 791,
+     "start": "0x611c5680",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    },
+    {
+     "seg_id": 792,
+     "start": "0x611c5ad4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 553,
+     "params": 7,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 37,
    "name": "Delay",
    "slots": 15,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 38,
    "name": "Modulation Delay",
    "slots": 18,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 39,
    "name": "3Tap Pan Delay",
    "slots": 18,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 40,
    "name": "4Tap Pan Delay",
    "slots": 22,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 807,
+     "start": "0x611ca3c8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 808,
+     "start": "0x611ca830",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 809,
+     "start": "0x611cac98",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 810,
+     "start": "0x611cb100",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 811,
+     "start": "0x611cb568",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 41,
    "name": "Multi Tap Delay",
    "slots": 26,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 807,
+     "start": "0x611ca3c8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 808,
+     "start": "0x611ca830",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 809,
+     "start": "0x611cac98",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 810,
+     "start": "0x611cb100",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 811,
+     "start": "0x611cb568",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 42,
    "name": "Reverse Delay",
    "slots": 27,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 807,
+     "start": "0x611ca3c8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 808,
+     "start": "0x611ca830",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 809,
+     "start": "0x611cac98",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 810,
+     "start": "0x611cb100",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 811,
+     "start": "0x611cb568",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 43,
    "name": "Time Ctrl Delay",
    "slots": 10,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 44,
    "name": "Tape Echo",
    "slots": 14,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 45,
    "name": "LOFI Compress",
    "slots": 8,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 598,
+     "start": "0x6118ecdc",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 599,
+     "start": "0x6118f270",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 600,
+     "start": "0x6118f804",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 601,
+     "start": "0x6118fd98",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    },
+    {
+     "seg_id": 602,
+     "start": "0x6119032c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 713,
+     "params": 8,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 46,
    "name": "Bit Crusher",
    "slots": 6,
-   "family": "misc"
+   "family": "misc",
+   "candidates": [
+    {
+     "seg_id": 1301,
+     "start": "0x6124de28",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1302,
+     "start": "0x6124e3c0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1303,
+     "start": "0x6124e958",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1304,
+     "start": "0x6124eef0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1305,
+     "start": "0x6124f488",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 47,
    "name": "Pitch Shifter",
    "slots": 10,
-   "family": "pitch"
+   "family": "pitch",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 48,
    "name": "2Voice Pitch Shifter",
    "slots": 20,
-   "family": "pitch"
+   "family": "pitch",
+   "candidates": [
+    {
+     "seg_id": 313,
+     "start": "0x61124024",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 314,
+     "start": "0x6112471c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 315,
+     "start": "0x61124e14",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 316,
+     "start": "0x6112550c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    },
+    {
+     "seg_id": 317,
+     "start": "0x61125c04",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 891,
+     "params": 20,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 49,
    "name": "Overdrive \u2192 Chorus",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 50,
    "name": "Overdrive \u2192 Flanger",
    "slots": 10,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 51,
    "name": "Overdrive \u2192 Delay",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 52,
    "name": "Distortion \u2192 Chorus",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 53,
    "name": "Distortion \u2192 Flanger",
    "slots": 10,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 54,
    "name": "Distortion \u2192 Delay",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 55,
    "name": "OD/DS \u2192 TouchWah",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 56,
    "name": "OD/DS \u2192 AutoWah",
    "slots": 18,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 57,
    "name": "GtAmpSim \u2192 Chorus",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 58,
    "name": "GtAmpSim \u2192 Flanger",
    "slots": 17,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 59,
    "name": "GtAmpSim \u2192 Phaser",
    "slots": 17,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 60,
    "name": "GtAmpSim \u2192 Delay",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 61,
    "name": "EPAmpSim \u2192 Tremolo",
    "slots": 14,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 62,
    "name": "EPAmpSim \u2192 Chorus",
    "slots": 15,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 63,
    "name": "EPAmpSim \u2192 Flanger",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 64,
    "name": "EPAmpSim \u2192 Phaser",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 65,
    "name": "EPAmpSim \u2192 Delay",
    "slots": 16,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 294,
+     "start": "0x6111afec",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 295,
+     "start": "0x6111b654",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 296,
+     "start": "0x6111bcbc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 297,
+     "start": "0x6111c324",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    },
+    {
+     "seg_id": 298,
+     "start": "0x6111c98c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 819,
+     "params": 17,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 66,
    "name": "Enhancer \u2192 Chorus",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 67,
    "name": "Enhancer \u2192 Flanger",
    "slots": 10,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 503,
+     "start": "0x611706f4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 504,
+     "start": "0x61170cb4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 505,
+     "start": "0x61171274",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 506,
+     "start": "0x61171834",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    },
+    {
+     "seg_id": 507,
+     "start": "0x61171df4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 735,
+     "params": 10,
+     "delays": 2
+    }
+   ]
   },
   {
    "id": 68,
    "name": "Enhancer \u2192 Delay",
    "slots": 9,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 332,
+     "start": "0x6112db2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 333,
+     "start": "0x6112e074",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 334,
+     "start": "0x6112e5bc",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 335,
+     "start": "0x6112eb04",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    },
+    {
+     "seg_id": 336,
+     "start": "0x6112f04c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 675,
+     "params": 9,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 69,
    "name": "Chorus \u2192 Delay",
    "slots": 13,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 70,
    "name": "Flanger \u2192 Delay",
    "slots": 14,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 71,
    "name": "Chorus \u2192 Flanger",
    "slots": 14,
-   "family": "chain"
+   "family": "chain",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 72,
    "name": "CE-1",
    "slots": 4,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 1456,
+     "start": "0x61282a90",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 1457,
+     "start": "0x6128426c",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 64,
+     "start": "0x610dc2dc",
+     "chan": 5,
+     "adrs": "0xb000",
+     "words": 486,
+     "params": 4,
+     "delays": 6
+    },
+    {
+     "seg_id": 1320,
+     "start": "0x612556b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    },
+    {
+     "seg_id": 1321,
+     "start": "0x61255890",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 73,
    "name": "SBF-325",
    "slots": 11,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 560,
+     "start": "0x6117ff2c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 561,
+     "start": "0x6118052c",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 562,
+     "start": "0x61180b2c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 563,
+     "start": "0x6118112c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    },
+    {
+     "seg_id": 564,
+     "start": "0x6118172c",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 768,
+     "params": 9,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 74,
    "name": "SDD-320",
    "slots": 4,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 1456,
+     "start": "0x61282a90",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 1457,
+     "start": "0x6128426c",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 64,
+     "start": "0x610dc2dc",
+     "chan": 5,
+     "adrs": "0xb000",
+     "words": 486,
+     "params": 4,
+     "delays": 6
+    },
+    {
+     "seg_id": 1320,
+     "start": "0x612556b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    },
+    {
+     "seg_id": 1321,
+     "start": "0x61255890",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 75,
    "name": "2Tap Pan Delay",
    "slots": 13,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 351,
+     "start": "0x61135324",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 352,
+     "start": "0x61135858",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 353,
+     "start": "0x61135d8c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 354,
+     "start": "0x611362c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    },
+    {
+     "seg_id": 355,
+     "start": "0x611367f4",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 666,
+     "params": 13,
+     "delays": 1
+    }
+   ]
   },
   {
    "id": 76,
    "name": "Transient",
    "slots": 5,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 997,
+     "start": "0x61201b10",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 998,
+     "start": "0x61201fd4",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 999,
+     "start": "0x61202498",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1000,
+     "start": "0x6120295c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    },
+    {
+     "seg_id": 1001,
+     "start": "0x61202e20",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 609,
+     "params": 5,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 77,
    "name": "Mid-Side EQ",
    "slots": 30,
-   "family": "eq"
+   "family": "eq",
+   "candidates": [
+    {
+     "seg_id": 389,
+     "start": "0x61140be0",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 706,
+     "params": 38,
+     "delays": 0
+    },
+    {
+     "seg_id": 390,
+     "start": "0x61141164",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 706,
+     "params": 38,
+     "delays": 0
+    },
+    {
+     "seg_id": 391,
+     "start": "0x611416e8",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 706,
+     "params": 38,
+     "delays": 0
+    },
+    {
+     "seg_id": 392,
+     "start": "0x61141c6c",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 706,
+     "params": 38,
+     "delays": 0
+    },
+    {
+     "seg_id": 393,
+     "start": "0x611421f0",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 706,
+     "params": 38,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 78,
    "name": "Mid-Side Compressor",
    "slots": 15,
-   "family": "dyn"
+   "family": "dyn",
+   "candidates": [
+    {
+     "seg_id": 674,
+     "start": "0x611a5e4c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 675,
+     "start": "0x611a6174",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 676,
+     "start": "0x611a649c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 677,
+     "start": "0x611a67c4",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 678,
+     "start": "0x611a6aec",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 79,
    "name": "Tone Fattener",
    "slots": 3,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 1035,
+     "start": "0x6120d438",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1036,
+     "start": "0x6120d920",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1037,
+     "start": "0x6120de08",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1038,
+     "start": "0x6120e2f0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1039,
+     "start": "0x6120e7d8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 80,
    "name": "Mid-Side Delay",
    "slots": 23,
-   "family": "delay"
+   "family": "delay",
+   "candidates": [
+    {
+     "seg_id": 807,
+     "start": "0x611ca3c8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 808,
+     "start": "0x611ca830",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 809,
+     "start": "0x611cac98",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 810,
+     "start": "0x611cb100",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    },
+    {
+     "seg_id": 811,
+     "start": "0x611cb568",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 563,
+     "params": 23,
+     "delays": 6
+    }
+   ]
   },
   {
    "id": 81,
    "name": "RD EPAmpSim",
    "slots": 13,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 674,
+     "start": "0x611a5e4c",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 675,
+     "start": "0x611a6174",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 676,
+     "start": "0x611a649c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 677,
+     "start": "0x611a67c4",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    },
+    {
+     "seg_id": 678,
+     "start": "0x611a6aec",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 404,
+     "params": 15,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 82,
    "name": "DJFX Looper",
    "slots": 4,
-   "family": "looper"
+   "family": "looper",
+   "candidates": [
+    {
+     "seg_id": 1456,
+     "start": "0x61282a90",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 1457,
+     "start": "0x6128426c",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 64,
+     "start": "0x610dc2dc",
+     "chan": 5,
+     "adrs": "0xb000",
+     "words": 486,
+     "params": 4,
+     "delays": 6
+    },
+    {
+     "seg_id": 1320,
+     "start": "0x612556b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    },
+    {
+     "seg_id": 1321,
+     "start": "0x61255890",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 83,
    "name": "BPM Looper",
    "slots": 8,
-   "family": "looper"
+   "family": "looper",
+   "candidates": [
+    {
+     "seg_id": 1567,
+     "start": "0x612a7f34",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 752,
+     "params": 8,
+     "delays": 65
+    },
+    {
+     "seg_id": 275,
+     "start": "0x61115a54",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 276,
+     "start": "0x61115da0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 277,
+     "start": "0x611160ec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    },
+    {
+     "seg_id": 278,
+     "start": "0x61116438",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 422,
+     "params": 8,
+     "delays": 7
+    }
+   ]
   },
   {
    "id": 84,
    "name": "Saturator",
    "slots": 18,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1054,
+     "start": "0x612146c4",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1055,
+     "start": "0x61214ba8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1056,
+     "start": "0x6121508c",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1057,
+     "start": "0x61215570",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    },
+    {
+     "seg_id": 1058,
+     "start": "0x61215a54",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 626,
+     "params": 17,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 85,
    "name": "Warm Saturator",
    "slots": 22,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1130,
+     "start": "0x61227744",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1131,
+     "start": "0x61227b18",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1132,
+     "start": "0x61227eec",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1133,
+     "start": "0x612282c0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    },
+    {
+     "seg_id": 1134,
+     "start": "0x61228694",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 490,
+     "params": 21,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 86,
    "name": "Fuzz",
    "slots": 3,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1035,
+     "start": "0x6120d438",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1036,
+     "start": "0x6120d920",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1037,
+     "start": "0x6120de08",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1038,
+     "start": "0x6120e2f0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1039,
+     "start": "0x6120e7d8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 87,
    "name": "JUNO-106 Chorus",
    "slots": 4,
-   "family": "mod"
+   "family": "mod",
+   "candidates": [
+    {
+     "seg_id": 1456,
+     "start": "0x61282a90",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 1457,
+     "start": "0x6128426c",
+     "chan": 5,
+     "adrs": "0xa000",
+     "words": 759,
+     "params": 4,
+     "delays": 57
+    },
+    {
+     "seg_id": 64,
+     "start": "0x610dc2dc",
+     "chan": 5,
+     "adrs": "0xb000",
+     "words": 486,
+     "params": 4,
+     "delays": 6
+    },
+    {
+     "seg_id": 1320,
+     "start": "0x612556b8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    },
+    {
+     "seg_id": 1321,
+     "start": "0x61255890",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 235,
+     "params": 4,
+     "delays": 4
+    }
+   ]
   },
   {
    "id": 88,
    "name": "Multi Mode Filter",
    "slots": 6,
-   "family": "filter"
+   "family": "filter",
+   "candidates": [
+    {
+     "seg_id": 1301,
+     "start": "0x6124de28",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1302,
+     "start": "0x6124e3c0",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1303,
+     "start": "0x6124e958",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1304,
+     "start": "0x6124eef0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    },
+    {
+     "seg_id": 1305,
+     "start": "0x6124f488",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 716,
+     "params": 6,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 89,
    "name": "HMS Distortion",
    "slots": 2,
-   "family": "dist"
+   "family": "dist",
+   "candidates": [
+    {
+     "seg_id": 1035,
+     "start": "0x6120d438",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1036,
+     "start": "0x6120d920",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1037,
+     "start": "0x6120de08",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1038,
+     "start": "0x6120e2f0",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    },
+    {
+     "seg_id": 1039,
+     "start": "0x6120e7d8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 628,
+     "params": 3,
+     "delays": 0
+    }
+   ]
   },
   {
    "id": 90,
    "name": "Phaser 100",
    "slots": 11,
-   "family": "phaser"
+   "family": "phaser",
+   "candidates": [
+    {
+     "seg_id": 465,
+     "start": "0x6115c2f8",
+     "chan": 4,
+     "adrs": "0x4020",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 466,
+     "start": "0x6115c8e8",
+     "chan": 4,
+     "adrs": "0x4720",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 467,
+     "start": "0x6115ced8",
+     "chan": 4,
+     "adrs": "0x4e20",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 468,
+     "start": "0x6115d4c8",
+     "chan": 4,
+     "adrs": "0x5520",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    },
+    {
+     "seg_id": 469,
+     "start": "0x6115dab8",
+     "chan": 4,
+     "adrs": "0x5c20",
+     "words": 760,
+     "params": 11,
+     "delays": 7
+    }
+   ]
   }
  ],
  "cands": {
@@ -4006,5 +8283,12 @@
     "instr": 103
    }
   ]
+ },
+ "segment_count": 1567,
+ "inventory_split": {
+  "no_delay_params": 602,
+  "delay_params": 901,
+  "no_delay_no_params": 62,
+  "delay_no_params": 2
  }
 }

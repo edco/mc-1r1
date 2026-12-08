@@ -152,3 +152,54 @@ fn trace_k111() {
         core.run(&mc1r1_dsp_model::k111::K111, &mut mem);
     }
 }
+
+#[test]
+fn jump_and_xtap_and_special_001f() {
+    use mc1r1_dsp_model::program::{Cond, Op};
+
+    // Program:
+    // 0: Jump over insn 1 to insn 2 (flags bit 0 == 0, neg = 0 -> cond false -> skip nothing -> Jump runs)
+    // 1: St r0 -> 0x0100 (skipped!)
+    // 2: Tap r1 (reads linear-interpolated 0x4000 + 2.5 -> hidden[5] = 12.5)
+    // 3: Special001F (halts cleanly before insn 4)
+    // 4: St r0 -> 0x0101 (never reached)
+    let prog = [
+        Insn {
+            ops: &[Op::Jump { target: 2 }],
+            conds: &[Cond {
+                cc: 0,
+                neg: 0,
+                op_t: 0,
+                op_f: -1,
+            }],
+        },
+        Insn {
+            ops: &[Op::St { reg: 0, addr: 0x0100 }],
+            conds: &[],
+        },
+        Insn {
+            ops: &[Op::Tap { reg: 1 }],
+            conds: &[],
+        },
+        Insn {
+            ops: &[Op::Special001F],
+            conds: &[],
+        },
+        Insn {
+            ops: &[Op::St { reg: 0, addr: 0x0101 }],
+            conds: &[],
+        },
+    ];
+
+    let mut mem = vec![0.0f64; 0x10000];
+    mem[0x4002] = 10.0;
+    mem[0x4003] = 15.0;
+    let mut core = Core::new(0);
+    core.regs[0] = 99.0;
+    core.regs[1] = 2.5;
+    core.run(&prog, &mut mem);
+
+    assert_eq!(mem[0x0100], 0.0);
+    assert_eq!(mem[0x0101], 0.0);
+    assert!((core.hidden[5] - 12.5).abs() < 1e-12);
+}

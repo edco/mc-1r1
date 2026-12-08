@@ -160,3 +160,20 @@ mc-1r1/core1/src/dsp_gen.rs  (pub const POLY4_SAW_MICROCODE: [u16; 62] = [...]; 
 - **Stage 5a (DONE):** Cold-boot audible BMC DSP4 audio on MC-101 headphones & line-out (`tone <hz|off>`).
 - **Stage 5b (DONE — hardware-verified):** 4-voice polyphonic sawtooth oscillator authored in pure Rust ([dsp/poly4_saw.rs](../dsp/poly4_saw.rs) → 13 VLIW instructions / 62 halfwords = 124 B), compiled automatically by `xtask` and verified playing polyphonic chords on live MC-101 hardware.
 - **Stage 5c (Next — local-agent tasks in `TASKS.md`):** Multi-voice polyphonic VA + filter + ADSR envelopes + Hardware PCM Wave Generator (`0x4118_4000`) drum/sample playback.
+
+---
+
+## 5. G8.3 Register, IPC & Kernel Substrate Closure (`VERIFIED` Census + `PROBED` Live)
+
+- **`0x4003_1000` (was mislabeled PL080) — `VERIFIED` census (`ParamFreqCompute` `0x0112_27E0`, `DspBootKick`) + `PROBED`:**
+  `0x4003_1030 = 1` is the Core B IPC mailbox kick (`0x4000_2030 = 1` for Core A); live `peek 40031000 8` reads `0000_0000` when idle. There is **no** PL080 DMA in the MC-101 audio path.
+- **PCM Hardware Voice Triad (`0x1FC + lane`) — `VERIFIED` census (`PatchDspProgLaneWrite` `0x0110_A106`, `VoiceLaneCtlValidSet` `0x0111_19DC`):**
+  - Param/Env lane `0x411C_C000 + idx * 0x20`: `+0x04 = pitch_4_28`, `+0x0C = 0x8001_FC00`, `+0x10 = gain_q31`, `+0x18 = aux`, `+0x1C = 0x1000_0000`.
+  - Mail/Wave-Bus lane `0x4118_4000 + idx * 0x20`: `+0x00 = ctrl | 0x800`, `+0x04 = start_addr`, `+0x08 = loop_start`, `+0x0C = end_addr`, `+0x1C = 0x1000_0000`.
+  - Status/Trigger lane `0x411C_0000 + idx * 4`: `0x8400_0000` triggers; kill sets bit 24 (`| 0x0100_0000`) and updates decay `(w & 0xFF81_FFFF) + 0x0040_0000`.
+- **DSP Program RAM & Window Map (`g_adDspWinBaseTab @ 0x0113_8184`, `WriteDspProgAllImpl` `0x0112_EAA2`, `StackWriteDspProg` `0x0112_C3D2`) — `VERIFIED` census + `PROBED`:**
+  - Program RAM windows (`+0x100_0000` stride for `0..5`, `DSPM` at `0x4126_0000`): `0x4148_0000, 0x4158_0000, 0x4168_0000, 0x4178_0000, 0x4188_0000, 0x4198_0000, 0x4126_0000`.
+  - `g_adDspWinBaseTab` DRAM-IO PROG bases: `0x4154_0000, 0x4164_0000, 0x4174_0000, 0x4184_0000, 0x4194_0000, 0x4144_4000` (`PROBED` `0x4110_4000..403C` and `0x4110_8000..803C` read `0x0000_0084` when idle).
+  - NOP instruction word: `0x807F_FFFF` (`FillDspProgNopImpl` `0x0112_F2FA`).
+  - `sdram1.bin` contains **108 `mode=0` `ProgListPkt` packets** (**1,567 unique segments**, `0x6108_A510..0x612A_8514`, 832,053 halfwords) + **88 `mode=1` DRAM-IO packets** (`tools/extract_dsp_progs.py`).
+- **DIN-MIDI UART Decision — `VERIFIED`:** Core 0 SCI Ch 6 (`0x4002_3000`, 31,250 baud) is the sole active DIN-MIDI TX/RX path (`core0/src/midi_din.rs`); Core 1 Ch 10 (`0x4005_6000`) is unused on MC-101 hardware.

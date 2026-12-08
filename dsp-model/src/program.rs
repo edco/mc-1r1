@@ -217,6 +217,12 @@ pub enum Op {
     Xflag { a: u8, b: u8 },
     Ld { reg: u8, addr: u16 },
     St { reg: u8, addr: u16 },
+    /// G9.5: `K_J` conditional/unconditional jump to instruction index `target`.
+    Jump { target: usize },
+    /// G9.5: `XTAP` delay-bank tap read using integer+frac offset in `regs[reg]`.
+    Tap { reg: u8 },
+    /// G9.5: 1-word `0x001F` segment barrier/halt opcode.
+    Special001F,
 }
 
 pub struct Insn {
@@ -280,23 +286,40 @@ impl Core {
         }
     }
 
-    /// One program pass (one sample for a jump-free kernel program).
+    /// One program pass (follows `Op::Jump` targets via PC with bounded step guard).
     pub fn run(&mut self, prog: &[Insn], mem: &mut [f64]) {
-        for insn in prog {
-            self.exec(insn, mem);
+        let mut pc = 0usize;
+        let mut steps = 0usize;
+        while pc < prog.len() && steps < 100_000 {
+            if let Some(next_pc) = self.exec(&prog[pc], mem, pc) {
+                pc = next_pc;
+            } else {
+                break;
+            }
+            steps += 1;
         }
     }
 
     /// `run` with a per-instruction callback (index, registers, memory) for
     /// debugging kernel ports.
     pub fn run_traced(&mut self, prog: &[Insn], mem: &mut [f64], mut at: impl FnMut(usize, &[f64; 8], &[f64])) {
-        for (k, insn) in prog.iter().enumerate() {
-            self.exec(insn, mem);
-            at(k, &self.regs, mem);
+        let mut pc = 0usize;
+        let mut steps = 0usize;
+        while pc < prog.len() && steps < 100_000 {
+            let cur = pc;
+            let next = self.exec(&prog[pc], mem, pc);
+            at(cur, &self.regs, mem);
+            if let Some(next_pc) = next {
+                pc = next_pc;
+            } else {
+                break;
+            }
+            steps += 1;
         }
     }
 
-    fn exec(&mut self, insn: &Insn, mem: &mut [f64]) {
+    fn exec(&mut self, insn: &Insn, mem: &mut [f64], pc: usize) -> Option<usize> {
+        let mut next_pc = Some(pc + 1);
         let mut skip = 0u64;
         for c in insn.conds {
             let cond = ((self.flags >> c.cc) & 1) as u8 != c.neg;
@@ -344,6 +367,16 @@ impl Core {
                 }
                 Op::Ld { reg, addr } => out[*reg as usize] = mem[*addr as usize],
                 Op::St { reg, addr } => mem[*addr as usize] = regs[*reg as usize],
+                Op::Jump { target } => next_pc = Some(*target),
+                Op::Tap { reg } => {
+                    // `XTAP`: delay ring base 0x4000 + integer offset from `regs[reg]`
+                    let idx = 0x4000usize.wrapping_add(floorf(regs[*reg as usize]) as isize as usize);
+                    let s0 = mem[idx & 0xFFFF];
+                    let s1 = mem[(idx + 1) & 0xFFFF];
+                    let frac = regs[*reg as usize] - floorf(regs[*reg as usize]);
+                    self.hidden[5] = s0 + (s1 - s0) * frac;
+                }
+                Op::Special001F => next_pc = None,
             }
             if unit != 0 {
                 // dspcore.c:565: every A/B/M unit quantizes all registers
@@ -371,6 +404,7 @@ impl Core {
         self.pmask = um;
         self.pval = uv;
         self.regs = out;
+        next_pc
     }
 
     /// a_op (dspcore.h:304), Res included.

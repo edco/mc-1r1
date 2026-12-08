@@ -24,6 +24,13 @@ use mc1r1_shared::memmap::{
     PANEL_RX_MUX, PANEL_RX_PINMUX, PANEL_TX_PINMUX,
 };
 
+static PANEL_RX_UNMODELLED: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+
+/// Global count of panel RX packets dropped for lack of a modeled decode (G8.4).
+pub fn rx_unmodelled_total() -> u32 {
+    PANEL_RX_UNMODELLED.load(core::sync::atomic::Ordering::Relaxed)
+}
+
 /// Complete 38-button MC-101 logical IDs (`App1_Main 0x602C_ABA4`).
 pub mod button {
     pub const SHIFT: u8 = 0x00;
@@ -480,6 +487,7 @@ impl PanelCh4 {
             // (`App1_Main 0x0101_2F5C`; census tickets P1/P2, PANEL_PROTOCOL §3).
             _ => {
                 self.rx_unmodelled += 1;
+                PANEL_RX_UNMODELLED.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
                 None
             }
         }

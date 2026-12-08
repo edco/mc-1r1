@@ -16,6 +16,7 @@
 
 mod audio_poc;
 mod dsp_gen;
+mod dsp_manifest;
 mod dsp_runtime;
 mod eram;
 mod fx_engine;
@@ -25,6 +26,7 @@ mod looper;
 mod metronome;
 mod partial_ctl;
 mod pcm_gen;
+mod routing;
 mod usb_audio_dsp;
 mod voice_mgr;
 
@@ -286,6 +288,103 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                             status: 0,
                             detail: cookie,
                         }),
+                        C0Cmd::DspProbe {
+                            prog_words,
+                            read_off,
+                            read_words,
+                        } => {
+                            let ok = dsp.cold_boot_init();
+                            let n_hw = (prog_words as usize).min(32);
+                            let r_cnt = (read_words as usize).min(32);
+                            const TOTAL_W32: usize = 64;
+                            let mut saved = [0u32; TOTAL_W32];
+                            const PREAMBLE: [u16; 26] = [
+                                0x0C03, 0x0FE0, 0xA000,
+                                0x0C03, 0x1FE0, 0xA001,
+                                0x0C03, 0x2FE0, 0xA002,
+                                0x0C03, 0x3FE0, 0xA003,
+                                0x0C03, 0x4FE0, 0xA004,
+                                0x0C03, 0x5FE0, 0xA005,
+                                0x0C03, 0x6FE0, 0xA006,
+                                0x0C03, 0x7FE0, 0xA007,
+                                0x0001, 0x0001,
+                            ];
+                            const POSTAMBLE: [u16; 26] = [
+                                0x0001, 0x0001,
+                                0x0C03, 0x8FE0, 0x0010,
+                                0x0C03, 0x9FE0, 0x0011,
+                                0x0C03, 0xAFE0, 0x0012,
+                                0x0C03, 0xBFE0, 0x0013,
+                                0x0C03, 0xCFE0, 0x0014,
+                                0x0C03, 0xDFE0, 0x0015,
+                                0x0C03, 0xEFE0, 0x0016,
+                                0x0C03, 0xFFE0, 0x0017,
+                            ];
+                            let mut hw_buf = [0x0001u16; TOTAL_W32 * 2];
+                            let mut pos = 0usize;
+                            for &w in &PREAMBLE {
+                                hw_buf[pos] = w;
+                                pos += 1;
+                            }
+                            unsafe {
+                                let stg = mc1r1_shared::ipc_msg::IPC_STAGING_BASE as usize;
+                                let mut k = 0usize;
+                                while k < n_hw {
+                                    let w32 = mmio::reg_read(stg + (k / 2) * 4);
+                                    let hw = if (k & 1) == 0 {
+                                        (w32 >> 16) as u16
+                                    } else {
+                                        (w32 & 0xFFFF) as u16
+                                    };
+                                    hw_buf[pos] = hw;
+                                    pos += 1;
+                                    k += 1;
+                                }
+                                for &w in &POSTAMBLE {
+                                    hw_buf[pos] = w;
+                                    pos += 1;
+                                }
+                                let ctl_run = 0x4110_8310usize;
+                                let prg = 0x4186_0000usize;
+                                mmio::reg_write(ctl_run, 0x2000_0000);
+                                dsb();
+                                let mut i = 0usize;
+                                while i < TOTAL_W32 {
+                                    saved[i] = mmio::reg_read(prg + i * 4);
+                                    let w32 = ((hw_buf[i * 2] as u32) << 16) | (hw_buf[i * 2 + 1] as u32);
+                                    mmio::reg_write(prg + i * 4, w32);
+                                    i += 1;
+                                }
+                                dsb();
+                                mmio::reg_write(ctl_run, 0x3000_0000);
+                                dsb();
+                                for _ in 0..200_000u32 {
+                                    core::hint::spin_loop();
+                                }
+                                mmio::reg_write(ctl_run, 0x2000_0000);
+                                dsb();
+                                let mut r = 0usize;
+                                while r < r_cnt {
+                                    let idx = (read_off as usize + r) * 4;
+                                    mmio::reg_write(stg + 0x1000 + r * 4, mmio::reg_read(0x4180_0000 + idx));
+                                    mmio::reg_write(stg + 0x1100 + r * 4, mmio::reg_read(0x4180_4000 + idx));
+                                    r += 1;
+                                }
+                                let mut j = 0usize;
+                                while j < TOTAL_W32 {
+                                    mmio::reg_write(prg + j * 4, saved[j]);
+                                    j += 1;
+                                }
+                                dsb();
+                                mmio::reg_write(ctl_run, 0x3000_0000);
+                                dsb();
+                            }
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: if ok { 0 } else { 2 },
+                                detail: prog_words as u32,
+                            })
+                        }
                         C0Cmd::SetTestTone {
                             enable,
                             freq_hz,

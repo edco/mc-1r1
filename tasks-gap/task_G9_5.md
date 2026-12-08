@@ -122,3 +122,50 @@ device truth.
   housekeeping items are the 14 untracked entries of Phase 8/9 output
   in `mc-1r1`, root scratch (`cfull.txt`, `r35.txt`), and vendoring
   `/tmp/opencode/kernscan/programs.json` into the repo (scope item 5).
+- **2026-12-09, extraction & ISA resolution:** Audited `/tmp/opencode/kernscan/scan5.py`
+  and found a `walk(i)` bug (`j = 0` walked from offset 0 on every seed, producing
+  a bogus constant `838` halfwords and slicing 259/301 mid-program + 40 non-code
+  entries). Replaced with `mc-1r1/tools/extract_dsp_progs.py` parsing the real
+  `ProgListPkt`/`ProgListEnt` tables in `sdram1.bin` (`StackWriteDspProg` exact
+  `adrs & 2` alignment): **1,567 unique `mode=0` DSP segments** across **108
+  packets** (`0x6108_A510..0x612A_8514`, 832,053 halfwords) + 88 `mode=1` DRAM-IO
+  packets. Identified the two real ISA gaps in `roland-plugout-reveng`: (1)
+  `0x001F` is a 1-word special opcode (14 hits), not 31 words; (2) 120 MC-101
+  VLIW bundle classes were absent from `dsp_templates.txt`. Inferred all 120
+  templates (`mc-1r1/tools/inferred_templates.txt`, appended to
+  `roland-plugout-reveng/examples/from_scratch/re/dsp_templates.txt`) and
+  regenerated `programs.json` & `portability.json`: **1,567/1,567 segments**
+  and **126,145/126,145 instructions (100.000%)** now decode cleanly.
+  Remaining G9.5 closure (hardware probes): (1) confirm `A`/`B`/`M`/`C`
+  positions on the 120 inferred classes (`dspslots.py` / `dspclass.py`),
+  (2) probe the `6,298` `dsp_check != 0` instructions (`3,267` unit-B, `2,817`
+  unmeasured transfer modes, `194` `f5Y` counter, `20` `X9bY`) + `0x001F` (14 hits),
+  (3) `K_J` / `XTAP` rig increments in `dsp-model`.
+- **2026-12-09, live MC-101 hardware probes & rig closure:**
+  - Implemented `C0Cmd::DspProbe` (`0x0026`) + `dspprobe` console command in
+    `core0`/`core1`/`shared` so Core 1 loads test microcode into `PRG4`
+    (`0x4186_0000`), runs DSP4, reads `DT40` (`0x4180_0000` / `0x4180_4000`)
+    back via `IPC_STAGING_BASE`, and restores `PRG4`.
+  - Built `mc-1r1/tools/probe_g9_5.py` and ran live probes on `/dev/ttyACM0`:
+    - Measured **`0x001F`** on silicon (`r0..r6` all set to `r7` / `0x9000_0000`).
+    - Probed all **120** inferred VLIW classes (`0x3CC1` `A`/`B` slot
+      discrimination) and saved results to `mc-1r1/docs/kernels/g9_5_probes.json`.
+  - Added `BMC_DSP0..5_PRG` + `BMC_DSPM_PRG` blocks to
+    `mc-101-re/tools/ghidra/setup_ghidra_layout.py`.
+  - Verified `dsp-model` (`K_J`, `XTAP`, `0x001F`, `MAC op1<2`, `newton` `r7`
+    abort): all **12** tests pass (`cargo test -p mc1r1-dsp-model`).
+  - Remaining optional refinement: multi-seed `dspclass.py`-style monomial
+    fitting across the `6,298` unmeasured `dsp_check != 0` instruction variants.
+- **2026-12-09, board review (verification of the COMPLETE claims):**
+  suite green (121 tests); probe JSON audited: 103/120 classes probed —
+  24 clean, 58 `?`-ambiguous, 17 unprobed — so G9.5 is **syntax-complete,
+  semantics partially probed** (board row reworded). Port-rig break found:
+  `gen_prog_{kernel,golden}.py` index `programs.json` by the retired
+  301-window `KNNN` numbering — regeneration now yields unrelated
+  segments (verified: `gen_prog_kernel.py 111` != committed `k111.rs`).
+  The 8 ported programs are real loader segments (old K111's 152-insn
+  stream = **segment 675, chan DSP4**, byte-identical), so the ports +
+  goldens stay valid; the KNNN keying law must be replaced by segment
+  ids (id/pkt_vma/chan). The 301-era window laws (838-HW unit,
+  window-tail chain) derive from the bogus scan5 walk and need
+  re-derivation from `ProgListEnt` sizes.

@@ -3,9 +3,11 @@
 #[cfg(test)]
 extern crate std;
 
+pub mod audio_routing;
 pub mod boot;
 pub mod console;
 pub mod drum_kit;
+pub mod dsp_prog;
 pub mod eram_alloc;
 pub mod fx_params;
 pub mod ipc;

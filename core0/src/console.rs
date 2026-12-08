@@ -782,6 +782,78 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::DspProbe {
+            read_off,
+            read_words,
+            hex_words,
+        } => {
+            use mc1r1_shared::ipc_msg::{C0Cmd, IPC_STAGING_BASE};
+            let mut s = Sink::new();
+            let mut hw = [0u16; 256];
+            let mut n_hw = 0usize;
+            let mut bad = false;
+            for tok in hex_words.split_whitespace() {
+                if n_hw >= hw.len() {
+                    bad = true;
+                    break;
+                }
+                match u16::from_str_radix(tok, 16) {
+                    Ok(v) => {
+                        hw[n_hw] = v;
+                        n_hw += 1;
+                    }
+                    Err(_) => {
+                        bad = true;
+                        break;
+                    }
+                }
+            }
+            if bad || n_hw == 0 {
+                let _ = write!(s, "ERR dspprobe bad_hex\r\n");
+            } else {
+                let n32 = (n_hw + 1) / 2;
+                let mut i = 0usize;
+                while i < n32 {
+                    let hi = hw[i * 2] as u32;
+                    let lo = if i * 2 + 1 < n_hw {
+                        hw[i * 2 + 1] as u32
+                    } else {
+                        0x0001
+                    };
+                    unsafe {
+                        mmio::reg_write((IPC_STAGING_BASE as usize) + i * 4, (hi << 16) | lo);
+                    }
+                    i += 1;
+                }
+                mc1r1_shared::ipc::dsb();
+                let cmd = C0Cmd::DspProbe {
+                    prog_words: n_hw as u16,
+                    read_off,
+                    read_words: read_words as u16,
+                };
+                match crate::send_c1_cmd(cmd, 500).await {
+                    Some((_seq, status, _detail)) => {
+                        let _ = write!(s, "OK dspprobe st={status}");
+                        let mut r = 0usize;
+                        while r < read_words as usize {
+                            let ieee = unsafe {
+                                mmio::reg_read((IPC_STAGING_BASE as usize) + 0x1000 + r * 4)
+                            };
+                            let raw = unsafe {
+                                mmio::reg_read((IPC_STAGING_BASE as usize) + 0x1100 + r * 4)
+                            };
+                            let _ = write!(s, " {ieee:08X}/{raw:08X}");
+                            r += 1;
+                        }
+                        let _ = write!(s, "\r\n");
+                    }
+                    None => {
+                        let _ = write!(s, "ERR dspprobe timeout\r\n");
+                    }
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
         proto::Cmd::Led(led_cmd) => {
             use crate::panel::{PanelLedCmd, LED_CH};
             let pcmd = match led_cmd {

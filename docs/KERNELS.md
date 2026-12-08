@@ -1,139 +1,117 @@
-# Kernel Catalogue (G9.1) — pass 1–3, 2026-12-08
+# Kernel Catalogue (G9.1) — Re-indexed to 1,567 Real `ProgListPkt` Segments (2026-12-09)
 
-Machine-readable data: `kernels/programs.json` (301 program fingerprints,
-Ghidra label `KPROG_001..301`), `kernels/registry.json` (91 MFX types,
-families, candidate kernels). Method + evidence:
-[KERNELS-SURVEY-1.md](KERNELS-SURVEY-1.md). Status tags: **VERIFIED** =
-decoder/cross-check reproduced; **HYPOTHESIS** = fingerprint match, probe
-pending (G8.3).
+Machine-readable data: `kernels/programs.json` (**1567** `mode=0` `ProgListPkt` segments across DSP0–DSP6),
+`kernels/registry.json` (91 MFX types, families, candidate segments).
+Extractor: `tools/extract_dsp_progs.py` (`WriteDspProgAllImpl` `0x0112_EAA2` + `StackWriteDspProg` `0x0112_C3D2`).
 
 ## Program inventory (VERIFIED)
 
-- Unit: every vendor program is **838 halfwords** (1,676 B), NOP-padded
-  (`0x807FFFFF`) to bound; stored **halfword-swapped** per 32-bit cell.
-- Band: `0x6109_0000..0x6138_64B8` in `sdram1`; 301 decoder-validated
-  images; loader contract + DSP window map: SURVEY-1 §9.
-- Structural split (fingerprints):
+- Extraction: **108 `mode=0` `ProgListPkt` packets** (**1567** unique segments, `0x6108_A510..0x612A_8514`, 832,053 halfwords) + **88 `mode=1` DRAM-IO packets**.
+- Unpack & decode: **1,567 / 1,567 segments** (**126,145 / 126,145 instructions**, 100.00%) decode cleanly via `dspcomp` + 120 inferred templates (`tools/inferred_templates.txt`) + `0x001F` = 1-word; **95.00%** (`119,833` insns, `305` segments) pass `dsp_check == 0`.
+- Structural split (`programs.json`):
 
-| class | programs |
+| class | segments |
 | :-- | :-: |
-| no delay · params | 122 |
-| delay-bank · params | 115 |
-| no delay · no-params | 63 |
-| delay-bank · no-params | 1 |
+| no delay · params | 602 |
+| delay-bank · params | 901 |
+| no delay · no-params | 62 |
+| delay-bank · no-params | 2 |
 
-## Loader contract (VERIFIED, SURVEY-1 §9.1–9.3)
+## MFX type registry × kernel families (re-indexed to real DSP4/DSP5 `ProgListPkt` segments)
 
-- `ProgListPkt{mode==1, chan, n, aAstEnt[16]{adrs,size,?,data}}` via
-  `WriteDramIOProgAllImpl 0x0112_EA48` / `WriteDspProgAllImpl 0x0112_EAA2`.
-- Address law `tab[chan≤6] + off` (`GetDspProgAdrs`); program windows
-  `0x4148_0000 + n·0x100_0000` (7th `0x4126_0000`), table
-  `g_adDspWinBaseTab @ idm1 0x0113_8184`.
-- Boot: `KernelIpcBootFireSvc 0x6101_C0DC` — 4 group objects, param block
-  0x2C00, RAM window 0x400; param dispatch `KernelParamGateDispatch`
-  (modes 0–8, descriptor type 0x14).
-
-## MFX type registry × kernel families
-
-Source: `mc707-toolbox/docs/ZENCORE-PARAMETERS.md` (91 types, slot counts).
-Candidate law (**HYPOTHESIS**): program touches the delay bank iff the
-family needs one, and its `[cNNN]` parameter-cell count matches the type
-slot count. Slot binding is a G8.3 probe (load one type, read the
-ProgListPkt). Families: chain=23, delay=11, dist=9, dyn=7, eq=5, filter=8, looper=2, misc=2, mod=13, phaser=7, pitch=2, ringmod=1, thru=1.
-
-| type | MFX | slots | family | candidate kernels (`KPROG#`, param cells) |
+| type | MFX | slots | family | candidate segments (`SEG_NNNN`, chan@VMA, params, delays) |
 | :-: | :-- | :-: | :-- | :-- |
-| 0 | Thru | 0 | thru | KPROG_001 (0p,0d) · KPROG_002 (0p,0d) · KPROG_003 (0p,0d) · KPROG_004 (0p,0d) · KPROG_014 (0p,0d) |
-| 1 | Equalizer | 11 | eq | KPROG_070 (11p,0d) · KPROG_041 (10p,0d) · KPROG_043 (10p,0d) · KPROG_071 (10p,0d) · KPROG_124 (12p,0d) |
-| 2 | Spectrum | 10 | eq | KPROG_041 (10p,0d) · KPROG_043 (10p,0d) · KPROG_071 (10p,0d) · KPROG_234 (10p,0d) · KPROG_278 (10p,0d) |
-| 3 | Isolator | 10 | eq | KPROG_041 (10p,0d) · KPROG_043 (10p,0d) · KPROG_071 (10p,0d) · KPROG_234 (10p,0d) · KPROG_278 (10p,0d) |
-| 4 | Low Boost | 6 | eq | KPROG_228 (6p,0d) · KPROG_231 (6p,0d) · KPROG_232 (6p,0d) · KPROG_233 (6p,0d) · KPROG_036 (5p,0d) |
-| 5 | Super Filter | 13 | filter | KPROG_129 (13p,0d) · KPROG_124 (12p,0d) · KPROG_130 (14p,0d) · KPROG_131 (14p,0d) · KPROG_177 (14p,0d) |
-| 6 | Step Filter | 25 | filter | KPROG_066 (26p,0d) · KPROG_142 (22p,0d) · KPROG_112 (30p,0d) · KPROG_141 (20p,0d) · KPROG_180 (20p,0d) |
-| 7 | Enhancer | 5 | misc | KPROG_036 (5p,0d) · KPROG_037 (5p,0d) · KPROG_050 (5p,0d) · KPROG_158 (5p,0d) · KPROG_159 (5p,0d) |
-| 8 | Auto Wah | 13 | filter | KPROG_129 (13p,0d) · KPROG_124 (12p,0d) · KPROG_130 (14p,0d) · KPROG_131 (14p,0d) · KPROG_177 (14p,0d) |
-| 9 | Humanizer | 15 | filter | KPROG_119 (15p,0d) · KPROG_120 (15p,0d) · KPROG_121 (15p,0d) · KPROG_122 (15p,0d) · KPROG_123 (15p,0d) |
-| 10 | Speaker Simulator | 5 | filter | KPROG_036 (5p,0d) · KPROG_037 (5p,0d) · KPROG_050 (5p,0d) · KPROG_158 (5p,0d) · KPROG_159 (5p,0d) |
-| 11 | Phaser 1 | 13 | phaser | KPROG_046 (13p,14d) · KPROG_076 (13p,7d) · KPROG_079 (13p,5d) · KPROG_081 (13p,5d) · KPROG_194 (13p,12d) |
-| 12 | Phaser 2 | 5 | phaser | KPROG_025 (5p,13d) · KPROG_030 (5p,2d) · KPROG_038 (5p,2d) · KPROG_039 (5p,2d) · KPROG_040 (5p,2d) |
-| 13 | Phaser 3 | 5 | phaser | KPROG_025 (5p,13d) · KPROG_030 (5p,2d) · KPROG_038 (5p,2d) · KPROG_039 (5p,2d) · KPROG_040 (5p,2d) |
-| 14 | Step Phaser | 16 | phaser | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 15 | Multi Stage Phaser | 10 | phaser | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 16 | Infinite Phaser | 8 | phaser | KPROG_031 (8p,2d) · KPROG_241 (8p,2d) · KPROG_032 (7p,4d) · KPROG_035 (9p,5d) · KPROG_051 (7p,3d) |
-| 17 | Ring Modulator | 7 | ringmod | KPROG_032 (7p,4d) · KPROG_051 (7p,3d) · KPROG_102 (7p,3d) · KPROG_242 (7p,2d) · KPROG_243 (7p,3d) |
-| 18 | Tremolo | 8 | mod | KPROG_031 (8p,2d) · KPROG_241 (8p,2d) · KPROG_032 (7p,4d) · KPROG_035 (9p,5d) · KPROG_051 (7p,3d) |
-| 19 | Auto Pan | 8 | mod | KPROG_031 (8p,2d) · KPROG_241 (8p,2d) · KPROG_032 (7p,4d) · KPROG_035 (9p,5d) · KPROG_051 (7p,3d) |
-| 20 | Slicer | 25 | mod | KPROG_114 (26p,36d) · KPROG_115 (26p,36d) · KPROG_116 (26p,36d) · KPROG_117 (23p,28d) · KPROG_118 (23p,33d) |
-| 21 | Rotary | 11 | mod | KPROG_163 (11p,4d) · KPROG_193 (11p,12d) · KPROG_226 (11p,20d) · KPROG_240 (11p,4d) · KPROG_246 (11p,2d) |
-| 22 | VK Rotary | 20 | mod | KPROG_033 (20p,10d) · KPROG_147 (21p,17d) · KPROG_150 (21p,17d) · KPROG_152 (19p,9d) · KPROG_034 (18p,10d) |
-| 23 | Chorus | 12 | mod | KPROG_056 (12p,2d) · KPROG_059 (12p,1d) · KPROG_075 (12p,10d) · KPROG_195 (12p,12d) · KPROG_247 (12p,2d) |
-| 24 | Flanger | 13 | mod | KPROG_046 (13p,14d) · KPROG_076 (13p,7d) · KPROG_079 (13p,5d) · KPROG_081 (13p,5d) · KPROG_194 (13p,12d) |
-| 25 | Step Flanger | 16 | mod | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 26 | Hexa-Chorus | 10 | mod | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 27 | Tremolo Chorus | 12 | mod | KPROG_056 (12p,2d) · KPROG_059 (12p,1d) · KPROG_075 (12p,10d) · KPROG_195 (12p,12d) · KPROG_247 (12p,2d) |
-| 28 | Space-D | 10 | mod | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 29 | Overdrive | 8 | dist | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 30 | Distortion | 8 | dist | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 31 | T-Scream | 3 | dist | KPROG_061 (3p,0d) · KPROG_062 (3p,0d) · KPROG_132 (3p,0d) · KPROG_134 (3p,0d) · KPROG_136 (3p,0d) |
-| 32 | Guitar Amp Simulator | 17 | dist | KPROG_178 (17p,0d) · KPROG_181 (17p,0d) · KPROG_179 (16p,0d) · KPROG_119 (15p,0d) · KPROG_120 (15p,0d) |
-| 33 | Compressor | 7 | dyn | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 34 | Limiter | 7 | dyn | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 35 | Sustainer | 7 | dyn | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 36 | Gate | 7 | dyn | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 37 | Delay | 15 | delay | KPROG_026 (15p,24d) · KPROG_048 (15p,14d) · KPROG_080 (15p,5d) · KPROG_138 (15p,6d) · KPROG_146 (15p,17d) |
-| 38 | Modulation Delay | 18 | delay | KPROG_034 (18p,10d) · KPROG_058 (18p,1d) · KPROG_029 (17p,28d) · KPROG_082 (17p,8d) · KPROG_149 (17p,10d) |
-| 39 | 3Tap Pan Delay | 18 | delay | KPROG_034 (18p,10d) · KPROG_058 (18p,1d) · KPROG_029 (17p,28d) · KPROG_082 (17p,8d) · KPROG_149 (17p,10d) |
-| 40 | 4Tap Pan Delay | 22 | delay | KPROG_117 (23p,28d) · KPROG_118 (23p,33d) · KPROG_147 (21p,17d) · KPROG_150 (21p,17d) · KPROG_033 (20p,10d) |
-| 41 | Multi Tap Delay | 26 | delay | KPROG_114 (26p,36d) · KPROG_115 (26p,36d) · KPROG_116 (26p,36d) · KPROG_260 (27p,22d) · KPROG_117 (23p,28d) |
-| 42 | Reverse Delay | 27 | delay | KPROG_260 (27p,22d) · KPROG_114 (26p,36d) · KPROG_115 (26p,36d) · KPROG_116 (26p,36d) · KPROG_277 (29p,76d) |
-| 43 | Time Ctrl Delay | 10 | delay | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 44 | Tape Echo | 14 | delay | KPROG_044 (14p,14d) · KPROG_045 (14p,14d) · KPROG_047 (14p,14d) · KPROG_057 (14p,1d) · KPROG_245 (14p,2d) |
-| 45 | LOFI Compress | 8 | dyn | KPROG_019 (8p,0d) · KPROG_020 (8p,0d) · KPROG_021 (8p,0d) · KPROG_072 (8p,0d) · KPROG_094 (8p,0d) |
-| 46 | Bit Crusher | 6 | misc | KPROG_228 (6p,0d) · KPROG_231 (6p,0d) · KPROG_232 (6p,0d) · KPROG_233 (6p,0d) · KPROG_036 (5p,0d) |
-| 47 | Pitch Shifter | 10 | pitch | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 48 | 2Voice Pitch Shifter | 20 | pitch | KPROG_033 (20p,10d) · KPROG_147 (21p,17d) · KPROG_150 (21p,17d) · KPROG_152 (19p,9d) · KPROG_034 (18p,10d) |
-| 49 | Overdrive → Chorus | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 50 | Overdrive → Flanger | 10 | chain | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 51 | Overdrive → Delay | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 52 | Distortion → Chorus | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 53 | Distortion → Flanger | 10 | chain | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 54 | Distortion → Delay | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 55 | OD/DS → TouchWah | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 56 | OD/DS → AutoWah | 18 | chain | KPROG_034 (18p,10d) · KPROG_058 (18p,1d) · KPROG_029 (17p,28d) · KPROG_082 (17p,8d) · KPROG_149 (17p,10d) |
-| 57 | GtAmpSim → Chorus | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 58 | GtAmpSim → Flanger | 17 | chain | KPROG_029 (17p,28d) · KPROG_082 (17p,8d) · KPROG_149 (17p,10d) · KPROG_153 (17p,9d) · KPROG_027 (16p,24d) |
-| 59 | GtAmpSim → Phaser | 17 | chain | KPROG_029 (17p,28d) · KPROG_082 (17p,8d) · KPROG_149 (17p,10d) · KPROG_153 (17p,9d) · KPROG_027 (16p,24d) |
-| 60 | GtAmpSim → Delay | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 61 | EPAmpSim → Tremolo | 14 | chain | KPROG_044 (14p,14d) · KPROG_045 (14p,14d) · KPROG_047 (14p,14d) · KPROG_057 (14p,1d) · KPROG_245 (14p,2d) |
-| 62 | EPAmpSim → Chorus | 15 | chain | KPROG_026 (15p,24d) · KPROG_048 (15p,14d) · KPROG_080 (15p,5d) · KPROG_138 (15p,6d) · KPROG_146 (15p,17d) |
-| 63 | EPAmpSim → Flanger | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 64 | EPAmpSim → Phaser | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 65 | EPAmpSim → Delay | 16 | chain | KPROG_027 (16p,24d) · KPROG_028 (16p,25d) · KPROG_078 (16p,6d) · KPROG_148 (16p,16d) · KPROG_026 (15p,24d) |
-| 66 | Enhancer → Chorus | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 67 | Enhancer → Flanger | 10 | chain | KPROG_077 (10p,7d) · KPROG_103 (10p,9d) · KPROG_222 (10p,12d) · KPROG_223 (10p,12d) · KPROG_224 (10p,14d) |
-| 68 | Enhancer → Delay | 9 | chain | KPROG_035 (9p,5d) · KPROG_073 (9p,4d) · KPROG_074 (9p,4d) · KPROG_083 (9p,2d) · KPROG_086 (9p,2d) |
-| 69 | Chorus → Delay | 13 | chain | KPROG_046 (13p,14d) · KPROG_076 (13p,7d) · KPROG_079 (13p,5d) · KPROG_081 (13p,5d) · KPROG_194 (13p,12d) |
-| 70 | Flanger → Delay | 14 | chain | KPROG_044 (14p,14d) · KPROG_045 (14p,14d) · KPROG_047 (14p,14d) · KPROG_057 (14p,1d) · KPROG_245 (14p,2d) |
-| 71 | Chorus → Flanger | 14 | chain | KPROG_044 (14p,14d) · KPROG_045 (14p,14d) · KPROG_047 (14p,14d) · KPROG_057 (14p,1d) · KPROG_245 (14p,2d) |
-| 72 | CE-1 | 4 | mod | KPROG_024 (4p,11d) · KPROG_084 (4p,2d) · KPROG_090 (4p,3d) · KPROG_091 (4p,5d) · KPROG_092 (4p,5d) |
-| 73 | SBF-325 | 11 | filter | KPROG_070 (11p,0d) · KPROG_041 (10p,0d) · KPROG_043 (10p,0d) · KPROG_071 (10p,0d) · KPROG_124 (12p,0d) |
-| 74 | SDD-320 | 4 | delay | KPROG_024 (4p,11d) · KPROG_084 (4p,2d) · KPROG_090 (4p,3d) · KPROG_091 (4p,5d) · KPROG_092 (4p,5d) |
-| 75 | 2Tap Pan Delay | 13 | delay | KPROG_046 (13p,14d) · KPROG_076 (13p,7d) · KPROG_079 (13p,5d) · KPROG_081 (13p,5d) · KPROG_194 (13p,12d) |
-| 76 | Transient | 5 | dyn | KPROG_036 (5p,0d) · KPROG_037 (5p,0d) · KPROG_050 (5p,0d) · KPROG_158 (5p,0d) · KPROG_159 (5p,0d) |
-| 77 | Mid-Side EQ | 30 | eq | KPROG_112 (30p,0d) · KPROG_111 (31p,0d) · KPROG_113 (32p,0d) · KPROG_011 (33p,0d) · KPROG_066 (26p,0d) |
-| 78 | Mid-Side Compressor | 15 | dyn | KPROG_119 (15p,0d) · KPROG_120 (15p,0d) · KPROG_121 (15p,0d) · KPROG_122 (15p,0d) · KPROG_123 (15p,0d) |
-| 79 | Tone Fattener | 3 | filter | KPROG_061 (3p,0d) · KPROG_062 (3p,0d) · KPROG_132 (3p,0d) · KPROG_134 (3p,0d) · KPROG_136 (3p,0d) |
-| 80 | Mid-Side Delay | 23 | delay | KPROG_117 (23p,28d) · KPROG_118 (23p,33d) · KPROG_147 (21p,17d) · KPROG_150 (21p,17d) · KPROG_033 (20p,10d) |
-| 81 | RD EPAmpSim | 13 | dist | KPROG_129 (13p,0d) · KPROG_124 (12p,0d) · KPROG_130 (14p,0d) · KPROG_131 (14p,0d) · KPROG_177 (14p,0d) |
-| 82 | DJFX Looper | 4 | looper | KPROG_024 (4p,11d) · KPROG_084 (4p,2d) · KPROG_090 (4p,3d) · KPROG_091 (4p,5d) · KPROG_092 (4p,5d) |
-| 83 | BPM Looper | 8 | looper | KPROG_031 (8p,2d) · KPROG_241 (8p,2d) · KPROG_032 (7p,4d) · KPROG_035 (9p,5d) · KPROG_051 (7p,3d) |
-| 84 | Saturator | 18 | dist | KPROG_178 (17p,0d) · KPROG_181 (17p,0d) · KPROG_141 (20p,0d) · KPROG_179 (16p,0d) · KPROG_180 (20p,0d) |
-| 85 | Warm Saturator | 22 | dist | KPROG_142 (22p,0d) · KPROG_141 (20p,0d) · KPROG_180 (20p,0d) · KPROG_066 (26p,0d) · KPROG_178 (17p,0d) |
-| 86 | Fuzz | 3 | dist | KPROG_061 (3p,0d) · KPROG_062 (3p,0d) · KPROG_132 (3p,0d) · KPROG_134 (3p,0d) · KPROG_136 (3p,0d) |
-| 87 | JUNO-106 Chorus | 4 | mod | KPROG_024 (4p,11d) · KPROG_084 (4p,2d) · KPROG_090 (4p,3d) · KPROG_091 (4p,5d) · KPROG_092 (4p,5d) |
-| 88 | Multi Mode Filter | 6 | filter | KPROG_228 (6p,0d) · KPROG_231 (6p,0d) · KPROG_232 (6p,0d) · KPROG_233 (6p,0d) · KPROG_036 (5p,0d) |
-| 89 | HMS Distortion | 2 | dist | KPROG_060 (2p,0d) · KPROG_063 (2p,0d) · KPROG_064 (2p,0d) · KPROG_135 (2p,0d) · KPROG_168 (2p,0d) |
-| 90 | Phaser 100 | 11 | phaser | KPROG_163 (11p,4d) · KPROG_193 (11p,12d) · KPROG_226 (11p,20d) · KPROG_240 (11p,4d) · KPROG_246 (11p,2d) |
+| 0 | Thru | 0 | thru | SEG_0750 (ch4@0x611baff8, 0p,0d) · SEG_0751 (ch4@0x611bb320, 0p,0d) · SEG_0752 (ch4@0x611bb648, 0p,0d) · SEG_0753 (ch4@0x611bb970, 0p,0d) · SEG_0754 (ch4@0x611bbc98, 0p,0d) |
+| 1 | Equalizer | 11 | eq | SEG_0560 (ch4@0x6117ff2c, 9p,0d) · SEG_0561 (ch4@0x6118052c, 9p,0d) · SEG_0562 (ch4@0x61180b2c, 9p,0d) · SEG_0563 (ch4@0x6118112c, 9p,0d) · SEG_0564 (ch4@0x6118172c, 9p,0d) |
+| 2 | Spectrum | 10 | eq | SEG_0560 (ch4@0x6117ff2c, 9p,0d) · SEG_0561 (ch4@0x6118052c, 9p,0d) · SEG_0562 (ch4@0x61180b2c, 9p,0d) · SEG_0563 (ch4@0x6118112c, 9p,0d) · SEG_0564 (ch4@0x6118172c, 9p,0d) |
+| 3 | Isolator | 10 | eq | SEG_0560 (ch4@0x6117ff2c, 9p,0d) · SEG_0561 (ch4@0x6118052c, 9p,0d) · SEG_0562 (ch4@0x61180b2c, 9p,0d) · SEG_0563 (ch4@0x6118112c, 9p,0d) · SEG_0564 (ch4@0x6118172c, 9p,0d) |
+| 4 | Low Boost | 6 | eq | SEG_1301 (ch4@0x6124de28, 6p,0d) · SEG_1302 (ch4@0x6124e3c0, 6p,0d) · SEG_1303 (ch4@0x6124e958, 6p,0d) · SEG_1304 (ch4@0x6124eef0, 6p,0d) · SEG_1305 (ch4@0x6124f488, 6p,0d) |
+| 5 | Super Filter | 13 | filter | SEG_0674 (ch4@0x611a5e4c, 15p,0d) · SEG_0675 (ch4@0x611a6174, 15p,0d) · SEG_0676 (ch4@0x611a649c, 15p,0d) · SEG_0677 (ch4@0x611a67c4, 15p,0d) · SEG_0678 (ch4@0x611a6aec, 15p,0d) |
+| 6 | Step Filter | 25 | filter | SEG_1130 (ch4@0x61227744, 21p,0d) · SEG_1131 (ch4@0x61227b18, 21p,0d) · SEG_1132 (ch4@0x61227eec, 21p,0d) · SEG_1133 (ch4@0x612282c0, 21p,0d) · SEG_1134 (ch4@0x61228694, 21p,0d) |
+| 7 | Enhancer | 5 | misc | SEG_0997 (ch4@0x61201b10, 5p,0d) · SEG_0998 (ch4@0x61201fd4, 5p,0d) · SEG_0999 (ch4@0x61202498, 5p,0d) · SEG_1000 (ch4@0x6120295c, 5p,0d) · SEG_1001 (ch4@0x61202e20, 5p,0d) |
+| 8 | Auto Wah | 13 | filter | SEG_0674 (ch4@0x611a5e4c, 15p,0d) · SEG_0675 (ch4@0x611a6174, 15p,0d) · SEG_0676 (ch4@0x611a649c, 15p,0d) · SEG_0677 (ch4@0x611a67c4, 15p,0d) · SEG_0678 (ch4@0x611a6aec, 15p,0d) |
+| 9 | Humanizer | 15 | filter | SEG_0674 (ch4@0x611a5e4c, 15p,0d) · SEG_0675 (ch4@0x611a6174, 15p,0d) · SEG_0676 (ch4@0x611a649c, 15p,0d) · SEG_0677 (ch4@0x611a67c4, 15p,0d) · SEG_0678 (ch4@0x611a6aec, 15p,0d) |
+| 10 | Speaker Simulator | 5 | filter | SEG_0997 (ch4@0x61201b10, 5p,0d) · SEG_0998 (ch4@0x61201fd4, 5p,0d) · SEG_0999 (ch4@0x61202498, 5p,0d) · SEG_1000 (ch4@0x6120295c, 5p,0d) · SEG_1001 (ch4@0x61202e20, 5p,0d) |
+| 11 | Phaser 1 | 13 | phaser | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 12 | Phaser 2 | 5 | phaser | SEG_0617 (ch4@0x611966bc, 5p,3d) · SEG_0618 (ch4@0x61196aec, 5p,3d) · SEG_0619 (ch4@0x61196f1c, 5p,3d) · SEG_0620 (ch4@0x6119734c, 5p,3d) · SEG_0621 (ch4@0x6119777c, 5p,3d) |
+| 13 | Phaser 3 | 5 | phaser | SEG_0617 (ch4@0x611966bc, 5p,3d) · SEG_0618 (ch4@0x61196aec, 5p,3d) · SEG_0619 (ch4@0x61196f1c, 5p,3d) · SEG_0620 (ch4@0x6119734c, 5p,3d) · SEG_0621 (ch4@0x6119777c, 5p,3d) |
+| 14 | Step Phaser | 16 | phaser | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 15 | Multi Stage Phaser | 10 | phaser | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 16 | Infinite Phaser | 8 | phaser | SEG_1567 (ch5@0x612a7f34, 8p,65d) · SEG_0275 (ch4@0x61115a54, 8p,7d) · SEG_0276 (ch4@0x61115da0, 8p,7d) · SEG_0277 (ch4@0x611160ec, 8p,7d) · SEG_0278 (ch4@0x61116438, 8p,7d) |
+| 17 | Ring Modulator | 7 | ringmod | SEG_0788 (ch4@0x611c4984, 7p,0d) · SEG_0789 (ch4@0x611c4dd8, 7p,0d) · SEG_0790 (ch4@0x611c522c, 7p,0d) · SEG_0791 (ch4@0x611c5680, 7p,0d) · SEG_0792 (ch4@0x611c5ad4, 7p,0d) |
+| 18 | Tremolo | 8 | mod | SEG_1567 (ch5@0x612a7f34, 8p,65d) · SEG_0275 (ch4@0x61115a54, 8p,7d) · SEG_0276 (ch4@0x61115da0, 8p,7d) · SEG_0277 (ch4@0x611160ec, 8p,7d) · SEG_0278 (ch4@0x61116438, 8p,7d) |
+| 19 | Auto Pan | 8 | mod | SEG_1567 (ch5@0x612a7f34, 8p,65d) · SEG_0275 (ch4@0x61115a54, 8p,7d) · SEG_0276 (ch4@0x61115da0, 8p,7d) · SEG_0277 (ch4@0x611160ec, 8p,7d) · SEG_0278 (ch4@0x61116438, 8p,7d) |
+| 20 | Slicer | 25 | mod | SEG_0807 (ch4@0x611ca3c8, 23p,6d) · SEG_0808 (ch4@0x611ca830, 23p,6d) · SEG_0809 (ch4@0x611cac98, 23p,6d) · SEG_0810 (ch4@0x611cb100, 23p,6d) · SEG_0811 (ch4@0x611cb568, 23p,6d) |
+| 21 | Rotary | 11 | mod | SEG_0465 (ch4@0x6115c2f8, 11p,7d) · SEG_0466 (ch4@0x6115c8e8, 11p,7d) · SEG_0467 (ch4@0x6115ced8, 11p,7d) · SEG_0468 (ch4@0x6115d4c8, 11p,7d) · SEG_0469 (ch4@0x6115dab8, 11p,7d) |
+| 22 | VK Rotary | 20 | mod | SEG_0313 (ch4@0x61124024, 20p,4d) · SEG_0314 (ch4@0x6112471c, 20p,4d) · SEG_0315 (ch4@0x61124e14, 20p,4d) · SEG_0316 (ch4@0x6112550c, 20p,4d) · SEG_0317 (ch4@0x61125c04, 20p,4d) |
+| 23 | Chorus | 12 | mod | SEG_0484 (ch4@0x611669b8, 12p,5d) · SEG_0485 (ch4@0x61166f28, 12p,5d) · SEG_0486 (ch4@0x61167498, 12p,5d) · SEG_0487 (ch4@0x61167a08, 12p,5d) · SEG_0488 (ch4@0x61167f78, 12p,5d) |
+| 24 | Flanger | 13 | mod | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 25 | Step Flanger | 16 | mod | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 26 | Hexa-Chorus | 10 | mod | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 27 | Tremolo Chorus | 12 | mod | SEG_0484 (ch4@0x611669b8, 12p,5d) · SEG_0485 (ch4@0x61166f28, 12p,5d) · SEG_0486 (ch4@0x61167498, 12p,5d) · SEG_0487 (ch4@0x61167a08, 12p,5d) · SEG_0488 (ch4@0x61167f78, 12p,5d) |
+| 28 | Space-D | 10 | mod | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 29 | Overdrive | 8 | dist | SEG_0598 (ch4@0x6118ecdc, 8p,0d) · SEG_0599 (ch4@0x6118f270, 8p,0d) · SEG_0600 (ch4@0x6118f804, 8p,0d) · SEG_0601 (ch4@0x6118fd98, 8p,0d) · SEG_0602 (ch4@0x6119032c, 8p,0d) |
+| 30 | Distortion | 8 | dist | SEG_0598 (ch4@0x6118ecdc, 8p,0d) · SEG_0599 (ch4@0x6118f270, 8p,0d) · SEG_0600 (ch4@0x6118f804, 8p,0d) · SEG_0601 (ch4@0x6118fd98, 8p,0d) · SEG_0602 (ch4@0x6119032c, 8p,0d) |
+| 31 | T-Scream | 3 | dist | SEG_1035 (ch4@0x6120d438, 3p,0d) · SEG_1036 (ch4@0x6120d920, 3p,0d) · SEG_1037 (ch4@0x6120de08, 3p,0d) · SEG_1038 (ch4@0x6120e2f0, 3p,0d) · SEG_1039 (ch4@0x6120e7d8, 3p,0d) |
+| 32 | Guitar Amp Simulator | 17 | dist | SEG_1054 (ch4@0x612146c4, 17p,0d) · SEG_1055 (ch4@0x61214ba8, 17p,0d) · SEG_1056 (ch4@0x6121508c, 17p,0d) · SEG_1057 (ch4@0x61215570, 17p,0d) · SEG_1058 (ch4@0x61215a54, 17p,0d) |
+| 33 | Compressor | 7 | dyn | SEG_0788 (ch4@0x611c4984, 7p,0d) · SEG_0789 (ch4@0x611c4dd8, 7p,0d) · SEG_0790 (ch4@0x611c522c, 7p,0d) · SEG_0791 (ch4@0x611c5680, 7p,0d) · SEG_0792 (ch4@0x611c5ad4, 7p,0d) |
+| 34 | Limiter | 7 | dyn | SEG_0788 (ch4@0x611c4984, 7p,0d) · SEG_0789 (ch4@0x611c4dd8, 7p,0d) · SEG_0790 (ch4@0x611c522c, 7p,0d) · SEG_0791 (ch4@0x611c5680, 7p,0d) · SEG_0792 (ch4@0x611c5ad4, 7p,0d) |
+| 35 | Sustainer | 7 | dyn | SEG_0788 (ch4@0x611c4984, 7p,0d) · SEG_0789 (ch4@0x611c4dd8, 7p,0d) · SEG_0790 (ch4@0x611c522c, 7p,0d) · SEG_0791 (ch4@0x611c5680, 7p,0d) · SEG_0792 (ch4@0x611c5ad4, 7p,0d) |
+| 36 | Gate | 7 | dyn | SEG_0788 (ch4@0x611c4984, 7p,0d) · SEG_0789 (ch4@0x611c4dd8, 7p,0d) · SEG_0790 (ch4@0x611c522c, 7p,0d) · SEG_0791 (ch4@0x611c5680, 7p,0d) · SEG_0792 (ch4@0x611c5ad4, 7p,0d) |
+| 37 | Delay | 15 | delay | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 38 | Modulation Delay | 18 | delay | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 39 | 3Tap Pan Delay | 18 | delay | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 40 | 4Tap Pan Delay | 22 | delay | SEG_0807 (ch4@0x611ca3c8, 23p,6d) · SEG_0808 (ch4@0x611ca830, 23p,6d) · SEG_0809 (ch4@0x611cac98, 23p,6d) · SEG_0810 (ch4@0x611cb100, 23p,6d) · SEG_0811 (ch4@0x611cb568, 23p,6d) |
+| 41 | Multi Tap Delay | 26 | delay | SEG_0807 (ch4@0x611ca3c8, 23p,6d) · SEG_0808 (ch4@0x611ca830, 23p,6d) · SEG_0809 (ch4@0x611cac98, 23p,6d) · SEG_0810 (ch4@0x611cb100, 23p,6d) · SEG_0811 (ch4@0x611cb568, 23p,6d) |
+| 42 | Reverse Delay | 27 | delay | SEG_0807 (ch4@0x611ca3c8, 23p,6d) · SEG_0808 (ch4@0x611ca830, 23p,6d) · SEG_0809 (ch4@0x611cac98, 23p,6d) · SEG_0810 (ch4@0x611cb100, 23p,6d) · SEG_0811 (ch4@0x611cb568, 23p,6d) |
+| 43 | Time Ctrl Delay | 10 | delay | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 44 | Tape Echo | 14 | delay | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 45 | LOFI Compress | 8 | dyn | SEG_0598 (ch4@0x6118ecdc, 8p,0d) · SEG_0599 (ch4@0x6118f270, 8p,0d) · SEG_0600 (ch4@0x6118f804, 8p,0d) · SEG_0601 (ch4@0x6118fd98, 8p,0d) · SEG_0602 (ch4@0x6119032c, 8p,0d) |
+| 46 | Bit Crusher | 6 | misc | SEG_1301 (ch4@0x6124de28, 6p,0d) · SEG_1302 (ch4@0x6124e3c0, 6p,0d) · SEG_1303 (ch4@0x6124e958, 6p,0d) · SEG_1304 (ch4@0x6124eef0, 6p,0d) · SEG_1305 (ch4@0x6124f488, 6p,0d) |
+| 47 | Pitch Shifter | 10 | pitch | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 48 | 2Voice Pitch Shifter | 20 | pitch | SEG_0313 (ch4@0x61124024, 20p,4d) · SEG_0314 (ch4@0x6112471c, 20p,4d) · SEG_0315 (ch4@0x61124e14, 20p,4d) · SEG_0316 (ch4@0x6112550c, 20p,4d) · SEG_0317 (ch4@0x61125c04, 20p,4d) |
+| 49 | Overdrive → Chorus | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 50 | Overdrive → Flanger | 10 | chain | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 51 | Overdrive → Delay | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 52 | Distortion → Chorus | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 53 | Distortion → Flanger | 10 | chain | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 54 | Distortion → Delay | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 55 | OD/DS → TouchWah | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 56 | OD/DS → AutoWah | 18 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 57 | GtAmpSim → Chorus | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 58 | GtAmpSim → Flanger | 17 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 59 | GtAmpSim → Phaser | 17 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 60 | GtAmpSim → Delay | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 61 | EPAmpSim → Tremolo | 14 | chain | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 62 | EPAmpSim → Chorus | 15 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 63 | EPAmpSim → Flanger | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 64 | EPAmpSim → Phaser | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 65 | EPAmpSim → Delay | 16 | chain | SEG_0294 (ch4@0x6111afec, 17p,4d) · SEG_0295 (ch4@0x6111b654, 17p,4d) · SEG_0296 (ch4@0x6111bcbc, 17p,4d) · SEG_0297 (ch4@0x6111c324, 17p,4d) · SEG_0298 (ch4@0x6111c98c, 17p,4d) |
+| 66 | Enhancer → Chorus | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 67 | Enhancer → Flanger | 10 | chain | SEG_0503 (ch4@0x611706f4, 10p,2d) · SEG_0504 (ch4@0x61170cb4, 10p,2d) · SEG_0505 (ch4@0x61171274, 10p,2d) · SEG_0506 (ch4@0x61171834, 10p,2d) · SEG_0507 (ch4@0x61171df4, 10p,2d) |
+| 68 | Enhancer → Delay | 9 | chain | SEG_0332 (ch4@0x6112db2c, 9p,6d) · SEG_0333 (ch4@0x6112e074, 9p,6d) · SEG_0334 (ch4@0x6112e5bc, 9p,6d) · SEG_0335 (ch4@0x6112eb04, 9p,6d) · SEG_0336 (ch4@0x6112f04c, 9p,6d) |
+| 69 | Chorus → Delay | 13 | chain | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 70 | Flanger → Delay | 14 | chain | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 71 | Chorus → Flanger | 14 | chain | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 72 | CE-1 | 4 | mod | SEG_1456 (ch5@0x61282a90, 4p,57d) · SEG_1457 (ch5@0x6128426c, 4p,57d) · SEG_0064 (ch5@0x610dc2dc, 4p,6d) · SEG_1320 (ch4@0x612556b8, 4p,4d) · SEG_1321 (ch4@0x61255890, 4p,4d) |
+| 73 | SBF-325 | 11 | filter | SEG_0560 (ch4@0x6117ff2c, 9p,0d) · SEG_0561 (ch4@0x6118052c, 9p,0d) · SEG_0562 (ch4@0x61180b2c, 9p,0d) · SEG_0563 (ch4@0x6118112c, 9p,0d) · SEG_0564 (ch4@0x6118172c, 9p,0d) |
+| 74 | SDD-320 | 4 | delay | SEG_1456 (ch5@0x61282a90, 4p,57d) · SEG_1457 (ch5@0x6128426c, 4p,57d) · SEG_0064 (ch5@0x610dc2dc, 4p,6d) · SEG_1320 (ch4@0x612556b8, 4p,4d) · SEG_1321 (ch4@0x61255890, 4p,4d) |
+| 75 | 2Tap Pan Delay | 13 | delay | SEG_0351 (ch4@0x61135324, 13p,1d) · SEG_0352 (ch4@0x61135858, 13p,1d) · SEG_0353 (ch4@0x61135d8c, 13p,1d) · SEG_0354 (ch4@0x611362c0, 13p,1d) · SEG_0355 (ch4@0x611367f4, 13p,1d) |
+| 76 | Transient | 5 | dyn | SEG_0997 (ch4@0x61201b10, 5p,0d) · SEG_0998 (ch4@0x61201fd4, 5p,0d) · SEG_0999 (ch4@0x61202498, 5p,0d) · SEG_1000 (ch4@0x6120295c, 5p,0d) · SEG_1001 (ch4@0x61202e20, 5p,0d) |
+| 77 | Mid-Side EQ | 30 | eq | SEG_0389 (ch4@0x61140be0, 38p,0d) · SEG_0390 (ch4@0x61141164, 38p,0d) · SEG_0391 (ch4@0x611416e8, 38p,0d) · SEG_0392 (ch4@0x61141c6c, 38p,0d) · SEG_0393 (ch4@0x611421f0, 38p,0d) |
+| 78 | Mid-Side Compressor | 15 | dyn | SEG_0674 (ch4@0x611a5e4c, 15p,0d) · SEG_0675 (ch4@0x611a6174, 15p,0d) · SEG_0676 (ch4@0x611a649c, 15p,0d) · SEG_0677 (ch4@0x611a67c4, 15p,0d) · SEG_0678 (ch4@0x611a6aec, 15p,0d) |
+| 79 | Tone Fattener | 3 | filter | SEG_1035 (ch4@0x6120d438, 3p,0d) · SEG_1036 (ch4@0x6120d920, 3p,0d) · SEG_1037 (ch4@0x6120de08, 3p,0d) · SEG_1038 (ch4@0x6120e2f0, 3p,0d) · SEG_1039 (ch4@0x6120e7d8, 3p,0d) |
+| 80 | Mid-Side Delay | 23 | delay | SEG_0807 (ch4@0x611ca3c8, 23p,6d) · SEG_0808 (ch4@0x611ca830, 23p,6d) · SEG_0809 (ch4@0x611cac98, 23p,6d) · SEG_0810 (ch4@0x611cb100, 23p,6d) · SEG_0811 (ch4@0x611cb568, 23p,6d) |
+| 81 | RD EPAmpSim | 13 | dist | SEG_0674 (ch4@0x611a5e4c, 15p,0d) · SEG_0675 (ch4@0x611a6174, 15p,0d) · SEG_0676 (ch4@0x611a649c, 15p,0d) · SEG_0677 (ch4@0x611a67c4, 15p,0d) · SEG_0678 (ch4@0x611a6aec, 15p,0d) |
+| 82 | DJFX Looper | 4 | looper | SEG_1456 (ch5@0x61282a90, 4p,57d) · SEG_1457 (ch5@0x6128426c, 4p,57d) · SEG_0064 (ch5@0x610dc2dc, 4p,6d) · SEG_1320 (ch4@0x612556b8, 4p,4d) · SEG_1321 (ch4@0x61255890, 4p,4d) |
+| 83 | BPM Looper | 8 | looper | SEG_1567 (ch5@0x612a7f34, 8p,65d) · SEG_0275 (ch4@0x61115a54, 8p,7d) · SEG_0276 (ch4@0x61115da0, 8p,7d) · SEG_0277 (ch4@0x611160ec, 8p,7d) · SEG_0278 (ch4@0x61116438, 8p,7d) |
+| 84 | Saturator | 18 | dist | SEG_1054 (ch4@0x612146c4, 17p,0d) · SEG_1055 (ch4@0x61214ba8, 17p,0d) · SEG_1056 (ch4@0x6121508c, 17p,0d) · SEG_1057 (ch4@0x61215570, 17p,0d) · SEG_1058 (ch4@0x61215a54, 17p,0d) |
+| 85 | Warm Saturator | 22 | dist | SEG_1130 (ch4@0x61227744, 21p,0d) · SEG_1131 (ch4@0x61227b18, 21p,0d) · SEG_1132 (ch4@0x61227eec, 21p,0d) · SEG_1133 (ch4@0x612282c0, 21p,0d) · SEG_1134 (ch4@0x61228694, 21p,0d) |
+| 86 | Fuzz | 3 | dist | SEG_1035 (ch4@0x6120d438, 3p,0d) · SEG_1036 (ch4@0x6120d920, 3p,0d) · SEG_1037 (ch4@0x6120de08, 3p,0d) · SEG_1038 (ch4@0x6120e2f0, 3p,0d) · SEG_1039 (ch4@0x6120e7d8, 3p,0d) |
+| 87 | JUNO-106 Chorus | 4 | mod | SEG_1456 (ch5@0x61282a90, 4p,57d) · SEG_1457 (ch5@0x6128426c, 4p,57d) · SEG_0064 (ch5@0x610dc2dc, 4p,6d) · SEG_1320 (ch4@0x612556b8, 4p,4d) · SEG_1321 (ch4@0x61255890, 4p,4d) |
+| 88 | Multi Mode Filter | 6 | filter | SEG_1301 (ch4@0x6124de28, 6p,0d) · SEG_1302 (ch4@0x6124e3c0, 6p,0d) · SEG_1303 (ch4@0x6124e958, 6p,0d) · SEG_1304 (ch4@0x6124eef0, 6p,0d) · SEG_1305 (ch4@0x6124f488, 6p,0d) |
+| 89 | HMS Distortion | 2 | dist | SEG_1035 (ch4@0x6120d438, 3p,0d) · SEG_1036 (ch4@0x6120d920, 3p,0d) · SEG_1037 (ch4@0x6120de08, 3p,0d) · SEG_1038 (ch4@0x6120e2f0, 3p,0d) · SEG_1039 (ch4@0x6120e7d8, 3p,0d) |
+| 90 | Phaser 100 | 11 | phaser | SEG_0465 (ch4@0x6115c2f8, 11p,7d) · SEG_0466 (ch4@0x6115c8e8, 11p,7d) · SEG_0467 (ch4@0x6115ced8, 11p,7d) · SEG_0468 (ch4@0x6115d4c8, 11p,7d) · SEG_0469 (ch4@0x6115dab8, 11p,7d) |
 
 ## Open items
 

@@ -148,6 +148,12 @@ pub enum C0Cmd {
         byte_len: u32,
         crc32: u32,
     },
+    /// Execute a short DSP4 probe program staged at `IPC_STAGING_BASE` and read back `DT40` (`0x0026`).
+    DspProbe {
+        prog_words: u16,
+        read_off: u16,
+        read_words: u16,
+    },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
         enable: bool,
@@ -400,6 +406,16 @@ impl C0Cmd {
                 r[4] = byte_len;
                 r[5] = crc32;
             }
+            Self::DspProbe {
+                prog_words,
+                read_off,
+                read_words,
+            } => {
+                r[0] = tag(C0_MAGIC_HI, 0x0026);
+                r[2] = prog_words as u32;
+                r[3] = read_off as u32;
+                r[4] = read_words as u32;
+            }
             Self::SetTestTone {
                 enable,
                 freq_hz,
@@ -573,6 +589,11 @@ impl C0Cmd {
                 sdram_addr: r[3],
                 byte_len: r[4],
                 crc32: r[5],
+            },
+            0x0026 => Self::DspProbe {
+                prog_words: r[2] as u16,
+                read_off: r[3] as u16,
+                read_words: r[4] as u16,
             },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,

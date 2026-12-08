@@ -162,3 +162,36 @@ JSON, not global).
   RAW class. Next: extend K_J jumps + program-RAM data windows
   (K095–097 pool undecodable tail), tap mirror, then the 0x45c
   template for K098; G8.3 probe session.
+- **2026-12-09, real-segment semantic census (`dsp_check` across 1,567 segments):**
+  With `extract_dsp_progs.py` + 120 inferred VLIW templates (`tools/inferred_templates.txt`),
+  **1,567/1,567 segments** (**126,145/126,145 instructions**) unpack cleanly.
+  Running `dsp_check()` across all 126,145 instructions:
+  - **119,833 (95.00%)** pass `dsp_check == 0` (exact hardware-measured semantics;
+    **305/1,567 segments** are 100% measured today and can be transcribed via
+    `gen_prog_kernel.py` immediately).
+  - **14** hits of `0x001F` (1-word special opcode).
+  - **6,298 (4.99%)** unmeasured forms (`3,267` unit-B no-visible-effect,
+    `2,817` unmeasured transfer modes, `194` `f5Y` counter, `20` `X9bY` edge cases).
+
+## Live DSP4 Instruction Probing (`DspProbe`)
+
+Whenever a kernel port encounters an unmeasured `dsp_check != 0` instruction variant
+(unit-B form, transfer mode, `f5Y`, or `X9bY`), measure its exact behavior on live
+MC-101 silicon via the `DspProbe` rig:
+
+- **Firmware path:** `C0Cmd::DspProbe` (`0x0026` in `shared/src/ipc_msg.rs`) +
+  `dspprobe <read_off_hex> <read_words_dec> <hex_words...>` console command
+  (`core0/src/console.rs`, `core1/src/main.rs`). Core 1 halts DSP4 (`0x4110_8310`),
+  saves `PRG4` (`0x4186_0000`), preloads `r0..r7` from `DPC4[A000..A007]`
+  (`0x4112_4000..401C`), executes the test halfwords, stores `r0..r7` to
+  `DT40[0010..0017]`, reads back IEEE-754 + RAW words via `IPC_STAGING_BASE`,
+  and restores `PRG4`.
+- **Host runner:** `mc-1r1/tools/probe_g9_5.py` (`Mc101Probe.set_regs(regs)` +
+  `Mc101Probe.run_words(test_hw)` over `/dev/ttyACM0`, 128-byte console line limit
+  — test instruction payload up to 32 halfwords).
+- **Example:**
+  ```bash
+  python3 mc-1r1/tools/probe_g9_5.py --test-001f --probe-classes --out mc-1r1/docs/kernels/g9_5_probes.json
+  ```
+- **Recorded baseline:** `mc-1r1/docs/kernels/g9_5_probes.json` (live `0x001F`
+  measurement + `0x3CC1` `A`/`B` slot probes across all 120 inferred VLIW classes).
