@@ -203,6 +203,18 @@ pub mod k092 {
     include!("../kernels/k092.rs");
 }
 
+pub mod seg0675 {
+    include!("../kernels/seg0675.rs");
+}
+
+pub mod seg0590 {
+    include!("../kernels/seg0590.rs");
+}
+
+pub mod seg0559 {
+    include!("../kernels/seg0559.rs");
+}
+
 /// Apply one golden op to the 8 registers (RAW words); returns the new
 /// register file. Operand layout per mnemonic (Vol. II ch. 4). Every
 /// register leaves the unit canonical: the C core re-quantizes all 8

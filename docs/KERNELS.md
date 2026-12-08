@@ -207,38 +207,48 @@ Model scope v1: registers only (flags/pending = next increment),
 single-instruction semantics; whole-program (multi-slot class)
 goldens = step-2 exit item.
 
-### Program-level port harness (2026-12-08)
+### Program-level port harness (2026-12-08, re-keyed 2026-12-09)
 
 Whole vendor programs now port and validate the same way. Method:
-`tools/gen_prog_kernel.py` transcribes a program mechanically
-(`dspcomp.decode_program` → a Rust op table, `dsp-model/kernels/kNNN.rs`);
+`tools/gen_prog_kernel.py` transcribes a segment mechanically
+(`dspcomp.decode_program` → a Rust op table, `dsp-model/kernels/segNNNN.rs`);
 `dsp-model/src/program.rs` is a program interpreter that mirrors the C core
 unit-for-unit (`a_op`/`mac`/`mac_exact`/`quant_ref`/`exec_insn` incl. cond
 skip, intra-instruction parallel staging, per-instruction re-quantization,
-flags-pending); `tools/gen_prog_golden.py` produces the golden through the
-vendor core (`dspref.Machine`, flat-memory full-program simulator) —
-read-only addrs seeded on the RAW grid, audio i\*, state s\*, outputs o\*,
-flags and hidden h4–7 recorded in the CSV (t = −1 seed row). Goldens in
-`dsp-model/golden/`, replayed bit-exact by `dsp-model/tests/program.rs`
-(`make test`).
+flags-pending, K_J/XTAP/`0x001F`); `tools/gen_prog_golden.py` produces the
+golden through the vendor core (`dspref.Machine`, flat-memory full-program
+simulator) — read-only addrs seeded on the RAW grid, audio i\*, state s\*,
+outputs o\*, flags and hidden h4–7 recorded in the CSV (t = −1 seed row).
+Goldens in `dsp-model/golden/`, replayed bit-exact by
+`dsp-model/tests/program.rs` (`make test`).
 
-Ported (bit-exact, 64 samples, in `make test`): **K111/K113** (stereo
-4-stage biquad cascade = SVF anchor), **K094/K092** (chorus allpass
-relay; K092 exercises HID + XFLAG dynamic flags + conditional skips),
-**K114** (modulated-delay core: 32 phase pairs), **K063** (math
-service: SFU), **K090** (resonator: phase pairs + HID + skips),
-**K019** (lossy resonator cascade). Interpreter scope: A (incl.
-newton), MAC, B (`b_op` full: SFU, phase pairs, bit ops, shifts,
-min/max, divseed), HID, XFLAG (Res → rv/rz → flag_bits), skip conds.
-Catalog portability (VERIFIED count, `dsp-model/kernels/portability.json`):
-**102/301** programs run on the rig; 199 are blocked — 139 undecodable
-at insn 0 (the header walk enters data/garbage: image-structure
-suspects), 45 undecodable at a deeper insn inside decodable code
-(genuine ISA-class hits, e.g. K098 insn 13), 7 tap (XTAP), 6 jump
-(K_J), 2 MAC `op1<2` (generator-only gap). The **asm table is listing-only**: the core decodes classes it
-lacks (K063/K090/K092 run); `dspcomp.decode_program` (the core
-decoder) is the portability oracle. **K098** (LFO bank) stays blocked
-by one undecodable RAW instruction (class 0x45c).
+Ports are keyed by **loader segment id** (`SEG_NNNN`, from the
+`ProgListPkt`/`ProgListEnt` tables in `programs.json`) — the retired
+`KPROG_NNN` 301-window numbering indexed the old catalog by position and
+is superseded (walk bug, task_G9_5.md 2026-12-09).
+
+Aligned segment ports (bit-exact, 64 samples, in `make test`):
+**SEG 675** (chan DSP4; = the K111 SVF biquad stream, 73 insns),
+**SEG 590** (chorus family, 58 insns), **SEG 559** (exercises HID +
+XFLAG dynamic flags + conditional skips, 80 insns). Slice-era
+interpreter-fidelity vectors (`golden_kNNN`, 8 streams from the retired
+catalog, incl. K113/K114/K063/K090/K019/K094/K092/K111) remain green —
+they validate unit semantics bit-exactly against the C core, but are **not
+proven to be whole vendor programs** (mid-program slices). Wave-A family
+identifications from the slice era (e.g. "K113 = SVF") are HYPOTHESIS
+until re-derived on aligned segments.
+Interpreter scope: A (incl. newton), MAC, B (`b_op` full: SFU, phase
+pairs, bit ops, shifts, min/max, divseed), HID, XFLAG (Res → rv/rz →
+flag_bits), skip conds, K_J, XTAP, `0x001F`.
+Catalog portability (VERIFIED, `dsp-model/kernels/portability.json`):
+**1,567/1,567** segments (126,145 insns) decode **syntactically** via the
+120 inferred templates + `0x001F` fix; `dsp_check == 0` on 95.00%.
+**Syntax ≠ semantics**: device probes cover A/B slot discrimination for
+103/120 classes (24 clean, 58 `?`-ambiguous, 17 unprobed,
+`docs/kernels/g9_5_probes.json`) — segments that lean on unprobed classes
+carry a probe-pending caveat until the G9.5 semantics tail closes. The
+**asm table is listing-only**; `dspcomp.decode_program` (the core decoder)
+is the portability oracle.
 
 Laws pinned at program level (VERIFIED against the core):
 
@@ -249,12 +259,14 @@ Laws pinned at program level (VERIFIED against the core):
 - **A-unit mod-512 is IEEE `fmod`**: for |v| ≥ 2⁶¹, v/512 is already an
   integer in f64, so `fmod(|v|,512) = 0`; an i128-floor model must
   special-case that band (the cast saturates above 2⁶¹).
-- **program stream split**: instruction length = header & 0x1F; stop at a
-  length-0 header (data tail) **and at the catalog-window end** — the
-  last instruction may chain past the window sharing words with the
-  neighbouring program (K111/K112 verified); executing past the window
-  reads those words (the core does, on flat memory). Window-end binding =
-  G8.3 probe.
+- **segment stream split** (loader law): instruction length = header &
+  0x1F; stop at a length-0 header (NOP pad / data tail) **and at the
+  segment size bound** (`ProgListEnt` size). SEG 675 shows the K111
+  stream spans 152 insns > its table size (73-insn size-bound walk):
+  whether the core executes past a segment's size into adjacent program
+  RAM (span-walk) is runtime-layout-dependent and **probe-bound (G8.3)**;
+  the rig follows the size-bound law. (The 2026-12-08 "catalog-window
+  chain" law derived from the bogus 301-window walk and is retired.)
 - Program goldens must **record every seed** (read-only addrs, flags,
   hidden h4–7) in the CSV: divergence localizes only against an identical
   initial state.

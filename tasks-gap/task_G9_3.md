@@ -195,3 +195,19 @@ MC-101 silicon via the `DspProbe` rig:
   ```
 - **Recorded baseline:** `mc-1r1/docs/kernels/g9_5_probes.json` (live `0x001F`
   measurement + `0x3CC1` `A`/`B` slot probes across all 120 inferred VLIW classes).
+- **2026-12-09, port rig re-keyed to loader segments.** KNNN keying was
+  broken by the catalog rewrite (position index into a 1,567-entry list);
+  generators now key by segment `id` (`gen_prog_{kernel,golden}.py SEG →
+  kernels/segNNNN.rs, golden/segNNNN.csv`). Stream identity audit: of the
+  8 slice-era ports, only K111 is segment-aligned (**SEG 675**, chan
+  DSP4, offset 0); K094/K092 sit inside SEG 590/559 at offsets +203/+170
+  (mid-program slices); K113/K063/K090/K114/K019 sit in no segment at all.
+  The 8 stay green as **interpreter-fidelity vectors** (renamed
+  `fidelity_kNNN`); wave-A identifications (K113=SVF etc.) demoted to
+  HYPOTHESIS pending aligned-segment re-derivation. New aligned ports,
+  bit-exact first run: **SEG 675 (73 insns), SEG 590 (58), SEG 559 (80,
+  HID+XFLAG)**. Law update (KERNELS.md): size-bound walk (ProgListEnt
+  size) is the rig law; SEG 675 spans 152 insns > size → span-walk is
+  runtime-layout-dependent, probe-bound (G8.3). Program suite 13 tests;
+  full `make test` green. Next: mass-port registry Wave-A candidate
+  segments; close G9.5 semantics tail (58 `?` + 17 unprobed classes).

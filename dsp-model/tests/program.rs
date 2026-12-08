@@ -73,44 +73,68 @@ fn replay(csv: &str, prog: &[Insn]) {
     assert!(samples >= 16, "golden samples: {samples}");
 }
 
+// ---- slice-era fidelity vectors (2026-12-08, retired KNNN catalog) ----
+// These streams were cut from sdram1 by the 301-window walk (superseded:
+// the walk was buggy, see task_G9_5.md 2026-12-09). They are NOT proven to
+// be whole vendor programs; they remain as bit-exact interpreter-fidelity
+// vectors for the C core (the goldens were built from the same bytes the
+// Rust tables execute). K111's stream is segment 675 aligned (offset 0).
+
 #[test]
-fn golden_k111() {
+fn fidelity_k111() {
     replay(include_str!("../golden/k111.csv"), &mc1r1_dsp_model::k111::K111);
 }
 
 #[test]
-fn golden_k113() {
+fn fidelity_k113() {
     replay(include_str!("../golden/k113.csv"), &mc1r1_dsp_model::k113::K113);
 }
 
 #[test]
-fn golden_k094() {
+fn fidelity_k094() {
     replay(include_str!("../golden/k094.csv"), &mc1r1_dsp_model::k094::K094);
 }
 
 #[test]
-fn golden_k063() {
+fn fidelity_k063() {
     replay(include_str!("../golden/k063.csv"), &mc1r1_dsp_model::k063::K063);
 }
 
 #[test]
-fn golden_k090() {
+fn fidelity_k090() {
     replay(include_str!("../golden/k090.csv"), &mc1r1_dsp_model::k090::K090);
 }
 
 #[test]
-fn golden_k114() {
+fn fidelity_k114() {
     replay(include_str!("../golden/k114.csv"), &mc1r1_dsp_model::k114::K114);
 }
 
 #[test]
-fn golden_k019() {
+fn fidelity_k019() {
     replay(include_str!("../golden/k019.csv"), &mc1r1_dsp_model::k019::K019);
 }
 
 #[test]
-fn golden_k092() {
+fn fidelity_k092() {
     replay(include_str!("../golden/k092.csv"), &mc1r1_dsp_model::k092::K092);
+}
+
+// ---- aligned loader-segment ports (real ProgListPkt segments) ----
+
+#[test]
+fn golden_seg0675() {
+    replay(include_str!("../golden/seg0675.csv"), &mc1r1_dsp_model::seg0675::SEG_0675);
+}
+
+#[test]
+fn golden_seg0590() {
+    replay(include_str!("../golden/seg0590.csv"), &mc1r1_dsp_model::seg0590::SEG_0590);
+}
+
+#[test]
+fn golden_seg0559() {
+    replay(include_str!("../golden/seg0559.csv"), &mc1r1_dsp_model::seg0559::SEG_0559);
 }
 
 /// Per-instruction register trace of sample 9 (set MC1R1_TRACE=1) for

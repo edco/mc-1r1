@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Program-level golden vectors for mc-1r1/dsp-model (G9.3 kernel ports).
 
-Runs a vendor kernel program (KPROG_NNN, sdram1.bin) on the device-verified
+Runs a vendor kernel segment (loader SEG_NNNN, sdram1.bin) on the device-verified
 C core (dspref.Machine: flat memory, program runs + end_sample), seeds every
 data address the program reads-but-never-writes with RAW-grid values, drives
 the audio windows (0x2000..0x2400) with an impulse + grid noise, and records
@@ -11,7 +11,7 @@ outputs, registers, flags, hidden), rows 1.. are samples 0..N-1.
 Values stay on the RAW grid (inputs grid, outputs are quantized registers),
 so a bit-exact rational model can replay the stream.
 
-    python3 gen_prog_golden.py KNUM OUTDIR [NSAMPLES]
+    python3 gen_prog_golden.py SEG OUTDIR [NSAMPLES]
 """
 import sys, os, json, array, random, re
 
@@ -28,18 +28,20 @@ PROGRAMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "dsp-model", "kernels", "programs.json")
 
 
-def program_insns(knum):
-    """the instruction stream of KPROG_KNUM inside its catalog window:
-    header word & 0x1F = instruction length; stop at a length-0 header (data
-    tail) or when the next instruction would extend past the window (the
-    stream chains into the neighbouring program's words - a shared tail,
-    probe-bound; the rig runs the clean window)."""
+def program_insns(seg_id):
+    """the instruction stream of loader segment SEG_<seg_id> (ProgListEnt):
+    header word & 0x1F = instruction length; stop at a length-0 header
+    (NOP pad / data tail) or at the segment end (the table size bound).
+    The size-bound walk is the loader law; whether the core executes past
+    a segment's end into adjacent program RAM (span-walk) is probe-bound
+    (G8.3). The retired 301-window KPROG_NNN numbering indexed this list
+    by position and is superseded (2026-12-09 re-index)."""
     raw = open(SDRAM, "rb").read()
     IMG, VMA = 0x20, 0x61000000
     n4 = (len(raw) - IMG) & ~3
     sw = array.array("H", bytes(b for k in range(IMG, IMG+n4, 4) for b in (raw[k+2:k+4] + raw[k:k+2])))
-    progs = sorted(json.load(open(PROGRAMS)), key=lambda p: p["start"])
-    p = progs[knum-1]
+    progs = json.load(open(PROGRAMS))
+    p = next(p for p in progs if p["id"] == seg_id)
     hw = list(sw[(p["start"]-VMA)//2 : (p["start"]-VMA)//2 + p["words"]])
     ins, i = [], 0
     while i < len(hw):
@@ -51,19 +53,19 @@ def program_insns(knum):
     return ins
 
 
-def main(knum, outdir, nsamp):
-    ins = program_insns(knum)
-    P = chain.Program([w for x in ins for w in x], f"K{knum:03d}", strict=False)
+def main(seg, outdir, nsamp):
+    ins = program_insns(seg)
+    P = chain.Program([w for x in ins for w in x], f"SEG{seg}", strict=False)
     # the oracle is the C core's decoder (dspcomp): undecodable there = the
     # rig cannot run it; the asm table (disasm) is listing-only, and may
     # lack classes the core decodes (warning, not gate)
     pl = dspcomp.decode_program(P)
     und = [k for k, d in enumerate(pl) if d is None]
     if und:
-        raise SystemExit(f"K{knum:03d}: undecodable by the core at insns {und}: rig cannot run it")
+        raise SystemExit(f"SEG{seg}: undecodable by the core at insns {und}: rig cannot run it")
     txt, rep = disasm.program([w for x in ins for w in x], TABLE, "k")
     if rep["raw"]:
-        print(f"k{knum:03d}: note: asm table lacks {rep['raw']} class(es) the core decodes", file=sys.stderr)
+        print(f"seg{seg:04d}: note: asm table lacks {rep['raw']} class(es) the core decodes", file=sys.stderr)
     rd, wr = set(), set()
     for line in txt.splitlines():
         for m in re.finditer(r"\b(ld|st)\s+r\d, \[([0-9a-f]{4})\]", line):
@@ -104,12 +106,12 @@ def main(knum, outdir, nsamp):
         m.run_program(pid)
         m.end_sample()
         rows.append(row(t))
-    with open(f"{outdir}/k{knum:03d}.csv", "w") as f:
+    with open(f"{outdir}/seg{seg:04d}.csv", "w") as f:
         f.write(",".join(cols) + "\n")
         for rowv in rows:
             f.write(",".join([str(rowv[0])] + ["%.17g" % v for v in rowv[1:]]))
             f.write("\n")
-    print(f"k{knum:03d}.csv: {nsamp} samples; audio={audio} outs={len(outs)} seeds={len(seed)}")
+    print(f"seg{seg:04d}.csv: {nsamp} samples; audio={audio} outs={len(outs)} seeds={len(seed)}")
 
 
 if __name__ == "__main__":
