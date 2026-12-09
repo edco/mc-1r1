@@ -289,6 +289,15 @@ If the respawn fails (device dead, sanity fails, the slot wedged),
 **L7 is CANCELLED**, the crashy agenda stays gated, and the rest of
 the batteries proceed.
 
+> **B0 gate result (2026-12-10 bench, recorded after the pre-registration
+> above):** the gate probe `1903 d442 e483` (max|max) did NOT hang: it
+> ran and answered, leaving every register at its seed value (inert);
+> the model predicts r5/r6 writes → MISMATCH. Verdict: the S1
+> forbidden-form hang does not transfer to MC-101 for this group
+> (`S1-RE-DIVERGENCE`, inert-on-silicon reading); B0's respawn question
+> is moot (no hang occurred), the slot stays healthy, and L7 proceeds
+> as a SAFE 12-seed battery (crash-pause armed as ever).
+
 ## 9. Battery B5 — fitted confirmations
 
 The census fitted population (1,281 instructions, `roundtrip_census.json`)

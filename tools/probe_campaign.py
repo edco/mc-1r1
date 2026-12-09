@@ -634,16 +634,38 @@ def _agenda2_build():
     for si in range(1):
         add("v2/gate/badform_maxmax/s0", "B0", [0x1903, 0xD442, 0xE483],
             0x10, 8, si)
-    # L7: the bad-forms sweep (crashy; gated on B0 passing)
+    # L7: the bad-forms sweep. Pre-registered expectation: hang (S1 law).
+    # B0 gate 2026-12-10: max|max ran INERT on MC-101 (no hang) -> the
+    # crash premise is falsified for the gate group; the sweep proceeds
+    # as a SAFE battery (12 seeds), crash-pause law armed as ever.
     for gid, words in BAD_FORM_VECTORS:
-        add(f"v2/badforms/{gid}/s0", "B4L7", words, 0x10, 8, 0)
+        for si in range(NSEED):
+            add(f"v2/badforms/{gid}/s{si}", "B4L7", words, 0x10, 8, si)
     return probes
 
 
-# fused bad-form vectors (asm.Assembler encodings, verified encodable)
+# fused bad-form vectors (asm.Assembler encodings, verified encodable;
+# asm/bad_forms.txt groups, S1-forbidden op pairs). Substitutions,
+# recorded: `min:imm + min:imm` has no encodable variant in the table;
+# `family:minmax + family:minmax` is represented by the min/max cross
+# pair; `family:macp2 + family:macp2` by the mac_p1c1/c2 coefficient pair.
 BAD_FORM_VECTORS = [
     ("max_max", [0x1903, 0xD442, 0xE483]),
     ("min_min", [0x1903, 0xD042, 0xE083]),
+    ("ph_wrap_pair", [0x1903, 0xDEE2, 0xEEE3]),
+    ("ph_clamp_pair", [0x1903, 0xDED2, 0xEED3]),
+    ("minn_pair", [0x1903, 0xD242, 0xE283]),
+    ("maxn_pair", [0x1903, 0xD642, 0xE683]),
+    ("absx_pair", [0x1903, 0xD840, 0xE880]),
+    ("absy_pair", [0x1903, 0xDA42, 0xEA83]),
+    ("max_min_cross", [0x1903, 0xD442, 0xE083]),
+    ("ph_clamp_tri", [0x1903, 0xDED2, 0xEEE3]),
+    ("e_cmp_bic", [0x1903, 0xDE02, 0xEE43]),
+    ("shift_pair", [0x1903, 0xDC52, 0xECA3]),
+    ("sfu_pair", [0x1903, 0xDF39, 0xEF32]),
+    ("abs_absadd", [0x1903, 0x5C42, 0xE880]),
+    ("macp2_pair", [0x1005, 0x5442, 0x6483, 0x0404, 0x0804]),
+    ("mac_c1_any", [0x1104, 0x5442, 0x7043, 0x0404]),
 ]
 
 
@@ -653,6 +675,12 @@ def run2(pk, journal_path, only=None, skip=()):
               if p["id"] not in done and p["id"] not in set(skip)
               and (not only or p["battery"] in only.split(","))]
     jf = open(journal_path, "a")
+    # cold-boot law (bench 2026-12-09): the first probe of a boot is the
+    # one-shot cold_boot_init and reads zeros; absorb it, then re-poke.
+    try:
+        pk.run_words([0x0001])
+    except Exception:
+        pass                                  # warm device: harmless
     by_seed = {}
     for p in probes:
         by_seed.setdefault(p["seed"], []).append(p)
