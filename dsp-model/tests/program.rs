@@ -4,14 +4,48 @@
 //! compares every recorded output (audio-out data words, registers, flags,
 //! hidden registers) by exact bit pattern. Row t = -1 seeds the read-only
 //! data inputs.
+//!
+//! Two acceptance modes (G9.3 rung 3a, 2026-12-09), chosen per test:
+//!
+//! - [`replay`] — PINNED, the default and the law for op-table ports: every column the
+//!   golden carries (audio-out words + `r0..r7` + flags + hidden) by exact bit pattern at
+//!   every sample. A port is a transcription of the vendor program, so it has the vendor's
+//!   register allocation and pinning it is the strongest available check.
+//! - [`replay_outputs`] — OUTPUTS-ONLY, column-driven: asserts the recorded audio-out
+//!   words (`o` columns) exactly and reads no register / flag / hidden column. This is the
+//!   acceptance mode for a *compiled* lift (s1cc -> dspsched -> asm): rung 1 (2026-12-09)
+//!   proved the scheduling laws preserve program *behavior*, not the vendor's allocation,
+//!   so pinning `r0..r7` would demand a compiler that reproduces the vendor's allocation
+//!   register-for-register (wall 3 of the rung-3 wall measurement, task_G9_3.md).
 
-use mc1r1_dsp_model::program::{Core, Insn};
+use mc1r1_dsp_model::program::{Core, Insn, Op};
 
 fn addr_of(col: &str) -> usize {
     usize::from_str_radix(&col[1..], 16).unwrap()
 }
 
+/// What a replay asserts (see the module note).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Mode {
+    /// Every recorded column: audio-out words, `r0..r7`, flags, hidden registers.
+    Pinned,
+    /// The recorded audio-out words only (`o` columns).
+    Outputs,
+}
+
+/// Pinned replay: outputs + `r0..r7` + flags (+ the seeded hidden registers), exact bits.
 fn replay(csv: &str, prog: &[Insn]) {
+    replay_mode(csv, prog, Mode::Pinned)
+}
+
+/// Outputs-only replay: the recorded audio-out words, exact bits; the register, flag and
+/// hidden columns of the golden are not asserted. The acceptance mode of lift-wired tests
+/// (`tools/lift_verify.py`), where the compiler owns the register allocation.
+fn replay_outputs(csv: &str, prog: &[Insn]) {
+    replay_mode(csv, prog, Mode::Outputs)
+}
+
+fn replay_mode(csv: &str, prog: &[Insn], mode: Mode) {
     let mut lines = csv.lines().filter(|l| !l.is_empty());
     let cols: Vec<String> = lines.next().unwrap().split(',').map(String::from).collect();
     let mut input = Vec::new();
@@ -36,9 +70,15 @@ fn replay(csv: &str, prog: &[Insn]) {
             for (k, a) in input.iter().chain(seed.iter()) {
                 mem[*a] = v[*k - 1];
             }
-            core.flags = v[cols.iter().position(|c| c == "flags").unwrap() - 1] as u32;
+            // the state the golden pins: present columns only (an outputs-only golden may
+            // carry no register / flag / hidden columns at all)
+            if let Some(c) = cols.iter().position(|c| c == "flags") {
+                core.flags = v[c - 1] as u32;
+            }
             for h in 4..8 {
-                core.hidden[h] = v[cols.iter().position(|c| *c == format!("h{h}")).unwrap() - 1];
+                if let Some(c) = cols.iter().position(|c| *c == format!("h{h}")) {
+                    core.hidden[h] = v[c - 1];
+                }
             }
             continue;
         }
@@ -57,17 +97,19 @@ fn replay(csv: &str, prog: &[Insn]) {
                 core.regs
             );
         }
-        for r in 0..8 {
-            let k = cols.iter().position(|c| *c == format!("r{r}")).unwrap() - 1;
-            assert_eq!(
-                core.regs[r].to_bits(),
-                v[k].to_bits(),
-                "sample {t} r{r}: got {:?} want {:?}",
-                core.regs[r],
-                v[k]
-            );
+        if mode == Mode::Pinned {
+            for r in 0..8 {
+                let k = cols.iter().position(|c| *c == format!("r{r}")).unwrap() - 1;
+                assert_eq!(
+                    core.regs[r].to_bits(),
+                    v[k].to_bits(),
+                    "sample {t} r{r}: got {:?} want {:?}",
+                    core.regs[r],
+                    v[k]
+                );
+            }
+            assert_eq!(core.flags, v[cols.iter().position(|c| c == "flags").unwrap() - 1] as u32, "sample {t} flags");
         }
-        assert_eq!(core.flags, v[cols.iter().position(|c| c == "flags").unwrap() - 1] as u32, "sample {t} flags");
         samples += 1;
     }
     assert!(samples >= 16, "golden samples: {samples}");
@@ -9298,3 +9340,131 @@ fn golden_seg1471() {
 
 
 
+
+// ---- the two acceptance modes (G9.3 rung 3a, 2026-12-09) -------------------------
+// `replay` pins the vendor's register allocation register-for-register; `replay_outputs`
+// accepts a compiled kernel on its audio-out words alone. The program here is a window
+// copy: seg1054's raw grid words (666.5062411112533 - the |v| >= 512 band `quant` leaves
+// alone - 319.6940641403198, 46.334595680236816, -2.5) move from input cells to output
+// cells by transfers only: no A/B/M unit runs, so the per-instruction re-quantization
+// (dspcore.c:565) never touches them and every word round-trips bit-exact. The golden is
+// the reference model's own record of the pinned allocation (tools/gen_replay_mode_fixture.py).
+
+/// The pinned allocation, as the golden records it: each cell travels in its own register.
+static ALLOC_LOADS: [Op; 4] = [
+    Op::Ld { reg: 0, addr: 0x0100 },
+    Op::Ld { reg: 1, addr: 0x0101 },
+    Op::Ld { reg: 2, addr: 0x0102 },
+    Op::Ld { reg: 3, addr: 0x0103 },
+];
+static ALLOC_STORES: [Op; 4] = [
+    Op::St { reg: 0, addr: 0x0200 },
+    Op::St { reg: 1, addr: 0x0201 },
+    Op::St { reg: 2, addr: 0x0202 },
+    Op::St { reg: 3, addr: 0x0203 },
+];
+static ALLOC: [Insn; 2] = [
+    Insn { ops: &ALLOC_LOADS, conds: &[] },
+    Insn { ops: &ALLOC_STORES, conds: &[] },
+];
+
+/// The relabeling `(r0 r1)(r2 r3)` — a permutation of the register file. Applied
+/// mechanically to every register index of a pure-transfer program it is provably free:
+/// a transfer moves the value its register holds, so every cell still receives the value
+/// its load read (identical outputs) while the registers themselves hold permuted words.
+const RELABEL: [u8; 8] = [1, 0, 3, 2, 4, 5, 6, 7];
+
+fn relabel(prog: &[Insn]) -> Vec<Insn> {
+    prog.iter()
+        .map(|insn| Insn {
+            ops: Box::leak(
+                insn.ops
+                    .iter()
+                    .map(|op| match *op {
+                        Op::Ld { reg, addr } => Op::Ld { reg: RELABEL[reg as usize], addr },
+                        Op::St { reg, addr } => Op::St { reg: RELABEL[reg as usize], addr },
+                        _ => panic!("relabel: the mode test's program is pure-transfer"),
+                    })
+                    .collect::<Vec<Op>>()
+                    .into_boxed_slice(),
+            ),
+            conds: insn.conds,
+        })
+        .collect()
+}
+
+#[test]
+fn modes_pinned_allocation_replays_the_fixture() {
+    // the fixture is the model's own record: pinned mode passes it (and outputs-only, its
+    // weaker superset, must pass it too)
+    replay(include_str!("../golden/replay_modes.csv"), &ALLOC);
+    replay_outputs(include_str!("../golden/replay_modes.csv"), &ALLOC);
+}
+
+#[test]
+fn modes_outputs_only_accepts_a_free_register_relabeling() {
+    // the same program with the registers permuted: semantically identical, so its audio
+    // outputs are bit-identical and outputs-only mode accepts it
+    let perm = relabel(&ALLOC);
+    replay_outputs(include_str!("../golden/replay_modes.csv"), &perm);
+}
+
+#[test]
+fn modes_pinned_rejects_the_same_relabeling() {
+    // wall 3, stated as a test: the permuted allocation diverges from the golden's r0..r7
+    // at the first sample, so the pinned mode fails what the outputs-only mode accepts
+    let perm = relabel(&ALLOC);
+    let csv = include_str!("../golden/replay_modes.csv");
+    let pinned = std::panic::catch_unwind(|| replay(csv, &perm));
+    assert!(pinned.is_err(), "pinned mode accepted a register relabeling");
+    assert!(std::panic::catch_unwind(|| replay_outputs(csv, &perm)).is_ok());
+}
+
+/// The stores alone relabeled: the loads stay pinned, so each output cell now receives
+/// another cell's input — the outputs change and outputs-only mode must fail it too (the
+/// mode asserts the audio words, it does not skip the sample).
+static MISWIRED_STORES: [Op; 4] = [
+    Op::St { reg: 1, addr: 0x0200 },
+    Op::St { reg: 0, addr: 0x0201 },
+    Op::St { reg: 3, addr: 0x0202 },
+    Op::St { reg: 2, addr: 0x0203 },
+];
+static MISWIRED: [Insn; 2] = [
+    Insn { ops: &ALLOC_LOADS, conds: &[] },
+    Insn { ops: &MISWIRED_STORES, conds: &[] },
+];
+
+#[test]
+fn modes_outputs_only_still_asserts_the_audio_words() {
+    let csv = include_str!("../golden/replay_modes.csv");
+    assert!(
+        std::panic::catch_unwind(|| replay_outputs(csv, &MISWIRED)).is_err(),
+        "outputs-only mode accepted a program whose output words differ"
+    );
+}
+
+#[test]
+fn modes_outputs_only_is_column_driven() {
+    // a golden with no register / flag / hidden columns at all: the mode reads the `o`
+    // columns and needs nothing else (the pinned mode, by contrast, requires r0..r7)
+    let csv = include_str!("../golden/replay_modes.csv");
+    let head = csv.lines().next().unwrap().split(',').collect::<Vec<_>>();
+    let keep: Vec<usize> = head
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| !(c.starts_with('r') || c.starts_with('h') || **c == "flags"))
+        .map(|(k, _)| k)
+        .collect();
+    let trimmed: String = csv
+        .lines()
+        .map(|l| {
+            let v = l.split(',').collect::<Vec<_>>();
+            keep.iter().map(|k| v[*k]).collect::<Vec<_>>().join(",") + "\n"
+        })
+        .collect();
+    replay_outputs(&trimmed, &ALLOC);
+    assert!(
+        std::panic::catch_unwind(|| replay(&trimmed, &ALLOC)).is_err(),
+        "pinned mode accepted a golden without register columns"
+    );
+}

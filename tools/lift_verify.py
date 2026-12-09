@@ -10,6 +10,12 @@ them. Acceptance = bit-exact on all 19 (64 samples each). A parameterized
 lift MUST pass all family goldens; a constant-baked copy fails the
 param-sensitivity law (goldens differ per segment).
 
+The wired tests use the rig's OUTPUTS-ONLY mode (`replay_outputs`, rung 3a): a lift is
+compiled, so s1cc / dspsched / asm own its register allocation, and rung 1 proved those
+laws preserve behavior, not the vendor's allocation — the recorded audio-out words are
+the acceptance, the `r0..r7` / flag columns are not asserted. The register-pinned mode
+(`replay`) stays the law for the transcribed op-table ports (1,521 of them, unchanged).
+
     # from a word file (space/newline-separated hex):
     python3 tools/lift_verify.py --words build/gtr_amp.words --family 32
     # rig self-test: lift the vendor words of one segment (must pass):
@@ -70,8 +76,12 @@ def wire(name, segs):
         fn = f"golden_{name.lower()}_vs_{seg:04d}"
         if f"fn {fn}(" in t:
             continue
+        # a lift is COMPILED: s1cc / dspsched / asm choose the register allocation, and
+        # rung 1 proved those laws preserve behavior, not the vendor's allocation, so a
+        # lift is accepted on its audio-out words (the outputs-only mode, rung 3a); the
+        # register-pinned mode stays the law for transcribed op-table ports.
         t += (f"\n#[test]\nfn {fn}() {{\n"
-              f"    replay(include_str!(\"../golden/seg{seg:04d}.csv\"), "
+              f"    replay_outputs(include_str!(\"../golden/seg{seg:04d}.csv\"), "
               f"&mc1r1_dsp_model::{name.lower()}::{name});\n}}\n")
     TESTS.write_text(t)
 
