@@ -46,7 +46,7 @@ def main(seg):
         "// The kernel port: every decoded unit of the vendor program as a Rust",
         "// op; `program::run_sample` executes them with the hardware law",
         "// (parallel units per instruction, quantized register writeback).",
-        "use crate::program::{Cond, Insn, Op};",
+        "#[allow(unused_imports)]\nuse crate::program::{Cond, Insn, Op};",
         "",
         f"pub const SEG_{seg:04d}: &[Insn] = &["]
     for k, (ops, conds) in enumerate(pl):
@@ -59,16 +59,21 @@ def main(seg):
                 units.append(f'Op::A {{ w: 0x{o["w"]:04x}, imm: 0x{raw(o["imm"][0]):08x}, unit: {o["unit"]} }}')
             elif kind == 2:                                     # B unit
                 units.append(f'Op::B {{ w: 0x{o["w"]:04x}, imm: 0x{raw(o["imm"][0]):08x}, unit: {o["unit"]} }}')
-            elif kind == 3:                                     # MAC unit
-                op1 = (o["w"] >> 9) & 7
-                if op1 < 2 or (((o["w"] >> 12) & 0xF) >= 8 and op1 < 4):
-                    raise SystemExit(f"insn {k}: MAC op1={op1} not supported")
+            elif kind == 3:                                     # MAC unit (op1<2: core no-op write, mirrored)
                 units.append(f'Op::M {{ w1: 0x{o["w"]:04x}, w2: 0x{o["w2"]:04x}, '
                              f'immy: 0x{raw(o["imm"][0]):08x}, immc: 0x{raw(o["imm"][1]):08x}, '
                              f'immw: 0x{raw(o["imm"][2]):08x}, unit: {o["unit"]} }}')
+            elif kind == 4:                                     # K_J jump
+                if o["a"] < 0:
+                    raise SystemExit(f"insn {k}: K_J target is no instruction start (C: program error)")
+                units.append(f'Op::Jump {{ target: {o["a"]} }}')
             elif kind == 5:                                     # HID
                 units.append(f'Op::Hid {{ slot: {o["a"]}, reg: {o["c"] & 7}, '
                              f'imm_mode: {str(bool(o["b"])).lower()}, imm: 0x{raw(o["imm"][0]):08x} }}')
+            elif kind == 6:                                     # X28 indexed transfer
+                units.append(f'Op::X28 {{ a: {o["a"]}, b: {o["b"]} }}')
+            elif kind == 7:                                     # XB5 indexed transfer
+                units.append(f'Op::Xb5 {{ a: {o["a"]}, b: {o["b"]}, c: {o["c"]} }}')
             elif kind == 8:                                     # XFLAG
                 units.append(f'Op::Xflag {{ a: {o["a"]}, b: {o["b"]} }}')
             elif kind == 9:                                     # transfer
@@ -77,6 +82,8 @@ def main(seg):
                     units.append(f'Op::St {{ reg: {reg}, addr: 0x{flat_key(o["b"]):04x} }}')
                 else:
                     units.append(f'Op::Ld {{ reg: {reg}, addr: 0x{flat_key(o["b"]):04x} }}')
+            elif kind == 10:                                    # XTAP delay tap
+                units.append(f'Op::Tap {{ reg: {o["a"] & 7} }}')
             else:
                 raise SystemExit(f"insn {k}: unit kind {kind} not supported by the port")
         cs = [f'Cond {{ cc: {c[0]}, neg: {c[1]}, op_t: {c[2]}, op_f: {c[3]} }}' for c in conds]

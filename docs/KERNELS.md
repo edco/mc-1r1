@@ -239,7 +239,10 @@ identifications from the slice era (e.g. "K113 = SVF") are HYPOTHESIS
 until re-derived on aligned segments.
 Interpreter scope: A (incl. newton), MAC, B (`b_op` full: SFU, phase
 pairs, bit ops, shifts, min/max, divseed), HID, XFLAG (Res → rv/rz →
-flag_bits), skip conds, K_J, XTAP, `0x001F`.
+flag_bits), skip conds, K_J, XTAP, X28/XB5 indexed transfers
+(`dspcore.h` K_X28/K_XB5, hidden-register page addressing), `0x001F`;
+NaN/∞ law: every NaN canonicalizes to `+qNaN` in `quant`, `pymod`
+follows C's quieting, A-unit mod-512 keeps `fmod(±∞,512) = NaN`.
 Catalog portability (VERIFIED, `dsp-model/kernels/portability.json`):
 **1,567/1,567** segments (126,145 insns) decode **syntactically** via the
 120 inferred templates + `0x001F` fix; `dsp_check == 0` on 95.00%.
@@ -250,15 +253,49 @@ carry a probe-pending caveat until the G9.5 semantics tail closes. The
 **asm table is listing-only**; `dspcomp.decode_program` (the core decoder)
 is the portability oracle.
 
+Mass-port board (2026-12-09, `tools/port_segments.py`; per-segment detail
+in `docs/kernels/port_report.json`):
+
+| catalog | status |
+|---|---|
+| **1,511 / 1,567 (96.4%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
+| 11 | **probe-bound**: probe_pending classes only (SEG 49–58, 237, 255, 890 clusters); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
+| 19 | test-fail: replay divergence, non-probe classes — localize next (same trace method as SEG 49: instruction-level C-vs-Rust register + memory-write diff) |
+| 19 | golden-fail: the golden generator raises `newton with r7 (no register r8)` — interpreter tail for A-unit newton on r7 (needs the hidden-page register), generator-side |
+| 7 | deferred: `0x001F`-terminated streams (golden walker split law, probe-bound G8.3) |
+| 6 | (within ported) data-only segments (1461–1471 odd, 223 words, **zero instructions**): nothing to execute, port is the passthrough |
+
+Text round-trip census (`tools/roundtrip_census.py`,
+`docs/kernels/roundtrip_census.json`): disasm → `Assembler`
+(`allow_inferred=True`) re-encodes **1,561/1,561** instruction-bearing
+segments **byte-identical** (incl. verbatim `.class`/`raw` pass-through);
+value/length/rejection/decode-gap 0. Generative round-trip (mnemonic
+syntax per class) remains PARTIAL by isa.json policy: 97 classes emit
+(exact 40 + measured 57), MAC 31 inferred + 1 fitted need
+`allow_inferred`, 120 G9.5-inferred classes are decode-only (no operand
+syntax); XB5 has no syntax.
+
 Laws pinned at program level (VERIFIED against the core):
 
 - **grid32 boundary** (`dspcore.h:504`): exact-MAC path requires every
   factor on the 2⁻³² grid **and |v| < 2²⁰**; overflow-band values
   (|v| ≥ 512, kept unquantized) take the core's double path — a model
   that widens the grid range diverges by 1 ULP on large products.
-- **A-unit mod-512 is IEEE `fmod`**: for |v| ≥ 2⁶¹, v/512 is already an
-  integer in f64, so `fmod(|v|,512) = 0`; an i128-floor model must
-  special-case that band (the cast saturates above 2⁶¹).
+- **A-unit mod-512 is IEEE `fmod`**: for **finite** |v| ≥ 2⁶¹, v/512 is
+  already an integer in f64, so `fmod(|v|,512) = 0`; an i128-floor model
+  must special-case that band (the cast saturates above 2⁶¹). The band
+  law does **not** cover infinity: `fmod(±∞, 512) = NaN` (invalid), and
+  the core's plain `copysign(fmod(...))` (`dspcore.h:341`) then yields a
+  NaN, not the fast-path zero (VERIFIED: SEG 788–792, `X·D` overflow to
+  ∞; a model mapping the whole band to ±0 diverges at the first store).
+- **every NaN leaves `quant` as the canonical `+qNaN`** (`0x7FF8000000000000`,
+  `dspcore.h:127` `QNAN_BITS`: the core fixes the sign so compiler
+  operand-commuting cannot leak a NaN sign into flags — the GCC-14 p0s
+  story). A model that keeps the input NaN payload/sign diverges the
+  moment a NaN reaches a store (VERIFIED: SEG 788–792 at sample 11).
+  Corollary: `pymod` of a NaN must return the canonical NaN (C's
+  fast-path compares all fall to `fmod`, which quiets; Rust's `%`
+  propagates an sNaN payload).
 - **segment stream split** (loader law): instruction length = header &
   0x1F; stop at a length-0 header (NOP pad / data tail) **and at the
   segment size bound** (`ProgListEnt` size). SEG 675 shows the K111

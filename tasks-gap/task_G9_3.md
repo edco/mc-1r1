@@ -211,3 +211,28 @@ MC-101 silicon via the `DspProbe` rig:
   runtime-layout-dependent, probe-bound (G8.3). Program suite 13 tests;
   full `make test` green. Next: mass-port registry Wave-A candidate
   segments; close G9.5 semantics tail (58 `?` + 17 unprobed classes).
+- **2026-12-09, mass-port of the loader catalog.** `tools/port_segments.py`
+  generates kernel + golden per segment (`gen_prog_{kernel,golden}.py`),
+  classifies probe status (trusted / probe_clean / probe_pending from
+  `g9_5_probes.json`), appends `lib.rs` + `tests/program.rs` entries, then
+  `cargo test`-verifies and rolls back every non-bit-exact port (compile
+  failures attributed only to `error[..]` diagnostics, not warnings).
+  Interpreter extended for the tail: `Op::X28`/`Op::Xb5` indexed transfers
+  (`dspcore.h` K_X28/K_XB5 mirror), kinds 6/7 in the generator,
+  `#[allow(unused_imports)]` import. NaN/∞ laws (KERNELS.md §Laws) fixed
+  SEG 788–792-class divergences (∞ → `fmod` band; canonical `+qNaN`
+  through `quant`).
+  **Result: 1,511/1,567 segments (96.4%) ported bit-exact** (64 samples,
+  `make test`: 1,632 tests). Tail: 11 probe-bound (probe_pending classes:
+  49–58, 237, 255, 890 — G8.3 semantics, C decode structurally agrees),
+  19 test-fail (non-probe classes, localize via insn-level C-vs-Rust
+  register/memory-write traces), 19 golden-fail (`newton with r7` —
+  generator-side interpreter tail), 7 `0x001F`-deferred; 6 of the ported
+  are data-only (zero insns).
+  Text round-trip census (`tools/roundtrip_census.py`): **1,561/1,561
+  instruction-bearing segments re-encode byte-identical** (value/length/
+  rejection/decode-gap 0); generative (mnemonic) round-trip partial by
+  isa.json policy (97 classes emit; MAC 31+1 inferred; 120 G9.5 classes
+  decode-only; XB5 no syntax). Next: localize the 19 test-fail cluster;
+  golden-gen newton-r7; batched G8.3 device session closes probe-bound +
+  `0x001F` tails.

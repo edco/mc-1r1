@@ -31,7 +31,7 @@ use crate::decode;
 
 /// floor for any f64 in i128 range (no_std has no libm).
 fn floorf(x: f64) -> f64 {
-    if x >= 1.7014118346046923e38 || x <= -1.7014118346046923e38 {
+    if x.is_nan() || x >= 1.7014118346046923e38 || x <= -1.7014118346046923e38 {
         x
     } else {
         let t = (x as i128) as f64;
@@ -79,6 +79,11 @@ fn nearbyint(x: f64) -> f64 {
 
 /// pymod (dspcore.h:177): Python float %, fast paths + fmod bits.
 fn pymod(x: f64, m: f64) -> f64 {
+    // C's fast paths all compare false for NaN and fmod(NaN, m) quiets to
+    // +qNaN; Rust's % propagates an sNaN payload, so take the explicit path
+    if x.is_nan() {
+        return f64::from_bits(0x7FF8000000000000);
+    }
     if m > 0.0 {
         if x > 0.0 && x < m {
             return x;
@@ -217,6 +222,12 @@ pub enum Op {
     Xflag { a: u8, b: u8 },
     Ld { reg: u8, addr: u16 },
     St { reg: u8, addr: u16 },
+    /// G9.5: `X28` indexed transfer, `rd/wr` at `((hidden[6]*16384)+b)&0x7FF`
+    /// (dspcore.c K_X28; a<8 = load to reg a, a>=8 = store regs[a-8]).
+    X28 { a: u8, b: i32 },
+    /// G9.5: `XB5` indexed transfer, `rd/wr` at `(c? hidden[c]*16384+b : b)+0xA000`
+    /// (dspcore.c K_XB5).
+    Xb5 { a: u8, b: i32, c: u8 },
     /// G9.5: `K_J` conditional/unconditional jump to instruction index `target`.
     Jump { target: usize },
     /// G9.5: `XTAP` delay-bank tap read using integer+frac offset in `regs[reg]`.
@@ -233,6 +244,12 @@ pub struct Insn {
 /// quant_ref (dspcore.h:139): grid floor 2^-32 / 2^-28 / 2^-24 / 2^-20
 /// by magnitude band, |v| >= 512 kept.
 pub fn quant(v: f64) -> f64 {
+    // dspcore.h:127: every NaN leaves quant as the canonical +qNaN
+    // (the DSP has no NaN; the C core fixes the sign so optimization
+    // can't leak a NaN's sign into flags, cf. the GCC-14 p0s story)
+    if v.is_nan() {
+        return f64::from_bits(0x7FF8000000000000);
+    }
     let m = v.abs();
     if v == 0.0 || m >= 512.0 {
         return v;
@@ -367,6 +384,39 @@ impl Core {
                 }
                 Op::Ld { reg, addr } => out[*reg as usize] = mem[*addr as usize],
                 Op::St { reg, addr } => mem[*addr as usize] = regs[*reg as usize],
+                Op::X28 { a, b } => {
+                    // C `(int64_t)(hidden*16384)`: on x86 a NaN/∞ cast yields
+                    // INT64_MIN (low bits 0); Rust saturates to 0 for NaN —
+                    // same low 11 bits. ∞ saturates to i64::MAX in Rust
+                    // (low bits 0x7FF): a divergence edge, probe-bound.
+                    let ia = (((self.hidden[6] * 16384.0) as i64) + i64::from(*b)) & 0x7FF;
+                    let ia = ia as usize;
+                    if *a < 8 {
+                        out[*a as usize] = mem[ia];
+                    } else {
+                        mem[ia] = regs[(*a - 8) as usize];
+                    }
+                }
+                Op::Xb5 { a, b, c } => {
+                    let base = if *c != 0 {
+                        (self.hidden[*c as usize] * 16384.0) as i64 + i64::from(*b)
+                    } else {
+                        i64::from(*b)
+                    };
+                    let ia = base + 0xA000;
+                    let ia = if (0xA000..0xC000).contains(&ia) {
+                        0xA000 | (ia & 0x3FF)
+                    } else {
+                        ia
+                    };
+                    if (0..0x10000).contains(&ia) {
+                        if *a < 8 {
+                            out[*a as usize] = mem[ia as usize];
+                        } else {
+                            mem[ia as usize] = regs[(*a - 8) as usize];
+                        }
+                    }
+                }
                 Op::Jump { target } => next_pc = Some(*target),
                 Op::Tap { reg } => {
                     // `XTAP`: delay ring base 0x4000 + integer offset from `regs[reg]`
@@ -458,21 +508,23 @@ impl Core {
             _ => yy - xx,
         };
         out[(d & 7) as usize] = if r.abs() >= 512.0 {
-            // exact fmod(|v|, 512): |v|/512 is an exact exponent shift, and
-            // 512 * floor is representable (same 53 bits, low 9 bits cleared)
-            // and Sterbenz-exact against |v|. Above 2^61, |v|/512 >= 2^52 is
-            // already an integer: fmod is 0 (and the i128 cast would overflow).
+            // dspcore.h:341: copysign(fmod(|r|, 512), r). fmod(±inf, 512) is
+            // NaN (invalid, not the fast integer path); a finite |r| >= 2^61
+            // has ulp >= 512, is an exact multiple of 512, fmod is 0; and
+            // 512 * trunc(|r|/512) is Sterbenz-exact against |r| below 2^61.
             res.set = true;
             res.v = r;
             let a = r.abs();
-            if a >= 2305843009213693952.0 {
-                res.z = true;
-                0.0f64.copysign(r)
+            let v = if a.is_infinite() {
+                f64::NAN
+            } else if a >= 2305843009213693952.0 {
+                0.0
             } else {
-                let v = (a - 512.0 * ((a / 512.0) as i128) as f64).copysign(r);
-                res.z = v == 0.0;
-                v
-            }
+                a - 512.0 * ((a / 512.0) as i128) as f64
+            };
+            let v = v.copysign(r);
+            res.z = v == 0.0;
+            v
         } else {
             r
         };
