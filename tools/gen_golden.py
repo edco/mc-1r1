@@ -25,7 +25,7 @@ OPS = {
     "mul":     "mul r3, r0, r1",
     "ymacd":   "ymacd r3, r0, r1",
     "macp1":   "mac_p1 r3, r2, r0, r1",        # rD = rX*Y + W, operands (D, X, Y, W)
-    "macp1p2": "mac_p1p2 r3, r2, r0, r1, r5, r6",  # rD = X*Y + Z*C + W, (D, X, Y, Z, C, W)
+    "macp1p2": "mac_p1p2 r3, r2, r0, r1, r5, r6",  # rD = X*Y + Z*C + W,  (D, X, Y, Z, C, W)
     # B-unit op pairs share an encoding slot; bit 3 of the Y field selects the
     # second op (printed as "-rY" in listings). Verified on the emulator.
     "ph_add":   "ph_add r3, r2, r1",
@@ -36,6 +36,9 @@ OPS = {
     "ph_tri":   "ph_tri r3, r2, -r1",
     "ph_mod2":  "ph_mod2 r3, r2, r1",
     "ph_neg":   "ph_neg r3, r2, -r1",
+    # newton r7 register form (0x7080): inert on MC-101 silicon (12-seed
+    # d7 + d6-control probes, 2026-12-10) — the golden pins out == in.
+    "newton7":  "newton r7, r0",
 }
 
 # Per-op input scale pools. The A unit wraps |v| >= 512 mod 512 (word-safe);
@@ -64,7 +67,8 @@ def main(outdir):
         words[name] = res.words
     r = random.Random(20261208)
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 2000
-    for fname, ops in (("ops.csv", ["addxy", "subxy", "mul", "ymacd", "macp1", "macp1p2"]),
+    for fname, ops in (("ops.csv", ["addxy", "subxy", "mul", "ymacd", "macp1", "macp1p2",
+                                    "newton7"]),
                        ("ph.csv", ["ph_add", "ph_sub", "ph_abs", "ph_clamp",
                                    "ph_wrap", "ph_tri", "ph_mod2", "ph_neg"])):
         rows = []

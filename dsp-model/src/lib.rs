@@ -239,6 +239,9 @@ pub fn apply(op: &str, r: &[u32; 8]) -> [u32; 8] {
         "ph_tri" => encode(ph_tri(f[1]).0, ph_tri(f[1]).1),
         "ph_mod2" => encode(ph_mod2(f[1]).0, ph_mod2(f[1]).1),
         "ph_neg" => encode(ph_neg(f[1]).0, ph_neg(f[1]).1),
+        // newton r7 register form: inert on silicon (2026-12-10 probes) —
+        // no register written; the harness "result" is the r3 pass-through.
+        "newton7" => encode(f[3].0, f[3].1),
         _ => panic!("unknown op {op}"),
     };
     out[3] = d;

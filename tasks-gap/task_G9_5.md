@@ -511,3 +511,12 @@ device truth.
     census-aggregation reconciliation item for the fit session.
   - **The fit session (fit/promotion from this material) is the next
     step; nothing was promoted here.**
+- **2026-12-10 (fit session, item 1 — newton):** the d7 register-form
+  refusal is PROMOTED: `measured inert` (d7 probe + d6 control, 12/12
+  seeds, no writes at any non-shadow position; d6 == d7). Model
+  refuses retired in dspcore.h/program.rs (reveng commit), golden
+  `newton7` 2,000 vectors via gen_golden blessed path. Device-
+  difference recorded: d6 pair writes (SYSTEM-8 master) NOT reproduced
+  on MC-101 in register form — probes-v3 input (d0..d5 register-form
+  writes on MC-101; 0x7081 y=1 vector). Full section in BENCH.md
+  (fit-session).

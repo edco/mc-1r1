@@ -286,3 +286,36 @@ Stop-condition log: sanity PASS pre-run; 0 transport flake rows; two
 rig-poison deaths (ff71 law above) recovered by user power-cycles,
 journals committed verbatim; no probe quarantined by crash (the two
 build-time exclusions are law-based, recorded in the harness).
+
+## 2026-12-10 — fit session (offline replay; device NOT in session)
+
+Inputs are the read-only journals: probe2c (4,969 rows) + v1 campaign
+(1,225 probes incl. the 24 newton vectors). Fit method: rebuild
+`probe_campaign.agenda2()` expectations offline (deterministic, full
+4,969-probe rebuild ~7 s, verified) and compare to recorded words.
+Scratch: `/tmp/opencode/fit` (disposable; findings land here).
+
+### newton r7 register form: refusal retired — INERT on silicon (measured)
+
+- Vectors: 12-seed d7 probe `[0x0002, 0x7080]` + d6 control
+  `[0x0002, 0x6080]` (probe_campaign_report.json `newton_raw`).
+- d6 == d7 on 12/12 seeds (11/12 word-identical, 12/12
+  position-identical): every NON-SHADOW position (0,1,2,3,4,6) keeps
+  its seed value for both tags, 12/12 (2 seeds fully inert). The rig
+  stores all 8 registers, so the pair-form writes at r0/r6/r7
+  (dspcore.h:338) would be visible — never seen. The register-form
+  newton writes NOTHING visible on MC-101; d7 is indistinguishable
+  from the d6 control. The 5/7 movement is the shadow-register
+  signature, not newton state.
+- Model: the `a_op` d7 refusal (`no r8`, whole-insn abort) is retired;
+  d7 runs and writes nothing (dspcore.h + program.rs mirror). The
+  d0..d6 pair writes stay (measured 2026-10-29, SYSTEM-8 master);
+  MC-101 register-form inertness at d6 is recorded as a
+  device-difference. probes-v3 input: register-form pair writes at
+  d0..d5 on MC-101; the catalog `0x7081` (y = 1) instance rides the
+  y = 0 evidence and needs its own vector.
+- Goldens via the blessed path: gen_golden.py gained a `newton7` op
+  (`newton r7, r0`, 2,000 vectors, out == in); ops.csv/ph.csv
+  regenerated (shared random stream: ph.csv rows shift, semantics
+  unchanged). Gates: reveng test_core 11/11, asm 83 passed, s1cc
+  unchanged; mc-1r1 `make test` 7 suites + `make lint` green.

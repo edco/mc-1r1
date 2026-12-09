@@ -483,8 +483,13 @@ impl Core {
                     // newton (dspcore.h:321): the reciprocal step
                     if mode != 0 {
                         out[d as usize] = 0.25 * regs[(y & 7) as usize] * regs[(y & 7) as usize];
+                    } else if d == 7 {
+                        // newton r7, register form: inert on MC-101 silicon
+                        // (fit session 2026-12-10, 12-seed d7 + d6-control
+                        // vectors, probe_campaign_report.json newton_raw);
+                        // mirrors dspcore.h:323. The pair writes below are
+                        // NOT executed for d = 7.
                     } else {
-                        assert_ne!(d, 7, "a_op: newton with r7 (no r8) — program aborts on device");
                         let r = regs[(d + 1) as usize];
                         let ry = regs[(y & 7) as usize];
                         out[d as usize] = dd * r;
