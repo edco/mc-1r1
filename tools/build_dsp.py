@@ -44,6 +44,25 @@ class KernelSpec:
     chan: int
     dpc_count: int
     doc: str
+    # Per-instance window bases (VERIFIED law, docs/kernels/lift32_contract.json): when set,
+    # `{P:dpc:M}` maps to `param_base + param_stride*inst + M`, named state scalars to
+    # `state_base + state_stride*inst + offset`, and the bank-1 scalars MI*/MO* to
+    # `misc_base + misc_stride*inst + offset`. `None` keeps the standalone-core mapping.
+    inst: int | None = None
+    param_base: int | None = None
+    param_stride: int = 0
+    state_base: int | None = None
+    state_stride: int = 0
+    misc_base: int | None = None
+    misc_stride: int = 0
+    # VLIW packing density: the MC-101 vendor streams pack 4 ops / 6 transfers per instruction
+    # (asm/dspresched.py); the SYSTEM-1 fuse caps (3/3, bad_forms on) are the dspsched default.
+    max_ops: int = 3
+    max_xfer: int = 3
+    bad_forms: bool = True
+    # s1cc branch folding (sdk/s1cc/src/main.cpp): the vendor streams keep their cmp/cond/setflags
+    # gates; folding them away erases the gating structure, so kernel ports disable it.
+    fold_branches: bool = True
 
 
 KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
@@ -145,6 +164,59 @@ S1_PARAM(dpc, 0, {dpc_count}) {{
 """
 
 
+_STATE_IDENT = re.compile(r"(\d+)([A-Za-z0-9_]+)$")
+
+
+def state_symbol(name: str) -> tuple[str, int]:
+    """`.state` symbol -> (kernel static identifier, element offset).
+
+    s1cc writes the mangled static name, e.g. `.._16lift32_preflight2ST.5` (array `ST`,
+    element 5) or `.._5smoke2S0.0` (scalar `S0`). The identifier is the last
+    length-prefixed component (`<len><name>`, len == len(name)): the hash in the
+    mangling contains digits, so only the length check disambiguates."""
+    head, _, tail = name.partition(".")
+    for i in range(len(head) - 1, -1, -1):
+        m = _STATE_IDENT.match(head, i)
+        if m and len(m.group(2)) == int(m.group(1)):
+            elem = int(tail) if tail.isdigit() else 0
+            return m.group(2), elem
+    raise RuntimeError(f"unparsable .state symbol {name!r}")
+
+
+def lift_window_addr(sym: str, elem: int, spec: KernelSpec) -> int:
+    """Per-instance address of one kernel static/window cell (lift32 contract law).
+
+    Named state scalars `S<k>` land in the state window, `MI<j>`/`MO<j>` in the bank-1
+    window (input/output cells); `elem` covers array elements of a named static."""
+    inst = spec.inst if spec.inst is not None else 0
+    if spec.misc_base is not None and (sym.startswith("MI") or sym.startswith("MO")):
+        off = int(sym[2:]) + (0 if sym.startswith("MI") else 2)
+        return spec.misc_base + spec.misc_stride * inst + off
+    if spec.state_base is not None and sym.startswith("S") and sym[1:].isdigit():
+        return spec.state_base + spec.state_stride * inst + int(sym[1:]) + elem
+    raise RuntimeError(
+        f"{spec.name}: static {sym!r} has no per-instance window address (name it S<k>, MI<j> or MO<j>)"
+    )
+
+
+def lift_state_map(spec: KernelSpec, s1k_text: str) -> dict[int, int]:
+    """`.state` lines -> {state index: per-instance window address}.
+
+    Scaled/offset state references are not expressible in the window-base law (the vendor
+    streams read and write the cells raw), so they fail loudly rather than silently
+    changing the value semantics."""
+    addrs: dict[int, int] = {}
+    for raw in s1k_text.splitlines():
+        if not raw.startswith(".state "):
+            continue
+        parts = raw.split()
+        idx, _, scale, off, name = int(parts[1]), parts[2], float(parts[3]), float(parts[4]), parts[5]
+        if abs(scale - 1.0) > 1e-9 or off != 0.0:
+            raise RuntimeError(f"{spec.name}: scaled state reference in window law: {raw!r}")
+        addrs[idx] = lift_window_addr(*state_symbol(name), spec=spec)
+    return addrs
+
+
 def is_up_to_date():
     if not OUT_RS.exists():
         return False
@@ -210,7 +282,7 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
     run([str(ref_bin), "tables", str(tables_txt)])
     run([str(prof_bin), "prof", str(profile_txt)])
     run([str(prof_bin), "sweep", str(sweep_txt)])
-    run([
+    lower_cmd = [
         str(S1CC_BIN), "lower", str(linked_ll),
         "--profile", str(profile_txt),
         "--tables", str(tables_txt),
@@ -218,16 +290,25 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
         "-o", str(kernel_s1k),
         "--report", str(report_txt),
         "--regs", "0,1,2,3,4,5,6,7",
-    ])
+    ]
+    if not spec.fold_branches:
+        lower_cmd.append("--no-fold-branches")
+    run(lower_cmd)
 
     # 3. Map s1cc placeholders to MC-101 BMC standalone addresses
+    state_addr = lift_state_map(spec, kernel_s1k.read_text()) if spec.state_base else {}
     body = []
     in_dsp = False
     for raw in kernel_s1k.read_text().splitlines():
-        if raw.startswith(".param dpc "):
-            parts = raw.split()
-            scale = float(parts[3])
-            if abs(scale - 1.0) > 1e-6:
+        if raw.startswith(".param "):
+            scale = float(raw.split()[3])
+            if spec.param_base is not None and abs(scale - 1.0) > 1e-6:
+                # Lift law: a window cell is read raw; a scaled `.param` copy has no
+                # address-space expression, so the construct must be recorded, not mapped.
+                raise RuntimeError(
+                    f"{spec.name}: scaled param read in window law: {raw!r}"
+                )
+            if abs(scale - 1.0) > 1e-6 and not raw.startswith(".param dpc~"):
                 raise RuntimeError(
                     f"{spec.name}: expected unity DPC scale (1.0) in .s1k, got {raw!r}"
                 )
@@ -240,29 +321,50 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
             continue
         if not in_dsp or raw.startswith(".scratch "):
             continue
-        line = re.sub(
-            r"\{P:dpc(?:~\d+)?:(\d+)\}",
-            lambda m: f"{0xA000 + int(m.group(1)):04x}",
-            raw,
-        )
-        line = re.sub(
-            r"\{S(\d+)\+1\}",
-            lambda m: f"{int(m.group(1)) * 2 + 1:04x}",
-            line,
-        )
-        line = re.sub(
-            r"\{S(\d+)\}",
-            lambda m: f"{int(m.group(1)) * 2:04x}",
-            line,
-        )
+        if spec.param_base is not None:
+            line = re.sub(
+                r"\{P:dpc(?:~\d+)?:(\d+)\}",
+                lambda m: f"{spec.param_base + spec.param_stride * (spec.inst or 0) + int(m.group(1)):04x}",
+                raw,
+            )
+        else:
+            line = re.sub(
+                r"\{P:dpc(?:~\d+)?:(\d+)\}",
+                lambda m: f"{0xA000 + int(m.group(1)):04x}",
+                raw,
+            )
+        if state_addr:
+            line = re.sub(
+                r"\{S(\d+)(\+\d+)?\}",
+                lambda m: f"{state_addr[int(m.group(1))] + int(m.group(2)[1:] if m.group(2) else 0):04x}",
+                line,
+            )
+        else:
+            line = re.sub(
+                r"\{S(\d+)\+1\}",
+                lambda m: f"{int(m.group(1)) * 2 + 1:04x}",
+                line,
+            )
+            line = re.sub(
+                r"\{S(\d+)\}",
+                lambda m: f"{int(m.group(1)) * 2:04x}",
+                line,
+            )
         line = re.sub(
             r"\{T(\d+)\}",
             lambda m: f"{0x0200 + int(m.group(1)):04x}",
             line,
         )
         if "{OUT}" in line:
-            body.append(line.replace("{OUT}", "6020"))
-            body.append(line.replace("{OUT}", "6021"))
+            if spec.misc_base is not None:
+                # Lift law: the kernel's two output cells are the bank-1 window pair
+                # (misc_base + misc_stride*inst, +1), the vendor's audio-out cells.
+                out0 = spec.misc_base + spec.misc_stride * (spec.inst or 0) + 2
+                body.append(line.replace("{OUT}", f"{out0:04x}"))
+                body.append(line.replace("{OUT}", f"{out0 + 1:04x}"))
+            else:
+                body.append(line.replace("{OUT}", "6020"))
+                body.append(line.replace("{OUT}", "6021"))
         else:
             body.append(line)
 
@@ -271,7 +373,13 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
             raise RuntimeError(f"{spec.name}: unresolved s1cc placeholder in lowered line: {line}")
 
     # 4. Schedule VLIW bundles & assemble to BMC halfwords
-    sched_lines = dspsched.schedule(body)
+    caps = (dspsched.MAX_OPS, dspsched.MAX_XFER, dspsched.Ins.bad_forms)
+    dspsched.MAX_OPS, dspsched.MAX_XFER, dspsched.Ins.bad_forms = (
+        spec.max_ops, spec.max_xfer, spec.bad_forms)
+    try:
+        sched_lines = dspsched.schedule(body)
+    finally:
+        dspsched.MAX_OPS, dspsched.MAX_XFER, dspsched.Ins.bad_forms = caps
     prog_txt = "\n".join(sched_lines) + "\nend\n"
     (build_dir / f"{spec.name}.sched.s").write_text(prog_txt)
     words = list(bmc_asm.assemble(prog_txt, tbl).words)
@@ -284,11 +392,36 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
     raw_bytes = b"".join(w.to_bytes(2, "little") for w in words)
     crc32 = zlib.crc32(raw_bytes) & 0xFFFF_FFFF
 
+    try:
+        src_label = str(spec.src.relative_to(ROOT))
+    except ValueError:                        # out-of-tree source (ladder probes, smoke tests)
+        src_label = str(spec.src)
     print(
-        f"  [dsp] compiled {spec.src.relative_to(ROOT)} -> "
+        f"  [dsp] compiled {src_label} -> "
         f"{len(sched_lines)} VLIW insns, {len(words)} halfwords ({len(words) * 2} B), crc=0x{crc32:08X}"
     )
     return words, len(sched_lines), crc32
+
+
+def write_words(path: Path, words) -> None:
+    """Instruction-word stream (u16 halfwords) as 4-hex-digit words: the `lift_verify
+    --words` format (the length-header law `words[i] & 0x1F` splits it back per insn)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{w:04x}\n" for w in words))
+
+
+def compile_spec(spec: KernelSpec) -> tuple[list[int], int, int]:
+    """Compile one kernel spec through the full pipeline. Returns
+    (words, VLIW insns, crc32)."""
+    ensure_s1cc()
+    sys.path.insert(0, str(ASM_DIR))
+    import asm as bmc_asm        # noqa: E402
+    import dspsched             # noqa: E402
+    import isa as bmc_isa        # noqa: E402
+    tbl = bmc_isa.Table(json.loads(Path(bmc_isa.DEFAULT).read_text()))
+    return compile_kernel(
+        spec, find_llvm_tool("clang"), find_llvm_tool("llvm-link"), tbl, bmc_asm, dspsched
+    )
 
 
 def compile_all():
