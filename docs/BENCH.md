@@ -203,3 +203,21 @@ reading does NOT transfer to MC-101 DSP4 (`S1-RE-DIVERGENCE`,
 inert-on-silicon). No crash occurred, no power-cycle was requested by
 the gate, and the bad-forms battery converted to a safe 12-seed
 sweep (crash-pause law armed as ever).
+
+### Rig-poison law (VERIFIED twice, 2026-12-10)
+
+The session-death mechanism is NOT time decay: **executing the word
+`0a02 ff71`** (the `unit-B form with no visible effect` family rep,
+1,106 catalog uses) **mutes the DPC4 preload path for the whole
+boot**: every later probe reads zero registers (the ARM-side `poke`
+still lands and reads back). Identical death point in two fresh
+boots (probe2 + probe2b journals, both at `unitB_ff71/s0`); console
+`reboot` does not restore; a full power-cycle fully restores (6/6
+bit-exact sanity 2026-12-10). The word is therefore NOT "no visible
+effect" — it behaves as the OS program-start form touching the
+sample/preload latch (program-start forms are the family's own
+`dspdec.h` description). Quarantined in the harness (`--skip` law
+superseded by build-time exclusion + recorded law); the family rep
+is the v1-proven-safe `8f60` instance. Consequence for the reference
+model: the `ff71` reading "no visible effect" is REFUTED on MC-101
+silicon (recorded as evidence for the fit session).
