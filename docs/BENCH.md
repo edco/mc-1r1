@@ -319,3 +319,46 @@ Scratch: `/tmp/opencode/fit` (disposable; findings land here).
   regenerated (shared random stream: ph.csv rows shift, semantics
   unchanged). Gates: reveng test_core 11/11, asm 83 passed, s1cc
   unchanged; mc-1r1 `make test` 7 suites + `make lint` green.
+
+### r5/r7 shadow registers: sub-laws pinned; chain law NOT fitted (no golden)
+
+Baseline (model as-is, IEEE lane, 4,957 probe2c sets): 16,312 word
+mismatches; RAW-lane 5/7 mismatches: r5 4,955/4,957, r7 4,911/4,957 —
+the shadow lanes are essentially never the model value.
+
+Candidate laws replayed offline (agenda2 rebuild vs journal):
+- 2-deep push chain replacing IEEE 5/7 (push=loads-all/targets-not-5/7/
+  target-7): 10, 0, 13 exact sets vs 47 for law=None — the chain does
+  NOT replace the IEEE lane (F3 rows read architectural seed values).
+- "Nth-from-last" chains over the RAW lane, push ∈ {all transfers,
+  loads, stores} × back-offset 1..12 (single model replay per row,
+  chain values = device RAW mirrors): best r5 4,941/4,957, r7
+  4,854/4,957 — no single (push, a, b) family fits.
+
+Sub-laws the law probes pin (measured, 12 seeds each, seed-group
+order):
+- a probe `ld r7` lands at BOTH readback positions (L6: IEEE[5] =
+  IEEE[7] = the r7-load value; RAW[5] = RAW[7] = its grid word).
+- L5 (`ld r1` + adjacent consumer): RAW[5] = RAW[7] = grid word of
+  seed[2] (the preamble r2 load result); IEEE[7] = seed[2] = RAW;
+  IEEE[5] = seed[4] un-padded, seed[2] padded — IEEE[5] is
+  pad-sensitive (pipeline phase), RAW[5] is not.
+- L3/L4 (ldidx): RAW[5] = RAW[7] = last probe-load value (grid word),
+  IEEE lane agrees — positions follow the probe's own load.
+- B5_bic (5 stores, no loads): IEEE[5] = last store value (seed0),
+  IEEE[7] = 3rd-to-last store value (seed2); stores feed the
+  positions, offsets (1, 3) — L5 with the same store run reads (5, 5):
+  no offset constant across probes.
+- r3 clobber: after `st r3 -> 0x0793`, r3 = seed[2] (L5, B5);
+  `st r0 -> 0x0410` (L6) leaves r3 = seed[3]. The 0x079x store
+  window clobbers its source register (S1 bank-window law family).
+- F3/no-load probes: 47 full-match sets ⇒ the 8 seed loads + echo
+  stores leave positions (5, 7) = (seed5, seed7) (architectural).
+
+Status: chain law NOT fitted — the probes' DRAM/X28 contents are
+model-unknown and the sweep above excludes every single-family chain;
+no model change made (rule: no extension without a probe-vector
+golden). Acceptance residual stays 16,312 (baseline), recorded.
+probes-v3 input #1: dedicated shadow battery — seeded DRAM-visible
+window, load counts 0..4, store counts 0..4, targets covering {5,7},
+12 seeds; RAW lane captured per word (the mirror is the evidence).
