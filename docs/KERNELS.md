@@ -296,6 +296,20 @@ Generative round-trip (mnemonic syntax per class) remains PARTIAL by
 isa.json policy: 97 classes emit (exact 40 + measured 57), MAC 31
 inferred + 1 fitted need `allow_inferred`, 120 G9.5-inferred classes
 are decode-only (no operand syntax); XB5 has no syntax.
+Layout-fitting progress (2026-12-09, `tools/fit_class_layouts.py` →
+`docs/kernels/inferred_layouts.json`): all **5,160** catalog instances of
+the 120 inferred classes fit a per-(class, length) subfield layout
+(207 variants, header-constant 207/207): 3,780 pinned constant fields,
+1,246 variable fields — 366 addr, 141 reg3, 30 imm, 709 unclassified —
+the probe agenda's "vary these" list (29 variants thin, <4 instances,
+low-confidence flags). **Law found:** isa.json class entries carry
+unit-letter layouts only; entering the 120 letters collides with
+measured classes the core separates by word pattern (suite-proved:
+`ld r0,[0400] | st r1,[0401]` became ambiguous 0x0f0/0x560) — promotion
+needs mask-aware class entries, a reveng grammar step sequenced behind
+the probes. (Reveng suite note: 5 pre-existing failures on a clean
+tree — 4 mac-confidence + 1 `.class`-directive expectation — stale
+table-state expectations, to refresh with the promotion.)
 
 Laws pinned at program level (VERIFIED against the core):
 

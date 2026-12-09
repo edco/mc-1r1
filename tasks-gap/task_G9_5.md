@@ -189,3 +189,18 @@ device truth.
   open item 4). The `6,298` `dsp_check != 0` variants are measured over
   their probed input domain — the standard every existing `measured`
   class already uses.
+- **2026-12-09, item-2 layout fitting done (offline half).**
+  `tools/fit_class_layouts.py` fits per-(class, length) subfield layouts
+  for the 120 inferred classes over all 5,160 catalog instances
+  (207 variants, all header-constant) → `docs/kernels/inferred_layouts.json`:
+  constant-field masks + named subfields at unit-law bit positions
+  (d/op/x/mode/y, addr, imm) + `var` flags = 1,246 probe-agenda fields
+  (366 addr / 141 reg3 / 30 imm / 709 unclassified); 29 thin variants
+  flagged. Most class instances are fixed firmware instantiations — unit
+  words constant, variability in trailing data words. isa.json promotion
+  is BLOCKED on a reveng grammar step: class entries carry letters only
+  and collide with measured classes (proved: suite's ld/st case turned
+  ambiguous 0x0f0/0x560); needs mask-aware entries + probe confirmations
+  (G8.3 item 5). Reveng suite carries 5 pre-existing failures (stale
+  expectations: 4 mac-confidence, 1 .class-directive) — refresh with the
+  promotion.
