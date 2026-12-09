@@ -247,3 +247,17 @@ MC-101 silicon via the `DspProbe` rig:
   join the device-probe batch (DspProbe, G8.3/G9.5 session).
   Final tail = 30 probe-bound + 19 model-gap + 7 `0x001F` deferred, all
   closed by the same reference-model-growth session. `make test` 1,632 green.
+- **2026-12-09, item-3 Wave-A re-derivation on aligned segments**
+  (`tools/wavea_rederive.py` → `docs/kernels/wavea_rederive.json`):
+  registry type→segment candidates re-derived on the 1,511 bit-exact
+  ports via structural laws (slot-copy identical-structure groups,
+  exact param-count law, delay-family law, cross-type exclusivity).
+  Result: **2/91 types VERIFIED-STRUCTURAL** (32 Guitar Amp Simulator,
+  80 Mid-Side Delay), **56 narrowed** to 1–4 structure groups, **33
+  open** (param law matches nothing). Negative finding (VERIFIED):
+  param-count + program shape cannot bind types — Compressor/Limiter/
+  Sustainer/Gate (33–36) share one identical-structure group at 7p —
+  so the authoritative binding is the panel table (G8.3 P1–P5); the
+  re-derived groups are its search space. Slice-era identities
+  (K113=SVF etc.) stay HYPOTHESIS; SVF's type (5 Super Filter) is in
+  the open set.

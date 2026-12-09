@@ -19,6 +19,19 @@ Extractor: `tools/extract_dsp_progs.py` (`WriteDspProgAllImpl` `0x0112_EAA2` + `
 
 ## MFX type registry × kernel families (re-indexed to real DSP4/DSP5 `ProgListPkt` segments)
 
+**Re-derivation status (2026-12-09, `tools/wavea_rederive.py` →
+`wavea_rederive.json`):** the candidate columns below remain the
+heuristic pass; re-derived on the 1,511 bit-exact ports with structural
+laws (identical-structure slot-copy groups + exact param-count law +
+family law + cross-type exclusivity): **2 types VERIFIED-STRUCTURAL**
+(32 Guitar Amp Simulator, 80 Mid-Side Delay — unique exclusive group),
+**56 narrowed** to 1–4 structure groups, **33 open** (no segment with
+matching param count — panel binding required). Conclusion (VERIFIED as
+a negative): param-count + program-shape is NOT a type identifier —
+dyn types 33–36 (Compressor/Limiter/Sustainer/Gate) share one
+identical-structure group at 7 params, as EQ families share shapes;
+the authoritative type↔segment binding is panel data, G8.3 P1–P5.
+
 | type | MFX | slots | family | candidate segments (`SEG_NNNN`, chan@VMA, params, delays) |
 | :-: | :-- | :-: | :-- | :-- |
 | 0 | Thru | 0 | thru | SEG_0750 (ch4@0x611baff8, 0p,0d) · SEG_0751 (ch4@0x611bb320, 0p,0d) · SEG_0752 (ch4@0x611bb648, 0p,0d) · SEG_0753 (ch4@0x611bb970, 0p,0d) · SEG_0754 (ch4@0x611bbc98, 0p,0d) |
