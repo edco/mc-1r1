@@ -267,12 +267,21 @@ in `docs/kernels/port_report.json`):
 Text round-trip census (`tools/roundtrip_census.py`,
 `docs/kernels/roundtrip_census.json`): disasm → `Assembler`
 (`allow_inferred=True`) re-encodes **1,561/1,561** instruction-bearing
-segments **byte-identical** (incl. verbatim `.class`/`raw` pass-through);
-value/length/rejection/decode-gap 0. Generative round-trip (mnemonic
-syntax per class) remains PARTIAL by isa.json policy: 97 classes emit
-(exact 40 + measured 57), MAC 31 inferred + 1 fitted need
-`allow_inferred`, 120 G9.5-inferred classes are decode-only (no operand
-syntax); XB5 has no syntax.
+segments **byte-identical** (value/length/rejection/decode-gap 0).
+**1,403** of them (115,444 insns) list part of their content as
+`.class`/`raw` pass-through (no mnemonic syntax for the class); the
+assembler replays those verbatim, so they remain byte-identical —
+syntax coverage, not round-trip failure. Per-instruction listing
+status: **exact 64,406 · measured 34,754 · fitted 1,281 · inferred
+12,162 · raw 8,399 = 121,002** listing insns; the catalog's loader
+size-bound count (126,145) exceeds it by 5,143 across **18** segments
+where the stream-split walk stops at a zero-length header before the
+size bound (dominated by SEG 3: 4,813 catalog insns, walk stops after
+2 — the `0x001F`-family probe-bound tail).
+Generative round-trip (mnemonic syntax per class) remains PARTIAL by
+isa.json policy: 97 classes emit (exact 40 + measured 57), MAC 31
+inferred + 1 fitted need `allow_inferred`, 120 G9.5-inferred classes
+are decode-only (no operand syntax); XB5 has no syntax.
 
 Laws pinned at program level (VERIFIED against the core):
 

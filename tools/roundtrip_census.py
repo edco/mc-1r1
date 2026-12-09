@@ -10,6 +10,10 @@ inferred templates) accepts:
   value      a word differs (slot/operand assignment gap)
   length     word count differs (sizing gap)
   rejected   the assembler refused lines (no syntax: decode-only classes)
+  no-syntax  segments whose listing carries `.class` + `raw <words>`
+             pass-through (classes with no mnemonic syntax); these are
+             counted by round-trip outcome like the rest — the assembler
+             replays raw lines verbatim, so they stay byte-identical
 
 Writes `docs/kernels/roundtrip_census.json` and prints a summary.
 
@@ -50,7 +54,7 @@ def main():
             open(os.path.join(RPR, "asm/isa.json")))["classes"]
             if not k.startswith("$"))
     census = {"identical": [], "value": [], "length": [], "rejected": [],
-              "decode-gap": []}
+              "decode-gap": [], "no-syntax": []}
     status_all = collections.Counter()  # listing status -> instruction count
     cls_fail = collections.Counter()   # class -> segments failing round-trip
     cls_all = collections.Counter()    # class -> segments using it
@@ -74,10 +78,9 @@ def main():
         for m in re.finditer(r"(\w+) (\d+)", _status_line(text)):
             status_all[m.group(1)] += int(m.group(2))
         if n_raw:
-            census["decode-gap"].append(seg)
+            census["no-syntax"].append(seg)
             for c in cls - known:
                 cls_fail[c] += 1
-            continue
         a = asm.Assembler(table, allow_inferred=True)
         r = a.assemble(text)
         if r.rejected:
