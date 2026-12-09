@@ -310,16 +310,32 @@ lint clean.
   idiomatic kernel (dsp/*.rs s1cc subset), compile via build_dsp.py,
   run `lift_verify --words ... --family 32` (acceptance = 19/19
   goldens). Risk: s1cc/dspsched scheduling at 80-instruction scale.
+- **2026-12-09, lift ladder rungs 0 and 1 DONE (offline, zero compiler).**
+  **Rung 0** `tools/lift32_contract_test.py`: substitution law 19/19
+  streams exact (SEG_1054 + contract window bases == true vendor streams,
+  626 words each) and rig replay 19/19 goldens bit-exact — rig, contract
+  and window law re-proved per instance. **Rung 1** (G9.5
+  scheduler-grammar item 1, reveng `259f301`): dspsched gained cond/
+  setflags units (flag law: setflags@i readable from i+2 — program.rs
+  exec; co-location compounds with p<k> references renumbered at emit;
+  max 1 cond word per instruction) and the glue `asm/dspresched.py`;
+  experiment driver `tools/lift32_resched.py`: all 19 vendor programs
+  rescheduled (80 → 96 instructions, 626 → 680 words) replay **19/19
+  goldens bit-exact** — the scheduler's laws preserve program semantics
+  on the reference model. Rungs 2-4 unblocked: density 4 ops / 6
+  transfers per instruction is the vendor-proven packing of this core
+  (dspsched's S1 caps 3/3 are not this core's law; bad_forms.txt is the
+  S1 FUSE law and is off for this core, its pairs re-assemble and run).
 
 **Lift ladder (execution order for the G9.3 lift waves; rungs 0-2 are
 offline, independent, and each retires a risk before authoring):**
-- **Rung 0** (contract selftest, ~30 lines glue, NOT YET WRITTEN):
+- **Rung 0 — DONE 2026-12-09** (contract selftest):
   substitute each segment's window bases from
   `docs/kernels/lift32_contract.json` (`variable_positions[].stride/base`
   law) into the SEG_1054 word stream; feed per-instance streams to
   `lift_verify --words --segs ...` → must reproduce all 19 goldens
   (re-proves rig + contract + law at word level, no compiler).
-- **Rung 1** (G9.5 scheduler-grammar item): extend dspsched for
+- **Rung 1 — DONE 2026-12-09** (G9.5 scheduler-grammar item): extend dspsched for
   cond/setflags units, then the vendor-reschedule experiment
   (glue: words → `asm/disasm.py` unit-lines → `dspsched.schedule()` →
   words → lift_verify 19/19). Acceptance law = `test_sched.py`

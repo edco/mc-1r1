@@ -229,3 +229,28 @@ device truth.
   beyond that baseline; refresh those expectations when the promotion
   lands. The G9.4 handoff's "do not modify reveng" was scoped to the
   G9.4 session only; G9.5's declared file list includes `asm/`.
+- **2026-12-09, scheduler-grammar item 1 DONE (dspsched cond/setflags
+  units; reveng `259f301`, asm suite baseline of 5 failures unchanged).**
+  Protocol (in `roland-plugout-reveng/asm/dspsched.py`, semantics from
+  `program.rs` exec + the 19 decoded instances): compound lines (tab-
+  joined) co-locate a cond with its gated units, a setflags with the
+  unit publishing flags, and snapshot reader/writer pairs (units read
+  registers at instruction start); cross-references as `p<k>`, renumbered
+  at emit to the instruction unit list (ops A/B/M, then transfers; the C
+  word unnumbered — dspdec.h `L.units`). Flag law: setflags@i readable
+  by a cond of group `cc >> 2` from i+2 (pending window applies at end
+  of i+1); same-group producers distance 1; a cond precedes later
+  setflags of its group; ≤1 cond word per instruction (0x190 skip quirk);
+  bare number-coded conds, raw+.class words and unknown ops stay
+  barriers. `Ins.bad_forms` switch: bad_forms.txt is the SYSTEM-1 FUSE
+  probe law — this core's vendor streams pack its "bad" pairs (they
+  re-assemble and run). Density: the vendor cores pack 4 ops / 6
+  transfers per instruction (all classes in the table); the S1 caps
+  3/3 stay the dspsched default. Glue `asm/dspresched.py` (words →
+  disasm unit lines → schedule → asm → words); offline tests
+  `asm/tests/test_resched.py` (14). Experiment on the rig
+  (`mc-1r1/tools/lift32_resched.py`): all 19 type-32 vendor programs
+  rescheduled (80 → 96 instructions) replay **19/19 goldens bit-exact**
+  — semantics preservation proven, the acceptance law of the item
+  (named `test_sched.py` in the scope addition; realized as
+  `test_resched.py`). Item 2 (mask-aware isa.json entries) untouched.
