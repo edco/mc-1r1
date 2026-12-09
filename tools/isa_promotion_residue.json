@@ -1,0 +1,29 @@
+{
+  "$doc": "G9.5 item 2 residue: promoted-grammar variants EXCLUDED from the isa.json promotion, each with its collision partner and evidence. Law (tools/check_promotion_collisions.py): a promoted (patterned) variant must be provably disjoint from the decode set of every existing class whose unit prefix shares its letter multiset at the same prefix length (the assembler's multiset law, asm.py _instruction); a variant whose pattern overlays decoded words of another class over-claims and is excluded here. Regenerating the promotion (tools/gen_isa_promotion.py) drops these variants; the generator re-adds nothing that this file excludes.",
+  "exclude": {
+    "0x6d4/len8": {
+      "reason": "grammar",
+      "detail": "template layout AACCAAAAC (unit prefix 9 words); the catalog instances are len8 - the fitted body is below the unit prefix, not expressible as a class entry (the prefix law, layout.prefix_length)."
+    },
+    "0x1e0/len4": {
+      "reason": "mask-overclaim",
+      "collides_with": "0x170 (measured, AAT)",
+      "evidence": "pattern [[0xBFC8,0],[0x8000,0],null,null] pins only sign bits; the 928 corpus words of measured 0x170 (AAT, len4, e.g. `2e05 0403 4503 afe0 8404`) match it, so a 0x170 listing line stops assembling (ambiguous: 0x170, 0x1e0) - the promotion would break the round-trip. 2 of 4 layout-DB instances are 0x170-shaped."
+    },
+    "0x1e0/len3": {
+      "reason": "mask-overclaim",
+      "collides_with": "0x170 (measured, AAT)",
+      "evidence": "the whole 0x1e0 class shares the AAT prefix multiset with measured 0x170; the len3 pattern [[0xFFFF,0x4005],[0xFFFF,0x00FD],[0xFFFF,0xE9CD]] is exact-word, and layout-DB 0x1e0/len3 shares instances with 0x170's decode family (check_promotion_collisions.py pair scan over the full corpus). Excluding the class keeps the multiset law safe; the 0x1e0/len6 pattern is not in the corpus decode overlap but a class entry is all-lengths, and len4 is unfixable."
+    },
+    "0x1e0/len6": {
+      "reason": "mask-overclaim",
+      "collides_with": "0x170 (measured, AAT)",
+      "evidence": "same class family as the len4/len3 exclusions above (see 0x1e0/len4): the multiset-ambiguity law applies to the whole class, and the class cannot be split by length. Excluded whole; generator drops the class when every length is excluded."
+    },
+    "0x0d0/len2": {
+      "reason": "mask-overclaim",
+      "collides_with": "0x0a8 (measured, AA)",
+      "evidence": "AA prefix with zero discriminating prefix bits (the 0x0d0 instances' word 1 pins are all register/slot bits): the 57 corpus words of measured 0x0a8 (AA, e.g. `1503 1c04 2c0c`) match the pattern; a 0x0a8 listing line stops assembling (ambiguous: 0x0a8, 0x0d0). 0x0d0 is also listed lift-blocking (unmeasured mac coefficient mode, task_G9_5 item 4)."
+    }
+  }
+}

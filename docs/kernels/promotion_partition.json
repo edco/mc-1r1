@@ -1,0 +1,10 @@
+{
+ "transitions": {
+  "measured->measured": 34754,
+  "raw->inferred": 3332,
+  "exact->exact": 64406,
+  "fitted->fitted": 1281,
+  "inferred->inferred": 12162
+ },
+ "violations": []
+}

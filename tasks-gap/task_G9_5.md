@@ -292,3 +292,59 @@ device truth.
   the load is the compiler's job, and it is done); the encoders of item
   (4) (Thru E-cell `0a02 8e93`, amp classes 0x0440/0x0320/0x00d0) stay
   open for 3c/3d.
+- **2026-12-09, scope item 2 DONE (mask-aware isa.json class entries;
+  reveng asm suite green 83 passed, mc-1r1 `make test` green, census
+  re-run below).** Mechanism (reveng `asm/`): class entries carry an
+  optional `"pattern": {"<body_len>": [[mask, value] | null, …]}` (per
+  body word, header excluded) — a word claims the class only when every
+  `(word & mask) == value` holds, and a patterned class is pinned to the
+  lengths its pattern names (`isa.ClassDef.pattern/matches/allows`,
+  `_validate`). Masks derive mechanically from the layout DB: fitted
+  constant fields + bits constant across each variable field's whole
+  `[min,max]` interval, minus bits any variant of the unit form leaves
+  free (spec 14 / DISCREPANCIES D3 — free bits carry no meaning, they
+  cannot define class identity). `tools/gen_isa_promotion.py` promotes
+  the layout-DB classes as `status: "inferred"` — **118 classes / 202
+  lengths, 27 thin variants flagged, table 139 → 257 classes**; nothing
+  enters above `inferred`; listings floor promoted-class lines at
+  `inferred` (honesty floor, `disasm.py`) so fitted-status census lines
+  stay untouched. Assembler: mask filters in `_instruction`/
+  `_class_from_words`, plus a letter-**multiset** fallback (ops-only
+  lines, patterned classes, only when no class matches letter-for-letter)
+  so scheduler-packed orders (`mac | sum8 | mac | sum8`) reach class
+  MMAAT packing; round-trip tools run it with `multiset=False` (the
+  preservation law is the class's own letter order). Scheduler glue: a
+  vendor instruction whose split halves cannot each emit alone (the
+  slot array is instruction-scoped, spec 4.4 — c2's immediate is fed by
+  c1's co-located MAC N word) stays ONE compound, packed by its own
+  class (`dspresched.py`).
+  **Residue record (the provable subset + precise residue, item-2's stop
+  law)** in `tools/isa_promotion_residue.json`: 0x6d4/len8 (grammar:
+  body below the template's unit prefix); 0x1e0/len3+4+6 (pattern
+  overlays measured 0x170 decode set — 928 corpus insns match, listing
+  lines go ambiguous); 0x0d0/len2 (pattern overlays measured 0x0a8 —
+  57 insns; 0x0d0 also lift-blocking per item 4). Proven disjoint:
+  `tools/check_promotion_collisions.py` over the full corpus → 0 overlays
+  for the 118 promoted variants. Partition preservation, per instruction
+  (`tools/check_promotion_partition.py` →
+  `docs/kernels/promotion_partition.json`): every baseline decoded line
+  re-assembles under the new table to byte-identical words and the same
+  class; every status stable (exact 64,406 / measured 34,754 / fitted
+  1,281 / inferred 12,162 unchanged); the ONLY transition is **raw →
+  inferred, 3,332 insns** on promoted classes — the census delta family,
+  plus fitted-status `bic` lines inside promoted-class insns listing as
+  inferred (floor). 0x440 stays promoted (its seg1054 WAW-packing
+  reschedule is handled by the compound law, not excluded).
+  Suite refresh (the 5 stale expectations, none weakened): mac
+  coefreg=1 op1∈{4..7} accepts `measured` (measured since the 2026-10-28
+  SYSTEM-8 master runs — the test predated the table), op1 2/3 stays
+  inferred; the `.class`-directive test now asserts the 0x040/0x098
+  lowest-choice tiebreak law (no pin needed).
+  **Census re-run (post-promotion, `docs/kernels/roundtrip_census.json`):**
+  1,561/1,561 byte-identical (value/length/rejection/decode-gap 0);
+  listing status raw 8,399 → 5,067, inferred 12,162 → 15,494 (the 3,332
+  raw→inferred promotions, = the partition-checker transition count),
+  exact 64,406 / measured 34,754 / fitted 1,281 unchanged; no-syntax
+  segments 1,403 → 1,382 (21 segments, 1035–1053 + 1456–1457, gained
+  mnemonic syntax on promoted classes); walk-stop family unchanged
+  (5,143 insns, 18 segments). Total listing insns 121,002 stable.

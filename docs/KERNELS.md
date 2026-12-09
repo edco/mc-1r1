@@ -346,20 +346,24 @@ Text round-trip census (`tools/roundtrip_census.py`,
 `docs/kernels/roundtrip_census.json`): disasm → `Assembler`
 (`allow_inferred=True`) re-encodes **1,561/1,561** instruction-bearing
 segments **byte-identical** (value/length/rejection/decode-gap 0).
-**1,403** of them (115,444 insns) list part of their content as
+**1,382** of them (115,444 insns) list part of their content as
 `.class`/`raw` pass-through (no mnemonic syntax for the class); the
 assembler replays those verbatim, so they remain byte-identical —
 syntax coverage, not round-trip failure. Per-instruction listing
 status: **exact 64,406 · measured 34,754 · fitted 1,281 · inferred
-12,162 · raw 8,399 = 121,002** listing insns; the catalog's loader
+15,494 · raw 5,067 = 121,002** listing insns; the catalog's loader
 size-bound count (126,145) exceeds it by 5,143 across **18** segments
 where the stream-split walk stops at a zero-length header before the
 size bound (dominated by SEG 3: 4,813 catalog insns, walk stops after
-2 — the `0x001F`-family probe-bound tail).
+2 — the `0x001F`-family probe-bound tail). The 2026-12-09 promotion
+(mask paragraph below) moved **raw → inferred 3,332 insns** on promoted
+classes and gave 21 segments (1035–1053, 1456–1457) mnemonic syntax —
+no-syntax 1,403 → 1,382; byte-identity and all other status counts
+unchanged.
 Generative round-trip (mnemonic syntax per class) remains PARTIAL by
 isa.json policy: 97 classes emit (exact 40 + measured 57), MAC 31
-inferred + 1 fitted need `allow_inferred`, 120 G9.5-inferred classes
-are decode-only (no operand syntax); XB5 has no syntax.
+inferred + 1 fitted need `allow_inferred`, the 118 mask-promoted G9.5
+classes list units with an inferred honesty floor; XB5 has no syntax.
 Layout-fitting progress (2026-12-09, `tools/fit_class_layouts.py` →
 `docs/kernels/inferred_layouts.json`): all **5,160** catalog instances of
 the 120 inferred classes fit a per-(class, length) subfield layout
@@ -374,6 +378,39 @@ needs mask-aware class entries, a reveng grammar step sequenced behind
 the probes. (Reveng suite note: 5 pre-existing failures on a clean
 tree — 4 mac-confidence + 1 `.class`-directive expectation — stale
 table-state expectations, to refresh with the promotion.)
+
+**Promotion executed (2026-12-09, G9.5 item 2):** reveng isa.json class
+entries gained an optional `"pattern": {len: [[mask, value] | null, …]}` —
+a class claims a word only when every `(word & mask) == value` pair holds,
+at the lengths its pattern names. Masks derive mechanically from the layout
+DB: fitted constant fields plus bits constant across each variable field's
+whole `[min,max]` interval, minus bits any variant of the unit form leaves
+free (spec 14, DISCREPANCIES D3 — free bits carry no meaning, so they
+cannot define a class). `tools/gen_isa_promotion.py` promotes **118 classes
+/ 202 lengths** as `status: "inferred"` (27 thin variants carry a
+low-confidence note; the table grows 139 → 257 classes); promoted lines
+floor at `inferred` in listings (the honesty floor, `disasm.py`), the 31
+letter-only MAC classes keep their census status. **Residue** (mask
+mechanism cannot separate, `tools/isa_promotion_residue.json`): 0x6d4/len8
+(body below the template's unit prefix — grammar), 0x1e0/len3+4+6 and
+0x0d0/len2 (patterns overlay measured 0x170/0x0a8 decode sets —
+`tools/check_promotion_collisions.py` proves the remaining 118 variants
+disjoint: 0 corpus overlays). Decoding-partition preservation proved
+per instruction (`tools/check_promotion_partition.py`,
+`docs/kernels/promotion_partition.json`): every baseline listing line
+re-assembles under the new table to identical words and class; all
+statuses stable; the only transition is **raw → inferred (3,332 insns)**
+on promoted classes. Reveng suite refreshed to green (83 passed: the
+mac coefreg=1 expectation accepts measured — measured since the
+2026-10-28 SYSTEM-8 master — and the 0x040 lowest-choice tiebreak law
+removes the `.class` pin); the scheduler glue keeps vendor-packed
+instructions whole when their split halves cannot emit alone (the
+instruction-scoped slot array, spec 4.4). Census re-run after promotion:
+**1,561/1,561 byte-identical** (value/length/rejection/decode-gap 0),
+raw → inferred **3,332** insns, inferred 12,162 → 15,494, raw 8,399 →
+5,067, no-syntax segments 1,403 → 1,382 (21 segments gained mnemonic
+syntax: 1035–1053, 1456–1457); exact/measured/fitted counts unchanged —
+the promotion's complete census delta family.
 
 Laws pinned at program level (VERIFIED against the core):
 
