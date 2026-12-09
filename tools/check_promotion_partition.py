@@ -7,11 +7,12 @@ under the NEW table — back to the same words and the same class (no promoted
 class may shadow a measured decode). Every word that decoded raw may decode
 now (that is the promotion): the only allowed listing transition is
 raw -> inferred/fitted on an insn of a promoted (mask-pattern) class.
-The one sanctioned later transition is the `bic` entry's
-fitted -> measured promotion (fit session 2026-12-10, BMC law/B5_bic
-12/12 seeds; isa.json evidence) - lines containing a bic word move
-fitted -> measured (floored to inferred inside promoted-class insns);
-the checker counts them separately and self-tests the bic-word form.
+Later sanctioned transitions are the probe-evidence status promotions
+(`SANCTIONED_MNEMONICS`, each with an isa.json evidence tag): bic
+fitted -> measured (BMC law/B5_bic 12/12, 2026-12-10; 19 lines floor
+to inferred inside promoted-class insns) and mac_p1c1 inferred ->
+measured (BMC v2/badforms/mac_c1_any 12/12, 2026-12-10) - counted
+separately, self-tested by mnemonic.
 
 Runs per-segment in a process pool; writes a JSON report. Baseline lines
 re-assemble with `multiset=False`: the preservation law is the class's own
@@ -48,10 +49,19 @@ BASELINE = "/tmp/opencode/g95/isa-baseline.json"
 INSLINE = re.compile(r"^(?P<text>.*?)\s*;\s+\((?P<status>\w+)\)\s+(?P<words>(?:[0-9a-f]{4} )*[0-9a-f]{4})\s*$")
 PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
 
+# Status transitions sanctioned by G9.5 probe evidence (isa.json evidence
+# entries; fit session 2026-12-10): a line listing one of these mnemonics
+# may move to `measured` (probe consensus), and bic's promoted-class
+# floor lines move fitted -> inferred. Extend ONLY with a probe tag.
+SANCTIONED_MNEMONICS = {"bic", "mac_p1c1"}
 
-def is_bic_word(w):
-    """isa.json `bic` entry form: D >= 8, b11_8 = 14, e_family (bits 7-6) = 1."""
-    return (w >> 12) >= 8 and ((w >> 8) & 0xF) == 0xE and ((w >> 6) & 3) == 1
+
+def sanctioned_transition(s0, s1, line_text):
+    toks = set(re.findall(r"[A-Za-z][A-Za-z0-9_]*", line_text))
+    if not toks & SANCTIONED_MNEMONICS:
+        return False
+    return (s1 == "measured" and s0 in ("fitted", "inferred")
+            or (s0, s1) == ("fitted", "inferred"))
 
 
 def parse_listing(text):
@@ -163,12 +173,12 @@ def check_segment(seg, base_path):
                 viol.append((seg, ["%04x" % w for w in r0[5]],
                              "class moved %#05x -> %#05x" % (cls, r.words[0] >> 5), s0))
             if s0 != s1:
-                if (s0 == "fitted" and s1 in ("measured", "inferred")
-                        and any(is_bic_word(w) for w in r0[5])):
-                    # sanctioned: the bic fitted->measured promotion, fit
-                    # session 2026-12-10 (BMC law/B5_bic 12/12 seeds; isa.json
-                    # evidence). 19 of these lines are the inferred floor.
-                    trans["bic-promotion(self-tested): %s->%s" % (s0, s1)] += 1
+                if sanctioned_transition(s0, s1, r0[3]):
+                    # sanctioned: probe-evidence status promotions (isa.json
+                    # evidence entries; fit session 2026-12-10 — bic 12/12
+                    # law/B5_bic, mac_p1c1 12/12 mac_c1_any; bic's 19 lines
+                    # are the promoted-class inferred floor)
+                    trans["probe-promotion(self-tested): %s->%s" % (s0, s1)] += 1
                 else:
                     viol.append((seg, ["%04x" % w for w in r0[5]],
                                  "status %s -> %s" % (s0, s1), cls))

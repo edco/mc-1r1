@@ -546,3 +546,12 @@ device truth.
   probes-v3 #2. Refusal census 4,045/121,002 (noop_w 0xFF70) vs the
   handoff 6,298: tool-aggregation gap recorded, not a device item.
   BENCH.md sections.
+- **2026-12-10 (fit session, item 6 — mac_p1c1 PROMOTED):** second
+  probe-evidence status promotion: `inferred -> measured`
+  (v2/badforms/mac_c1_any 12/12 full-set match, reveng 62428f8,
+  incl. suite refresh: policy test retargeted to the unprobed
+  mac_p1wc1, decoding law accepts measured only for mac_p1c1).
+  Partition checker law generalized to `SANCTIONED_MNEMONICS`
+  {bic, mac_p1c1} (self-tested, docstring synced); 0 violations;
+  0 corpus lines list as mac_p1c1 (no census delta); collisions
+  118/118 clean; asm 83 + s1cc green.
