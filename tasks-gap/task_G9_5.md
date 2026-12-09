@@ -254,3 +254,16 @@ device truth.
   — semantics preservation proven, the acceptance law of the item
   (named `test_sched.py` in the scope addition; realized as
   `test_resched.py`). Item 2 (mask-aware isa.json entries) untouched.
+- **2026-12-09, scope additions from rung-3 wall measurement:**
+  (3) **raw-cell state representation in s1cc** (`lower.cpp:1936`
+  `chooseStateReps`, modulus `lower.cpp:92`): vendor window cells are
+  raw grid words (|v| > 1 to 666+, |v| ≥ 512 band unquantized per
+  `program.rs` quant) — lift kernels need forced scale-1.0/offset-0
+  state reps with raw ld/st on window cells (reveng work; rung 3b).
+  (4) **encoders for lift-blocking classes**: Thru's `0a02 8e93`
+  E-bank cell write (class 0x050 len 2, one per segment, 1.3% raw);
+  amp classes 0x0440/0x0320/0x00d0 (mac coefficient-mode semantics
+  unmeasured, vol2 instruction_set_reference.md:692) — path = G8.3
+  probe agenda → fit → encode → measured (rungs 3c/3d). Candidacy law
+  + measured raw-rates in task_G9_3 (GtrAmp 13.8%, MidSide 9.3%,
+  Thru 1.3%).

@@ -425,3 +425,42 @@ offline, independent, and each retires a risk before authoring):**
   structure-faithful transcription of `seg1054.rs` when those land.
 - **Rung 4** (waves): Mid-Side Delay (adds X28/Tap delay-bank timing
   laws), then the 56 narrowed families as panel P1-P5 data lands.
+- **2026-12-09, candidacy law (selection-function fix).** Rung 3's
+  walls expose that lift targets were chosen on identification only
+  (VERIFIED-STRUCTURAL + param law), never screened for **emittability**
+  — the amp's `0x00d0` sits in the 120 decode-only classes (KERNELS.md
+  item-2 note: "no operand syntax"), foreseen and un-screened. Measured
+  raw-insn rate (asm `disasm.program` report, per family): **Guitar Amp
+  Simulator 13.8% (209/1520), Mid-Side Delay 9.3% (133/1425), Thru
+  1.3% (5/390 — one identical `0a02 8e93` E-bank cell write per
+  segment)**. **Candidacy gate (law):** a lift target must (1) show 0
+  raw insns or an enumerated + encoder-scheduled list, (2) keep
+  window cells inside the state-representation law (|v| ≤ 1 under
+  s1cc, until raw-cell rep lands), (3) declare its acceptance mode.
+- **2026-12-09, rung 3 re-scoped.** Wall analysis showed 2 of 3 walls
+  are kernel-independent, so the ladder interleaves toolchain work
+  before the flagship re-attempt:
+  - **3a (mc-1r1 rig): output-only acceptance mode.** `tests/program.rs
+    replay` pins outputs + r0..r7 + flags by exact bits — fine for
+    op-table ports, but demands vendor register-for-register compiler
+    allocation from any *compiled* lift (Wall 3). Add a mode
+    (columns-driven) that asserts audio-out words only; lift-wired
+    tests use it; register-pinning stays the default. Retires Wall 3.
+  - **3b (reveng G9.5): raw-cell state representation.** `chooseStateReps`
+    (`sdk/s1cc/src/lower.cpp:1936`) scales every state word by
+    `p2ceil(max|range|)` (scale 1.0 only for |v| ≤ 1; register modulus
+    ±512, `lower.cpp:92`): seg1054 has 34/60 state cells |v| > 1 (max
+    666.51) — the vendor's window cells are RAW grid words, unscaled
+    (the |v| ≥ 512 band is unquantized, `program.rs` quant). A forced
+    raw representation for this core (`.state <i> A 1.0 0.0`-style, no
+    V-multiply on window ld/st) is the toolchain item. Retires Wall 1.
+  - **3c (reveng G9.5 + probes): encoder coverage.** Thru's single raw
+    (`0a02 8e93`, E-bank hardware cell) + the amp's 0x0440/0x0320/
+    0x00d0 classes (mac coefficient-mode, vol2 instruction_set_
+    reference.md:692 unmeasured) → probe (G8.3 agenda) → encode →
+    measured. **Thru = compiled round-trip canary** (1.3% raw, 0
+    params): after 3a+3b+this, `lift32_gtr_amp`-style driver replays
+    5 Thru goldens from s1cc-compiled words — first end-to-end
+    vendor kernel through author→s1cc→dspsched→asm→bit-exact.
+  - **3d flagship: amp re-attempt** once 3b + amp-class encoders land;
+    its 13.8% raw mass is encoder work, not authoring.
