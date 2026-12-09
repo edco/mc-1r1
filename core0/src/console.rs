@@ -812,6 +812,10 @@ async fn dispatch(
             }
             if bad || n_hw == 0 {
                 let _ = write!(s, "ERR dspprobe bad_hex\r\n");
+            } else if (read_off >> 13) != 0 && read_words > 8 {
+                // Bank-addressed reads land in r0..r7 (one probe = 8
+                // words); longer spans are chunked by the caller.
+                let _ = write!(s, "ERR dspprobe span\r\n");
             } else {
                 let n32 = (n_hw + 1) / 2;
                 let mut i = 0usize;

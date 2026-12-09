@@ -96,12 +96,24 @@ def agenda():
     # (labels recomputed from header words: 0x6f0/0x0e8/0x446/0x58a/0x5c6).
     # These instructions run in vendor FX segments (safe agenda). Records
     # are raw: classification happens in the fit step, not here.
+    # G9.5 rig substrate: each exemplar also gets BANK-addressed read
+    # probes (LIFT_READ_SPECS): the probe runs the exemplar (its writes
+    # land in bank cells), then the bank-mode postamble loads exactly
+    # those cells into r0..r7 and stores them to the DT40 scratch cells
+    # (shared::dspprobe; Vol. II ch.6 §7.1 bank law). The register read
+    # stays as before; ab/newton probes are register-only, unchanged.
     for tag, ins in LIFT_EXEMPLARS:
         for si in range(NSEED):
             probes.append({
                 "id": f"lift/{tag}/seed{si}", "kind": "lift", "seed": si,
                 "words": ins, "read_off": 0x10, "read_words": 8,
             })
+            for wtag, off, cnt in LIFT_READ_SPECS.get(tag, []):
+                probes.append({
+                    "id": f"lift/{tag}/seed{si}/{wtag}", "kind": "lift_bank",
+                    "seed": si, "bank": wtag,
+                    "words": ins, "read_off": off, "read_words": cnt,
+                })
     # param-window scale-law census: the AB pattern with the mode field
     # (bits 4-5) swept — reveals the mode semantics on the unit form
     for m in range(4):
@@ -135,6 +147,32 @@ LIFT_EXEMPLARS = [
                            0x7fe6, 0x1fe8, 0x5fea, 0x00ab, 0xc1fe, 0x00ae,
                            0xc1fe, 0x00b2, 0x00b5]),
 ]
+
+# Bank-addressed read specs per lift exemplar (G9.5 rig substrate): the
+# window(s) each exemplar's cell writes land in, read back by the
+# bank-mode postamble after the exemplar runs. Window words are the
+# references decoded from the exemplar words (thru: 0x0EE0/0x0E93-style
+# E-region targets of the `8e..` store word; amp: the param-window
+# scale-law cells at 0xc1f4+0x14i, G9.3 window law; midside: c1fb..c1ff,
+# a000, and the 0x400d/0x4011 delay-window taps).
+# Legality (Vol. II ch.6 §7.1 + §3.1): bank 6 params are read-only for
+# the DSP and `ld`-visible (1985 ld / 0 st corpus); bank 7 (`E000`-`E0FF`)
+# is `ld`-visible hardware state (7 ld / 0 st, tag [code]); bank 2 taps
+# are plain loads in vendor chorus code. No probe stores into banks 6/7 —
+# the postamble only ever stores to the bank-0 scratch cells 0x0010+.
+# Spec-legal subset, and the E-cell probe doubles as the write-effect
+# (indirect) probe: run the exemplar, then read the E/param region for
+# the downstream effect.
+LIFT_READ_SPECS = {
+    "thru_ecell_0x050": [("e0e", 0xE0E0, 8), ("e9", 0xE930, 8)],
+    "amp_cls_0x440": [("c1f", 0xC1F4, 8)],
+    "amp_cls_0x320": [("c1f", 0xC1F4, 8)],
+    "amp_cls_0x0d0": [("c1f", 0xC1F4, 8)],
+    "midside_cls_0x6f0": [("d2", 0x400A, 8)],
+    "midside_cls_0x446": [("c1f", 0xC1F8, 8), ("a0", 0xA000, 8)],
+    "midside_cls_0x58a": [("c1f", 0xC1F8, 8)],
+    "midside_cls_0x5c6": [("c1f", 0xC1F8, 8)],
+}
 
 
 def _f32(w):
@@ -235,12 +273,15 @@ def report(journal_path, out_path):
             newt[tag] = [{"seed": r["seed"], "out": r["out"]} for r in obs]
     lift = {}
     for p in agenda():
-        if p["kind"] not in ("lift", "lift_mode"):
+        if p["kind"] not in ("lift", "lift_mode", "lift_bank"):
             continue
         rec = rows.get(p["id"])
         if rec:
-            lift.setdefault(p["id"].split("/")[1], []).append(
-                {"seed": rec["seed"], "out": rec["out"]})
+            parts = p["id"].split("/")
+            key = parts[1] if len(parts) == 3 else f"{parts[1]}@{parts[3]}"
+            lift.setdefault(key, []).append(
+                {"seed": rec["seed"], "out": rec["out"],
+                 "read_off": p["read_off"], "read_words": p["read_words"]})
     out_path.write_text(json.dumps({"ab_verdicts": res, "newton_raw": newt,
                                     "lift_raw": lift}, indent=1) + "\n")
     n_ok = sum(1 for v in res.values() for s in v["slots"].values()
@@ -253,7 +294,9 @@ def report(journal_path, out_path):
 
 
 class FakeProbe:
-    """--selftest transport: every ab probe answers with the A law."""
+    """--selftest transport: every ab probe answers with the A law, and
+    bank-addressed reads are served from a fake bank-cell region (the
+    word at cell `c` reads back as float `c`, ieee == raw)."""
     def __init__(self):
         self.regs = [0.0] * 8
 
@@ -264,6 +307,12 @@ class FakeProbe:
         import struct
         def w(v):
             return [struct.unpack("<I", struct.pack("<f", v))[0], 0]
+        if read_off >> 13:                       # bank mode (shared::dspprobe)
+            assert read_words <= 8, "bank reads are register-limited"
+            bank, off = read_off >> 13, read_off & 0x1FFF
+            mask = 0x7FF if bank in (0, 1, 5) else 0x1FFF
+            return [w(((bank << 13) | ((off + k) & mask)))[:2]
+                    for k in range(read_words)]
         out = [w(r) for r in self.regs]
         out[3] = w(self.regs[0] + self.regs[1] if words[:2] == [0x0902, 0x3C01]
                    else a_law(self.regs))
@@ -287,7 +336,7 @@ def selftest(tmp):
     import struct  # noqa: F401
     ag = agenda()
     ab = sum(1 for p in ag if p["kind"] == "ab")
-    lift = sum(1 for p in ag if p["kind"] in ("lift", "lift_mode"))
+    lift = sum(1 for p in ag if p["kind"] in ("lift", "lift_mode", "lift_bank"))
     print(f"agenda: {len(ag)} probes ({ab} ab-slot, "
           f"{sum(1 for p in ag if p['kind'] == 'newton')} newton, "
           f"{lift} lift, 1 sanity)")
@@ -304,12 +353,22 @@ def selftest(tmp):
     data = json.load(open(rp))
     vs = [s for v in data["ab_verdicts"].values() for s in v["slots"].values()]
     assert vs and all(v == "A" for v in vs), set(vs)
-    n_lift_tags = len(LIFT_EXEMPLARS) + 4          # exemplars + mode sweep
+    n_bank_specs = sum(len(v) for v in LIFT_READ_SPECS.values())
+    n_lift_tags = len(LIFT_EXEMPLARS) + 4 + n_bank_specs  # + mode sweep + banks
     assert len(data["lift_raw"]) == n_lift_tags, data["lift_raw"].keys()
     assert all(len(v) == NSEED for v in data["lift_raw"].values())
+    # bank-region reads: the lift exemplars' bank probes recorded the
+    # served bank words (not the register block), at the spec read_off
+    for tag, specs in LIFT_READ_SPECS.items():
+        for wtag, off, cnt in specs:
+            rows = data["lift_raw"][f"{tag}@{wtag}"]
+            assert all(r["read_off"] == off and r["read_words"] == cnt
+                       for r in rows)
+            first = struct.unpack("<f", struct.pack("<I", rows[0]["out"][0][0]))[0]
+            assert int(first) == off, (tag, wtag, first, off)
     print(f"selftest: {len(vs)} fake slots classified A; resume recorded 0 "
-          f"new probes; {n_lift_tags} lift sets x {NSEED} seeds recorded; "
-          f"journal+report write OK")
+          f"new probes; {n_lift_tags} lift sets x {NSEED} seeds recorded "
+          f"({n_bank_specs} with bank-region reads); journal+report write OK")
     # crash-pause: device hangs mid-agenda -> runner stops with 3, journal
     # has a crash line; after the "power cycle" the campaign resumes and
     # re-runs exactly the crashed probe

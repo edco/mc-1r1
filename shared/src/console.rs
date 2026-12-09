@@ -485,6 +485,39 @@ mod tests {
     }
 
     #[test]
+    fn parse_dspprobe() {
+        // Historic register-region reads (unchanged syntax).
+        assert_eq!(
+            parse_line("dspprobe 10 8 0902 3c01"),
+            Cmd::DspProbe { read_off: 0x0010, read_words: 8, hex_words: "0902 3c01" }
+        );
+        assert_eq!(
+            parse_line("dspprobe 13 2 0902 3c01"),
+            Cmd::DspProbe { read_off: 0x0013, read_words: 2, hex_words: "0902 3c01" }
+        );
+        // G9.5: bank-addressed read specs parse as plain 16-bit hex refs.
+        assert_eq!(
+            parse_line("dspprobe c1f4 8 0a02 8ee0"),
+            Cmd::DspProbe { read_off: 0xC1F4, read_words: 8, hex_words: "0a02 8ee0" }
+        );
+        assert_eq!(
+            parse_line("dspprobe e930 8 0a02 8ee0"),
+            Cmd::DspProbe { read_off: 0xE930, read_words: 8, hex_words: "0a02 8ee0" }
+        );
+        assert_eq!(
+            parse_line("dspprobe a010 4 0001"),
+            Cmd::DspProbe { read_off: 0xA010, read_words: 4, hex_words: "0001" }
+        );
+        // Rejections: no program words, count bounds (the bank-mode 8-word
+        // span cap is enforced by the core0 handler, not the parser).
+        assert_eq!(parse_line("dspprobe 10 8"), Cmd::Unknown);
+        assert_eq!(parse_line("dspprobe 10 0 0001"), Cmd::Unknown);
+        assert_eq!(parse_line("dspprobe 10 33 0001"), Cmd::Unknown);
+        assert_eq!(parse_line("dspprobe zz 8 0001"), Cmd::Unknown);
+        assert_eq!(parse_line("dspprobe 10000 8 0001"), Cmd::Unknown); // u16 range
+    }
+
+    #[test]
     fn frames() {
         assert_eq!(frame_decode(frame_encode(0, FRAME_END), 100), Frame::End);
         assert_eq!(frame_decode(frame_encode(64, 32), 100), Frame::Data { offset: 64, len: 32 });

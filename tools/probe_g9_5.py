@@ -5,6 +5,15 @@ Task G9.5 — Live MC-101 DSP4 Hardware Probe Runner via `dspprobe` console comm
 Uses `DPC4` (`0x4112_4000..4112_401C`, `A000..A007`) to preload `r0..r7` with `REGS`,
 executes the instruction(s) under test on DSP4, stores `r0..r7` to `DT40[0010..0017]`,
 and reads back exact IEEE-754 + RAW 32-bit words via Core 1 `DspProbe`.
+
+Read specs (G9.5 rig substrate): `read_off` is a full 16-bit DSP data
+reference (bits 15-13 = bank, Vol. II ch.6 §1). Bank 0 = the historic
+register read above. Bank-addressed `read_off` (e.g. `0xC1F4` param
+window, `0xE930` hardware region, `0xA010` DPC window) switches Core 1
+to the bank-mode postamble: the probe loads the exact cells into
+`r0..r7`, stores them to the scratch cells, and the same ieee/raw pairs
+come back — at most 8 words per probe (see `shared/src/dspprobe.rs`
+for the encoding + normalization law and the bank-read legality notes).
 """
 
 import argparse
@@ -70,6 +79,13 @@ class Mc101Probe:
             if line.startswith("ERR"):
                 raise RuntimeError(line)
         raise TimeoutError("dspprobe timed out")
+
+    def run_bank(self, test_hw: list[int], cell: int, n_words: int = 8):
+        """Run `test_hw`, then read the bank-addressed cells `cell..`
+        (n_words <= 8; bank-mode postamble, see module docstring)."""
+        assert cell >> 13, "run_bank is for bank-addressed reads"
+        assert 1 <= n_words <= 8, "bank reads are register-limited (r0..r7)"
+        return self.run_words(test_hw, read_off=cell, read_words=n_words)
 
 
 def probe_001f(pk: Mc101Probe):

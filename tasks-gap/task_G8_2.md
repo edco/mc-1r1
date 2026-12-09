@@ -161,6 +161,18 @@ with the next safe row (G8.3 §5 protocol).
       boot time recorded (G9.4)
 - [ ] Panel wire completeness freeze: recorded vendor Ch 4 traffic log
       decodes with zero unmodelled commands (G8.4)
+- [ ] Flash fw with bank-addressed `dspprobe` readback (G9.5 rig
+      substrate, mc-1r1 `shared/src/dspprobe.rs`); register-region
+      probes (`dspprobe 10 8 …`, `13 2 …`) reproduce prior journal values
+      on the device first (backward-compat check)
+- [ ] First bank-read validation: `dspprobe c1f4 8 <exemplar>` /
+      `dspprobe e930 8 …` / `dspprobe a010 4 …` return stable ieee/raw
+      pairs from the bank-mode postamble; `dspprobe c1f4 9 …` answers
+      `ERR dspprobe span`; bank-0 alias band (read_off ≥ 0x800,
+      HYPOTHESIS) measured (G9.5)
+- [ ] Probe campaign @1,225 with lift bank reads: full run, lift
+      exemplars record bank-region rows (`lift/<tag>/seed<i>/<window>`),
+      resume + crash-pause paths exercised on device (G9.5/G8.3)
 
 ## 10. Results log
 

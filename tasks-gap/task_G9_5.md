@@ -348,3 +348,64 @@ device truth.
   segments 1,403 → 1,382 (21 segments, 1035–1053 + 1456–1457, gained
   mnemonic syntax on promoted classes); walk-stop family unchanged
   (5,143 insns, 18 segments). Total listing insns 121,002 stable.
+- **2026-12-09, rig-substrate increment: `dspprobe` bank-addressed
+  readback (offline half DONE).** Why: the probe campaign's lift-class
+  exemplars (Thru E-cell `0a02 8ee0`, amp 0x440/0x320/0x0d0, Mid-Side
+  0x6f0/0x0e8/0x446/0x58a/0x5c6) land their primary effects in **banks**
+  (E-region cells, bank-6 param cells, bank-5 A-window), while the probe
+  readback saw only cells under a fixed `read_off` in the register
+  region — bank-visible effects were invisible to the journal.
+  **Mechanism correction (VERIFIED):** the transfer-word law
+  (`asm/isa.json` transfer variants, spec 5.3) is field `R = (w>>12)&0xF`:
+  `R < 8` = `ld rR, [ref]`, `R ≥ 8` = **`st r(R-8), [ref]`** — so the old
+  postamble words `0x8FE0..0xFFE0` were stores of `r0..r7` into
+  `DT40[0x0010..0x0017]`, not "ld r8..r15" (the handoff note's reading;
+  probe_g9_5's docstring was already right). The slot reference word is
+  the **full 16-bit reference** `bank<<13 | addr` (Vol. II ch.6 §1,
+  §3.1) — VERIFIED: the preamble's bank-5 references `A000..A007` work
+  on silicon (103 probed classes preload r0..r7 via the DPC4 window).
+  **Implementation:** new pure module `shared/src/dspprobe.rs` (host
+  table-tested): `read_plan(read_off, read_words)` emits the postamble +
+  the host mirror base. Bank 0 → historic 26-word postamble,
+  bit-identical (ab/newton probes unchanged, VERIFIED range).
+  Banks 1–7 → bank-mode postamble: 2 NOPs, `ld r0..r7 ← [exact cell
+  refs]`, 2 NOPs (distance law), `st r0..r7 → [scratch 0x0010..]`; host
+  reads the DT40 IEEE/RAW mirrors at the scratch cells; ≤ 8 words per
+  probe (register-limited), spans chunked by the campaign. The
+  normalization law (`dspsched.mem_key`: banks 0/1/5 repeat every 0x800,
+  IOMD/bank 3 spans 0x2000) is applied when stepping consecutive cells
+  (`cell_ref`) and to the bank-0 mirror index (`mirror_index`); the
+  bank-0 alias band ≥ 0x800 is law-applied, HYPOTHESIS (no bench row
+  yet). `core1` drives the plan; `core0` console adds
+  `ERR dspprobe span` for bank reads > 8 words (wire format + console
+  syntax unchanged — `read_off` was already a full 16-bit hex ref).
+  `tools/probe_campaign.py`: `LIFT_READ_SPECS` gives each lift exemplar
+  bank probes on the window its words touch (thru: E-region 0xE0E0 +
+  0xE930; amp: param window 0xC1F4+; midside 0x446/0x58a/0x5c6:
+  0xC1F8+; 0x446: A-window 0xA000; 0x6f0: delay taps 0x400A+ — the
+  per-instance law 0xc1f4+0x14i from G9.3). Agenda 1,105 → **1,225**
+  probes (+120 `lift_bank`); journal rows carry the per-probe read spec;
+  `--selftest` FakeProbe now serves a fake bank region (bank rows
+  verified to read the spec window), resume + crash-pause paths
+  untouched; `mc1r1-shared` 114 tests + `make test`/`make lint` green.
+  **Bank-read legality boundary (Vol. II ch.6 §7.1 + §3.1, recorded,
+  nothing invented):** bank 6 `C000–C1FF` params are **read-only for the
+  DSP**, `ld`-visible (corpus 1985 ld / 0 st); bank 7 `E000–E0FF`
+  hardware counters/state are `ld`-visible (corpus 7 ld / 0 st, tag
+  [code], e.g. `e013` read in the JX effect); banks 1/2/5 plain/ring/tap
+  windows per §7.1. **No probe ever stores into banks 1–7** — the
+  postamble stores only the bank-0 scratch cells (the legacy register
+  region, the OS `0x0000–0x0017` band, already written by every historic
+  probe). The Thru E-cell probe is the **write-effect indirect probe**
+  shape: run the exemplar (its `0a02 8ee0`-style E-region write is
+  vendor-shipped in seg 750, class 0x050 raw/unmeasured), then `ld` the
+  E/param window for the downstream effect; semantics come from the
+  probe, not from invented decoder claims.
+  **Safety analysis (unchanged probe context):** runs on DSP4's quiet
+  window after `cold_boot_init`, saves/restores PRG4 words, same
+  200k-spin stop window as every prior probe; new stores hit only
+  0x0010..0x0017 (bank 0), bank loads are side-effect-free per §7.1.
+  Crash-pause law untouched (probe timeout = journal crash line + stop).
+  **Device-pending (bench, G8.2 §9):** flash the fw; first bank-read
+  validation (`dspprobe c1f4 8 …`, `dspprobe e930 8 …` stable
+  ieee/raw pairs); bank-7 counter semantics stay probe-derived.

@@ -294,8 +294,18 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                             read_words,
                         } => {
                             let ok = dsp.cold_boot_init();
+                            // G9.5: the read spec picks the postamble.
+                            // Bank-0 read_off keeps the historic register
+                            // postamble bit-identical; bank-addressed
+                            // read_offs (param window C.., hardware
+                            // region E.., DPC A.., IOMD 6..) generate an
+                            // ld-cells->r0..r7 + st-scratch postamble
+                            // (shared::dspprobe, host-tested).
+                            let plan = mc1r1_shared::dspprobe::read_plan(
+                                read_off, read_words,
+                            );
                             let n_hw = (prog_words as usize).min(32);
-                            let r_cnt = (read_words as usize).min(32);
+                            let r_cnt = plan.read_words;
                             const TOTAL_W32: usize = 64;
                             let mut saved = [0u32; TOTAL_W32];
                             const PREAMBLE: [u16; 26] = [
@@ -308,17 +318,6 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 0x0C03, 0x6FE0, 0xA006,
                                 0x0C03, 0x7FE0, 0xA007,
                                 0x0001, 0x0001,
-                            ];
-                            const POSTAMBLE: [u16; 26] = [
-                                0x0001, 0x0001,
-                                0x0C03, 0x8FE0, 0x0010,
-                                0x0C03, 0x9FE0, 0x0011,
-                                0x0C03, 0xAFE0, 0x0012,
-                                0x0C03, 0xBFE0, 0x0013,
-                                0x0C03, 0xCFE0, 0x0014,
-                                0x0C03, 0xDFE0, 0x0015,
-                                0x0C03, 0xEFE0, 0x0016,
-                                0x0C03, 0xFFE0, 0x0017,
                             ];
                             let mut hw_buf = [0x0001u16; TOTAL_W32 * 2];
                             let mut pos = 0usize;
@@ -340,7 +339,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                     pos += 1;
                                     k += 1;
                                 }
-                                for &w in &POSTAMBLE {
+                                for &w in plan.postamble[..plan.post_len].iter() {
                                     hw_buf[pos] = w;
                                     pos += 1;
                                 }
@@ -365,7 +364,10 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 dsb();
                                 let mut r = 0usize;
                                 while r < r_cnt {
-                                    let idx = (read_off as usize + r) * 4;
+                                    // Bank-0 mirror law (shared::dspprobe):
+                                    // register mode reads `read_off..`; bank
+                                    // mode reads the scratch landing cells.
+                                    let idx = mc1r1_shared::dspprobe::mirror_index(&plan, r) * 4;
                                     mmio::reg_write(stg + 0x1000 + r * 4, mmio::reg_read(0x4180_0000 + idx));
                                     mmio::reg_write(stg + 0x1100 + r * 4, mmio::reg_read(0x4180_4000 + idx));
                                     r += 1;

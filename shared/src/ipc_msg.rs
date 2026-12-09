@@ -149,6 +149,10 @@ pub enum C0Cmd {
         crc32: u32,
     },
     /// Execute a short DSP4 probe program staged at `IPC_STAGING_BASE` and read back `DT40` (`0x0026`).
+    /// `read_off` is a full 16-bit DSP data reference: bank 0 = historic
+    /// register-region read (cells `read_off..`); banks 1–7 (A/2/6/7..) =
+    /// bank-addressed cell read, ≤ 8 words (postamble loads the cells into
+    /// `r0..r7` and stores them to the DT40 scratch cells; G9.5).
     DspProbe {
         prog_words: u16,
         read_off: u16,
