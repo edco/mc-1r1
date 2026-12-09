@@ -409,3 +409,45 @@ device truth.
   **Device-pending (bench, G8.2 §9):** flash the fw; first bank-read
   validation (`dspprobe c1f4 8 …`, `dspprobe e930 8 …` stable
   ieee/raw pairs); bank-7 counter semantics stay probe-derived.
+  **→ bench CLOSED 2026-12-09, see the bench-session entry below.**
+- **2026-12-09, BENCH SESSION (device probe campaign + rig validation).**
+  Full raw record: `docs/BENCH.md`. fw flashed on the bench:
+  `git-bb8ac29` (via serial `send`; console `msc on` inert on the
+  pre-d91c737 fw — CDC-only USB profile).
+  - **§9 rig rows (first bank reads on silicon) — VERIFIED:**
+    bank-mode postamble works: `c1f4 8` after the amp-0x440 exemplar
+    = stable, repeatable, **non-zero** (8 cells `bce00000/87000000`,
+    ×2 runs); `e930 8` (thru exemplar) and `a010 4` (midside-0x446)
+    stable zero; `c1f4 9` → `ERR dspprobe span` VERIFIED.
+    **Bank-0 alias band HYPOTHESIS → VERIFIED:** `read_off 0x810`
+    bit-identical to `0x010` (0x800-repeat normalization law holds on
+    silicon). Bank-6 `ld` visibility VERIFIED (non-zero param cells
+    read); bank-7 reads valid, cells zero on a quiet bench —
+    counter semantics stay probe-derived.
+  - **Campaign DONE: 1,225/1,225 probes, 0 crashes, exit 0**
+    (journal `docs/kernels/probe_journal.jsonl`, report
+    `docs/kernels/probe_campaign_report.json`). Journal laws held on
+    device: the runner was killed host-side (120 s shell timeout) at
+    the seed-10/11 boundary; the re-run resumed at seed 11 with zero
+    probe re-runs and the journal stayed append-only.
+  - **Report shape (raw, for the fit session):** all 77 pending slots
+    have 12/12 seeds: **1 slot B (`0x450/slot3`), 18 `?`, 58
+    `inactive`** (the `0x3CC1` in-slot pattern read r3-inert at
+    `read_off 0x13` across all seeds). The backward-compat rows show
+    the `13 2` window correct for classes with recorded history (6/6
+    bit-exact), so `inactive` is a data signal about the units/slots,
+    not the transport — the fit session must reconcile it with the
+    slot law (this is the campaign's headline observation against the
+    offline model's expectation of A/B discrimination). newton d6/d7
+    × 12 seeds recorded (24 vectors); lift: 23 tag sets × 12 = 276
+    rows incl. the 10 bank-spec windows.
+  - **Probe-context law (new, VERIFIED):** the first `dspprobe` after
+    a cold boot runs the one-shot `cold_boot_init`, which mutes the
+    DPC4 preload cells → that probe reads all-zero; registers must be
+    re-`poke`d after it. Explains every zero readback seen at boot
+    boundaries; no transport fault.
+  - Build-law finding: `core0/build.rs` `MC1R1_GIT_SHA` goes stale
+    with a warm cargo cache (git commits touch `refs/heads/*`, not
+    `.git/HEAD` — the `rerun-if-changed` trigger); the dist footer
+    tag stays authoritative. Bench fix: `touch .git/HEAD` before
+    packaging; follow-up: fix the trigger.

@@ -253,3 +253,43 @@ probes, and best-effort for safe ones.
   back gap: E-bank cell effects are not register-visible — `dspprobe`
   bank-readback capability = pending item before that probe is
   meaningful.
+
+## Bench session 2026-12-09 (steps 1–5; raw record `docs/BENCH.md`)
+
+Safe agenda only, per the execution-mode law. fw on bench: `git-bb8ac29`
+(user-authorized flash; preflight STOP: bench fw pre-dated the bank-
+readback build).
+
+- **Campaign (open item 5):** 1,225/1,225 probes, **0 crashes**, exit 0;
+  journal + report committed (`docs/kernels/probe_journal.jsonl`,
+  `probe_campaign_report.json`). Verdicts (raw): 1 slot B (`0x450/slot3`),
+  18 `?`, 58 `inactive` — the `0x3CC1` probe pattern read inert at the
+  r3 window for most pending slots; the transport is proven good by the
+  bit-exact backward-compat rows, so this is the fit session's first
+  reconciliation item. newton d6+d7 raw × 12 seeds recorded (item 2's
+  data); lift exemplars incl. bank windows (item 5 / candidacy data).
+  No probe quarantine entries; `--skip` mechanism not needed.
+- **G8.2 §9 rig rows:** all three §9 rows VERIFIED (flash +
+  backward-compat, first bank reads incl. `ERR dspprobe span`,
+  bank-0 alias band HYPOTHESIS → VERIFIED).
+- **Panel P1–P5 (open item 4/5.5): NOT RUN — recorded tooling gap.**
+  The handoff's "panel-table readout procedure" does not exist in
+  this task file, and every P-ticket needs device-side capability
+  the flashed build lacks: no counted drop counter (P1/P2 visibility),
+  no SysEx collector (P3), no console panel-event trace (P4), no
+  boot-gesture instrumentation (P5). Unblocks with the G8.4 panel.rs
+  items + a console trace command; no invented bench agenda was run.
+- **Open item 4, slave-reset characterization: partial.** FCxx
+  services are vendor-App1 services — absent from the flashed
+  mc-1r1 image, so the FCxx answer is **N/A on this bench** (vendor
+  boot + vendor-service poking = crashy agenda, not attempted).
+  VERIFIED at scale: the mc-1r1 probe context's stop → PRG4-restore →
+  run cycle re-spawns the DSP4 program slot in software (1,225×, zero
+  power-cycles). Recovery of a genuinely *hung* slave stays OPEN and
+  gated on the recovery trio (N-failure latch / rig power automation);
+  **the crashy agenda therefore stays gated** — the crashy-agenda
+  unlock condition (item (c)) was not met this session.
+- **Model contradictions observed:** the big one is the 58-slot
+  `inactive` result (above). Minor: register-region cell `0x110`
+  (via alias `read_off 0x910`) reads the r7 mirror — register-area
+  aliasing beyond the documented 0x800 bank law; recorded, no claim.

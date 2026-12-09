@@ -161,21 +161,33 @@ with the next safe row (G8.3 §5 protocol).
       boot time recorded (G9.4)
 - [ ] Panel wire completeness freeze: recorded vendor Ch 4 traffic log
       decodes with zero unmodelled commands (G8.4)
-- [ ] Flash fw with bank-addressed `dspprobe` readback (G9.5 rig
+- [x] Flash fw with bank-addressed `dspprobe` readback (G9.5 rig
       substrate, mc-1r1 `shared/src/dspprobe.rs`); register-region
       probes (`dspprobe 10 8 …`, `13 2 …`) reproduce prior journal values
-      on the device first (backward-compat check)
-- [ ] First bank-read validation: `dspprobe c1f4 8 <exemplar>` /
+      on the device first (backward-compat check) — **2026-12-09
+      VERIFIED**: flashed `git-bb8ac29` over the serial `send` path
+      (console `msc on` inert on the pre-d91c737 fw); `10 8` echo +
+      sanity + six recorded `13 2` ab observations reproduce
+      bit-exact (`docs/BENCH.md` step 2).
+- [x] First bank-read validation: `dspprobe c1f4 8 <exemplar>` /
       `dspprobe e930 8 …` / `dspprobe a010 4 …` return stable ieee/raw
       pairs from the bank-mode postamble; `dspprobe c1f4 9 …` answers
       `ERR dspprobe span`; bank-0 alias band (read_off ≥ 0x800,
-      HYPOTHESIS) measured (G9.5)
-- [ ] Probe campaign @1,225 with lift bank reads: full run, lift
+      HYPOTHESIS) measured (G9.5) — **2026-12-09 VERIFIED**:
+      c1f4 stable non-zero (`bce00000/87000000` ×8, ×2 runs),
+      e930/a010 stable zero, span guard answers `ERR dspprobe span`,
+      alias `0x810` bit-identical to `0x010` (0x800-repeat law holds).
+- [x] Probe campaign @1,225 with lift bank reads: full run, lift
       exemplars record bank-region rows (`lift/<tag>/seed<i>/<window>`),
-      resume + crash-pause paths exercised on device (G9.5/G8.3)
+      resume + crash-pause paths exercised on device (G9.5/G8.3) —
+      **2026-12-09 DONE**: 1,225/1,225 journal lines, 0 crashes;
+      resume path exercised (host-side kill → seed-11 resume,
+      append-only held); crash-pause not triggered on device (no
+      crash to pause on; offline selftest covers it).
 
 ## 10. Results log
 
 | date | fw rev | section | rows pass/fail | notes / issues |
 | :-- | :-- | :-- | :-- | :-- |
-| — | — | — | — | (first row expected from the G8.1 A/B rig run) |
+| 2026-12-09 | `git-bb8ac29` | §9 (Phase 9 bench rows) | 3 pass / 0 fail | First bench session: flash via serial `send` (old fw predates the `msc` USB profile); bank-read + span-guard + alias-band rows VERIFIED; campaign 1,225/1,225, 0 crashes. Law found: `core0/build.rs` sha stamp goes stale with a warm cargo cache (git commits do not touch `.git/HEAD`) — preflight must cross-check `ver sha` against `git log` AND the dist footer tag. Panel P1–P5 readout NOT run (device-side tooling missing, see task_G8_3 2026-12-09 entry). |
+| — | — | — | — | (G8.1 A/B rig run row still pending) |
