@@ -6282,3 +6282,79 @@ pub mod seg1471 {
 
 
 
+
+pub mod seg0712 {
+    include!("../kernels/seg0712.rs");
+}
+
+pub mod seg0713 {
+    include!("../kernels/seg0713.rs");
+}
+
+pub mod seg0714 {
+    include!("../kernels/seg0714.rs");
+}
+
+pub mod seg0715 {
+    include!("../kernels/seg0715.rs");
+}
+
+pub mod seg0716 {
+    include!("../kernels/seg0716.rs");
+}
+
+pub mod seg0717 {
+    include!("../kernels/seg0717.rs");
+}
+
+pub mod seg0718 {
+    include!("../kernels/seg0718.rs");
+}
+
+pub mod seg0719 {
+    include!("../kernels/seg0719.rs");
+}
+
+pub mod seg0720 {
+    include!("../kernels/seg0720.rs");
+}
+
+pub mod seg0721 {
+    include!("../kernels/seg0721.rs");
+}
+
+pub mod seg0722 {
+    include!("../kernels/seg0722.rs");
+}
+
+pub mod seg0723 {
+    include!("../kernels/seg0723.rs");
+}
+
+pub mod seg0724 {
+    include!("../kernels/seg0724.rs");
+}
+
+pub mod seg0725 {
+    include!("../kernels/seg0725.rs");
+}
+
+pub mod seg0726 {
+    include!("../kernels/seg0726.rs");
+}
+
+pub mod seg0727 {
+    include!("../kernels/seg0727.rs");
+}
+
+pub mod seg0728 {
+    include!("../kernels/seg0728.rs");
+}
+
+pub mod seg0729 {
+    include!("../kernels/seg0729.rs");
+}
+
+pub mod seg0730 {
+    include!("../kernels/seg0730.rs");
+}

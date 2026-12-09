@@ -9468,3 +9468,117 @@ fn modes_outputs_only_is_column_driven() {
         "pinned mode accepted a golden without register columns"
     );
 }
+
+#[test]
+// trusted
+fn golden_seg0712() {
+    replay(include_str!("../golden/seg0712.csv"), &mc1r1_dsp_model::seg0712::SEG_0712);
+}
+
+#[test]
+// trusted
+fn golden_seg0713() {
+    replay(include_str!("../golden/seg0713.csv"), &mc1r1_dsp_model::seg0713::SEG_0713);
+}
+
+#[test]
+// trusted
+fn golden_seg0714() {
+    replay(include_str!("../golden/seg0714.csv"), &mc1r1_dsp_model::seg0714::SEG_0714);
+}
+
+#[test]
+// trusted
+fn golden_seg0715() {
+    replay(include_str!("../golden/seg0715.csv"), &mc1r1_dsp_model::seg0715::SEG_0715);
+}
+
+#[test]
+// trusted
+fn golden_seg0716() {
+    replay(include_str!("../golden/seg0716.csv"), &mc1r1_dsp_model::seg0716::SEG_0716);
+}
+
+#[test]
+// trusted
+fn golden_seg0717() {
+    replay(include_str!("../golden/seg0717.csv"), &mc1r1_dsp_model::seg0717::SEG_0717);
+}
+
+#[test]
+// trusted
+fn golden_seg0718() {
+    replay(include_str!("../golden/seg0718.csv"), &mc1r1_dsp_model::seg0718::SEG_0718);
+}
+
+#[test]
+// trusted
+fn golden_seg0719() {
+    replay(include_str!("../golden/seg0719.csv"), &mc1r1_dsp_model::seg0719::SEG_0719);
+}
+
+#[test]
+// trusted
+fn golden_seg0720() {
+    replay(include_str!("../golden/seg0720.csv"), &mc1r1_dsp_model::seg0720::SEG_0720);
+}
+
+#[test]
+// trusted
+fn golden_seg0721() {
+    replay(include_str!("../golden/seg0721.csv"), &mc1r1_dsp_model::seg0721::SEG_0721);
+}
+
+#[test]
+// trusted
+fn golden_seg0722() {
+    replay(include_str!("../golden/seg0722.csv"), &mc1r1_dsp_model::seg0722::SEG_0722);
+}
+
+#[test]
+// trusted
+fn golden_seg0723() {
+    replay(include_str!("../golden/seg0723.csv"), &mc1r1_dsp_model::seg0723::SEG_0723);
+}
+
+#[test]
+// trusted
+fn golden_seg0724() {
+    replay(include_str!("../golden/seg0724.csv"), &mc1r1_dsp_model::seg0724::SEG_0724);
+}
+
+#[test]
+// trusted
+fn golden_seg0725() {
+    replay(include_str!("../golden/seg0725.csv"), &mc1r1_dsp_model::seg0725::SEG_0725);
+}
+
+#[test]
+// trusted
+fn golden_seg0726() {
+    replay(include_str!("../golden/seg0726.csv"), &mc1r1_dsp_model::seg0726::SEG_0726);
+}
+
+#[test]
+// trusted
+fn golden_seg0727() {
+    replay(include_str!("../golden/seg0727.csv"), &mc1r1_dsp_model::seg0727::SEG_0727);
+}
+
+#[test]
+// trusted
+fn golden_seg0728() {
+    replay(include_str!("../golden/seg0728.csv"), &mc1r1_dsp_model::seg0728::SEG_0728);
+}
+
+#[test]
+// trusted
+fn golden_seg0729() {
+    replay(include_str!("../golden/seg0729.csv"), &mc1r1_dsp_model::seg0729::SEG_0729);
+}
+
+#[test]
+// trusted
+fn golden_seg0730() {
+    replay(include_str!("../golden/seg0730.csv"), &mc1r1_dsp_model::seg0730::SEG_0730);
+}

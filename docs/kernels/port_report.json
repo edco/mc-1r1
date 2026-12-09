@@ -2880,97 +2880,97 @@
  {
   "seg": 712,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 713,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 714,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 715,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 716,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 717,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 718,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 719,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 720,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 721,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 722,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 723,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 724,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 725,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 726,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 727,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 728,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 729,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 730,
   "probe": "trusted",
-  "status": "golden-fail: RuntimeError: newton with r7 (no register r8) at instruction 10 of program 0 (DSP0)"
+  "status": "ported"
  },
  {
   "seg": 731,

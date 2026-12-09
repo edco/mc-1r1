@@ -21,7 +21,7 @@ Extractor: `tools/extract_dsp_progs.py` (`WriteDspProgAllImpl` `0x0112_EAA2` + `
 
 **Re-derivation status (2026-12-09, `tools/wavea_rederive.py` →
 `wavea_rederive.json`):** the candidate columns below remain the
-heuristic pass; re-derived on the 1,511 bit-exact ports with structural
+heuristic pass; re-derived on the 1,530 bit-exact ports with structural
 laws (identical-structure slot-copy groups + exact param-count law +
 family law + cross-type exclusivity): **2 types VERIFIED-STRUCTURAL**
 (32 Guitar Amp Simulator, 80 Mid-Side Delay — unique exclusive group),
@@ -336,9 +336,9 @@ in `docs/kernels/port_report.json`):
 
 | catalog | status |
 |---|---|
-| **1,511 / 1,567 (96.4%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
+| **1,530 / 1,567 (97.6%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
 | 30 | **probe-bound**: probe_pending classes only (SEG 49–58, 237–255, 890 — one cluster, shared `0.07470703125` store divergence signature); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
-| 19 | golden-fail = **model-gap**: SEG 712–730 carry newton `rD` units with d=7; the reference model **refuses to execute them** (`dspcore.h:323` `if (d == 7) return -1; /* newton with r7: no r8 */`) — no golden is possible until the model is extended; semantics come from BMC probes (DspProbe, G8.3), `dspcore.h` then implements them on equal footing |
+| 0 | golden-fail = model-gap: **retired 2026-12-10** — SEG 712–730 (the newton `d=7` units) ported 19/19 after the BMC 12-seed probes measured the register-form newton INERT and `dspcore.h:323` retired the refusal (reveng `4ebe22e`); listing note: all 19 carry one asm-table gap, class `0x080`/len2 (`0a02 fe81`, core-decoded, disasm keeps raw) — census residue, golden unaffected |
 | 7 | deferred: `0x001F`-terminated streams (golden walker split law, probe-bound G8.3) |
 | 6 | (within ported) data-only segments (1461–1471 odd, 223 words, **zero instructions**): nothing to execute, port is the passthrough |
 

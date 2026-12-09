@@ -565,3 +565,20 @@ device truth.
   Fit session offline frontier CLOSED: promotions landed (bic,
   mac_p1c1, newton inert), law families recorded, no model
   extension beyond the two evidence-goldened items.
+- **2026-12-10 (follow-up, item A — newton7 golden wired):** audit
+  found the newton7 op entry + BENCH prose but no dedicated golden
+  wiring; the 2,000 blessed vectors (gen_golden seed 20261208) were
+  in ops.csv (committed e1cf63d) replayed by golden_ops — now wired
+  as its own test `golden_newton7` (tests/golden.rs): golden replay
+  + the inert law asserted BY VALUE per register (gen_golden
+  re-encodes canonical scale, so scale-equality, not word-equality).
+  Golden suite 3 tests green.
+- **2026-12-10 (follow-up, item B — seg 712–730 re-ported):**
+  19/19 ported bit-exact (zero rollbacks, all trusted coverage)
+  after the newton d7 inert refusal retirement — port board
+  **1,530/1,567 (97.6%)**, KERNELS.md STALE model-gap row retired
+  (19 → 0), port_report.json regenerated. Program suite 1,526 →
+  1,545. Listing note investigated honestly: all 19 segments carry
+  ONE asm-table gap — class `0x080`/len2 (`0a02 fe81`: core-decoded
+  store form, disasm keeps raw) — census residue, golden path
+  unaffected (the oracle is the core decoder).
