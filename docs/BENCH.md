@@ -362,3 +362,43 @@ golden). Acceptance residual stays 16,312 (baseline), recorded.
 probes-v3 input #1: dedicated shadow battery — seeded DRAM-visible
 window, load counts 0..4, store counts 0..4, targets covering {5,7},
 12 seeds; RAW lane captured per word (the mirror is the evidence).
+
+### 0x1e0/len3 and the refusal families: silicon verdicts recorded
+
+`0x1e0/len3` (layout DB "AAT", 2 instances): the model refuses
+(unknown template); the device runs 12/12 seeds and answers with a
+BROADCAST — all 8 positions read one value V(seed), IEEE == RAW
+mirror; V is not a seed member in 10/12 seeds (seed arithmetic) and
+the probe word set contains the `0x00fd` 31-stream word (the deferred
+0x001F family, golden-walker split law). 12 rows of one instance
+cannot fit a template: model refusal KEPT (syntax), the silicon
+signature recorded. probes-v3 input #2: 0x1e0/len3 decode battery
+(A-letter field sweep, T-letter mode sweep, 12 seeds).
+
+Refusal family reps (B3, 5 families x 12 seeds, model runs the form,
+`dsp_check` refuses emission). Non-shadow agreement with the model's
+running reading:
+- `f5Y_ff59` (f5Y counter, model reads 0): 12/12 non-shadow
+  corroboration (11/12 full) — model reading CONFIRMED on silicon;
+  refusal stays a compiler guard (emission), not a semantic claim.
+- `xfer_0a80` (transfer-mode rep): 12/12 non-shadow (11/12 full) —
+  model running reading CONFIRMED; guard stays.
+- `unitB_8f60` (unit-B no-visible-effect): 12/12 DIVERGE at the write
+  position (device r4 = -1.1406 vs model -0.6719, seed1) — the
+  "no visible effect" reading is REFUTED (visible writes on silicon);
+  semantics not fitted. probes-v3 input #3.
+- `xfer_0ff0` (mode-3 transfer): model inert; device writes r0 = 0.0
+  12/12 — inert reading REFUTED; the mode-3 address law is unfitted.
+  probes-v3 input #4.
+- `x9by_c9b3`: diverges at r3/r4/r6 12/12 (X9bY-skippable reading
+  REFUTED as writes). probes-v3 input #5.
+- ff71 rig poison (transfer-mode family member): REFUTED as
+  no-effect (poisons the rig, law verified twice 2026-12-10); the
+  device read law for 0xFF71 is unfitted. probes-v3 input #6.
+
+Refusal census reconciliation: this session measures **4,045 refused
+of 121,002** catalog insns via `dspref.check` (noop_w 0xFF70); the
+handoff's 6,298 figure does not reproduce from the current table at
+this noop_w (family sums 2,130 + 1,849 + 34 + 16 + 16 = 4,045). The
+gap is a tool-census artifact (noop_w / aggregation scope), recorded
+as an open G9.5 bookkeeping item, NOT a device question.
