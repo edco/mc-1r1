@@ -297,3 +297,16 @@ lint clean.
   idiomatic-kernel authoring for the 2 VERIFIED-STRUCTURAL families
   (Guitar Amp Simulator, Mid-Side Delay) as first lifts of the
   op-table→kernel loop.
+- **2026-12-09, lift loop opened (stage-2 gate).** Rig
+  `tools/lift_verify.py` (words -> op-table kernel -> bit-exact family
+  replay; `acac53d`): selftest passes (SEG_1054 vendor words -> own
+  golden), param-sensitivity law proved (constant-baked copy fails 17/18
+  siblings). First target type 32 Guitar Amp Simulator:
+  `docs/kernels/lift32_contract.json` records the VERIFIED
+  parameterization law — 104/626 varying positions, all bank-address
+  window references (param window bank6 stride 0x14, state window bank0
+  stride 0x64, bank1 stride 4), zero scalar immediates: identical engine,
+  slot-local window bases baked per instance. Next: author the
+  idiomatic kernel (dsp/*.rs s1cc subset), compile via build_dsp.py,
+  run `lift_verify --words ... --family 32` (acceptance = 19/19
+  goldens). Risk: s1cc/dspsched scheduling at 80-instruction scale.

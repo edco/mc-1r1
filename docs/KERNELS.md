@@ -126,6 +126,29 @@ the authoritative type↔segment binding is panel data, G8.3 P1–P5.
 | 89 | HMS Distortion | 2 | dist | SEG_1035 (ch4@0x6120d438, 3p,0d) · SEG_1036 (ch4@0x6120d920, 3p,0d) · SEG_1037 (ch4@0x6120de08, 3p,0d) · SEG_1038 (ch4@0x6120e2f0, 3p,0d) · SEG_1039 (ch4@0x6120e7d8, 3p,0d) |
 | 90 | Phaser 100 | 11 | phaser | SEG_0465 (ch4@0x6115c2f8, 11p,7d) · SEG_0466 (ch4@0x6115c8e8, 11p,7d) · SEG_0467 (ch4@0x6115ced8, 11p,7d) · SEG_0468 (ch4@0x6115d4c8, 11p,7d) · SEG_0469 (ch4@0x6115dab8, 11p,7d) |
 
+## Lift loop (2026-12-09, G9.3 stage-2 gate)
+
+**Rig:** `tools/lift_verify.py` — compiled word stream (s1cc/dspsched/asm
+output) → decoded `LIFT<seg>` op-table kernel → cargo replay vs every
+family golden. Selftest: SEG_1054 vendor words reproduce their own golden
+(1 passed). **Param-sensitivity law (VERIFIED):** the constant-baked
+1054 words FAIL 17 of 18 sibling goldens (one sibling output is
+bit-identical) — a family lift must be parameterized, copying is caught.
+
+**First lift target = type 32 Guitar Amp Simulator** (VERIFIED-STRUCTURAL,
+19 segments × 626 words, 80 instructions: 106 A / 31 B / 33 M / 68 Ld /
+36 St / 17 Xflag / 17 conds). **Parameterization law (VERIFIED,
+`kernels/lift32_contract.json`):** across the 19 segments exactly 104 of
+626 word positions vary, and ALL are bank-address references in 3 linear
+window families — 20 param-window refs (bank 6, stride 0x14 from 0xc1f4:
+17 params + 3), 78 state-window refs (bank 0, stride 0x64 from 0x0080:
+100 words/instance), 6 bank-1 refs (0x2030+, stride 4) — **zero varying
+scalar immediates**: the engine program is identical per slot, only the
+slot-local window bases are baked. The lift contract: one idiomatic
+kernel, window bases as per-instance literals, replay must hit all 19
+goldens bit-exact. Open engineering risk: s1cc/dspsched capacity for an
+80-instruction multi-unit program (untested at this size).
+
 ## Open items
 
 1. Slot binding probe (G8.3): assign one type per family, trace

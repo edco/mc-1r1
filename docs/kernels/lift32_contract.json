@@ -1,0 +1,749 @@
+{
+ "family": 32,
+ "name": "Guitar Amp Simulator",
+ "law": "all 104 variable word positions across the 19 segments are bank-address references in 3 linear window families (20 param-window refs stride 0x14 from 0xc1f4; 78 state-window refs stride 0x64 from 0x0080; 6 nonlinear bank-1 refs from 0x2030); zero scalar immediates vary - the engine program is identical, each instance bakes slot-local window bases",
+ "windows": {
+  "param": {
+   "refs": 20,
+   "stride": 20,
+   "seg1054_base": 49652,
+   "note": "bank 6 param cells; 17 params + 3 (stride 0x14)"
+  },
+  "state": {
+   "refs": 78,
+   "stride": 100,
+   "seg1054_base": 128,
+   "note": "bank 0 window, 100 words per instance (delay/state)"
+  },
+  "misc": {
+   "refs": 6,
+   "seg1054_bases": [
+    8240,
+    8241,
+    8242,
+    8243
+   ],
+   "note": "bank 1, nonlinear: inspect per-seg values"
+  }
+ },
+ "segments": {
+  "1054": {
+   "param_base": 49652,
+   "state_base": 128
+  },
+  "1055": {
+   "param_base": 49672,
+   "state_base": 228
+  },
+  "1056": {
+   "param_base": 49692,
+   "state_base": 328
+  },
+  "1057": {
+   "param_base": 49712,
+   "state_base": 428
+  },
+  "1058": {
+   "param_base": 49732,
+   "state_base": 528
+  },
+  "1059": {
+   "param_base": 49752,
+   "state_base": 628
+  },
+  "1060": {
+   "param_base": 49772,
+   "state_base": 728
+  },
+  "1061": {
+   "param_base": 49792,
+   "state_base": 828
+  },
+  "1062": {
+   "param_base": 49812,
+   "state_base": 928
+  },
+  "1063": {
+   "param_base": 49832,
+   "state_base": 1028
+  },
+  "1064": {
+   "param_base": 49852,
+   "state_base": 1128
+  },
+  "1065": {
+   "param_base": 49872,
+   "state_base": 1228
+  },
+  "1066": {
+   "param_base": 49892,
+   "state_base": 1328
+  },
+  "1067": {
+   "param_base": 49912,
+   "state_base": 1428
+  },
+  "1068": {
+   "param_base": 49932,
+   "state_base": 1528
+  },
+  "1069": {
+   "param_base": 49952,
+   "state_base": 1628
+  },
+  "1070": {
+   "param_base": 49972,
+   "state_base": 1728
+  },
+  "1071": {
+   "param_base": 49992,
+   "state_base": 1828
+  },
+  "1072": {
+   "param_base": 50012,
+   "state_base": 1928
+  }
+ },
+ "variable_positions": [
+  {
+   "pos": 4,
+   "stride": 100,
+   "base": 165
+  },
+  {
+   "pos": 5,
+   "stride": 100,
+   "base": 172
+  },
+  {
+   "pos": 15,
+   "stride": 100,
+   "base": 171
+  },
+  {
+   "pos": 18,
+   "stride": 100,
+   "base": 164
+  },
+  {
+   "pos": 25,
+   "stride": 100,
+   "base": 167
+  },
+  {
+   "pos": 26,
+   "stride": 100,
+   "base": 164
+  },
+  {
+   "pos": 27,
+   "stride": 20,
+   "base": 49653
+  },
+  {
+   "pos": 35,
+   "stride": 100,
+   "base": 166
+  },
+  {
+   "pos": 36,
+   "stride": 20,
+   "base": 49655
+  },
+  {
+   "pos": 37,
+   "stride": 20,
+   "base": 49656
+  },
+  {
+   "pos": 49,
+   "stride": 100,
+   "base": 171
+  },
+  {
+   "pos": 57,
+   "stride": 100,
+   "base": 171
+  },
+  {
+   "pos": 58,
+   "stride": 100,
+   "base": 181
+  },
+  {
+   "pos": 59,
+   "stride": null,
+   "bases": [
+    8240,
+    8244,
+    8248,
+    8252,
+    8256,
+    8260,
+    8264,
+    8268,
+    8272,
+    8276,
+    8280,
+    8284,
+    8288,
+    8292,
+    8296,
+    8300,
+    8362,
+    8372,
+    8376
+   ]
+  },
+  {
+   "pos": 60,
+   "stride": null,
+   "bases": [
+    8241,
+    8245,
+    8249,
+    8253,
+    8257,
+    8261,
+    8265,
+    8269,
+    8273,
+    8277,
+    8281,
+    8285,
+    8289,
+    8293,
+    8297,
+    8301,
+    8363,
+    8373,
+    8377
+   ]
+  },
+  {
+   "pos": 61,
+   "stride": 20,
+   "base": 49652
+  },
+  {
+   "pos": 62,
+   "stride": 100,
+   "base": 178
+  },
+  {
+   "pos": 68,
+   "stride": 100,
+   "base": 129
+  },
+  {
+   "pos": 69,
+   "stride": 100,
+   "base": 169
+  },
+  {
+   "pos": 76,
+   "stride": 100,
+   "base": 128
+  },
+  {
+   "pos": 77,
+   "stride": 100,
+   "base": 131
+  },
+  {
+   "pos": 78,
+   "stride": 100,
+   "base": 130
+  },
+  {
+   "pos": 89,
+   "stride": 100,
+   "base": 132
+  },
+  {
+   "pos": 90,
+   "stride": 100,
+   "base": 133
+  },
+  {
+   "pos": 99,
+   "stride": 100,
+   "base": 129
+  },
+  {
+   "pos": 111,
+   "stride": 100,
+   "base": 132
+  },
+  {
+   "pos": 270,
+   "stride": 100,
+   "base": 168
+  },
+  {
+   "pos": 271,
+   "stride": 100,
+   "base": 170
+  },
+  {
+   "pos": 272,
+   "stride": 20,
+   "base": 49653
+  },
+  {
+   "pos": 283,
+   "stride": 20,
+   "base": 49657
+  },
+  {
+   "pos": 288,
+   "stride": 100,
+   "base": 129
+  },
+  {
+   "pos": 289,
+   "stride": 100,
+   "base": 132
+  },
+  {
+   "pos": 295,
+   "stride": 100,
+   "base": 179
+  },
+  {
+   "pos": 296,
+   "stride": 100,
+   "base": 137
+  },
+  {
+   "pos": 297,
+   "stride": 20,
+   "base": 49654
+  },
+  {
+   "pos": 298,
+   "stride": 100,
+   "base": 152
+  },
+  {
+   "pos": 305,
+   "stride": 100,
+   "base": 135
+  },
+  {
+   "pos": 306,
+   "stride": 20,
+   "base": 49653
+  },
+  {
+   "pos": 307,
+   "stride": 100,
+   "base": 150
+  },
+  {
+   "pos": 316,
+   "stride": 100,
+   "base": 170
+  },
+  {
+   "pos": 327,
+   "stride": 100,
+   "base": 134
+  },
+  {
+   "pos": 328,
+   "stride": 100,
+   "base": 149
+  },
+  {
+   "pos": 337,
+   "stride": 100,
+   "base": 179
+  },
+  {
+   "pos": 344,
+   "stride": 100,
+   "base": 181
+  },
+  {
+   "pos": 345,
+   "stride": 100,
+   "base": 136
+  },
+  {
+   "pos": 346,
+   "stride": 100,
+   "base": 151
+  },
+  {
+   "pos": 355,
+   "stride": 20,
+   "base": 49655
+  },
+  {
+   "pos": 365,
+   "stride": 100,
+   "base": 146
+  },
+  {
+   "pos": 366,
+   "stride": 100,
+   "base": 161
+  },
+  {
+   "pos": 367,
+   "stride": 100,
+   "base": 141
+  },
+  {
+   "pos": 368,
+   "stride": 20,
+   "base": 49654
+  },
+  {
+   "pos": 369,
+   "stride": 100,
+   "base": 156
+  },
+  {
+   "pos": 376,
+   "stride": 100,
+   "base": 139
+  },
+  {
+   "pos": 377,
+   "stride": 20,
+   "base": 49653
+  },
+  {
+   "pos": 378,
+   "stride": 100,
+   "base": 154
+  },
+  {
+   "pos": 387,
+   "stride": 100,
+   "base": 170
+  },
+  {
+   "pos": 398,
+   "stride": 100,
+   "base": 138
+  },
+  {
+   "pos": 399,
+   "stride": 100,
+   "base": 153
+  },
+  {
+   "pos": 408,
+   "stride": 100,
+   "base": 179
+  },
+  {
+   "pos": 415,
+   "stride": 100,
+   "base": 181
+  },
+  {
+   "pos": 416,
+   "stride": 100,
+   "base": 140
+  },
+  {
+   "pos": 417,
+   "stride": 100,
+   "base": 155
+  },
+  {
+   "pos": 426,
+   "stride": 20,
+   "base": 49655
+  },
+  {
+   "pos": 436,
+   "stride": 100,
+   "base": 147
+  },
+  {
+   "pos": 437,
+   "stride": 100,
+   "base": 162
+  },
+  {
+   "pos": 438,
+   "stride": 100,
+   "base": 145
+  },
+  {
+   "pos": 439,
+   "stride": 20,
+   "base": 49654
+  },
+  {
+   "pos": 440,
+   "stride": 100,
+   "base": 160
+  },
+  {
+   "pos": 447,
+   "stride": 100,
+   "base": 143
+  },
+  {
+   "pos": 448,
+   "stride": 20,
+   "base": 49653
+  },
+  {
+   "pos": 449,
+   "stride": 100,
+   "base": 158
+  },
+  {
+   "pos": 458,
+   "stride": 100,
+   "base": 170
+  },
+  {
+   "pos": 469,
+   "stride": 100,
+   "base": 142
+  },
+  {
+   "pos": 470,
+   "stride": 100,
+   "base": 157
+  },
+  {
+   "pos": 479,
+   "stride": 100,
+   "base": 179
+  },
+  {
+   "pos": 486,
+   "stride": 100,
+   "base": 181
+  },
+  {
+   "pos": 487,
+   "stride": 100,
+   "base": 144
+  },
+  {
+   "pos": 488,
+   "stride": 100,
+   "base": 159
+  },
+  {
+   "pos": 497,
+   "stride": 20,
+   "base": 49655
+  },
+  {
+   "pos": 507,
+   "stride": 100,
+   "base": 148
+  },
+  {
+   "pos": 508,
+   "stride": 100,
+   "base": 163
+  },
+  {
+   "pos": 509,
+   "stride": null,
+   "bases": [
+    8240,
+    8244,
+    8248,
+    8252,
+    8256,
+    8260,
+    8264,
+    8268,
+    8272,
+    8276,
+    8280,
+    8284,
+    8288,
+    8292,
+    8296,
+    8300,
+    8362,
+    8372,
+    8376
+   ]
+  },
+  {
+   "pos": 510,
+   "stride": 20,
+   "base": 49658
+  },
+  {
+   "pos": 511,
+   "stride": null,
+   "bases": [
+    8241,
+    8245,
+    8249,
+    8253,
+    8257,
+    8261,
+    8265,
+    8269,
+    8273,
+    8277,
+    8281,
+    8285,
+    8289,
+    8293,
+    8297,
+    8301,
+    8363,
+    8373,
+    8377
+   ]
+  },
+  {
+   "pos": 518,
+   "stride": 100,
+   "base": 146
+  },
+  {
+   "pos": 519,
+   "stride": 20,
+   "base": 49659
+  },
+  {
+   "pos": 520,
+   "stride": 100,
+   "base": 161
+  },
+  {
+   "pos": 529,
+   "stride": 100,
+   "base": 147
+  },
+  {
+   "pos": 530,
+   "stride": 20,
+   "base": 49660
+  },
+  {
+   "pos": 531,
+   "stride": 100,
+   "base": 162
+  },
+  {
+   "pos": 540,
+   "stride": 100,
+   "base": 148
+  },
+  {
+   "pos": 541,
+   "stride": 20,
+   "base": 49661
+  },
+  {
+   "pos": 542,
+   "stride": 100,
+   "base": 163
+  },
+  {
+   "pos": 558,
+   "stride": 20,
+   "base": 49652
+  },
+  {
+   "pos": 573,
+   "stride": null,
+   "bases": [
+    8242,
+    8246,
+    8250,
+    8254,
+    8258,
+    8262,
+    8266,
+    8270,
+    8274,
+    8278,
+    8282,
+    8286,
+    8290,
+    8294,
+    8298,
+    8302,
+    8364,
+    8374,
+    8378
+   ]
+  },
+  {
+   "pos": 574,
+   "stride": null,
+   "bases": [
+    8243,
+    8247,
+    8251,
+    8255,
+    8259,
+    8263,
+    8267,
+    8271,
+    8275,
+    8279,
+    8283,
+    8287,
+    8291,
+    8295,
+    8299,
+    8303,
+    8365,
+    8375,
+    8379
+   ]
+  },
+  {
+   "pos": 575,
+   "stride": 100,
+   "base": 164
+  },
+  {
+   "pos": 576,
+   "stride": 100,
+   "base": 174
+  },
+  {
+   "pos": 586,
+   "stride": 100,
+   "base": 176
+  },
+  {
+   "pos": 587,
+   "stride": 100,
+   "base": 173
+  },
+  {
+   "pos": 607,
+   "stride": 100,
+   "base": 175
+  },
+  {
+   "pos": 608,
+   "stride": 100,
+   "base": 171
+  },
+  {
+   "pos": 614,
+   "stride": 100,
+   "base": 164
+  },
+  {
+   "pos": 625,
+   "stride": 100,
+   "base": 177
+  }
+ ]
+}
