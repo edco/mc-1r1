@@ -63,3 +63,25 @@ carries this cache caveat.
 **Tooling used:** `tools/probe_campaign.py --selftest` green (agenda
 1,225: 924 ab-slot, 24 newton, 276 lift, 1 sanity); `tools/probe_g9_5.py`
 `Mc101Probe`; host sender `/tmp/opencode/bench_send.py` (session tool).
+
+## 2026-12-09 — step 2: G8.2 §9 rig rows (first bank reads on silicon)
+
+Probe-context law measured (explains an early all-zero sequence):
+**the first `dspprobe` after a cold boot runs `cold_boot_init`
+(one-shot, `core1/src/dsp_runtime.rs:40`), which mutes the DPC4
+preload cells (`audio_poc` init writes `A000..A007 = 0`)** → that
+probe reads zeros; registers must be re-`poke`d after it. All early
+zero readbacks reproduced exactly under this law; no transport fault.
+Bench law: fire one throwaway probe post-boot before a campaign
+(the campaign's per-seed `set_regs` + sanity gate self-recovers
+via crash-pause in the worst case).
+
+| row (§9) | probe | observed | status |
+| :-- | :-- | :-- | :-- |
+| backward-compat register probes | `dspprobe 10 8` echo/`0902 3c01`; `13 2` × 6 recorded ab classes | echo = `REGS` bit-exact; r3 = 0.75; all 6 recorded observations reproduce bit-exact (`B`, pair `3f200000/2a000000` for the `0x3CC1` pattern) | **VERIFIED** |
+| first bank read bank-6 params | `dspprobe c1f4 8 <amp 0x440 exemplar>` ×2 | stable, repeatable, non-zero: all 8 cells `bce00000/87000000` (= −0.02734375) both runs | **VERIFIED** (bank-6 `ld` visibility; equal-value 8-cell window noted for the fit step) |
+| first bank read bank-7 hw region | `dspprobe e930 8 <thru 0a02 8ee0>` ×2 | stable, repeatable: all cells `00000000/00000000` both runs | **VERIFIED stable**; bank-7 cells read zero on the quiet bench — semantics stay probe-derived |
+| bank-5 A-window read | `dspprobe a010 4 <midside 0x446 exemplar>` ×2 | stable: all cells zero (exemplar's A-store targets `A000`, not `A010`) | **VERIFIED stable** |
+| span guard | `dspprobe c1f4 9` | `ERR dspprobe span` | **VERIFIED** |
+| bank-0 alias band (`read_off ≥ 0x800`) | `read_off 0x810 8` vs `0x010 8` after identical probe | **bit-identical** pairs (alias = same scratch cells) | **VERIFIED** (HYPOTHESIS resolved: 0x800-repeat normalization law holds on silicon) |
+| (observation) | `read_off 0x910 4` (→ cell `0x110`, never stored) | all pairs `bd800000/90000000` (= r7 IEEE) | recorded, no claim — register-region aliasing at the 0x100 stride; fit-step question |
