@@ -221,3 +221,68 @@ superseded by build-time exclusion + recorded law); the family rep
 is the v1-proven-safe `8f60` instance. Consequence for the reference
 model: the `ff71` reading "no visible effect" is REFUTED on MC-101
 silicon (recorded as evidence for the fit session).
+
+### Clean v2 campaign (probe2c: 4,969/4,969 probes, 0 crashes, 4,964 live rows)
+
+Design: `docs/kernels/probes_v2_design.md` (all expectations pre-registered;
+verdicts below are comparisons). Journal `probe2c_journal.jsonl`, report
+`probe2c_campaign_report.json`. Raw verdicts: 1 match / 413 mismatch over
+415 probe sets — the analysis below is the headline structure; the FIT
+session owns the fitting (this session records, never promotes).
+
+1. **New silicon law candidate (VERIFIED pattern, 12/12 on every law
+   probe; the dominant mismatch term): r5 and r7 are LOAD-RESULT
+   SHADOW REGISTERS.** Every probe whose program performs a load
+   shows r7 = the last loaded value and r5 = the load value one step
+   earlier in the chain: L6 (`ld r7 <- [0C10]` of the just-stored
+   seed0: r7 = seed0 in all 12 seeds); L5 (`ld r1 <- [0791]`: r5 =
+   the fresh loaded value feeding the consumer); L3/L4 (`ldidx`:
+   r0/r5/r7 = the load chain). The reference model has NO such
+   registers — every r5/r7 diff word is the model's blind spot, and
+   ~2/3 of all mismatch words across B1–B4 sit at indices 5/7.
+   Sibling evidence: the 2026-12-09 alias read `0x910` mirror row.
+   The v1 rig never exposed it because v1 probes contain no loads.
+2. **LAT2 = 0 CONFIRMED (12/12):** L5 `ld` → consumer at distance 1
+   computes with the FRESH value (r3 = seed3 + fresh in all 12
+   seeds, bit-exact). The S1 law transfers; the scheduler default
+   (LAT2=0) stands for MC-101.
+3. **Bank-0 0x800-repeat alias CONFIRMED on the store/load path**
+   (complements the 2026-12-09 mirror-band row): `st -> [0410]`,
+   `ld <- [0C10]` reads the written value, 12/12. The S1 slave's
+   0x400-wrap law does NOT apply to MC-101 DSP4.
+4. **Single-`ldidx`-per-instruction (S1 §4.2-3) = S1-RE-DIVERGENCE:**
+   the fused pair `ldidx r0, 3 | ldidx r1, 3` gives DISTINCT values
+   (r0 ≠ r1, seeds 0/1); the S1 "both get the second word" signature
+   does not transfer.
+5. **Bad-forms (L7, 16 groups × 12 seeds): NO hangs, all answered.**
+   The fused minmax/e/shift/sfu/abs groups run with visible writes
+   (r5/r6 as designed + shadow r7) — the S1 forbidden-form law does
+   NOT transfer (tag: S1-RE-DIVERGENCE for all 16 groups; gate row
+   `max|max` recorded earlier). **`mac_c1_any` = MATCH 12/12 seeds**
+   — the fused mac_p1c1+unit form computes exactly as the reference
+   mac-exact path predicts.
+6. **B1 slot v2 (77 rows × 12 seeds):** F1 (v1 word set, full r0..r7):
+   53/77 rows KEEP r3 (= seed), 15/77 write ZERO to r3, 1 row shows
+   the B-law signature (the v1 B row reproduces) — the layout-DB A
+   letters' predicted writes are REFUTED (the model over-predicts
+   writes; the device keeps registers). F3 (seeded catalog instances):
+   massive real write signatures (1,000+ non-trivial rows) — the
+   discrimination material, raw, for the fit session. 34 probe rows
+   full-match the model.
+7. **B2 residues:** `0x170` exemplar runs, model-mismatch (raw recorded);
+   `0x1e0/len3` (model `undecodable`) RUNS on silicon (12/12 answers)
+   — device defines its semantics, raw recorded; `0x050` E-cell
+   instances ran (E-region bank reads quarantined as rig poisons,
+   see law above).
+8. **B3 refusal reps (5 families):** all run and answer; 17/60 rows
+   are r5-only mismatches (the shadow-register law explains them);
+   none hangs. The `unit-B no-visible-effect` family rep executed
+   (as `8f60`; the `ff71` rep is the rig poison, quarantined).
+9. **B5 fitted `bic`:** r3 = the model's fitted semantics on all 12
+   seeds (the 2 diff words are the shadow registers) — promotion
+   candidate `fitted → measured` for the fit session.
+
+Stop-condition log: sanity PASS pre-run; 0 transport flake rows; two
+rig-poison deaths (ff71 law above) recovered by user power-cycles,
+journals committed verbatim; no probe quarantined by crash (the two
+build-time exclusions are law-based, recorded in the harness).
