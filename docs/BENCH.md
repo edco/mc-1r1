@@ -1,0 +1,65 @@
+# Bench session log (device probes)
+
+Bench law: `tasks-gap/task_G8_3.md` (crash-pause, safe agenda); recovery
+law `docs/BOOT.md` §7. Console: `/dev/ttyACM0` 115200. Flash = serial
+`send` to the SD FAT volume (console command set `shared/src/console.rs`).
+
+## 2026-12-09 — probe campaign session (preflight + flash)
+
+**HEAD at session start:** `bb8ac29`. Console `/dev/ttyACM0` present.
+
+**Preflight (1st pass) — STOP condition hit:**
+- Device responsive: `ping` 4 ms; legacy register `dspprobe` healthy
+  (readback echoes `REGS`).
+- `ver`: `MC1R1 core0 v0.3.9 up 51653702ms …` — **no `sha` field** →
+  flashed fw predates `d91c737` (sha build tags) and `b8f25bb`
+  (bank readback + span guard): bank reads inert (all zeros),
+  `dspprobe c1f4 9` answered OK/9 pairs (no `ERR dspprobe span`).
+- Hand sanity vector `dspprobe 10 8 0902 3c01` on the old fw: **PASS**
+  (r3 = 0.5+0.25 = 0.75, ieee `3f400000` raw `2c000000`).
+
+**Flash (user-authorized 2026-12-09, `make validate-dist`-green):**
+- Console `msc on` **inert on the old fw** (`ERR msc active` from a
+  clean boot: the pre-b8f25bb build enumerates the CDC-only "MC-1R1
+  debug" USB profile; no MSC endpoints exist). Console `reboot` clears
+  stale MSC arming ("reboot to exit" law).
+- Staging path used instead: serial `send <path> <len> <crc32>`
+  (frame law `shared/src/console.rs`: 8-byte LE `{offset,len}`,
+  chunks ≤ 4096, END `len=0xFFFFFFFF`; device CRC-verifies then saves
+  to SD). Both images streamed `OK saved` CRC-clean:
+  `MC1R1.C1A` 19,456 B, `MC1R1.C0A` 142,112 B → `/firmware/mc1r1/`.
+- Console `reboot` → boots from SD. No power-cycle needed (boot law
+  §7: power cut never required for a clean re-stage; SD read at boot).
+
+**Stale-sha finding (device-gated, record):** first boot of the new
+image reported `sha 9230e71` (an older commit) while the dist footer
+tag said `git-bb8ac29`. Cause: `core0/build.rs` stamps
+`MC1R1_GIT_SHA` from `git rev-parse --short HEAD` with
+`rerun-if-changed=../.git/HEAD`, and git commits do **not** touch
+`.git/HEAD` (they update `refs/heads/*`) → a warm cargo cache keeps a
+stale baked sha. Evidence the *source* was current: span guard
+`ERR dspprobe span` live, bank probes live. Fix on the bench:
+`touch .git/HEAD` + `make package` + re-send C0A + reboot →
+`ver` = `MC1R1 core0 v0.3.9 sha bb8ac29` (**matches HEAD, VERIFIED**).
+Follow-up: build.rs should watch the real ref (or xtask stamp the
+sha), and BOOT.md §10's "console sha is the authoritative readout"
+carries this cache caveat.
+- Dist sha256: first stage `MC1R1.C0A 6c5b1bbb…`, `MC1R1.C1A 9bd54002…`;
+  restaged banner-fix `MC1R1.C0A 5942cdce…` (payload rebuild only).
+
+**Preflight (2nd pass, new fw @ sha bb8ac29):**
+- Span guard: `dspprobe c1f4 9 0001` → `ERR dspprobe span` **VERIFIED**.
+- Sanity: at ~7 s uptime the first probe read r3 = 0.0 (DSP4 probe
+  window not ready that early after boot — readback all zeros);
+  retry at ~2 min: base echo of `REGS` clean, `0902 3c01` →
+  r3 = 0.75 **PASS**. Law: give the device > ~30 s uptime (Core 1
+  bring-up) before probe sessions; the campaign's sanity gate is
+  probe #1 and catches the persistent case.
+- Bank reads on fresh boot (no exemplar run): `c1f4`/`e930`/`a010`
+  windows read `00000000` pairs — bank mode returns *cells*, cells
+  are zero until a probe writes them; not a failure signal (rig
+  rows measure stability, below).
+
+**Tooling used:** `tools/probe_campaign.py --selftest` green (agenda
+1,225: 924 ab-slot, 24 newton, 276 lift, 1 sanity); `tools/probe_g9_5.py`
+`Mc101Probe`; host sender `/tmp/opencode/bench_send.py` (session tool).
