@@ -510,3 +510,51 @@ offline, independent, and each retires a risk before authoring):**
     3d prerequisite, unchanged.
   - The param window's 3 scale-law cells (`--walls` census) block the
     GtrAmp engine, not Thru (Thru has 0 params).
+
+## Session snapshot (end 2026-12-09, part 2) — offline frontier CLOSED
+
+Committed on `mc-1r1` through `b8f25bb`; reveng through `c1976c0`; trees
+clean. `make test` 7 suites green; reveng asm suite fully green (the 5
+stale expectations resolved honestly); `make lint` clean.
+
+* **G9.4 GAPs #2/#4/#6 closed** (`d91c737`): `xtask validate-dist`
+  (4 dist artifacts + 12 negative fixtures + C1A structural vendor
+  match), git-sha build tags + console readout, BOOT.md review; GAP #3
+  latch stays DEFERRED (remote bench).
+* **Lift ladder rungs 0–2 DONE** (`48cf354`, `b5fc7bb`): contract
+  selftest 19/19; **vendor reschedule 19/19 bit-exact** (dspsched
+  cond/setflags units, reveng `259f301` — Wall A retired); capacity
+  pre-flight passes 80-insn scale (3.2% RAM) with the two authoring
+  constraints (s1cc branch folding W908/W909; MC-101 packing 4 ops/6
+  transfers).
+* **Rung 3 walls retired (the kernel-independent pair):** rig
+  output-only acceptance mode (`1eb471d`, Wall 3 — mode difference
+  proven by register-relabeling fixture); s1cc `--raw-state` raw-cell
+  window cells (reveng `e3cfcbb`, Wall 1 — 0 scale walls on the state
+  window). 3c (Thru canary) + 3d (amp flagship) now bench-gated on
+  probes/encoders only.
+* **Candidacy law recorded** (selection-function fix): lift targets
+  screened for emittability — raw-rates GtrAmp 13.8% / MidSide 9.3%
+  (5 true classes 0x6f0/0x0e8/0x446/0x58a/0x5c6) / Thru 1.3%.
+* **G9.5 item 2 DONE — mask-aware isa.json promotion** (reveng
+  `c1976c0`, mc-1r1 `ecee6a4`): pattern-mask class grammar; 118/120
+  layout-DB classes (202 lengths) promoted as `inferred`, table 139→257
+  classes; residue = 0x6d4 (grammar) + 0x1e0/0x0d0 (mask-overclaim vs
+  measured 0x170/0x0a8 — probes resolve). Census re-run: 1,561/1,561
+  byte-identical; ONLY delta raw→inferred 3,332 insns; partition
+  preservation + collision proofs (`tools/check_promotion_{partition,
+  collisions}.py`).
+* **Rig substrate: `dspprobe` bank-addressed readback** (`b8f25bb`):
+  postamble law corrected (transfer law R≥8 = store; refs are full
+  16-bit bank<<13|addr, VERIFIED); pure `shared/src/dspprobe.rs`
+  read_plan (bank-0 legacy bit-identical; banks 1–7 ld→scratch→mirror,
+  NO stores to banks 1–7); legality boundary corpus-backed (bank 6
+  1985 ld/0 st, bank 7 7 ld/0 st, [code]); E-cell probe = write-effect
+  indirect shape. Campaign agenda 949 → **1,225** probes (lift
+  exemplars + bank reads), selftest green incl. bank rows.
+
+**Resumption = the bench trip (G8.2 §9):** flash fw; dspprobe bank-read
+validation rows; run `tools/probe_campaign.py --run` (1,225, journal-
+resumable, crash-pause) + `--report`; panel P1–P5 readout; then fit →
+isa.json `inferred`→`measured` promotions → encoders → lift 3c canary
+→ 3d flagship → Mid-Side. Nothing offline remains.
