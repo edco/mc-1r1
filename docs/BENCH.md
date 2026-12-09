@@ -429,6 +429,45 @@ promotions (neither is bic, and mac_p1c1 covers only the probed
 op1=2 shape). probes-v3 input #7: E-cell write battery (write ->
 bank-read back in the same probe, per-segment base sweep).
 
+### B1 slot v2: 77 adjudications fitted (fit-session follow-up, item C)
+
+Method: journal RAW words (`out[k][1]`, grid decode, exact rationals)
+vs the seeds; 12-seed law search over a unary/binary/ternary op
+family (`probe_campaign.agenda2()` rebuilt offline; scratch tables
+`b1_fit_table.txt`, `b1_lawfit.txt`, `b1_r0fit.txt` reproducible
+from the journal). All 77 slot classes adjudicated (76 un-adjudicated
++ the 1 promoted mac_p1c1):
+
+- **57/77: r3 KEEP (12/12 seeds).** The f1 probe form (AB_PATTERN in
+  the class's slot) leaves r3 = seed — the layout-DB A-letter write
+  predictions (`r3 = r3+r1` / `|r3|+r1`) are REFUTED for this form.
+  Slot-domain record ONLY (bucket 2): an inert synthetic-probe row
+  never licenses a global class-inertness claim, so isa.json is NOT
+  touched. (Bench-session count 53/77; the fit's 57 adds the 4
+  11/12-keep groups below, which are keep + shadow outliers.)
+- **15/77: r3 = 0 (12/12).** Slot-domain zero-write law; confirms
+  the bench-session 15/77 count exactly.
+- **1/77: B-law CONFIRMED 12/12 — `0x450/slot3` writes
+  `r3 = |r3| + r1`** exactly (the v1 B-slot law, first clean
+  per-register value law in B1). No promotion: the same probe writes
+  unexplained r0 residue (below), so no golden-vector replay of the
+  probe program is possible; recorded as slot-domain confirmation.
+- **4/77: KEEP r3 on 11/12 seeds + 1–2 outliers** (`0x1e0/slot2`,
+  `0x200/slot4`, `0x298/slot3`, `0x5bc/slot3`): outlier deltas are
+  small (1/8-quantum scale) — consistent with the UNFITTED r5/r7
+  shadow law (the known baseline residual); NOT separable offline →
+  undetermined, gates on probes-v3 input #1.
+- **r0 side-writes: 74/77 classes write r0** (with r5/r7 shadow
+  moves; 3 classes fully inert: 0x200/slot4, 0x308/slot4,
+  0x5e0/slot4). The r0 value law is UNFITTED: no op in the
+  unary/binary/ternary family matches all 12 exact seeds; observed
+  words are bus-residue shaped (saturation forms 511.75 = 2^9−2^−2,
+  −511.125, 8191/2048) — arithmetic of the seeded registers is
+  excluded for at least the large values. → probes-v3 input #9.
+
+No bucket-1 promotions this item (no class law generalizes 12/12 on
+its full probe answer), so no isa.json change, no census re-baseline.
+
 ### probes-v3 input list (consolidated, fit session 2026-12-10)
 
 1. Shadow-register battery (seeded visible DRAM window, load/store
@@ -442,3 +481,8 @@ bank-read back in the same probe, per-segment base sweep).
 7. E-bank cell write law (Thru `0a02 8e93`; blocks lift 3c).
 8. newton: register-form pair writes at d0..d5 on MC-101; the
    catalog 0x7081 (y = 1) instance vector.
+9. B1 f1 r0 side-write battery (74/77 classes): bus-residue vs
+   arithmetic isolation — sentinel register loads (distinct known
+   values), unit position sweep, mid-program register dump; the
+   0x450/slot3 B-law row rides along (its r3 law is fitted; its r0
+   write is the open question).

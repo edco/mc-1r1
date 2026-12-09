@@ -582,3 +582,15 @@ device truth.
   ONE asm-table gap — class `0x080`/len2 (`0a02 fe81`: core-decoded
   store form, disasm keeps raw) — census residue, golden path
   unaffected (the oracle is the core decoder).
+- **2026-12-10 (follow-up, item C — B1 slot v2 adjudicated 77/77):**
+  offline RAW-word fit (exact rationals, 12-seed op-family search):
+  57/77 keep-r3 (layout-DB A-writes refuted for the f1 form, slot-
+  domain record only — isa.json untouched), 15/77 write-zero-r3
+  (confirms the bench count exactly), 1/77 clean B-law 12/12
+  (0x450/slot3: r3 = |r3|+r1; recorded, not promoted — the probe's
+  r0 residue blocks a golden), 4/77 keep + 1–2 shadow-scale
+  outliers (undetermined, gate on probes-v3 #1). r0 side-writes:
+  74/77 classes, value law UNFITTED (bus-residue-shaped saturation
+  words; arithmetic excluded) -> probes-v3 input #9 (bus-isolation
+  battery). No bucket-1 promotions: no isa.json change, no census
+  re-baseline. BENCH.md B1 adjudication section added.
