@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""G8.3 open item 5 — resumable DspProbe campaign harness (reference-model growth).
+
+The campaign's safe agenda (task_G8_3.md): A/B slot discrimination for the
+probe-pending classes (the 58 `?` slots + 17 unprobed classes in
+`g9_5_probes.json`, multi-seed), newton register-form vector probes at d=6
+(controls, predictable by the reference model) and d=7 (the model refuses
+`dspcore.h:323` — the device defines), and the transport sanity probe.
+
+Design laws of this harness:
+  * **Journal**: every completed probe appends one JSONL line to
+    `--journal`; a probe with a `done` line is never re-run. After a crash
+    power-cycle, rerunning the campaign resumes exactly where it stopped.
+  * **Crash-pause**: a timeout/serial fault records a `crash` line and stops
+    the runner (exit 3). Crash lines are re-run after the device returns.
+  * **Predict offline, compare on device**: A/B slot verdicts need all
+    seeds to match the law bit-close (probe_g9_5.py laws: A slot ->
+    r3 = r3 + r1, B slot -> r3 = |r3| + r1 for the 0x3CC1 pattern).
+
+    python3 tools/probe_campaign.py --build            # agenda -> stdout
+    python3 tools/probe_campaign.py --run --port /dev/ttyACM0
+    python3 tools/probe_campaign.py --report           # journal -> report json
+    python3 tools/probe_campaign.py --selftest         # offline, no device
+"""
+import argparse
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROBES = ROOT / "docs" / "kernels" / "g9_5_probes.json"
+JOURNAL = ROOT / "docs" / "kernels" / "probe_journal.jsonl"
+REPORT = ROOT / "docs" / "kernels" / "probe_campaign_report.json"
+
+VALUES = [k / 8 for k in range(-7, 8) if k] + [1.5, -1.5]
+NSEED = 12
+AB_PATTERN = 0x3CC1          # unit A: r3 = r3 + r1; unit B: r3 = |r3| + r1
+
+
+def seeds():
+    rnd = random.Random(20261208)
+    return [[rnd.choice(VALUES) for _ in range(8)] for _ in range(NSEED)]
+
+
+def a_law(regs):
+    return regs[3] + regs[1]
+
+
+def b_law(regs):
+    return abs(regs[3]) + regs[1]
+
+
+def agenda():
+    """The probe list. Each probe: id, kind, words, read_off, seed index, meta."""
+    probes = [{
+        "id": "sanity", "kind": "sanity", "seed": 0,
+        "words": [0x0902, 0x3C01], "read_off": 0x10, "read_words": 8,
+    }]
+    for ent in json.load(open(PROBES)):
+        cls = int(ent["class"], 16)
+        tpl = ent["template"]
+        ab = ent.get("ab_probe", {})
+        # slots needing determination: `?` observations, or every A/B slot of
+        # a never-probed class (ab_probe == {})
+        slots = []
+        for p, ch in enumerate(tpl, start=1):
+            if ch not in ("A", "B"):
+                continue
+            obs = ab.get(str(p))
+            if not ab or (obs and str(obs).startswith("?")):
+                slots.append(p)
+        for p in slots:
+            hdr = (cls << 5) | ent["len"]
+            body = [0x0000] * (ent["len"] - 1)
+            body[p - 1] = AB_PATTERN
+            for si in range(NSEED):
+                probes.append({
+                    "id": f"{ent['class']}/slot{p}/seed{si}", "kind": "ab",
+                    "class": ent["class"], "slot": p, "seed": si,
+                    "words": [hdr] + body, "read_off": 0x13, "read_words": 2,
+                })
+    # newton register-form vectors (op==0, x==2, mode==0): d6 control is
+    # model-predictable, d7 is the model's refusal (dspcore.h:323)
+    for d, tag in ((6, "d6"), (7, "d7")):
+        for si in range(NSEED):
+            probes.append({
+                "id": f"newton/{tag}/seed{si}", "kind": "newton", "d": d,
+                "seed": si, "words": [0x0002, (d << 12) | (2 << 6)],
+                "read_off": 0x10, "read_words": 8,
+            })
+    return probes
+
+
+def _f32(w):
+    import struct
+    return struct.unpack("<f", struct.pack("<I", w & 0xFFFFFFFF))[0]
+
+
+def classify_ab(cls, slot, rows):
+    """rows: [(seed_regs, observed r3 raw-pair values)] across seeds."""
+    ok_a = all(abs(v - a_law(r)) < 1e-9 for r, v in rows)
+    ok_b = all(abs(v - b_law(r)) < 1e-9 for r, v in rows)
+    inert = all(abs(v - r[3]) < 1e-9 for r, v in rows)
+    if ok_a:
+        return "A"
+    if ok_b:
+        return "B"
+    if inert:
+        return "inactive"
+    return "?"
+
+
+def journal_done(path):
+    done = set()
+    if path.exists():
+        for line in path.read_text().splitlines():
+            rec = json.loads(line)
+            if rec["status"] == "done":
+                done.add(rec["id"])
+    return done
+
+
+def run(pk, journal_path):
+    done = journal_done(journal_path)
+    probes = [p for p in agenda() if p["id"] not in done]
+    jf = open(journal_path, "a")
+    by_seed = {}
+    for p in probes:
+        by_seed.setdefault(p["seed"], []).append(p)
+    all_seeds = seeds()
+    ran = 0
+    for si in sorted(by_seed):
+        pk.set_regs(all_seeds[si])
+        for p in by_seed[si]:
+            try:
+                out = pk.run_words(p["words"], p["read_off"], p["read_words"])
+                if p["kind"] == "sanity":
+                    v = _f32(out[3][0])
+                    if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
+                        raise RuntimeError(f"sanity probe mismatch: r3={v}")
+            except Exception as exc:  # crash-pause: record and stop
+                jf.write(json.dumps({"id": p["id"], "status": "crash",
+                                     "err": str(exc), "ts": time.time()}) + "\n")
+                jf.flush()
+                print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
+                return 3
+            jf.write(json.dumps({"id": p["id"], "status": "done",
+                                 "seed": all_seeds[si],
+                                 "out": [[b_i, b_r] for b_i, b_r in out],
+                                 "ts": time.time()}) + "\n")
+            ran += 1
+        jf.flush()
+        done = journal_done(journal_path)
+        print(f"seed {si}: {ran} probes recorded "
+              f"({len(done)} total done)", flush=True)
+    return 0
+
+
+def report(journal_path, out_path):
+    rows = {}
+    for line in journal_path.read_text().splitlines():
+        rec = json.loads(line)
+        rows[rec["id"]] = rec
+    ent_by_class = {e["class"]: e for e in json.load(open(PROBES))}
+    res, all_seeds = {}, seeds()
+
+    for ent in ent_by_class.values():
+        verdicts = {}
+        for p in agenda():
+            if p.get("class") != ent["class"] or p["kind"] != "ab":
+                continue
+            rec = rows.get(p["id"])
+            if not rec:
+                continue
+            key = f"slot{p['slot']}"
+            verdicts.setdefault(key, []).append(
+                (all_seeds[p["seed"]], _f32(rec["out"][0][0])))
+        agg = {}
+        for key, rws in verdicts.items():
+            if len(rws) == NSEED:
+                agg[key] = classify_ab(ent["class"], key, rws)
+        if agg:
+            res[ent["class"]] = {"template": ent["template"], "slots": agg}
+    newt = {}
+    for d, tag in ((6, "d6"), (7, "d7")):
+        obs = [rows[f"newton/{tag}/seed{si}"] for si in range(NSEED)
+               if f"newton/{tag}/seed{si}" in rows]
+        if obs:
+            newt[tag] = [{"seed": r["seed"], "out": r["out"]} for r in obs]
+    out_path.write_text(json.dumps({"ab_verdicts": res,
+                                    "newton_raw": newt}, indent=1) + "\n")
+    n_ok = sum(1 for v in res.values() for s in v["slots"].values()
+               if s in ("A", "B"))
+    print(f"verdicts: {n_ok} slots A/B determined, "
+          f"{sum(1 for v in res.values() for s in v['slots'].values() if s == '?')} "
+          f"still ?, {len(newt)} newton vector sets recorded -> {out_path}")
+    return 0
+
+
+class FakeProbe:
+    """--selftest transport: every ab probe answers with the A law."""
+    def __init__(self):
+        self.regs = [0.0] * 8
+
+    def set_regs(self, regs):
+        self.regs = list(regs)
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        import struct
+        def w(v):
+            return [struct.unpack("<I", struct.pack("<f", v))[0], 0]
+        out = [w(r) for r in self.regs]
+        out[3] = w(self.regs[0] + self.regs[1] if words[:2] == [0x0902, 0x3C01]
+                   else a_law(self.regs))
+        base = read_off - 0x10
+        return [(pair[0], pair[1]) for pair in out[base:base + read_words]]
+
+
+class CrashingProbe(FakeProbe):
+    def __init__(self, after):
+        self.n = 0
+        self.after = after
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        self.n += 1
+        if self.n > self.after:
+            raise TimeoutError("simulated device hang")
+        return super().run_words(words, read_off, read_words)
+
+
+def selftest(tmp):
+    import struct  # noqa: F401
+    ag = agenda()
+    ab = sum(1 for p in ag if p["kind"] == "ab")
+    print(f"agenda: {len(ag)} probes ({ab} ab-slot, "
+          f"{sum(1 for p in ag if p['kind'] == 'newton')} newton, 1 sanity)")
+    jp = tmp / "journal.jsonl"
+    rc = run(FakeProbe(), jp)
+    assert rc == 0, rc
+    done = journal_done(jp)
+    assert len(done) == len(ag), (len(done), len(ag))
+    rc = run(FakeProbe(), jp)  # resume: everything already done
+    assert len(journal_done(jp)) == len(ag)
+    assert rc == 0
+    rp = tmp / "report.json"
+    report(jp, rp)
+    data = json.load(open(rp))
+    vs = [s for v in data["ab_verdicts"].values() for s in v["slots"].values()]
+    assert vs and all(v == "A" for v in vs), set(vs)
+    print(f"selftest: {len(vs)} fake slots classified A; resume recorded 0 "
+          f"new probes; journal+report write OK")
+    # crash-pause: device hangs mid-agenda -> runner stops with 3, journal
+    # has a crash line; after the "power cycle" the campaign resumes and
+    # re-runs exactly the crashed probe
+    cp = tmp / "journal_crash.jsonl"
+    assert run(CrashingProbe(after=10), cp) == 3
+    recs = [json.loads(l) for l in cp.read_text().splitlines()]
+    crashes = [r for r in recs if r["status"] == "crash"]
+    assert len(crashes) == 1, crashes
+    assert run(FakeProbe(), cp) == 0
+    assert len(journal_done(cp)) == len(agenda())
+    print("selftest: crash-pause recorded, resume completed the agenda")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--run", action="store_true")
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--port", default="/dev/ttyACM0")
+    ap.add_argument("--journal", type=Path, default=JOURNAL)
+    ap.add_argument("--out", type=Path, default=REPORT)
+    args = ap.parse_args()
+    if args.selftest:
+        import tempfile
+        sys.exit(selftest(Path(tempfile.mkdtemp())))
+    if args.build:
+        ag = agenda()
+        json.dump(ag, sys.stdout, indent=1)
+        print(f"\n# {len(ag)} probes", file=sys.stderr)
+        return
+    if args.report:
+        sys.exit(report(args.journal, args.out))
+    if args.run:
+        from probe_g9_5 import Mc101Probe
+        sys.exit(run(Mc101Probe(args.port), args.journal))
+    ap.print_help()
+
+
+if __name__ == "__main__":
+    main()

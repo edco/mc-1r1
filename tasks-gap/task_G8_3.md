@@ -182,7 +182,15 @@ agenda** (items 1, 2, 4: slot discrimination, newton-r7, slot-binding
 signatures — the classes vendor firmware already executes,
 crash-risk ≈ the firmware's own risk) proceeds **now, best-effort,
 unattended-friendly**: an accidental crash pauses the session and
-resumes when the device returns (human power-cycle).
+resumes when the device returns (human power-cycle). Campaign harness:
+**`tools/probe_campaign.py`** — agenda builder (949 probes: 77 pending
+slots × 12 seeds + newton d6 controls/d7 vectors + sanity), append-only
+JSONL journal (`docs/kernels/probe_journal.jsonl`) making every
+completed probe resumable, crash-pause = record + stop (exit 3), crash
+lines re-run after power-cycle, `--report` aggregates slot verdicts +
+newton raw records. Offline selftest proves agenda, classification,
+resume and crash-pause without a device:
+`python3 tools/probe_campaign.py --selftest`.
 The **crashy agenda** — probing not-yet-decoded encodings, parallel-
 form/unit-combination experiments, anything beyond the firmware's
 executed footprint — stays **gated** until the crash-recovery
