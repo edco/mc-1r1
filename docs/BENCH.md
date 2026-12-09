@@ -113,3 +113,56 @@ Report shape (raw; classification is the offline fit session):
 - lift: 23 tag sets × 12 seeds = 276 rows, including the 10
   bank-region read specs (rows carry `read_off`/`read_words`).
 - No quarantine entries (no crashes).
+
+## 2026-12-09 — step 4: panel P1–P5 readout — NOT RUN (tooling gap, recorded)
+
+The session handoff cites a "panel-table readout procedure in the
+task_G8_3 panel section"; **no such section exists** in `task_G8_3.md`
+(only open item 5.5, one line: "Panel P1–P5 substrate rows ride the
+same session"). The P1–P5 tickets (`docs/PANEL_PROTOCOL.md` §6) are
+probe-gated and all need device-side capability that the flashed
+build does not have:
+- **P1** (kind-0 note gate) / **P2** (kind-0xA): observation requires
+  the counted drop counter (G8.4 req. 2) — not implemented; kinds 0
+  and 0xA are unmodelled in `panel.rs` (silently dropped, invisible).
+- **P3** (Record-A boot packet): panel.rs has **no SysEx collector**
+  (PANEL_PROTOCOL §5, census finding 4) — the 10-byte packet cannot
+  be captured, so its semantics can't be read out.
+- **P4** (physical ID walk): panel events flow Ch4 → `panel.rs` →
+  UI (`app.rs:193-198`); **no console panel-event trace exists**, so
+  a button/pad walk produces no readable record.
+- **P5** (`[PROJECT]`-held sampling window): needs boot-path
+  instrumentation (G7.4); none exists.
+No safe readout was invented on the bench (no invented agenda).
+Unblocks with the G8.4 panel.rs items; P4 additionally needs a
+console trace command.
+
+## 2026-12-09 — step 5: slave-reset characterization (open item 4) — partial answer
+
+Question (G8_3 crash-recovery trio (c)): can Core 0's **FCxx
+services** reset/respawn a hung DSP slave without power-cycle?
+- The term "FCxx" exists only in the task text; the census docs
+  define no FCxx service table. FCxx = **vendor App1 kernel
+  services**, and the flashed bench image is mc-1r1 (vendor App1 is
+  not loaded) — FCxx is **unreachable on this bench**; exercising
+  it would require booting stock vendor fw and poking vendor
+  services = outside the safe agenda (not attempted).
+- What IS VERIFIED at scale on this bench: the mc-1r1 probe context
+  performs a **stop → restore PRG4 → run** cycle of the DSP4 program
+  slot (ctl_run `0x4110_8310`, `core1/src/main.rs` probe handler)
+  once per probe — 1,225 successful software re-spawns with zero
+  power-cycles, across ~2,500 program swaps including exemplar
+  multi-instruction programs. For "probe-window" faults (the probe
+  program itself), software respawn **is** the normal path and works.
+- Not answered: whether that stop path (or any service) recovers a
+  genuinely *hung* slave (bus-locked / runaway in vendor program
+  space). Deliberately constructing a hang is crashy agenda (gated
+  until recovery trio (a)+(b) exists). Suggested next-step design
+  (safe-agenda framing) for a follow-up: passive reads of the
+  control-block run/status cells (`0x4110_4000 + chan*0x1000`
+  window, open item 4.4) around forced stop transitions, then a
+  one-shot controlled-hang test only after (a) the N-failure latch
+  or (b) rig power automation exists.
+**Verdict: FCxx-on-mc-1r1 = N/A (services absent); probe-slot respawn = VERIFIED;
+hung-slave recovery = OPEN (blocked on recovery trio, as designed).**
+Crashy agenda stays gated.
