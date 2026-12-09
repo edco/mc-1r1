@@ -327,6 +327,25 @@ lint clean.
   (dspsched's S1 caps 3/3 are not this core's law; bad_forms.txt is the
   S1 FUSE law and is off for this core, its pairs re-assemble and run).
 
+- **2026-12-09, lift ladder rung 2 DONE (capacity pre-flight).**
+  `tools/lift32_preflight.py`: a 14-slot straight-line stub in the s1cc
+  subset with the vendor's op mix (mul/add/sub + wrapping accumulates +
+  products-summed + compare-gated update, 6 loads / 3 stores per slot,
+  cross-slot window chains so -O cannot DCE) passes the full authoring
+  pipeline (rustc -> s1cc prof/lower -> dspsched -> asm): **112 VLIW
+  instructions, 522 halfwords — no hard wall at 80-instruction scale,
+  program-RAM capacity at 3.2%.** Two real constraints recorded for
+  authoring: **(a) s1cc profiling folds branches** — comparisons constant
+  over the profiled scenarios become constants (W909) and branch bodies
+  never taken become 0 (W908): a kernel's gated-conditional structure
+  must depend on swept window values (as in the vendor programs) to
+  survive lowering (`--no-fold-branches` is the profiling knob);
+  **(b) density is the binding constraint**: dspsched's S1 law (3 ops /
+  3 transfers + bank laws) packed the stub at 1.98 units/instruction
+  (vendor: 4-6), inflating the workload to 112 insns — authoring must
+  schedule at this core's proven packing (4 ops / 6 transfers, the
+  rung 1 law) to land at vendor scale.
+
 **Lift ladder (execution order for the G9.3 lift waves; rungs 0-2 are
 offline, independent, and each retires a risk before authoring):**
 - **Rung 0 — DONE 2026-12-09** (contract selftest):
@@ -340,7 +359,7 @@ offline, independent, and each retires a risk before authoring):**
   (glue: words → `asm/disasm.py` unit-lines → `dspsched.schedule()` →
   words → lift_verify 19/19). Acceptance law = `test_sched.py`
   semantics-preservation + goldens.
-- **Rung 2** (capacity pre-flight): synthesize a straight-line stub
+- **Rung 2 — DONE 2026-12-09** (capacity pre-flight): synthesize a straight-line stub
   kernel of the op-class mix (106 A / 31 B / 33 M / 68 Ld / 36 St,
   80 instrs, measured 4-6 units/insn in vendor, max 6 = within
   dspsched caps MAX_OPS 3 + MAX_XFER 3) and push through
