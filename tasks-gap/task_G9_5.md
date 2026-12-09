@@ -221,3 +221,11 @@ device truth.
      `610cb58`): letter-only class entries collide with measured
      classes; promotion of the 120 layout-DB classes + refresh of the
      5 stale suite expectations rides on this grammar step.
+  **Operating rules for these edits (VERIFIED 2026-12-09):**
+  `roland-plugout-reveng/` is its own git repo (HEAD `011b209`, clean);
+  G9.5 asm/ work commits THERE, separately from mc-1r1. Baseline: the
+  asm suite has 5 pre-existing failures on a clean tree (recorded
+  above: 4 mac-confidence + 1 `.class` directive) — do not regress
+  beyond that baseline; refresh those expectations when the promotion
+  lands. The G9.4 handoff's "do not modify reveng" was scoped to the
+  G9.4 session only; G9.5's declared file list includes `asm/`.

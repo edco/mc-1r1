@@ -310,3 +310,29 @@ lint clean.
   idiomatic kernel (dsp/*.rs s1cc subset), compile via build_dsp.py,
   run `lift_verify --words ... --family 32` (acceptance = 19/19
   goldens). Risk: s1cc/dspsched scheduling at 80-instruction scale.
+
+**Lift ladder (execution order for the G9.3 lift waves; rungs 0-2 are
+offline, independent, and each retires a risk before authoring):**
+- **Rung 0** (contract selftest, ~30 lines glue, NOT YET WRITTEN):
+  substitute each segment's window bases from
+  `docs/kernels/lift32_contract.json` (`variable_positions[].stride/base`
+  law) into the SEG_1054 word stream; feed per-instance streams to
+  `lift_verify --words --segs ...` → must reproduce all 19 goldens
+  (re-proves rig + contract + law at word level, no compiler).
+- **Rung 1** (G9.5 scheduler-grammar item): extend dspsched for
+  cond/setflags units, then the vendor-reschedule experiment
+  (glue: words → `asm/disasm.py` unit-lines → `dspsched.schedule()` →
+  words → lift_verify 19/19). Acceptance law = `test_sched.py`
+  semantics-preservation + goldens.
+- **Rung 2** (capacity pre-flight): synthesize a straight-line stub
+  kernel of the op-class mix (106 A / 31 B / 33 M / 68 Ld / 36 St,
+  80 instrs, measured 4-6 units/insn in vendor, max 6 = within
+  dspsched caps MAX_OPS 3 + MAX_XFER 3) and push through
+  `build_dsp.py` to find s1cc-lowering walls BEFORE authoring.
+- **Rung 3** (authoring): engine kernel in `dsp/`, structure-faithful
+  transcription of `seg1054.rs` first (window bases as literals),
+  idiomatic cleanup after 19/19. **Glue gap:** build_dsp.py emits
+  `core1/src/dsp_gen.rs` arrays, lift_verify wants a hex word file —
+  extract/add a `--words` output (small, name it in the commit).
+- **Rung 4** (waves): Mid-Side Delay (adds X28/Tap delay-bank timing
+  laws), then the 56 narrowed families as panel P1-P5 data lands.
