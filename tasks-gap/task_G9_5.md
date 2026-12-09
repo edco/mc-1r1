@@ -204,3 +204,20 @@ device truth.
   (G8.3 item 5). Reveng suite carries 5 pre-existing failures (stale
   expectations: 4 mac-confidence, 1 .class-directive) — refresh with the
   promotion.
+- **2026-12-09, scope addition: scheduler-grammar increments (from the
+  lift-loop risk analysis, KERNELS.md §Lift loop).** Two toolchain
+  substrate gaps gate the G9.3 lift loop and belong to this task
+  (files: `roland-plugout-reveng/asm/`):
+  1. **dspsched cond/setflags units.** `dspsched.py:90` OPS repertoire +
+     the barrier law (`dspsched.py:21`) serialize any condition/flag —
+     the vendor programs' gated-parallel structure (e.g. seg1054: 17
+     conds, 14 `A+B+Xflag` parallel instructions) is unrepresentable.
+     Extension is self-proving offline: disassemble a vendor program to
+     unit lines, reschedule with the extended scheduler, replay its 19
+     family goldens (acceptance law of `test_sched.py`). Semantics
+     source: `program.rs` bit-exact interpreter (`Cond` :207,
+     `Xflag` :378) + 19 decoded instances cross-validating.
+  2. **Mask-aware isa.json class entries** (item-2 promotion law,
+     `610cb58`): letter-only class entries collide with measured
+     classes; promotion of the 120 layout-DB classes + refresh of the
+     5 stale suite expectations rides on this grammar step.
