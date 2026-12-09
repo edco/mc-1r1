@@ -139,9 +139,9 @@ the C core (`dspcore.{h,c}` / `dspref.Machine`) is a silicon-validated RE
 model of the vendor DSP interpreter, scoped to the vendor firmware's ISA
 footprint; knowledge enters it only by **probe → fit → check**, and
 additions are on equal footing with what's already there. Everything
-below is one **batched DspProbe session** (crash-pause protocol), not a
-set of separate blockers — it is the mechanism by which the model grows,
-and it closes the entire G9.3 mass-port tail:
+below is one **batched DspProbe agenda** (execution mode below), not a
+set of separate blockers — it is the mechanism by which the model
+grows, and it closes the entire G9.3 mass-port tail:
 
 1. **A/B slot semantics for 58 `?`-ambiguous + 17 unprobed classes**
    (multi-seed monomial fitting, `probe_g9_5.py`; records →
@@ -150,7 +150,7 @@ and it closes the entire G9.3 mass-port tail:
    `0.07470703125` store-divergence signature).
 2. **newton `rD` at d=7 semantics** — the model currently refuses
    (`dspcore.h:323`); measure the r7/r8 pair behavior, extend
-   `dspcore.h` + `dsp-model/src/program.rs` → goldenes **19 segments**
+   `dspcore.h` + `dsp-model/src/program.rs` → golden the **19 segments**
    (712–730).
 3. **`0x001F` golden-walker split law** (span-walk vs size-bound
    execution, G8.3-adjacent open item 4 sizing rows) → closes the
@@ -164,6 +164,45 @@ and it closes the entire G9.3 mass-port tail:
 Acceptance per batch item: probe record + `dspcore.h`/isa.json diff +
 golden regeneration + `make test` green (the 1,511 existing bit-exact
 replays are the regression net) + `roundtrip_census.py` re-run.
+
+**End-state goal (pinned 2026-12-09):** every class in the
+vendor-firmware ISA footprint reaches the top of the isa.json ladder —
+**`measured`** (confirmed by BMC probes, citations in
+`g9_5_probes.json`) or **`exact`** (ground truth recovered from
+Roland's code; probes can never yield `exact`, only `measured`).
+No `raw`, `inferred`, or `fitted` class remains as a terminal state:
+a layout fit is an `inferred` way-station, the device probe is what
+promotes it. `dsp_check != 0` variants are measured over their probed
+input domain (the same evidentiary standard every existing `measured`
+class uses — no claim beyond the fit's domain).
+
+**Execution mode (remote bench, 2026-12-09):** the device is
+remote-operated. Probing the **known-decoded, single-instruction
+agenda** (items 1, 2, 4: slot discrimination, newton-r7, slot-binding
+signatures — the classes vendor firmware already executes,
+crash-risk ≈ the firmware's own risk) proceeds **now, best-effort,
+unattended-friendly**: an accidental crash pauses the session and
+resumes when the device returns (human power-cycle).
+The **crashy agenda** — probing not-yet-decoded encodings, parallel-
+form/unit-combination experiments, anything beyond the firmware's
+executed footprint — stays **gated** until the crash-recovery
+capability below exists, and is NOT part of the current intent.
+
+**Crash-recovery capability (DEFERRED, not scheduled):** the goal is
+probe sessions that survive a DSP hang without anyone at the device:
+(a) the G9.4 **N-failure recovery latch** (device: auto-latch to
+flashed vendor boot after N failed MC-1R1 boots; user gesture
+re-arms — a bad self-inflicted image then self-recovers to a bootable
+floor); (b) **rig automation** (host: controllable power — PDU/USB
+relay — + console-heartbeat watchdog + scripted cycle-and-resume from
+the recorded probe position; boot-level recovery is already VERIFIED
+clean, BOOT.md §7, so the missing pieces are detection + power +
+resume); (c) **DSP slave-reset characterization** (open item 4:
+whether Core 0's FCxx services can reset/respawn a hung slave DSP
+without full power-cycle — if yes, most probe crashes recover in
+software and (b) is only the fallback). Until (a)+(b) land, the
+crash-pause protocol means literal pause-until-human for crashy
+probes, and best-effort for safe ones.
 
 ## Acceptance gates
 

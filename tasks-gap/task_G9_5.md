@@ -171,3 +171,21 @@ device truth.
   ids (id/pkt_vma/chan). The 301-era window laws (838-HW unit,
   window-tail chain) derive from the bogus scan5 walk and need
   re-derivation from `ProgListEnt` sizes.
+- **2026-12-09, device-semantics end-state pinned.** Intent: every
+  firmware-footprint class reaches **`measured`** on the isa.json ladder
+  (the `exact` rung is only reachable from recovered vendor code —
+  silicon probes certify `measured`, never provenance); `raw`/`inferred`/
+  `fitted` are way-stations, never terminal states. Path: G8.3 open item 5
+  (reference-model growth batch — probe → fit → check, promotions
+  recorded in `g9_5_probes.json` + isa.json status diffs, each item
+  gated by golden regeneration + `make test` + census re-run).
+  Execution mode: the bench is **remote** — safe agenda (single-instruction
+  probes of decoded classes: the 58 `?` slot discrimination, 17 unprobed,
+  newton-r7, slot-binding signatures) probes now, best-effort, an
+  accidental crash pausing the session until a human power-cycles;
+  crashy agenda (undecoded encodings, parallel-form experiments) gated
+  behind the deferred crash-recovery capability (G9.4 latch #3 + rig
+  power/console automation + DSP slave-reset characterization, G8.3
+  open item 4). The `6,298` `dsp_check != 0` variants are measured over
+  their probed input domain — the standard every existing `measured`
+  class already uses.

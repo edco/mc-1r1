@@ -137,3 +137,18 @@ the shipping path assumes nothing.
   plen@+0x44 = 140416, span 0x60+plen+64 = file size 140576. BOOT.md
   §4/§11 updated. Remaining GAPs: validate-dist (#2), recovery latch
   (#3), sha tags (#4), device matrix (#5), boot-release pin review (#6).
+- **2026-12-09, recovery latch (#3) explicitly DEFERRED, with a new
+  consumer.** The bench is remote-operated; the G8.3 open-item-5 probe
+  agenda (instruction characterization toward `measured` for all
+  firmware-footprint classes) runs in best-effort mode: safe
+  single-instruction probes proceed unattended-friendly, a crash pauses
+  until a human power-cycles the device. The crashy agenda (undecoded
+  encodings, parallel-form experiments) stays gated. The unattended
+  probe farm therefore depends on: this latch (#3, device floor after
+  a bad self-inflicted boot) + rig automation (host: PDU/USB-relay
+  power + console watchdog + resume — host-side, tracked with
+  G8.3 open item 5) + DSP slave-reset characterization (G8.3 open
+  item 4). None scheduled; they become P0-adjacent the day the device
+  returns to a physical bench, and #3's acceptance test is exactly the
+  latch law in §7 of BOOT.md (N failed boots → vendor boot; gesture
+  re-arms).
