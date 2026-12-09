@@ -592,11 +592,23 @@ def _agenda2_build():
     for seg, ins in catalog_instances(0x050, 3, limit=1):
         for si in range(NSEED):
             add(f"v2/residue/thru_ecell/s{si}", "B2", ins, 0x10, 8, si)
-            add(f"v2/residue/thru_ecell/e0e/s{si}", "B2", ins, 0xE0E0, 4, si)
+            # E0E0 bank-7 read QUARANTINED 2026-12-10 (VERIFIED rig
+            # poison law): reading the hw-counter cells mutes the DPC4
+            # preload path permanently for the boot (registers read
+            # zero for every later probe; power-cycle restores). The
+            # one observation that armed the law reads 511.875 = the
+            # counter cell value (probe2b_journal e0e/s0). E930 was
+            # §9-safe; E0E0 is the poison region.
     # B3: refusal-family representatives (catalog first instances per family)
     for tag, words in (
             ("f5Y_ff59", [0x2C04, 0x0406, 0x1446, 0xFF59]),
-            ("unitB_ff71", [0x0A02, 0xFF71]),
+            # unitB_ff71 QUARANTINED 2026-12-10 (VERIFIED rig-poison
+            # law, twice: probe2b + probe2 journals): executing
+            # `0a02 ff71` mutes the DPC4 preload path for the whole
+            # boot (every later probe reads zero registers; power-
+            # cycle restores). The family rep is the v1-proven-safe
+            # `8f60` instance (240 catalog uses, run x12 in v1):
+            ("unitB_8f60", [0x2806, 0x454B, 0x8F60, 0x8FE2, 0x0004, 0x20CB]),
             ("xfer_0a80", [0xB809, 0x1ED0, 0x7C0E, 0x0A80, 0x4FE2, 0x0FE4,
                            0x3000, 0x4000, 0xA0B3]),
             ("xfer_0ff0", [0x3E07, 0x0FF0, 0x8FE2, 0x9FE4, 0xAC43, 0x20A8,
