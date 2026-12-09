@@ -235,7 +235,7 @@
  },
  {
   "seg": 51,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 52,
@@ -251,7 +251,7 @@
  },
  {
   "seg": 55,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 56,
@@ -983,71 +983,71 @@
  },
  {
   "seg": 238,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 239,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 240,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 241,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 242,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 243,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 244,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 245,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 246,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 247,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 248,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 249,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 250,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 251,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 252,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 253,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 254,
-  "status": "test-fail: rolled back (not bit-exact)"
+  "status": "probe-bound: rolled back (G8.3 semantics tail)"
  },
  {
   "seg": 255,

@@ -236,3 +236,12 @@ MC-101 silicon via the `DspProbe` rig:
   decode-only; XB5 no syntax). Next: localize the 19 test-fail cluster;
   golden-gen newton-r7; batched G8.3 device session closes probe-bound +
   `0x001F` tails.
+  Follow-up (same day): the 19 "test-fail" segs (51, 55, 238–254) re-run
+  under the orchestrator classify **probe_pending** → probe-bound (shared
+  `0.07470703125` store divergence with the 49–58 cluster: one root cause,
+  the G8.3 slot law). The 19 golden-fail segs (712–730) are **device-only**:
+  the blessed C core refuses to execute newton `rD` units at d=7
+  (`dspcore.h:323`, "newton with r7: no r8") → no blessed-core golden is
+  possible; they join the device-probe batch (DspProbe, G8.3/G9.5 session).
+  Final tail = 30 probe-bound + 19 device-only + 7 `0x001F` deferred, all
+  device-session items. `make test` 1,632 green.

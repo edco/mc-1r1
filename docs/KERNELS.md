@@ -259,9 +259,8 @@ in `docs/kernels/port_report.json`):
 | catalog | status |
 |---|---|
 | **1,511 / 1,567 (96.4%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
-| 11 | **probe-bound**: probe_pending classes only (SEG 49–58, 237, 255, 890 clusters); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
-| 19 | test-fail: replay divergence, non-probe classes — localize next (same trace method as SEG 49: instruction-level C-vs-Rust register + memory-write diff) |
-| 19 | golden-fail: the golden generator raises `newton with r7 (no register r8)` — interpreter tail for A-unit newton on r7 (needs the hidden-page register), generator-side |
+| 30 | **probe-bound**: probe_pending classes only (SEG 49–58, 237–255, 890 — one cluster, shared `0.07470703125` store divergence signature); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
+| 19 | golden-fail = **device-only**: SEG 712–730 carry newton `rD` units with d=7; the blessed C core **refuses to execute them** (`dspcore.h:323` `if (d == 7) return -1; /* newton with r7: no r8 */`) — no blessed-core golden is possible; semantics are device-probe (DspProbe) territory |
 | 7 | deferred: `0x001F`-terminated streams (golden walker split law, probe-bound G8.3) |
 | 6 | (within ported) data-only segments (1461–1471 odd, 223 words, **zero instructions**): nothing to execute, port is the passthrough |
 
