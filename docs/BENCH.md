@@ -166,3 +166,40 @@ services** reset/respawn a hung DSP slave without power-cycle?
 **Verdict: FCxx-on-mc-1r1 = N/A (services absent); probe-slot respawn = VERIFIED;
 hung-slave recovery = OPEN (blocked on recovery trio, as designed).**
 Crashy agenda stays gated.
+
+---
+
+## Bench session 2026-12-10 — probes v2 (design + execution)
+
+### Rig-decay law (VERIFIED, mid-session)
+
+After the v1 campaign (1,225) plus the v2 B0 gate probes on the SAME
+boot (~2.2 h uptime, ~6.2k probes), the DPC4 preload path went
+permanently muted: `poke 41124000 …` lands and reads back on the ARM
+side, but DSP4's bank-5 mirror of `A000..A007` reads **zero on every
+probe** (all registers zero; `0902 3c01` → r3 = 0 forever). Console
+`reboot` (core0 `mc-101-boot` reboot) does NOT restore it — same boot
+of the DSP silicon. A full **power-cycle** (user, 2026-12-10) restores
+the path fully: 12/12 consecutive probes bit-exact (r3 = +0.75).
+
+Law: **rig validity requires a power-cycle, not a console reboot**,
+after long probe sessions; the first probe of a fresh boot is still
+the one-shot `cold_boot_init` (absorb + re-poke as before).
+
+Evidence: the first v2 campaign run (`probe2_journal.jsonl`, 4,981
+rows, committed verbatim, append-only untouched) IS the decay record:
+its rows read zero from seed 1 onward (the seed-0 first probe after
+each `set_regs` reads partially live — the decay boundary pattern).
+It is rig-state evidence, not valid v2 observations; the clean
+campaign runs on `probe2b_journal.jsonl` (fresh journal; the decayed
+journal is never edited).
+
+### B0 gate (pre-registered expectation: hang; observed: inert)
+
+`1903 d442 e483` (fused `max|max`, S1-forbidden form) **ran and
+answered, inert**: all registers = seed values; the model predicts
+r5/r6 writes → MISMATCH. The S1 "forbidden forms hang the DSP"
+reading does NOT transfer to MC-101 DSP4 (`S1-RE-DIVERGENCE`,
+inert-on-silicon). No crash occurred, no power-cycle was requested by
+the gate, and the bad-forms battery converted to a safe 12-seed
+sweep (crash-pause law armed as ever).
