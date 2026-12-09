@@ -293,3 +293,35 @@ readback build).
   `inactive` result (above). Minor: register-region cell `0x110`
   (via alias `read_off 0x910`) reads the r7 mirror — register-area
   aliasing beyond the documented 0x800 bank law; recorded, no claim.
+
+## Bench session 2026-12-10 (probes v2; raw record `docs/BENCH.md`)
+
+Safe agenda + B0 gate (user-consented); design with pre-registered
+expectations committed pre-bench (`docs/kernels/probes_v2_design.md`).
+Clean campaign probe2c: **4,969/4,969 probes, 0 crashes** (journals +
+reports committed; two rig-poisoned journals kept verbatim as evidence).
+
+- **Open item 5 (reference-model growth) — material delivered, fit
+  session owns promotion:** the campaign's dominant structure is a new
+  silicon law candidate — **r5/r7 are load-result shadow registers**
+  (12/12 on every law probe; ~2/3 of all mismatch words; the model has
+  no such registers). This unifies last session's "minor
+  contradiction" (the `0x910` → r7-mirror read): same law, now
+  VERIFIED systematically. B1 slot-v2 refutes the layout-DB A-write
+  predictions (53/77 keep r3, 15/77 write zero); F3 seeded-instance
+  write signatures + B2 residue rows + B3 refusal-family reps recorded
+  raw as the fitting corpus; `0x1e0/len3` runs where the model refuses
+  (device defines). **Fitted `bic` semantics bit-exact 12/12 → the
+  first `fitted → measured` promotion candidate.**
+- **S1-law scorecard (falsifiable, pre-registered):** LAT2=0
+  CONFIRMED; bank-0 0x800-repeat alias CONFIRMED (0x400-wrap N/A);
+  fused-`ldidx` second-word law DIVERGES; forbidden-forms-hang law
+  DIVERGES (all 17 gate+sweep vectors run, `max|max` inert;
+  `mac_c1_any` matches the model 12/12).
+- **Rig law (VERIFIED, twice):** `0a02 ff71` (unit-B "no visible
+  effect" rep) **poisons the DPC4 preload path for the boot** —
+  post-probe observations read zero registers; power-cycle restores;
+  console reboot does not. The `ff71` "no visible effect" semantics
+  reading is REFUTED on silicon — evidence for the fit session's
+  refusal-census families (measured census: 4,045 refused of 121,002
+  catalog insns; handoff's 6,298 = reconciliation item).

@@ -451,3 +451,63 @@ device truth.
     `.git/HEAD` — the `rerun-if-changed` trigger); the dist footer
     tag stays authoritative. Bench fix: `touch .git/HEAD` before
     packaging; follow-up: fix the trigger.
+
+- **2026-12-10, probes v2 bench session (design + execution; fit NOT
+  in this session).** Design + harness committed pre-bench (mc-1r1
+  `36a4b48`): `docs/kernels/probes_v2_design.md` (v1 diagnosis: all 77
+  probed rows sit on template-letter **A** inside the unit prefix and
+  were observed register-window-only with unseeded inputs — 58 inert =
+  r3 unchanged every seed, 18 `?` = r3 written exactly 0.0; v2 fixes =
+  seeded input cells via the `st r0..r3 -> [0790..0793]` preamble,
+  bank-region readback, full r0..r7) with **pre-registered**
+  expectations for batteries B0–B5 + law probes L1–L7; expectations
+  generated mechanically by `dspref.Machine` simulating the full rig
+  program, compared as exact IEEE-32 words.
+  - **Rig laws VERIFIED mid-session** (`docs/BENCH.md` 2026-12-10):
+    **rig-poison law** — executing `0a02 ff71` (the unit-B
+    "no-visible-effect" family rep, 1,106 catalog uses) mutes the
+    DPC4 preload path for the whole boot (every later probe reads zero
+    registers; ARM pokes still land); identical death point in two
+    fresh boots; console `reboot` does NOT restore, a full
+    **power-cycle** fully does. The `ff71` "no visible effect" reading
+    is REFUTED on MC-101 (it behaves as the OS program-start form).
+    Quarantined at build time; family rep = the v1-proven-safe `8f60`.
+    `E0E0` bank reads quarantined as a precaution. Stage-cap law:
+    core1 silently truncates staged programs at **32 words** — the
+    harness refuses longer probes at build.
+  - **B0 respawn gate:** the pre-registered expectation was *hang*
+    (S1 law); fused `max|max` `1903 d442 e483` **ran INERT** (answered;
+    all registers = seed values) — `S1-RE-DIVERGENCE` (inert-on-silicon
+    reading), no crash occurred, and the bad-forms battery L7 converted
+    from crashy-gated to a safe 12-seed sweep.
+  - **Clean campaign probe2c: 4,969/4,969 probes, 0 crashes, 4,964
+    live rows** (journal `probe2c_journal.jsonl` + report, committed
+    verbatim; the two decayed journals committed as rig-state evidence,
+    append-only law held). Raw verdicts 1 match / 413 mismatch over
+    415 probe sets; the structure (BENCH.md §"Clean v2 campaign"):
+    **r5/r7 = load-result shadow registers** (VERIFIED 12/12 on every
+    law probe; ~2/3 of all mismatch words sit at indices 5/7 — the
+    reference model has no such registers: the headline model gap);
+    **LAT2 = 0 CONFIRMED** (fresh-load→consumer at distance 1, 12/12
+    bit-exact); **bank-0 0x800-repeat alias CONFIRMED** on the
+    store/load path (S1 0x400-wrap does NOT apply); **fused
+    `ldidx` pair = S1-RE-DIVERGENCE** (loads give distinct values; the
+    S1 "both = second" signature does not transfer); **all 16
+    bad-form groups RUN with visible writes, no hangs**
+    (S1-RE-DIVERGENCE, gate row included) with **`mac_c1_any` = MATCH
+    12/12** (mac-exact path on silicon); **B1 slot v2: 53/77 F1 rows
+    KEEP r3, 15/77 write ZERO, 1 B-law row** — layout-DB A-write
+    predictions REFUTED as writes (model over-predicts), F3 seeded
+    catalog-instance write signatures recorded raw (the fit material;
+    34 rows full-match); **`0x1e0/len3` runs 12/12 where the model
+    refuses undecodable** (device defines, raw recorded); **B3 refusal
+    family reps all run** (5/5 answer; 17/60 rows are r5-shadow-only
+    mismatches); **B5 fitted `bic` semantics match r3 12/12** —
+    `fitted → measured` promotion candidate.
+  - Refusal census measured this session: **4,045 refused of 121,002
+    catalog insns** via `dspref.check` (noop_w 0xFF70; families:
+    unit-B-no-effect 2,130, transfer-mode 1,849, f5Y 34, undecodable
+    16, X9bY-skippable 16) — the handoff's 6,298 figure is a
+    census-aggregation reconciliation item for the fit session.
+  - **The fit session (fit/promotion from this material) is the next
+    step; nothing was promoted here.**
