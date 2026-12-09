@@ -238,3 +238,18 @@ probes, and best-effort for safe ones.
       `dspcore.h`/isa.json extended on equal footing, goldens regenerated,
       `make test` + census re-run green — mass-port tail (30 probe-bound +
       19 model-gap + 7 deferred) fully closed.
+- **2026-12-09, agenda expansion — lift prerequisites folded into the
+  campaign** (`tools/probe_campaign.py`, selftest green, agenda 949 ->
+  **1,105**): 156 new probes = 9 vendor-exemplar instructions × 12 seeds
+  (Thru E-cell `0x050` [0a02 8ee0]; amp 0x440/0x320/0x0d0 from seg1054;
+  Mid-Side Delay true raw classes **0x6f0/0x0e8/0x446/0x58a/0x5c6**
+  [labels recomputed from header words — the quick screen's 0x400/0x60f/
+  0x005 were last-token artifacts] from seg807) + 48 param-mode-sweep
+  probes (AB pattern, mode field bits 4-5 swept). All exemplars are
+  single instructions executed by vendor FX segments (safe agenda);
+  records land as `lift_raw` in the report for the fit step. One device
+  session now covers: slot discrimination (77 slots), newton d7, slot
+  binding, E-cell, amp classes, Mid-Side classes, mode law. Known read-
+  back gap: E-bank cell effects are not register-visible — `dspprobe`
+  bank-readback capability = pending item before that probe is
+  meaningful.
