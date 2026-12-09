@@ -85,3 +85,31 @@ via crash-pause in the worst case).
 | span guard | `dspprobe c1f4 9` | `ERR dspprobe span` | **VERIFIED** |
 | bank-0 alias band (`read_off ≥ 0x800`) | `read_off 0x810 8` vs `0x010 8` after identical probe | **bit-identical** pairs (alias = same scratch cells) | **VERIFIED** (HYPOTHESIS resolved: 0x800-repeat normalization law holds on silicon) |
 | (observation) | `read_off 0x910 4` (→ cell `0x110`, never stored) | all pairs `bd800000/90000000` (= r7 IEEE) | recorded, no claim — register-region aliasing at the 0x100 stride; fit-step question |
+
+## 2026-12-09 — step 3: probe campaign (1,225 probes)
+
+Run: `python3 tools/probe_campaign.py --run` on fw `sha bb8ac29`.
+- **Result: 1,225/1,225 done, 0 crash lines, exit 0.** Journal
+  `docs/kernels/probe_journal.jsonl` (1,225 lines), report
+  `docs/kernels/probe_campaign_report.json`.
+- Resume law exercised on silicon: the first runner process was
+  killed by a **host-side** 120 s shell timeout at the seed-10/11
+  boundary (journal intact at 1,123 lines); rerunning the same command
+  resumed exactly at seed 11 and finished (102 probes). No probe was
+  re-run; journal append-only law held. (Not a device crash; no
+  power-cycle needed.)
+- Sanity gate (probe 1 of seed 0) passed on the live device; the
+  §9-verified transport law carried the whole run.
+
+Report shape (raw; classification is the offline fit session):
+- ab: all 77 pending slots have 12/12 seeds — **1 slot B
+  (`0x450/slot3`), 18 slots `?`, 58 slots classified `inactive`**
+  (recorded observation: the `0x3CC1` in-slot pattern read inert at
+  the `0x13` r3 read for most pending slots across all seeds —
+  fit-step must say whether that means non-slot, inert unit, or
+  read-window mismatch; the `13 2` backward-compat rows above show
+  the window is correct for classes with recorded history).
+- newton: d6 + d7 × 12 seeds recorded (2 sets, 24 vectors).
+- lift: 23 tag sets × 12 seeds = 276 rows, including the 10
+  bank-region read specs (rows carry `read_off`/`read_words`).
+- No quarantine entries (no crashes).
