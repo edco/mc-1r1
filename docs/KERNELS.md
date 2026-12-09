@@ -149,6 +149,26 @@ kernel, window bases as per-instance literals, replay must hit all 19
 goldens bit-exact. Open engineering risk: s1cc/dspsched capacity for an
 80-instruction multi-unit program (untested at this size).
 
+**Ladder status (2026-12-09):** rungs 0-2 DONE (contract selftest 19/19,
+vendor reschedule 19/19 bit-exact, capacity pre-flight at 80-insn scale).
+Rung 3's build glue is in: per-instance window bases, the 4/6 packing
+law, `--no-fold-branches` and the hex word-file output, driven by
+
+    python3 tools/lift32_gtr_amp.py --walls        # construct/wall inventory
+    python3 tools/lift32_gtr_amp.py --smoke        # glue selftest (window law on a listing)
+    python3 tools/lift32_gtr_amp.py --accept       # compile 19 + replay 19 + remove
+
+Authoring the engine kernel is stopped at three measured walls, recorded
+in `tasks-gap/task_G9_3.md` (2026-12-09 entry): s1cc scales every float
+static by `p2ceil(max|range|)` so 34 of the 60 recorded window cells
+cannot be raw words; 11 vendor instructions carry undecoded classes
+(0x0440/0x0320/0x00d0); and the replay pins r0..r7 + flags per sample.
+The next moves are toolchain items (raw-cell state representation,
+RAW-class probe + encoder), not kernel source. The glue itself is
+self-tested: `python3 tools/lift32_gtr_amp.py --smoke` compiles a
+scale-1.0 kernel per instance and checks the window law on the scheduled
+listing (PASS).
+
 ## Open items
 
 1. Slot binding probe (G8.3): assign one type per family, trace

@@ -346,6 +346,54 @@ lint clean.
   schedule at this core's proven packing (4 ops / 6 transfers, the
   rung 1 law) to land at vendor scale.
 
+- **2026-12-09, lift ladder rung 3: build glue DONE, authoring STOPPED at
+  three measured walls (0/19 goldens through the compile path).**
+  **Glue landed** (`tools/build_dsp.py`, `tools/lift32_gtr_amp.py`):
+  per-instance window-base mapping (verified at inst 3: `{P:dpc:1}` →
+  `c231` = 0xc1f4+0x14·3+1, `S0`/`S7` → `01ac`/`01b3` = 0x80+0x64·3+{0,7},
+  `MI*`/`MO*` → 0x2030+4·inst, `{OUT}` pair → 0x2032/33+4·inst),
+  per-spec packing law (4 ops / 6 transfers, `Ins.bad_forms = False` —
+  the rung 1 law), `--no-fold-branches` pass-through to `s1cc lower`, and
+  `write_words` (4-hex-digit stream = the `lift_verify --words` format,
+  the length-header law splits it per instruction). Driver:
+  `python3 tools/lift32_gtr_amp.py --walls | --smoke | --inst I | --accept`
+  (`--smoke` = glue selftest: PASS at inst 3 — param `c231`, state
+  `01ac`/`01b3`, bank-1 cells `203c`-`203f`).
+  **Wall 1 (decisive, toolchain): s1cc's state words are scaled, the
+  vendor's window cells are raw.** `chooseStateReps`
+  (`sdk/s1cc/src/lower.cpp:1936`) gives every DSP-A float static scale
+  `p2ceil(max|range|)`, offset 0 — **scale 1.0 only for max|v| ≤ 1**
+  (register modulus ±512, `lower.cpp:92`), so a load/store of a window
+  cell carries `V = r·s` and writes `value/scale`, not the raw grid word.
+  Measured on golden seg1054 (`--walls`): **34 of its 60 recorded
+  state/window cells have max|v| > 1** and get scaled (o0081 max 666.51 →
+  1024, o0084 319.69 → 512, o0088 46.33 → 64), so their cells cannot
+  reproduce the golden's pinned words. The `|v| ≥ 512` band is not
+  quantized (`program.rs` quant; the golden's 665.33729846470499 carries
+  53 significant bits) — no scale-1.0 representation of it exists under
+  the current law. A raw-cell state representation (forced
+  `.state <i> A 1.0 0.0` for this core) is a reveng toolchain item.
+  **Wall 2: 11 vendor instructions carry undecoded word classes**
+  (0x0440 / 0x0320 / 0x00d0, kept verbatim by `asm/disasm.py`, e.g.
+  `raw 0c8b 4d8b 8f60 cf60 3fe4 9000 d004 00aa`); the mac coefficient-mode
+  semantics are unmeasured (vol2 `instruction_set_reference.md:692`), and
+  no s1cc source construct emits them — G9.5 class probes + encoder work.
+  **Wall 3: the rig pins r0..r7 and flags at every sample**
+  (`dsp-model/tests/program.rs` replay: outputs + registers + flags by
+  exact bit pattern), so acceptance needs the vendor's per-sample register
+  allocation, not semantic equivalence; rung 1 proves the *scheduling*
+  laws preserve semantics, and a compiler allocation matching the vendor
+  register-for-register is a strictly harder bar.
+  **Number format (settled by measurement, no authoring impact):** the
+  core is hardware-measured 29-bit-mantissa fixed point (vol2
+  `data_types_arithmetic.md:17,58`); every golden value below 512 sits
+  exactly on its band grid (2⁻³²/2⁻²⁸/2⁻²⁴/2⁻²⁰, 0 of 427 off-grid) and
+  251/442 (56.8%) are not f32-representable — the *model* needs a
+  container wider than f32 (double in the reference core, Q32/int64 as
+  the hardware-faithful alternative), the DSP has no FP format at all.
+  All 26 nonzero immediates of seg1054 are ≤21 significant bits and
+  f32-exact, so the s1cc `float` subset carries them exactly.
+
 **Lift ladder (execution order for the G9.3 lift waves; rungs 0-2 are
 offline, independent, and each retires a risk before authoring):**
 - **Rung 0 — DONE 2026-12-09** (contract selftest):
@@ -364,10 +412,16 @@ offline, independent, and each retires a risk before authoring):**
   80 instrs, measured 4-6 units/insn in vendor, max 6 = within
   dspsched caps MAX_OPS 3 + MAX_XFER 3) and push through
   `build_dsp.py` to find s1cc-lowering walls BEFORE authoring.
-- **Rung 3** (authoring): engine kernel in `dsp/`, structure-faithful
-  transcription of `seg1054.rs` first (window bases as literals),
-  idiomatic cleanup after 19/19. **Glue gap:** build_dsp.py emits
-  `core1/src/dsp_gen.rs` arrays, lift_verify wants a hex word file —
-  extract/add a `--words` output (small, name it in the commit).
+- **Rung 3 — glue DONE 2026-12-09, authoring STOPPED at walls** (see the
+  dated entry above): the per-instance window law, the 4/6 packing law,
+  `--no-fold-branches` and the `--words` output (the `lift_verify`
+  format) are in `tools/build_dsp.py` + `tools/lift32_gtr_amp.py`.
+  Authoring the engine kernel is blocked by three measured walls —
+  s1cc's scaled-word state law (34/60 cells), 11 undecoded vendor word
+  classes, and the replay's per-sample r0..r7/flags pin. Next rung-3
+  moves are toolchain items, not source: a raw-cell state representation
+  in `s1cc` (forced scale 1.0) and the G9.5 probe + encoder work for
+  0x0440 / 0x0320 / 0x00d0. The engine kernel in `dsp/` stays the
+  structure-faithful transcription of `seg1054.rs` when those land.
 - **Rung 4** (waves): Mid-Side Delay (adds X28/Tap delay-bank timing
   laws), then the 56 narrowed families as panel P1-P5 data lands.
