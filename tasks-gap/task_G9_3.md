@@ -261,3 +261,39 @@ MC-101 silicon via the `DspProbe` rig:
   re-derived groups are its search space. Slice-era identities
   (K113=SVF etc.) stay HYPOTHESIS; SVF's type (5 Super Filter) is in
   the open set.
+
+## Session snapshot (end 2026-12-09) — state of the kernel program
+
+Host-side program is **closed to its offline frontier**; everything is
+committed on `mc-1r1` (HEAD after `b70b8f2`), suite green (1,632 tests),
+lint clean.
+
+* **Mass-port:** 1,511/1,567 loader segments bit-exact vs the reference
+  model (96.4%); tail = 30 probe-bound + 19 model-gap + 7 `0x001F`
+  deferred — all device-session items, zero open rig bugs
+  (`633cab7`, `e4ca75f`).
+* **Reference-model law pinned:** the C core is a silicon-validated RE
+  model (scope = vendor-firmware ISA footprint); knowledge enters by
+  probe → fit → check, additions on equal footing; refusals are TODOs
+  (`62fae03`). End-state intent: all firmware-footprint classes reach
+  `measured` (`082813a`).
+* **Round-trip census:** text round-trip 1,561/1,561 byte-identical;
+  per-insn listing status + gap law (18 segs, 5,143 walk-stop insns)
+  (`ebdfff6`).
+* **Frontier items 1–3 done:** probe campaign harness — 949-probe
+  resumable crash-pause-safe agenda (`94b7ea2`); layout DB for all 120
+  inferred classes from 5,160 instances + isa.json letter-collision law
+  (`610cb58`); Wave-A re-derivation 2 verified / 56 narrowed / 33 open,
+  panel binding proven necessary (`b70b8f2`).
+* **Resumption points (both device-gated, G8.3 open item 5):**
+  (a) run `tools/probe_campaign.py --run` on the bench (remote-safe
+  agenda; closes 30 segs + newton-r7 19 segs), (b) panel table readout
+  P1–P5 (authoritative type↔segment binding). Crash-recovery trio
+  (G9.4 latch, rig power automation, DSP slave-reset) DEFERRED by
+  design while the bench is remote.
+* **Remaining pure-offline:** G9.4 residuals (`xtask validate-dist`,
+  git-sha build tags, device matrix, boot pin review); isa.json
+  mask-aware promotion (reveng grammar step, sequenced behind probes);
+  idiomatic-kernel authoring for the 2 VERIFIED-STRUCTURAL families
+  (Guitar Amp Simulator, Mid-Side Delay) as first lifts of the
+  op-table→kernel loop.
