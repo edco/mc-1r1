@@ -70,7 +70,9 @@ device truth.
    asm table (the asm table is listing-only; the core is the oracle,
    KERNELS.md §Port harness).
 4. **Verification per class** — single-instruction goldens through
-   `test_core.one_instruction` (the blessed device-verified harness) +
+   `test_core.one_instruction` (harness over the silicon-validated
+   reference model; additions enter it by probe → fit → check, on equal
+   footing — KERNELS.md §Port harness) +
    program goldens for the recovered programs; then re-run the portability
    census. Start with class `0x45c` → unlocks K098 (wave-A LFO family).
 5. **Housekeeping (program-wide precondition for mass porting):** repos exist (`mc-1r1`, `mc-101-re`,

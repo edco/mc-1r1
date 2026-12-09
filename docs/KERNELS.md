@@ -177,11 +177,25 @@ G8.3 probe).
 
 ## Port harness (G9.3 step-2 foundation, 2026-12-08)
 
+**Reference-model law (pinned 2026-12-09).** All goldens come from the
+reference model: the C core (`roland-plugout-reveng/examples/from_scratch/
+emu/dspcore.{h,c}`, driven as `dspref.Machine`) — a **reverse-engineered
+model of the vendor DSP interpreter, validated by measurement against BMC
+silicon**, not vendor source. Its scope is the ISA footprint of the
+specific Roland firmware it was tested against — precisely the domain our
+kernel ports live in. Knowledge enters it only by that same route:
+probe → fit → check. **Additions are on equal footing with everything
+already there**; a class's provenance *is* its probe record
+(`g9_5_probes.json`) + isa.json status. Where the model refuses
+(`dsp_check != 0`, `dspcore.c:116` newton-r7), that is a TODO for the
+device session, not a wall: measure on BMC, extend `dspcore.h`, goldens
+follow. Phrases like "blessed core" mean exactly this and nothing more.
+
 `dsp-model/` = host-tested crate: a bit-exact Rust model of the DSP
 arithmetic (RAW format, quant grid, and 14 unit ops) validated against
-**28,000 golden vectors** generated through the vendor's blessed
+**28,000 golden vectors** generated through the reference model's
 single-instruction harness (`test_core.one_instruction` = full chain
-sample on a one-instruction program; device-verified core). Regenerate:
+sample on a one-instruction program; silicon-validated core). Regenerate:
 `python3 tools/gen_golden.py dsp-model/golden 2000` (needs
 `roland-plugout-reveng/examples/from_scratch/emu`). Wired into `make test`.
 
@@ -260,7 +274,7 @@ in `docs/kernels/port_report.json`):
 |---|---|
 | **1,511 / 1,567 (96.4%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
 | 30 | **probe-bound**: probe_pending classes only (SEG 49–58, 237–255, 890 — one cluster, shared `0.07470703125` store divergence signature); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
-| 19 | golden-fail = **device-only**: SEG 712–730 carry newton `rD` units with d=7; the blessed C core **refuses to execute them** (`dspcore.h:323` `if (d == 7) return -1; /* newton with r7: no r8 */`) — no blessed-core golden is possible; semantics are device-probe (DspProbe) territory |
+| 19 | golden-fail = **model-gap**: SEG 712–730 carry newton `rD` units with d=7; the reference model **refuses to execute them** (`dspcore.h:323` `if (d == 7) return -1; /* newton with r7: no r8 */`) — no golden is possible until the model is extended; semantics come from BMC probes (DspProbe, G8.3), `dspcore.h` then implements them on equal footing |
 | 7 | deferred: `0x001F`-terminated streams (golden walker split law, probe-bound G8.3) |
 | 6 | (within ported) data-only segments (1461–1471 odd, 223 words, **zero instructions**): nothing to execute, port is the passthrough |
 

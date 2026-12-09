@@ -132,6 +132,39 @@ VERIFIED/PROBED/INFERRED tag:
    forbidden. Probes that write MMIO always state the recovery address/step
    in the probe log header before the write.
 
+## Open item 5 — DSP reference-model growth batch (added 2026-12-09)
+
+Per the **reference-model law** (`mc-1r1/docs/KERNELS.md` §Port harness):
+the C core (`dspcore.{h,c}` / `dspref.Machine`) is a silicon-validated RE
+model of the vendor DSP interpreter, scoped to the vendor firmware's ISA
+footprint; knowledge enters it only by **probe → fit → check**, and
+additions are on equal footing with what's already there. Everything
+below is one **batched DspProbe session** (crash-pause protocol), not a
+set of separate blockers — it is the mechanism by which the model grows,
+and it closes the entire G9.3 mass-port tail:
+
+1. **A/B slot semantics for 58 `?`-ambiguous + 17 unprobed classes**
+   (multi-seed monomial fitting, `probe_g9_5.py`; records →
+   `g9_5_probes.json`, isa.json status → `measured`) → closes the
+   **30 probe-bound segments** (49–58, 237–255, 890; shared
+   `0.07470703125` store-divergence signature).
+2. **newton `rD` at d=7 semantics** — the model currently refuses
+   (`dspcore.h:323`); measure the r7/r8 pair behavior, extend
+   `dspcore.h` + `dsp-model/src/program.rs` → goldenes **19 segments**
+   (712–730).
+3. **`0x001F` golden-walker split law** (span-walk vs size-bound
+   execution, G8.3-adjacent open item 4 sizing rows) → closes the
+   **7 deferred segments** (1–4, 25, 28, 42; incl. SEG 3's 4,781-insn
+   walk-stop gap).
+4. **Kernel slot-binding signatures** for scheduler legality: dspsched
+   placement of inferred-class units (feeds generative compilation,
+   G9.3 stage 3).
+5. Panel P1–P5 substrate rows (open item 4) ride the same session.
+
+Acceptance per batch item: probe record + `dspcore.h`/isa.json diff +
+golden regeneration + `make test` green (the 1,511 existing bit-exact
+replays are the regression net) + `roundtrip_census.py` re-run.
+
 ## Acceptance gates
 
 - [ ] Docs: `mmio_register_map.md` gains a BMC DSP section covering
@@ -154,3 +187,7 @@ VERIFIED/PROBED/INFERRED tag:
 - [ ] Every new claim in `AUDIO_AND_DSP.md` cites a census address or a probe
       log; `INFERRED` entries are explicitly flagged where a `G*` task depends
       on them (no silent assumptions).
+- [ ] Reference-model growth batch (open item 5): probe records filed,
+      `dspcore.h`/isa.json extended on equal footing, goldens regenerated,
+      `make test` + census re-run green — mass-port tail (30 probe-bound +
+      19 model-gap + 7 deferred) fully closed.
