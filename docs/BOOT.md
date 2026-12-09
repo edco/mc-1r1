@@ -63,10 +63,17 @@ Both must be present + in-bounds, else `"BAD C1A TOC"` (main.rs:501).
 Vendor checksum laws (PLAN §2.1): `sum16le` per file, IEEE CRC-32 + 48-byte
 build tag in the footer; mc-1r1 emits all of them (`xtask/src/main.rs:548-560`).
 
-`MC1R1.C1A` = the **compact SD image**: `RPG69_C1A_up.bin` trimmed after
-`sdram1.bin` (512-byte aligned), header + TOC layout unchanged
-(`xtask/src/main.rs:142-148`). mc-101-boot stages at most 5 MiB
-(`C1A_TEMP_MAX`, `0x61A0_0000`, c1a_stub.rs:21-22).
+`MC1R1.C1A` = the **compact SD image**: `RPG69_C1A_up.bin` layout trimmed
+after `sdram1.bin`, 512-byte sector aligned, with a **48-byte build tag
+appended at the end of the file** (provenance only: `parse_and_stage_c1a`
+stages TOC-addressed bytes and ignores trailing bytes, c1a_stub.rs:148-195).
+sum16le law in the compact image: `idm1.bin` covers its padded region up to
+`sdram1.bin` (as in the flash container); `sdram1.bin` covers exactly its
+2-padded payload (the flash container's trailing padding does not exist
+here). No trailer CRC in the compact image (the full container keeps it).
+mc-101-boot stages at most 5 MiB (`C1A_TEMP_MAX`, `0x61A0_0000`,
+c1a_stub.rs:21-22) — validated against by `xtask validate-dist`.
+Builders: `xtask/src/main.rs` (`package_c1a_sd`).
 
 ## 4. SD layout & configuration (VERIFIED, mc-101-boot)
 
@@ -166,26 +173,51 @@ to encode: **never proceed to audio with an unloaded asset set** — census
 check, vendor-equivalent failure display (no audio init) when
 foreign/missing (device gate, G9.4 acceptance).
 
-## 10. Version & build tag
+## 10. Version & build tag (VERIFIED as-built, `xtask`)
 
-Footer carries the 48-byte build tag (both containers, emitted + verified
-by `xtask`, §2/§3); the boot banner is `MC-101 BOOT v0.2`
-(main.rs:208). **GAP:** `make package` should stamp the mc-1r1 git sha into
-the build tags; the Core 0 console banner + DISPLAY version screen read
-them back after handoff (G9.4 acceptance).
+Every MC-1R1 container carries a 48-byte build tag
+`MC1R1-<C0A|C1A> git-<sha> <YYYY-MM-DD>` in its footer (C0A: after the
+trailer CRC; C1A full container: at the tag offset; `MC1R1.C1A` compact
+image: appended at end of file — §3). Tags are stamped by `xtask package`
+(`build_tag()`) and **validated for presence and `MC1R1` prefix** by
+`xtask validate-dist` (G9.4 req. 1, done 2026-12-09). The Core 0 console
+`Ver` command reports the same sha (`env!("MC1R1_GIT_SHA")` from
+`core0/build.rs`), so a device pins to an exact build over one console
+line. **Device gate (G8.2):** the `DISPLAY` version screen showing the
+tag needs the footer delivered past handoff — the C0A footer is **not
+loaded into RAM** by the boot chain (only the payload is streamed to
+`0x6000_0000`), so a footer-tag readout requires an mc-101-boot handoff
+cell (proposed: write the 48-byte C0A tag at an IPC-mbox address,
+companion to `"C1SD"` §5.9); until then the console `sha` line is the
+authoritative version readout.
 
 ## 11. Open items (roll-up of the GAPs above)
 
 1. ~~`MC1R1.C0A` SD image builder in `xtask package`~~ — **done
    2026-12-08**: `xtask` package step now writes `MC1R1.C0A`
    (byte-identical to the verified C0A container, main.rs:136/156-157).
-2. `xtask validate-dist` host validator + negative fixtures (bad CRC,
-   TOC off-by-0x20, oversized, control-word ≠ 0) — G9.4 req. 2.
+2. ~~`xtask validate-dist` host validator + negative fixtures~~ — **done
+   2026-12-09**: `make validate-dist` (`xtask validate-dist`) parses all
+   four dist artifacts with the boot-chain laws (magic, Word-21 = 0,
+   payload ∈ [64, 8 MiB], Word-20 + trailer CRC-32s, load-target words,
+   TOC `+0x20` law, idm1 ≤ 256 KiB / sdram1 ≤ `0x70_0000` / file ≤ 5 MiB,
+   sum16les, build-tag presence). Negative fixtures in `xtask` tests
+   (control ≠ 0, payload-CRC flip, trailer-CRC flip, truncation,
+   oversize, TOC off-by-0x20, empty tag) each fail with a readable
+   message. `make package` runs the validator on its own output.
 3. Recovery latch (N-failure) design + device matrix (G9.4 reqs. 3–4;
-   §7 target rows).
-4. Git-sha build tags + version screens (G9.4 req. 1).
+   §7 target rows) — **deferred 2026-12-09** (task log: needs a physical
+   bench; consumer = the unattended probe farm).
+4. ~~Git-sha build tags + version screens (G9.4 req. 1)~~ — **done
+   2026-12-09 (host/console)**: tags stamped + validated (§10), console
+   `Ver` reports `sha <git-sha>`. DISPLAY-screen readout stays with the
+   mc-101-boot handoff cell (§10) and the G8.2 device gate.
 5. Boot matrix on device: ≥ 6 SD cards, 100 power-on cycles, boot time,
    G8.2 §1 SD-load column (device gates; rig session).
-6. Pin this contract against the mc-101-boot release cited here
-   (`../mc-101-boot`, payload v0.2): file names/paths/flags verified §4–5
-   — review at each boot release.
+6. Pin this contract against the mc-101-boot release cited here —
+   **reviewed 2026-12-09** against `../mc-101-boot` @ `6b94139`
+   ("Initial standalone mc-101-boot repository", payload v0.2): ini law,
+   C0A law (`control@+0x54`, `plen@+0x44`, 8 MiB cap, entry
+   `0x6000_0001`), C1A TOC law (`c1a_stub.rs:148-195`), `"C1SD"` magic,
+   MULTI_FX→MSC gesture all re-verified and match §2–§8 above. Re-review
+   at each boot release.

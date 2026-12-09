@@ -458,7 +458,8 @@ pub(crate) fn dispatch_sysex_cmd(cmd_bytes: &[u8]) {
         }
         Ok(line) => match proto::parse_line(line) {
             proto::Cmd::Ver => {
-                let s = b"MC1R1 core0 v0.3.9";
+                let s = concat!("MC1R1 core0 v0.3.9 sha ", env!("MC1R1_GIT_SHA"));
+                let s = s.as_bytes();
                 reply_ascii[..s.len()].copy_from_slice(s);
                 s.len()
             }
@@ -598,8 +599,9 @@ async fn dispatch(
             let mut s = Sink::new();
             let _ = write!(
                 s,
-                "MC1R1 core0 v{} up {}ms usb {} batt={} led4v={} q0={:08X}/{:08X} q1={:08X}/{:08X}\r\n",
+                "MC1R1 core0 v{} sha {} up {}ms usb {} batt={} led4v={} q0={:08X}/{:08X} q1={:08X}/{:08X}\r\n",
                 env!("CARGO_PKG_VERSION"),
+                env!("MC1R1_GIT_SHA"),
                 time::now_ms(),
                 if usb::is_high_speed() { "HS" } else { "FS" },
                 crate::BATT_ADC.load(Ordering::Relaxed),

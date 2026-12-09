@@ -1,11 +1,14 @@
 HOST_TARGET := $(shell rustc -vV | awk '/^host:/ { print $$2 }')
 
-.PHONY: all package test lint clean
+.PHONY: all package validate-dist test lint clean
 
 all: package
 
 package:
 	cargo run --manifest-path xtask/Cargo.toml --target $(HOST_TARGET) --release
+
+validate-dist:
+	cargo run --manifest-path xtask/Cargo.toml --target $(HOST_TARGET) --release -- validate-dist
 
 test:
 	cargo test --manifest-path xtask/Cargo.toml --target $(HOST_TARGET)

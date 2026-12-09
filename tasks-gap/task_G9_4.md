@@ -95,20 +95,32 @@ the shipping path assumes nothing.
 
 ## Acceptance gates
 
-- [ ] Host: `xtask validate-dist` passes on `make package` output; negative
+- [x] Host: `xtask validate-dist` passes on `make package` output; negative
       fixtures (bad CRC/TOC/size/Word-21) each fail with a readable error.
-- [ ] Host: C1A TOC byte layout matches the vendor containers structurally
+      (2026-12-09: `make validate-dist` over all 4 artifacts + 12 negative
+      fixture tests in `xtask`.)
+- [x] Host: C1A TOC byte layout matches the vendor containers structurally
       (field-by-field diff vs a vendor capture, values obviously ours).
+      (2026-12-09: `test_c1a_toc_structural_match_vs_vendor_capture` diffs
+      header words, TOC self-ref/entry-size/count, names, `idm1` offset
+      `0x1000`, `sdram1` 0x1000-alignment law vs
+      `mc-101-re/vendor/mc101_sys_v182/RPG69_C1A_up.bin`.)
 - [ ] Device: boot matrix — ≥ 6 SD cards (brands/sizes/allocations),
       100 power-on cycles from SD load, boot time recorded; every row in
-      G8.2 §1 extended with the SD-load column.
+      G8.2 §1 extended with the SD-load column. (rig session; host
+      pre-req `validate-dist` now done)
 - [ ] Device: inject each failure (delete file, flip one payload byte,
       truncate mid-file, power-cut at each boot stage) → device always
       recovers to a bootable state (vendor fallback), 10× each.
+      (host-side analog done: every injection class has a failing
+      validator test; device rows pending with recovery latch #3)
 - [ ] Device: console + `DISPLAY` version screen report the MC-1R1 build tag
-      from the container footer.
-- [ ] Doc: `docs/BOOT.md` reviewed against the mc-101-boot project's current
+      from the container footer. (code landed 2026-12-09: git-sha tags in
+      all footers + console `Ver sha <sha>`; DISPLAY readout needs the
+      mc-101-boot footer handoff cell, BOOT.md §10)
+- [x] Doc: `docs/BOOT.md` reviewed against the mc-101-boot project's current
       release (file names/paths/flags pinned, with its version cited).
+      (2026-12-09: `../mc-101-boot` @ `6b94139`, payload v0.2, BOOT.md §11.6)
 
 ## Progress log
 
@@ -137,6 +149,33 @@ the shipping path assumes nothing.
   plen@+0x44 = 140416, span 0x60+plen+64 = file size 140576. BOOT.md
   §4/§11 updated. Remaining GAPs: validate-dist (#2), recovery latch
   (#3), sha tags (#4), device matrix (#5), boot-release pin review (#6).
+- **2026-12-09, GAPs #2 + #4 + #6 closed (host/console); device gates
+  remain.** `xtask validate-dist` (new subcommand; `make validate-dist`)
+  parses all four dist artifacts with the boot-chain consumption laws —
+  C0A: magic, Word-21 control @+0x54 = 0, payload ∈ [64, 8 MiB] ↔
+  file-size, Word-20 + trailer CRC-32, load-target words = `0x6000_0000`;
+  C1A: `"QSPI"` @+0x20 TOC law, `file_off + 0x20` law, exactly
+  `idm1.bin`/`sdram1.bin`, idm1 ≤ 256 KiB, sdram1 ≤ `0x70_0000`, file ≤
+  5 MiB (`C1A_TEMP_MAX`), per-file `sum16le`s, build-tag presence — and
+  `make package` runs it on its own output. 12 negative-fixture tests:
+  control ≠ 0, payload-CRC flip, trailer-CRC flip, mid-file truncation,
+  oversize payload, missing magic, empty tag, TOC off-by-0x20, flipped
+  payload byte, oversized idm1, SD truncation, SD sum16le break (xtask
+  4 → 19 tests; suite 1,632 → 1,647). C1A TOC structural gate closed via
+  field-by-field test vs `mc-101-re/vendor/mc101_sys_v182/RPG69_C1A_up.bin`
+  (layout identical; tags obviously ours). **GAP #4:** `xtask package`
+  stamps `MC1R1-<C0A|C1A> git-<sha> <date>` 48-byte build tags into all
+  footers (C0A trailer, C1A tag offset, compact `MC1R1.C1A` gets a real
+  builder `package_c1a_sd` with its own sum16le regions + trailing tag,
+  BOOT.md §3); Core 0 `build.rs` embeds the same sha, console `Ver`
+  reports `sha <git-sha>` (SysEx-tunnel + CDC-ACM paths). DISPLAY-screen
+  readout from the C0A **footer** needs an mc-101-boot handoff cell (the
+  footer is not loaded into RAM — only the payload streams to
+  `0x6000_0000`); pinned as a device-side follow-up in BOOT.md §10.
+  **GAP #6:** contract re-verified against `../mc-101-boot` @ `6b94139`
+  (payload v0.2) — ini/C0A/C1A/`"C1SD"`/MULTI_FX laws all match
+  BOOT.md §2–§8. Device gates (#3 latch, #5 boot matrix, version-screen
+  probe, failure injection ×10) stay open per the 2026-12-09 deferral.
 - **2026-12-09, recovery latch (#3) explicitly DEFERRED, with a new
   consumer.** The bench is remote-operated; the G8.3 open-item-5 probe
   agenda (instruction characterization toward `measured` for all
