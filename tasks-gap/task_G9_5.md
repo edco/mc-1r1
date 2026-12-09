@@ -555,3 +555,13 @@ device truth.
   {bic, mac_p1c1} (self-tested, docstring synced); 0 violations;
   0 corpus lines list as mac_p1c1 (no census delta); collisions
   118/118 clean; asm 83 + s1cc green.
+- **2026-12-10 (fit session, items 7-8 — 3c status + probes-v3):**
+  thru_ecell probed: 11/12 diverge wholesale → E-cell write law
+  unfitted → lift 3c stays probe-gated (G9.3 encode-only-after-
+  measurement law); amp classes (3d) not covered by this session's
+  promotions. probes-v3 input list consolidated in BENCH.md (#1-#8):
+  shadow battery, 1e0/len3 decode, unitB_8f60, xfer mode-3, x9by,
+  ff71 read law, E-cell write, newton y=1 + d0..d5 register form.
+  Fit session offline frontier CLOSED: promotions landed (bic,
+  mac_p1c1, newton inert), law families recorded, no model
+  extension beyond the two evidence-goldened items.

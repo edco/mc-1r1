@@ -415,3 +415,30 @@ self-tested sanctioned transition; all other statuses stable),
 `check_promotion_collisions.py` 118/118 clean, roundtrip census
 re-run 1,561/1,561 byte-identical (0 value/length/rejected/
 decode-gap), asm suite 83 passed, s1cc unchanged.
+
+### Lift 3c (Thru canary): stays probe-gated on the E-cell write law
+
+`v2/residue/thru_ecell` (the Thru E-bank cell write `0a02 8e93`
+shape, probed 12/12): 1 seed shadow-only, 11 seeds DIVERGE at all
+positions — the model's reading of the cell-write instruction does
+not survive silicon. G9.3's law stands: encode only after
+measurement → the 3c canary (5 Thru goldens from s1cc-compiled
+words) stays bench-gated on the E-cell write law; the amp classes
+(0x0440/0x0320/0x00d0, 3d) are unaffected by this session's
+promotions (neither is bic, and mac_p1c1 covers only the probed
+op1=2 shape). probes-v3 input #7: E-cell write battery (write ->
+bank-read back in the same probe, per-segment base sweep).
+
+### probes-v3 input list (consolidated, fit session 2026-12-10)
+
+1. Shadow-register battery (seeded visible DRAM window, load/store
+   counts 0..4, targets incl. {5,7}, RAW lane per word).
+2. 0x1e0/len3 (AAT) decode battery; includes the 0x00fd 31-stream
+   split family.
+3. unitB_8f60 arithmetic (unit-B no-visible-effect family).
+4. xfer mode-3 address law (xfer_0ff0: device writes r0 = 0.0).
+5. x9by_c9b3 write family (model over/under-predicts writes).
+6. ff71 (0xFF71) read law (rig poison, law verified twice).
+7. E-bank cell write law (Thru `0a02 8e93`; blocks lift 3c).
+8. newton: register-form pair writes at d0..d5 on MC-101; the
+   catalog 0x7081 (y = 1) instance vector.
