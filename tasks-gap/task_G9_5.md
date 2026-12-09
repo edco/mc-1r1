@@ -520,3 +520,29 @@ device truth.
   on MC-101 in register form — probes-v3 input (d0..d5 register-form
   writes on MC-101; 0x7081 y=1 vector). Full section in BENCH.md
   (fit-session).
+- **2026-12-10 (fit session, item 2 — shadow registers):** r5/r7 law
+  candidates all refuted by offline replay (IEEE-lane chains score
+  below the 47-exact no-shadow baseline; RAW-lane (push, back) sweep
+  best 4,941/4,854 of 4,957). Measured sub-laws recorded (ld r7 fills
+  both positions; RAW lane = load-result grid words, IEEE[5]
+  pad-sensitive; store probes read (1st, 3rd)-from-last; 0x079x store
+  window clobbers the source register; F3 pins post-preamble
+  (seed5, seed7)). No model change (no golden); residual acceptance
+  stays 16,312 word diffs (baseline). probes-v3 input #1 = shadow
+  battery. Full section in BENCH.md.
+- **2026-12-10 (fit session, item 3 — bic PROMOTED):** law/B5_bic
+  12/12 → `fitted -> measured` (isa.json evidence entry, reveng
+  e52bed7). Partition checker extended with the self-tested bic
+  transition (docstring law synced); 0 violations, 1,281 bic lines
+  (1,262 measured + 19 inferred floor), all other statuses stable;
+  collisions 118/118 clean; census re-run 1,561/1,561 byte-identical
+  (status census measured 34,754 -> 36,016, fitted 1,281 -> 0).
+- **2026-12-10 (fit session, items 4-5 — refusals + 0x1e0):** B3
+  family verdicts recorded: f5Y + xfer_0a80 model readings CONFIRMED
+  12/12 non-shadow; unitB_8f60 / xfer_0ff0 / x9by_c9b3 REFUTED as
+  writes (visible silicon writes, unfitted laws) -> probes-v3 #3-#5;
+  ff71 read law -> #6. `0x1e0/len3` runs 12/12 as an all-register
+  broadcast V(seed); model refusal kept (syntax), decode battery ->
+  probes-v3 #2. Refusal census 4,045/121,002 (noop_w 0xFF70) vs the
+  handoff 6,298: tool-aggregation gap recorded, not a device item.
+  BENCH.md sections.

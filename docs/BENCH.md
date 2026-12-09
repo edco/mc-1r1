@@ -402,3 +402,16 @@ handoff's 6,298 figure does not reproduce from the current table at
 this noop_w (family sums 2,130 + 1,849 + 34 + 16 + 16 = 4,045). The
 gap is a tool-census artifact (noop_w / aggregation scope), recorded
 as an open G9.5 bookkeeping item, NOT a device question.
+
+### bic: fitted -> measured PROMOTED (fit session item 3)
+
+The first fitted->measured promotion off the probe corpus: law probe
+`B5_bic` wrote the bic form (0xbe42) 12/12 seeds; r3 equalled the
+fitted semantics (`rD <- +-rY`) every time — the only per-row diffs
+are the r5/r7 shadow positions. isa.json status promoted with the
+probe as evidence (reveng e52bed7). Gates: `check_promotion_
+partition.py` 0 violations (the 1,281 bic lines counted as the
+self-tested sanctioned transition; all other statuses stable),
+`check_promotion_collisions.py` 118/118 clean, roundtrip census
+re-run 1,561/1,561 byte-identical (0 value/length/rejected/
+decode-gap), asm suite 83 passed, s1cc unchanged.

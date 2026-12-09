@@ -3,8 +3,11 @@
   "measured->measured": 34754,
   "raw->inferred": 3332,
   "exact->exact": 64406,
-  "fitted->fitted": 1281,
-  "inferred->inferred": 12162
+  "fitted->measured": 1262,
+  "bic-promotion(self-tested): fitted->measured": 1262,
+  "inferred->inferred": 12162,
+  "fitted->inferred": 19,
+  "bic-promotion(self-tested): fitted->inferred": 19
  },
  "violations": []
 }

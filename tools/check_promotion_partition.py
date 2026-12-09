@@ -7,6 +7,11 @@ under the NEW table — back to the same words and the same class (no promoted
 class may shadow a measured decode). Every word that decoded raw may decode
 now (that is the promotion): the only allowed listing transition is
 raw -> inferred/fitted on an insn of a promoted (mask-pattern) class.
+The one sanctioned later transition is the `bic` entry's
+fitted -> measured promotion (fit session 2026-12-10, BMC law/B5_bic
+12/12 seeds; isa.json evidence) - lines containing a bic word move
+fitted -> measured (floored to inferred inside promoted-class insns);
+the checker counts them separately and self-tests the bic-word form.
 
 Runs per-segment in a process pool; writes a JSON report. Baseline lines
 re-assemble with `multiset=False`: the preservation law is the class's own
@@ -42,6 +47,11 @@ BASELINE = "/tmp/opencode/g95/isa-baseline.json"
 
 INSLINE = re.compile(r"^(?P<text>.*?)\s*;\s+\((?P<status>\w+)\)\s+(?P<words>(?:[0-9a-f]{4} )*[0-9a-f]{4})\s*$")
 PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
+
+
+def is_bic_word(w):
+    """isa.json `bic` entry form: D >= 8, b11_8 = 14, e_family (bits 7-6) = 1."""
+    return (w >> 12) >= 8 and ((w >> 8) & 0xF) == 0xE and ((w >> 6) & 3) == 1
 
 
 def parse_listing(text):
@@ -153,8 +163,15 @@ def check_segment(seg, base_path):
                 viol.append((seg, ["%04x" % w for w in r0[5]],
                              "class moved %#05x -> %#05x" % (cls, r.words[0] >> 5), s0))
             if s0 != s1:
-                viol.append((seg, ["%04x" % w for w in r0[5]],
-                             "status %s -> %s" % (s0, s1), cls))
+                if (s0 == "fitted" and s1 in ("measured", "inferred")
+                        and any(is_bic_word(w) for w in r0[5])):
+                    # sanctioned: the bic fitted->measured promotion, fit
+                    # session 2026-12-10 (BMC law/B5_bic 12/12 seeds; isa.json
+                    # evidence). 19 of these lines are the inferred floor.
+                    trans["bic-promotion(self-tested): %s->%s" % (s0, s1)] += 1
+                else:
+                    viol.append((seg, ["%04x" % w for w in r0[5]],
+                                 "status %s -> %s" % (s0, s1), cls))
     return trans, viol
 
 
