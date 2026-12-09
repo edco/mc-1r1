@@ -155,19 +155,27 @@ Rung 3's build glue is in: per-instance window bases, the 4/6 packing
 law, `--no-fold-branches` and the hex word-file output, driven by
 
     python3 tools/lift32_gtr_amp.py --walls        # construct/wall inventory
+    python3 tools/lift32_gtr_amp.py --rawcells     # state-window cells: names and words to carry
     python3 tools/lift32_gtr_amp.py --smoke        # glue selftest (window law on a listing)
     python3 tools/lift32_gtr_amp.py --accept       # compile 19 + replay 19 + remove
 
-Authoring the engine kernel is stopped at three measured walls, recorded
-in `tasks-gap/task_G9_3.md` (2026-12-09 entry): s1cc scales every float
-static by `p2ceil(max|range|)` so 34 of the 60 recorded window cells
-cannot be raw words; 11 vendor instructions carry undecoded classes
-(0x0440/0x0320/0x00d0); and the replay pins r0..r7 + flags per sample.
-The next moves are toolchain items (raw-cell state representation,
-RAW-class probe + encoder), not kernel source. The glue itself is
-self-tested: `python3 tools/lift32_gtr_amp.py --smoke` compiles a
-scale-1.0 kernel per instance and checks the window law on the scheduled
-listing (PASS).
+Authoring was stopped at three measured walls (recorded with their
+retirement in `tasks-gap/task_G9_3.md`): **Wall 3 retired by rung 3a**
+(mc-1r1 `1eb471d`: the replay grew an output-only acceptance mode,
+`replay_outputs`, mode chosen by the golden's columns; the 1,521 pinned
+replays and the default law are untouched); **Wall 1 retired by rung 3b**
+(reveng `e3cfcbb`: `s1cc lower --raw-state LIST` keeps the window cells
+as RAW grid words — scale 1, offset 0, bare bit-exact ld/st transfers,
+band-normalised loads so the RAW ±512 saturation never bites; the glue
+passes `raw_states=("S",)` per kernel, and `--walls` now measures 0
+scale walls on the state window (20 cells, max word 666.5062411112533:
+raw-legal) — the 3 param-window scale-law cells remain, they are a
+separate law). **Wall 2 stays open**: 11 vendor instructions carry
+undecoded classes (0x0440/0x0320/0x00d0), the probe-and-encode work of
+rungs 3c/3d (the Thru E-cell `0a02 8e93` goes on the G8.3 probe agenda
+as measured, semantics unassumed). The glue is self-tested: `--smoke`
+compiles a raw-cell kernel per instance and checks the window law on the
+scheduled listing (PASS).
 
 ## Open items
 

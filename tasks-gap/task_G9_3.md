@@ -464,3 +464,49 @@ offline, independent, and each retires a risk before authoring):**
     vendor kernel through author→s1cc→dspsched→asm→bit-exact.
   - **3d flagship: amp re-attempt** once 3b + amp-class encoders land;
     its 13.8% raw mass is encoder work, not authoring.
+- **2026-12-09, rung 3a DONE** (mc-1r1 `1eb471d`): output-only acceptance
+  mode retired Wall 3. `dsp-model/tests/program.rs` grew `Mode { Pinned,
+  Outputs }` — `replay()` keeps its signature (Pinned: all 1,519 pinned
+  golden replays untouched), `replay_outputs()` asserts the audio-out
+  words only, mode chosen by the golden's columns (seed row reads
+  `flags`/`h4..h7` only when present). The mode difference is proven by a
+  model-recorded fixture (`golden/replay_modes.csv` +
+  `tools/gen_replay_mode_fixture.py`): a provably free register
+  relabeling `(r0 r1)(r2 r3)` passes outputs-only and fails pinned, and
+  outputs-only still rejects differing output words. `tools/lift_verify.py
+  wire()` emits `replay_outputs` for lift-wired tests; register-pinning
+  stays the law for transcribed op-table ports. Measured: `make test` 7
+  suites / 1,526 tests green; `--selftest-seg 1054` green in the
+  outputs-only mode.
+- **2026-12-09, rung 3b DONE** (reveng `e3cfcbb`): raw-cell state
+  representation retired Wall 1. `s1cc lower --raw-state LIST`
+  (reveng §7.1): states whose name contains a LIST entry get scale 1,
+  offset 0 — the cell is the RAW grid word, its load and store are bare
+  bit-exact transfers (window copies move words as they are), and loads
+  normalise into the register band so the DSP's RAW ±512 saturation never
+  bites (measured: a raw cell of ~335 summed as-is wraps the register;
+  the store shifts the word back, and a window's grid words carry their
+  low 5 bits zero, so the shift round-trips exactly). W910 (init ≥ 512:
+  the cell starts at 0), W907 (init law, `--no-exact-init`), E129
+  (integer state named raw); E128 got its missing doc row. Glue:
+  `build_dsp.py KernelSpec.raw_states` → `--raw-state` in `s1cc lower`;
+  the lift32 driver passes `raw_states=("S",)` (every named window
+  scalar). Measured: `--walls` now reports **0 scale walls on the state
+  window** (20 cells, max 666.5062411112533: raw-legal) — the param
+  window keeps its 3 scale walls (3c work); `--rawcells` prints the
+  authoring agenda (each state-window cell as its `S<k>` static with the
+  largest word it must carry); `--smoke` PASS (16 insns, inst 3);
+  s1cc suite green (15 passed, incl. new `TestRawStateCells`: scale law,
+  bare transfers traced in program order, assembled words decoded with
+  `asm/disasm.py` — no multiply beyond the listing — SNR 127 dB, p2ceil
+  controls, W910/W907/E129); asm suite unchanged (5 known failures).
+- **What 3c (Thru canary) needs next** — no semantics for these are
+  assumed anywhere; they are probe-agenda inputs, not encoders:
+  - Thru's single raw instruction per segment: the E-bank cell write
+    `0a02 8e93` (identical in all 5 segments; `disasm` keeps it verbatim).
+    Its class/mechanism must go on the **G8.3 probe agenda** as-is;
+    encode only after measurement.
+  - The amp classes 0x0440 / 0x0320 / 0x00d0 (13.8% of its words) are the
+    3d prerequisite, unchanged.
+  - The param window's 3 scale-law cells (`--walls` census) block the
+    GtrAmp engine, not Thru (Thru has 0 params).

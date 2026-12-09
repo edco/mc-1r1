@@ -63,6 +63,11 @@ class KernelSpec:
     # s1cc branch folding (sdk/s1cc/src/main.cpp): the vendor streams keep their cmp/cond/setflags
     # gates; folding them away erases the gating structure, so kernel ports disable it.
     fold_branches: bool = True
+    # s1cc --raw-state LIST (reveng §7.1, rung 3b): states whose words are the cells of a window
+    # the kernel only moves. Forced scale 1, offset 0: bare bit-exact ld/st transfers, and the
+    # |v| >= 512 band round-trips. A substring match on the `.state` name, so ("S",) covers every
+    # named window scalar (S0, S7, ...) of a lift kernel.
+    raw_states: tuple[str, ...] = ()
 
 
 KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
@@ -202,9 +207,10 @@ def lift_window_addr(sym: str, elem: int, spec: KernelSpec) -> int:
 def lift_state_map(spec: KernelSpec, s1k_text: str) -> dict[int, int]:
     """`.state` lines -> {state index: per-instance window address}.
 
-    Scaled/offset state references are not expressible in the window-base law (the vendor
-    streams read and write the cells raw), so they fail loudly rather than silently
-    changing the value semantics."""
+    The vendor streams read and write the window cells raw, so a scaled/offset state
+    reference is not expressible in the window-base law and fails loudly. The raw-cell
+    law (s1cc `--raw-state`, reveng §7.1, rung 3b) emits exactly scale 1.0 offset 0, so a
+    kernel built with the right raw_states list passes this gate."""
     addrs: dict[int, int] = {}
     for raw in s1k_text.splitlines():
         if not raw.startswith(".state "):
@@ -212,7 +218,8 @@ def lift_state_map(spec: KernelSpec, s1k_text: str) -> dict[int, int]:
         parts = raw.split()
         idx, _, scale, off, name = int(parts[1]), parts[2], float(parts[3]), float(parts[4]), parts[5]
         if abs(scale - 1.0) > 1e-9 or off != 0.0:
-            raise RuntimeError(f"{spec.name}: scaled state reference in window law: {raw!r}")
+            raise RuntimeError(f"{spec.name}: scaled state reference in window law "
+                               f"(needs s1cc --raw-state for this cell): {raw!r}")
         addrs[idx] = lift_window_addr(*state_symbol(name), spec=spec)
     return addrs
 
@@ -293,6 +300,8 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
     ]
     if not spec.fold_branches:
         lower_cmd.append("--no-fold-branches")
+    if spec.raw_states:
+        lower_cmd += ["--raw-state", ",".join(spec.raw_states)]
     run(lower_cmd)
 
     # 3. Map s1cc placeholders to MC-101 BMC standalone addresses

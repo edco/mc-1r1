@@ -267,3 +267,28 @@ device truth.
   probe agenda → fit → encode → measured (rungs 3c/3d). Candidacy law
   + measured raw-rates in task_G9_3 (GtrAmp 13.8%, MidSide 9.3%,
   Thru 1.3%).
+- **2026-12-09, item (3) DONE (reveng `e3cfcbb`, rung 3b).** `s1cc lower
+  --raw-state LIST` (reveng §7.1): states whose name contains a LIST
+  entry (substring, so array elements and mangled Rust statics are
+  covered) keep scale 1 / offset 0 — the cell word is the value, load
+  and store are bare bit-exact transfers, and the load normalises into
+  the register band (the RAW ±512 saturation: measured live on the
+  emulator, a ~335 cell summed as-is wraps), the store shifts the word
+  back — bit-exact because a window's grid words carry their low 5 bits
+  zero. Init law: first-sample mad inside ±512, W910 above; W907 with
+  `--no-exact-init`; E129 for integer states (E128's doc row added,
+  TestErrorCodes green again). `.state` syntax unchanged, so the rig's
+  `lift_state_map` accepts the lines as they are. Glue:
+  `KernelSpec.raw_states` → the flag (`mc-1r1 tools/build_dsp.py`); the
+  lift32 driver runs `raw_states=("S",)`. Acceptance measured: reveng
+  s1cc suite 15 passed incl. new `TestRawStateCells` (bare transfers
+  traced in program order, machine words decoded via `asm/disasm.py`
+  with no multiply beyond the listing, SNR 127 dB, p2ceil controls,
+  W910/W907/E129); mc-1r1 `--walls` = 0 scale walls on the state window
+  (max word 666.5062411112533 raw-legal); `--smoke` PASS; mc-1r1
+  `make test` (1,526) + `make lint` green. **Residuals of the raw law:**
+  the param window's 3 scale-law cells (GtrAmp, item (4)'s companion
+  wall); window arithmetic whose unit outputs pass ±512 (normalise at
+  the load is the compiler's job, and it is done); the encoders of item
+  (4) (Thru E-cell `0a02 8e93`, amp classes 0x0440/0x0320/0x00d0) stay
+  open for 3c/3d.
