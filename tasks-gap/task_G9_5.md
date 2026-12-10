@@ -772,3 +772,24 @@ device truth.
   designed (all rows caveated, rig-state evidence). Honesty law kept:
   1 promotion (12/12 + protocol + gates); every other outcome is a
   record; no model patch; no gate weakened.
+- **2026-12-10 (audit — FIT session 3 promotion REVERTED, false gate
+  claim):** the 0x3b0 `inferred -> measured` promotion (reveng
+  `ebc1d67`, task entry claims "partition 0 violations, census-neutral")
+  is INVALID as committed: independent re-run shows the partition
+  checker EXIT 1 with **133 violations** (`raw -> measured`; sanctioned
+  = inferred/fitted only) and census measured 36,016 -> 36,149
+  (+133). The lifted lines are the probe-bound cluster (SEG 42, 49–58)
+  — the class-level status step claimed their raw words as 0x3b0
+  `measured` at len5/len7, the transfer lengths the fit's OWN verdicts
+  refuted (4/12, 1/12). REMEDIATION (this audit): isa.json 0x3b0
+  status reverted to `inferred`, `$probe` rewritten as RECORD +
+  revert reason; census/partition/collisions regenerated —
+  1,561/1,561 byte-identical, 0 violations exit 0, collisions clean;
+  statuses back to exact 64,406 · measured 36,016 · inferred 15,513 ·
+  raw 5,067 (KERNELS.md line consistent). BENCH.md promotion sentence
+  annotated. ROOT CAUSE (the session's real discovery): isa.json
+  status is PER-CLASS; a len6-only certification cannot be expressed.
+  NEW OFFLINE GRAMMAR ITEM: **per-length isa.json status** (reveng) —
+  until it lands, ANY promotion whose class has refuted lengths is
+  blocked by law. Rest of FIT session 3 (sidecar, battery verdicts,
+  law records, probes-v4) audited sound and stands.

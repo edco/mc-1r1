@@ -635,10 +635,22 @@ serial reopens, rerun map for the 24 voided). All fits scored the clean
 corpus via `tools/probe3_fit_base.py`. Outcomes (detail:
 `probe3_fit10_verdicts.json`, `probe3_fit9/7/8_verdicts.json`,
 `probe3_fit_minor_verdicts.json`, task_G9_5 FIT session 3 entry):
-**1 promotion** — isa.json `0x3b0` inferred→measured on the single
-12/12 program-context set (`10/0x3b0/len6`, IEEE+RAW, clean positions
-0-4/6; census-neutral, all gates green; len5/len7 transfer refutations
-RECORDED in the class tag). Recorded laws: the STORE-RESULT law (133
+**1 promotion attempted** — isa.json `0x3b0` inferred→measured on the
+single 12/12 program-context set (`10/0x3b0/len6`, IEEE+RAW, clean
+positions 0-4/6; claimed "census-neutral, all gates green"; len5/len7
+transfer refutations RECORDED in the class tag). **REVERTED by audit
+the same day (2026-12-10): the gate claim was FALSE as committed.**
+The partition checker exits 1 with 133 violations (`raw → measured`,
+sanctioned transitions are inferred/fitted only) and the census moved
++133 (measured 36,149): the CLASS-level status step made the 0x3b0
+mask claim the probe-bound cluster's raw lines (SEG 42, 49–58) and
+certify them at the very lengths (len5 4/12, len7 1/12) this session
+REFUTED. isa.json status is per-class; it cannot express "len6
+certified, len5/7 refuted" — promotion BLOCKED pending **per-length
+isa.json status** (new reveng grammar item, offline queue). The
+len6 12/12 result stands as probe RECORD ($probe tag rewritten);
+census/partition/collisions re-verified green post-revert
+(36,016/15,513, 0 violations, exit 0). Recorded laws: the STORE-RESULT law (133
 #10 sets: store-target cell = rD; model X28/XB5 arithmetic refuted at
 4/6), the shadow-window law (#1: window words 0-3 = r0..r3, tail = the
 shadow slot, cell-0x790-driven; register lane 5/7 = model 12/12 — the
