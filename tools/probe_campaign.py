@@ -1646,6 +1646,13 @@ def run3(pk, journal_path, only=None, skip=()):
             if all(b_i == 0 and b_r == 0 for b_i, b_r in out):
                 # rig decay law (design §1.1): an all-zero read arms an immediate
                 # 12-seed bit-exactness check; a failing check = STOP for power-cycle
+                # BENCH-DIRECTED 2026-12-10 (bench trip #3, stop at probe 148):
+                # the control runs on a FRESH seed poke. Register-writing
+                # batteries (#10) legally clobber r0/r1 mid-seed, so a
+                # post-drift control is structurally false-positive (measured:
+                # control r3 = -0.25 = drift, fresh-poke control = -1.0 exact).
+                # A dead rig answers zeros after the fresh poke -> STOP stands.
+                pk.set_regs(all_seeds[si])
                 try:
                     ctl = pk.run_words(CTRL_WORDS, 0x10, 8)
                 except Exception as exc:
