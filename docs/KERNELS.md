@@ -300,7 +300,7 @@ Whole vendor programs now port and validate the same way. Method:
 unit-for-unit (`a_op`/`mac`/`mac_exact`/`quant_ref`/`exec_insn` incl. cond
 skip, intra-instruction parallel staging, per-instruction re-quantization,
 flags-pending, K_J/XTAP/`0x001F`); `tools/gen_prog_golden.py` produces the
-golden through the vendor core (`dspref.Machine`, flat-memory full-program
+golden through the reference core (`dspref.Machine`, flat-memory full-program
 simulator) — read-only addrs seeded on the RAW grid, audio i\*, state s\*,
 outputs o\*, flags and hidden h4–7 recorded in the CSV (t = −1 seed row).
 Goldens in `dsp-model/golden/`, replayed bit-exact by
