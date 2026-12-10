@@ -10,8 +10,8 @@
  },
  "status_instructions": {
   "exact": 64406,
-  "inferred": 15513,
-  "measured": 36016,
+  "inferred": 15380,
+  "measured": 36149,
   "raw": 5067
  },
  "segments": {

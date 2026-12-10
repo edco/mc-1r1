@@ -1,0 +1,1376 @@
+{
+ "dispositions": {
+  "dump-other": 6,
+  "r0-seedkeep": 5,
+  "r0-seedkeep-partial": 51,
+  "r0-sentinel-side12": 12,
+  "r0side12": 3,
+  "r3-blaw12": 1,
+  "r3keep12": 36,
+  "r3keep12+r0side12": 11,
+  "r3zero12": 13,
+  "undetermined": 13
+ },
+ "law": "probe3 battery #9 B1 f1 fit (2026-12-10 fit session): the v2 B1-slot v2 buckets reproduce on 1,784 clean rows, each bucket law uniform 12/12 per set: r3 keep-sentinel (RAW16 -2.69921875 = 0xc02cc000: layout-DB unit-A writes REFUTED, slot-domain), r3 zero-writes, the lone 0x450/slot3 B-law r3=|r3|+r1 (12/12, recorded not promoted: the r0 residue blocks a golden, per the v2 adjudication), and the r0 side-write value law the v2 fit left open: side-written r0 = the r3 RAW16 sentinel word (bus-residue confirmation, 26 sets 12/12). Cure-window sidecar rows excluded. No promotions: no isa.json change, no census re-baseline (v2 adjudication law).",
+ "verdicts": {
+  "9/0x0d0/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x0d0/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x1c8/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x1c8/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x1c8/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x1c8/slot3/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x1e0/slot1/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x1e0/slot1/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x1e0/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x1e0/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x200/slot4/dump": {
+   "disposition": "r0-seedkeep",
+   "n": 12,
+   "r0_seedkeep": 11,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x200/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 11,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x218/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x218/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x230/slot3/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x230/slot3/regs": {
+   "disposition": "r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x298/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x298/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x308/slot4/dump": {
+   "disposition": "r0-seedkeep",
+   "n": 12,
+   "r0_seedkeep": 11,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x308/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x3a8/slot1/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x3a8/slot1/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x402/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x402/slot5/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x41a/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x41a/slot5/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x428/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x428/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x450/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x450/slot3/regs": {
+   "disposition": "r3-blaw12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 12,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x450/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x450/slot4/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x452/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 1,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x452/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x454/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x454/slot4/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x470/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x470/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x472/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x472/slot3/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x476/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x476/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x476/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x476/slot5/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x492/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x492/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x4a2/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4a2/slot5/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4a6/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4a6/slot5/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x4d8/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4d8/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x4dc/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 1
+  },
+  "9/0x4dc/slot3/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4dc/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x4dc/slot4/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x50c/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x50c/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x522/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x522/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x54c/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x54c/slot4/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x54c/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x54c/slot5/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x554/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x554/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x562/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x562/slot5/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 1,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x564/slot5/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x564/slot5/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x56c/slot4/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x56c/slot4/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x582/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x582/slot5/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot3/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot3/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot4/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot4/regs": {
+   "disposition": "r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot5/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5aa/slot5/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5b4/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5b4/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5ba/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5ba/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5bc/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5bc/slot3/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5be/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 11,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5be/slot3/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x5e0/slot4/dump": {
+   "disposition": "r0-seedkeep",
+   "n": 12,
+   "r0_seedkeep": 11,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5e0/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 11,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5e4/slot5/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5e4/slot5/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x5ea/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5ea/slot4/regs": {
+   "disposition": "r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x5f4/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x5f4/slot4/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x604/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x604/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x620/slot2/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x620/slot2/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x62c/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x62c/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x62c/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x62c/slot3/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x636/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x636/slot4/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x6a2/slot4/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6a2/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6a4/slot4/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6a4/slot4/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6c0/slot3/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x6c0/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot2/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot2/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 11,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot5/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot5/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot6/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x6d4/slot6/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x6d4/slot7/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x6d4/slot7/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 11
+  },
+  "9/0x6d4/slot8/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6d4/slot8/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6dc/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x6dc/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6e0/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 2,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x6e0/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6e4/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x6e4/slot2/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6e4/slot3/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x6e4/slot3/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6ea/slot2/dump": {
+   "disposition": "dump-other",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6ea/slot2/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x6f0/slot2/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 8,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x6f0/slot2/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x702/slot4/dump": {
+   "disposition": "r0-seedkeep-partial",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 0
+  },
+  "9/0x702/slot4/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 1,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x710/slot1/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x710/slot1/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x718/slot1/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x718/slot1/regs": {
+   "disposition": "r3keep12+r0side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x71a/slot2/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x71a/slot3/dump": {
+   "disposition": "r0-seedkeep",
+   "n": 1,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 1
+  },
+  "9/0x71a/slot3/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x71a/slot4/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x71a/slot5/dump": {
+   "disposition": "r0-seedkeep",
+   "n": 1,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 1
+  },
+  "9/0x71a/slot5/regs": {
+   "disposition": "undetermined",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 11
+  },
+  "9/0x71a/slot6/regs": {
+   "disposition": "r3zero12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 0,
+   "r3_zero": 12
+  },
+  "9/0x71a/slot7/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x71a/slot7/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x71c/slot1/dump": {
+   "disposition": "r0-sentinel-side12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 12,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  },
+  "9/0x71c/slot1/regs": {
+   "disposition": "r3keep12",
+   "n": 12,
+   "r0_seedkeep": 0,
+   "r0_side_sentinel": 0,
+   "r3_blaw": 0,
+   "r3_keep": 12,
+   "r3_zero": 0
+  }
+ }
+}

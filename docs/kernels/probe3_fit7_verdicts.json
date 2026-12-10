@@ -1,0 +1,149 @@
+{
+ "dispositions": {
+  "bank-read-voided": 10,
+  "mixed": 10
+ },
+ "law": "probe3 battery #7 E-cell fit (2026-12-10 fit session): the pre-registered expectation (model write-set expected to FAIL, 3c canary divergence) is REFUTED on the register lane: every E-form (cat3_0/1, thru_8e93, thru_8ee0, six 0x8Exx store sweeps) matches the model write set 12/12 in IEEE lane (cure-window sidecar rows excluded). The E7 bank-7 read side is the shallow-latch poison band: 72 of 120 bank rows are voided-zero-read, the rest read zero words (write-window semantics) - the E-CELL write law is NOT separable from this battery: probes-v4 named item #7b (E-cell write law via a non-poison bank-read path, 12 seeds x 0x8Exx sweep cells). No model patch; no promotion (agenda feeds E-class status by fit only).",
+ "verdicts": {
+  "7/cat3_0/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 4,
+   "scored": 0
+  },
+  "7/cat3_0/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 5,
+   "n": 12,
+   "scored": 12
+  },
+  "7/cat3_1/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 6,
+   "scored": 0
+  },
+  "7/cat3_1/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 6,
+   "n": 11,
+   "scored": 11
+  },
+  "7/sweep_8e00/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 4,
+   "scored": 0
+  },
+  "7/sweep_8e00/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 7,
+   "n": 12,
+   "scored": 12
+  },
+  "7/sweep_8e20/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 5,
+   "scored": 0
+  },
+  "7/sweep_8e20/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 8,
+   "n": 12,
+   "scored": 12
+  },
+  "7/sweep_8e40/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 4,
+   "scored": 0
+  },
+  "7/sweep_8e40/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 8,
+   "n": 12,
+   "scored": 12
+  },
+  "7/sweep_8e80/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 5,
+   "scored": 0
+  },
+  "7/sweep_8e80/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 8,
+   "n": 12,
+   "scored": 12
+  },
+  "7/sweep_8ec0/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 5,
+   "scored": 0
+  },
+  "7/sweep_8ec0/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 8,
+   "n": 12,
+   "scored": 12
+  },
+  "7/sweep_8ee0/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 5,
+   "scored": 0
+  },
+  "7/sweep_8ee0/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 9,
+   "n": 12,
+   "scored": 12
+  },
+  "7/thru_8e93/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 6,
+   "scored": 0
+  },
+  "7/thru_8e93/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 6,
+   "n": 12,
+   "scored": 12
+  },
+  "7/thru_8ee0/e7": {
+   "disposition": "bank-read-voided",
+   "lane": "e7",
+   "model_hit": 0,
+   "n": 4,
+   "scored": 0
+  },
+  "7/thru_8ee0/regs": {
+   "disposition": "mixed",
+   "lane": "regs",
+   "model_hit": 7,
+   "n": 12,
+   "scored": 12
+  }
+ }
+}

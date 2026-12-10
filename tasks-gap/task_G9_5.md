@@ -721,3 +721,54 @@ device truth.
   mismatch / 348 refused (~91% of rows unmodeled = the FIT corpus;
   control-vector law 12/12 exact). 24 dead-rig-window rows voided +
   rerun post-cure (append-only). Next: FIT session on probe3.
+- **2026-12-10 (FIT session 3, probe3 offline fit):** serial-queue fit of
+  the 8,496-row corpus, all OFFLINE (device in storage; every device-bound
+  gap got a NAMED probes-v4 item, `docs/kernels/probes_v4_gaps.md`).
+  Step 0: `tools/probe3_cure_windows.py` derives the poison→cure→12/12
+  windows from the journal (status:decay + `ctl/decay@v3/*` + monotonic
+  ts; journal untouched, sidecar `probe3_cure_windows.json`: 3 major
+  cures, terminus, 2 serial-reopens, 184 voided-zero-read + 183 cured-
+  window rows + rerun map). `tools/probe3_fit_base.py` joins agenda3
+  rebuild + journal obs (#rerun-merged) + caveats; every fit scores the
+  clean corpus. **Battery #10** (`probe3_fit10_verdicts.json`, 416 sets):
+  1 set 12/12 IEEE+RAW on the 6 clean positions → **0x3b0/len6 ->
+  isa.json 0x3b0 inferred->measured** (reveng ebc1d67; census 1,561/1,561
+  identical, partition 0 violations, collisions 0, asm 83 green, mc-1r1
+  make test 7 suites green; census-neutral: no corpus line decodes in the
+  class; len5 4/12 + len7 1/12 program-context refutations RECORDED in
+  the class $probe tag, probes-v4 #10b); 1 set IEEE-12/12 (0x150/len6,
+  RAW outliers recorded); 133 sets fit the STORE-RESULT law (store target
+  cell = rD; the model's X28/XB5 arithmetic refuted at positions 4/6 —
+  record); 281 undetermined (per-position value identities recorded:
+  seed[3] rD-residue dominant); mask candidates: all 27 thin-endpoint
+  twins DIVERGE on-device (fields alive; zero mask candidates).
+  **Battery #1** (`probe3_b1_fit.json`): register lane matches the model
+  at 5/7 on every load/store family (the NO-SHADOW baseline SURVIVES on
+  the register lane — the pre-registered 5/7 fail is confined to the
+  0x790 window lane); window law: words 0-3 = r0..r3, words 3-7 = the
+  shadow-slot value (r7 when a load from cell 0x790 fills it — `ld r7
+  fills both` re-confirmed; stores never update the tail; mechanism
+  cell-index-driven, 10-11/11 clean seeds) — record + probes-v4 #1b.
+  **Battery #9** (`probe3_fit9_verdicts.json`): the v2 77/77 buckets
+  reproduce 12/12 per set (r3 keep-sentinel = layout-DB A-writes refuted;
+  r3-zero; the lone 0x450/slot3 B-law r3=|r3|+r1 12/12 — recorded, r0
+  residue blocks a golden); the v2 UNFITTED r0 side-write value law:
+  side-written r0 = the r3 RAW16 sentinel word (0xc02cc000, bus-residue
+  CONFIRMED, 26 sets 12/12). No promotions (v2 adjudication law).
+  **Battery #7** (`probe3_fit7_verdicts.json`): register lane = model
+  write set 12/12 on all 10 E-forms (the pre-registered 3c canary FAIL
+  is REFUTED in the register domain); the E7 bank-7 read side is the
+  shallow-latch poison band (72/120 rows voided) — E-cell write law NOT
+  separable: probes-v4 #7b. **Battery #8** (`probe3_fit8_verdicts.json`):
+  the pre-registered INERT prediction is REFUTED — S1-RE-DIVERGENCE
+  evidence as designed (enc forms: pair law 44/96 exact, 52/96 carry
+  extra r7 writes; rig forms: model refuses (gap), device writes r7-only
+  45/108); record. **Minor** (`probe3_fit_minor_verdicts.json`): #2
+  model-gap confirmed, uniform-broadcast expectation refuted (uniq4-8);
+  #3 visible writes confirmed (234/240); #4 r0=0.0 CONFIRMED 12/12 on
+  fitted/scratch shapes (shape-domain); #5 write-set record; #11 the
+  0x001F stop/continue position law separable (pos0/2 STOP, pos1
+  CONTINUE, pos3 mixed) — probes-v4 #11b; #6 terminus poison fired as
+  designed (all rows caveated, rig-state evidence). Honesty law kept:
+  1 promotion (12/12 + protocol + gates); every other outcome is a
+  record; no model patch; no gate weakened.

@@ -626,3 +626,30 @@ the `#rerun` rows are the valid data (merged in the scoring view);
 safe control), 0x8EE0-band/0xEE00 bank-7 reads = shallow-latch poison
 (serial reopen recovers), `0a02 ff70` = remote cure (VERIFIED,
 `tools/bench3_cure.py`, supervisor v2 gates resume on 12/12).
+
+**FIT session 3 results (2026-12-10, offline, device in storage):** the
+cure windows were derived mechanically as directed
+(`tools/probe3_cure_windows.py` → `probe3_cure_windows.json`: 184 voided-
+zero-read, 183 cured-window rows, 3 major cures + the terminus + 2
+serial reopens, rerun map for the 24 voided). All fits scored the clean
+corpus via `tools/probe3_fit_base.py`. Outcomes (detail:
+`probe3_fit10_verdicts.json`, `probe3_fit9/7/8_verdicts.json`,
+`probe3_fit_minor_verdicts.json`, task_G9_5 FIT session 3 entry):
+**1 promotion** — isa.json `0x3b0` inferred→measured on the single
+12/12 program-context set (`10/0x3b0/len6`, IEEE+RAW, clean positions
+0-4/6; census-neutral, all gates green; len5/len7 transfer refutations
+RECORDED in the class tag). Recorded laws: the STORE-RESULT law (133
+#10 sets: store-target cell = rD; model X28/XB5 arithmetic refuted at
+4/6), the shadow-window law (#1: window words 0-3 = r0..r3, tail = the
+shadow slot, cell-0x790-driven; register lane 5/7 = model 12/12 — the
+NO-SHADOW baseline survives on the register lane), the r0 side-write
+value law (#9: side-written r0 = the r3 RAW16 sentinel word — the v2
+bus-residue reading CONFIRMED 26 sets 12/12), E-form register-lane model
+confirmation 12/12 (#7: the 3c-canary FAIL expectation refuted in the
+register domain), newton S1-RE-DIVERGENCE (#8: INERT refuted — enc pair
+law 44/96 exact + 52/96 extra r7 writes; rig forms r7-only 45/108,
+model gap), the r0=0.0 shape-domain law (#4, 12/12 fitted/scratch),
+the 0x001F stop/continue position law (#11, pos0/2 STOP, pos1 CONTINUE).
+Mask candidates from the thin-endpoint twins: ZERO — all 27 diverge
+on-device (fields alive). Every device-bound gap is a NAMED probes-v4
+item: `docs/kernels/probes_v4_gaps.md` (#1b, #10b, #7b, #11b, #10c).

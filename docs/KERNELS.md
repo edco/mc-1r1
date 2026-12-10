@@ -366,8 +366,10 @@ syntax coverage, not round-trip failure. Per-instruction listing
 status: **exact 64,406 · measured 36,016 · fitted 0 · inferred
 15,513 · raw 5,067 = 121,002** listing insns (fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
-`mac_p1c1` status `measured` with 0 corpus lines — no census delta;
-census re-run byte-identical, partition/collision checkers clean); the catalog's loader
+`mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` status
+`measured` (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5/len7 transfer
+refutations recorded, probes-v4 #10b) with 0 corpus lines — no census
+delta; census re-run byte-identical, partition/collision checkers clean); the catalog's loader
 size-bound count (126,145) exceeds it by 5,143 across **18** segments
 where the stream-split walk stops at a zero-length header before the
 size bound (dominated by SEG 3: 4,813 catalog insns, walk stops after
@@ -407,7 +409,7 @@ cannot define a class). `tools/gen_isa_promotion.py` promotes **118 classes
 / 202 lengths** as `status: "inferred"` (27 thin variants carry a
 low-confidence note; the table grows 140 → 258 classes — the promotion
 adds its 118 mask entries to a 140-class base; the 2026-12-10
-fit-session promotions (bic, mac_p1c1) change status, not count); promoted lines
+fit-session promotions (bic, mac_p1c1, 0x3b0) change status, not count); promoted lines
 floor at `inferred` in listings (the honesty floor, `disasm.py`), the 31
 letter-only MAC classes keep their census status. **Residue** (mask
 mechanism cannot separate, `tools/isa_promotion_residue.json`): 0x6d4/len8

@@ -1,0 +1,3926 @@
+{
+ "checked_rows": 155,
+ "decay_rows": 30,
+ "journal": "probe3_journal.jsonl",
+ "journal_rows": 8705,
+ "law": "BENCH.md 2026-12-10 trip-3 data-quality guidance: cure windows derived from status:decay + ctl/decay@v3/* ids + monotonic ts; the journal is append-only and untouched; fits must exclude or cross-check caveat rows; raw-channel=0 on cured-window rows = write window, not register bits; the 24 voided seed-7 rows stay as rig-state evidence \u2014 use the #rerun records (merged per base_id); seed 6 has one OBSERVED stale r7 post-cure",
+ "major_cures": 3,
+ "reruns": {
+  "v3/1/load0/s7/r010": "v3/1/load0/s7/r010#rerun",
+  "v3/1/load0/s7/r790": "v3/1/load0/s7/r790#rerun",
+  "v3/1/load1/s7/r010": "v3/1/load1/s7/r010#rerun",
+  "v3/1/load1/s7/r790": "v3/1/load1/s7/r790#rerun",
+  "v3/1/load2/s7/r010": "v3/1/load2/s7/r010#rerun",
+  "v3/1/load2/s7/r790": "v3/1/load2/s7/r790#rerun",
+  "v3/1/load3/s7/r010": "v3/1/load3/s7/r010#rerun",
+  "v3/1/load3/s7/r790": "v3/1/load3/s7/r790#rerun",
+  "v3/1/load4/s7/r010": "v3/1/load4/s7/r010#rerun",
+  "v3/1/load4/s7/r790": "v3/1/load4/s7/r790#rerun",
+  "v3/1/load5/s7/r010": "v3/1/load5/s7/r010#rerun",
+  "v3/1/load5/s7/r790": "v3/1/load5/s7/r790#rerun",
+  "v3/1/load6/s7/r010": "v3/1/load6/s7/r010#rerun",
+  "v3/1/load6/s7/r790": "v3/1/load6/s7/r790#rerun",
+  "v3/1/load7/s7/r010": "v3/1/load7/s7/r010#rerun",
+  "v3/1/load7/s7/r790": "v3/1/load7/s7/r790#rerun",
+  "v3/1/store0/s7/r010": "v3/1/store0/s7/r010#rerun",
+  "v3/1/store0/s7/r790": "v3/1/store0/s7/r790#rerun",
+  "v3/1/store1/s7/r010": "v3/1/store1/s7/r010#rerun",
+  "v3/1/store1/s7/r790": "v3/1/store1/s7/r790#rerun",
+  "v3/1/store2/s7/r010": "v3/1/store2/s7/r010#rerun",
+  "v3/1/store2/s7/r790": "v3/1/store2/s7/r790#rerun",
+  "v3/1/store3/s7/r010": "v3/1/store3/s7/r010#rerun",
+  "v3/ctl/start/s7": "v3/ctl/start/s7#rerun"
+ },
+ "rows": {
+  "v3/1/load0/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load0/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load0/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load0/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load1/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load1/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load1/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load1/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load2/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load2/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load2/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load2/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load3/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load3/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load3/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load3/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load4/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load4/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load4/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load4/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load5/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load5/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load5/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load5/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load6/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load6/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load6/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load6/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load7/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load7/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load7/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/load7/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix0/s7/r010": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix0/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix1/s7/r010": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix1/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix2/s7/r010": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/mix2/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store0/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store0/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store0/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store0/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store1/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store1/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store1/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store1/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store2/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store2/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store2/s7/r790": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store2/s7/r790#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store3/s7/r010": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store3/s7/r010#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store3/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store4/s7/r010": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store4/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store5/s7/r010": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/1/store5/s7/r790": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x0d0/len3/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x0d0/len4/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x218/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x218/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x298/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x298/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x338/len6/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x338/len6/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x370/len4/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x370/len4/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x3a8/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x3a8/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x436/len13/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x436/len13/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x454/len13/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x454/len13/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x45c/len16/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x470/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x470/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x476/len12/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x476/len12/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x47e/len16/win/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x49c/len16/max/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x49c/len16/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x49c/len16/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x49c/len16/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x49c/len16/win/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a2/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a6/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a6/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a6/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4a6/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4ac/len14/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4ac/len14/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4ac/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4ac/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4b2/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4b6/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4b6/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4c6/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4c6/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len12/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len12/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len9/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4d8/len9/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4dc/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4dc/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4e4/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4e4/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fa/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fa/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fa/len9/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fa/len9/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fe/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x4fe/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x50c/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x50c/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x522/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x522/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x528/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x528/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x52c/len15/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x52c/len15/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x52c/len15/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x52c/len15/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len15/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x532/len15/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x534/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x534/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x54c/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x54c/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x552/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x552/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x554/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x554/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x55c/len15/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x55c/len15/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x560/len5/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x560/len7/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x562/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x562/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x562/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x562/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x562/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x564/len9/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x56c/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x56c/len8/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57a/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len9/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57c/len9/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len11/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len11/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x57e/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x580/len6/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x580/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len8/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len9/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x582/len9/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58a/len12/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58a/len12/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58a/len8/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58a/len8/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len12/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len12/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len15/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58c/len15/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58e/len12/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58e/len12/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58e/len14/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x58e/len14/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len10/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len10/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len11/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len11/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len12/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len12/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len13/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x594/len13/win/s0": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5aa/len9/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5b4/len12/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5b4/len12/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5ba/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5ba/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5c6/len10/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x5c6/len10/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x636/len16/win/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6ca/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6ca/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6e0/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6e0/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6f0/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6f0/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6f2/len11/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x6f2/len11/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x702/len12/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x702/len12/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x708/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x708/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x708/len9/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x708/len9/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x718/len10/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x718/len10/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x71a/len7/max/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/10/0x71a/len7/max/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/2/fd_0x000_31/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/2/fd_0x000_31/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/5/0x4b6_14_1/win/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/5/0x56c_9_1/win/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/5/0x56c_9_1/win/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/control/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/6/ff71/s11": {
+   "caveat": "poison-terminus",
+   "note": "agenda-LAST campaign-terminating ff71 read; zeros = row COMPLETED (design poison law), not the read datum"
+  },
+  "v3/7/cat3_0/e7/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_0/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/cat3_1/regs/s8": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e00/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e20/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e40/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8e80/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ec0/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/sweep_8ee0/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8e93/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/7/thru_8ee0/e7/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x450/slot3/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x472/slot3/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x476/slot5/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x4dc/slot4/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x54c/slot4/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x5be/slot3/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot2/dump/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot3/dump/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot4/dump/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot5/dump/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s0": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s1": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s10": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s11": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s2": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s3": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s4": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s5": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s6": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s8": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/9/0x71a/slot6/dump/s9": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/ctl/mid/s4": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/ctl/mid/s7": {
+   "caveat": "cured-window",
+   "note": "measured between a poison STOP and the next green 12/12 gate: seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/ctl/start/s7": {
+   "caveat": "voided-zero-read",
+   "note": "all-zero read in a poison window: rig muted / write-window, not data (rig-state evidence)",
+   "raw_zero_semantics": "write-window, not register bits"
+  },
+  "v3/ctl/start/s7#rerun": {
+   "caveat": "cured-window",
+   "note": "post-ff70-cure rerun of a voided dead-rig row: valid data, seed pokes not readback-verified post-cure",
+   "raw_zero_semantics": "write-window, not register bits"
+  }
+ },
+ "seed6_post_cure_rows": 0,
+ "windows": [
+  {
+   "class": "major-cure",
+   "gap_secs": 1018.5238478183746,
+   "gate_idx": 263,
+   "gate_row": "ctl/decay@v3/10/0x5aa/len9/s0",
+   "rows": [
+    "v3/10/0x49c/len16/win/s0",
+    "v3/10/0x4a2/len10/s0",
+    "v3/10/0x4a2/len10/win/s0",
+    "v3/10/0x4a2/len11/s0",
+    "v3/10/0x4a2/len11/win/s0",
+    "v3/10/0x4a2/len14/s0",
+    "v3/10/0x4a2/len14/win/s0",
+    "v3/10/0x4a6/len13/s0",
+    "v3/10/0x4a6/len13/win/s0",
+    "v3/10/0x4a6/len14/s0",
+    "v3/10/0x4a6/len14/win/s0",
+    "v3/10/0x4ac/len14/s0",
+    "v3/10/0x4ac/len14/win/s0",
+    "v3/10/0x4b2/len11/s0",
+    "v3/10/0x4b6/len13/s0",
+    "v3/10/0x4b6/len13/win/s0",
+    "v3/10/0x4c6/len14/s0",
+    "v3/10/0x4c6/len14/win/s0",
+    "v3/10/0x4d8/len9/s0",
+    "v3/10/0x4d8/len9/win/s0",
+    "v3/10/0x4d8/len11/s0",
+    "v3/10/0x4d8/len11/win/s0",
+    "v3/10/0x4d8/len12/s0",
+    "v3/10/0x4d8/len12/win/s0",
+    "v3/10/0x4d8/len13/s0",
+    "v3/10/0x4d8/len13/win/s0",
+    "v3/10/0x4dc/len14/s0",
+    "v3/10/0x4dc/len14/win/s0",
+    "v3/10/0x4e4/len13/s0",
+    "v3/10/0x4e4/len13/win/s0",
+    "v3/10/0x4fa/len9/s0",
+    "v3/10/0x4fa/len9/win/s0",
+    "v3/10/0x4fe/len14/s0",
+    "v3/10/0x4fe/len14/win/s0",
+    "v3/10/0x50c/len11/s0",
+    "v3/10/0x50c/len11/win/s0",
+    "v3/10/0x522/len10/s0",
+    "v3/10/0x522/len10/win/s0",
+    "v3/10/0x528/len11/s0",
+    "v3/10/0x528/len11/win/s0",
+    "v3/10/0x52c/len15/s0",
+    "v3/10/0x52c/len15/win/s0",
+    "v3/10/0x532/len11/s0",
+    "v3/10/0x532/len11/win/s0",
+    "v3/10/0x532/len13/s0",
+    "v3/10/0x532/len13/win/s0",
+    "v3/10/0x532/len14/s0",
+    "v3/10/0x532/len14/win/s0",
+    "v3/10/0x532/len15/s0",
+    "v3/10/0x532/len15/win/s0",
+    "v3/10/0x534/len13/s0",
+    "v3/10/0x534/len13/win/s0",
+    "v3/10/0x54c/len11/s0",
+    "v3/10/0x54c/len11/win/s0",
+    "v3/10/0x552/len14/s0",
+    "v3/10/0x552/len14/win/s0",
+    "v3/10/0x554/len11/s0",
+    "v3/10/0x554/len11/win/s0",
+    "v3/10/0x55c/len15/s0",
+    "v3/10/0x55c/len15/win/s0",
+    "v3/10/0x560/len5/s0",
+    "v3/10/0x560/len7/s0",
+    "v3/10/0x562/len8/s0",
+    "v3/10/0x562/len10/s0",
+    "v3/10/0x562/len10/win/s0",
+    "v3/10/0x562/len11/s0",
+    "v3/10/0x562/len11/win/s0",
+    "v3/10/0x564/len9/s0",
+    "v3/10/0x56c/len8/s0",
+    "v3/10/0x56c/len8/win/s0",
+    "v3/10/0x57a/len8/s0",
+    "v3/10/0x57c/len9/s0",
+    "v3/10/0x57c/len9/win/s0",
+    "v3/10/0x57c/len10/s0",
+    "v3/10/0x57c/len10/win/s0",
+    "v3/10/0x57c/len11/s0",
+    "v3/10/0x57c/len11/win/s0",
+    "v3/10/0x57e/len11/s0",
+    "v3/10/0x57e/len11/win/s0",
+    "v3/10/0x57e/len14/s0",
+    "v3/10/0x57e/len14/win/s0",
+    "v3/10/0x580/len6/s0",
+    "v3/10/0x580/len8/s0",
+    "v3/10/0x582/len8/s0",
+    "v3/10/0x582/len8/win/s0",
+    "v3/10/0x582/len9/s0",
+    "v3/10/0x582/len9/win/s0",
+    "v3/10/0x582/len10/s0",
+    "v3/10/0x582/len10/win/s0",
+    "v3/10/0x58a/len8/s0",
+    "v3/10/0x58a/len8/win/s0",
+    "v3/10/0x58a/len12/s0",
+    "v3/10/0x58a/len12/win/s0",
+    "v3/10/0x58c/len10/s0",
+    "v3/10/0x58c/len10/win/s0",
+    "v3/10/0x58c/len11/s0",
+    "v3/10/0x58c/len11/win/s0",
+    "v3/10/0x58c/len12/s0",
+    "v3/10/0x58c/len12/win/s0",
+    "v3/10/0x58c/len13/s0",
+    "v3/10/0x58c/len13/win/s0",
+    "v3/10/0x58c/len15/s0",
+    "v3/10/0x58c/len15/win/s0",
+    "v3/10/0x58e/len12/s0",
+    "v3/10/0x58e/len12/win/s0",
+    "v3/10/0x58e/len14/s0",
+    "v3/10/0x58e/len14/win/s0",
+    "v3/10/0x594/len10/s0",
+    "v3/10/0x594/len10/win/s0",
+    "v3/10/0x594/len11/s0",
+    "v3/10/0x594/len11/win/s0",
+    "v3/10/0x594/len12/s0",
+    "v3/10/0x594/len12/win/s0",
+    "v3/10/0x594/len13/s0",
+    "v3/10/0x594/len13/win/s0",
+    "v3/10/0x5aa/len9/s0"
+   ],
+   "trigger_idx": 146,
+   "trigger_row": "v3/10/0x49c/len16/win/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26801371574401855,
+   "gate_idx": 445,
+   "gate_row": "ctl/decay@v3/2/fd_0x000_31/s0",
+   "rows": [
+    "v3/2/fd_0x000_31/s0"
+   ],
+   "trigger_idx": 444,
+   "trigger_row": "v3/2/fd_0x000_31/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25777339935302734,
+   "gate_idx": 482,
+   "gate_row": "ctl/decay@v3/5/0x4b6_14_1/win/s0",
+   "rows": [
+    "v3/5/0x4b6_14_1/win/s0"
+   ],
+   "trigger_idx": 481,
+   "trigger_row": "v3/5/0x4b6_14_1/win/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25664687156677246,
+   "gate_idx": 512,
+   "gate_row": "ctl/decay@v3/9/0x450/slot3/dump/s0",
+   "rows": [
+    "v3/9/0x450/slot3/dump/s0"
+   ],
+   "trigger_idx": 511,
+   "trigger_row": "v3/9/0x450/slot3/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.257554292678833,
+   "gate_idx": 527,
+   "gate_row": "ctl/decay@v3/9/0x476/slot5/dump/s0",
+   "rows": [
+    "v3/9/0x476/slot5/dump/s0"
+   ],
+   "trigger_idx": 526,
+   "trigger_row": "v3/9/0x476/slot5/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25743842124938965,
+   "gate_idx": 540,
+   "gate_row": "ctl/decay@v3/9/0x4dc/slot4/dump/s0",
+   "rows": [
+    "v3/9/0x4dc/slot4/dump/s0"
+   ],
+   "trigger_idx": 539,
+   "trigger_row": "v3/9/0x4dc/slot4/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25566530227661133,
+   "gate_idx": 627,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s0",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s0"
+   ],
+   "trigger_idx": 626,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25771355628967285,
+   "gate_idx": 630,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s0",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s0"
+   ],
+   "trigger_idx": 629,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2596111297607422,
+   "gate_idx": 633,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s0",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s0"
+   ],
+   "trigger_idx": 632,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25965118408203125,
+   "gate_idx": 636,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s0",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s0"
+   ],
+   "trigger_idx": 635,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25772929191589355,
+   "gate_idx": 639,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s0",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s0"
+   ],
+   "trigger_idx": 638,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25966596603393555,
+   "gate_idx": 675,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s0",
+   "rows": [
+    "v3/7/cat3_1/e7/s0"
+   ],
+   "trigger_idx": 674,
+   "trigger_row": "v3/7/cat3_1/e7/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25784778594970703,
+   "gate_idx": 680,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s0",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s0"
+   ],
+   "trigger_idx": 679,
+   "trigger_row": "v3/7/thru_8ee0/e7/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2593963146209717,
+   "gate_idx": 704,
+   "gate_row": "ctl/decay@v3/10/0x49c/len16/max/s0",
+   "rows": [
+    "v3/10/0x49c/len16/max/s0"
+   ],
+   "trigger_idx": 703,
+   "trigger_row": "v3/10/0x49c/len16/max/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2595984935760498,
+   "gate_idx": 723,
+   "gate_row": "ctl/decay@v3/6/control/s0",
+   "rows": [
+    "v3/6/control/s0"
+   ],
+   "trigger_idx": 722,
+   "trigger_row": "v3/6/control/s0"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26026463508605957,
+   "gate_idx": 867,
+   "gate_row": "ctl/decay@v3/10/0x47e/len16/win/s1",
+   "rows": [
+    "v3/10/0x47e/len16/win/s1"
+   ],
+   "trigger_idx": 866,
+   "trigger_row": "v3/10/0x47e/len16/win/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2584362030029297,
+   "gate_idx": 1345,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s1",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s1"
+   ],
+   "trigger_idx": 1344,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26062536239624023,
+   "gate_idx": 1348,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s1",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s1"
+   ],
+   "trigger_idx": 1347,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25620055198669434,
+   "gate_idx": 1351,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s1",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s1"
+   ],
+   "trigger_idx": 1350,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2606782913208008,
+   "gate_idx": 1354,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s1",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s1"
+   ],
+   "trigger_idx": 1353,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2579994201660156,
+   "gate_idx": 1357,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s1",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s1"
+   ],
+   "trigger_idx": 1356,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2615828514099121,
+   "gate_idx": 1391,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s1",
+   "rows": [
+    "v3/7/cat3_0/e7/s1"
+   ],
+   "trigger_idx": 1390,
+   "trigger_row": "v3/7/cat3_0/e7/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26268911361694336,
+   "gate_idx": 1402,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s1",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s1"
+   ],
+   "trigger_idx": 1401,
+   "trigger_row": "v3/7/sweep_8e20/e7/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25891613960266113,
+   "gate_idx": 1405,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s1",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s1"
+   ],
+   "trigger_idx": 1404,
+   "trigger_row": "v3/7/sweep_8e40/e7/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25493383407592773,
+   "gate_idx": 1408,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s1",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s1"
+   ],
+   "trigger_idx": 1407,
+   "trigger_row": "v3/7/sweep_8e80/e7/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2544076442718506,
+   "gate_idx": 1411,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s1",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s1"
+   ],
+   "trigger_idx": 1410,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2505197525024414,
+   "gate_idx": 1443,
+   "gate_row": "ctl/decay@v3/6/control/s1",
+   "rows": [
+    "v3/6/control/s1"
+   ],
+   "trigger_idx": 1442,
+   "trigger_row": "v3/6/control/s1"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2555062770843506,
+   "gate_idx": 1565,
+   "gate_row": "ctl/decay@v3/10/0x45c/len16/s2",
+   "rows": [
+    "v3/10/0x45c/len16/s2"
+   ],
+   "trigger_idx": 1564,
+   "trigger_row": "v3/10/0x45c/len16/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25554966926574707,
+   "gate_idx": 1591,
+   "gate_row": "ctl/decay@v3/10/0x49c/len16/s2",
+   "rows": [
+    "v3/10/0x49c/len16/s2"
+   ],
+   "trigger_idx": 1590,
+   "trigger_row": "v3/10/0x49c/len16/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25759100914001465,
+   "gate_idx": 1889,
+   "gate_row": "ctl/decay@v3/2/fd_0x000_31/s2",
+   "rows": [
+    "v3/2/fd_0x000_31/s2"
+   ],
+   "trigger_idx": 1888,
+   "trigger_row": "v3/2/fd_0x000_31/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2594301700592041,
+   "gate_idx": 2067,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s2",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s2"
+   ],
+   "trigger_idx": 2066,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25974440574645996,
+   "gate_idx": 2070,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s2",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s2"
+   ],
+   "trigger_idx": 2069,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.260819673538208,
+   "gate_idx": 2073,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s2",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s2"
+   ],
+   "trigger_idx": 2072,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2592737674713135,
+   "gate_idx": 2076,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s2",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s2"
+   ],
+   "trigger_idx": 2075,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2562263011932373,
+   "gate_idx": 2079,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s2",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s2"
+   ],
+   "trigger_idx": 2078,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26083993911743164,
+   "gate_idx": 2113,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s2",
+   "rows": [
+    "v3/7/cat3_0/e7/s2"
+   ],
+   "trigger_idx": 2112,
+   "trigger_row": "v3/7/cat3_0/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25914597511291504,
+   "gate_idx": 2120,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s2",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s2"
+   ],
+   "trigger_idx": 2119,
+   "trigger_row": "v3/7/thru_8ee0/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2611978054046631,
+   "gate_idx": 2123,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s2",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s2"
+   ],
+   "trigger_idx": 2122,
+   "trigger_row": "v3/7/sweep_8e00/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25994086265563965,
+   "gate_idx": 2126,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s2",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s2"
+   ],
+   "trigger_idx": 2125,
+   "trigger_row": "v3/7/sweep_8e20/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25801682472229004,
+   "gate_idx": 2129,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s2",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s2"
+   ],
+   "trigger_idx": 2128,
+   "trigger_row": "v3/7/sweep_8e40/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26062774658203125,
+   "gate_idx": 2132,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s2",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s2"
+   ],
+   "trigger_idx": 2131,
+   "trigger_row": "v3/7/sweep_8e80/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.261152982711792,
+   "gate_idx": 2135,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s2",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s2"
+   ],
+   "trigger_idx": 2134,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25964975357055664,
+   "gate_idx": 2138,
+   "gate_row": "ctl/decay@v3/7/sweep_8ee0/e7/s2",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s2"
+   ],
+   "trigger_idx": 2137,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25682616233825684,
+   "gate_idx": 2168,
+   "gate_row": "ctl/decay@v3/6/control/s2",
+   "rows": [
+    "v3/6/control/s2"
+   ],
+   "trigger_idx": 2167,
+   "trigger_row": "v3/6/control/s2"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26065897941589355,
+   "gate_idx": 2687,
+   "gate_row": "ctl/decay@v3/9/0x472/slot3/dump/s3",
+   "rows": [
+    "v3/9/0x472/slot3/dump/s3"
+   ],
+   "trigger_idx": 2686,
+   "trigger_row": "v3/9/0x472/slot3/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26161623001098633,
+   "gate_idx": 2710,
+   "gate_row": "ctl/decay@v3/9/0x54c/slot4/dump/s3",
+   "rows": [
+    "v3/9/0x54c/slot4/dump/s3"
+   ],
+   "trigger_idx": 2709,
+   "trigger_row": "v3/9/0x54c/slot4/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25663208961486816,
+   "gate_idx": 2737,
+   "gate_row": "ctl/decay@v3/9/0x5be/slot3/dump/s3",
+   "rows": [
+    "v3/9/0x5be/slot3/dump/s3"
+   ],
+   "trigger_idx": 2736,
+   "trigger_row": "v3/9/0x5be/slot3/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2594873905181885,
+   "gate_idx": 2792,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s3",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s3"
+   ],
+   "trigger_idx": 2791,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2600131034851074,
+   "gate_idx": 2795,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s3",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s3"
+   ],
+   "trigger_idx": 2794,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2615540027618408,
+   "gate_idx": 2798,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s3",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s3"
+   ],
+   "trigger_idx": 2797,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26055335998535156,
+   "gate_idx": 2801,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s3",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s3"
+   ],
+   "trigger_idx": 2800,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2607131004333496,
+   "gate_idx": 2804,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s3",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s3"
+   ],
+   "trigger_idx": 2803,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26055288314819336,
+   "gate_idx": 2846,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s3",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s3"
+   ],
+   "trigger_idx": 2845,
+   "trigger_row": "v3/7/sweep_8e00/e7/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2606844902038574,
+   "gate_idx": 2851,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s3",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s3"
+   ],
+   "trigger_idx": 2850,
+   "trigger_row": "v3/7/sweep_8e40/e7/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2607135772705078,
+   "gate_idx": 2887,
+   "gate_row": "ctl/decay@v3/6/control/s3",
+   "rows": [
+    "v3/6/control/s3"
+   ],
+   "trigger_idx": 2886,
+   "trigger_row": "v3/6/control/s3"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2587003707885742,
+   "gate_idx": 3508,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s4",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s4"
+   ],
+   "trigger_idx": 3507,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2607240676879883,
+   "gate_idx": 3511,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s4",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s4"
+   ],
+   "trigger_idx": 3510,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26059627532958984,
+   "gate_idx": 3514,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s4",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s4"
+   ],
+   "trigger_idx": 3513,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26061534881591797,
+   "gate_idx": 3517,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s4",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s4"
+   ],
+   "trigger_idx": 3516,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2621493339538574,
+   "gate_idx": 3520,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s4",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s4"
+   ],
+   "trigger_idx": 3519,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26074695587158203,
+   "gate_idx": 3554,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s4",
+   "rows": [
+    "v3/7/cat3_0/e7/s4"
+   ],
+   "trigger_idx": 3553,
+   "trigger_row": "v3/7/cat3_0/e7/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2587559223175049,
+   "gate_idx": 3559,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s4",
+   "rows": [
+    "v3/7/thru_8e93/e7/s4"
+   ],
+   "trigger_idx": 3558,
+   "trigger_row": "v3/7/thru_8e93/e7/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2582552433013916,
+   "gate_idx": 3562,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s4",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s4"
+   ],
+   "trigger_idx": 3561,
+   "trigger_row": "v3/7/thru_8ee0/e7/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2591702938079834,
+   "gate_idx": 3565,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s4",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s4"
+   ],
+   "trigger_idx": 3564,
+   "trigger_row": "v3/7/sweep_8e00/e7/s4"
+  },
+  {
+   "class": "major-cure",
+   "gap_secs": 2254.085026741028,
+   "gate_idx": 3606,
+   "gate_row": "ctl/decay@v3/6/control/s4",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s4",
+    "v3/ctl/mid/s4",
+    "v3/10/0x218/len7/max/s4",
+    "v3/10/0x298/len7/max/s4",
+    "v3/10/0x338/len6/max/s4",
+    "v3/10/0x370/len4/max/s4",
+    "v3/10/0x3a8/len7/max/s4",
+    "v3/10/0x436/len13/max/s4",
+    "v3/10/0x454/len13/max/s4",
+    "v3/10/0x470/len9/max/s4",
+    "v3/10/0x476/len12/max/s4",
+    "v3/10/0x49c/len16/max/s4",
+    "v3/10/0x4ac/len14/max/s4",
+    "v3/10/0x4d8/len9/max/s4",
+    "v3/10/0x4fa/len9/max/s4",
+    "v3/10/0x52c/len15/max/s4",
+    "v3/10/0x57e/len11/max/s4",
+    "v3/10/0x5b4/len12/max/s4",
+    "v3/10/0x5ba/len9/max/s4",
+    "v3/10/0x5c6/len10/max/s4",
+    "v3/10/0x6ca/len9/max/s4",
+    "v3/10/0x6e0/len7/max/s4",
+    "v3/10/0x6f0/len7/max/s4",
+    "v3/10/0x6f2/len11/max/s4",
+    "v3/10/0x702/len12/max/s4",
+    "v3/10/0x708/len7/max/s4",
+    "v3/10/0x708/len9/max/s4",
+    "v3/10/0x718/len10/max/s4",
+    "v3/10/0x71a/len7/max/s4",
+    "v3/6/control/s4"
+   ],
+   "trigger_idx": 3575,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s4"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2515442371368408,
+   "gate_idx": 3942,
+   "gate_row": "ctl/decay@v3/10/0x636/len16/win/s5",
+   "rows": [
+    "v3/10/0x636/len16/win/s5"
+   ],
+   "trigger_idx": 3941,
+   "trigger_row": "v3/10/0x636/len16/win/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26195764541625977,
+   "gate_idx": 4083,
+   "gate_row": "ctl/decay@v3/5/0x56c_9_1/win/s5",
+   "rows": [
+    "v3/5/0x56c_9_1/win/s5"
+   ],
+   "trigger_idx": 4082,
+   "trigger_row": "v3/5/0x56c_9_1/win/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25963425636291504,
+   "gate_idx": 4229,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s5",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s5"
+   ],
+   "trigger_idx": 4228,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25960874557495117,
+   "gate_idx": 4232,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s5",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s5"
+   ],
+   "trigger_idx": 4231,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2619311809539795,
+   "gate_idx": 4235,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s5",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s5"
+   ],
+   "trigger_idx": 4234,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.259660005569458,
+   "gate_idx": 4238,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s5",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s5"
+   ],
+   "trigger_idx": 4237,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2595839500427246,
+   "gate_idx": 4241,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s5",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s5"
+   ],
+   "trigger_idx": 4240,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2594878673553467,
+   "gate_idx": 4322,
+   "gate_row": "ctl/decay@v3/6/control/s5",
+   "rows": [
+    "v3/6/control/s5"
+   ],
+   "trigger_idx": 4321,
+   "trigger_row": "v3/6/control/s5"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25708484649658203,
+   "gate_idx": 4798,
+   "gate_row": "ctl/decay@v3/5/0x56c_9_1/win/s6",
+   "rows": [
+    "v3/5/0x56c_9_1/win/s6"
+   ],
+   "trigger_idx": 4797,
+   "trigger_row": "v3/5/0x56c_9_1/win/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2585129737854004,
+   "gate_idx": 4944,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s6",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s6"
+   ],
+   "trigger_idx": 4943,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25464510917663574,
+   "gate_idx": 4947,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s6",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s6"
+   ],
+   "trigger_idx": 4946,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25453853607177734,
+   "gate_idx": 4950,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s6",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s6"
+   ],
+   "trigger_idx": 4949,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2557506561279297,
+   "gate_idx": 4953,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s6",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s6"
+   ],
+   "trigger_idx": 4952,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2586171627044678,
+   "gate_idx": 4956,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s6",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s6"
+   ],
+   "trigger_idx": 4955,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s6"
+  },
+  {
+   "class": "major-cure",
+   "gap_secs": 14012.776063203812,
+   "gate_idx": 5099,
+   "gate_row": "ctl/decay@v3/10/0x0d0/len4/s7",
+   "rows": [
+    "v3/6/control/s6",
+    "v3/ctl/start/s7",
+    "v3/1/load0/s7/r010",
+    "v3/1/load0/s7/r790",
+    "v3/1/load1/s7/r010",
+    "v3/1/load1/s7/r790",
+    "v3/1/load2/s7/r010",
+    "v3/1/load2/s7/r790",
+    "v3/1/load3/s7/r010",
+    "v3/1/load3/s7/r790",
+    "v3/1/load4/s7/r010",
+    "v3/1/load4/s7/r790",
+    "v3/1/load5/s7/r010",
+    "v3/1/load5/s7/r790",
+    "v3/1/load6/s7/r010",
+    "v3/1/load6/s7/r790",
+    "v3/1/load7/s7/r010",
+    "v3/1/load7/s7/r790",
+    "v3/1/store0/s7/r010",
+    "v3/1/store0/s7/r790",
+    "v3/1/store1/s7/r010",
+    "v3/1/store1/s7/r790",
+    "v3/1/store2/s7/r010",
+    "v3/1/store2/s7/r790",
+    "v3/1/store3/s7/r010",
+    "v3/1/store3/s7/r790",
+    "v3/1/store4/s7/r010",
+    "v3/1/store4/s7/r790",
+    "v3/1/store5/s7/r010",
+    "v3/1/store5/s7/r790",
+    "v3/1/mix0/s7/r010",
+    "v3/1/mix0/s7/r790",
+    "v3/1/mix1/s7/r010",
+    "v3/1/mix1/s7/r790",
+    "v3/1/mix2/s7/r010",
+    "v3/1/mix2/s7/r790",
+    "v3/10/0x0d0/len3/s7",
+    "v3/10/0x0d0/len4/s7"
+   ],
+   "trigger_idx": 5036,
+   "trigger_row": "v3/6/control/s6"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25551295280456543,
+   "gate_idx": 5683,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s7",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s7"
+   ],
+   "trigger_idx": 5682,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2595083713531494,
+   "gate_idx": 5686,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s7",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s7"
+   ],
+   "trigger_idx": 5685,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2547011375427246,
+   "gate_idx": 5689,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s7",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s7"
+   ],
+   "trigger_idx": 5688,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2585487365722656,
+   "gate_idx": 5692,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s7",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s7"
+   ],
+   "trigger_idx": 5691,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545759677886963,
+   "gate_idx": 5695,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s7",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s7"
+   ],
+   "trigger_idx": 5694,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2546365261077881,
+   "gate_idx": 5729,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s7",
+   "rows": [
+    "v3/7/cat3_0/e7/s7"
+   ],
+   "trigger_idx": 5728,
+   "trigger_row": "v3/7/cat3_0/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25456690788269043,
+   "gate_idx": 5732,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s7",
+   "rows": [
+    "v3/7/cat3_1/e7/s7"
+   ],
+   "trigger_idx": 5731,
+   "trigger_row": "v3/7/cat3_1/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545614242553711,
+   "gate_idx": 5735,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s7",
+   "rows": [
+    "v3/7/thru_8e93/e7/s7"
+   ],
+   "trigger_idx": 5734,
+   "trigger_row": "v3/7/thru_8e93/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2547035217285156,
+   "gate_idx": 5738,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s7",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s7"
+   ],
+   "trigger_idx": 5737,
+   "trigger_row": "v3/7/thru_8ee0/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.254636287689209,
+   "gate_idx": 5741,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s7",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s7"
+   ],
+   "trigger_idx": 5740,
+   "trigger_row": "v3/7/sweep_8e00/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25559091567993164,
+   "gate_idx": 5744,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s7",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s7"
+   ],
+   "trigger_idx": 5743,
+   "trigger_row": "v3/7/sweep_8e20/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2546122074127197,
+   "gate_idx": 5747,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s7",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s7"
+   ],
+   "trigger_idx": 5746,
+   "trigger_row": "v3/7/sweep_8e40/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2584817409515381,
+   "gate_idx": 5750,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s7",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s7"
+   ],
+   "trigger_idx": 5749,
+   "trigger_row": "v3/7/sweep_8e80/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545502185821533,
+   "gate_idx": 5753,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s7",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s7"
+   ],
+   "trigger_idx": 5752,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 58.43493056297302,
+   "gate_idx": 5786,
+   "gate_row": "ctl/decay@v3/6/control/s7",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s7",
+    "v3/ctl/mid/s7",
+    "v3/10/0x218/len7/max/s7",
+    "v3/10/0x298/len7/max/s7",
+    "v3/10/0x338/len6/max/s7",
+    "v3/10/0x370/len4/max/s7",
+    "v3/10/0x3a8/len7/max/s7",
+    "v3/10/0x436/len13/max/s7",
+    "v3/10/0x454/len13/max/s7",
+    "v3/10/0x470/len9/max/s7",
+    "v3/10/0x476/len12/max/s7",
+    "v3/10/0x49c/len16/max/s7",
+    "v3/10/0x4ac/len14/max/s7",
+    "v3/10/0x4d8/len9/max/s7",
+    "v3/10/0x4fa/len9/max/s7",
+    "v3/10/0x52c/len15/max/s7",
+    "v3/10/0x57e/len11/max/s7",
+    "v3/10/0x5b4/len12/max/s7",
+    "v3/10/0x5ba/len9/max/s7",
+    "v3/10/0x5c6/len10/max/s7",
+    "v3/10/0x6ca/len9/max/s7",
+    "v3/10/0x6e0/len7/max/s7",
+    "v3/10/0x6f0/len7/max/s7",
+    "v3/10/0x6f2/len11/max/s7",
+    "v3/10/0x702/len12/max/s7",
+    "v3/10/0x708/len7/max/s7",
+    "v3/10/0x708/len9/max/s7",
+    "v3/10/0x718/len10/max/s7",
+    "v3/10/0x71a/len7/max/s7",
+    "v3/6/control/s7"
+   ],
+   "trigger_idx": 5755,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s7"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2538943290710449,
+   "gate_idx": 6407,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s8",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s8"
+   ],
+   "trigger_idx": 6406,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25465917587280273,
+   "gate_idx": 6410,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s8",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s8"
+   ],
+   "trigger_idx": 6409,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25860166549682617,
+   "gate_idx": 6413,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s8",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s8"
+   ],
+   "trigger_idx": 6412,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25455808639526367,
+   "gate_idx": 6416,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s8",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s8"
+   ],
+   "trigger_idx": 6415,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25462985038757324,
+   "gate_idx": 6419,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s8",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s8"
+   ],
+   "trigger_idx": 6418,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 58.904693603515625,
+   "gate_idx": 6456,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s8",
+   "rows": [
+    "v3/7/cat3_0/e7/s8",
+    "v3/7/cat3_1/regs/s8",
+    "v3/7/cat3_1/e7/s8"
+   ],
+   "trigger_idx": 6452,
+   "trigger_row": "v3/7/cat3_0/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25560617446899414,
+   "gate_idx": 6459,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s8",
+   "rows": [
+    "v3/7/thru_8e93/e7/s8"
+   ],
+   "trigger_idx": 6458,
+   "trigger_row": "v3/7/thru_8e93/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2556614875793457,
+   "gate_idx": 6462,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s8",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s8"
+   ],
+   "trigger_idx": 6461,
+   "trigger_row": "v3/7/thru_8ee0/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2577052116394043,
+   "gate_idx": 6465,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s8",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s8"
+   ],
+   "trigger_idx": 6464,
+   "trigger_row": "v3/7/sweep_8e00/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2577507495880127,
+   "gate_idx": 6468,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s8",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s8"
+   ],
+   "trigger_idx": 6467,
+   "trigger_row": "v3/7/sweep_8e20/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25774574279785156,
+   "gate_idx": 6471,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s8",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s8"
+   ],
+   "trigger_idx": 6470,
+   "trigger_row": "v3/7/sweep_8e40/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.257617712020874,
+   "gate_idx": 6474,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s8",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s8"
+   ],
+   "trigger_idx": 6473,
+   "trigger_row": "v3/7/sweep_8e80/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2555720806121826,
+   "gate_idx": 6477,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s8",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s8"
+   ],
+   "trigger_idx": 6476,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25966835021972656,
+   "gate_idx": 6480,
+   "gate_row": "ctl/decay@v3/7/sweep_8ee0/e7/s8",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s8"
+   ],
+   "trigger_idx": 6479,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25963282585144043,
+   "gate_idx": 6510,
+   "gate_row": "ctl/decay@v3/6/control/s8",
+   "rows": [
+    "v3/6/control/s8"
+   ],
+   "trigger_idx": 6509,
+   "trigger_row": "v3/6/control/s8"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25555872917175293,
+   "gate_idx": 7131,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s9",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s9"
+   ],
+   "trigger_idx": 7130,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2596011161804199,
+   "gate_idx": 7134,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s9",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s9"
+   ],
+   "trigger_idx": 7133,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2595973014831543,
+   "gate_idx": 7137,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s9",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s9"
+   ],
+   "trigger_idx": 7136,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2577376365661621,
+   "gate_idx": 7142,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s9",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s9"
+   ],
+   "trigger_idx": 7141,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2556765079498291,
+   "gate_idx": 7176,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s9",
+   "rows": [
+    "v3/7/cat3_0/e7/s9"
+   ],
+   "trigger_idx": 7175,
+   "trigger_row": "v3/7/cat3_0/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26044797897338867,
+   "gate_idx": 7179,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s9",
+   "rows": [
+    "v3/7/cat3_1/e7/s9"
+   ],
+   "trigger_idx": 7178,
+   "trigger_row": "v3/7/cat3_1/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25554633140563965,
+   "gate_idx": 7182,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s9",
+   "rows": [
+    "v3/7/thru_8e93/e7/s9"
+   ],
+   "trigger_idx": 7181,
+   "trigger_row": "v3/7/thru_8e93/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25754857063293457,
+   "gate_idx": 7185,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s9",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s9"
+   ],
+   "trigger_idx": 7184,
+   "trigger_row": "v3/7/thru_8ee0/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25958919525146484,
+   "gate_idx": 7188,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s9",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s9"
+   ],
+   "trigger_idx": 7187,
+   "trigger_row": "v3/7/sweep_8e00/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2546727657318115,
+   "gate_idx": 7191,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s9",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s9"
+   ],
+   "trigger_idx": 7190,
+   "trigger_row": "v3/7/sweep_8e20/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25771236419677734,
+   "gate_idx": 7194,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s9",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s9"
+   ],
+   "trigger_idx": 7193,
+   "trigger_row": "v3/7/sweep_8e40/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25756239891052246,
+   "gate_idx": 7197,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s9",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s9"
+   ],
+   "trigger_idx": 7196,
+   "trigger_row": "v3/7/sweep_8e80/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2557857036590576,
+   "gate_idx": 7200,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s9",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s9"
+   ],
+   "trigger_idx": 7199,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25455713272094727,
+   "gate_idx": 7203,
+   "gate_row": "ctl/decay@v3/7/sweep_8ee0/e7/s9",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s9"
+   ],
+   "trigger_idx": 7202,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26061391830444336,
+   "gate_idx": 7233,
+   "gate_row": "ctl/decay@v3/6/control/s9",
+   "rows": [
+    "v3/6/control/s9"
+   ],
+   "trigger_idx": 7232,
+   "trigger_row": "v3/6/control/s9"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.260526180267334,
+   "gate_idx": 7854,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s10",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s10"
+   ],
+   "trigger_idx": 7853,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25768494606018066,
+   "gate_idx": 7859,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s10",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s10"
+   ],
+   "trigger_idx": 7858,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2605414390563965,
+   "gate_idx": 7862,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s10",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s10"
+   ],
+   "trigger_idx": 7861,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25951290130615234,
+   "gate_idx": 7865,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s10",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s10"
+   ],
+   "trigger_idx": 7864,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26046085357666016,
+   "gate_idx": 7899,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s10",
+   "rows": [
+    "v3/7/cat3_0/e7/s10"
+   ],
+   "trigger_idx": 7898,
+   "trigger_row": "v3/7/cat3_0/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25471997261047363,
+   "gate_idx": 7902,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s10",
+   "rows": [
+    "v3/7/cat3_1/e7/s10"
+   ],
+   "trigger_idx": 7901,
+   "trigger_row": "v3/7/cat3_1/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2555117607116699,
+   "gate_idx": 7905,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s10",
+   "rows": [
+    "v3/7/thru_8e93/e7/s10"
+   ],
+   "trigger_idx": 7904,
+   "trigger_row": "v3/7/thru_8e93/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25554895401000977,
+   "gate_idx": 7908,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s10",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s10"
+   ],
+   "trigger_idx": 7907,
+   "trigger_row": "v3/7/thru_8ee0/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2557551860809326,
+   "gate_idx": 7911,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s10",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s10"
+   ],
+   "trigger_idx": 7910,
+   "trigger_row": "v3/7/sweep_8e00/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25560712814331055,
+   "gate_idx": 7914,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s10",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s10"
+   ],
+   "trigger_idx": 7913,
+   "trigger_row": "v3/7/sweep_8e20/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26052236557006836,
+   "gate_idx": 7917,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s10",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s10"
+   ],
+   "trigger_idx": 7916,
+   "trigger_row": "v3/7/sweep_8e40/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25476670265197754,
+   "gate_idx": 7920,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s10",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s10"
+   ],
+   "trigger_idx": 7919,
+   "trigger_row": "v3/7/sweep_8e80/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2546963691711426,
+   "gate_idx": 7923,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s10",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s10"
+   ],
+   "trigger_idx": 7922,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2555806636810303,
+   "gate_idx": 7926,
+   "gate_row": "ctl/decay@v3/7/sweep_8ee0/e7/s10",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s10"
+   ],
+   "trigger_idx": 7925,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545945644378662,
+   "gate_idx": 7956,
+   "gate_row": "ctl/decay@v3/6/control/s10",
+   "rows": [
+    "v3/6/control/s10"
+   ],
+   "trigger_idx": 7955,
+   "trigger_row": "v3/6/control/s10"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26058030128479004,
+   "gate_idx": 8577,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot2/dump/s11",
+   "rows": [
+    "v3/9/0x71a/slot2/dump/s11"
+   ],
+   "trigger_idx": 8576,
+   "trigger_row": "v3/9/0x71a/slot2/dump/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25464940071105957,
+   "gate_idx": 8580,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot3/dump/s11",
+   "rows": [
+    "v3/9/0x71a/slot3/dump/s11"
+   ],
+   "trigger_idx": 8579,
+   "trigger_row": "v3/9/0x71a/slot3/dump/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2605264186859131,
+   "gate_idx": 8583,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot4/dump/s11",
+   "rows": [
+    "v3/9/0x71a/slot4/dump/s11"
+   ],
+   "trigger_idx": 8582,
+   "trigger_row": "v3/9/0x71a/slot4/dump/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25961780548095703,
+   "gate_idx": 8586,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot5/dump/s11",
+   "rows": [
+    "v3/9/0x71a/slot5/dump/s11"
+   ],
+   "trigger_idx": 8585,
+   "trigger_row": "v3/9/0x71a/slot5/dump/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2605009078979492,
+   "gate_idx": 8589,
+   "gate_row": "ctl/decay@v3/9/0x71a/slot6/dump/s11",
+   "rows": [
+    "v3/9/0x71a/slot6/dump/s11"
+   ],
+   "trigger_idx": 8588,
+   "trigger_row": "v3/9/0x71a/slot6/dump/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25954747200012207,
+   "gate_idx": 8623,
+   "gate_row": "ctl/decay@v3/7/cat3_0/e7/s11",
+   "rows": [
+    "v3/7/cat3_0/e7/s11"
+   ],
+   "trigger_idx": 8622,
+   "trigger_row": "v3/7/cat3_0/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2544872760772705,
+   "gate_idx": 8626,
+   "gate_row": "ctl/decay@v3/7/cat3_1/e7/s11",
+   "rows": [
+    "v3/7/cat3_1/e7/s11"
+   ],
+   "trigger_idx": 8625,
+   "trigger_row": "v3/7/cat3_1/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26056361198425293,
+   "gate_idx": 8629,
+   "gate_row": "ctl/decay@v3/7/thru_8e93/e7/s11",
+   "rows": [
+    "v3/7/thru_8e93/e7/s11"
+   ],
+   "trigger_idx": 8628,
+   "trigger_row": "v3/7/thru_8e93/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25454235076904297,
+   "gate_idx": 8632,
+   "gate_row": "ctl/decay@v3/7/thru_8ee0/e7/s11",
+   "rows": [
+    "v3/7/thru_8ee0/e7/s11"
+   ],
+   "trigger_idx": 8631,
+   "trigger_row": "v3/7/thru_8ee0/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.26053714752197266,
+   "gate_idx": 8635,
+   "gate_row": "ctl/decay@v3/7/sweep_8e00/e7/s11",
+   "rows": [
+    "v3/7/sweep_8e00/e7/s11"
+   ],
+   "trigger_idx": 8634,
+   "trigger_row": "v3/7/sweep_8e00/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.25942444801330566,
+   "gate_idx": 8638,
+   "gate_row": "ctl/decay@v3/7/sweep_8e20/e7/s11",
+   "rows": [
+    "v3/7/sweep_8e20/e7/s11"
+   ],
+   "trigger_idx": 8637,
+   "trigger_row": "v3/7/sweep_8e20/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2577543258666992,
+   "gate_idx": 8641,
+   "gate_row": "ctl/decay@v3/7/sweep_8e40/e7/s11",
+   "rows": [
+    "v3/7/sweep_8e40/e7/s11"
+   ],
+   "trigger_idx": 8640,
+   "trigger_row": "v3/7/sweep_8e40/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2546257972717285,
+   "gate_idx": 8644,
+   "gate_row": "ctl/decay@v3/7/sweep_8e80/e7/s11",
+   "rows": [
+    "v3/7/sweep_8e80/e7/s11"
+   ],
+   "trigger_idx": 8643,
+   "trigger_row": "v3/7/sweep_8e80/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545762062072754,
+   "gate_idx": 8647,
+   "gate_row": "ctl/decay@v3/7/sweep_8ec0/e7/s11",
+   "rows": [
+    "v3/7/sweep_8ec0/e7/s11"
+   ],
+   "trigger_idx": 8646,
+   "trigger_row": "v3/7/sweep_8ec0/e7/s11"
+  },
+  {
+   "class": "serial-reopen",
+   "gap_secs": 0.2545337677001953,
+   "gate_idx": 8650,
+   "gate_row": "ctl/decay@v3/7/sweep_8ee0/e7/s11",
+   "rows": [
+    "v3/7/sweep_8ee0/e7/s11"
+   ],
+   "trigger_idx": 8649,
+   "trigger_row": "v3/7/sweep_8ee0/e7/s11"
+  },
+  {
+   "class": "terminus-cure",
+   "gap_secs": 617.4411404132843,
+   "gate_idx": 8705,
+   "gate_row": null,
+   "rows": [
+    "v3/6/ff71/s11"
+   ],
+   "trigger_idx": 8679,
+   "trigger_row": "v3/6/ff71/s11"
+  }
+ ]
+}
