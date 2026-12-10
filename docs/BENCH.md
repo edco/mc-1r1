@@ -842,3 +842,96 @@ family).
 
 Next serial step: **FIT session 4 on probe4** (638-mismatch corpus +
 the five battery verdict records above).
+
+**FIT session 4 results (2026-12-11, offline, device in storage):** the
+cure windows were derived mechanically as directed
+(`tools/probe4_cure_windows.py` → `probe4_cure_windows.json`: 155 caveated
+rows — the 2 VOID zero-read triggers (`v4/2/sweep_8e20/bank/s2`,
+`v4/2/cat0/bank/s6`), terminus `v4/tail/ff71/s11` (report sidecar), 3 cure
+cycles with their 12/12 gates, 20 post-cure crosscheck rows (rule (a),
+windows contain only the trigger rows, asserted), 48 tail-live rows scored
+normal, the 94 benign `checked` zero reads kept). Verify asserts green:
+8,012 journal lines = 7,909 done + 94 checked + 9 cure rows; append-only
+law held. All fits score the clean corpus via `tools/probe4_fit_base.py`.
+
+**LAW — the window-store broadcast law** (`tools/probe4_shadow_fit.py` →
+`probe4_shadow_verdicts.json`): let E = the probe's window-region WRITE
+event stream (writes into 0x0780–0x079F — seed-preamble cell fills and
+stores — and into 0x0400–0x041F grid/xfer bundles in the v2 layout; one
+event per instruction group; grid-LOAD groups read cells and do NOT count).
+On a WINDOW-region readback with E non-empty: window words 4..7 =
+`quantize(E[-2])` (RAW mirror = `raw_encode`), the 2nd-from-last window
+WRITE broadcast to the 4 tail words — the trip-3 headline ("device = value
+of cell 0x793, the second-to-last thing the probe wrote") generalized to
+the whole stream. Register readbacks (0x10): NO law — register lanes 4..7
+carry device-internal state (lane 4 = the model raw-cell echo word, e.g.
+the ldidx 0x3fa66000 = Q(1.3) on all 12 seeds; lane 5 = constant
+0xc02cc000 = −Q16(2.7), seed-independent; lanes 6,7 = seed-preserved
+layout values). Score on the clean probe4 corpus: **150 rows fixed, 0
+broken** (strictly positive); IEEE-12/12 sets **8** (`1/ldidx0,1,2,3,4,6,7/win`
+— ldidx5 carries one pos-3 letter outlier, ldidx1/6 one RAW-mirror drift
+row on a non-shadow lane — plus `1/st6/win`); IEEE+RAW 12/12 = 6. The law
+is neutral everywhere else (#2/#3/#6/#7: 0 broken; 1 incidental #3 fix).
+It REPLACES two v3 sub-law records: "register lane 5/7 = model 12/12
+(NO-SHADOW survives)" REFUTED by probe4, and "tail = shadow slot,
+cell-0x790-driven, stores never update the tail" REFUTED (the tail IS the
+broadcast of the 2nd-from-last window write). It is a rig READBACK-VIEW
+law (probe readback semantics), not instruction semantics: no core change,
+no golden moves.
+
+*Effect on the ported-replay residual*: the probe2c replay harness
+(agenda2 rebuild + `probe2c_journal.jsonl`, all 4,969 joined rows)
+reproduces the pinned baseline **exactly: 16,312 IEEE word diffs**
+(model as-is; harness verified). LAW-S fires on **0** probe2c rows — every
+agenda2 readback is register-lane 0x10, outside the law's window-readback
+domain — so the corpus residual stays 16,312 (RAW 39,463). The law's
+measurable domain is the probe4 window lane (150 rows); per-form offsets
+recorded: bic (1,3), L6 (2,2), probe4 shadow (2,2,2).
+
+*Family verdicts* (`tools/probe4_family_verdicts.py` →
+`probe4_family_verdicts.json`):
+- **#3 pos-1 dominant 0.0**: REFUTED — 1,058 of 1,173 pos-1 diff rows show
+  device 0.0 where the layout-DB A-letters predict writes (the v2 B1
+  zero-write lesson, generalized; cert closed 0/117).
+- **#3 win store-targets**: the STORE-RESULT law (store-target cell = rD)
+  HOLDS at the window lane: 1,332/1,356 pos0-3 clean; the 24 outliers
+  keep seed values (17/24 device seed echoes).
+- **#4 0x1f dump**: 119/120 model-refused rows read LIVE (post-terminator
+  consumers execute); split law stays NOT certified; zlen readbacks all
+  live (device RAM, not zeros).
+- **#5 unitB E-bank**: 120 rows, 38 distinct live IEEE words (seed-grid
+  contents + device constants); the constant 0xc02cc000 = −Q16(2.7)
+  appears 84× — the SAME word register-lane 5 shows: **register lane 5 =
+  the E-bank RAM view** (unit view + config-state framing, census-binding).
+  `BMC_INIT_WRITES` are u32 router-register values (0x801/0xC01) — no
+  direct IEEE-word correlation offline; the config-vs-drop correlation
+  needs an E-bank WRITE journal (probe-gated).
+- **#7 newton**: 72/216 rows model-refused (newton-with-r7, exactly where
+  the device diverges); pair-shaped rows 1/~144 — no law reachable
+  offline; S1-RE-DIVERGENCE scorecard row.
+- **xfer r0 = 0.0**: 12/48, seed-grid never pins r0 = 0.0; record.
+
+*Certification-path closure*: **CERTIFICATION HUNTING IS CLOSED as a
+strategy** — 0/305 forms certified (#6), 0/117 (#3), thin-27 control
+stratum diverges 27/27 (BENCH trip-4 evidence); recorded in KERNELS.md.
+isa.json promotion stays reserved for emergent 12/12 laws through the
+full protocol (census 1,561/1,561 byte-identical, partition exit 0,
+collisions clean, per-length grammar). The shadow law, being a readback-
+view law, lives in the fit tools + verdict JSONs (no isa.json touch).
+
+**No model change**: dspcore.h / program.rs / isa.json / goldens
+untouched; `make test` 7 suites green; program suite 1,575 replays, zero
+rollbacks (task_G9_5 FIT session 4 entry, gate outputs verbatim).
+
+*Named probes-v5* (every device-bound gap, probe-gated — device in
+storage): (1) letter-granular write-observability probe for the A-form
+layout families (#3/#6; the cert path is closed, the probe path is
+open); (2) 0x1f-slot live-content identity map (#4); (3) E-bank write
+journal across audio-router config states — BMC init → playing → cured
+(#5 writability law, config-vs-drop correlation); (4) seed-including-0.0
+xfer probe (r0 = 0.0, 12/48); (5) newton d0..d5 pair-shape probe (#7,
+1/~144); (6) st-win multi-store tail confirmation (law 54/96 on st/win
+— tail there is mixed store-target/broadcast).
+
+Next serial step: probes-v5 DESIGN (offline, device in storage) picks the
+named list above + `e_cell_census.json` `d_probe_v5_candidates`.

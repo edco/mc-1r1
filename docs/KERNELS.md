@@ -194,7 +194,37 @@ scheduled listing (PASS).
    tags the corpus-named E-band features; every `open` cell carries its
    named probe-v5 discriminator (summary section `d_probe_v5_candidates`) —
    the v5 design session picks from that list; the E-band write law itself
-   is FIT session 4's (overlay only here, no re-fit).
+   is FIT session 4's (overlay only here, no re-fit). FIT-4 offline result:
+    probe4 #5 unitB shows the register-lane-5 constant `0xc02cc000` =
+    −Q16(2.7) in 84 unit-view reads — register lane 5 IS the E-bank RAM
+    view (unit view + config state, census-binding); the WRITABILITY law
+    and the config-vs-drop correlation need an E-bank write journal →
+    probes-v5 named item 3.
+
+## FIT session 4 (2026-12-11, offline, probe4 mining)
+
+**Certification-path closure (VERDICT):** certification hunting on the
+layout-DB path is **CLOSED as a strategy**: probe4 certified **0/305**
+coverage-tail forms (battery #6) and **0/117** 0x3b0 len5/len7 forms
+(#3), and the thin-27 control stratum diverges **27/27** (BENCH trip-4
+evidence). No mask candidate survives; the promoted 0x3b0/len6 anchor
+itself diverges at the v4 endpoints. isa.json promotion stays reserved
+for emergent 12/12 laws through the full protocol (census 1,561/1,561
+byte-identical, partition exit 0, collisions clean, per-length grammar)
+— none emerged this session. The productive route for the layout
+families is the named probes-v5 list (BENCH "FIT session 4 results").
+
+**Laws recorded (no core change, no golden moves):** the window-store
+broadcast law (`tools/probe4_shadow_fit.py` → `probe4_shadow_verdicts.json`:
+window words 4..7 = `quantize(2nd-from-last window WRITE)` broadcast on
+window readbacks; 150 rows fixed, 0 broken, 8 sets IEEE-12/12), the
+STORE-RESULT law extended to the window lane (#3 win 1,332/1,356), and
+register lane 5 = E-bank RAM view; refuted baselines RECORDED (register-
+lane NO-SHADOW, layout-DB A-letter writes at lane 1 [1,058/1,173 device-
+zero], newton pair-write flip, 0x1f split-law certification). The probe2c
+replay harness reproduces the pinned 16,312-IEEE-diff baseline exactly;
+the shadow law is out of the v2 corpus domain (0 rows fire) — residual
+stays 16,312. Full detail: BENCH "FIT session 4 results".
 
 ## Wave A tone-engine census (2026-12-08, G9.3 step-1 pass)
 

@@ -1,0 +1,94 @@
+{
+ "date": "2026-12-11",
+ "law_ref": "probe4_shadow_verdicts.json",
+ "families": {
+  "#3-reg-pos1": {
+   "rows": 1356,
+   "pos1_diff_rows": 1173,
+   "obs1_zero_model_nonzero": 1058,
+   "verdict": "REFUTED: the layout-DB A-letter write predictions at register 1 do not happen - the device keeps 0.0; generalizes the v2 B1 zero-write lesson. No law; certification CLOSED (0/117 forms).",
+   "probe_v5": "letter-granular write-observability probe (which A-letters write lane 1 on the device) - probe-gated"
+  },
+  "#3-win-store-targets": {
+   "rows": 1356,
+   "pos0_3_clean": 1332,
+   "pos0_3_diff_rows": 24,
+   "diff_cells_device_seedval": 17,
+   "diff_cells_total": 24,
+   "verdict": "STORE-RESULT law (store-target cell = rD value) HOLDS at the window lane: pos0-3 match the model in 1332/1356 rows; the 24 outlier rows keep seed values (device echo). Tail words 4..7 = shadow family (see shadow verdicts)."
+  },
+  "#4-0x1f-dump": {
+   "rows": 192,
+   "model_refused": 120,
+   "refused_rows_with_live_reads": 119,
+   "verdict": "the 0x1f-slot readbacks return LIVE device contents the model refuses to predict; BENCH trip-4 (47/48 live). Record, not a law. zlen (empty program) readbacks are all-live: device RAM, not zeros.",
+   "probe_v5": "0x1f-slot live-content identity probe (map the live words to the config/RAM view) - probe-gated"
+  },
+  "#5-unitb-ebank": {
+   "rows": 120,
+   "distinct_live_words": 38,
+   "constant_c02cc000_hits": 84,
+   "top_live": [
+    {
+     "word": "0x3f400000",
+     "f32": 0.75,
+     "n": 145
+    },
+    {
+     "word": "0x3f000000",
+     "f32": 0.5,
+     "n": 117
+    },
+    {
+     "word": "0xc02cc000",
+     "f32": -2.69921875,
+     "n": 84
+    },
+    {
+     "word": "0x3f200000",
+     "f32": 0.625,
+     "n": 69
+    },
+    {
+     "word": "0xbff00000",
+     "f32": -1.875,
+     "n": 68
+    },
+    {
+     "word": "0xbec00000",
+     "f32": -0.375,
+     "n": 62
+    },
+    {
+     "word": "0xbf200000",
+     "f32": -0.625,
+     "n": 56
+    },
+    {
+     "word": "0x43ffb000",
+     "f32": 511.375,
+     "n": 49
+    }
+   ],
+   "verdict": "unit-view reads of the E-bank slots return LIVE values: seed-grid contents + device constants. The constant 0xc02cc000 = -Q16(2.7) (f32 -2.69921875) is the SAME word register-lane 5 shows on register readbacks: register lane 5 = the E-bank RAM view (unit view + config-state law, census-binding). BMC_INIT_WRITES are u32 router-register values (0x801/0xC01) - no direct IEEE-word correlation to the cell reads; the config-vs-drop correlation needs an E-bank WRITE journal.",
+   "probe_v5": "ebank-write journal probe: write-then-read the unit slots across audio-router config states (BMC init -> playing -> cured) - probe-gated"
+  },
+  "#7-newton": {
+   "rows": 216,
+   "model_refused": 72,
+   "verdict": "newton-with-r7 rows: the model raises (refused) exactly where the device diverges (pair-shaped 1/~144 d-family, S1-RE scorecard row); (5,7)=60 shadow rows = device-internal lanes. No law reachable offline (1/~144 pair shape).",
+   "probe_v5": "newton d0..d5 pair-shape probe (fixed d, sweep operands) - probe-gated"
+  },
+  "#2-xfer-r0": {
+   "verdict": "xfer with r0 = 0.0: 12/48 - the seed grid never holds 0.0 exactly at r0, so the 0.0-xfer case is seed-dependent; BENCH 2026-12-10. Record.",
+   "probe_v5": "seed-including-0.0 probe - probe-gated"
+  }
+ },
+ "certification": {
+  "forms_certified": 0,
+  "forms_tested_6": 305,
+  "forms_tested_3": 117,
+  "thin27_diverge": "27/27",
+  "verdict": "CERTIFICATION HUNTING IS CLOSED as a strategy: 0/305 forms certified on battery #6, 0/117 on #3, and all 27 thin-27 forms diverge; the layout-DB path cannot certify forms offline (BENCH 2026-12-10). isa.json promotion stays reserved for emergent 12/12 laws via the full protocol (census 1,561/1,561, partition, collisions, per-length grammar); the window-store broadcast law is a RIG READBACK-VIEW law (probe readback semantics), not an instruction-semantics law: it lives in the fit tools + verdict JSONs and replaces the v3 record 'register lane 5/7 = model 12/12 NO-SHADOW survives' (REFUTED by probe4) and the v3 'tail = shadow slot, stores never update the tail' record (the tail = quant(2nd-from-last window WRITE) broadcast)."
+ }
+}

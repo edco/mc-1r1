@@ -1099,3 +1099,65 @@ device truth.
   the v5 menu: (a) offline config-vs-drop correlation, (b) post-latch/pre-cure
   IOMD/h4/h5/counter state reads, (c) second-DSP-unit probe via slot mapping.
   FIT-4 step 3 bound to the unit-view+config phrasing (prompt amended).
+- **2026-12-11 (FIT session 4 — probe4 mining: shadow law + certification
+  closure, offline, device in storage):** the 638-mismatch corpus, fit.
+  **Step 1, cure windows:** `tools/probe4_cure_windows.py` →
+  `docs/kernels/probe4_cure_windows.json` — 155 caveated rows derived
+  mechanically (VOID zero-read triggers `v4/2/sweep_8e20/bank/s2` +
+  `v4/2/cat0/bank/s6`; terminus `v4/tail/ff71/s11`; 3 cure cycles with
+  gates 12/12; 20 post-cure crosscheck rows per rule (a) — the
+  [trigger→gate] windows contain ONLY the trigger rows, asserted; 48
+  tail-live rows scored normal; the 94 benign `checked` rows kept
+  as-is). Verify asserts green: journal 8,012 lines = 7,909 done + 94
+  checked + 9 cure rows; VOID set exactly the two named triggers;
+  journal never edited (append-only law held). Fit base
+  `tools/probe4_fit_base.py`: 7,909 rows joined; clean corpus excludes
+  VOID + terminus; crosscheck rows carried with a flag.
+  **Step 2, the law:** `tools/probe4_shadow_fit.py` →
+  `docs/kernels/probe4_shadow_verdicts.json` — **window-store broadcast
+  law**: window words 4..7 on a WINDOW-region readback =
+  `quantize(E[-2])` (RAW mirror = `raw_encode`), E = the window-region
+  WRITE event stream (1/group, seed fills + stores; grid loads do NOT
+  count); register readbacks carry NO law (lanes 4..7 = device-internal:
+  lane 4 = model raw-cell echo word, lane 5 = constant 0xc02cc000 =
+  −Q16(2.7) = the E-bank RAM view, lanes 6,7 = seed-preserved layout).
+  Score on the clean corpus: **150 rows fixed, 0 broken** (strictly
+  positive); IEEE-12/12 sets **8** (`1/ldidx0,1,2,3,4,6,7/win` +
+  `1/st6/win`; ldidx5 = 1 pos-3 letter outlier, ldidx1/6 = 1 RAW-mirror
+  drift row each on non-shadow lanes); IEEE+RAW 12/12 = 6; neutral on
+  #2/#3/#6/#7 (0 broken). Replaces the v3 sub-law records (NO-SHADOW
+  register lane REFUTED; "stores never update the tail" REFUTED).
+  **Effect on the ported-replay residual:** probe2c replay harness
+  (agenda2 rebuild + probe2c_journal, 4,969 joined rows) reproduces the
+  pinned baseline **exactly — 16,312 IEEE word diffs** (harness
+  verified); LAW-S fires on 0 v2 rows (all agenda2 readbacks are
+  register-lane 0x10) → residual stays 16,312; the law's measured
+  domain is the probe4 window lane. Per-form offsets recorded:
+  bic (1,3), L6 (2,2), probe4 shadow (2,2,2).
+  **Step 3, family verdicts:** `tools/probe4_family_verdicts.py` →
+  `docs/kernels/probe4_family_verdicts.json` — #3 pos-1 dominant 0.0
+  REFUTED (1,058/1,173 device-zero vs layout-DB letter writes);
+  STORE-RESULT law holds at the #3 win lane 1,332/1,356 (24 seed-echo
+  outliers, 17/24 device seed values); #4 0x1f: 119/120 refused rows
+  read LIVE (split law stays NOT certified); #5 unitB: 38 live IEEE
+  words, the constant 0xc02cc000 = −Q16(2.7) hit 84× — register lane 5
+  = the E-bank RAM view (unit view + config state, census-binding);
+  BMC_INIT_WRITES are u32 router-register values (0x801/0xC01), no
+  direct IEEE correlation offline — config-vs-drop needs an E-bank
+  WRITE journal (probe-gated, v5 item 3); #7 newton 72/216 model-
+  refused = newton-r7 exactly where the device diverges, pair-shape
+  1/~144 (S1-RE-DIVERGENCE row); xfer r0 = 0.0 12/48 record.
+  **Certification hunting CLOSED as a strategy** (0/305 #6 + 0/117 #3 +
+  thin-27 27/27) — VERDICT recorded in KERNELS.md "FIT session 4"; no
+  isa.json promotion attempted (none emerged 12/12; the shadow law is a
+  rig readback-view law, lives in tools + verdict JSONs).
+  **Gates (device untouched; no dspcore.h/program.rs/isa.json/golden
+  change):** `make test` exit 0, 7 suites — program suite
+  `test result: ok. 1575 passed; 0 failed; 0 ignored; 0 measured; 0
+  filtered out; finished in 0.20s` (1,575, zero rollbacks; xtask 19,
+  shared 114, golden 3, doc-tests 0). Reveng tree UNTOUCHED.
+  Deliverables: probe4_cure_windows.py/json, probe4_fit_base.py,
+  probe4_shadow_fit.py + probe4_shadow_verdicts.json,
+  probe4_family_verdicts.py/json, BENCH "FIT session 4 results",
+  KERNELS.md FIT-4 section + open-item 4; probes-v5 named list (6
+  items) in BENCH.
