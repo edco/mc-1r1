@@ -330,10 +330,17 @@ follows C's quieting, A-unit mod-512 keeps `fmod(±∞,512) = NaN`.
 Catalog portability (VERIFIED, `dsp-model/kernels/portability.json`):
 **1,567/1,567** segments (126,145 insns) decode **syntactically** via the
 120 inferred templates + `0x001F` fix; `dsp_check == 0` on 95.00%.
-**Syntax ≠ semantics**: device probes cover A/B slot discrimination for
-103/120 classes (24 clean, 58 `?`-ambiguous, 17 unprobed,
-`docs/kernels/g9_5_probes.json`) — segments that lean on unprobed classes
-carry a probe-pending caveat until the G9.5 semantics tail closes. The
+**Syntax ≠ semantics**: B1 v2 adjudicated all 77 slot classes
+(slot-domain records only, BENCH.md); the probes-v3 program-context
+campaign ran FULL 8,496/8,496 on the bench (trip #3,
+`docs/kernels/probe3_journal.jsonl` + `probe3_campaign_report.json`,
+pre-registered expectations in `probes_v3_design.md` §2) — **fit
+pending**: 849/879 probe sets mismatch the model (~91% of battery
+rows unmodeled, concentrated in #9/#10 program-context behavior; the
+layout-DB "most variants match" prediction is REFUTED wholesale) —
+that corpus is the G9.5 semantics-tail fit input (data-quality
+guidance in BENCH.md trip-3 section). Segments that lean on unprobed
+classes carry a probe-pending caveat until that tail closes. The
 **asm table is listing-only**; `dspcomp.decode_program` (the core decoder)
 is the portability oracle.
 

@@ -608,3 +608,21 @@ decay-control amendment (fresh-poke); #3 supervisor v1 auto-restart for the
 8ee0 tail; #4 supervisor v2 = supervisor v1 + automatic `ff70` cure (human-
 directed recovery program). Reveng tree untouched; model/isa.json/goldens untouched.
 Next serial step: FIT session on probe3 (7,737 mismatch corpus).
+
+**Data-quality guidance for the probe3 fit session (audit 2026-12-10):**
+the post-cure seed-integrity caveats are NOT row-flagged in the journal
+(`caveat` appears 0 times) — the fit session must DERIVE cure windows
+offline before any law fit: journal rows with `status: decay` +
+`ctl/decay@v3/*` control ids + monotonic `ts` mark the 3 poison→cure→
+12/12-resume cycles; agenda rows between a poison STOP and the next
+green 12/12 gate carry the seed-integrity caveat (seed pokes not
+readback-verified post-cure; one stale r7 OBSERVED seed 6). Rules:
+(a) never fit a law on a caveat-window row without a cross-check;
+(b) on cured-window rows, raw-channel = 0 means "write window, not
+register bits" — do not read raw zeros as "no transfer"; (c) the 24
+VOIDED dead-rig-window rows stay in the journal as rig-state evidence —
+the `#rerun` rows are the valid data (merged in the scoring view);
+(d) future probe design: 8f60 = in-slot executor = poison class (NOT a
+safe control), 0x8EE0-band/0xEE00 bank-7 reads = shallow-latch poison
+(serial reopen recovers), `0a02 ff70` = remote cure (VERIFIED,
+`tools/bench3_cure.py`, supervisor v2 gates resume on 12/12).
