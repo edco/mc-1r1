@@ -902,3 +902,17 @@ device truth.
   Kernel/golden/board regenerated (`port_report.json`, KERNELS.md board
   row: probe-bound line retired). Scratch (trace harnesses, diag kernels)
   removed before commit.
+- **2026-12-10 (probes-v4 DESIGN, pre-bench):** `docs/kernels/probes_v4_design.md`
+  — 7 batteries with pre-registered expectations: #1 shadow-window tail (0x790;
+  register-lane NO-SHADOW baseline survives), #2 E-cell on register lane + SAFE
+  bank windows (avoids the VERIFIED 0x8EE0/0xEE00 poison band; gates lift 3c),
+  #3 0x3b0 len5/len7 certification (the 100+13 corpus lines; per-length promotion
+  precedent), #4 0x001F split law (7 deferred), #5 unitB/xfer sentinel closure,
+  #6 coverage-tail battery (281 undetermined variants ranked by corpus weight ×
+  fit-ability; thin-27 as predicted-divergent control stratum), #7 newton d0..d5
+  (expectation FLIPPED to pair-writes by the v3 recorded divergence). Rig law
+  hardened: poison-class rows agenda-TAIL-grouped, ff70 cure automation,
+  fresh-poke decay controls, cause-agnostic STOP. Panel scope declared: trip #4
+  probes-only; collector tool = first offline queue item; panel gate opens on
+  measured coverage facts only. Harness next: agenda4() + --selftest4 (offline
+  cert BEFORE bench).
