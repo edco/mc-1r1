@@ -1044,3 +1044,39 @@ device truth.
    narrows the seed caveat) — BENCH.md trip-4 section. Model/isa.json/
    goldens/suites/agenda untouched; reveng untouched (clean at f47232b).
    **Next serial step: FIT session 4 on probe4.**
+- **2026-12-11, E-cell semantic census (offline, G9.5 E-band slice):** new
+  `tools/e_cell_census.py` → `docs/kernels/e_cell_census.json` — every
+  in-scope cell gets six fields: corpus writers (labels via registry.json
+  MFX table), model store-trace values, model claim [code] with the exact
+  dspcore line quoted, silicon outcome (probe4 battery-#2 + tail overlay
+  ONLY, no re-fit; VOID rows + terminus sidecar law recorded), semantic
+  hypothesis with an evidence chain, Vol II tag. Scope = bank-7
+  (E000-FF counters, high-zone scheduler refs, E930-37/EE00-07/E0E0 probe
+  bands) + bank-4 8NNN E-band (latch band, wider than 0x8EE0) + bank-2
+  tap()/EDM (0x4300 + dests) + bank-3 IOMD targets. **707 cells** =
+  static corpus refs (1,567 segments scanned: 1,349 with in-scope ld/st
+  refs, 1,148 with class-0x050 E-forms, 251 with mode-0xA9 tap requests /
+  327 words) ∪ store trace (flat `dspref.Machine`, edm null = rig law,
+  gen_prog_golden seeding: RAW-grid seeds RNG 20261208; 1,554 ported
+  segments × 64 samples; 7 refusals = not-ported per port_report) ∪ 24
+  probe4-probed cells. **Measured fact**: NO param-derived store lands in
+  scope (MC-101 param path = bank 6 C1F4, out of scope). Feature
+  inventory (summary): (a) **MXM inter-CHIP path ABSENT** — 672 bank-4
+  E-band writer cells (91/96 bank-zero law VERBATIM; wider-latch law;
+  executor-shape law); (b) **IOMD ABSENT** (0x623C/0x66BF, cat0/cat1 bank
+  reads 12/12 zero); (c) **EDM DMA + tap unit ABSENT, end-to-end anchor**
+  (tap() flat law, 251 segments / 327 requests, 30-segment cluster
+  bit-exact); (d) **PRESENT**: scheduler start/end 0xFF70 (cure) / 0xFF71
+  (poison) VERIFIED, E0E0 live counter (511.875 = mod-511 ring), 0xEE00
+  live band (be800000…bf600000), 0x8F60 **unitB in-slot executor**
+  (VERIFIED x3, not a memory cell); (e) 13 Vol II-named bank-7 counter
+  cells. **18 open cells** (E930-37 bank-visible mirror of E-band store
+  events — mechanism not named; F-band scheduler-zone refs; EE00-adjacent)
+  each carry a named probe-v5 discriminator; **44 named v5 discriminators
+  total** (section `d_probe_v5_candidates`) = the v5 design menu.
+  Honesty ceiling held: tags are `inferred`/`open` only — no `measured`
+  (no device run this session); 28 cells quote BENCH laws VERBATIM.
+  Reconciliation: 672 + 4 + 13 + 18 = 707 cells (identity in-file).
+  Writability law NOT fit (FIT session 4's); model/isa.json/goldens/
+  suites/agenda/journals untouched; reveng untouched (clean at f47232b);
+  `make test` surface untouched (tools/docs-only diff).

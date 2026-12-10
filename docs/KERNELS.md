@@ -190,6 +190,11 @@ scheduled listing (PASS).
    voice-side mapping rides the same probe law.
 3. Reverb buses (`Rev Delay Feedback` strings) sit in the delay class;
    MFX-type 37 family rows are candidates for shared reverb kernels.
+4. E-cell semantic census (2026-12-11, offline): `docs/kernels/e_cell_census.json`
+   tags the corpus-named E-band features; every `open` cell carries its
+   named probe-v5 discriminator (summary section `d_probe_v5_candidates`) —
+   the v5 design session picks from that list; the E-band write law itself
+   is FIT session 4's (overlay only here, no re-fit).
 
 ## Wave A tone-engine census (2026-12-08, G9.3 step-1 pass)
 
@@ -342,7 +347,12 @@ that corpus is the G9.5 semantics-tail fit input (data-quality
 guidance in BENCH.md trip-3 section). Segments that lean on unprobed
 classes carry a probe-pending caveat until that tail closes. The
 **asm table is listing-only**; `dspcomp.decode_program` (the core decoder)
-is the portability oracle.
+is the portability oracle. E-band probe coverage: the per-cell
+semantic census (`tools/e_cell_census.py` →
+`docs/kernels/e_cell_census.json`, 2026-12-11, offline) inventories
+bank-7 / 0x8Exx-latch-band / tap()-EDM cells with a probe-v5
+candidate list per unresolved cell; the probe4 battery-#2 silicon
+overlay rides it un-fitted (FIT session 4 owns the writability law).
 
 Mass-port board (2026-12-09, `tools/port_segments.py`; per-segment detail
 in `docs/kernels/port_report.json`):
