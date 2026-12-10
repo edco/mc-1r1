@@ -171,7 +171,27 @@ Crashy agenda stays gated.
 
 ## Bench session 2026-12-10 — probes v2 (design + execution)
 
-### Rig-decay law (VERIFIED, mid-session)
+### Rig-decay law (demoted 2026-12-10 — law audit; see annotation, the VERIFIED tag is WITHDRAWN)
+
+**Law audit (2026-12-10, pre-bench, journal forensics — this
+annotation supersedes the tag, the record text below is kept as the
+contemporaneous narrative):** the sole "decay" event (`probe2`) died
+at journal row 389 = `v2/refusal/unitB_ff71/s0` — 388 live rows, then
+4,592 zeros: the death row IS the ff71 poison row, the identical
+mechanism and death point VERIFIED later in probe2b. The
+"after ~6.2k probes / 2.2 h uptime" framing is an ARTIFACT: seed 0
+runs first and the agenda placed unitB_ff71 early in seed 0, so the
+boot died at 7.8% of the agenda, not at its end. No decay event
+exists without a poison row at the death point. The decay law is
+demoted to **HYPOTHESIS**: "long clean sessions mute DPC4" is
+UNTESTED, not VERIFIED (probe2c: 4,969 ff71-free probes, 12/12
+bit-exact — consistent with the NULL hypothesis). Discriminator
+pre-registered in probes_v3_design §1.1 (clean 8,496-probe agenda:
+controls green throughout = decay refuted at that scale; any all-zero
+control in a session with NO poison row executed = decay REVIVED,
+tagged `measured`). Operational law UNCHANGED: all-zero read = STOP
++ power-cycle (cause-agnostic; poison and decay share the recovery).
+Original record:
 
 After the v1 campaign (1,225) plus the v2 B0 gate probes on the SAME
 boot (~2.2 h uptime, ~6.2k probes), the DPC4 preload path went

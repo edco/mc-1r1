@@ -688,3 +688,17 @@ device truth.
   `probe3_journal.jsonl`, resume-safe; after the ff71 terminus the
   campaign is DONE). Not on the agenda (offline serial tracks):
   0x6d4 grammar, XB5 syntax, param-scale cells, MAC syntax policy.
+- **2026-12-10 (law audit — rig-decay DEMOTED, user challenge):** the
+  "rig-decay law (VERIFIED)" tag is WITHDRAWN. Journal forensics on
+  probe2 (the sole decay evidence): 388 live rows, death row 389 =
+  `v2/refusal/unitB_ff71/s0` — the poison row itself (same mechanism +
+  death point as probe2b, VERIFIED); 4,592 zeros after. The
+  "~6.2k probes / 2.2 h long-session" narrative is an artifact of
+  seed-0 agenda order (death at 7.8% of the agenda). Status: decay =
+  HYPOTHESIS (untested): probe2c's 4,969 clean ff71-free probes
+  support the null. probes_v3_design §1.1 carries the PRE-REGISTERED
+  discriminator (clean 8,496-probe agenda: controls green throughout
+  = refuted at scale; all-zero control with no poison executed =
+  revived, `measured`). Operational stop law unchanged (cause-
+  agnostic: all-zero = STOP + power-cycle). Bench readiness UNAFFECTED;
+  BENCH.md decay section annotated (record text kept).

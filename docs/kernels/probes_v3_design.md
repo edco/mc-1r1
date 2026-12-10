@@ -39,11 +39,20 @@ padding):
 
 ## 1. Rig discipline (VERIFIED rig laws, binding on every agenda row)
 
-1. **Rig decay:** DPC4 preload mutes after long sessions; console
-   reboot does NOT restore, power-cycle does (12/12 bit-exact control
-   required at session start; the harness runs a 12-seed
-   bit-exactness control probe at start, at mid-agenda, and on any
-   all-zero read — decay = STOP, human power-cycle).
+1. **Rig decay:** HYPOTHESIS (demoted from VERIFIED by the 2026-12-10
+   law audit, `docs/BENCH.md` decay section annotation: the probe2
+   "decay" died AT the ff71 poison row `unitB_ff71/s0`, row 389 —
+   388 live, then zeros; the long-session correlation is an artifact
+   of seed-0 agenda order; probe2c ran 4,969 ff71-free probes clean).
+   **PRE-REGISTERED for this campaign (the discriminator):** this
+   agenda is poison-free until the §2.6 terminus, so: (a) every
+   control row (start, mid) matches 12-seed bit-exact through the
+   full 8,496-probe session = decay REFUTED at this scale; (b) any
+   all-zero control row in a session with no poison row executed =
+   decay REVIVED, tagged `measured`, with the row id and probe count
+   recorded. Operationally the stop law is cause-agnostic and
+   binding either way: all-zero read = STOP, human power-cycle
+   (12-seed bit-exactness controls at start and mid-agenda).
 2. **Rig poison:** `0a02 ff71` mutes the DPC4 preload path for the
    whole boot (VERIFIED ×2). All ff71 rows are agenda-LAST (battery
    #6, campaign terminates after them; see §2.6). `0a02 fe81`
