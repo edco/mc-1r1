@@ -935,3 +935,39 @@ xfer probe (r0 = 0.0, 12/48); (5) newton d0..d5 pair-shape probe (#7,
 
 Next serial step: probes-v5 DESIGN (offline, device in storage) picks the
 named list above + `e_cell_census.json` `d_probe_v5_candidates`.
+
+## 2026-12-11 — rig data law: readback-word interpretation (the lens law)
+
+A word observed at the rig is a **32-bit pattern**; reading it as a NUMBER
+(IEEE / RAW-grid / Q16) is a hypothesis that carries evidence obligations, not
+a default. Apply, in order:
+
+1. **Grid fingerprint.** Low bits exactly zero ⇒ the word is RAW-grid
+   quantized ⇒ real device-quantized state passed through the readback
+   pipeline (a live IEEE float is almost never trailing-zero).
+2. **Stability.** Constant across seeds/forms/programs ⇒ MACHINE STATE, not
+   program data. Report the stability statistic; do not fit it as a value law.
+3. **Bitfield shape.** Clean field runs + a zero band + no correlation with
+   any write the program issued ⇒ decode as a u32 register/RAM word: cross-
+   reference `BMC_INIT_WRITES` (`shared/src/mmio/audio_router.rs`) and Vol II
+   control-word tables; never report it as an audio value.
+4. **Numeric laws must be earned.** A quantize/raw_encode law (e.g. LAW-S) is
+   numeric-reading PROVEN by grid match; a register-lane word with no such
+   match carries NO numeric semantics — say "word 0x…", not "the value −x".
+
+ANCHOR CASE (this law's origin): the probe4 register-lane-5 constant
+`0xc02cc000` (fit-4 record names it "−Q16(2.7)"): float-read = −2.69921875,
+exact IEEE −2.7 = `0xc02CCCCD`, bits `11000000 00101100 11000000 00000000`
+(set 31,30,17,15,14,13,10,9; zero low third) — grid fingerprint + seed-
+invariance (84×) + bitfield shape + NO match in BMC_INIT_WRITES/Vol II. The
+"−2.7" is an artifact of the probe's numeric lens; the word is the datum.
+Its decode (which E-bank config/RAM view lane 5 exposes) is probes-v5 item 3
+(E-bank write journal across config states) — the float reading is NOT
+adopted, and no law may treat lane-5 readbacks as numbers until item 3
+establishes write observability.
+
+Consequences (binding on v5+): v5 rows in config-adjacent bands journal the
+RAW hex (journal already carries the raw16 lane — keep it), expectation
+metadata records the bitfield hypothesis; fit sessions state register-lane
+observations as WORDS with stability stats, numeric interpretation only where
+the grid/observability evidence exists.

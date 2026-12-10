@@ -1161,3 +1161,10 @@ device truth.
   probe4_family_verdicts.py/json, BENCH "FIT session 4 results",
   KERNELS.md FIT-4 section + open-item 4; probes-v5 named list (6
   items) in BENCH.
+- **2026-12-11 (lens law — user-directed):** BENCH gains the readback-word
+  interpretation law: a rig readback is a 32-bit PATTERN; numeric reading is
+  a hypothesis with evidence obligations (grid fingerprint / stability /
+  bitfield shape / numeric laws earned by grid match). Anchor case: lane-5
+  constant 0xc02cc000 ("−Q16(2.7)") — float reading = lens artifact; word
+  decode assigned to probes-v5 item 3; register-lane observations recorded as
+  WORDS + stability stats until write observability exists.
