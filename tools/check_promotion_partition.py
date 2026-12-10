@@ -14,14 +14,27 @@ to inferred inside promoted-class insns) and mac_p1c1 inferred ->
 measured (BMC v2/badforms/mac_c1_any 12/12, 2026-12-10) - counted
 separately, self-tested by mnemonic.
 
+Transitions are computed per (class, length), and the ladder is the 2026-12-10
+per-length grammar (isa.ALLOWED_TRANSITIONS): a raw -> measured step is legal
+ONLY as the decomposition of the two rungs — raw -> class status (the mask
+promotion) and class status -> measured at a length the isa.json entry
+certifies by NAME (`status_by_length`, probe-evidence tag). A class-level
+measured status that lists raw lines measured is a violation: that is the
+audit case of FIT session 3 (0x3b0: len6 certified 12/12, len5 4/12 + len7
+1/12 REFUTED; the class-level step lifted 133 lines, 133 violations) and
+`--selftest` encodes it as the regression fixture.
+
 Runs per-segment in a process pool; writes a JSON report. Baseline lines
 re-assemble with `multiset=False`: the preservation law is the class's own
 letter order (the scheduler's multiset fallback is for scheduler-packed lines).
 
-    python3 tools/check_promotion_partition.py [--baseline PATH] [--jobs N]
+    python3 tools/check_promotion_partition.py [--baseline PATH]
+        [--current PATH] [--jobs N] [--selftest]
 
 Exit 0 iff no violations (the census re-run is the end-to-end gate; this is
 the per-instruction decomposition of it, acceptance item 2 of task_G9_5).
+`--selftest` runs the 0x3b0 audit fixture (no corpus needed) and exits 0
+iff the law rejects the class-level promotion and accepts the per-length one.
 """
 import argparse
 import json
@@ -29,7 +42,8 @@ import multiprocessing as mp
 import os
 import re
 import sys
-from collections import Counter
+import tempfile
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -45,6 +59,7 @@ from gen_prog_golden import program_insns  # noqa: E402
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 OUT = os.path.join(ROOT, "docs", "kernels", "promotion_partition.json")
 BASELINE = "/tmp/opencode/g95/isa-baseline.json"
+ISA_JSON = os.path.join(RPR, "asm", "isa.json")
 
 INSLINE = re.compile(r"^(?P<text>.*?)\s*;\s+\((?P<status>\w+)\)\s+(?P<words>(?:[0-9a-f]{4} )*[0-9a-f]{4})\s*$")
 PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
@@ -62,6 +77,59 @@ def sanctioned_transition(s0, s1, line_text):
         return False
     return (s1 == "measured" and s0 in ("fitted", "inferred")
             or (s0, s1) == ("fitted", "inferred"))
+
+
+def per_length_map(table):
+    """(class, body_len) -> status for every `status_by_length` name"""
+    return {(cls, ln): st
+            for cls, cd in table.classes.items()
+            if cd.status_by_length
+            for ln, st in cd.status_by_length.items()}
+
+
+def classify(cls, body_len, s0, s1, text, promo, per_len, class_status):
+    """one listing line's baseline -> current status transition.
+
+    Returns (transition keys, violation reason | None). The law (UNCHANGED,
+    now read per (class, length), isa.ALLOWED_TRANSITIONS):
+      raw -> inferred/fitted          the mask promotion, promoted classes only
+      inferred/fitted -> measured     probe evidence: sanctioned mnemonic OR a
+                                      `status_by_length` name of this length
+      raw -> measured                 NEVER one step: legal only as the two
+                                      rungs raw -> class status (inferred/
+                                      fitted) and class status -> measured for
+                                      a length named by status_by_length
+    Everything else that moves is a violation.
+    """
+    if s0 == s1:
+        return ([] if s0 in ("raw",) else ["%s->%s" % (s0, s1)]), None
+    if s0 == "raw":
+        if s1 in ("inferred", "fitted"):
+            if cls not in promo:
+                return [], "raw promoted on non-pattern class %#05x" % cls
+            return ["%s->%s" % (s0, s1)], None
+        if s1 == "measured":
+            cd_measured = per_len.get((cls, body_len)) == "measured"
+            if (cls in promo and cd_measured
+                    and isa.transition_allowed(class_status, "measured")):
+                # decomposed per the ladder: raw -> class status (mask
+                # promotion) -> per-length measured (probe certification)
+                return ["raw->%s" % class_status,
+                        "probe-promotion(self-tested): %s->measured (per-length)"
+                        % class_status], None
+            return [], ("raw -> measured (allowed: inferred/fitted; measured "
+                        "only via a status_by_length name of this length, "
+                        "class status %s)" % class_status)
+        return [], "raw -> %s (allowed: inferred/fitted)" % s1
+    if (s0, s1) == ("inferred", "measured") or (s0, s1) == ("fitted", "measured"):
+        if sanctioned_transition(s0, s1, text):
+            return ["probe-promotion(self-tested): %s->%s" % (s0, s1)], None
+        if per_len.get((cls, body_len)) == "measured":
+            return ["probe-promotion(self-tested): %s->measured (per-length)" % s0], None
+        return [], "status %s -> %s" % (s0, s1)
+    if (s0, s1) == ("fitted", "inferred") and sanctioned_transition(s0, s1, text):
+        return ["probe-promotion(self-tested): %s->%s" % (s0, s1)], None
+    return [], "status %s -> %s" % (s0, s1)
 
 
 def parse_listing(text):
@@ -109,46 +177,54 @@ def source_of(rec):
     return "\n".join(lines)
 
 
-def check_segment(seg, base_path):
-    """returns (transitions Counter, violations list) for one segment"""
+def check_segment(seg, base_path, current_path):
+    """returns (transitions Counter, by_len Counter, moved list, violations list)"""
     t0 = isa.Table.load(base_path)
-    t1 = isa.Table.load()
+    t1 = isa.Table.load(current_path)
     promo = {c for c, cd in t1.classes.items() if cd.pattern is not None}
+    per_len = per_length_map(t1)
     try:
         ins_list = program_insns(seg)
     except StopIteration:
-        return Counter(), []
+        return Counter(), Counter(), [], []
     words = [w for x in ins_list for w in x]
     if not words:
-        return Counter(), []
+        return Counter(), Counter(), [], []
     text0, _ = disasm.program(words, t0, "SEG%d" % seg)
     text1, _ = disasm.program(words, t1, "SEG%d" % seg)
     recs0, recs1 = parse_listing(text0), parse_listing(text1)
-    trans, viol = Counter(), []
+    trans, by_len, moved, viol = Counter(), Counter(), [], []
     if len(recs0) != len(recs1):
         viol.append((seg, [], "listing length %d -> %d" % (len(recs0), len(recs1)), "?"))
-        return trans, viol
+        return trans, by_len, moved, viol
     assembler0 = asm.Assembler(t0, allow_inferred=True, multiset=False)
     assembler = asm.Assembler(t1, allow_inferred=True, multiset=False)
     for r0, r1 in zip(recs0, recs1):
         cls = r0[5][0] >> 5
+        body_len = (r0[5][0] & 0x1F) - 1
         s0, s1 = r0[4], r1[4]
+        lenkey = "%04x/%d" % (cls, body_len)
         if s0 == "words" or s1 == "words":
             trans["words-tail: %s->%s" % (s0, s1)] += 1
             continue
-        if (s0, s1) != ("raw", "raw"):
-            trans["%s->%s" % (s0, s1)] += 1
+        keys, violation = classify(cls, body_len, s0, s1, r0[3],
+                                   promo, per_len, t1.classes[cls].status
+                                   if cls in t1.classes else "unknown")
+        for k in keys:
+            trans[k] += 1
+            by_len["%s: %s" % (lenkey, k)] += 1
+        if s0 != s1 and s0 != "raw":
+            moved.append([seg, "%#05x" % cls, body_len, s0, s1,
+                          ["%04x" % w for w in r0[5][:8]]])
+        elif s0 == "raw" and s1 != "raw" and s1 != "words":
+            moved.append([seg, "%#05x" % cls, body_len, s0, s1,
+                          ["%04x" % w for w in r0[5][:8]]])
         if s0 != "raw" and s1 == "raw":
             viol.append((seg, ["%04x" % w for w in r0[5]], "decoded -> raw", r0[4]))
             continue
-        if s0 == "raw" and s1 != "raw":
-            if cls not in promo:
-                viol.append((seg, ["%04x" % w for w in r0[5]],
-                             "raw promoted on non-pattern class %#05x" % cls, s1))
-                continue
-            if s1 not in ("inferred", "fitted"):
-                viol.append((seg, ["%04x" % w for w in r0[5]],
-                             "raw -> %s (allowed: inferred/fitted)" % s1, cls))
+        if s0 == "raw" and s1 != "raw" and violation:
+            viol.append((seg, ["%04x" % w for w in r0[5]], violation, s1))
+            continue
         if s0 != "raw":
             # partition preservation: the baseline line must re-assemble under
             # the new table to the same words (same class, no shadowing). The
@@ -172,42 +248,129 @@ def check_segment(seg, base_path):
             elif r.words and (r.words[0] >> 5) != cls:
                 viol.append((seg, ["%04x" % w for w in r0[5]],
                              "class moved %#05x -> %#05x" % (cls, r.words[0] >> 5), s0))
-            if s0 != s1:
-                if sanctioned_transition(s0, s1, r0[3]):
-                    # sanctioned: probe-evidence status promotions (isa.json
-                    # evidence entries; fit session 2026-12-10 — bic 12/12
-                    # law/B5_bic, mac_p1c1 12/12 mac_c1_any; bic's 19 lines
-                    # are the promoted-class inferred floor)
-                    trans["probe-promotion(self-tested): %s->%s" % (s0, s1)] += 1
-                else:
-                    viol.append((seg, ["%04x" % w for w in r0[5]],
-                                 "status %s -> %s" % (s0, s1), cls))
-    return trans, viol
+            if s0 != s1 and violation:
+                viol.append((seg, ["%04x" % w for w in r0[5]], violation, cls))
+    return trans, by_len, moved, viol
 
 
 def _work(args):
-    seg, base = args
+    seg, base, current = args
     try:
-        return check_segment(seg, base)
+        return check_segment(seg, base, current)
     except Exception as e:                                    # noqa: BLE001
-        return Counter(), [(seg, [], "checker error: %r" % (e,), "?")]
+        return Counter(), Counter(), [], [(seg, [], "checker error: %r" % (e,), "?")]
+
+
+# ---------------------------------------------------------------------------
+# the 0x3b0 audit fixture (FIT session 3, audit 2026-12-10): the checker's
+# own regression test. Real loader-catalog lines (SEG 49 / 42 / 4), one per
+# fitted body length.
+# ---------------------------------------------------------------------------
+FIXTURE_3B0 = {
+    5: [0x7606, 0x1920, 0x1010, 0x9FE0, 0x1DB1, 0xA060],   # REFUTED 4/12
+    6: [0x7607, 0x00D0, 0x0831, 0x1FE0, 0x0FE2, 0x2169, 0xA006],  # 12/12
+    7: [0x7608, 0x40D0, 0x0910, 0xFFF2, 0xFFF4, 0x0464, 0x20CB, 0x30DB],  # REFUTED 1/12
+}
+
+
+def _fixture_tables():
+    """(baseline, class-level promotion, per-length promotion) tables"""
+    def write(mutate):
+        data = json.load(open(ISA_JSON))
+        mutate(data["classes"])
+        path = os.path.join(tempfile.mkdtemp(prefix="p3b0-"), "isa.json")
+        json.dump(data, open(path, "w"))
+        return isa.Table.load(path)
+
+    def drop(classes):
+        classes.pop("0x3b0", None)
+
+    def promoted(classes):
+        classes["0x3b0"]["status"] = "measured"
+        classes["0x3b0"].pop("status_by_length", None)
+
+    def per_length(classes):
+        classes["0x3b0"]["status_by_length"] = {"6": "measured"}
+
+    return write(drop), write(promoted), write(per_length)
+
+
+def selftest():
+    """green proof: the class-level promotion FAILS the partition law at the
+    REFUTED lengths (the 133-violation audit case), the per-length promotion
+    moves len6 only."""
+    t0, t_promo, t_len6 = _fixture_tables()
+    promo = {c for c, cd in t_len6.classes.items() if cd.pattern is not None}
+    ok = True
+    for name, t1 in (("class-level promotion", t_promo), ("per-length len6", t_len6)):
+        per_len = per_length_map(t1)
+        for body_len, words in sorted(FIXTURE_3B0.items()):
+            w0 = " ".join("%04x" % w for w in words)
+            text0, _ = disasm.program(words, t0, "fixture")
+            text1, _ = disasm.program(words, t1, "fixture")
+            r0 = parse_listing(text0)[0]
+            r1 = parse_listing(text1)[0]
+            s0, s1 = r0[4], r1[4]
+            keys, violation = classify(0x3b0, body_len, s0, s1, r0[3],
+                                       promo, per_len, t1.classes[0x3b0].status)
+            print("selftest 0x3b0/len%d [%s]: %s -> %s %s%s"
+                  % (body_len, name, s0, s1,
+                     "VIOLATION: " + violation if violation else "(ok: " + ", ".join(keys) + ")",
+                     ""))
+            if s0 != "raw":
+                print("  FAIL: baseline status of the fixture line is not raw")
+                ok = False
+    # law assertions
+    t1 = t_promo
+    per_len = per_length_map(t1)
+    for body_len in (5, 6):
+        _keys, why = classify(0x3b0, body_len, "raw", "measured", "cond", promo,
+                              per_len, t1.classes[0x3b0].status)
+        if not (why and "raw -> measured" in why):
+            print("  FAIL: class-level raw->measured at len%d not rejected" % body_len)
+            ok = False
+    t1 = t_len6
+    per_len = per_length_map(t1)
+    keys, why = classify(0x3b0, 6, "raw", "measured", "cond", promo,
+                         per_len, t1.classes[0x3b0].status)
+    if why or len(keys) != 2:
+        print("  FAIL: per-length len6 raw->measured not decomposed (%r %r)" % (keys, why))
+        ok = False
+    _keys, why = classify(0x3b0, 5, "raw", "measured", "cond", promo,
+                          per_len, t1.classes[0x3b0].status)
+    if not (why and "raw -> measured" in why):
+        print("  FAIL: per-length table raw->measured at REFUTED len5 not rejected")
+        ok = False
+    print("selftest:", "PASS" if ok else "FAIL")
+    return 0 if ok else 1
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", default=BASELINE)
+    ap.add_argument("--current", default=ISA_JSON)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 1))
+    ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
     segs = [p["id"] for p in json.load(open(PROGRAMS))]
     with mp.Pool(args.jobs) as pool:
-        results = pool.map(_work, [(s, args.baseline) for s in segs], chunksize=4)
-    trans, viol = Counter(), []
-    for t, v in results:
+        results = pool.map(_work, [(s, args.baseline, args.current) for s in segs],
+                           chunksize=4)
+    trans, by_len, moved, viol = Counter(), Counter(), [], []
+    for t, b, m, v in results:
         trans.update(t)
+        by_len.update(b)
+        moved.extend(m)
         viol.extend(v)
-    json.dump({"transitions": dict(trans), "violations": viol},
+    json.dump({"transitions": dict(trans),
+               "transitions_by_class_len": dict(by_len),
+               "moved": moved,
+               "violations": viol},
               open(OUT, "w"), indent=1)
     print("listing transitions:", dict(trans))
+    print("moved lines:", len(moved))
     print("violations:", len(viol))
     for v in viol[:20]:
         print("  ", v[0], " ".join(v[1][:4])[:48], v[2])

@@ -31,6 +31,7 @@ sys.path.insert(0, HERE)
 
 import isa, disasm, asm  # noqa: E402
 from gen_prog_golden import program_insns  # noqa: E402
+from check_promotion_partition import parse_listing  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "kernels", "roundtrip_census.json")
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
@@ -56,6 +57,11 @@ def main():
     census = {"identical": [], "value": [], "length": [], "rejected": [],
               "decode-gap": [], "no-syntax": []}
     status_all = collections.Counter()  # listing status -> instruction count
+    # per (class, body length) -> listing status -> count (2026-12-10: the
+    # listing status derives from (class, len) - `status_by_length` makes the
+    # honesty floor per length, so the tally is keyed the same way; totals
+    # must equal status_all, and every promotion delta is visible per length)
+    status_by_class_len = {}
     cls_fail = collections.Counter()   # class -> segments failing round-trip
     cls_all = collections.Counter()    # class -> segments using it
     for p in json.load(open(PROGRAMS)):
@@ -77,6 +83,12 @@ def main():
         n_raw = sum(1 for l in text.splitlines() if l.strip().startswith("raw "))
         for m in re.finditer(r"(\w+) (\d+)", _status_line(text)):
             status_all[m.group(1)] += int(m.group(2))
+        for rec in parse_listing(text):
+            _pin, _free, _slot, _text, st, ins = rec
+            if st == "words":                      # tail words: no instruction
+                continue
+            key = "%04x/%d" % (ins[0] >> 5, (ins[0] & 0x1F) - 1)
+            status_by_class_len.setdefault(key, collections.Counter())[st] += 1
         if n_raw:
             census["no-syntax"].append(seg)
             for c in cls - known:
@@ -99,9 +111,17 @@ def main():
                 cls_fail[c] += 1
         print(seg, len(words), flush=True)
     total = sum(len(v) for v in census.values())
+    per_len_total = collections.Counter()
+    for c in status_by_class_len.values():
+        per_len_total.update(c)
+    if dict(per_len_total) != dict(status_all):
+        raise SystemExit("status_by_class_len total %r != status_instructions %r"
+                         % (dict(per_len_total), dict(status_all)))
     json.dump({"total": total,
                "counts": {k: len(v) for k, v in census.items()},
                "status_instructions": dict(status_all),
+               "status_by_class_len": {k: dict(v)
+                                       for k, v in sorted(status_by_class_len.items())},
                "segments": census,
                "class_fail": {hex(c): n for c, n in cls_fail.most_common()},
                "class_all": {hex(c): n for c, n in cls_all.most_common()}},
