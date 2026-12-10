@@ -173,7 +173,10 @@ raw-legal) — the 3 param-window scale-law cells remain, they are a
 separate law). **Wall 2 stays open**: 11 vendor instructions carry
 undecoded classes (0x0440/0x0320/0x00d0), the probe-and-encode work of
 rungs 3c/3d (the Thru E-cell `0a02 8e93` goes on the G8.3 probe agenda
-as measured, semantics unassumed). The glue is self-tested: `--smoke`
+as measured, semantics unassumed). **3c status 2026-12-10:
+probe-gated** — the E-cell write law is UNFITTED (11/12 wholesale
+divergence vs the model); the targeted battery is probes-v3 input #7
+(`docs/BENCH.md`). The glue is self-tested: `--smoke`
 compiles a raw-cell kernel per instance and checks the window law on the
 scheduled listing (PASS).
 
@@ -251,9 +254,12 @@ kernel ports live in. Knowledge enters it only by that same route:
 probe → fit → check. **Additions are on equal footing with everything
 already there**; a class's provenance *is* its probe record
 (`g9_5_probes.json`) + isa.json status. Where the model refuses
-(`dsp_check != 0`, `dspcore.c:116` newton-r7), that is a TODO for the
-device session, not a wall: measure on BMC, extend `dspcore.h`, goldens
-follow. Phrases like "blessed core" mean exactly this and nothing more.
+(`dsp_check != 0`), that is a TODO for the device session, not a wall:
+measure on BMC, extend `dspcore.h`, goldens follow — the worked example
+is the newton-r7 refusal (`dspcore.c:116`), measured INERT on MC-101
+silicon (12-seed d7 + d6-control probes) and retired 2026-12-10 (reveng
+`4ebe22e`), which unblocked the SEG 712–730 ports. Phrases like
+"blessed core" mean exactly this and nothing more.
 
 `dsp-model/` = host-tested crate: a bit-exact Rust model of the DSP
 arithmetic (RAW format, quant grid, and 14 unit ops) validated against
@@ -350,8 +356,11 @@ segments **byte-identical** (value/length/rejection/decode-gap 0).
 `.class`/`raw` pass-through (no mnemonic syntax for the class); the
 assembler replays those verbatim, so they remain byte-identical —
 syntax coverage, not round-trip failure. Per-instruction listing
-status: **exact 64,406 · measured 34,754 · fitted 1,281 · inferred
-15,494 · raw 5,067 = 121,002** listing insns; the catalog's loader
+status: **exact 64,406 · measured 36,016 · fitted 0 · inferred
+15,513 · raw 5,067 = 121,002** listing insns (fit-session promotions
+2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
+`mac_p1c1` status `measured` with 0 corpus lines — no census delta;
+census re-run byte-identical, partition/collision checkers clean); the catalog's loader
 size-bound count (126,145) exceeds it by 5,143 across **18** segments
 where the stream-split walk stops at a zero-length header before the
 size bound (dominated by SEG 3: 4,813 catalog insns, walk stops after
@@ -361,9 +370,10 @@ classes and gave 21 segments (1035–1053, 1456–1457) mnemonic syntax —
 no-syntax 1,403 → 1,382; byte-identity and all other status counts
 unchanged.
 Generative round-trip (mnemonic syntax per class) remains PARTIAL by
-isa.json policy: 97 classes emit (exact 40 + measured 57), MAC 31
-inferred + 1 fitted need `allow_inferred`, the 118 mask-promoted G9.5
-classes list units with an inferred honesty floor; XB5 has no syntax.
+isa.json policy: 99 classes emit (exact 40 + measured 59 — bic and
+mac_p1c1 promoted 2026-12-10), MAC 30 inferred need `allow_inferred`,
+the 118 mask-promoted G9.5 classes list units with an inferred honesty
+floor (bic → measured); XB5 has no syntax.
 Layout-fitting progress (2026-12-09, `tools/fit_class_layouts.py` →
 `docs/kernels/inferred_layouts.json`): all **5,160** catalog instances of
 the 120 inferred classes fit a per-(class, length) subfield layout
@@ -388,7 +398,9 @@ whole `[min,max]` interval, minus bits any variant of the unit form leaves
 free (spec 14, DISCREPANCIES D3 — free bits carry no meaning, so they
 cannot define a class). `tools/gen_isa_promotion.py` promotes **118 classes
 / 202 lengths** as `status: "inferred"` (27 thin variants carry a
-low-confidence note; the table grows 139 → 257 classes); promoted lines
+low-confidence note; the table grows 140 → 258 classes — the promotion
+adds its 118 mask entries to a 140-class base; the 2026-12-10
+fit-session promotions (bic, mac_p1c1) change status, not count); promoted lines
 floor at `inferred` in listings (the honesty floor, `disasm.py`), the 31
 letter-only MAC classes keep their census status. **Residue** (mask
 mechanism cannot separate, `tools/isa_promotion_residue.json`): 0x6d4/len8
