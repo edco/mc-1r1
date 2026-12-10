@@ -614,3 +614,77 @@ device truth.
   bench-trip-#3 co-agenda, gated behind the coverage goal. Harness
   next: agenda3() + --selftest3 (offline model pass, green BEFORE
   bench).
+- **2026-12-10 (probes-v3 HARNESS: `agenda3()` + `--selftest3`, pre-bench, offline):**
+  v3 agenda built per design §3 and certified offline. **8,496 rows /
+  12 batteries:** ctl 24 (12 session-start + 12 mid-agenda, 12-seed
+  bit-exact r3 = r0 + r1 — the v1 sanity vector `0902 3c01`), #1 = 408
+  (shadow: load sweeps 0..4 incl. {5,7}, store sweeps from {5,7}, mixes;
+  register + sentinel-window readbacks; model-FAIL pinned at indices 5/7,
+  recorded-baseline never asserted true), #2 = 228 (0x1e0/len3 AAT
+  min/max + mode-boundary forms + catalog form + the ten 0x00fd
+  31-stream-split families; model inert = recorded baseline, the
+  broadcast is the device claim), #3 = 240 (unitB_8f60 at slots 1..5,
+  `ab` control, mid-dump + register reads), #4 = 96 (xfer mode-3
+  `0ff0` — model inert on every address sweep, device r0 = 0.0 claimed;
+  mode-1 `0a80` control family rides as recorded model-FAIL), #5 = 96
+  (x9by_c9b3 catalog instances, transfers pinned, window + register
+  reads), #6 = 12 (11 × `0a02 8f60` in-slot controls + the ONE
+  `0a02 ff71` agenda-LAST campaign-terminating row, seed 11, read
+  0xFF71, terminus law in meta), #7 = 240 (E-cell: 0x050 catalog forms,
+  the thru `8e93`/`8ee0`, band-cell sweeps 0x8E00..0x8EE0, register +
+  0xEE00 bank reads; E0E0 window build-time quarantined), #8 = 216
+  (newton d0..d7 blessed-encodable model write baseline = pair
+  (d, d+1 mod 8) + X=r0 when r0 is not a newton fixed point, d7 = the
+  model INERT on all 12 seeds — the recorded S1/S8-style hypothesis,
+  pre-registered to FAIL on silicon, silicon predicted INERT; v1 rig-header form = model refusal, no
+  class-0 template; catalog 0x7081 both forms), #9 = 1,848 (B1 f1 77
+  (class, slot) rows, sentinel `mov #imm16` loads in r1/r3, mid-program
+  register dump 0x0780, model r0 sentinel-INDEPENDENT asserted, 0x450
+  B-law row rides: model unit-A baseline, device B-law 3.9990234375
+  recorded), #10 = 4,992 (the coverage battery: all 202 inferred
+  (class, len) fitted variants + window-read twins for the 155 with
+  transfers + 30 MAC-syntax variants (all assemble, coef_imm vs reg
+  operand kinds) + bic floor form (catalog-most-common + asm) + the 27
+  thin variants' max-endpoint tail cluster; every row decodes — 0
+  refusals; fields at fitted endpoints, d/x/y at sentinels), #11 = 96
+  (0x001F at positions 0..3 in a sentinel consumer, dump + register
+  reads; model abstains (class-0/len-31 walk) — abstention recorded,
+  postamble staged in every row). #10 arithmetic: (202 base + 155
+  window-read twins + 30 MAC-syntax + 2 bic + 27 thin-tail max-endpoint
+  forms) × 12 seeds = 4,992.
+  **Every row carries** the model prediction in BOTH readback lanes
+  (IEEE + RAW — the RAW-lane encode law validated 375/376 on the
+  probe2c corpus; the single outlier is the mode-2-immediate row
+  v2/0x1c8/slot2/f2m2/s7, recorded here) + the model write set
+  (register writes + cell stores, taken by memory diff at the probe
+  boundary; the set_access hook sits BELOW the rig memory map and
+  desugars the aliased preamble loads — not usable for predictions) +
+  the pre-registered expectation from design §2 as row metadata
+  (per-battery scoring in `--report3`).
+  **Laws enforced at build time:** ≤ 32 staged probe words, preamble +
+  probe + postamble ≤ 128 halfwords (max staged 32; the design's §1.4
+  "≤ 52" is v1-era, superseded by the VERIFIED v2 bank-mode substrate —
+  dated amendment appended to probes_v3_design.md); no row reads the
+  E0E0 poison window; rig safety: transfer references pinned to
+  sentinel cells (FE modes by Y-reference law; the mode-0 store shape
+  is an ADDRESS word — pinned whole-word), any row whose model store
+  set still reaches banks 3/6/7 is marked BLOCKED and the runner
+  journalizes + refuses it loud (the 0x532/len14 MATTTTN-form mode-0
+  store word is pinned by the address-word law: **0 BLOCKED rows**).
+  **`--selftest3` green:** agenda deterministic (2× rebuild identical),
+  0 truncation violations, expectation metadata on every row, agenda
+  order = design §3 (controls → #1 → #10 → #2/#3/#4/#5/#9/#11 → #8 →
+  #7 → mid-control → #10 tail → #6 ff71 LAST), ff71 = 1 terminus + 11
+  controls, design-pinned model predictions asserted (#2 inert, #4
+  mode-3 inert, #8 pair writes, #10 decodes, #11 abstains, #9 r0-
+  independence + B-law baseline), model-FAIL batteries carry recorded
+  write-set baselines (#3 240 rows, #5 96, #7 240, #9 1,848), fake-
+  campaign laws exercised: match/model-refused scoring, journal resume,
+  rigged-mismatch detection, crash-pause exit 3 + resume, `--skip`
+  quarantine, all-zero-read decay arm → 12-seed bit-exactness STOP.
+  `--selftest2` stays green (4,962 probes / 415 sets); Rust untouched
+  (dspprobe.rs read_plan covers every v3 readback). **Ready for
+  bench-trip #3:** `--run3 --port /dev/ttyACM0` (journal
+  `probe3_journal.jsonl`, resume-safe; after the ff71 terminus the
+  campaign is DONE). Not on the agenda (offline serial tracks):
+  0x6d4 grammar, XB5 syntax, param-scale cells, MAC syntax policy.

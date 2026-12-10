@@ -218,3 +218,16 @@ out-of-agenda with the reason.
 3. #8 → S1-RE scorecard row (baseline hypothesis falsified or not).
 4. Everything undetermined leaves with a NAMED missing probe (v4
    input list), never a silent gap.
+
+---
+
+**AMENDMENT 2026-12-10 (implementation, pre-bench, §1.4 staging law):**
+§1.4 pins "total staged ≤ 52 (buffer 128)". The 52 bound is v1-era
+(register mode: 26 preamble + 2 probe + 24 postamble = 52). The VERIFIED
+v2 rig substrate (probes_v2_design §1, bench 2026-12-09/10) runs
+bank-mode rows with a 58-word read postamble: v2's 4,962-probe campaign
+was green with staged spans up to 103 halfwords (probe2c journal). The
+binding law is core1's probe-slot buffer: **preamble + probe + postamble
+≤ 128 halfwords, probe words ≤ 32** (both enforced at agenda-build time;
+`stage_words()` refuses). The v3 agenda enforces the 128 bound; no v3
+row exceeds 116. No expectation is touched by this amendment.

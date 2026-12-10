@@ -501,3 +501,24 @@ declared offline, no agenda padding. ff71 = agenda-last,
 campaign-terminating, poison recurrence pre-registered as expected
 outcome. Panel P1–P5 collector = co-agenda of bench trip #3 (user
 deferral 2026-12-10: no panel work before 100% ISA coverage).
+
+**Probes-v3 HARNESS (2026-12-10, pre-bench, offline):** `agenda3()`
+built per design §3 and certified by `--selftest3` (green): **8,496
+rows / 12 batteries** (#1 408, #2 228, #3 240, #4 96, #5 96, #6 12 =
+11 in-slot controls + the ONE agenda-LAST `0a02 ff71`
+campaign-terminating row, #7 240, #8 216, #9 1,848, #10 4,992 = 202
+inferred variants + 155 window twins + 30 MAC-syntax + bic floor + 27
+thin max-endpoint tail, #11 96, controls 24). Every row carries the
+model prediction in BOTH readback lanes (IEEE + RAW) + the model write
+set + the pre-registered design §2 expectation (per-battery scoring via
+`--report3`). Build-time laws: ≤ 32 staged words, span ≤ 128
+halfwords (design §1.4 amendment appended: the v2-VERIFIED bank-mode
+substride supersedes the v1-era 52), E0E0 read quarantine,
+hw-store (banks 3/6/7) quarantine via sentinel-cell transfer pinning —
+**0 BLOCKED rows**. Runner laws exercised offline: match/model-refused
+scoring, journal resume (`probe3_journal.jsonl`), crash-pause exit 3,
+`--skip`, all-zero-read → 12-seed bit-exact decay STOP. `--selftest2`
+stays green; program suite 1,545 green; Rust and reveng asm untouched.
+Bench-trip #3 command: `python3 tools/probe_campaign.py --run3
+--port /dev/ttyACM0` (design §3 order; campaign DONE after the ff71
+row; power-cycle recovers any poison).

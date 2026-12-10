@@ -861,6 +861,1207 @@ def selftest2(tmp):
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Probes v3 (design: docs/kernels/probes_v3_design.md, 2026-12-10, pre-bench)
+#
+# Batteries #1..#11, expectations PRE-REGISTERED in the design doc and carried
+# on every agenda row as `meta` (so --report3 scores per battery). Laws:
+#   * the v2 rig substrate (probes_v2_design §1, VERIFIED) unchanged: 26-word
+#     rig preamble, ≤ 32 staged probe words (core1 truncation: the generator
+#     REFUSES longer programs), preamble+probe+postamble ≤ 128 halfwords;
+#   * every row carries the model's prediction in BOTH readback lanes
+#     (IEEE + RAW, the device's own currency) and the model's store set;
+#   * rig discipline (design §1): decay controls at start and mid-agenda
+#     (12-seed bit-exactness), an all-zero read arms an immediate decay check
+#     (decay = STOP, human power-cycle); `0a02 ff71` is exactly ONE agenda-LAST
+#     campaign-terminating row (battery #6) with the 11 `0a02 8f60` in-slot
+#     controls; E0E0 (bank-7 hw counters) stays quarantined — NO agenda row
+#     reads that window (build-time law check);
+#   * rig safety (inherited, probes_v2 §5 LIFT_READ_SPECS note): a probe never
+#     stores into hardware banks 3 (IOMD) / 6 (params) / 7 (hw): transfer
+#     reference fields are driven to the seeded sentinel cell window; a row the
+#     model still sends a store to a hardware bank is marked BLOCKED — the
+#     runner REFUSES to run it: journalized loud, never silent, and the
+#     campaign continues around the quarantine;
+#   * journal `probe3_journal.jsonl`, append-only, resume by row id, crash-pause
+#     exit 3, `--skip` quarantine honored.
+#
+#     python3 tools/probe_campaign.py --build3      # agenda -> stdout
+#     python3 tools/probe_campaign.py --selftest3   # offline certification
+#     python3 tools/probe_campaign.py --run3 --port /dev/ttyACM0
+#     python3 tools/probe_campaign.py --report3     # journal -> report json
+# ---------------------------------------------------------------------------
+
+JOURNAL3 = ROOT / "docs" / "kernels" / "probe3_journal.jsonl"
+REPORT3 = ROOT / "docs" / "kernels" / "probe3_campaign_report.json"
+STAGE_TOTAL = 128               # core1 probe slot: 64 x 32-bit words of halfwords
+CTRL_WORDS = [0x0902, 0x3C01]   # decay control = the v1 sanity vector (r3 = r0 + r1,
+                                # class 0x48 op-add; 12/12 model == silicon, v1 law)
+CELL_WINDOW = 0x0790            # seeded sentinel cells (bank 0, visible DRAM window)
+DUMP_WINDOW = 0x0780            # mid-program register dump window (bank 0)
+FE_MODES = (0xFE, 0xFF, 0x3E, 0x0E, 0x10, 0x12)   # measured plain cell access
+HW_STORE_BANKS = (3, 6, 7)      # IOMD / params / hardware state: probe stores banned
+POISON_READ = (0xE0E0, 0xE0E7)  # bank-7 hw counters: VERIFIED rig poison (v2 law)
+DATA_LETTERS = "RNSI"           # template letters marking data (non-unit) slot words
+UNIT_LETTERS = "ABCMTCJ"
+NEWTON_HDR = 0x0902             # class 0x048 len 2: the encodable A-unit form
+RIG_NEWTON_HDR = 0x0002         # class 0x000 len 2: the v1 rig form (model: no template)
+XFER_MODE3_REP = [0x3E07, 0x0FF0, 0x8FE2, 0x9FE4, 0xAC43, 0x20A8, 0x20A7]
+XFER_MODE1_REP = [0xB809, 0x1ED0, 0x7C0E, 0x0A80, 0x4FE2, 0x0FE4, 0x3000, 0x4000, 0xA0B3]
+UNITB_REP = [0x2806, 0x454B, 0x8F60, 0x8FE2, 0x0004, 0x20CB]
+X9BY_CLASSES = [(0x56C, 9), (0x4B6, 14)]          # catalog (class, words) with a c9b3 word
+ECELL_BAND_CELLS = [0x8E00, 0x8E20, 0x8E40, 0x8E80, 0x8EC0, 0x8EE0]
+STREAM_SPLIT_CLASSES = [(0x1E0, 4), (0x59C, 9), (0x628, 7), (0x5B2, 9), (0x058, 2),
+                        (0x4D8, 10), (0x268, 8), (0x478, 14), (0x57C, 10), (0x000, 31)]
+FF71_WORDS = [0x0A02, 0xFF71]   # the rig poison (VERIFIED x2): agenda-LAST only
+FF71_CONTROL_WORDS = [0x0A02, 0x8F60]   # non-poison in-slot control (v1-proven safe)
+FF71_READ_OFF = 0xFF71          # the read address the battery asks about
+
+# design §2, condensed to the pre-registered expectation carried per battery
+V3_EXPECT = {
+    "ctl": "rig decay control: 12/12 bit-exact (r3 = r0 + r1); decay = STOP",
+    "1": "shadow registers: ld r7 fills BOTH positions; RAW lane = load-result grid "
+         "words; store probes read (1st,3rd)-from-last; 0x079x store clobbers its "
+         "source; the NO-SHADOW model is predicted to FAIL at indices 5/7 on every "
+         "row with a load-to-{5,7}",
+    "2": "all-register broadcast V(seed) (12/12 run-fit); the model's reading of the "
+         "form is the falsifiable baseline, not silicon behavior; 0x00fd = the "
+         "31-stream split family (loader walk law)",
+    "3": "unitB_8f60: visible silicon writes (the 'no visible effect' reading was "
+         "REFUTED on MC-101); the model's write-set is predicted to diverge",
+    "4": "xfer mode-3: device writes r0 = 0.0 (generalizes the 12/12 observation); "
+         "the model predicts per layout-DB (inert)",
+    "5": "x9by_c9b3: the model over/under-predicts writes (VERIFIED pattern); verdict "
+         "= per-word set-difference against the recorded model write set",
+    "6": "ff71: agenda-LAST, campaign-terminating; every probe after it reads zeros "
+         "(poison recurrence = the row COMPLETED); answer recorded raw, no promotion",
+    "7": "E-cell: the CURRENT model write-set (diverged 11/12 wholesale on the 3c "
+         "canary) is pre-registered as the thing expected to FAIL; success = 12-seed "
+         "data in which the true write law is separable",
+    "8": "newton register form: S1/S8 pair writes at d0..d5 pre-registered to FAIL; "
+         "MC-101 predicted INERT for all d; any write = S1-RE-DIVERGENCE evidence",
+    "9": "B1 f1 r0 side-write: r0 is bus-residue shaped, NOT a function of the "
+         "sentinel values; the 0x450/slot3 B-law (r3 = |r3| + r1) holds in every row",
+    "10": "program-context: the layout-DB fitted layout is the prediction (the golden "
+          "path IS the core decoder); match -> inferred->measured eligible, mismatch "
+          "-> layout correction, dead field -> mask candidate",
+    "11": "0x001F: executes as a 1-word NOP and the interpreter CONTINUES to the "
+          "postamble; if the postamble does not run, 0x001F is an interpreter STOP",
+}
+
+
+def raw_encode(v):
+    """the device RAW-lane word of a value (asm/isa.json number_format law):
+    sign | exponent (2 bits, steps of x16) | 29-bit mantissa; smallest exponent
+    with mantissa < 2**29, mantissa = round(|v| * 2**(32 - 4*e)). Validated
+    against the probe2c RAW lane on every model-match word (375/376; the one
+    exception is a mode-2-immediate row, recorded in task_G9_5)."""
+    import math
+    v = ref_model().quant(float(v))
+    sign = 1 << 31 if math.copysign(1.0, v) < 0 else 0
+    a = abs(v)
+    if a == 0:
+        return sign
+    for e in range(4):
+        m = int(a * (2 ** (32 - 4 * e)) + 0.5)
+        if m < (1 << 29):
+            break
+    return sign | (e << 29) | m
+
+
+def raw16_encode(v):
+    """the 16-bit RAW immediate of a value (same law, 13-bit mantissa field);
+    None when the value is out of the raw16 domain."""
+    import math
+    sign = 1 << 15 if math.copysign(1.0, v) < 0 else 0
+    a = abs(v)
+    if a == 0:
+        return sign
+    for e in range(4):
+        m = int(a * (2 ** (16 - 4 * e)) + 0.5)
+        if m < (1 << 13):
+            return sign | (e << 13) | m
+    return None
+
+
+def post_len(read_off, read_words):
+    """the shared::dspprobe::read_plan postamble length (python mirror of
+    bank_post/LEGACY_POST): register mode = 26; bank mode = 2 + 4n + 3n."""
+    if (read_off >> 13) == 0:
+        return len(LEGACY_POST)
+    return 2 + 7 * min(read_words, 8)
+
+
+def stage_words(words, read_off, read_words):
+    """rig staging law (core1): probe words <= 32 (silent truncation) and
+    preamble 26 + probe + postamble <= 128 halfwords. Returns (ok, why)."""
+    if len(words) > STAGE_CAP:
+        return False, f"{len(words)} staged words > core1 cap {STAGE_CAP}"
+    total = len(RIG_PREAMBLE) + len(words) + post_len(read_off, read_words)
+    if total > STAGE_TOTAL:
+        return False, f"staged span {total} > {STAGE_TOTAL} halfwords"
+    return True, ""
+
+
+def read_off_clean(read_off, read_words):
+    """quarantine law (v2, VERIFIED rig poison): no agenda row reads the bank-7
+    hardware-counter window E0E0..E0E7."""
+    lo, hi = POISON_READ
+    if (read_off >> 13) != (lo >> 13):
+        return True
+    return all(not (lo <= cell_ref16(read_off, i) <= hi) for i in range(read_words))
+
+
+def simulate3(words, seed, read_off, read_words):
+    """the model-side prediction of one agenda row, in the device's currency:
+    the IEEE and RAW mirror words of the read span + the model's write set
+    (register writes + cell stores, taken by memory diff AFTER the probe
+    segment — no access hook: the hook sits below the rig's memory map and
+    would desugar the preamble's aliased loads) + a refusal note when the
+    core abstains."""
+    dspref = ref_model()
+    m = dspref.Machine()
+    m.regs = list(seed)
+    for i, v in enumerate(seed):
+        m.mem[0xA000 + i] = v          # DPC window the rig preamble loads
+    prog = RIG_PREAMBLE + list(words)
+    prog += LEGACY_POST if (read_off >> 13) == 0 else bank_post(read_off, read_words)
+    refused = None
+    stores = []
+    i = 0
+    snap = reg0 = None
+    probe_end = len(RIG_PREAMBLE) + len(words)
+    try:
+        while i < len(prog):
+            n = prog[i] & 0x1F or 1
+            if i == len(RIG_PREAMBLE):          # snapshot at the probe boundary
+                snap, reg0 = dict(m.mem.items()), list(m.regs)
+            m.run(prog[i:i + n])
+            i += n
+            if i == probe_end:
+                stores = _mem_diff(m, snap, reg0)
+    except (ValueError, IndexError) as exc:      # undecodable / newton / walk derails
+        refused = str(exc)
+        if snap is not None:
+            stores = _mem_diff(m, snap, reg0)
+    base = (0x0010 + (read_off & 0xFFF) - 0x10) if (read_off >> 13) == 0 else 0x0010
+    vals = [dspref.quant(m.mem[base + k]) for k in range(read_words)]
+    return {"ieee": [f32_to_u32(v) for v in vals],
+            "raw": [raw_encode(v) for v in vals],
+            "regs": [dspref.quant(v) for v in m.regs],
+            "stores": stores,
+            "refused": refused}
+
+
+def _mem_diff(m, snap, reg0):
+    """the model write set after a probe segment: register writes (indices
+    0..7, mirrored as regfile cells 0x0..0x7) + cell stores (the model's
+    nonzero-word view, minus the seed/DPC preload window). A store of exactly
+    0.0 is invisible in the model's flat memory (as on the rig's mirror)."""
+    out = [[i, float(m.regs[i])] for i in range(8)
+           if abs(m.regs[i] - reg0[i]) > 1e-12]
+    out += [[int(a), float(v)]
+            for a, v in m.mem.items() if not (0xA000 <= a < 0xA008)
+            and (a not in snap or abs(v - snap[a]) > 1e-12)]
+    return out
+
+
+def model_write_banks(sim):
+    return {((a >> 13) & 7) for a, _ in sim["stores"]}
+
+
+def pin_transfers(words, letters, cell_base=CELL_WINDOW):
+    """rig safety law: drive every measured plain-access transfer's reference
+    field to a seeded sentinel cell (the design's 'fields driven by sentinels'),
+    so a probe never stores into hardware banks. Plain-access words are the
+    measured FE modes AND the mode-0 STORE shape (the 0xf000-style st r7
+    word: mode field 0, R >= 8 — the model executes it as a cell store;
+    other low-mode words are ALU/MAC operands, untouched).
+    Returns (words, pin log)."""
+    out = list(words)
+    body = out[1:]
+    log = []
+    data = [i for i, ch in enumerate(letters) if ch in DATA_LETTERS]
+    for i, ch in enumerate(letters):
+        if ch not in ("T", "S") or i + 1 >= len(out):
+            continue
+        w = out[i + 1]
+        mode = (w >> 4) & 0xFF
+        if mode == 0x00 and w >> 12 >= 8:
+            # the model law for the mode-0 STORE word: the word IS the cell
+            # address (no Y reference): pin the whole word to a sentinel cell
+            out[i + 1] = cell_base + (len(log) % 4)
+            log.append({"t_word": i, "mode0_store": hex(w),
+                        "cell": hex(out[i + 1])})
+            continue
+        if mode not in FE_MODES:
+            continue
+        slot = (w & 15) >> 1
+        cell = cell_base + (len(log) % 4)
+        if 1 <= slot <= len(body) and letters[slot - 1] in DATA_LETTERS:
+            out[slot] = cell
+            log.append({"t_word": i, "ref_slot": slot, "cell": hex(cell)})
+        elif data:
+            j = data[0]
+            out[j + 1] = cell
+            out[i + 1] = (w & ~0xF) | (2 * (j + 1))
+            log.append({"t_word": i, "ref_slot": j + 1, "cell": hex(cell),
+                        "y_set": 2 * (j + 1)})
+        else:
+            log.append({"t_word": i, "ref_slot": slot, "cell": None})
+    return out, log
+
+
+def fitted_body(key, endpoint="min", sentinels=(3, 1, 2)):
+    """the layout-DB fitted words of a (class, body-length) variant: const
+    fields pinned; var fields at a fitted-interval endpoint; register-index
+    fields (d/x/y) driven to the sentinel registers when the fitted interval
+    admits them (design #10: fields driven by sentinels)."""
+    ent = layouts()[key]
+    out = []
+    for w in ent["words"]:
+        val = 0
+        for f in w["fields"]:
+            width = f["hi"] - f["lo"] + 1
+            mask = ((1 << width) - 1) << f["lo"]
+            if f.get("var"):
+                if f["name"] in ("d", "x", "y") and f["lo"] == 0 and width == 4:
+                    sent = sentinels["dxy".index(f["name"])]
+                    v = sent if f["min"] <= sent <= f["max"] else f["min"]
+                else:
+                    v = f["min"] if endpoint == "min" else f["max"]
+            else:
+                v = f.get("const", 0)
+            val |= (int(v) << f["lo"]) & mask
+        out.append(val)
+    return out
+
+
+LAYOUTS3 = ROOT / "docs" / "kernels" / "inferred_layouts.json"
+ISA_JSON3 = ROOT.parent / "roland-plugout-reveng" / "asm" / "isa.json"
+
+
+def inferred_variants():
+    """the 202 mask-promoted (class, body-length) variants of asm/isa.json."""
+    raw = json.load(open(ISA_JSON3))
+    out = sorted((int(n, 16), L)
+                 for n, c in raw["classes"].items()
+                 if isinstance(c, dict) and c.get("status") == "inferred"
+                 for L in (c.get("body_lengths") or []))
+    return out
+
+
+def mac_inferred_variants():
+    """the 30 MAC variants with syntax (isa.json mac instruction, status inferred)."""
+    raw = json.load(open(ISA_JSON3))
+    return [v for v in raw["instructions"][4]["variants"] if v.get("status") == "inferred"]
+
+
+_assembler = None
+
+
+def reveng_assembler():
+    """reveng's asm.Assembler, lazily (the blessed encoding path)."""
+    global _assembler
+    if _assembler is None:
+        RPR = ROOT.parent / "roland-plugout-reveng"
+        sys.path.insert(0, str(RPR / "asm"))
+        import asm
+        _assembler = asm.Assembler(allow_inferred=True)
+    return _assembler
+
+
+def asm_words(text):
+    """one instruction's words from the blessed assembler (None when rejected)."""
+    r = reveng_assembler().assemble(text)
+    return list(r.words) if r.ok and r.words else None
+
+
+def mid_dump(n=3, window=DUMP_WINDOW):
+    """the v2 F3 pin law, widened: a mid-program store dump of registers
+    (0, 3, 5, 7 prefixes) into the bank-0 dump window (no 0x79x clobber law)."""
+    regs = [0, 3, 5, 7][:n]
+    return [w for q in ((8 + r, window + i) for i, r in enumerate(regs))
+            for w in (0x0C03, (q[0] << 12) | 0x0FE0, q[1])]
+
+
+def sentinel_load(reg, value):
+    """a non-grid sentinel register load: `mov rN, #imm16` (the RAW16 immediate
+    is the encodable non-grid value)."""
+    w = asm_words(f"mov r{reg}, #{value}")
+    return w
+
+
+def b1_rows_v3():
+    """the 77 B1 (class, slot) rows of the v1 report (the #9 agenda base)."""
+    rep = json.load(open(REPORT))
+    ent_by_class = {e["class"]: e for e in json.load(open(PROBES))}
+    out = []
+    for cls, row in sorted(rep["ab_verdicts"].items()):
+        for slot in sorted(row["slots"], key=lambda s: int(s[4:])):
+            out.append((cls, int(slot[4:]), ent_by_class[cls]["len"]))
+    return out
+
+
+_agenda3_cache = None
+
+
+def agenda3():
+    """the v3 agenda, in design §3 order: controls -> #1 -> #10 -> #2/#3/#4/#5/
+    #9/#11 -> #8 -> #7 -> mid decay control -> #10 tail -> #6 ff71 LAST
+    (campaign-terminating). Every row carries its pre-registered expectation."""
+    global _agenda3_cache
+    if _agenda3_cache is None:
+        _agenda3_cache = _agenda3_build()
+    return _agenda3_cache
+
+
+def layouts():
+    """the fitted layout DB (docs/kernels/inferred_layouts.json), cached."""
+    global _layouts
+    if _layouts is None:
+        _layouts = json.load(open(LAYOUTS3))
+    return _layouts
+
+
+_layouts = None
+
+
+def _agenda3_build():
+    probes = []
+    all_seeds = seeds()
+    blocked = []
+
+    def add(pid, battery, words, read_off, read_words, si, role,
+            model_expect, pins=None):
+        ok, why = stage_words(words, read_off, read_words)
+        if not ok:
+            raise AssertionError(f"{pid}: stage law violated: {why}")
+        if not read_off_clean(read_off, read_words):
+            raise AssertionError(f"{pid}: reads the quarantined E0E0 poison window")
+        sim = simulate3(words, all_seeds[si], read_off, read_words)
+        meta = {"expectation": V3_EXPECT[battery], "battery_expect_q": V3_EXPECT[battery],
+                "model_role": role, "model_expect": model_expect, "pins": pins or {}}
+        row = {"id": pid, "battery": battery, "seed": si, "words": list(words),
+               "read_off": read_off, "read_words": read_words,
+               "expected": sim, "meta": meta}
+        banks = model_write_banks(sim)
+        if banks & set(HW_STORE_BANKS) and not sim["refused"]:
+            row["blocked"] = f"BLOCKED:hw-store-target {sorted(banks)}"
+            blocked.append(pid)
+        probes.append(row)
+        return sim
+
+    def ctl(tag, si):
+        add(f"v3/ctl/{tag}/s{si}", "ctl", CTRL_WORDS, 0x10, 8, si, "predict", "match",
+            {"law": "r3 = r0 + r1, bit-exact",
+             "want": all_seeds[si][0] + all_seeds[si][1]})
+
+    # ---- session-start decay controls (design §1.1: 12-seed bit-exactness)
+    for si in range(NSEED):
+        ctl("start", si)
+
+    # ---- battery #1: shadow registers — load/store sweeps on a seeded DRAM
+    # window; the NO-SHADOW model is the recorded baseline, pre-registered to
+    # FAIL at indices 5/7 (never asserted true)
+    load_x = lambda reg, cell: [0x0C03, (reg << 12) | 0x0FE0, cell]
+    store_x = lambda reg, cell: [0x0C03, ((8 + reg) << 12) | 0x0FE0, cell]
+    load_sets = [[], [7], [5], [1, 5], [5, 7], [1, 5, 7], [3, 5, 7], [1, 3, 5, 7]]
+    store_sets = [[], [5], [7], [5, 7], [3, 5, 7], [1, 3, 5, 7]]
+    mix_sets = [([1, 5], [5, 7]), ([5, 7], [7, 5]), ([1, 3], [5, 7])]
+    for k, targets in enumerate(load_sets):
+        prog = SEED_PREAMBLE + [w for t, c in zip(targets, range(len(targets)))
+                                for w in load_x(t, CELL_WINDOW + c)]
+        for si in range(NSEED):
+            for off in (0x10, CELL_WINDOW):
+                add(f"v3/1/load{k}/s{si}/r{off:03x}", "1", prog, off, 8, si,
+                    "predict" if not targets else "baseline",
+                    "match" if not targets else "fail",
+                    {"sweep": "load", "count": k, "targets": targets,
+                     "fail_indices": [5, 7] if targets else [],
+                     "shadow_law": "device r5/r7 = load-result chain (RAW lane); "
+                                   "ld r7 fills BOTH readback positions"})
+    for k, sources in enumerate(store_sets):
+        prog = SEED_PREAMBLE + [w for s, c in zip(sources, range(len(sources)))
+                                for w in store_x(s, CELL_WINDOW + c)]
+        for si in range(NSEED):
+            for off in (0x10, CELL_WINDOW):
+                add(f"v3/1/store{k}/s{si}/r{off:03x}", "1", prog, off, 8, si,
+                    "predict" if not sources else "baseline",
+                    "match" if not sources else "fail",
+                    {"sweep": "store", "count": k, "sources": sources,
+                     "fail_indices": [5, 7] if sources else [],
+                     "clobber_window": CELL_WINDOW,
+                     "store_law": "store probes read (1st,3rd)-from-last; the "
+                                  "0x079x window clobbers its source register"})
+    for k, (targets, sources) in enumerate(mix_sets):
+        prog = (SEED_PREAMBLE
+                + [w for t, c in zip(targets, range(len(targets)))
+                   for w in load_x(t, CELL_WINDOW + c)]
+                + [w for s, c in zip(sources, range(len(sources)))
+                   for w in store_x(s, CELL_WINDOW + 4 + c)])
+        for si in range(NSEED):
+            for off in (0x10, CELL_WINDOW):
+                add(f"v3/1/mix{k}/s{si}/r{off:03x}", "1", prog, off, 8, si,
+                    "baseline", "fail",
+                    {"sweep": "mix", "loads": targets, "stores": sources,
+                     "fail_indices": [5, 7]})
+
+    # ---- battery #10 (main): every inferred (class, len) variant at its fitted
+    # layout, transfer references pinned to sentinel cells, register fields at
+    # sentinels; variants with transfers ride a window-read twin (the store
+    # targets are the evidence); the 27 thin (<4 instance) variants ride the
+    # max-endpoint form in the tail (the predicted-divergence cluster)
+    nwin = 0
+    for cls, L in inferred_variants():
+        key = f"0x{cls:03x}/len{L}"
+        ins = [(cls << 5) | (L + 1)] + fitted_body(key)
+        letters = ref_model().template(ins) or ""
+        pinned, plog = pin_transfers(ins, letters)
+        prog = SEED_PREAMBLE + pinned
+        ent = layouts()[key]
+        pins = {"layout": ent["layout"], "letters": letters, "endpoint": "min",
+                "thin": ent.get("instances", 99) < 4, "transfers": plog,
+                "sentinels": {"d": 3, "x": 1, "y": 2}}
+        for si in range(NSEED):
+            add(f"v3/10/{key}/s{si}", "10", prog, 0x10, 8, si, "predict", "match",
+                dict(pins))
+            if plog:
+                nwin += 1
+                add(f"v3/10/{key}/win/s{si}", "10", prog, CELL_WINDOW, 8, si,
+                    "predict", "match", dict(pins, read="store targets"))
+
+    # ---- battery #10 (cont.): the 30 MAC-inferred syntax variants + bic's
+    # floor-instance form, assembled blessed, run in program context (design §2.10)
+    for v in mac_inferred_variants():
+        mn = v["mnemonic"]
+        shows = v.get("shows") or ["D", "X", "Y"]
+        ops_map = {"D": "r3", "X": "r1", "Y": "r2", "Z": "r5", "W": "r4"}
+        words = None
+        for coef in ("#1.0", "r0"):        # coef_imm (mode c1) vs coef (mode c0)
+            ops = [coef if n == "C" else ops_map[n] for n in shows]
+            words = asm_words(f"{mn} " + ", ".join(ops))
+            if words:
+                break
+        assert words, f"mac variant {mn} does not assemble (syntax gap)"
+        letters = ref_model().template(words) or ""
+        pinned, plog = pin_transfers(list(words), letters)
+        prog = SEED_PREAMBLE + pinned
+        for si in range(NSEED):
+            add(f"v3/10/mac_{mn}/s{si}", "10", prog, 0x10, 8, si,
+                "predict", "match",
+                {"layout": f"mac-syntax {mn} ({v.get('result', '')})",
+                 "letters": letters, "endpoint": "syntax", "thin": False,
+                 "transfers": plog, "sentinels": {"d": 3, "x": 1, "y": 2}})
+    bic_words = collections.Counter(
+        w for _, ins in (kv for vl in inst_index().values() for kv in vl)
+        for w in ins[1:] if (w >> 12) >= 8 and (w >> 8) & 0xF == 14)
+    for tag, words in (("floor_cat", [0x0A02, bic_words.most_common(1)[0][0]]) if bic_words
+                       else (), ("asm_form", asm_words("bic r7, r1, r2"))):
+        letters = ref_model().template(list(words)) or ""
+        pinned, plog = pin_transfers(list(words), letters)
+        prog = SEED_PREAMBLE + pinned
+        for si in range(NSEED):
+            add(f"v3/10/bic_{tag}/s{si}", "10", prog, 0x10, 8, si,
+                "predict", "match",
+                {"layout": f"bic floor form ({tag}: D>=8, e_family=1)",
+                 "letters": letters, "endpoint": "syntax", "thin": False,
+                 "transfers": plog, "sentinels": {"d": 3, "x": 1, "y": 2}})
+
+    # ---- battery #2: the 0x1e0/len3 broadcast family (AAT) + mode boundary
+    # forms + the 0x00fd 31-stream split family; the model's (inert) reading
+    # is the recorded falsifiable baseline, the broadcast is the device claim
+    for endpoint in ("min", "max"):
+        form = [(0x1E0 << 5) | 4] + fitted_body("0x1e0/len3", endpoint)
+        for si in range(NSEED):
+            add(f"v3/2/aat_{endpoint}/s{si}", "2", form, 0x10, 8, si,
+                "baseline", "fail",
+                {"family": "0x1e0/len3(AAT)", "boundary": endpoint,
+                 "device_claim": "all-register broadcast V(seed) (12/12 run-fit)"})
+    for widx in (0, 1):
+        for m in (1, 2, 3):
+            body = fitted_body("0x1e0/len3")
+            body[widx] = (body[widx] & ~0x30) | (m << 4)
+            form = [(0x1E0 << 5) | 4] + body
+            for si in range(NSEED):
+                add(f"v3/2/mode_w{widx}_{m}/s{si}", "2", form, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": "0x1e0/len3(AAT)", "boundary": f"mode_w{widx}_{m}"})
+    for _, ins in catalog_instances(0x1E0, 4, limit=1):
+        for si in range(NSEED):
+            add(f"v3/2/cat_1e0_len3/s{si}", "2", list(ins), 0x10, 8, si,
+                "baseline", "fail",
+                {"family": "0x1e0/len3(AAT)", "boundary": "catalog instance"})
+    for cls, L in STREAM_SPLIT_CLASSES:
+        for seg, ins in catalog_instances(cls, L, limit=1):
+            for si in range(NSEED):
+                add(f"v3/2/fd_0x{cls:03x}_{L}/s{si}", "2", list(ins), 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": "0x00fd 31-stream split", "segment": seg,
+                     "loader_walk": "the 0x00fd word: loader stream-split law"})
+
+    # ---- battery #3: unitB_8f60 — the family with silicon-visible writes;
+    # the word rides every body slot, registers AND a mid-program dump read;
+    # the model write set (recorded) is expected to diverge from the device
+    cls3, len3w = UNITB_REP[0] >> 5, UNITB_REP[0] & 0x1F
+    for slot in range(1, len3w):
+        for word, tag in ((0x8F60, "8f60"), (AB_PATTERN, "ab")):
+            body = [0x0000] * (len3w - 1)
+            body[slot - 1] = word
+            prog = [UNITB_REP[0]] + body + mid_dump(3)
+            for si in range(NSEED):
+                add(f"v3/3/{tag}/slot{slot}/dump/s{si}", "3", prog, DUMP_WINDOW,
+                    8, si, "baseline", "fail",
+                    {"family": "unitB_8f60", "slot": slot, "word": hex(word),
+                     "mid_dump": hex(DUMP_WINDOW),
+                     "device_claim": "silicon-visible writes (the 'no visible "
+                                     "effect' reading was REFUTED on MC-101)"})
+                add(f"v3/3/{tag}/slot{slot}/regs/s{si}", "3", prog, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": "unitB_8f60", "slot": slot, "word": hex(word)})
+
+    # ---- battery #4: xfer mode-3 address law — the transfer's address carrier
+    # (its reference slot word) swept; the model is inert on every row, the
+    # device writes r0 = 0.0 (12/12, to be generalized)
+    for tag, carrier in (("fitted", None), ("sentinel", CELL_WINDOW),
+                         ("scratch", 0x0010), ("window_hi", 0x079F)):
+        for rep, rtag in ((XFER_MODE3_REP, "0ff0"), (XFER_MODE1_REP, "0a80")):
+            words = list(rep)
+            if carrier is not None:
+                words[1] = carrier              # the transfer's reference slot word
+            for si in range(NSEED):
+                add(f"v3/4/{rtag}_{tag}/s{si}", "4", words, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": f"xfer_{rtag}", "addr_sweep": tag,
+                     "carrier": hex(words[1]),
+                     "device_claim": "r0 = 0.0 (generalizes the 12/12 observation)"})
+
+    # ---- battery #5: x9by_c9b3 — the over/under-predicted write family:
+    # every catalog instance (transfers pinned), registers + sentinel-window
+    # reads; verdict = set-difference against the recorded model write set
+    for cls, L in X9BY_CLASSES:
+        for n, (seg, ins) in enumerate(catalog_instances(cls, L, limit=2)):
+            letters = ref_model().template(list(ins)) or ""
+            pinned, plog = pin_transfers(list(ins), letters)
+            for si in range(NSEED):
+                add(f"v3/5/0x{cls:03x}_{L}_{n}/regs/s{si}", "5", pinned, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": "x9by_c9b3", "segment": seg,
+                     "sentinel_window": hex(CELL_WINDOW), "transfers": plog})
+                add(f"v3/5/0x{cls:03x}_{L}_{n}/win/s{si}", "5", pinned, CELL_WINDOW,
+                    8, si, "baseline", "fail",
+                    {"family": "x9by_c9b3", "segment": seg,
+                     "sentinel_window": hex(CELL_WINDOW), "transfers": plog})
+
+    # ---- battery #9: B1 f1 r0 side-write — sentinels in r1/r3 (mov #imm16),
+    # the f1 pattern at each B1 unit slot, mid-program dump + register reads.
+    # Long classes shed dump registers, then sentinels (the 32-word cap)
+    for cls, slot, clen in b1_rows_v3():
+        hdr = (int(cls, 16) << 5) | clen
+        body = [0x0000] * (clen - 1)
+        body[slot - 1] = AB_PATTERN
+        sent = [(1, 1.3), (3, -2.7)]
+        for nreg in (4, 3, 2):
+            for nsent in (2, 1, 0):
+                movs = [w for r, v in sent[:nsent] for w in (sentinel_load(r, v) or [])]
+                prog = movs + [hdr] + body + mid_dump(nreg)
+                if len(prog) <= STAGE_CAP:
+                    break
+            if len(prog) <= STAGE_CAP:
+                break
+        assert len(prog) <= STAGE_CAP, f"{cls}/slot{slot}: no shape fits the cap"
+        sentinels = {f"r{r}": v for r, v in sent[:nsent]}
+        for si in range(NSEED):
+            add(f"v3/9/{cls}/slot{slot}/dump/s{si}", "9", prog, DUMP_WINDOW, 8, si,
+                "baseline", "fail",
+                {"family": "B1 f1", "class": cls, "slot": slot,
+                 "sentinels": sentinels, "mid_dump": hex(DUMP_WINDOW),
+                 "b_law_control": cls == "0x450",
+                 "b_law_device": abs(-2.69921875) + 1.2998046875,
+                 "model_baseline": "r3 = r3 + r1 (unit A); r0 NOT written"})
+            add(f"v3/9/{cls}/slot{slot}/regs/s{si}", "9", prog, 0x10, 8, si,
+                "baseline", "fail",
+                {"family": "B1 f1", "class": cls, "slot": slot,
+                 "sentinels": sentinels, "b_law_control": cls == "0x450"})
+
+    # ---- battery #11: 0x001F stream terminator at positions 0..3 of a
+    # sentinel consumer; postamble staged in every row — if the readback is
+    # the consumer's answer, the interpreter CONTINUED; zeros = it STOPPED
+    for pos in range(4):
+        words = [0x0A02, AB_PATTERN]
+        words.insert(pos, 0x001F)
+        prog = words + mid_dump(3)
+        for si in range(NSEED):
+            for off, tag in ((DUMP_WINDOW, "dump"), (0x10, "regs")):
+                add(f"v3/11/pos{pos}/{tag}/s{si}", "11", prog, off, 8, si,
+                    "baseline", "refused",
+                    {"position": pos, "postamble_present": True,
+                     "model_walk": "0x001F = class 0x000 / len 31: no class-0 "
+                                   "template -> the core walk derails; the model "
+                                   "abstains (recorded baseline)"})
+
+    # ---- battery #8: newton register form d0..d7 — the blessed encodable
+    # form (the model's pair write (d, d+1 mod 8) = the recorded S1/S8-style
+    # baseline, pre-registered to FAIL) + the v1 rig header form (the model
+    # refuses: no class-0 template); MC-101 prediction: INERT for all d
+    for d in range(8):
+        blessed = asm_words(f"newton r{d}, r0") or [0x0902, (d << 12) | 0x0080]
+        rig = [0x0002, (d << 12) | 0x0080]
+        for si in range(NSEED):
+            add(f"v3/8/d{d}/enc/s{si}", "8", blessed, 0x10, 8, si,
+                "baseline", "fail",
+                {"d": d, "form": "encodable (class 0x048 len 2)",
+                 "model_writes": f"pair (d{d}, d{(d + 1) % 8}) + X=r0 when r0 "
+                                 "is not a newton fixed point (model law); "
+                                 + ("d7: the model is inert on all 12 seeds"
+                                    if d == 7 else ""),
+                 "baseline_hypothesis": f"pair writes at d{d}, d{(d + 1) % 8} "
+                                        f"(the model; S1/S8 law)",
+                 "predicted_silicon": "INERT for all d (register form); any "
+                                      "write = S1-RE-DIVERGENCE evidence"})
+            add(f"v3/8/d{d}/rig/s{si}", "8", rig, 0x10, 8, si,
+                "baseline", "refused",
+                {"d": d, "form": "v1 rig header (class 0x000 len 2, runs on silicon)",
+                 "predicted_silicon": "INERT for all d (register form)"})
+    for tag, words in (("y1_enc", asm_words("newton r7, r1") or [0x0902, 0x7081]),
+                       ("y1_rig", [0x0002, 0x7081])):
+        for si in range(NSEED):
+            add(f"v3/8/0x7081/{tag}/s{si}", "8", words, 0x10, 8, si,
+                "baseline", "fail" if tag.endswith("enc") else "refused",
+                {"instance": "0x7081 (y = 1)", "form": tag})
+
+    # ---- battery #7: E-cell (E-bank) write law — the current model write set
+    # is pre-registered as the thing expected to FAIL; success = 12-seed data
+    # separating the true law. Band cells + the design's thru-forms
+    ecell_forms = []
+    for n, (seg, ins) in enumerate(catalog_instances(0x050, 3, limit=2)):
+        ecell_forms.append((f"cat3_{n}", list(ins)))
+    ecell_forms += [("thru_8e93", [0x0A02, 0x8E93]), ("thru_8ee0", [0x0A02, 0x8EE0])]
+    for cell in ECELL_BAND_CELLS:
+        ecell_forms.append((f"sweep_{cell:04x}", [0x0A03, 0x9FE0, cell]))
+    for tag, words in ecell_forms:
+        for si in range(NSEED):
+            add(f"v3/7/{tag}/regs/s{si}", "7", words, 0x10, 8, si,
+                "baseline", "fail",
+                {"family": "E-cell 0x050", "form": tag,
+                 "bank_read": "0xEE00 (bank 7 off 0xE00 band; E0E0 quarantined)"})
+            add(f"v3/7/{tag}/e7/s{si}", "7", words, 0xEE00, 8, si,
+                "baseline", "fail",
+                {"family": "E-cell 0x050", "form": tag, "bank_read": "0xEE00"})
+
+    # ---- mid-agenda decay control (design §3)
+    for si in range(NSEED):
+        ctl("mid", si)
+
+    # ---- battery #10 tail: the thin (<4-instance) variants at the max
+    # endpoint of their fitted intervals — the predicted-divergence cluster
+    for cls, L in inferred_variants():
+        key = f"0x{cls:03x}/len{L}"
+        ent = layouts()[key]
+        if ent.get("instances", 99) >= 4:
+            continue
+        ins = [(cls << 5) | (L + 1)] + fitted_body(key, "max")
+        letters = ref_model().template(ins) or ""
+        pinned, plog = pin_transfers(ins, letters)
+        prog = SEED_PREAMBLE + pinned
+        for si in range(NSEED):
+            add(f"v3/10/{key}/max/s{si}", "10", prog, 0x10, 8, si,
+                "predict", "match",
+                {"layout": ent["layout"], "letters": letters, "endpoint": "max",
+                 "thin": True, "transfers": plog, "cluster": "predicted divergence",
+                 "sentinels": {"d": 3, "x": 1, "y": 2}})
+
+    # ---- battery #6 LAST: 11 in-slot non-poison controls (the row shape
+    # measured 11x safe), then the ff71 row, agenda-LAST, campaign-terminating
+    for si in range(NSEED - 1):
+        add(f"v3/6/control/s{si}", "6", FF71_CONTROL_WORDS, FF71_READ_OFF, 8, si,
+            "baseline", "fail",
+            {"role": "in-slot non-poison control (row shape measured 11x)",
+             "words": "0a02 8f60 (v1-proven safe)"})
+    probes.append({
+        "id": f"v3/6/ff71/s{NSEED - 1}", "battery": "6", "seed": NSEED - 1,
+        "words": list(FF71_WORDS), "read_off": FF71_READ_OFF, "read_words": 8,
+        "expected": simulate3(FF71_WORDS, all_seeds[NSEED - 1], FF71_READ_OFF, 8),
+        "terminus": True,
+        "meta": {"expectation": V3_EXPECT["6"], "battery_expect_q": V3_EXPECT["6"],
+                 "model_role": "baseline", "model_expect": "raw",
+                 "pins": {"poison_law": "0a02 ff71 mutes the DPC4 preload path "
+                                         "for the whole boot (VERIFIED x2, "
+                                         "2026-12-10); every later probe reads "
+                                         "zeros = the row COMPLETED; power-cycle "
+                                         "resumes",
+                          "campaign": "TERMINATES after this row",
+                          "promotion": "none (answer recorded raw)"}}})
+    if blocked:
+        print(f"BLOCKED rows at build ({len(blocked)}): "
+              f"{', '.join(sorted(blocked)[:8])}", file=sys.stderr)
+    return probes
+
+
+def run3(pk, journal_path, only=None, skip=()):
+    done = journal_done(journal_path)
+    probes = [p for p in agenda3()
+              if p["id"] not in done and p["id"] not in set(skip)
+              and (not only or p["battery"] in only.split(","))]
+    jf = open(journal_path, "a")
+    blocked = [p for p in probes if p.get("blocked")]
+    if blocked:
+        # rig safety law: the generator marked these rows BLOCKED (the model's
+        # store set reaches a hardware bank); the runner REFUSES to run them —
+        # journalized loud, never silent, and the campaign continues
+        for p in blocked:
+            jf.write(json.dumps({"id": p["id"], "status": "blocked",
+                                 "why": p["blocked"], "ts": time.time()}) + "\n")
+        jf.flush()
+        print(f"BLOCKED v3 rows ({len(blocked)}) NOT RUN (rig law: "
+              f"{blocked[0]['blocked']}): "
+              f"{', '.join(p['id'] for p in blocked[:8])}", file=sys.stderr)
+        probes = [p for p in probes if not p.get("blocked")]
+    try:                                    # cold-boot law: absorb the one-shot init
+        pk.run_words([0x0001])
+    except Exception:
+        pass
+    by_seed = {}
+    for p in probes:
+        by_seed.setdefault(p["seed"], []).append(p)
+    all_seeds = seeds()
+    ran = 0
+    for si in sorted(by_seed):
+        pk.set_regs(all_seeds[si])
+        for p in by_seed[si]:
+            try:
+                out = pk.run_words(p["words"], p["read_off"], p["read_words"])
+            except Exception as exc:        # crash-pause, same law as v1/v2
+                jf.write(json.dumps({"id": p["id"], "status": "crash",
+                                     "err": str(exc), "ts": time.time()}) + "\n")
+                jf.flush()
+                print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
+                return 3
+            jf.write(json.dumps({"id": p["id"], "status": "done",
+                                 "seed": all_seeds[si],
+                                 "out": [[b_i, b_r] for b_i, b_r in out],
+                                 "ts": time.time()}) + "\n")
+            jf.flush()
+            ran += 1
+            if all(b_i == 0 and b_r == 0 for b_i, b_r in out):
+                # rig decay law (design §1.1): an all-zero read arms an immediate
+                # 12-seed bit-exactness check; a failing check = STOP for power-cycle
+                try:
+                    ctl = pk.run_words(CTRL_WORDS, 0x10, 8)
+                except Exception as exc:
+                    jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                         "status": "crash", "err": str(exc),
+                                         "ts": time.time()}) + "\n")
+                    jf.flush()
+                    print(f"CRASH-PAUSED at decay check for {p['id']}: {exc}",
+                          file=sys.stderr)
+                    return 3
+                v = _f32(ctl[3][0])
+                if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
+                    jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                         "status": "decay", "r3": v,
+                                         "want": all_seeds[si][0] + all_seeds[si][1],
+                                         "ts": time.time()}) + "\n")
+                    jf.flush()
+                    print(f"RIG DECAY at probe {p['id']}: control r3 = {v}, "
+                          f"want bit-exact sum — STOP, human power-cycle required",
+                          file=sys.stderr)
+                    return 3
+                jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                     "status": "checked", "ts": time.time()}) + "\n")
+            if p.get("terminus"):
+                print(f"{ran} v3 probes recorded; ff71 row complete: CAMPAIGN "
+                      f"TERMINATED (design §2.6: agenda-last, campaign-terminating)",
+                      flush=True)
+                return 0
+        print(f"seed {si}: {ran} v3 probes recorded", flush=True)
+    return 0
+
+
+def report3(journal_path, out_path):
+    rows = {}
+    for line in journal_path.read_text().splitlines():
+        rec = json.loads(line)
+        rows[rec["id"]] = rec
+    batteries = collections.defaultdict(lambda: collections.defaultdict(list))
+    for p in agenda3():
+        rec = rows.get(p["id"])
+        if not rec:
+            continue
+        key = "/".join(p["id"].split("/")[1:-1])
+        exp = p["expected"]
+        obs_i = [w[0] for w in rec["out"]]
+        obs_r = [w[1] for w in rec["out"]]
+        if exp.get("refused"):
+            v = "model-refused"
+        else:
+            v = ("match" if obs_i == exp["ieee"][:len(obs_i)]
+                 and obs_r == exp["raw"][:len(obs_r)] else
+                 "match-ieee" if obs_i == exp["ieee"][:len(obs_i)] else "mismatch")
+        batteries[p["battery"]][key].append({"seed": rec["seed"], "verdict": v,
+                                             "obs": obs_i, "obs_raw": obs_r})
+    summary = {}
+    for bat, keys in batteries.items():
+        summary[bat] = {}
+        for key, rws in keys.items():
+            vs = [r["verdict"] for r in rws]
+            tag = ("match" if all(x == "match" for x in vs) else
+                   "match-ieee" if all(x in ("match", "match-ieee") for x in vs) else
+                   "mismatch" if any(x == "mismatch" for x in vs) else vs[0])
+            summary[bat][key] = {"verdict": tag, "n": len(rws), "raw": rws}
+    meta = {p["battery"]: p["meta"] for p in agenda3()}
+    out_path.write_text(json.dumps({"v3_verdicts": summary,
+                                    "pre_registered": meta}, indent=1) + "\n")
+    counts = collections.Counter(r["verdict"] for b in summary.values()
+                                 for r in b.values())
+    print(f"v3 report: {len(summary)} batteries, {sum(len(b) for b in summary.values())} "
+          f"probe sets {dict(counts)} -> {out_path}")
+    return 0
+
+
+class FakeProbe3:
+    """--selftest3 transport: serves each row's recorded prediction in BOTH
+    lanes (so every row classifies `match`), serves the bit-exact decay-control
+    answer for the runner's all-zero-read check, and rigs mismatches on
+    request. run3 passes positional words, so the fake rides Fake3Adapter."""
+    def __init__(self, ag, crash_after=None, nudge=None):
+        self.exp = {p["id"]: p["expected"] for p in ag}
+        self.n = 0
+        self.crash_after = crash_after
+        self.nudge = nudge            # row-id substring whose IEEE word is perturbed
+        self._cur = None
+        self.regs = [0.0] * 8
+
+    def set_regs(self, regs):
+        self.regs = list(regs)
+
+    def serve(self, pid):
+        self._cur = pid
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        self.n += 1
+        if self.crash_after is not None and self.n > self.crash_after:
+            raise TimeoutError("simulated device hang")
+        if self._cur == "ctl/decay":      # the runner's decay check: bit-exact
+            # answer = the control row's FULL model prediction (seeded regs,
+            # r3 = r0 + r1), so a real ctl row served this id scores match too
+            regs = [ref_model().quant(v) for v in self.regs]
+            regs[3] = ref_model().quant(self.regs[0] + self.regs[1])
+            return [(f32_to_u32(regs[i]), raw_encode(regs[i]))
+                    for i in range(read_words)]
+        e = self.exp[self._cur]
+        if e.get("refused"):
+            return [(0, 0)] * read_words     # the model abstains: the rig reads zeros
+        ieee, raw = list(e["ieee"]), list(e["raw"])
+        if self.nudge and self.nudge in self._cur:
+            ieee[0] ^= 0x00000001
+        return list(zip(ieee, raw))
+
+
+class Fake3Adapter:
+    """run3's loop calls run_words(words, off, n); this adapter resolves each
+    call to the agenda row that owns the signature, mirroring run3's filter +
+    seed-major iteration exactly (v2 adapter law). An exhausted signature queue
+    is the runner's decay check (the control words run again as an all-zero
+    response probe): it maps to the synthetic `ctl/decay` id."""
+    def __init__(self, ag, fake, journal_path=None, only=None, skip=()):
+        done = journal_done(journal_path) if journal_path else set()
+        probes = [p for p in ag
+                  if p["id"] not in done and p["id"] not in set(skip)
+                  and (not only or p["battery"] in only.split(","))]
+        self.queue = collections.defaultdict(list)
+        by_seed = {}
+        for p in probes:
+            by_seed.setdefault(p["seed"], []).append(p)
+        for si in sorted(by_seed):
+            for p in by_seed[si]:
+                self.queue[(tuple(p["words"]), p["read_off"],
+                            p["read_words"])].append((p["id"], si))
+        self.fake = fake
+        self.cur = None
+
+    def set_regs(self, regs):
+        self.cur = tuple(regs)
+        self.fake.set_regs(regs)
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        q = self.queue[(tuple(words), read_off, read_words)]
+        # pop the front row that belongs to the CURRENT seed (run3 iterates
+        # seed-major); a queue with only later seeds' rows = the runner's
+        # decay check, served as the synthetic ctl/decay id
+        for k, (_pid, si) in enumerate(q):
+            if self.cur is not None and si == seed_index(self.cur):
+                q.pop(k)
+                self.fake.serve(_pid)
+                break
+        else:
+            self.fake.serve("ctl/decay")
+        return self.fake.run_words(words, read_off, read_words)
+
+
+_seed_keys = None
+
+
+def seed_index(regs):
+    global _seed_keys
+    if _seed_keys is None:
+        _seed_keys = {tuple(s): i for i, s in enumerate(seeds())}
+    return _seed_keys.get(tuple(regs))
+
+
+def selftest3(tmp):
+    """offline certification of the v3 agenda: every row decodes, stages,
+    predicts and scores; the design-pinned model predictions are asserted
+    where the design pins them (#8 pair-write baseline, #4 inert, #10 layout
+    decode, #2 inert baseline) and RECORDED as falsifiable where the design
+    pre-registers a model FAIL (#1 shadow 5/7, #3/#5/#7 write sets, #9,
+    #11, #6). Green = the agenda may drive the bench."""
+    ag = agenda3()
+    ids = [p["id"] for p in ag]
+    assert len(ids) == len(set(ids)), "agenda3 row ids must be unique"
+    by_bat = collections.Counter(p["battery"] for p in ag)
+    print("v3 agenda: {} rows; per battery: ".format(len(ag))
+          + " ".join(f"#{b}={by_bat[b]}" for b in sorted(by_bat, key=str)))
+
+    # determinism: a rebuild yields identical rows
+    global _agenda3_cache
+    _agenda3_cache = None
+    ag2 = agenda3()
+    assert [p["id"] for p in ag2] == ids, "agenda3 must be deterministic in order"
+    assert [p["words"] for p in ag2] == [p["words"] for p in ag]
+    assert [p["expected"] for p in ag2] == [p["expected"] for p in ag]
+
+    # staging / quarantine / expectation laws on every row
+    trunc = sum(1 for p in ag if not stage_words(p["words"], p["read_off"],
+                                                 p["read_words"])[0])
+    assert trunc == 0, f"{trunc} truncation-law violations"
+    for p in ag:
+        assert p["id"].startswith("v3/"), p["id"]
+        assert read_off_clean(p["read_off"], p["read_words"]), p["id"]
+        for k in ("expectation", "battery_expect_q", "model_role",
+                  "model_expect", "pins"):
+            assert k in p["meta"], (p["id"], k)
+        assert p["meta"]["model_role"] in ("predict", "baseline"), p["id"]
+        assert p["meta"]["model_expect"] in ("match", "fail", "refused",
+                                             "raw"), p["id"]
+        assert set(p["expected"]) >= {"ieee", "raw", "regs", "stores", "refused"}
+    blocked = [p for p in ag if p.get("blocked")]
+    print(f"stage law: 0 truncation violations (max staged "
+          f"{max(len(p['words']) for p in ag)} words); BLOCKED rows: "
+          f"{len(blocked)} {sorted({p['blocked'] for p in blocked})}")
+
+    all_seeds = seeds()
+    q = ref_model().quant
+
+    def rows(bat):
+        return [p for p in ag if p["battery"] == bat]
+
+    def model_reg_writes(p):
+        s = all_seeds[p["seed"]]
+        return [i for i in range(8) if abs(p["expected"]["regs"][i] - q(s[i])) > 1e-12]
+
+    # ---- controls: the model pins bit-exact r3 = r0 + r1
+    for p in rows("ctl"):
+        s = all_seeds[p["seed"]]
+        assert not p["expected"]["refused"], p["id"]
+        assert p["expected"]["ieee"][3] == f32_to_u32(q(s[0] + s[1])), p["id"]
+        assert p["meta"]["pins"]["law"].startswith("r3 = r0 + r1")
+
+    # ---- #1: shadow law — rows touching {5,7} carry the model-FAIL pin at
+    # indices 5/7 (recorded, never asserted true); the seed-only rows predict
+    n_fail = 0
+    for p in rows("1"):
+        pins = p["meta"]["pins"]
+        touched = set(pins.get("targets", [])) | set(pins.get("sources", [])) \
+            | set(pins.get("loads", [])) | set(pins.get("stores", []))
+        if touched & {5, 7}:
+            assert p["meta"]["model_expect"] == "fail", p["id"]
+            assert p["meta"]["model_role"] == "baseline", p["id"]
+            assert pins["fail_indices"] == [5, 7], p["id"]
+            n_fail += 1
+        else:
+            assert pins["fail_indices"] == [], p["id"]
+            assert not p["expected"]["refused"], p["id"]
+    assert n_fail, "battery #1 must carry shadow-baseline rows"
+
+    # ---- #2: the model reads the 0x1e0 family as INERT: the recorded baseline
+    # (the broadcast V(seed) is the device claim, not the model)
+    fam = [p for p in rows("2")
+           if p["meta"]["pins"].get("family", "").startswith("0x1e0")]
+    assert fam, "battery #2 must carry the 0x1e0/len3 family"
+    for p in fam:
+        if not p["expected"]["refused"]:
+            s = all_seeds[p["seed"]]
+            assert all(abs(p["expected"]["regs"][i] - q(s[i])) < 1e-12
+                       for i in range(8)), p["id"]
+
+    # ---- #3/#5/#7/#9: model-FAIL baselines with the write set RECORDED per row
+    for bat in ("3", "5", "7", "9"):
+        for p in rows(bat):
+            assert p["meta"]["model_role"] == "baseline", p["id"]
+            assert p["meta"]["model_expect"] == "fail", p["id"]
+            p["meta"]["pins"]["write_set_cells"] = sorted(a for a, _ in p["expected"]["stores"]
+                                                           if a >= 8)
+            p["meta"]["pins"]["write_set_regs"] = model_reg_writes(p)
+        n_reg = sum(1 for p in rows(bat) if p["meta"]["pins"]["write_set_regs"])
+        n_cell = sum(1 for p in rows(bat) if p["meta"]["pins"]["write_set_cells"])
+        print(f"#{bat}: write set recorded on {len(rows(bat))} rows "
+              f"({n_reg} rows with model register writes, {n_cell} with cell stores)")
+
+    # ---- #9: the model's r0 is sentinel-INDEPENDENT (no r0 write: the bus-
+    # residue r0 is a device-only observation); the 0x450 B-law row: the
+    # model's unit-A law on the sentinels is the recorded baseline
+    for p in rows("9"):
+        assert 0 not in model_reg_writes(p), p["id"]
+    bl = [p for p in rows("9") if p["meta"]["pins"].get("b_law_control")]
+    assert bl, "the 0x450 B-law row must ride the #9 agenda"
+    for p in bl:
+        want = q(-2.69921875 + 1.2998046875)          # unit A on the sentinels
+        assert abs(p["expected"]["regs"][3] - want) < 1e-12, (p["id"], want)
+
+    # ---- #4: the model is inert on the mode-3 family (the design's battery;
+    # device: r0 = 0.0); the mode-1 control family rides as a recorded
+    # model-FAIL baseline (the model executes its own reading, not inert)
+    for p in rows("4"):
+        s = all_seeds[p["seed"]]
+        if p["meta"]["pins"]["family"] == "xfer_0ff0":
+            assert all(abs(p["expected"]["regs"][i] - q(s[i])) < 1e-12
+                       for i in range(8)), p["id"]
+        assert p["meta"]["model_expect"] == "fail"
+
+    # ---- #6: exactly one ff71 row, agenda-LAST, with the 11 in-slot controls
+    ff = [p for p in ag if p["words"] == FF71_WORDS]
+    assert len(ff) == 1, ff
+    assert ag[-1]["id"] == ff[0]["id"], "the ff71 row must be agenda-LAST"
+    assert ff[0].get("terminus") and ff[0]["seed"] == NSEED - 1
+    assert ff[0]["read_off"] == FF71_READ_OFF and ff[0]["read_words"] == 8
+    assert len([p for p in rows("6") if p["words"] == FF71_CONTROL_WORDS]) == NSEED - 1
+    assert "poison_law" in ff[0]["meta"]["pins"]
+
+    # ---- #8: the encodable form's model write set is the pair (d, d+1 mod 8)
+    # — the recorded S1/S8-style baseline, pre-registered to FAIL on silicon;
+    # the rig-header form is a model refusal (no class-0 template)
+    for d in range(8):
+        enc = [p for p in rows("8") if p["meta"]["pins"].get("d") == d
+               and p["meta"]["pins"]["form"].startswith("encodable")]
+        rig = [p for p in rows("8") if p["meta"]["pins"].get("d") == d
+               and p["meta"]["pins"]["form"].startswith("v1 rig")]
+        assert len(enc) == NSEED and len(rig) == NSEED
+        for p in enc:
+            w = model_reg_writes(p)
+            pair = {d, (d + 1) % 8}
+            assert set(w) <= pair | {0}, (p["id"], d, w)
+            p["meta"]["pins"]["model_writes_observed"] = w
+        if d == 7:
+            # the model's OWN newton d7 is inert on all 12 seeds (the recorded
+            # baseline; silicon is pre-registered inert too: the discriminating
+            # rows are d0..d6)
+            assert all(not model_reg_writes(p) for p in enc), f"d{d}: not inert"
+        else:
+            assert any(set(p["meta"]["pins"]["model_writes_observed"]) >= pair
+                       for p in enc), f"newton d{d}: no pair-write seed"
+        for p in rig:
+            assert p["expected"]["refused"], p["id"]
+            assert p["meta"]["model_expect"] == "refused"
+
+    # ---- #10: the golden path IS the core decoder: every fitted variant form
+    # decodes and simulates (no refusal); pins carry letters/endpoint/thin
+    n10 = sum(1 for p in rows("10"))
+    n10thin = sum(1 for p in rows("10") if p["meta"]["pins"].get("thin"))
+    ntr = sum(1 for p in rows("10") if p["meta"]["pins"].get("transfers"))
+    assert n10, "battery #10 must produce rows"
+    for p in rows("10"):
+        assert p["meta"]["pins"].get("letters"), p["id"]
+        assert not p["expected"]["refused"], (p["id"], p["expected"]["refused"])
+        assert p["meta"]["pins"]["endpoint"] in ("min", "max", "syntax"), p["id"]
+    print(f"#10: {n10} rows decoded+pinned (thin-cluster rows {n10thin}, "
+          f"transfer rows {ntr})")
+
+    # ---- #11: the model abstains (the 0x001F class-0/len-31 walk derails);
+    # the abstention is the recorded baseline; the postamble rides every row
+    for p in rows("11"):
+        assert p["expected"]["refused"], p["id"]
+        assert p["meta"]["model_expect"] == "refused"
+        assert p["meta"]["pins"]["postamble_present"]
+    assert {p["meta"]["pins"]["position"] for p in rows("11")} == {0, 1, 2, 3}
+
+    # ---- agenda order law (design §3)
+    order = [p["battery"] for p in ag]
+
+    def first(bat):
+        return min(i for i, b in enumerate(order) if b == bat)
+
+    seq = ["ctl", "1", "10", "2", "3", "4", "5", "9", "11", "8", "7", "6"]
+    assert [first(b) for b in seq] == sorted(first(b) for b in seq), \
+        f"agenda order violates design §3: {[first(b) for b in seq]}"
+    assert order[-1] == "6" and order.count("6") == NSEED, "battery #6 LAST"
+
+    # ---- fake campaign: every row classifies match/model-refused; resume,
+    # report, rigged mismatch, crash-pause, --skip, decay laws. BLOCKED rows
+    # are journalized by the runner (loud) and NOT run, so `done` = rows - blocked.
+    nb = len(blocked)
+    jp = tmp / "journal3.jsonl"
+    rc = run3(Fake3Adapter(ag, FakeProbe3(ag), jp), jp)
+    assert rc == 0, rc
+    assert len(journal_done(jp)) == len(ag) - nb, (len(journal_done(jp)), len(ag))
+    recs = [json.loads(l) for l in jp.read_text().splitlines()]
+    assert sum(1 for r in recs if r["status"] == "blocked") == nb, "BLOCKED rows journalized"
+    assert run3(Fake3Adapter(ag, FakeProbe3(ag), jp), jp) == 0    # resume: no-ops
+    assert len(journal_done(jp)) == len(ag) - nb
+    rp = tmp / "report3.json"
+    report3(jp, rp)
+    data = json.load(open(rp))
+    vs = [r["verdict"] for b in data["v3_verdicts"].values() for r in b.values()]
+    assert vs and all(v in ("match", "model-refused") for v in vs), set(vs)
+    assert set(data["v3_verdicts"]) == set(by_bat), data["v3_verdicts"].keys()
+    assert data["pre_registered"], "the report carries the pre-registered expectations"
+
+    # a rigged device (one row's IEEE lane perturbed) scores mismatch
+    rig = [p for p in rows("10") if not p["expected"]["refused"]][0]
+    jp2 = tmp / "journal3_rig.jsonl"
+    run3(Fake3Adapter(ag, FakeProbe3(ag, nudge=rig["id"]), jp2), jp2)
+    rp2 = tmp / "report3_rig.json"
+    report3(jp2, rp2)
+    d2 = json.load(open(rp2))
+    tags = [r["verdict"] for b in d2["v3_verdicts"].values() for r in b.values()]
+    assert "mismatch" in tags, tags[:4]
+
+    # crash-pause on the v3 agenda, then resume completes it
+    cp = tmp / "journal3_crash.jsonl"
+    assert run3(Fake3Adapter(ag, FakeProbe3(ag, crash_after=9), cp), cp) == 3
+    recs = [json.loads(l) for l in cp.read_text().splitlines()]
+    assert sum(1 for r in recs if r["status"] == "crash") == 1
+    assert run3(Fake3Adapter(ag, FakeProbe3(ag), cp), cp) == 0
+    assert len(journal_done(cp)) == len(ag) - nb
+
+    # --skip honors the quarantine law
+    sp = tmp / "journal3_skip.jsonl"
+    skipped = f"v3/6/ff71/s{NSEED - 1}"
+    assert run3(Fake3Adapter(ag, FakeProbe3(ag), sp, skip=(skipped,)), sp,
+                skip=(skipped,)) == 0
+    assert len(journal_done(sp)) == len(ag) - nb - 1, len(journal_done(sp))
+
+    # decay law: an all-zero read arms the 12-seed bit-exactness check; a
+    # device whose control read fails = STOP (exit 3) with a decay line
+    dp = tmp / "journal3_decay.jsonl"
+
+    class DeadDevice(Fake3Adapter):
+        def run_words(self, words, read_off=0x10, read_words=8):
+            self.fake.serve(None)
+            return [(0, 0)] * read_words
+
+    assert run3(DeadDevice(ag, FakeProbe3(ag), dp), dp) == 3
+    recs = [json.loads(l) for l in dp.read_text().splitlines()]
+    assert any(r["status"] == "decay" for r in recs), recs[-2:]
+
+    print(f"selftest3: {len(ag)} rows / {len(by_bat)} batteries certified — "
+          f"every row decodes/stages/predicts/scores, 0 truncation violations, "
+          f"expectation metadata on every row, agenda order per design §3, ff71 "
+          f"agenda-LAST (1 terminus + {NSEED - 1} controls), match/resume/"
+          f"crash-pause/skip/decay laws exercised")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
@@ -871,12 +2072,18 @@ def main():
     ap.add_argument("--report2", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--selftest2", action="store_true")
+    ap.add_argument("--selftest3", action="store_true")
+    ap.add_argument("--build3", action="store_true")
+    ap.add_argument("--run3", action="store_true")
+    ap.add_argument("--report3", action="store_true")
     ap.add_argument("--port", default="/dev/ttyACM0")
     ap.add_argument("--journal", type=Path, default=JOURNAL)
     ap.add_argument("--journal2", type=Path, default=JOURNAL2)
+    ap.add_argument("--journal3", type=Path, default=JOURNAL3)
     ap.add_argument("--out", type=Path, default=REPORT)
     ap.add_argument("--out2", type=Path, default=REPORT2)
-    ap.add_argument("--only", default="", help="v2 batteries, e.g. B1,B2")
+    ap.add_argument("--out3", type=Path, default=REPORT3)
+    ap.add_argument("--only", default="", help="battery filter, e.g. B1,B2 or 1,10")
     ap.add_argument("--skip", default="", help="quarantined probe ids")
     args = ap.parse_args()
     if args.selftest:
@@ -885,6 +2092,9 @@ def main():
     if args.selftest2:
         import tempfile
         sys.exit(selftest2(Path(tempfile.mkdtemp())))
+    if args.selftest3:
+        import tempfile
+        sys.exit(selftest3(Path(tempfile.mkdtemp())))
     if args.build:
         ag = agenda()
         json.dump(ag, sys.stdout, indent=1)
@@ -895,16 +2105,27 @@ def main():
         json.dump(ag, sys.stdout, indent=1)
         print(f"\n# {len(ag)} v2 probes", file=sys.stderr)
         return
+    if args.build3:
+        ag = agenda3()
+        json.dump(ag, sys.stdout, indent=1)
+        print(f"\n# {len(ag)} v3 probes", file=sys.stderr)
+        return
     if args.report:
         sys.exit(report(args.journal, args.out))
     if args.report2:
         sys.exit(report2(args.journal2, args.out2))
+    if args.report3:
+        sys.exit(report3(args.journal3, args.out3))
     if args.run:
         from probe_g9_5 import Mc101Probe
         sys.exit(run(Mc101Probe(args.port), args.journal))
     if args.run2:
         from probe_g9_5 import Mc101Probe
         sys.exit(run2(Mc101Probe(args.port), args.journal2,
+                      only=args.only, skip=tuple(args.skip.split(","))))
+    if args.run3:
+        from probe_g9_5 import Mc101Probe
+        sys.exit(run3(Mc101Probe(args.port), args.journal3,
                       only=args.only, skip=tuple(args.skip.split(","))))
     ap.print_help()
 
