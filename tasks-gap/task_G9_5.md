@@ -594,3 +594,23 @@ device truth.
   words; arithmetic excluded) -> probes-v3 input #9 (bus-isolation
   battery). No bucket-1 promotions: no isa.json change, no census
   re-baseline. BENCH.md B1 adjudication section added.
+- **2026-12-10 (probes-v3 DESIGN, pre-bench):** `docs/kernels/probes_v3_design.md`
+  committed with pre-registered expectations for inputs #1–#9 (per v2
+  methodology: expectations written before the bench; verdicts are
+  comparisons). Goal pinned by user directive: 100% ISA coverage before
+  panel work. Design additions: **#10 program-context class battery** —
+  the 202 mask-promoted (class,len) variants + 30 MAC-syntax forms +
+  bic's floor form run AS PROGRAM INSTRUCTIONS with sentinel-driven
+  fields (B1 evidence is slot-domain by the fit's own adjudication; the
+  15,513 `inferred` insns execute in program context, so only
+  program-context probes can promote them; ~2,800 rows, v2-proven
+  scale; predicted divergence cluster = the 27 thin-variant flags);
+  **#11 0x001F stream-terminator** (NOP-and-continue pre-registered;
+  span-walk declared NOT rig-answerable, recorded with reason). ff71
+  battery = agenda-last, campaign-terminating, poison recurrence
+  pre-registered as the row's completion signal. Non-probe residue
+  (0x6d4 grammar, XB5 syntax, 30 param-scale cells, MAC syntax policy)
+  declared offline — no agenda padding. Panel P1–P5 collector =
+  bench-trip-#3 co-agenda, gated behind the coverage goal. Harness
+  next: agenda3() + --selftest3 (offline model pass, green BEFORE
+  bench).

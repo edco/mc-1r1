@@ -486,3 +486,18 @@ its full probe answer), so no isa.json change, no census re-baseline.
    values), unit position sweep, mid-program register dump; the
    0x450/slot3 B-law row rides along (its r3 law is fitted; its r0
    write is the open question).
+
+**Probes-v3 DESIGN (2026-12-10, pre-bench, `docs/kernels/probes_v3_design.md`):**
+inputs #1–#9 mapped to batteries with pre-registered expectations;
+two new inputs added: **#10 program-context class battery** (the 202
+mask-promoted variants + 30 MAC-syntax + bic-floor forms run as
+PROGRAM instructions — B1 evidence is slot-domain, so the 15,513
+`inferred` insns need program-context probes to reach `measured`;
+this is the 100%-coverage battery) and **#11 0x001F
+stream-terminator law** (gates the 7 deferred + size-bound gap;
+span-walk recorded out-of-rig with reason). Non-probe residue
+(0x6d4 grammar, XB5 syntax, 30 param-scale cells, MAC syntax policy)
+declared offline, no agenda padding. ff71 = agenda-last,
+campaign-terminating, poison recurrence pre-registered as expected
+outcome. Panel P1–P5 collector = co-agenda of bench trip #3 (user
+deferral 2026-12-10: no panel work before 100% ISA coverage).
