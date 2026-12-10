@@ -227,43 +227,53 @@
  },
  {
   "seg": 49,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 50,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 51,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 52,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 53,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 54,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 55,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 56,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 57,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 58,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 59,
@@ -979,79 +989,98 @@
  },
  {
   "seg": 237,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 238,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 239,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 240,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 241,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 242,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 243,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 244,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 245,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 246,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 247,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 248,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 249,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 250,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 251,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 252,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 253,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 254,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 255,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 256,
@@ -3610,7 +3639,8 @@
  },
  {
   "seg": 890,
-  "status": "probe-bound: rolled back (G8.3 semantics tail)"
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 891,

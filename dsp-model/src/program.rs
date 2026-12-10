@@ -409,22 +409,42 @@ impl Core {
                     } else {
                         ia
                     };
-                    if (0..0x10000).contains(&ia) {
-                        if *a < 8 {
-                            out[*a as usize] = mem[ia as usize];
+                    // dspcore.h rd/wr (flat, :228/:264): an indexed LOAD at an
+                    // address outside the flat memory reads 0.0 (rd()'s range
+                    // law) — it does NOT leave the target register unchanged
+                    // (dspcore.c:62 K_XB5 passes ia through ungarded); a
+                    // STORE outside the flat memory is dropped. A hidden-page
+                    // address (hidden[c]*16384 + b) at full page scale lands
+                    // >= 0x10000, and vendor programs run that form (SEG 49).
+                    if *a < 8 {
+                        out[*a as usize] = if (0..0x10000).contains(&ia) {
+                            mem[ia as usize]
                         } else {
-                            mem[ia as usize] = regs[(*a - 8) as usize];
-                        }
+                            0.0
+                        };
+                    } else if (0..0x10000).contains(&ia) {
+                        mem[ia as usize] = regs[(*a - 8) as usize];
                     }
                 }
                 Op::Jump { target } => next_pc = Some(*target),
-                Op::Tap { reg } => {
-                    // `XTAP`: delay ring base 0x4000 + integer offset from `regs[reg]`
-                    let idx = 0x4000usize.wrapping_add(floorf(regs[*reg as usize]) as isize as usize);
-                    let s0 = mem[idx & 0xFFFF];
-                    let s1 = mem[(idx + 1) & 0xFFFF];
-                    let frac = regs[*reg as usize] - floorf(regs[*reg as usize]);
-                    self.hidden[5] = s0 + (s1 - s0) * frac;
+                Op::Tap { reg: _ } => {
+                    // tap() (dspcore.h:578) on the rig's flat machine: the
+                    // golden generator (tools/gen_prog_golden.py) never calls
+                    // set_edm, so s->edm is null and x0 = x1 = fr = 0.0; the
+                    // three writes go to 0x4000 + dest, (dest+1)&0x1FFF,
+                    // (dest+2)&0x1FFF with dest = (int64)(hidden[5]*16384) &
+                    // 0x1FFF (the hidden[5] WRITE-POINTER law). The address
+                    // is not read and hidden[5] is NOT updated (the slice-era
+                    // interpolated-ring reading is superseded: dspcore.h is
+                    // the oracle, VERIFIED on SEG 237 sample 1: the vendor
+                    // program taps at dest 0x15 and reads back the zeros).
+                    let dest = ((self.hidden[5] * 16384.0) as i64) & 0x1FFF;
+                    for j in 0..3i64 {
+                        let a = 0x4000 + ((dest + j) & 0x1FFF);
+                        if (0..0x10000).contains(&a) {
+                            mem[a as usize] = 0.0;
+                        }
+                    }
                 }
                 Op::Special001F => next_pc = None,
             }

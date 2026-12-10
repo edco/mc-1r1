@@ -6358,3 +6358,123 @@ pub mod seg0729 {
 pub mod seg0730 {
     include!("../kernels/seg0730.rs");
 }
+
+pub mod seg0049 {
+    include!("../kernels/seg0049.rs");
+}
+
+pub mod seg0050 {
+    include!("../kernels/seg0050.rs");
+}
+
+pub mod seg0051 {
+    include!("../kernels/seg0051.rs");
+}
+
+pub mod seg0052 {
+    include!("../kernels/seg0052.rs");
+}
+
+pub mod seg0053 {
+    include!("../kernels/seg0053.rs");
+}
+
+pub mod seg0054 {
+    include!("../kernels/seg0054.rs");
+}
+
+pub mod seg0055 {
+    include!("../kernels/seg0055.rs");
+}
+
+pub mod seg0056 {
+    include!("../kernels/seg0056.rs");
+}
+
+pub mod seg0057 {
+    include!("../kernels/seg0057.rs");
+}
+
+pub mod seg0058 {
+    include!("../kernels/seg0058.rs");
+}
+
+pub mod seg0237 {
+    include!("../kernels/seg0237.rs");
+}
+
+pub mod seg0238 {
+    include!("../kernels/seg0238.rs");
+}
+
+pub mod seg0239 {
+    include!("../kernels/seg0239.rs");
+}
+
+pub mod seg0240 {
+    include!("../kernels/seg0240.rs");
+}
+
+pub mod seg0241 {
+    include!("../kernels/seg0241.rs");
+}
+
+pub mod seg0242 {
+    include!("../kernels/seg0242.rs");
+}
+
+pub mod seg0243 {
+    include!("../kernels/seg0243.rs");
+}
+
+pub mod seg0244 {
+    include!("../kernels/seg0244.rs");
+}
+
+pub mod seg0245 {
+    include!("../kernels/seg0245.rs");
+}
+
+pub mod seg0246 {
+    include!("../kernels/seg0246.rs");
+}
+
+pub mod seg0247 {
+    include!("../kernels/seg0247.rs");
+}
+
+pub mod seg0248 {
+    include!("../kernels/seg0248.rs");
+}
+
+pub mod seg0249 {
+    include!("../kernels/seg0249.rs");
+}
+
+pub mod seg0250 {
+    include!("../kernels/seg0250.rs");
+}
+
+pub mod seg0251 {
+    include!("../kernels/seg0251.rs");
+}
+
+pub mod seg0252 {
+    include!("../kernels/seg0252.rs");
+}
+
+pub mod seg0253 {
+    include!("../kernels/seg0253.rs");
+}
+
+pub mod seg0254 {
+    include!("../kernels/seg0254.rs");
+}
+
+pub mod seg0255 {
+    include!("../kernels/seg0255.rs");
+}
+
+pub mod seg0890 {
+    include!("../kernels/seg0890.rs");
+}

@@ -859,3 +859,46 @@ device truth.
   isa-grammar vs isa-promoted; report `promote-delta.json`). KERNELS.md
   census section updated (per-length status note). No honesty semantics
   change; no gate weakened.
+
+- **2026-12-10 (probe-bound cluster RESOLVED — 30 ports, two mirror laws):**
+  goal: re-port the SEG 49–58 / 237–255 / 890 cluster (the 30-segment
+  probe-bound row) offline. **Baseline pinned first:** `make test` exit 0,
+  7 suites (19 + 114 + 3 + 1,545 program + doc suites), both trees clean
+  (mc-1r1 `bd5c7cf`, reveng `f47232b`). **Step 1 data:** direct re-port of
+  all 30 — all rolled back, one shared signature (`sample 0 addr 0x0010:
+  got 0.07470703125 want 0.0` on the 49-family; SEG 237-family fails at
+  sample 1 `0x0094`; SEG 890 at sample 0 `0x0358`). **Root-cause (offline,
+  per-instruction):** Rust trace (`run_traced`) + C-core replay scripts,
+  insn-by-insn. Two divergences, both Rust-mirror lag, NOT new semantics:
+  **(1) flat rd/wr range law** — K_XB5 (`dspcore.c:62`) passes the indexed
+  address ungarded; `rd()` (`dspcore.h:228`) reads `0.0` out of range,
+  `wr()` (`dspcore.h:264`) drops stores out of range. Vendor hidden-page
+  addressing (`hidden[c]*16384 + b + 0xA000`, SEG 49 insn 49 `0x1db3`)
+  lands ≥ 0x10000; the Rust mirror skipped the LOAD (left reg unchanged)
+  instead of writing 0.0. **(2) `tap()` flat law** — `dspcore.h:580`:
+  with `s->edm` null (the rig's golden path, `gen_prog_golden.py` never
+  calls `set_edm`) `x0 = x1 = fr = 0` and the three writes go to
+  `0x4000 + dest`, `(dest+1)&0x1FFF`, `(dest+2)&0x1FFF` with
+  `dest = (int64)(hidden[5]*16384) & 0x1FFF`; hidden[5] NOT updated. The
+  slice-era interpolated-ring reading in the mirror was superseded
+  (SEG 237 insns 55–57: C taps at dest 0x15, reads the zeros back; the
+  mirror's interpolation fed r5 → −22.631 → store to `0x0094`).
+  **Applied to `dsp-model/src/program.rs` only** (`Op::Xb5` range law,
+  `Op::Tap` flat law): `dspcore.h` already carries both laws, so goldens
+  (C-core generated) are untouched — regression proof: 28k-vector suite
+  green + all 1,545 prior replays bit-exact after the change. One
+  hand-written synthetic (`jump_and_xtap_and_special_001f`, not a golden)
+  asserted the superseded interpolated-TAP reading; retargeted to the
+  `dspcore.h` law with the supersession documented in-test. No isa.json
+  change, no bench, no probe needed: the recorded evidence for both laws
+  is the vendor core itself (VERIFIED against `dspcore.h` line-by-line).
+  **Result:** mass re-port `tools/port_segments.py` on all 30 →
+  **30/30 ported, zero rollbacks** (all `probe_pending` classes-caveat
+  per the standing G9.5 tail note). **Gates:** `make test` exit 0,
+  7 suites, program suite **1,575** (1,545 + 30, no rollbacks); reveng
+  tree UNTOUCHED this session (git clean at `f47232b`; asm suite and s1cc
+  counts by construction unchanged from the pinned baseline). Board:
+  **1,560 / 1,567 (99.6%)** ported; residue = 7 deferred-`0x001F`.
+  Kernel/golden/board regenerated (`port_report.json`, KERNELS.md board
+  row: probe-bound line retired). Scratch (trace harnesses, diag kernels)
+  removed before commit.

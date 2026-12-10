@@ -349,8 +349,8 @@ in `docs/kernels/port_report.json`):
 
 | catalog | status |
 |---|---|
-| **1,530 / 1,567 (97.6%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
-| 30 | **probe-bound**: probe_pending classes only (SEG 49–58, 237–255, 890 — one cluster, shared `0.07470703125` store divergence signature); C core decodes them structurally, the slot law is the G8.3 device tail — rolled back, not rig bugs |
+| **1,560 / 1,567 (99.6%)** | ported, **bit-exact** vs `dspref.Machine` goldens (64 samples), in `make test` |
+| 0 | **probe-bound: retired 2026-12-10** — SEG 49–58, 237–255, 890 (the 30-segment cluster) ported 30/30 after two mirror laws brought `program.rs` up to `dspcore.h`: the flat rd/wr **range law** (indexed load at an out-of-range address reads `0.0`, store dropped — `dspcore.h:228/:264`, K_XB5 passes the address ungarded) and the **`tap()` flat law** (edm null on the rig: three `0.0` writes at `0x4000 + dest`, dest from `hidden[5]`, hidden[5] NOT updated — `dspcore.h:580`, superseding the slice-era interpolated-ring reading). Both laws already lived in the C core, so no golden moved: the 28k-vector suite + all 1,545 prior replays stayed bit-exact (1,575 total). Listing-status only elsewhere: SEG 49–58 carry the `0x3b0`/len6 asm-table gap, SEG 890 eight asm-table gaps |
 | 0 | golden-fail = model-gap: **retired 2026-12-10** — SEG 712–730 (the newton `d=7` units) ported 19/19 after the BMC 12-seed probes measured the register-form newton INERT and `dspcore.h:323` retired the refusal (reveng `4ebe22e`); listing note: all 19 carry one asm-table gap, class `0x080`/len2 (`0a02 fe81`, core-decoded, disasm keeps raw) — census residue, golden unaffected |
 | 7 | deferred: `0x001F`-terminated streams (golden walker split law, probe-bound G8.3) |
 | 6 | (within ported) data-only segments (1461–1471 odd, 223 words, **zero instructions**): nothing to execute, port is the passthrough |

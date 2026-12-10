@@ -244,7 +244,9 @@ fn jump_and_xtap_and_special_001f() {
     // Program:
     // 0: Jump over insn 1 to insn 2 (flags bit 0 == 0, neg = 0 -> cond false -> skip nothing -> Jump runs)
     // 1: St r0 -> 0x0100 (skipped!)
-    // 2: Tap r1 (reads linear-interpolated 0x4000 + 2.5 -> hidden[5] = 12.5)
+    // 2: Tap r1 (dspcore.h tap(), edm null on the flat rig: writes 0.0 x3 at
+    //    0x4000 + dest, dest = (int64)(hidden[5]*16384) & 0x1FFF; hidden[5]
+    //    NOT updated. The slice-era interpolated-ring reading is superseded.)
     // 3: Special001F (halts cleanly before insn 4)
     // 4: St r0 -> 0x0101 (never reached)
     let prog = [
@@ -281,11 +283,15 @@ fn jump_and_xtap_and_special_001f() {
     let mut core = Core::new(0);
     core.regs[0] = 99.0;
     core.regs[1] = 2.5;
+    core.hidden[5] = 2.0 / 16384.0; // -> dest = 2
     core.run(&prog, &mut mem);
 
     assert_eq!(mem[0x0100], 0.0);
     assert_eq!(mem[0x0101], 0.0);
-    assert!((core.hidden[5] - 12.5).abs() < 1e-12);
+    assert_eq!(mem[0x4002], 0.0); // tap zeros the three write-pointer cells
+    assert_eq!(mem[0x4003], 0.0);
+    assert_eq!(mem[0x4004], 0.0);
+    assert_eq!(core.hidden[5], 2.0 / 16384.0); // not updated by tap()
 }
 
 #[test]
@@ -9581,4 +9587,184 @@ fn golden_seg0729() {
 // trusted
 fn golden_seg0730() {
     replay(include_str!("../golden/seg0730.csv"), &mc1r1_dsp_model::seg0730::SEG_0730);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0049() {
+    replay(include_str!("../golden/seg0049.csv"), &mc1r1_dsp_model::seg0049::SEG_0049);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0050() {
+    replay(include_str!("../golden/seg0050.csv"), &mc1r1_dsp_model::seg0050::SEG_0050);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0051() {
+    replay(include_str!("../golden/seg0051.csv"), &mc1r1_dsp_model::seg0051::SEG_0051);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0052() {
+    replay(include_str!("../golden/seg0052.csv"), &mc1r1_dsp_model::seg0052::SEG_0052);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0053() {
+    replay(include_str!("../golden/seg0053.csv"), &mc1r1_dsp_model::seg0053::SEG_0053);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0054() {
+    replay(include_str!("../golden/seg0054.csv"), &mc1r1_dsp_model::seg0054::SEG_0054);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0055() {
+    replay(include_str!("../golden/seg0055.csv"), &mc1r1_dsp_model::seg0055::SEG_0055);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0056() {
+    replay(include_str!("../golden/seg0056.csv"), &mc1r1_dsp_model::seg0056::SEG_0056);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0057() {
+    replay(include_str!("../golden/seg0057.csv"), &mc1r1_dsp_model::seg0057::SEG_0057);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0058() {
+    replay(include_str!("../golden/seg0058.csv"), &mc1r1_dsp_model::seg0058::SEG_0058);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0237() {
+    replay(include_str!("../golden/seg0237.csv"), &mc1r1_dsp_model::seg0237::SEG_0237);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0238() {
+    replay(include_str!("../golden/seg0238.csv"), &mc1r1_dsp_model::seg0238::SEG_0238);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0239() {
+    replay(include_str!("../golden/seg0239.csv"), &mc1r1_dsp_model::seg0239::SEG_0239);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0240() {
+    replay(include_str!("../golden/seg0240.csv"), &mc1r1_dsp_model::seg0240::SEG_0240);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0241() {
+    replay(include_str!("../golden/seg0241.csv"), &mc1r1_dsp_model::seg0241::SEG_0241);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0242() {
+    replay(include_str!("../golden/seg0242.csv"), &mc1r1_dsp_model::seg0242::SEG_0242);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0243() {
+    replay(include_str!("../golden/seg0243.csv"), &mc1r1_dsp_model::seg0243::SEG_0243);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0244() {
+    replay(include_str!("../golden/seg0244.csv"), &mc1r1_dsp_model::seg0244::SEG_0244);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0245() {
+    replay(include_str!("../golden/seg0245.csv"), &mc1r1_dsp_model::seg0245::SEG_0245);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0246() {
+    replay(include_str!("../golden/seg0246.csv"), &mc1r1_dsp_model::seg0246::SEG_0246);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0247() {
+    replay(include_str!("../golden/seg0247.csv"), &mc1r1_dsp_model::seg0247::SEG_0247);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0248() {
+    replay(include_str!("../golden/seg0248.csv"), &mc1r1_dsp_model::seg0248::SEG_0248);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0249() {
+    replay(include_str!("../golden/seg0249.csv"), &mc1r1_dsp_model::seg0249::SEG_0249);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0250() {
+    replay(include_str!("../golden/seg0250.csv"), &mc1r1_dsp_model::seg0250::SEG_0250);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0251() {
+    replay(include_str!("../golden/seg0251.csv"), &mc1r1_dsp_model::seg0251::SEG_0251);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0252() {
+    replay(include_str!("../golden/seg0252.csv"), &mc1r1_dsp_model::seg0252::SEG_0252);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0253() {
+    replay(include_str!("../golden/seg0253.csv"), &mc1r1_dsp_model::seg0253::SEG_0253);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0254() {
+    replay(include_str!("../golden/seg0254.csv"), &mc1r1_dsp_model::seg0254::SEG_0254);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0255() {
+    replay(include_str!("../golden/seg0255.csv"), &mc1r1_dsp_model::seg0255::SEG_0255);
+}
+
+#[test]
+// probe_pending
+fn golden_seg0890() {
+    replay(include_str!("../golden/seg0890.csv"), &mc1r1_dsp_model::seg0890::SEG_0890);
 }
