@@ -1005,3 +1005,42 @@ device truth.
    f47232b: 95 green). Bench readiness: the v4 agenda is certified
    offline; next = the bench trip (run4 with the cure automation), per the
    serial queue.
+ - **2026-12-11 (BENCH TRIP 4 — probe4 FULL CAMPAIGN RUN + COMPLETE):**
+   `--run4` on fw `sha cb4a3f6` (`ver` VERIFIED, dist sha256 + footer tags
+   cross-checked, `validate-dist` green, selftest4 re-green before the
+   bench). **7,909/7,909 rows, single pass, exit 0; zero skips, zero
+   crashes, zero decay STOPs** (`probe4_journal.jsonl`, 8,012 lines =
+   7,909 done + 94 decay-checked + 3 cure cycles; append-only;
+   reconciliation exact). Rig laws re-confirmed + one new datum: **ff70
+   cure 3/3 gates 12/12** (sweep_8e20/bank/s2, cat0/bank/s6 — battery-#2
+   E-band store forms latch the preload at bench, POISON BAND WIDER than
+   the recorded 0x8EE0 band — and the ff71 terminus, poison VERIFIED +1);
+   the 48 non-terminus tail rows (in-slot-8f60/store-8ee0/sweep-8ee0/
+   read-ee00 ×12) **read LIVE on this boot** (non-latching boot recorded:
+   latch state is boot-dependent; law unchanged). Controls: r3 = r0+r1
+   12/12 (start+end); 8-word full-match 9/12 + 9/12 (3 r7 shadow diffs
+   at end). BLOCKED: 0 agenda rows at build; the fixture law fired in
+   selftest4 (journalized-not-run), bench journal 0 blocked lines.
+   **Scoring (report4, frozen §2):** 659 sets = 4 match / 1 match-ieee /
+   638 mismatch / 16 model-refused; per-row 240/16/7,461/192. Battery
+   outcomes (§4): **#3 ZERO certification candidates (len5 0/100, len7
+   0/13, boundaries 0/4)** — dominant signatures regs `(1,5,7)/(1,7)/
+   (1,5)/(2,5,7)/(5,7)`, win `(4,5,6,7)` → per-variant law-fit material;
+   **#2** bank-lane 91/96 zero (unwritten-cell law: 4 match + 1
+   match-ieee) + **5 live bank reads** (bank-visible writes =
+   separability material for 3c); **#6** 0/305 stratum 12/12 (the len6
+   anchor diverges on the v4 forms), thin-27 diverge 27/27
+   (predicted-divergent control stratum CONFIRMED); **#4** 0x001F model
+   abstains (10 refused), the v3 position law does NOT generalize (47/48
+   dump rows LIVE at pos0-3; zlen CONTINUE baseline refuted at pos0/2/3)
+   — split law NOT certified, re-port queue stays closed; **#1**
+   register-lane NO-SHADOW baseline REFUTED (diffs (7,)×112, (5,7)×36),
+   window lane diverges 16/16 (tail-law separability = fit); **#5** 36/36
+   diverge from the recorded write-sets, xfer mode-3 r0 = 0.0 on 12/48
+   rows; **#7 expectation FLIP REFUTED** (pair-shaped 1/~144;
+   (5,7)+(0,4,5,7) dominant; S1-RE-DIVERGENCE). Fit-session 4
+   data-quality law derived as directed (cure windows; 2 VOID battery-#2
+   rows + terminus sidecar; 94 benign checked; the post-cure re-poke law
+   narrows the seed caveat) — BENCH.md trip-4 section. Model/isa.json/
+   goldens/suites/agenda untouched; reveng untouched (clean at f47232b).
+   **Next serial step: FIT session 4 on probe4.**

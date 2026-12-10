@@ -665,3 +665,180 @@ the 0x001F stop/continue position law (#11, pos0/2 STOP, pos1 CONTINUE).
 Mask candidates from the thin-endpoint twins: ZERO — all 27 diverge
 on-device (fields alive). Every device-bound gap is a NAMED probes-v4
 item: `docs/kernels/probes_v4_gaps.md` (#1b, #10b, #7b, #11b, #10c).
+
+## 2026-12-11 — bench trip 4: probes-v4 FULL CAMPAIGN (7,909 rows) — COMPLETE, zero STOPs, 3 cure cycles
+
+Mission: run the pre-registered v4 agenda (`probe4_journal.jsonl`,
+append-only), score against the frozen design §2 expectations, change
+NOTHING else (no fit/promotion/model/isa.json/goldens/suites/agenda rows).
+Result: **campaign COMPLETE, 7,909/7,909 rows, single pass, exit 0,
+zero skips, zero crash lines, zero decay STOPs.**
+Command: `python3 tools/probe_campaign.py --run4 --port /dev/ttyACM0`
+(cure automation integrated in the runner: auto-`ff70` at STOP, 12/12
+resume gate — supervisor v2 law, no external supervisor needed).
+
+*Preflight* (human at the power switch; device freshly power-cycled):
+- Trees: mc-1r1 `cb4a3f6`, reveng `f47232b` (untouched), both clean.
+- Stale-sha law applied: `touch .git/HEAD` + `make package` (warm-cache
+  build.rs trap, BENCH 2026-12-09); `make validate-dist` **green**
+  (4 containers, exit 0), footer tags `MC1R1-C0A git-cb4a3f6` /
+  `MC1R1-C1A git-cb4a3f6`. Dist sha256: `MC1R1.C0A
+  30451d4db34921d18658eee99904e0433bc9b0137250ebd66c98c34b3aa42c13`,
+  `MC1R1.C1A 102119ee881b4aed4b895ffe13cd19483288be9e41c97cae35fd1c3a61bb85af`.
+- Serial staging (proven `send` path, frame law `shared/src/console.rs`):
+  `OK verify (saving) OK saved /firmware/mc1r1/MC1R1.C1A`, `… C0A`.
+  Console `reboot` for the boot (boot law §7: SD read at boot; deviation
+  #1, trip-3 precedent #1). A `SerialException` at the reboot instant is
+  the USB re-enumeration, not a rig event; console recovered on the next try.
+- **`ver` sha gate VERIFIED** (VERBATIM):
+  `MC1R1 core0 v0.3.9 sha cb4a3f6 up 10111ms usb HS batt=2344 led4v=1897 q0=0020000C/007FFFB0 q1=00200010/003FFF30`
+  — sha field == certified tree HEAD (`cb4a3f6aa066…`); dist-footer and
+  image sha agree (the `9230e71` stale-image case checked and clear).
+- Bank-readback substrate: `dspprobe c1f4 9 0001` → `ERR dspprobe span`
+  **VERIFIED** (post-`b8f25bb` build).
+- `--selftest4` green BEFORE the bench (exit 0), cert VERBATIM:
+  `v4 agenda: 7909 rows; per battery: #1=384 #2=192 #3=2760 #4=192 #5=432 #6=3660 #7=216 #ctl=24 #tail=49` /
+  `stage law: 0 truncation violations (max staged 29 words); BLOCKED rows: 0 []` /
+  `selftest4: 7909 rows / 9 batteries certified …` (full line in task_G9_5).
+- Start controls (cold-boot `cold_boot_init` absorb first, law): canonical
+  v1 vector `dspprobe 10 8 0902 3c01` on poked r0=0.5 r1=0.25 →
+  **`r3 ieee=3f400000 raw=2c000000`** (+0.75, bit-exact); 12-seed
+  FRESH-poke control gate **12/12**. No all-zero control → rig clean,
+  campaign started. Expected agenda total recorded: **7,909 rows**.
+
+*Rig-state log — the 3 cure cycles* (all VERBATIM, all gates 12/12, no STOP):
+1. `cure@v4/2/sweep_8e20/bank/s2` `cure-attempt` (cure_words `0a02 ff70`) →
+   `cure-gate n=12 gate12=true` → `ctl/decay@v4/2/sweep_8e20/bank/s2 cured`.
+   A battery-#2 E-band store sweep, bank-lane read, poisoned the preload
+   latch (row read all-zero, fresh-poke control failed). **NEW poison
+   datum: the `0x8Exx` E-band store forms latch at bench beyond the
+   recorded `0x8EE0` band** (design §2#2 treated them as agenda-safe).
+2. `cure@v4/2/cat0/bank/s6` → `cure-gate n=12 gate12=true` → cured. Same
+   mechanism on the catalog E-form (seed 6).
+3. `cure@v4/tail/ff71/s11` → `cure-gate n=12 gate12=true` → cured. THE
+   TERMINUS: `0a02 ff71` read all-zero = poison as designed (poison class
+   VERIFIED, count +1); the runner auto-cured and the campaign
+   terminated with the rig restored.
+Decay arm: 94 all-zero reads armed the fresh-poke control; ALL 94 controls
+read live (`checked`) — benign bank-window zeros, cause-agnostic law kept.
+Zero decay rows, zero crashes, zero resume boundaries (no host crash:
+one clean pass).
+
+*This boot's tail-group observation* (rig-state evidence, recorded, law
+unchanged): the 36 in-slot-`8f60`/`store-8ee0`/`sweep-8ee0` rows and the
+12 `read-ee00` rows **read LIVE (0/48 zero-reads)** — a NON-LATCHING boot
+for those forms (poison law VERIFIED ×3 at trip 3; this boot is evidence
+that latch state is boot-dependent, not a retraction). `read-ee00`
+cell 0xEE00 word0 non-zero, seed-dependent (`be800000…bf600000` band),
+words 1-7 zero. Because these rows answered live, they score as normal
+verdicts (the design's "zeros = row COMPLETED" completion law did not
+fire); answers recorded raw. The ff71 terminus DID latch (zero-read →
+cure sidecar, excluded from verdicts).
+
+*Control-vector law*: `r3 = r0 + r1` **12/12 bit-exact** at session start
+and session end (the runner-gate law). Full 8-word IEEE+RAW match:
+start 9/12 (single-word diffs: RAW r0 ×1, RAW r5 ×1, IEEE r4 ×1), end
+9/12 (IEEE **r7** diffs on 3 seeds — the shadow-r7 drift, echoes the
+trip-3 stale-r7 observation).
+
+*Scoring* (`--report4` → `docs/kernels/probe4_campaign_report.json`;
+comparison against the frozen design §2 expectations — this session
+records, never fits):
+`v4 report: 9 batteries, 659 probe sets {'mismatch': 638, 'model-refused': 16, 'match': 4, 'match-ieee': 1} sidecar {'poison-window-zero-read': 1, 'checked': 94, 'cure-attempt': 3, 'cure-gate': 3, 'cured': 3}`.
+Per row: 240 match / 16 match-ieee / 7,461 mismatch / 192 model-refused
+(+1 terminus sidecar). Per battery (sets): #1 32 mismatch; #2 11 mismatch
++ 4 match + 1 match-ieee; #3 230 mismatch; #4 10 model-refused + 6
+mismatch; #5 36 mismatch; #6 305 mismatch; #7 12 mismatch + 6
+model-refused; ctl 2 mismatch (per the control-vector law row above);
+tail 4 mismatch + terminus sidecar.
+
+Headlines (comparison vs the recorded/frozen baselines):
+1. **#1 shadow-window tail**: register-lane diff positions dominated by
+   `(7,)` 112 rows + `(5,7)` 36 — the v3-recorded "NO-SHADOW survives on
+   the register lane" baseline is **REFUTED** (shadow moves appear on the
+   register lane); window-lane sets diverge 16/16 — tail-law separability
+   = fit material (sub-law check is the fit's).
+2. **#2 E-cell**: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell
+   law confirmed: 4 sets match + 1 match-ieee); **5 live bank reads** =
+   bank-visible write events; register lane 11 sets diverge from the
+   recorded write set. Separability material EXISTS; 3c stays fit-gated.
+3. **#3 0x3b0 len5/len7**: **ZERO 12/12 forms — len5 0/100, len7 0/13,
+   boundary 0/4.** No per-length certification candidates this trip.
+   Mismatch signatures (the §2#3 mismatch routing → per-variant law-fit
+   material): regs lane `(1,5,7)` 693 rows / `(1,7)` 242 / `(1,5)` 82 /
+   `(2,5,7)` 68 / `(5,7)` 60; win lane `(4,5,6,7)` 1,294 (store-target
+   cells).
+4. **#4 0x001F split law**: model abstains on every 0x1f form (+ zlen-pos1)
+   = 10 model-refused sets (recorded baseline); the v3-recorded runtime
+   position law (pos0/2 STOP, pos1 CONTINUE) **does NOT generalize** to
+   the v4 forms: 47/48 0x1f dump rows read LIVE (the post-terminator
+   consumer executed at every position 0-3; the one zero-read pos2/s10
+   decay-controlled green), zlen model-CONTINUES baseline REFUTED at
+   pos0/2/3 (6 sets mismatch). **Split law NOT device-certified** for the
+   7 deferred segments; per-form signatures recorded.
+5. **#5 unitB/xfer**: 36/36 sets diverge from the recorded write-set
+   baselines (visible-write families — raw recorded); xfer mode-3
+   `r0 = 0.0` observed on 12/48 rows (shape-domain record, partial).
+6. **#6 coverage tail**: **zero 12/12-match sets** in the 305 stratum sets
+   (the 0x3b0/len6 promoted control anchor DIVERGES on the v4 min-endpoint
+   forms); the thin-27 control stratum diverges **27/27** — the
+   predicted-divergent cluster CONFIRMED.
+7. **#7 newton (expectation FLIPPED)**: the flip to S1/S8-style pair
+   writes is **REFUTED on this bench**: observed signatures dominated by
+   `(5,7)` shadow + `(0,4,5,7)`; pair-shaped rows 1/~144; rig forms 6
+   sets model-refused. The divergence rides under the
+   **S1-RE-DIVERGENCE** tag as designed.
+
+§4 success-criteria outcomes (for the record): (1) #3 per-length
+promotions: **none** — the certification ladder ran dry at the bench
+(0/117 forms); the mismatch corpus is per-variant law-fit material.
+(2) #2 E-cell: separable bank-visible writes recorded (5 live cells +
+register-lane divergences); lift 3c stays probe-gated pending fit.
+(3) #6 coverage delta: **zero** certifications from v4; the v5 named-reason
+list derives offline from the recorded signatures. (4) #4: split law NOT
+certified → re-port attempt queue stays closed. (5) #1/#5/#7: per-row
+signatures recorded (three recorded baselines refuted on silicon:
+register-lane NO-SHADOW, newton pair-write flip, xfer-0.0 partial).
+(6) Coverage-gate trajectory: recompute post-fit (FIT session 4).
+
+*Journal reconciliation*: agenda 7,909 − 0 skips − 0 BLOCKED = **7,909
+`done`**; journal `probe4_journal.jsonl` = 8,012 lines = 7,909 done + 94
+`ctl/decay@… checked` + 3×(cure-attempt + cure-gate + cured). Append-only
+law held; no line edited.
+
+*BLOCKED law*: the agenda BUILD carries **0 BLOCKED rows** (selftest4
+cert line above); the hw-store-target fixture row runs in the selftest4
+fake-bench and its law fired VERBATIM: `BLOCKED v4 rows (1) NOT RUN
+(rig law: BLOCKED:hw-store-target [6]): v4/tail/blocked-fixture/s0` —
+journalized `blocked`, never `done`. At the bench: 0 blocked rows in the
+journal (0 existed to run) — confirmed, nothing ran.
+
+*Deviations* (trip-3 precedent format): #1 staged with console `reboot`
+(trip-3 precedent #1, boot law §7; the human power-cycled at session
+start as planned). #2 the "1 BLOCKED fixture row" of the session prompt
+is the selftest4 OFFLINE fixture (agenda builds 0 BLOCKED rows); at-bench
+confirmation = 0 blocked lines, law quoted. #3 `SerialException` at the
+reboot instant (USB re-enumeration), no rig consequence.
+
+**Data-quality guidance for the probe4 fit session (same derivation law
+as trip 3):** derive cure windows mechanically from the journal —
+`cure@<id>` (cure-attempt) + `cure-gate` (n, gate12) +
+`ctl/decay@<id>` (cured/checked) rows, monotonic `ts`. **VOID rows**
+(zero-read poison triggers, battery #2): `v4/2/sweep_8e20/bank/s2`,
+`v4/2/cat0/bank/s6` (terminus `v4/tail/ff71/s11` is report-sidecar,
+excluded from verdicts). Post-cure seed pokes are RE-ISSUED after the
+gate and the 12/12 gate is readback-verified (run4 law) — the trip-3
+seed-integrity caveat narrows to the [trigger → gate] interval, whose
+ONLY agenda rows are the trigger rows themselves; first ~10 battery-#2
+rows after each gate (ts within ~5 s) cross-check per rule (a). Raw-lane
+law unchanged (rule (b): raw zeros in cured windows = write window, not
+"no transfer"). The 94 `checked` rows mark BENIGN zero reads (bank
+windows; controls read live) — not poison, keep as-is. On this boot the
+48 non-terminus tail rows read LIVE and are scored as normal verdicts —
+their answers are device data, not rig-state evidence. Newton/`#1`
+shadow signatures are the dominant mismatch term battery-wide — the
+no-shadow + no-pair baselines are the refuted ones (S1-RE-DIVERGENCE
+family).
+
+Next serial step: **FIT session 4 on probe4** (638-mismatch corpus +
+the five battery verdict records above).
