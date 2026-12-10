@@ -702,3 +702,22 @@ device truth.
   revived, `measured`). Operational stop law unchanged (cause-
   agnostic: all-zero = STOP + power-cycle). Bench readiness UNAFFECTED;
   BENCH.md decay section annotated (record text kept).
+- **2026-12-10, probe3 = FULL CAMPAIGN RUN + COMPLETE** (bench trip 3):
+  8,496/8,496 v3 rows, zero skips (`probe3_journal.jsonl`, 8,705 lines
+  incl. reruns/meta). Poison law advances: `0a02 8f60` = unitB in-slot
+  executor, poison family of ff71 (VERIFIED; design's "safe control"
+  refuted); 0x8EE0 band + 0xEE00 read = shallow preload latch (serial-
+  reopen class). Decay hypothesis: STRUCTURAL false-positive mechanism
+  found (register-writing probes clobber the shared seed; 27 of 30 decay
+  rows predate the fresh-poke amendment); with the amendment, decay fires
+  exactly at real poison events — decay = CONFIRMED as the poison-
+  proximity detector, not drift. **HEADLINE: the remote cure law** —
+  `0a02 ff70` (SYSTEM-8 start/end marker) fully restores a poisoned rig
+  (12/12 controls bit-exact; VERIFIED across ff71 + 8f60 classes;
+  `tools/bench3_cure.py`); the whole ARM-side ladder (incl. the BMC soft
+  reset every boot runs) is null on the latch → `reboot` law mechanism
+  confirmed. Scoring (pre-registered): 879 probe sets → 849 mismatch,
+  30 model-refused; per-seed 384 full match / 27 ieee-only / 7,737
+  mismatch / 348 refused (~91% of rows unmodeled = the FIT corpus;
+  control-vector law 12/12 exact). 24 dead-rig-window rows voided +
+  rerun post-cure (append-only). Next: FIT session on probe3.

@@ -542,3 +542,69 @@ stays green; program suite 1,545 green; Rust and reveng asm untouched.
 Bench-trip #3 command: `python3 tools/probe_campaign.py --run3
 --port /dev/ttyACM0` (design §3 order; campaign DONE after the ff71
 row; power-cycle recovers any poison).
+
+## 2026-12-10 — bench trip 3: probes-v3 FULL CAMPAIGN (8,496 rows) + the cure law (VERIFIED)
+
+Mission: run the full pre-registered probes-v3 agenda (`probe3_journal.jsonl`,
+append-only), score against frozen expectations, change NOTHING else. Result:
+**campaign COMPLETE, 8,496/8,496 rows, zero skips, zero BLOCKED hits.**
+
+*Preflight*: fresh dist (rebuilt `git-e83b6bf`) staged over serial, device `ver`
+= sha e83b6bf VERIFIED; reboot (not power-cycle) chosen for staging —
+deviation recorded. Sanity `0902 3c01` = 0.75 exact. New law: console sanity
+MUST poke registers first (post-`cold_boot_init`, no-poke reads are zeros).
+
+*The poison saga*: probe 148 STOP — decay-arm structural false positive
+(register-writing #10 probes clobber the control's seed; rig proven alive;
+runner amended to fresh-poke decay control — deviation #2). Probe ~3,577 STOP —
+first REAL poison (0x8EE0 band + 0xEE00 bank-7 read; shallow preload latch;
+recovers by serial reopen). Journal 5,086 STOP — probe2-CLASS death at
+`0a02 8f60`: all-zero readback, 25 serial reopens insufficient. 8f60 = unitB
+in-slot executor, poison family of ff71 (VERIFIED x3 deaths total): the design's
+"8f60 = safe control" is REFUTED; it is a scheduled program slot (S1/SYSTEM-8
+corpus: bank-8/MXM-zone words execute as programs).
+
+*Remote recovery (human absent, no power-cycle possible)* — least-risky-first:
+read-only recon; write ladder R1–R10 (standalone BMC soft reset `0x4110_000C`
+executes+self-clears, halt→reset→start, sample-clock relock, slot-clock `+0x04`,
+all-slots halt, IDM burst, full reinit, crossbar cell replay + bring-up): ALL
+NULL → the `reboot`-never-restores law's mechanism is now confirmed at register
+granularity (boot's soft reset does not cover the poison domain). Core-0
+`0x4110_x310` reads = `F000_0000` even on a HEALTHY rig (not liveness
+indicators — interim diagnosis refuted by post-cure evidence, kept in record).
+**Then the DSP instruction sweep: `0a02 ff70` (SYSTEM-8 program start/end
+marker; Vol. II "no effect ... scheduling/sync, not visible to the DSP")
+CURED THE RIG — 12/12 seed controls bit-exact.**
+
+NEW RIG LAW (VERIFIED x3 poison classes + 3 supervisor cures, 2026-12-10):
+**`0a02 ff70` is a full remote cure for the unitB in-slot poison class**
+(ff71, 8f60). Poison/cure symmetry: ff71 (SYSTEM-1 start shape) latches the
+slot scheduler off; ff70 (SYSTEM-8 end shape) re-arms it. `tools/bench3_cure.py`
+(VERIFIED); supervisor v2 auto-cures at every decay-STOP and gates resume on
+12/12. Post-cure caveats (measured): ctl/no-store rows read raw-channel = 0
+(raw window = write window, not register bits, on the cured rig); seed pokes
+are not readback-verified post-cure (one stale r7 observed seed-6) → rows
+measured immediately after a cure carry a seed-integrity caveat.
+
+*Completion*: supervisor v2 finished the agenda (cure → 12/12 → resume × 3):
+the ff71 terminus row `v3/6/ff71/s11` poisoned as designed (agenda-LAST,
+campaign-terminating); the cure restored the rig; final pass = rc 0. Post-
+terminus control read = live (-1.0) because the cure had already restored the
+engine (design's zeros-completion-signal applies to the poisoned interval).
+
+*Scoring (pre-registered, merged view)*: 879 probe sets → 849 mismatch, 30
+model-refused, 0 full-set matches. Per-seed: 384 full matches (ieee+raw), 27
+match-ieee, 7,737 mismatch, 348 model-refused. The model reproduces
+loads/controls/near-zero programs and NOTHING of the #9/#10 program-context
+behavior (the 27-seed divergence IS the measurement: ~91% of rows unmodeled —
+this is the FIT session's corpus). Control-vector law: 12/12 seeds exact.
+Data hygiene: 24 dead-rig-window rows (all-zero, seed-7, between STOP #3 and
+the cure) VOIDED and rerun post-cure (append-only; `#rerun` ids; merged in the
+scoring view only); poison rows carry the design's poison status; decay rows
+= 30 (27 structural pre-amendment false positives, 3 valid post-fix).
+
+Deviations: #1 reboot-staged instead of power-cycle (preflight); #2 runner
+decay-control amendment (fresh-poke); #3 supervisor v1 auto-restart for the
+8ee0 tail; #4 supervisor v2 = supervisor v1 + automatic `ff70` cure (human-
+directed recovery program). Reveng tree untouched; model/isa.json/goldens untouched.
+Next serial step: FIT session on probe3 (7,737 mismatch corpus).
