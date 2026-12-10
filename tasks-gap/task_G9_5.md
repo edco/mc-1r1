@@ -1168,3 +1168,77 @@ device truth.
   constant 0xc02cc000 ("−Q16(2.7)") — float reading = lens artifact; word
   decode assigned to probes-v5 item 3; register-lane observations recorded as
   WORDS + stability stats until write observability exists.
+- **2026-12-11 (probes-v5 DESIGN — offline, device in storage, FROZEN
+  design doc):** `docs/kernels/probes_v5_design.md` (v4 design format:
+  §0 charter, §1 rig discipline, §2 batteries Q/design/PRE-REGISTERED
+  expectation, §3 agenda5 + bench plan, §4 success criteria in
+  LAW-MATERIAL terms, §5 feasibility, §6 amendment law). **Charter
+  recorded (binding):** certification hunting CLOSED as a strategy
+  (0/305 #6 + 0/117 #3 + thin-27 27/27) — no battery is arranged around
+  "certify class X"; batteries are designed for law material + word
+  decodes. The lens law binds every row (RAW-hex journal, bitfield
+  hypothesis in expectation metadata, register-lane observations as WORDS
+  + stability stats, not numbers; anchor word 0xc02cc000 "−Q16(2.7)" =
+  lens artifact, its decode = battery v5-3). The three census mechanism
+  hypotheses + discriminators (a/b/c, e_cell_census_notes.md) are turned
+  into rows: (b) = v5-7, (c) = v5-8 (parked), (a) rides v5-3's config
+  states. **Row-count budget: ≈ 1,789 rows (23% of v4's 7,909)** — the
+  v4 certification block (#3 2,760 + #6 3,660, 0 certified) is retired
+  by charter; one attended day with the cure tail at the end.
+  **Battery list (per-battery rows):** ctl start+end 24; v5-1
+  letter-granular write observability ≤420 (named item 1; pos-1 0.0
+  REFUTED 1,058/1,173 is the recorded baseline); v5-2 0x1f-slot
+  live-content identity 192 (item 2; 119/120 refused rows LIVE;
+  seed-echo/prior-echo/constant class map); v5-3 E-bank write journal ×
+  config states 504 (FLAGSHIP, item 3; S0 cold/init → S1 engine-playing
+  → S2 post-cure; writability law + config-vs-drop correlation + the
+  lane-5 word decode matrix (BMC_INIT_WRITES match PRE-REGISTERED NO —
+  u32 0x801/0xC01 router values; grid fingerprint PRESENT; state-CONSTANT
+  across phases, falsifier = phase change) + the E930-37
+  data-register-mirror discriminator (sentinel-from-r2 verbatim from the
+  census); all rows latch-class → cure-window group); v5-4
+  seed-including-0.0 xfer 144 (item 4; r0=0.0 sentinel, 12/48 record);
+  v5-5 newton d0..d5 pair-shape 144 (item 5; pair shape PRE-REGISTERED
+  rare ≈1/~144 on clean lanes 0..3); v5-6 st-win multi-store tail 132
+  (item 6; LAW-S quantize(E[-2]) pre-registered per store count, the
+  54/96 st/win mix decomposed); v5-7 post-latch/pre-cure interconnect
+  state 156 (census discriminator (b): baseline→trigger→post read-sets
+  (IOMD 6000–6027, bank-2 tap/EDM anchors, bank-7 E000–E007 counters +
+  NOP-pair mod-512 rows, SAFE E930) inside cure windows + `peek@<id>`
+  ARM-side armed-state sidecars (DSP4 ctl +0x310/+0x318 differential,
+  IOMD0 window, DSP_SYS monitors); falsifier = cure-BLIND at this
+  granularity — both directions are law material); poison TAIL 73
+  (in-slot 8f60, store/sweep 8ee0, sweep 8e20, sweep 8e40, read-ee00 ×12
+  + ff71 terminus agenda-LAST). Cure-window sidecar law EXTENDED (the
+  `probe5_cure_windows.py` derivation spec): v5 DELIBERATELY places
+  declared read rows inside [trigger→gate] — in-window agenda rows tag
+  `cure-window-read`, peek rows tag `armed-state-evidence`, all excluded
+  from fits; VOID/gate/crosscheck rules verbatim. **BLOCKED items,
+  verbatim:** v5-8 second-DSP-unit probe (census discriminator (c)) =
+  `BLOCKED:probe-transport-single-unit` (agenda4 row shape has no unit
+  selector, `C0Cmd::DspProbe` has no chan field, the probe handler
+  hardcodes DSP4 — the named firmware/protocol gap is the deliverable:
+  DspProbe+console chan, probe-handler chan support (ctl block
+  0x4110_4000+chan*0x1000, PRG 0x4180_0000+chan*0x18000), row `unit`
+  field; NO agenda5 rows; the mapping question's bench-lite half rides
+  the v5-7 peek-map phase (+0x310/+0x318 per n=0..5)); census IOMD-store
+  discriminators (0x623C/0x66BF st forms) = the existing
+  `BLOCKED:hw-store-target` law (banks 3/6/7 store ban — NOT
+  generatable, routed through v5-7 READS + peek); F-band scheduler-zone
+  write probes PARKED out of v5 (poison-adjacent by construction:
+  0xFF71/0xFF70 ARE scheduler-domain references; named v6 gap with the
+  reason); E0E0 counter family stays QUARANTINED (never generated — the
+  mod-512 census discriminator is answered for E000–E007 by v5-7's
+  NOP-pair rows); sentinel `mov rN #0` build-asserted, `BLOCKED:
+  sentinel-not-encodable` fail-loud if the assembler refuses.
+  **Gates (offline session):** ONE new doc + this entry; NO code/json/
+  model/isa/suite/journal touched (tools, dspcore.h, program.rs,
+  isa.json, goldens, agendas, journals, reveng all untouched — docs-only
+  diff); every expectation pre-registered from FIT-4 recorded verdicts
+  citing record files; batteries without a derivable falsifiable
+  expectation are parked open-by-design (v4 shadow-tail precedent),
+  none fabricated. **Next serial step: probes-v5 HARNESS session**
+  (offline): `agenda5()` + `--selftest5` in `tools/probe_campaign.py` +
+  `tools/probe5_cure_windows.py` + runner phase/peek hooks — fully
+  offline, BEFORE any bench; the bench (trip #5) only after selftest5
+  certifies the exact row counts and the preflight laws.
