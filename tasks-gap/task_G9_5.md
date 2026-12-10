@@ -793,3 +793,69 @@ device truth.
   until it lands, ANY promotion whose class has refuted lengths is
   blocked by law. Rest of FIT session 3 (sidecar, battery verdicts,
   law records, probes-v4) audited sound and stands.
+- **2026-12-10 (per-length isa.json status grammar + 0x3b0 len6
+  re-promotion — audit remediation, fully OFFLINE):** the blocked
+  grammar item landed (reveng `e18f7c6`, mc-1r1 `da74331`).
+  **Grammar design:** isa.json class entries take an optional
+  `status_by_length: {len: status}`, keyed exactly like `pattern`
+  (body lengths); the class `status` stays the DEFAULT for unnamed
+  lengths, so every class-level-only entry (all existing entries)
+  behaves byte-identically. `isa.ClassDef.status_for` = the fallback
+  law; `_validate` rejects unknown statuses and lengths the class
+  cannot hold. `disasm.py` honesty floor becomes
+  `worst(units + [class.status_for(len)])` — per (class, len). The
+  promotion ladder is encoded in `isa.ALLOWED_TRANSITIONS`
+  (raw→inferred/fitted; inferred/fitted→measured; **NEVER raw→measured**
+  in one step): per-length is a refinement of SCOPE, never a weakening.
+  **mc-1r1 adaptation:** the partition checker computes transitions per
+  (class, len) with the UNCHANGED law — a raw→measured listing step is
+  accepted ONLY as the decomposed two rungs (raw→class status = the mask
+  promotion, class status→measured = the probe certification of exactly
+  that length, `status_by_length`-named); report gains
+  `transitions_by_class_len` + per-line `moved` records + `--selftest`;
+  the census gains `status_by_class_len` (totals verified = 121,002);
+  `tools/compare_listings.py` = the per-segment listing byte-identity
+  gate. Honesty semantics unchanged: `measured` = probe-certified.
+  **Self-tests:** reveng `asm/tests/test_status_by_length.py` (12 tests:
+  serialization round-trip of mixed-status entries, fallback law,
+  per-length floor both directions, allow_inferred policy, ladder law)
+  + checker `--selftest` = the 0x3b0 audit regression fixture: the
+  class-level promotion at the refuted lengths is REJECTED, per-length
+  len6 is green. **Audit replay (law proof):** checker on the promotion-
+  era isa (reveng ebc1d67) reproduces the audit EXACTLY: exit 1, **133
+  violations** = 100 len5 + 31 len6 + 2 len7 listing lines, SEG 42,
+  49–58 — all 133 violate raw→measured (the certified len6 lines skip
+  the inferred rung too at class level; the handoff phrase "all
+  len5/len7" is imprecise, recorded).
+  **Compatibility proof (grammar-only step, zero census delta):**
+  listings of all **1,561/1,561** segments byte-identical (old asm tree
+  vs grammar tree, same isa.json — compare_listings exit 0); census
+  re-run byte-identical on every pre-existing key (exit 0, status
+  exact 64,406 · measured 36,016 · inferred 15,513 · raw 5,067 =
+  121,002 unchanged); partition exit 0, 0 violations, transitions
+  identical to the committed report; asm suite 95 passed (83 + 12 new),
+  s1cc 2 passed/14 env-skips (pre-existing).
+  **Promotion (unblocked, gate-verified):** 0x3b0
+  `status_by_length {"6": "measured"}` — probe3 v3/10/0x3b0/len6 12/12
+  seeds IEEE+RAW clean positions 0–4/6 (match-clean6, disposition
+  promoted, probe3_fit10_verdicts.json; cure-window sidecar rows
+  excluded); len5 (4/12) / len7 (1/12) REFUTED stay `inferred`.
+  **Census delta verified line-by-line (checker `moved` records,
+  pre==post comparison):** exactly **31 lines moved, all 0x3b0/len6,
+  inferred → measured, segments 42, 49–58**; the 102 len5/len7 0x3b0
+  lines (100 + 2, the probe-bound cluster SEG 42/49–58) UNTOUCHED
+  (their moved-records byte-identical pre vs post), the 41 raw lines
+  of the class untouched. per-(class,len) census: `03b0/5` 100
+  inferred, `03b0/6` 31 measured + 30 raw, `03b0/7` 2 inferred + 11
+  raw. Statuses after: exact 64,406 · measured 36,016 → **36,047** ·
+  inferred 15,513 → **15,482** · fitted 0 · raw 5,067 · total 121,002.
+  **Gates (promoted state):** census 1,561/1,561 byte-identical exit 0
+  · partition exit 0, **0 violations** (transitions: raw→inferred
+  3,332; probe-promotion(self-tested) per-length 31; bic 1,262 + 19;
+  stable families unchanged) · collisions 0-of-118 clean · `make test`
+  exit 0, 7 suites ok (19 + 114 + 3 + 1,545 program suite + docs
+  suites) · reveng asm 95 green, s1cc green (env-skips pre-existing) ·
+  listing delta = exactly the 11 promoted segments (compare_listings
+  isa-grammar vs isa-promoted; report `promote-delta.json`). KERNELS.md
+  census section updated (per-length status note). No honesty semantics
+  change; no gate weakened.

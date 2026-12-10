@@ -10,8 +10,8 @@
  },
  "status_instructions": {
   "exact": 64406,
-  "inferred": 15513,
-  "measured": 36016,
+  "inferred": 15482,
+  "measured": 36047,
   "raw": 5067
  },
  "status_by_class_len": {
@@ -1197,7 +1197,7 @@
    "inferred": 100
   },
   "03b0/6": {
-   "inferred": 31,
+   "measured": 31,
    "raw": 30
   },
   "03b0/7": {

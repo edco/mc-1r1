@@ -5,6 +5,7 @@
   "exact->exact": 64406,
   "probe-promotion(self-tested): fitted->measured": 1262,
   "inferred->inferred": 12162,
+  "probe-promotion(self-tested): inferred->measured (per-length)": 31,
   "probe-promotion(self-tested): fitted->inferred": 19
  },
  "transitions_by_class_len": {
@@ -202,6 +203,7 @@
   "0158/8: inferred->inferred": 325,
   "00c0/3: measured->measured": 92,
   "03b0/6: raw->inferred": 31,
+  "03b0/6: probe-promotion(self-tested): inferred->measured (per-length)": 31,
   "06e2/9: raw->inferred": 18,
   "00d8/3: exact->exact": 204,
   "00c0/4: exact->exact": 136,
@@ -6211,7 +6213,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "00d0",
@@ -6565,7 +6567,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -6811,7 +6813,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -6947,7 +6949,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -7167,7 +7169,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -7413,7 +7415,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -7549,7 +7551,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -7769,7 +7771,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -8015,7 +8017,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -8151,7 +8153,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -8371,7 +8373,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -8617,7 +8619,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -8753,7 +8755,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -8973,7 +8975,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -9219,7 +9221,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -9355,7 +9357,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -9575,7 +9577,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -9821,7 +9823,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -9957,7 +9959,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -10177,7 +10179,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -10423,7 +10425,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -10559,7 +10561,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -10779,7 +10781,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -11025,7 +11027,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -11161,7 +11163,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -11381,7 +11383,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -11627,7 +11629,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -11763,7 +11765,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -11983,7 +11985,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1620",
@@ -12229,7 +12231,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",
@@ -12365,7 +12367,7 @@
    "0x3b0",
    6,
    "raw",
-   "inferred",
+   "measured",
    [
     "7607",
     "1920",

@@ -363,13 +363,15 @@ segments **byte-identical** (value/length/rejection/decode-gap 0).
 `.class`/`raw` pass-through (no mnemonic syntax for the class); the
 assembler replays those verbatim, so they remain byte-identical —
 syntax coverage, not round-trip failure. Per-instruction listing
-status: **exact 64,406 · measured 36,016 · fitted 0 · inferred
-15,513 · raw 5,067 = 121,002** listing insns (fit-session promotions
+status: **exact 64,406 · measured 36,047 · fitted 0 · inferred
+15,482 · raw 5,067 = 121,002** listing insns (fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
-`mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` status
-`measured` (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5/len7 transfer
-refutations recorded, probes-v4 #10b) with 0 corpus lines — no census
-delta; census re-run byte-identical, partition/collision checkers clean); the catalog's loader
+`mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` **per-length**
+status `measured` at len6 (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5
+4/12 + len7 1/12 transfer refutations recorded, probes-v4 #10b) —
+**31** len6 lines `inferred → measured` (SEG 42, 49–58), the 102
+len5/len7 lines of that class UNTOUCHED; per-length grammar +
+line-by-line verification in the paragraph below); the catalog's loader
 size-bound count (126,145) exceeds it by 5,143 across **18** segments
 where the stream-split walk stops at a zero-length header before the
 size bound (dominated by SEG 3: 4,813 catalog insns, walk stops after
@@ -432,6 +434,34 @@ raw → inferred **3,332** insns, inferred 12,162 → 15,494, raw 8,399 →
 5,067, no-syntax segments 1,403 → 1,382 (21 segments gained mnemonic
 syntax: 1035–1053, 1456–1457); exact/measured/fitted counts unchanged —
 the promotion's complete census delta family.
+
+**Per-length status grammar (2026-12-10, audit remediation of the
+FIT-session-3 0x3b0 revert):** isa.json class entries gained an optional
+`status_by_length: {len: status}` keyed exactly like `pattern` (reveng
+`e18f7c6`) — the class `status` stays the default for unnamed lengths, so
+every class-level-only entry behaves byte-identically (proved:
+1,561/1,561 corpus listings identical, census zero delta). The disasm
+honesty floor and the partition checker read status per **(class, len)**
+(`ClassDef.status_for`, `tools/check_promotion_partition.py`, census
+`status_by_class_len`); the ladder is UNCHANGED — raw → inferred/fitted,
+inferred/fitted → measured, NEVER raw → measured in one step
+(`isa.ALLOWED_TRANSITIONS`): a raw → measured listing step is legal ONLY
+as the decomposition raw → class status (mask promotion) + class status →
+measured at a length `status_by_length` names by name with its probe tag.
+The checker's `--selftest` carries the **0x3b0 audit regression fixture**
+(reveng suite: `tests/test_status_by_length.py`): replaying the
+class-level promotion (ebc1d67) gives exit 1 / exactly **133 violations**
+(= 100 len5 + 31 len6 + 2 len7 listing lines, SEG 42, 49–58 — the
+certified len6 lines violate too, they skip the inferred rung as well;
+the handoff phrase "all len5/len7" is imprecise), while the per-length
+form moves len6 only. **0x3b0 re-promoted per-length** (`status_by_length
+{"6": "measured"}`, probe3 `10/0x3b0/len6` 12/12, cure-window sidecar
+rows excluded): census delta verified line-by-line — exactly 31 lines
+`inferred → measured` (all 0x3b0/len6, SEG 42, 49–58), the 102
+len5/len7 lines and 41 raw lines of the class untouched, listings of
+exactly those 11 segments changed, census 1,561/1,561 byte-identical,
+partition 0 violations exit 0, collisions clean, `measured 36,016 →
+36,047`, `inferred 15,513 → 15,482`.
 
 Laws pinned at program level (VERIFIED against the core):
 
