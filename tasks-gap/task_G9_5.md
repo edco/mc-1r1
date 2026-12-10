@@ -1080,3 +1080,22 @@ device truth.
   Writability law NOT fit (FIT session 4's); model/isa.json/goldens/
   suites/agenda/journals untouched; reveng untouched (clean at f47232b);
   `make test` surface untouched (tools/docs-only diff).
+- **2026-12-11 (census interpretation amendment — "absent" REWORDED to
+  phenomenon-level):** per user challenge (tape-out variants per product are
+  economically implausible), the census `named_absent` bucket (672 cells) is
+  READ as "writes DROP IN THE BUS VIEW OF THE PROBED DSP UNIT UNDER VENDOR
+  CONFIG", not "silicon feature absent" — the JSON (tool artifact) is not
+  hand-edited; `docs/kernels/e_cell_census_notes.md` is the dated amendment
+  channel. Three mechanism hypotheses adopted with evidence anchors IN-TREE:
+  (1) per-DSP-unit wiring (audio_router.rs: DSP4_CTL owns IOMD0 incl. DAC
+  words, DSP_SYS 0x4110_0000, router, wave engines — the plug-out slot DSP is
+  one unit, no DAC/MXM-partner/EDM in its view; EDM anchor = wired to the
+  SYSTEM-8 master-effect unit; MC-101 delays ring-based, consistent);
+  (2) interconnect-with-no-partner mechanizes POISON (single-BMC: latching
+  writes = handshake armed, partner never answers, scheduler stalls; ff70
+  clears — latch set = FORMS not values); (3) config gating (Vol II
+  FCEC/FD6C ARM path; BMC_INIT_WRITES/BMC_SETUP_WRITES in audio_router.rs =
+  the RE'd config sequence, proven by mc1r1 audio). Discriminators added to
+  the v5 menu: (a) offline config-vs-drop correlation, (b) post-latch/pre-cure
+  IOMD/h4/h5/counter state reads, (c) second-DSP-unit probe via slot mapping.
+  FIT-4 step 3 bound to the unit-view+config phrasing (prompt amended).
