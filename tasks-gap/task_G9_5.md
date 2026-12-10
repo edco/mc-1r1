@@ -916,3 +916,92 @@ device truth.
   probes-only; collector tool = first offline queue item; panel gate opens on
   measured coverage facts only. Harness next: agenda4() + --selftest4 (offline
   cert BEFORE bench).
+ - **2026-12-11 (probes-v4 HARNESS, offline build + certification — NO
+   BENCH RUN):** `tools/probe_campaign.py` extended with `agenda4()` +
+   `--selftest4` + cure-integrated `run4()`/`report4()`. **All 7 design
+   batteries built as written — NO design amendment needed** (`probes_v4_design.md`
+   untouched; every battery feasible; zero BLOCKED rows at build). Agenda:
+   **7,909 rows / 9 battery tags**, design §3 order (controls → #1 → #3 → #6
+   → #4 → #5 → #7 → #2 → poison TAIL → controls end → ff71 LAST), stable
+   resume ids, max 29 probe words (≤32 cap), preamble+probe+postamble ≤128
+   halfwords, deterministic 2× rebuild. Composition: ctl 24 (12 start + 12
+   end); #1 384 (cell-index 8×2 lanes + cell-value 8 regs×2 lanes, sentinel
+   cells 0x794/0x795 — 32-word cap forced a 2-cell grid from the 4-cell
+   plan, law unchanged); #2 192 (8 E-forms × {register 0x10, SAFE bank-7
+   0xE930} × 12; poison-band forms excluded — tail only); #3 2,760 (the
+   corpus census: 100 len5 + 13 len7 loader-walk forms × 12 seeds × {regs,
+   store-target window} + 4 fitted-endpoint boundaries × 12; the layout-DB
+   `inferred` layout = the falsifiable baseline, model_expect=match); #4
+   192 (0x001F + zero-length-header × pos 0-3 × {dump 0x0780, regs} × 12,
+   postamble staged in every row — v3 #11's E0E0 dump-window BLOCKED class
+   fixed by the 3-word mid-dump); #5 432 (unitB body-slot 240 + xfer 96 +
+   x9by 96 — v3 #3/#4/#5 closure on sentinel grids; in-slot executor form
+   NOT here, tail only); #6 3,660 (coverage stratum: 154 variants — the
+   153/197 undetermined families with layout-DB corpus lines ≥ 10, carrying
+   4,812/4,949 = 97.2% of the undetermined weight, + the 0x3b0/len6 12/12
+   promoted control as the stratification anchor — min-endpoint forms +
+   store-target reads; + thin-27 control stratum at max endpoint,
+   predicted-divergent cluster, 324 rows); #7 216 (newton d0..d5 ×
+   {encodable, v1-rig, sentinel-r0} × 12; expectation FLIPPED and carried
+   per-row: the v3-observed pair writes reproduce; selftest asserts the
+   model write set ⊆ {d, d+1 mod 8, 0} + a pair-write seed per d; rig
+   forms = model refusal); tail 49 (12× `0a02 8f60` in-slot + 12× `0a02
+   8ee0` + 12× sweep-8ee0 + 12× read 0xEE00 + 1× ff71 TERMINUS,
+   agenda-last). Build-time laws (asserts, refuse-the-build): §1.1 poison
+   forms appear ONLY in the tail group (form-level: the standalone `0a02
+   8f60` in-slot executor; the 2-word `x 8ee0` and XFER-store
+   cell-reference shapes at 0x8EE0 — a fitted raw16 IMMEDIATE equal to
+   0x8EE0 is data, not the poison shape; the 0xEE00 read span); E0E0 never
+   generated (`read_off_clean` every row); expectation metadata (design §2
+   text + model role + per-row pins) on every row. **Rig-law mirror fix:**
+   the v2-era python `bank_post` carries a 4-word load group under a
+   length-3 header — it desyncs the model walk (the source of the v2/v3
+   bank-mode "model-refused" artifacts); core1 stages the real postamble
+   from Rust `shared::dspprobe::read_plan` (3-word groups, 4+6n words). v4
+   adds `bank_post4`/`simulate4` mirroring the RIG law; v2/v3 code and
+   records frozen (bank reads model as unwritten cells → zeros, recorded).
+   **#4 model law recorded at build:** the model abstains on 0x001F at
+   EVERY position with the AB pattern (0x3cc1) — the v3-recorded RUNTIME
+   pos1 CONTINUE is the model/runtime divergence the battery measures;
+   zero-length-header: the model CONTINUES at pos 0/2/3, abstains at pos1
+   (shifted walk onto 0x3cc1 as a len-1 group) — both recorded as
+   falsifiable baselines, the loader STOP law is the device-side claim.
+   **run4 = supervisor cure law integrated:** fresh-poke decay control at
+   every all-zero read; a failing control auto-sends `0a02 ff70` + gates
+   resume on the 12-seed bit-exact control (gate 12 → cured + re-poke +
+   resume; gate <12 → journal decay + STOP exit 3, human power-cycle);
+   cure rows journalized as `cure@<id>` sidecar records; crash-pause/
+   `--skip`/BLOCKED-loud/cold-boot absorb inherited; journal
+   `probe4_journal.jsonl` append-only. **report4** scores per-battery vs
+   the frozen expectations and carries a sidecar section (poison-window
+   zero-reads = row-COMPLETED law, cure/decay/blocked rows) EXCLUDED from
+   verdicts — BENCH trip-3 data-quality guidance implemented. Selftest4
+   fake-campaign exercises: match, resume, report, rigged-mismatch,
+   crash-pause, --skip, dead-rig decay→cure-attempt→gate-FAIL→STOP,
+   poisoned-rig cure→12/12-gate→full-resume, BLOCKED-fixture
+   journalized-not-run. No Rust touched (`read_plan` carries every v4
+   readback form: register 0x10/0x0780/0x0790, bank 0xE930/0xEE00/0xFF71);
+   no reveng touched; journals untouched; **no bench run** (device in
+   storage). **Gates, verbatim:** `--selftest4`: "v4 agenda: 7909 rows;
+   per battery: #1=384 #2=192 #3=2760 #4=192 #5=432 #6=3660 #7=216 #ctl=24
+   #tail=49" / "stage law: 0 truncation violations (max staged 29 words);
+   BLOCKED rows: 0 []" / "selftest4: 7909 rows / 9 batteries certified —
+   every row decodes/stages/predicts (dspref, 12 seeds), expectation
+   metadata on every row, 0 truncation violations, agenda order per design
+   §3, poison forms TAIL-only (E0E0 never; ff71 1 terminus agenda-LAST,
+   8f60 in-slot/0x8EE0/0xEE00 = 12 each in the tail group), pinned model
+   predictions asserted (#3/#6 decode, #7 pair writes, #4 0x001F abstain),
+   recorded-falsifiable baselines RECORDED never asserted (#1, #2, #4 zlen,
+   #5, tail), match/resume/report/crash-pause/--skip/decay-cure/12-12-
+   gate-resume/BLOCKED-loud laws exercised". `--selftest3` (regression):
+   "selftest3: 8496 rows / 12 batteries certified — every row decodes/
+   stages/predicts/scores, 0 truncation violations, expectation metadata
+   on every row, agenda order per design §3, ff71 agenda-LAST (1 terminus
+   + 11 controls), match/resume/crash-pause/skip/decay laws exercised".
+   `--selftest2`: "v2 selftest: 415 sets match/model-refused; agenda
+   deterministic; resume + crash-pause laws exercised". `make test`
+   (baseline pin, Rust unchanged): exit 0, 7 suites, program suite **1,575**
+   passed. reveng tree untouched → asm/s1cc gates not triggered (baseline
+   f47232b: 95 green). Bench readiness: the v4 agenda is certified
+   offline; next = the bench trip (run4 with the cure automation), per the
+   serial queue.

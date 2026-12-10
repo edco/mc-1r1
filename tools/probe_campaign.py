@@ -2069,6 +2069,1287 @@ def selftest3(tmp):
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Probes v4 (design: docs/kernels/probes_v4_design.md, 2026-12-10, pre-bench)
+#
+# Batteries #1..#7 per design §2, agenda order §3 (controls -> #1 -> #3 -> #6
+# -> #4 -> #5 -> #7 -> #2 -> POISON-GROUP TAIL -> controls end, ff71 LAST),
+# expectations PRE-REGISTERED in §2 and carried as row metadata. Laws:
+#   * the v3 rig substrate inherited whole (probes_v3_design §1 + the 128-
+#     halfword staging amendment): probe words <= 32, preamble + probe +
+#     postamble <= 128 halfwords, enforced at BUILD (stage law refuses);
+#   * §1.1 poison classes GROUPED AT THE TAIL: `0a02 ff71` (1 terminus row,
+#     agenda-LAST), `0a02 8f60` in-slot executor (the v3 "safe control"
+#     reading is REFUTED — VERIFIED x3), `0x8EE0`-band stores, `0xEE00`
+#     bank-7 reads. Build law: those forms appear ONLY in the tail group;
+#     any non-tail row carrying them REFUSES the build. E0E0 never generated
+#     (read_off_clean on every row);
+#   * §1.2 cure law: the runner auto-cures `0a02 ff70` at every decay-STOP
+#     and gates resume on the 12-seed bit-exact control (supervisor v2 law,
+#     VERIFIED x3); cure-window rows are journalized as sidecar evidence
+#     (data-quality law: fits exclude them);
+#   * §1.4 fresh-poke decay controls (trip-3 amendment) inherited;
+#   * §1.6: cold-boot absorb, 12 seeds (v1 set), journal
+#     `probe4_journal.jsonl` append-only, resume by row id, crash-pause
+#     exit 3, `--skip` honored, BLOCKED rows journalized loud, never silent;
+#   * bank-mode model predictions ride `simulate4` — the rig law mirror
+#     (core1 `shared::dspprobe::read_plan`: 3-word bank loads, postamble
+#     4 + 6n; the v2-era python `bank_post` carries a 4-word load group
+#     that desyncs the model walk — bank-mode refusal there is a mirror
+#     artifact, the rig runs the 3-word form; v2/v3 records untouched).
+#
+#     python3 tools/probe_campaign.py --build4      # agenda -> stdout
+#     python3 tools/probe_campaign.py --selftest4   # offline certification
+#     python3 tools/probe_campaign.py --run4 --port /dev/ttyACM0
+#     python3 tools/probe_campaign.py --report4     # journal -> report json
+# ---------------------------------------------------------------------------
+
+JOURNAL4 = ROOT / "docs" / "kernels" / "probe4_journal.jsonl"
+REPORT4 = ROOT / "docs" / "kernels" / "probe4_campaign_report.json"
+FIT10_VERDICTS = ROOT / "docs" / "kernels" / "probe3_fit10_verdicts.json"
+
+CURE_WORDS = [0x0A02, 0xFF70]            # VERIFIED remote cure (BENCH trip 3)
+FF71_IN_SLOT = [0x0A02, 0x8F60]          # in-slot executor: poison class (x3)
+CELL_8EE0 = 0x8EE0                       # band store: shallow-latch poison
+EE00_BAND = (0xEE00, 0xEE07)             # bank-7 read band: shallow-latch poison
+COVERAGE_MIN_LINES = 10                  # #6 top-stratum cut: layout-DB corpus
+                                         # lines >= 10 -> 153/197 undetermined
+                                         # variants = 97.2% of the undetermined
+                                         # corpus weight (mechanical, §2 #6)
+NEWTON_V3_RECORD = ("the v3-observed write pattern (enc pair law 44/96 exact + "
+                    "52/96 extra r7 writes; rig forms r7-only 45/108) "
+                    "reproduces on sentinels — expectation FLIPPED from the "
+                    "v3 INERT prediction by the recorded divergence")
+
+# design §2, condensed to the pre-registered expectation carried per battery
+V4_EXPECT = {
+    "ctl": "rig control: 12/12 bit-exact r3 = r0 + r1 on a FRESH seed poke "
+           "(trip-3 amendment); all-zero + failed fresh-poke control = cure "
+           "cycle (0a02 ff70, 12/12 gate), gate FAIL = STOP human power-cycle",
+    "1": "shadow-window tail: the recorded sub-law reproduces (window words "
+         "0-3 = r0..r3 for every seed; register lane 5/7 = model 12/12 — the "
+         "NO-SHADOW baseline survives on the register lane); the tail law is "
+         "NOT pre-registered (unknown by design) — success = data in which the "
+         "tail law is separable (12-seed value pattern), not a specific value",
+    "2": "E-cell: the current model write-set is the RECORDED baseline (it "
+         "matched the register lane 12/12 on v3 forms); the bank-lane outcome "
+         "is the open measurement; success = a write law separable from "
+         "12-seed data (offline fit, then 3c). Reads ride SAFE bank-7 windows "
+         "only (13-bit field, NOT the 0x8EE0/0xEE00 poison band)",
+    "3": "0x3b0 len5/len7 certification: the layout-DB fitted layout (the "
+         "`inferred` claim) is the falsifiable baseline; match-12/12 -> "
+         "per-length `measured` promotion (len6 precedent); mismatch -> "
+         "per-variant law-fit material",
+    "4": "0x001F split law: v3 #11's RECORDED outcome generalizes (pos0/pos2 "
+         "STOP, pos1 CONTINUE, pos3 mixed) — pre-registered from the v3 "
+         "verdict, not from the model; a STOP/continue flip at any form = "
+         "per-form signature recorded. Zero-length-header forms: the loader "
+         "walk law (length-0 header stops the walk) is VERIFIED, runtime is "
+         "OPEN; the model's continue-walk is the recorded falsifiable baseline",
+    "5": "unitB/xfer/x9by closure: the probe3 recorded laws reproduce on "
+         "sentinels (xfer mode-3 writes r0 = 0.0 on the sweep; x9by write-set "
+         "= the recorded set-difference; unitB visible writes); divergence = "
+         "per-word signatures recorded. NO in-slot executor forms before the "
+         "tail group (§1.1)",
+    "6": "coverage tail: layout-DB baseline per variant (ranked stratum = "
+         "undetermined variants by corpus lines x fit-ability, top stratum "
+         "corpus lines >= 10); match-12/12 -> per-length promotion; the "
+         "thin-27 control stratum (max endpoint) is predicted divergent",
+    "7": "newton d0..d5: the v3-OBSERVED pattern is the pre-registered "
+         "expectation — S1-style pair writes (d, d+1 mod 8) reproduce on "
+         "sentinels, expectation FLIPPED from v3's INERT by the recorded "
+         "divergence (pair law 44/96 exact + 52/96 extra r7 writes); success "
+         "= write law fittable offline",
+    "tail": "poison-group tail (§1.1): executor-class forms run AFTER the "
+            "valid cure; every probe in the poison window reads zeros = the "
+            "row COMPLETED; the runner auto-cures 0a02 ff70 and gates resume "
+            "on 12/12; answers recorded raw, no promotion",
+}
+
+
+def bank_post4(read_off, n):
+    """the bank-mode postamble at the RIG law (core1 shared::dspprobe::
+    read_plan): 2 NOP + n x [hdr, ld, cell] + 2 NOP + n x [hdr, st, scratch]
+    = 4 + 6n words. The v2-era python bank_post carries an extra 0-word per
+    load (4-word groups under a length-3 header) — desyncs a model walk;
+    core1 (the rig) uses this 3-word form, VERIFIED on silicon (bank reads
+    c1f4/e930/a010 answered, probe2c/probe3 bank rows)."""
+    words = [0x0001, 0x0001]
+    for i in range(n):
+        words += [0x0C03, (i << 12) | 0x0FE0, cell_ref16(read_off, i)]
+    words += [0x0001, 0x0001]
+    for i in range(n):
+        words += [0x0C03, ((8 + i) << 12) | 0x0FE0, 0x0010 + i]
+    return words
+
+
+def post_len4(read_off, read_words):
+    """postamble length at the rig law (v3 post_len mirror with the 3-word
+    bank-load group): register mode = 26, bank mode = 4 + 6n."""
+    if (read_off >> 13) == 0:
+        return len(LEGACY_POST)
+    return 4 + 6 * min(read_words, 8)
+
+
+def stage_words4(words, read_off, read_words):
+    """v4 stage law: probe words <= 32 and preamble 26 + probe + postamble
+    (rig law) <= 128 halfwords. Returns (ok, why)."""
+    if len(words) > STAGE_CAP:
+        return False, f"{len(words)} staged words > core1 cap {STAGE_CAP}"
+    total = len(RIG_PREAMBLE) + len(words) + post_len4(read_off, read_words)
+    if total > STAGE_TOTAL:
+        return False, f"staged span {total} > {STAGE_TOTAL} halfwords"
+    return True, ""
+
+
+def simulate4(words, seed, read_off, read_words):
+    """the v4 model-side prediction: simulate3 with the rig-law bank-mode
+    postamble (bank reads predict the unwritten-cell law: cells read 0.0
+    until a probe writes them)."""
+    dspref = ref_model()
+    m = dspref.Machine()
+    m.regs = list(seed)
+    for i, v in enumerate(seed):
+        m.mem[0xA000 + i] = v
+    prog = RIG_PREAMBLE + list(words)
+    prog += (LEGACY_POST if (read_off >> 13) == 0
+             else bank_post4(read_off, read_words))
+    refused = None
+    stores = []
+    i = 0
+    snap = reg0 = None
+    probe_end = len(RIG_PREAMBLE) + len(words)
+    try:
+        while i < len(prog):
+            n = prog[i] & 0x1F or 1
+            if i == len(RIG_PREAMBLE):
+                snap, reg0 = dict(m.mem.items()), list(m.regs)
+            m.run(prog[i:i + n])
+            i += n
+            if i == probe_end:
+                stores = _mem_diff(m, snap, reg0)
+    except (ValueError, IndexError) as exc:
+        refused = str(exc)
+        if snap is not None:
+            stores = _mem_diff(m, snap, reg0)
+    base = (0x0010 + (read_off & 0xFFF) - 0x10) if (read_off >> 13) == 0 else 0x0010
+    vals = [dspref.quant(m.mem[base + k]) for k in range(read_words)]
+    return {"ieee": [f32_to_u32(v) for v in vals],
+            "raw": [raw_encode(v) for v in vals],
+            "regs": [dspref.quant(v) for v in m.regs],
+            "stores": stores,
+            "refused": refused}
+
+
+def ee00_band_read(read_off, read_words):
+    """§1.1: True when the read span touches the 0xEE00 bank-7 poison band."""
+    if (read_off >> 13) != (EE00_BAND[0] >> 13):
+        return False
+    lo, hi = EE00_BAND
+    return any(lo <= cell_ref16(read_off, i) <= hi for i in range(read_words))
+
+
+def poison_form(words):
+    """§1.1 poison classes (form-level): the ff71 system-start shape, the
+    8f60 IN-SLOT executor form (the standalone `0a02 8f60` scheduled
+    program-slot form; body-slot 8f60 words rode 240 v3 #3 rows clean), and
+    the 0x8EE0-band STORE shapes: the cell-reference word of an XFER store
+    group (mode 0xFE / mode-0 address, R >= 8) at 0x8EE0. A fitted raw16
+    IMMEDIATE equal to the 0x8EE0 bit pattern is data, not a cell
+    reference — not the poison shape."""
+    if words == FF71_WORDS or words == FF71_IN_SLOT:
+        return True
+    i = 0
+    while i < len(words):
+        n = words[i] & 0x1F or 1
+        grp = words[i:i + n]
+        if len(grp) == 2 and grp[1] == CELL_8EE0:
+            return True
+        if len(grp) >= 3:
+            xfer, ref = grp[1], grp[2]
+            if (xfer >> 12) >= 8 and ((xfer >> 4) & 0xFF) in (0x00, 0xFE) \
+                    and ref == CELL_8EE0:
+                return True
+        i += n
+    return False
+
+
+_catalog_all = None
+
+
+def catalog_all(cls, nwords):
+    """every catalog instance of (class, word-count) in loader-segment order
+    (the #3 corpus forms: 0x3b0 word-count 6 = len5, 8 = len7)."""
+    global _catalog_all
+    if _catalog_all is None:
+        _catalog_all = collections.defaultdict(list)
+        import array
+        from gen_prog_golden import SDRAM, PROGRAMS
+        raw = open(SDRAM, "rb").read()
+        IMG, VMA = 0x20, 0x61000000
+        n4 = (len(raw) - IMG) & ~3
+        sw = array.array("H", bytes(b for k in range(IMG, IMG + n4, 4)
+                                    for b in (raw[k + 2:k + 4] + raw[k:k + 2])))
+        for p in json.load(open(PROGRAMS)):
+            base = (p["start"] - VMA) // 2
+            hw = list(sw[base:base + p["words"]])
+            i = 0
+            while i < len(hw):
+                n = hw[i] & 0x1F
+                if n == 0 or i + n > len(hw):
+                    break
+                _catalog_all[(hw[i] >> 5, n)].append((p["id"], hw[i:i + n]))
+                i += n
+    return _catalog_all[(cls, nwords)]
+
+
+def coverage_stratum():
+    """the #6 ranking (design §2): the 281-value-identity undetermined list
+    of probe3_fit10_verdicts.json (197 base (class,len) variants), ranked by
+    corpus line count x fit-ability (layout-DB instances; every variant
+    decodes — fit-ability = 1), top stratum = corpus lines >= 10 (97.2% of
+    the undetermined corpus weight). Returns (top, thin, weight, total)."""
+    fit10 = json.load(open(FIT10_VERDICTS))
+    lay = layouts()
+    und = {f"{k.split('/')[1]}/len{k.split('/')[2][3:]}": w
+           for k, w in ((k, lay.get(f"{k.split('/')[1]}/len{k.split('/')[2][3:]}", {})
+                         .get("instances", 0))
+                        for k, x in fit10["verdicts"].items()
+                        if x["disposition"] == "undetermined"
+                        and k.count("/") == 2)}
+    total = sum(und.values())
+    top = {k: v for k, v in und.items() if v >= COVERAGE_MIN_LINES}
+    # the 0x3b0/len6 12/12 control stratum rides the ranking (design §2 #6:
+    # the per-length-promoted length of the top family — its layout-DB form
+    # is the POSITIVE control the ranking is calibrated against)
+    top.setdefault("0x3b0/len6", layouts()["0x3b0/len6"].get("instances", 0))
+    thin = [f"0x{n:03x}/len{L}" for n, L in inferred_variants()
+            if layouts()[f"0x{n:03x}/len{L}"].get("instances", 99) < 4]
+    return top, thin, total
+
+
+_agenda4_cache = None
+
+
+def agenda4():
+    """the v4 agenda, design §3 order: controls -> #1 -> #3 -> #6 -> #4 ->
+    #5 -> #7 -> #2 -> poison-group TAIL -> controls end -> ff71 LAST."""
+    global _agenda4_cache
+    if _agenda4_cache is None:
+        _agenda4_cache = _agenda4_build()
+    return _agenda4_cache
+
+
+def _agenda4_build():
+    probes = []
+    all_seeds = seeds()
+    blocked = []
+
+    def add(pid, battery, words, read_off, read_words, si, role,
+            model_expect, pins=None):
+        ok, why = stage_words4(words, read_off, read_words)
+        if not ok:
+            raise AssertionError(f"{pid}: stage law violated: {why}")
+        if not read_off_clean(read_off, read_words):
+            raise AssertionError(f"{pid}: reads the quarantined E0E0 poison window")
+        if battery != "tail" and (poison_form(words)
+                                  or ee00_band_read(read_off, read_words)):
+            raise AssertionError(
+                f"{pid}: poison-class form outside the tail group (§1.1)")
+        sim = simulate4(words, all_seeds[si], read_off, read_words)
+        meta = {"expectation": V4_EXPECT[battery], "battery_expect_q": V4_EXPECT[battery],
+                "model_role": role, "model_expect": model_expect, "pins": pins or {}}
+        row = {"id": pid, "battery": battery, "seed": si, "words": list(words),
+               "read_off": read_off, "read_words": read_words,
+               "expected": sim, "meta": meta}
+        banks = model_write_banks(sim)
+        if banks & set(HW_STORE_BANKS) and not sim["refused"]:
+            row["blocked"] = f"BLOCKED:hw-store-target {sorted(banks)}"
+            blocked.append(pid)
+        probes.append(row)
+        return row
+
+    def ctl(tag, si):
+        add(f"v4/ctl/{tag}/s{si}", "ctl", CTRL_WORDS, 0x10, 8, si, "predict", "match",
+            {"law": "r3 = r0 + r1, bit-exact, FRESH seed poke (§1.4)",
+             "want": all_seeds[si][0] + all_seeds[si][1]})
+
+    def write_set_pins(sim, seed):
+        """record the model write set per row (§2 baselines recorded, never
+        asserted true): register writes + cell stores."""
+        q = ref_model().quant
+        return {"write_set_regs": [i for i in range(8)
+                                   if abs(sim["regs"][i] - q(seed[i])) > 1e-12],
+                "write_set_cells": sorted(a for a, _ in sim["stores"] if a >= 8)}
+
+    # ---- session-start controls (design §1.3: 12-seed bit-exactness)
+    for si in range(NSEED):
+        ctl("start", si)
+
+    # ---- battery #1: shadow-window tail — cell-0x790 index discriminator
+    # (gaps #1b) + 0x790 cell-value sweep; sentinel cell grid at 0x794..0x797;
+    # sub-law RECORDED falsifiable, tail law open by design
+    grid4 = [(4, 1.3), (5, -2.7)]        # sentinel cells 0x794/0x795 (the
+                                         # 32-word cap: 12 seed-preamble + 12
+                                         # grid-fill + 3 probe words)
+    grid_fill = []
+    for i, (r, v) in enumerate(grid4):
+        mov = sentinel_load(r, v)
+        assert mov, f"sentinel {v} not encodable"
+        grid_fill += mov + [w for q in ((((8 + r) << 12) | 0x0FE0, 0x794 + i),)
+                            for w in (0x0C03, q[0], q[1])]
+    for c in range(8):
+        prog = SEED_PREAMBLE + grid_fill + [0x0C03, 0x7FE0, 0x790 + c]
+        for si in range(NSEED):
+            for off, tag in ((0x10, "regs"), (CELL_WINDOW, "win")):
+                add(f"v4/1/ldidx{c}/{tag}/s{si}", "1", prog, off, 8, si,
+                    "baseline", "fail",
+                    {"sweep": "cell-index", "cell": hex(0x790 + c),
+                     "sub_law": "window words 0-3 = r0..r3 (recorded, falsifiable)",
+                     "tail_law": "NOT pre-registered (open by design)",
+                     "sentinels": {f"0x794+i": v for i, (_, v) in enumerate(grid4)},
+                     "register_lane_baseline": "model 12/12 (NO-SHADOW survives on "
+                                               "the register lane — recorded)"})
+    for r in range(8):
+        prog = SEED_PREAMBLE + [0x0C03, ((8 + r) << 12) | 0x0FE0, CELL_WINDOW]
+        for si in range(NSEED):
+            for off, tag in ((0x10, "regs"), (CELL_WINDOW, "win")):
+                add(f"v4/1/st{r}/{tag}/s{si}", "1", prog, off, 8, si,
+                    "baseline", "fail",
+                    {"sweep": "cell-value", "source_reg": r,
+                     "cell": hex(CELL_WINDOW),
+                     "sub_law": "window words 0-3 = r0..r3 (recorded, falsifiable)",
+                     "tail_law": "NOT pre-registered (open by design)",
+                     "clobber_law": "the 0x079x store window clobbers its source "
+                                    "register (recorded v2 sub-law)"})
+
+    # ---- battery #3: 0x3b0 len5/len7 certification — the 100 corpus len5
+    # forms + 13 corpus len7 forms + boundary forms (fitted-layout endpoints),
+    # transfer references pinned to sentinel cells, register + window readback
+    for L, wcount, ntag in ((5, 6, "len5"), (7, 8, "len7")):
+        for i, (seg, ins) in enumerate(catalog_all(0x3B0, wcount)):
+            letters = ref_model().template(list(ins)) or ""
+            pinned, plog = pin_transfers(list(ins), letters)
+            prog = SEED_PREAMBLE + pinned
+            pins = {"family": f"0x3b0/{ntag}", "form_index": i, "segment": seg,
+                    "layout": layouts()[f"0x3b0/{ntag}"]["layout"],
+                    "letters": letters, "endpoint": "catalog",
+                    "transfers": plog, "sentinels": {"d": 3, "x": 1, "y": 2}}
+            for si in range(NSEED):
+                add(f"v4/3/{ntag}/{i:03d}/regs/s{si}", "3", prog, 0x10, 8, si,
+                    "predict", "match", dict(pins))
+                if plog:
+                    add(f"v4/3/{ntag}/{i:03d}/win/s{si}", "3", prog, CELL_WINDOW,
+                        8, si, "predict", "match", dict(pins, read="store targets"))
+        for endpoint in ("min", "max"):
+            form = [(0x3B0 << 5) | wcount] + fitted_body(f"0x3b0/{ntag}", endpoint)
+            letters = ref_model().template(form) or ""
+            pinned, plog = pin_transfers(form, letters)
+            prog = SEED_PREAMBLE + pinned
+            for si in range(NSEED):
+                add(f"v4/3/{ntag}/bnd_{endpoint}/s{si}", "3", prog, 0x10, 8, si,
+                    "predict", "match",
+                    {"family": f"0x3b0/{ntag}", "boundary": endpoint,
+                     "layout": layouts()[f"0x3b0/{ntag}"]["layout"],
+                     "letters": letters, "endpoint": endpoint, "transfers": plog})
+
+    # ---- battery #6: coverage tail — the ranked stratum of the undetermined
+    # 0x3b0-excluded families (design §2 #6 ranking), per-variant layout-DB
+    # baseline; the thin-27 control stratum (max endpoint) rides as the
+    # predicted-divergence cluster
+    top, thin, wtotal = coverage_stratum()
+    for key in sorted(top, key=lambda k: (-top[k], k)):
+        cls = int(key.split("/")[0], 16)
+        L = int(key.split("/len")[1])
+        ins = [(cls << 5) | (L + 1)] + fitted_body(key)
+        letters = ref_model().template(ins) or ""
+        pinned, plog = pin_transfers(ins, letters)
+        prog = SEED_PREAMBLE + pinned
+        ent = layouts()[key]
+        pins = {"layout": ent["layout"], "letters": letters, "endpoint": "min",
+                "thin": False, "transfers": plog,
+                "corpus_lines": top[key], "cluster": "coverage-top-stratum",
+                "sentinels": {"d": 3, "x": 1, "y": 2}}
+        for si in range(NSEED):
+            add(f"v4/6/{key}/s{si}", "6", prog, 0x10, 8, si, "predict", "match",
+                dict(pins))
+            if plog:
+                add(f"v4/6/{key}/win/s{si}", "6", prog, CELL_WINDOW, 8, si,
+                    "predict", "match", dict(pins, read="store targets"))
+    for key in thin:
+        cls = int(key.split("/")[0], 16)
+        L = int(key.split("/len")[1])
+        ins = [(cls << 5) | (L + 1)] + fitted_body(key, "max")
+        letters = ref_model().template(ins) or ""
+        pinned, plog = pin_transfers(ins, letters)
+        prog = SEED_PREAMBLE + pinned
+        ent = layouts()[key]
+        for si in range(NSEED):
+            add(f"v4/6/{key}/max/s{si}", "6", prog, 0x10, 8, si,
+                "predict", "match",
+                {"layout": ent["layout"], "letters": letters, "endpoint": "max",
+                 "thin": True, "transfers": plog,
+                 "cluster": "thin-27 control stratum (predicted divergence)",
+                 "sentinels": {"d": 3, "x": 1, "y": 2}})
+
+    # ---- battery #4: 0x001F at positions 0..3 (extends v3 #11) +
+    # zero-length-header forms; postamble staged in every row. The MODEL
+    # abstains at every position (the walk derails, v3 #11); the v3 #11
+    # RECORDED RUNTIME position law rides per-form — pos1 CONTINUE is the
+    # recorded model/runtime divergence the battery measures against
+    v3_pos_law = {"pos0": "STOP", "pos1": "CONTINUE", "pos2": "STOP",
+                  "pos3": "mixed (14/24 STOP)"}
+    for pos in range(4):
+        for terminator, tag, role, mexp, law in (
+                (0x001F, "001f", "baseline", "refused",
+                 "model abstains at every position (walk derails, v3 #11); "
+                 "v3 RECORDED RUNTIME position law: " + v3_pos_law[f"pos{pos}"]
+                 + (" — pos1: the recorded runtime CONTINUE is the model/"
+                    "runtime divergence this battery measures" if pos == 1
+                    else "")),
+                (0x0000, "zlen", "baseline",
+                 "refused" if pos == 1 else "fail",
+                 "the loader walk law (length-0 header STOPS the walk) is "
+                 "VERIFIED, runtime is OPEN. Model per-position walk: "
+                 + ("ABSTAINS (the 0-header shifts the walk onto the AB "
+                    "pattern as a length-1 group — undecodable)"
+                    if pos == 1 else
+                    "CONTINUES (length-0 header = NOP pad) — the model "
+                    "continue = recorded falsifiable baseline"))):
+            words = [0x0A02, AB_PATTERN]
+            words.insert(pos, terminator)
+            prog = words + mid_dump(3)
+            for si in range(NSEED):
+                for off, rtag in ((DUMP_WINDOW, "dump"), (0x10, "regs")):
+                    add(f"v4/4/pos{pos}/{tag}/{rtag}/s{si}", "4", prog, off, 8,
+                        si, role, mexp,
+                        {"terminator": hex(terminator), "position": pos,
+                         "postamble_present": True, "walk_law": law})
+
+    # ---- battery #5: unitB / xfer / x9by closure on sentinel grids —
+    # body-slot unitB forms (the IN-SLOT executor form is tail-group only,
+    # §1.1), mid-program dumps, pinned transfer references
+    unitb_sent = [(1, 1.3), (3, -2.7)]
+    movs = [w for r, v in unitb_sent for w in (sentinel_load(r, v) or [])]
+    cls5, len5w = UNITB_REP[0] >> 5, UNITB_REP[0] & 0x1F
+    for slot in range(1, len5w):
+        for word, tag in ((0x8F60, "8f60"), (AB_PATTERN, "ab")):
+            body = [0x0000] * (len5w - 1)
+            body[slot - 1] = word
+            prog = movs + [UNITB_REP[0]] + body + mid_dump(3)
+            sentinels = {f"r{r}": v for r, v in unitb_sent}
+            for si in range(NSEED):
+                add(f"v4/5/unitb_{tag}/slot{slot}/dump/s{si}", "5", prog,
+                    DUMP_WINDOW, 8, si, "baseline", "fail",
+                    {"family": "unitB body-slot", "slot": slot, "word": hex(word),
+                     "sentinels": sentinels, "mid_dump": hex(DUMP_WINDOW),
+                     "device_claim": "silicon-visible writes (the 'no visible "
+                                     "effect' reading REFUTED on MC-101)"})
+                add(f"v4/5/unitb_{tag}/slot{slot}/regs/s{si}", "5", prog,
+                    0x10, 8, si, "baseline", "fail",
+                    {"family": "unitB body-slot", "slot": slot, "word": hex(word),
+                     "sentinels": sentinels})
+    for tag, carrier in (("fitted", None), ("sentinel", CELL_WINDOW),
+                         ("scratch", 0x0010), ("window_hi", 0x079F)):
+        for rep, rtag in ((XFER_MODE3_REP, "0ff0"), (XFER_MODE1_REP, "0a80")):
+            words = list(rep)
+            if carrier is not None:
+                words[1] = carrier
+            for si in range(NSEED):
+                add(f"v4/5/xfer_{rtag}_{tag}/s{si}", "5", words, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": f"xfer_{rtag}", "addr_sweep": tag,
+                     "carrier": hex(words[1]),
+                     "device_claim": "mode-3: r0 = 0.0 on the sweep (probe3 "
+                                     "recorded law, to generalize)"})
+    for cls, L in X9BY_CLASSES:
+        for n, (seg, ins) in enumerate(catalog_instances(cls, L, limit=2)):
+            letters = ref_model().template(list(ins)) or ""
+            pinned, plog = pin_transfers(list(ins), letters)
+            for si in range(NSEED):
+                add(f"v4/5/x9by_0x{cls:03x}_{L}_{n}/regs/s{si}", "5", pinned,
+                    0x10, 8, si, "baseline", "fail",
+                    {"family": "x9by_c9b3", "segment": seg, "transfers": plog,
+                     "device_claim": "write-set = the recorded set-difference "
+                                     "(probe3 fit)"})
+                add(f"v4/5/x9by_0x{cls:03x}_{L}_{n}/win/s{si}", "5", pinned,
+                    CELL_WINDOW, 8, si, "baseline", "fail",
+                    {"family": "x9by_c9b3", "segment": seg, "transfers": plog})
+
+    # ---- battery #7: newton d0..d5 register forms — sentinel X/r0 grids,
+    # full readback; the expectation is FLIPPED from v3: the recorded pair-
+    # write pattern is pre-registered to reproduce
+    for d in range(6):
+        blessed = asm_words(f"newton r{d}, r0") or [0x0902, (d << 12) | 0x0080]
+        rig = [0x0002, (d << 12) | 0x0080]
+        sent = sentinel_load(0, 1.3) + blessed
+        for si in range(NSEED):
+            add(f"v4/7/d{d}/enc/s{si}", "7", blessed, 0x10, 8, si,
+                "baseline", "fail",
+                {"d": d, "form": "encodable (class 0x048 len 2)",
+                 "model_writes": f"pair (d{d}, d{(d + 1) % 8}) + X=r0 when r0 "
+                                 "is not a newton fixed point (the model "
+                                 "baseline)",
+                 "v3_recorded": NEWTON_V3_RECORD})
+            add(f"v4/7/d{d}/rig/s{si}", "7", rig, 0x10, 8, si,
+                "baseline", "refused",
+                {"d": d, "form": "v1 rig header (class 0x000 len 2, runs on "
+                                 "silicon; model refuses: no class-0 template)",
+                 "v3_recorded": "rig forms r7-only 45/108 (probe3 fit #8)"})
+            add(f"v4/7/d{d}/sent/s{si}", "7", sent, 0x10, 8, si,
+                "baseline", "fail",
+                {"d": d, "form": "sentinel r0 grid (mov r0 #1.3 + newton)",
+                 "sentinels": {"r0": 1.3},
+                 "v3_recorded": NEWTON_V3_RECORD})
+
+    # ---- battery #2: E-cell write forms on the REGISTER LANE + SAFE bank-7
+    # window reads (13-bit field 0xE930, §9-VERIFIED safe; NOT the
+    # 0x8EE0/0xEE00 poison band — those forms are tail-group only, §1.1).
+    # The model write-set is the recorded baseline (register lane 12/12
+    # model-clean on v3 forms); the bank lane is the open measurement
+    ecell_forms = [(f"cat{i}", list(ins))
+                   for i, (_, ins) in enumerate(catalog_instances(0x050, 3, limit=2))]
+    ecell_forms += [("thru_8e93", [0x0A02, 0x8E93])]
+    ecell_forms += [(f"sweep_{cell:04x}", [0x0A03, 0x9FE0, cell])
+                    for cell in (0x8E00, 0x8E20, 0x8E40, 0x8E80, 0x8EC0)]
+    for tag, words in ecell_forms:
+        for si in range(NSEED):
+            for read_off, lane, extra in (
+                    (0x10, "register",
+                     {"baseline_law": "the current model write-set is the "
+                                      "RECORDED baseline (register lane 12/12 "
+                                      "model-clean on v3 forms)"}),
+                    (0xE930, "bank",
+                     {"bank_read": "0xE930 (SAFE bank-7 13-bit field; "
+                                   "0x8EE0/0xEE00 poison band = tail group, §1.1)",
+                      "open_measurement": "bank-lane outcome is the open "
+                                          "measurement (success = separable "
+                                          "write law -> 3c)"})):
+                row = add(f"v4/2/{tag}/{lane}/s{si}", "2", words, read_off, 8,
+                          si, "baseline", "fail",
+                          dict({"family": "E-cell 0x050", "form": tag,
+                                "lane": lane}, **extra))
+                row["meta"]["pins"]["model_write_set"] = write_set_pins(
+                    row["expected"], all_seeds[si])
+
+    # ---- poison-group TAIL (§1.1: executor-class forms AFTER the valid
+    # corpus; the runner auto-cures between events, 12/12 gate)
+    for si in range(NSEED):
+        add(f"v4/tail/in-slot-8f60/s{si}", "tail", FF71_IN_SLOT, 0x10, 8, si,
+            "baseline", "fail",
+            {"poison_class": "unitB in-slot executor (VERIFIED x3: probe2, "
+                             "probe2b, probe3@5086; the v3 'safe control' "
+                             "reading is REFUTED — scheduled program-slot "
+                             "executor)",
+             "completion_law": "zero readback = the row COMPLETED (poison); "
+                               "the runner auto-cures 0a02 ff70 + 12/12 gate",
+             "promotion": "none (answer recorded raw)"})
+    for si in range(NSEED):
+        add(f"v4/tail/store-8ee0/s{si}", "tail", [0x0A02, CELL_8EE0], 0x10, 8, si,
+            "baseline", "fail",
+            {"poison_class": "0x8EE0-band store (shallow preload latch; serial "
+                             "reopen recovers, VERIFIED trip-3)",
+             "completion_law": "zero readback = the row COMPLETED; cure automated"})
+    for si in range(NSEED):
+        add(f"v4/tail/sweep-8ee0/s{si}", "tail", [0x0A03, 0x9FE0, CELL_8EE0],
+            0x10, 8, si, "baseline", "fail",
+            {"poison_class": "0x8EE0-band store (transfer form)",
+             "completion_law": "zero readback = the row COMPLETED; cure automated"})
+    for si in range(NSEED):
+        add(f"v4/tail/read-ee00/s{si}", "tail", [0x0A02, 0x8E93], 0xEE00, 8, si,
+            "baseline", "fail",
+            {"poison_class": "0xEE00 bank-7 read band (shallow preload latch)",
+             "completion_law": "zero readback = the row COMPLETED; serial "
+                               "reopen / cure recovers"})
+
+    # ---- session-end controls (design §3: controls end — the post-tail
+    # 12/12 gate after the cure automation)
+    for si in range(NSEED):
+        ctl("end", si)
+
+    # ---- the ff71 terminus: agenda-LAST, campaign-terminating (§1.1, v3 law)
+    probes.append({
+        "id": f"v4/tail/ff71/s{NSEED - 1}", "battery": "tail", "seed": NSEED - 1,
+        "words": list(FF71_WORDS), "read_off": FF71_READ_OFF, "read_words": 8,
+        "expected": simulate4(FF71_WORDS, all_seeds[NSEED - 1], FF71_READ_OFF, 8),
+        "terminus": True,
+        "meta": {"expectation": V4_EXPECT["tail"], "battery_expect_q": V4_EXPECT["tail"],
+                 "model_role": "baseline", "model_expect": "raw",
+                 "pins": {"poison_law": "0a02 ff71 mutes the DPC4 preload path "
+                                         "for the whole boot (VERIFIED x2 + "
+                                         "cure VERIFIED x3); every later probe "
+                                         "reads zeros = the row COMPLETED",
+                          "campaign": "TERMINATES after this row; the runner "
+                                      "auto-cures ff70 for the post-session rig",
+                          "promotion": "none (answer recorded raw)"}}})
+    if blocked:
+        print(f"BLOCKED v4 rows at build ({len(blocked)}): "
+              f"{', '.join(sorted(blocked)[:8])}", file=sys.stderr)
+    return probes
+
+
+def run4(pk, journal_path, only=None, skip=(), agenda=None):
+    """the v4 runner: v3 laws (crash-pause, cold-boot absorb, fresh-poke
+    decay controls, BLOCKED journalized loud, --skip, journal resume) + the
+    §1.2 CURE LAW: every decay-STOP first auto-cures 0a02 ff70 and gates
+    resume on the 12-seed bit-exact control (gate FAIL = the v3 decay STOP,
+    human power-cycle)."""
+    ag = agenda if agenda is not None else agenda4()
+    done = journal_done(journal_path)
+    probes = [p for p in ag
+              if p["id"] not in done and p["id"] not in set(skip)
+              and (not only or p["battery"] in only.split(","))]
+    jf = open(journal_path, "a")
+    blocked = [p for p in probes if p.get("blocked")]
+    if blocked:
+        for p in blocked:
+            jf.write(json.dumps({"id": p["id"], "status": "blocked",
+                                 "why": p["blocked"], "ts": time.time()}) + "\n")
+        jf.flush()
+        print(f"BLOCKED v4 rows ({len(blocked)}) NOT RUN (rig law: "
+              f"{blocked[0]['blocked']}): "
+              f"{', '.join(p['id'] for p in blocked[:8])}", file=sys.stderr)
+        probes = [p for p in probes if not p.get("blocked")]
+    all_seeds = seeds()
+
+    def ctl_ok(seed):
+        pk.set_regs(seed)
+        out = pk.run_words(CTRL_WORDS, 0x10, 8)
+        want = f32_to_u32(ref_model().quant(seed[0] + seed[1]))
+        return out[3][0] == want
+
+    def cure_and_gate(pid):
+        """the VERIFIED cure law (bench3_cure / supervisor v2): send the
+        cure word, certify 12/12; journalized as sidecar rows (fits exclude
+        cure-window rows). Returns 12 on a green gate, <12/raises on failure."""
+        jf.write(json.dumps({"id": f"cure@{pid}", "status": "cure-attempt",
+                             "cure_words": "0a02 ff70",
+                             "cure-window": True, "ts": time.time()}) + "\n")
+        jf.flush()
+        try:
+            pk.run_words(CURE_WORDS, 0x10, 8)
+        except Exception as exc:
+            jf.write(json.dumps({"id": f"cure@{pid}", "status": "crash",
+                                 "err": str(exc), "cure-window": True,
+                                 "ts": time.time()}) + "\n")
+            jf.flush()
+            return -1
+        n = 0
+        for s in all_seeds:
+            try:
+                n += 1 if ctl_ok(s) else 0
+            except Exception as exc:
+                jf.write(json.dumps({"id": f"cure@{pid}", "status": "crash",
+                                     "err": str(exc), "cure-window": True,
+                                     "ts": time.time()}) + "\n")
+                jf.flush()
+                return -1
+        jf.write(json.dumps({"id": f"cure@{pid}", "status": "cure-gate",
+                             "n": n, "gate12": n == NSEED, "cure-window": True,
+                             "ts": time.time()}) + "\n")
+        jf.flush()
+        return n
+
+    try:                                    # cold-boot law: absorb the one-shot init
+        pk.run_words([0x0001])
+    except Exception:
+        pass
+    by_seed = {}
+    for p in probes:
+        by_seed.setdefault(p["seed"], []).append(p)
+    ran = 0
+    for si in sorted(by_seed):
+        pk.set_regs(all_seeds[si])
+        for p in by_seed[si]:
+            try:
+                out = pk.run_words(p["words"], p["read_off"], p["read_words"])
+            except Exception as exc:        # crash-pause, same law as v1-v3
+                jf.write(json.dumps({"id": p["id"], "status": "crash",
+                                     "err": str(exc), "ts": time.time()}) + "\n")
+                jf.flush()
+                print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
+                return 3
+            jf.write(json.dumps({"id": p["id"], "status": "done",
+                                 "seed": all_seeds[si],
+                                 "out": [[b_i, b_r] for b_i, b_r in out],
+                                 "ts": time.time()}) + "\n")
+            jf.flush()
+            ran += 1
+            if all(b_i == 0 and b_r == 0 for b_i, b_r in out):
+                # decay arm on a FRESH seed poke (§1.4); a failing control =
+                # poison: auto-cure + 12/12 gate (§1.2) BEFORE the STOP law
+                try:
+                    pk.set_regs(all_seeds[si])
+                    ctl = pk.run_words(CTRL_WORDS, 0x10, 8)
+                except Exception as exc:
+                    jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                         "status": "crash", "err": str(exc),
+                                         "ts": time.time()}) + "\n")
+                    jf.flush()
+                    print(f"CRASH-PAUSED at decay check for {p['id']}: {exc}",
+                          file=sys.stderr)
+                    return 3
+                v = _f32(ctl[3][0])
+                if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
+                    n = cure_and_gate(p["id"])
+                    if n != NSEED:
+                        jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                             "status": "decay", "r3": v,
+                                             "cure_gate": n,
+                                             "want": all_seeds[si][0]
+                                             + all_seeds[si][1],
+                                             "ts": time.time()}) + "\n")
+                        jf.flush()
+                        print(f"RIG POISON at probe {p['id']}: control r3 = "
+                              f"{v}, cure gate {n}/12 — STOP, human "
+                              f"power-cycle required", file=sys.stderr)
+                        return 3
+                    jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                         "status": "cured", "ts": time.time()})
+                            + "\n")
+                    jf.flush()
+                    pk.set_regs(all_seeds[si])      # re-poke after the gate
+                    print(f"poison at {p['id']}: ff70 cure + 12/12 gate, "
+                          f"resumed", flush=True)
+                else:
+                    jf.write(json.dumps({"id": f"ctl/decay@{p['id']}",
+                                         "status": "checked",
+                                         "ts": time.time()}) + "\n")
+            if p.get("terminus"):
+                print(f"{ran} v4 probes recorded; ff71 row complete: CAMPAIGN "
+                      f"TERMINATED (design §3: agenda-last, campaign-"
+                      f"terminating)", flush=True)
+                return 0
+        print(f"seed {si}: {ran} v4 probes recorded", flush=True)
+    return 0
+
+
+def report4(journal_path, out_path, agenda=None):
+    """per-battery scoring vs the frozen §2 expectations + the data-quality
+    sidecar: cure-window rows (cure-attempt/cure-gate/cured, zero-reads
+    between them) are journalized evidence, EXCLUDED from verdicts."""
+    ag = agenda if agenda is not None else agenda4()
+    rows = {}
+    for line in journal_path.read_text().splitlines():
+        rec = json.loads(line)
+        rows[rec["id"]] = rec
+    sidecar = collections.Counter()
+    batteries = collections.defaultdict(lambda: collections.defaultdict(list))
+    for p in ag:
+        rec = rows.get(p["id"])
+        if not rec:
+            continue
+        key = "/".join(p["id"].split("/")[1:-1])
+        exp = p["expected"]
+        obs_i = [w[0] for w in rec["out"]]
+        obs_r = [w[1] for w in rec["out"]]
+        is_zero = all(b_i == 0 and b_r == 0 for b_i, b_r in rec["out"])
+        if is_zero and (p["battery"] == "tail" or p.get("terminus")):
+            sidecar["poison-window-zero-read"] += 1      # row COMPLETED law
+            continue
+        if exp.get("refused"):
+            v = "model-refused"
+        else:
+            v = ("match" if obs_i == exp["ieee"][:len(obs_i)]
+                 and obs_r == exp["raw"][:len(obs_r)] else
+                 "match-ieee" if obs_i == exp["ieee"][:len(obs_i)] else "mismatch")
+        batteries[p["battery"]][key].append({"seed": rec["seed"], "verdict": v,
+                                             "obs": obs_i, "obs_raw": obs_r})
+    for line in journal_path.read_text().splitlines():
+        rec = json.loads(line)
+        if rec["status"] != "done":
+            sidecar[rec["status"]] += 1
+    summary = {}
+    for bat, keys in batteries.items():
+        summary[bat] = {}
+        for key, rws in keys.items():
+            vs = [r["verdict"] for r in rws]
+            tag = ("match" if all(x == "match" for x in vs) else
+                   "match-ieee" if all(x in ("match", "match-ieee") for x in vs) else
+                   "mismatch" if any(x == "mismatch" for x in vs) else vs[0])
+            summary[bat][key] = {"verdict": tag, "n": len(rws), "raw": rws}
+    meta = {}
+    for p in ag:
+        meta.setdefault(p["battery"], p["meta"])
+    out_path.write_text(json.dumps({"v4_verdicts": summary,
+                                    "sidecar": dict(sidecar),
+                                    "sidecar_law": "cure-window rows "
+                                    "(cure-attempt/cure-gate/cured/decay/"
+                                    "blocked + poison-window zero-reads) are "
+                                    "evidence, excluded from verdicts "
+                                    "(BENCH trip-3 data-quality law)",
+                                    "pre_registered": meta}, indent=1) + "\n")
+    counts = collections.Counter(r["verdict"] for b in summary.values()
+                                 for r in b.values())
+    print(f"v4 report: {len(summary)} batteries, "
+          f"{sum(len(b) for b in summary.values())} probe sets {dict(counts)} "
+          f"sidecar {dict(sidecar)} -> {out_path}")
+    return 0
+
+
+class FakeProbe4:
+    """--selftest4 transport: serves each row's recorded prediction in BOTH
+    lanes; the control vector ALWAYS answers bit-exact from the live poked
+    registers (the real rig law — decay/cure gates are control-word reads);
+    nudge rigs a mismatch; dead/cured device classes drive the cure law."""
+    def __init__(self, ag, crash_after=None, nudge=None):
+        self.exp = {p["id"]: p["expected"] for p in ag}
+        self.n = 0
+        self.crash_after = crash_after
+        self.nudge = nudge
+        self._cur = None
+        self.regs = [0.0] * 8
+
+    def set_regs(self, regs):
+        self.regs = list(regs)
+
+    def serve(self, pid):
+        self._cur = pid
+
+    def _ctl_answer(self, read_words):
+        q = ref_model().quant
+        regs = [q(v) for v in self.regs]
+        regs[3] = q(self.regs[0] + self.regs[1])
+        return [(f32_to_u32(regs[i]), raw_encode(regs[i]))
+                for i in range(read_words)]
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        self.n += 1
+        if self.crash_after is not None and self.n > self.crash_after:
+            raise TimeoutError("simulated device hang")
+        if words == CTRL_WORDS and read_off == 0x10:
+            return self._ctl_answer(read_words)   # bit-exact control answer
+        if self._cur in ("ctl/cure", "ctl/live"):
+            # the cure-word call and unkeyed replays: the live control answer
+            return self._ctl_answer(read_words)
+        e = self.exp[self._cur]
+        if e.get("refused"):
+            return [(0, 0)] * read_words
+        ieee, raw = list(e["ieee"]), list(e["raw"])
+        if self.nudge and self.nudge in self._cur:
+            ieee[0] ^= 0x00000001
+        return list(zip(ieee, raw))
+
+
+class Fake4Adapter:
+    """run4's positional call -> agenda-row resolution (v2/v3 adapter law:
+    mirror the filter + seed-major iteration). Control words and the cure
+    word map to synthetic ids (the control/cure answers are live-register
+    law, not row predictions)."""
+    def __init__(self, ag, fake, journal_path=None, only=None, skip=()):
+        done = journal_done(journal_path) if journal_path else set()
+        probes = [p for p in ag
+                  if p["id"] not in done and p["id"] not in set(skip)
+                  and (not only or p["battery"] in only.split(","))]
+        self.queue = collections.defaultdict(list)
+        by_seed = {}
+        for p in probes:
+            by_seed.setdefault(p["seed"], []).append(p)
+        for si in sorted(by_seed):
+            for p in by_seed[si]:
+                self.queue[(tuple(p["words"]), p["read_off"],
+                            p["read_words"])].append((p["id"], si))
+        self.fake = fake
+        self.cur = None
+
+    def set_regs(self, regs):
+        self.cur = tuple(regs)
+        self.fake.set_regs(regs)
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        if words == CTRL_WORDS and read_off == 0x10:
+            self.fake.serve("ctl/live")
+            return self.fake.run_words(words, read_off, read_words)
+        if words == CURE_WORDS:
+            self.fake.serve("ctl/cure")
+            return self.fake.run_words(words, read_off, read_words)
+        q = self.queue[(tuple(words), read_off, read_words)]
+        for k, (_pid, si) in enumerate(q):
+            if self.cur is not None and si == seed_index(self.cur):
+                q.pop(k)
+                self.fake.serve(_pid)
+                break
+        else:
+            self.fake.serve("ctl/live")     # unkeyed replay = live control law
+        return self.fake.run_words(words, read_off, read_words)
+
+    def _poisoned(self, read_words):
+        return [(0, 0)] * read_words
+
+
+class DeadDevice4(Fake4Adapter):
+    """a rig that never recovers: every answer is zeros (cure included) ->
+    decay arm -> cure attempt -> gate FAIL -> STOP."""
+    def run_words(self, words, read_off=0x10, read_words=8):
+        self.fake.serve(None)
+        return self._poisoned(read_words)
+
+
+class CuredDevice4(Fake4Adapter):
+    """a rig that poisons on its first probe and revives at the ff70 cure
+    word: exercises the auto-cure + 12/12-gate resume law offline (the
+    trip-3 supervisor v2 cycle)."""
+    poison_left = 1
+    alive = True
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        if words == CURE_WORDS:
+            self.alive = True
+            self.fake.serve("ctl/cure")
+            return self.fake.run_words(words, read_off, read_words)
+        if self.poison_left and words not in (CTRL_WORDS, [0x0001]):
+            self.poison_left -= 1
+            self.alive = False              # the first probe poisons
+        if not self.alive:
+            # rig poison law: the controls read ZERO in the poisoned interval
+            # (the fresh-poke control fails -> the cure arm fires)
+            return self._poisoned(read_words)
+        return super().run_words(words, read_off, read_words)
+
+
+def selftest4(tmp):
+    """offline certification of the v4 agenda (green BEFORE the bench):
+    every row decodes, stages, computes the model prediction through dspref
+    on all 12 seeds; expectation metadata on every row; the §2-pinned model
+    predictions asserted; recorded-as-falsifiable baselines RECORDED, never
+    asserted true; agenda deterministic (2x rebuild); 0 truncation
+    violations; quarantines load-bearing (E0E0 never; poison forms tail-
+    only); the cure/supervisor laws exercised via the Dead/Cured device
+    pattern."""
+    ag = agenda4()
+    ids = [p["id"] for p in ag]
+    assert len(ids) == len(set(ids)), "agenda4 row ids must be unique"
+    by_bat = collections.Counter(p["battery"] for p in ag)
+    print("v4 agenda: {} rows; per battery: ".format(len(ag))
+          + " ".join(f"#{b}={by_bat[b]}" for b in sorted(by_bat, key=str)))
+
+    # determinism: a rebuild yields identical rows
+    global _agenda4_cache
+    _agenda4_cache = None
+    ag2 = agenda4()
+    assert [p["id"] for p in ag2] == ids, "agenda4 must be deterministic in order"
+    assert [p["words"] for p in ag2] == [p["words"] for p in ag]
+    assert [p["expected"] for p in ag2] == [p["expected"] for p in ag]
+
+    # staging / quarantine / expectation laws on every row
+    trunc = sum(1 for p in ag
+                if not stage_words4(p["words"], p["read_off"], p["read_words"])[0])
+    assert trunc == 0, f"{trunc} truncation-law violations"
+    for p in ag:
+        assert p["id"].startswith("v4/"), p["id"]
+        assert read_off_clean(p["read_off"], p["read_words"]), p["id"]
+        for k in ("expectation", "battery_expect_q", "model_role",
+                  "model_expect", "pins"):
+            assert k in p["meta"], (p["id"], k)
+        assert p["meta"]["model_role"] in ("predict", "baseline"), p["id"]
+        assert p["meta"]["model_expect"] in ("match", "fail", "refused",
+                                             "raw"), p["id"]
+        assert set(p["expected"]) >= {"ieee", "raw", "regs", "stores", "refused"}
+    # quarantines load-bearing (§1.1): poison forms ONLY in the tail group
+    tail0 = min(i for i, p in enumerate(ag) if p["battery"] == "tail")
+    for p in ag[:tail0]:
+        assert not poison_form(p["words"]), p["id"]
+        assert not ee00_band_read(p["read_off"], p["read_words"]), p["id"]
+    assert all(p["battery"] == "tail" for p in ag[tail0:]
+               if poison_form(p["words"]) or ee00_band_read(p["read_off"],
+                                                            p["read_words"]))
+    ff = [p for p in ag if p["words"] == FF71_WORDS]
+    assert len(ff) == 1, ff
+    assert ag[-1]["id"] == ff[0]["id"], "the ff71 row must be agenda-LAST"
+    assert ff[0].get("terminus") and ff[0]["seed"] == NSEED - 1
+    assert len([p for p in ag if p["words"] == FF71_IN_SLOT]) == NSEED
+    blocked = [p for p in ag if p.get("blocked")]
+    print(f"stage law: 0 truncation violations (max staged "
+          f"{max(len(p['words']) for p in ag)} words); BLOCKED rows: "
+          f"{len(blocked)} {sorted({p['blocked'] for p in blocked})}")
+
+    all_seeds = seeds()
+    q = ref_model().quant
+
+    def rows(bat):
+        return [p for p in ag if p["battery"] == bat]
+
+    # ---- controls: the model pins bit-exact r3 = r0 + r1
+    for p in rows("ctl"):
+        s = all_seeds[p["seed"]]
+        assert not p["expected"]["refused"], p["id"]
+        assert p["expected"]["ieee"][3] == f32_to_u32(q(s[0] + s[1])), p["id"]
+        assert p["meta"]["pins"]["law"].startswith("r3 = r0 + r1")
+    assert len([p for p in rows("ctl") if "/start/" in p["id"]]) == NSEED
+    assert len([p for p in rows("ctl") if "/end/" in p["id"]]) == NSEED
+
+    # ---- #1: sub-law + tail-law metadata RECORDED on every row (falsifiable
+    # baseline, never asserted true); the register-lane NO-SHADOW baseline is
+    # the model's own prediction (no shadow positions in the model)
+    for p in rows("1"):
+        pins = p["meta"]["pins"]
+        assert "sub_law" in pins and "tail_law" in pins, p["id"]
+        assert p["meta"]["model_role"] == "baseline"
+        assert p["meta"]["model_expect"] == "fail"
+    n_ld = len([p for p in rows("1") if p["meta"]["pins"].get("sweep") == "cell-index"])
+    assert n_ld == 8 * NSEED * 2, n_ld
+
+    # ---- #3: the layout-DB baseline = the model's own decode: every corpus
+    # form + boundary form simulates (no refusal), layout pin present; the
+    # corpus counts ARE the census: 100 len5 + 13 len7
+    # the corpus law: 100 len5 + 13 len7 catalog forms (census 03b0/5,
+    # 03b0/7). Rows are keyed by FORM INDEX (the pinned rig-safe program
+    # collapses field diversity into few distinct word sets — the pin law
+    # (rig safety) drives transfer references to sentinel cells, recorded)
+    n5 = len({p["meta"]["pins"]["form_index"] for p in rows("3")
+              if p["meta"]["pins"]["family"] == "0x3b0/len5"
+              and "form_index" in p["meta"]["pins"]})
+    n7 = len({p["meta"]["pins"]["form_index"] for p in rows("3")
+              if p["meta"]["pins"]["family"] == "0x3b0/len7"
+              and "form_index" in p["meta"]["pins"]})
+    assert n5 == 100 and n7 == 13, (n5, n7)
+    for p in rows("3"):
+        assert not p["expected"]["refused"], (p["id"], p["expected"]["refused"])
+        assert p["meta"]["pins"].get("layout") == "CCTTR", p["id"]
+        assert p["meta"]["model_expect"] == "match"   # falsifiable recorded
+    assert len([p for p in rows("3")
+                if p["meta"]["pins"].get("boundary")]) == 4 * NSEED
+
+    # ---- #6: the ranked stratum is mechanical and covers the corpus;
+    # the thin-27 control stratum carries its predicted-divergence cluster
+    top, thin, wtotal = coverage_stratum()
+
+    def base_ids(ps):
+        out = set()
+        for p in ps:
+            if p["seed"] != 0:
+                continue
+            k = p["id"].rsplit("/s0", 1)[0]
+            out.add(k.removesuffix("/win").removesuffix("/max"))
+        return out
+
+    n6 = len(base_ids([p for p in rows("6")
+                       if not p["meta"]["pins"].get("thin")]))
+    assert n6 == len(top), (n6, len(top))
+    assert sum(top.values()) >= 0.9 * wtotal, (sum(top.values()), wtotal)
+    assert len(thin) == 27, len(thin)
+    nthin = len(base_ids([p for p in rows("6") if p["meta"]["pins"].get("thin")]))
+    assert nthin == 27, nthin
+    for p in rows("6"):
+        assert not p["expected"]["refused"], p["id"]
+        assert p["meta"]["model_expect"] == "match"
+        if p["meta"]["pins"].get("thin"):
+            assert "thin-27" in p["meta"]["pins"]["cluster"], p["id"]
+    # the 0x3b0/len6 12/12 control stratum rides #6 (len6 = the promoted
+    # length of the class; the layout-DB form of the promoted set)
+    assert [p for p in rows("6") if "/0x3b0/len6/" in p["id"]], \
+        "the len6 control stratum must ride #6"
+
+    # ---- #4: the model abstains on every 0x001F position (v3 #11 pattern);
+    # the v3 RECORDED RUNTIME position law (pos0/2 STOP, pos1 CONTINUE,
+    # pos3 mixed) rides per-form — pos1 is the recorded model/runtime
+    # divergence. Zero-length-header: the model CONTINUES at pos 0/2/3 and
+    # ABSTAINS at pos1 (the shifted walk hits the AB pattern as a length-1
+    # group); the loader STOP law is VERIFIED, runtime OPEN — the model
+    # behaviour is the recorded falsifiable baseline per position
+    for p in rows("4"):
+        pins = p["meta"]["pins"]
+        assert pins["postamble_present"], p["id"]
+        if pins["terminator"] == "0x1f":
+            assert p["expected"]["refused"], p["id"]
+            assert p["meta"]["model_expect"] == "refused", p["id"]
+            assert "v3 RECORDED RUNTIME position law" in pins["walk_law"], p["id"]
+        else:
+            assert bool(p["expected"]["refused"]) == (pins["position"] == 1), \
+                (p["id"], p["expected"]["refused"])
+            assert p["meta"]["model_expect"] == (
+                "refused" if pins["position"] == 1 else "fail"), p["id"]
+    assert {p["meta"]["pins"]["position"] for p in rows("4")} == {0, 1, 2, 3}
+
+    # ---- #5: recorded model write-set on every row (§2: baselines recorded,
+    # never asserted true); NO in-slot executor form outside the tail
+    for p in rows("5"):
+        assert p["meta"]["model_role"] == "baseline", p["id"]
+        assert p["meta"]["model_expect"] == "fail", p["id"]
+        assert p["words"] != FF71_IN_SLOT, p["id"]
+    fam5 = collections.Counter(p["meta"]["pins"]["family"] for p in rows("5"))
+    assert fam5["unitB body-slot"] == 240 and fam5["xfer_0ff0"] == 48 \
+        and fam5["xfer_0a80"] == 48 and fam5["x9by_c9b3"] == 96, dict(fam5)
+
+    # ---- #7: the expectation is FLIPPED by the v3 divergence record and
+    # carried on every row; the model's pair-write baseline is asserted
+    # consistent (writes ⊆ {d, d+1 mod 8, 0}); rig forms = model refusal
+    for d in range(6):
+        enc = [p for p in rows("7") if p["meta"]["pins"].get("d") == d
+               and p["meta"]["pins"]["form"].startswith("encodable")]
+        rig = [p for p in rows("7") if p["meta"]["pins"].get("d") == d
+               and p["meta"]["pins"]["form"].startswith("v1 rig")]
+        sent = [p for p in rows("7") if p["meta"]["pins"].get("d") == d
+                and "sentinel" in p["meta"]["pins"]["form"]]
+        assert len(enc) == len(rig) == len(sent) == NSEED, (d, len(enc), len(rig),
+                                                            len(sent))
+        pair = {d, (d + 1) % 8}
+        for p in enc + sent:
+            w = [i for i in range(8)
+                 if abs(p["expected"]["regs"][i] - q(all_seeds[p["seed"]][i])) > 1e-12]
+            assert set(w) <= pair | {0}, (p["id"], d, w)
+            p["meta"]["pins"]["model_writes_observed"] = w
+            assert "pair" in p["meta"]["pins"]["v3_recorded"], p["id"]
+        assert any(set(p["meta"]["pins"]["model_writes_observed"]) >= pair
+                   for p in enc), f"newton d{d}: no pair-write seed"
+        for p in rig:
+            assert p["expected"]["refused"], p["id"]
+            assert p["meta"]["model_expect"] == "refused"
+
+    # ---- #2: the write set RECORDED per row (never asserted true); the
+    # bank-lane rows read SAFE windows only; the model's bank read predicts
+    # the unwritten-cell law (all zeros) — recorded, open measurement
+    for p in rows("2"):
+        pins = p["meta"]["pins"]
+        assert "model_write_set" in pins, p["id"]
+        assert set(pins["model_write_set"]) >= {"write_set_regs",
+                                                "write_set_cells"}
+        assert not ee00_band_read(p["read_off"], p["read_words"]), p["id"]
+        assert not poison_form(p["words"]), p["id"]
+        if pins["lane"] == "bank":
+            assert p["read_off"] == 0xE930, p["id"]
+            assert all(w == 0 for w in p["expected"]["ieee"]), p["id"]
+        assert p["meta"]["model_expect"] == "fail"
+
+    # ---- tail: the four poison families + controls-end + terminus
+    tail = rows("tail")
+    fam_t = collections.Counter(p["id"].split("/")[2] for p in tail)
+    assert fam_t["in-slot-8f60"] == NSEED and fam_t["store-8ee0"] == NSEED \
+        and fam_t["sweep-8ee0"] == NSEED and fam_t["read-ee00"] == NSEED \
+        and fam_t["ff71"] == 1, dict(fam_t)
+    assert tail[-1]["id"] == ag[-1]["id"]
+
+    # ---- agenda order law (design §3)
+    order = [p["battery"] for p in ag]
+
+    def first(bat):
+        return min(i for i, b in enumerate(order) if b == bat)
+
+    seq = ["ctl", "1", "3", "6", "4", "5", "7", "2", "tail"]
+    assert [first(b) for b in seq] == sorted(first(b) for b in seq), \
+        f"agenda order violates design §3: {[first(b) for b in seq]}"
+    ctl_end_idx = [i for i, p in enumerate(ag) if "/ctl/end/" in p["id"]]
+    tail_idx = [i for i, p in enumerate(ag) if p["battery"] == "tail"]
+    assert min(tail_idx) < min(ctl_end_idx), "poison tail BEFORE controls end"
+    assert max(tail_idx) == len(ag) - 1, "ff71 terminus agenda-LAST"
+
+    # ---- fake campaign: every row classifies match/model-refused; resume,
+    # report, rigged mismatch, crash-pause, --skip, decay + CURE laws.
+    nb = len(blocked)
+    jp = tmp / "journal4.jsonl"
+    rc = run4(Fake4Adapter(ag, FakeProbe4(ag), jp), jp)
+    assert rc == 0, rc
+    assert len(journal_done(jp)) == len(ag) - nb, (len(journal_done(jp)), len(ag))
+    recs = [json.loads(l) for l in jp.read_text().splitlines()]
+    assert sum(1 for r in recs if r["status"] == "blocked") == nb
+    assert run4(Fake4Adapter(ag, FakeProbe4(ag), jp), jp) == 0    # resume no-ops
+    assert len(journal_done(jp)) == len(ag) - nb
+    rp = tmp / "report4.json"
+    report4(jp, rp)
+    data = json.load(open(rp))
+    vs = [r["verdict"] for b in data["v4_verdicts"].values() for r in b.values()]
+    assert vs and all(v in ("match", "model-refused") for v in vs), set(vs)
+    assert set(data["v4_verdicts"]) == set(by_bat), data["v4_verdicts"].keys()
+    assert data["pre_registered"], "the report carries the pre-registered expectations"
+    # the terminus + tail zero-read law: a faked poison tail reads zeros and
+    # is EXCLUDED from verdicts as sidecar (data-quality law)
+
+    class ZeroTail(Fake4Adapter):
+        def run_words(self, words, read_off=0x10, read_words=8):
+            if words in (FF71_IN_SLOT, [0x0A02, CELL_8EE0],
+                         [0x0A03, 0x9FE0, CELL_8EE0]) \
+                    or (read_off == 0xEE00 and self.cur is not None):
+                self.fake.serve("tail/zero")
+                return self._poisoned(read_words)
+            return super().run_words(words, read_off, read_words)
+
+    jz = tmp / "journal4_tail.jsonl"
+    assert run4(ZeroTail(ag, FakeProbe4(ag), jz), jz) == 0
+    rz = tmp / "report4_tail.json"
+    report4(jz, rz)
+    dz = json.load(open(rz))
+    assert dz["sidecar"].get("poison-window-zero-read", 0) >= 12, dz["sidecar"]
+    assert all(r["verdict"] in ("match", "model-refused")
+               for b in dz["v4_verdicts"].values() for r in b.values())
+
+    # a rigged device (one row's IEEE lane perturbed) scores mismatch
+    rig = [p for p in rows("3") if not p["expected"]["refused"]][0]
+    jp2 = tmp / "journal4_rig.jsonl"
+    run4(Fake4Adapter(ag, FakeProbe4(ag, nudge=rig["id"]), jp2), jp2)
+    rp2 = tmp / "report4_rig.json"
+    report4(jp2, rp2)
+    d2 = json.load(open(rp2))
+    tags = [r["verdict"] for b in d2["v4_verdicts"].values() for r in b.values()]
+    assert "mismatch" in tags, tags[:4]
+
+    # crash-pause on the v4 agenda, then resume completes it
+    cp = tmp / "journal4_crash.jsonl"
+    assert run4(Fake4Adapter(ag, FakeProbe4(ag, crash_after=9), cp), cp) == 3
+    recs = [json.loads(l) for l in cp.read_text().splitlines()]
+    assert sum(1 for r in recs if r["status"] == "crash") == 1
+    assert run4(Fake4Adapter(ag, FakeProbe4(ag), cp), cp) == 0
+    assert len(journal_done(cp)) == len(ag) - nb
+
+    # --skip honors the quarantine law
+    sp = tmp / "journal4_skip.jsonl"
+    skipped = f"v4/tail/ff71/s{NSEED - 1}"
+    assert run4(Fake4Adapter(ag, FakeProbe4(ag), sp, skip=(skipped,)), sp,
+                skip=(skipped,)) == 0
+    assert len(journal_done(sp)) == len(ag) - nb - 1, len(journal_done(sp))
+
+    # decay + CURE law (trip-3 supervisor law at runner level): a dead rig
+    # arms the fresh-poke control, auto-cures, gates 12/12, and STOPS LOUD
+    # when the cure fails
+    dp = tmp / "journal4_decay.jsonl"
+    assert run4(DeadDevice4(ag, FakeProbe4(ag), dp), dp) == 3
+    recs = [json.loads(l) for l in dp.read_text().splitlines()]
+    assert any(r["status"] == "cure-attempt" for r in recs), recs[-2:]
+    assert any(r["status"] == "cure-gate" and r["n"] < NSEED for r in recs)
+    assert any(r["status"] == "decay" for r in recs), recs[-2:]
+
+    # the cure RESUMES: a rig that revives at the ff70 cure completes the
+    # agenda (auto-cure at STOP + 12/12 resume gate, journal append-only)
+    gp = tmp / "journal4_cure.jsonl"
+    assert run4(CuredDevice4(ag, FakeProbe4(ag), gp), gp) == 0
+    recs = [json.loads(l) for l in gp.read_text().splitlines()]
+    gates = [r for r in recs if r["status"] == "cure-gate"]
+    assert gates and all(r["n"] == NSEED for r in gates), gates[:2]
+    assert sum(1 for r in recs if r["status"] == "cured") == len(gates)
+    assert len(journal_done(gp)) == len(ag) - nb
+
+    # BLOCKED rows fail LOUD at bench, never silently: journalized + not run
+    bp = tmp / "journal4_blocked.jsonl"
+    probe = {"id": "v4/tail/blocked-fixture/s0", "battery": "tail", "seed": 0,
+             "words": [0x0C03, 0xFFE0, 0xC1F4],   # st r7 -> bank 6 (HW store)
+             "read_off": 0x10, "read_words": 8,
+             "expected": simulate4([0x0C03, 0xFFE0, 0xC1F4], all_seeds[0],
+                                   0x10, 8),
+             "meta": {"expectation": V4_EXPECT["tail"],
+                      "battery_expect_q": V4_EXPECT["tail"],
+                      "model_role": "baseline", "model_expect": "fail",
+                      "pins": {}}}
+    banks = model_write_banks(probe["expected"])
+    assert banks & set(HW_STORE_BANKS), banks    # the fixture IS hw-targeted
+    probe["blocked"] = f"BLOCKED:hw-store-target {sorted(banks)}"
+    assert run4(Fake4Adapter([probe], FakeProbe4([probe]), bp), bp,
+                agenda=[probe]) == 0
+    recs = [json.loads(l) for l in bp.read_text().splitlines()]
+    assert any(r["status"] == "blocked" for r in recs), recs
+    assert not journal_done(bp), "BLOCKED rows are never `done`"
+
+    print(f"selftest4: {len(ag)} rows / {len(by_bat)} batteries certified — "
+          f"every row decodes/stages/predicts (dspref, 12 seeds), "
+          f"expectation metadata on every row, 0 truncation violations, "
+          f"agenda order per design §3, poison forms TAIL-only (E0E0 never; "
+          f"ff71 1 terminus agenda-LAST, 8f60 in-slot/0x8EE0/0xEE00 = "
+          f"{NSEED} each in the tail group), pinned model predictions "
+          f"asserted (#3/#6 decode, #7 pair writes, #4 0x001F abstain), "
+          f"recorded-falsifiable baselines RECORDED never asserted (#1, #2, "
+          f"#4 zlen, #5, tail), match/resume/report/crash-pause/--skip/"
+          f"decay-cure/12-12-gate-resume/BLOCKED-loud laws exercised")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
@@ -2083,13 +3364,19 @@ def main():
     ap.add_argument("--build3", action="store_true")
     ap.add_argument("--run3", action="store_true")
     ap.add_argument("--report3", action="store_true")
+    ap.add_argument("--selftest4", action="store_true")
+    ap.add_argument("--build4", action="store_true")
+    ap.add_argument("--run4", action="store_true")
+    ap.add_argument("--report4", action="store_true")
     ap.add_argument("--port", default="/dev/ttyACM0")
     ap.add_argument("--journal", type=Path, default=JOURNAL)
     ap.add_argument("--journal2", type=Path, default=JOURNAL2)
     ap.add_argument("--journal3", type=Path, default=JOURNAL3)
+    ap.add_argument("--journal4", type=Path, default=JOURNAL4)
     ap.add_argument("--out", type=Path, default=REPORT)
     ap.add_argument("--out2", type=Path, default=REPORT2)
     ap.add_argument("--out3", type=Path, default=REPORT3)
+    ap.add_argument("--out4", type=Path, default=REPORT4)
     ap.add_argument("--only", default="", help="battery filter, e.g. B1,B2 or 1,10")
     ap.add_argument("--skip", default="", help="quarantined probe ids")
     args = ap.parse_args()
@@ -2102,6 +3389,14 @@ def main():
     if args.selftest3:
         import tempfile
         sys.exit(selftest3(Path(tempfile.mkdtemp())))
+    if args.selftest4:
+        import tempfile
+        sys.exit(selftest4(Path(tempfile.mkdtemp())))
+    if args.build4:
+        ag = agenda4()
+        json.dump(ag, sys.stdout, indent=1)
+        print(f"\n# {len(ag)} v4 probes", file=sys.stderr)
+        return
     if args.build:
         ag = agenda()
         json.dump(ag, sys.stdout, indent=1)
@@ -2123,6 +3418,12 @@ def main():
         sys.exit(report2(args.journal2, args.out2))
     if args.report3:
         sys.exit(report3(args.journal3, args.out3))
+    if args.report4:
+        sys.exit(report4(args.journal4, args.out4))
+    if args.run4:
+        from probe_g9_5 import Mc101Probe
+        sys.exit(run4(Mc101Probe(args.port), args.journal4,
+                      only=args.only, skip=tuple(args.skip.split(","))))
     if args.run:
         from probe_g9_5 import Mc101Probe
         sys.exit(run(Mc101Probe(args.port), args.journal))
