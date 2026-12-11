@@ -831,3 +831,44 @@ transcribed by a quarantined claim that context says is false — ground
 truth is protected, the listing carries a refuted label: the gap register
 is where this is visible); (3) 0xa8's inert reading gets real offline
 support for the first time. Register regenerated with this evidence.
+
+## 15. Semantic context constrains the inferred op in seg 1458 (2026-12-12)
+
+Question: does the interpreted kernel (k1458_fx.rs) imply how the ONE
+inferred-floor op — `mac_p1wc3r r4, r5, #0@8:32, #0@4, r1` — must
+operate? Answer: yes, in three grades.
+
+1. **INERT is impossible (dataflow liveness, hard argument).** r4's
+   only writer in the segment is that op; r4 feeds the lane-B biquad
+   recursion (accumulated at line 11, used MULTIPLICATIVELY as
+   coefficient at line 12: `mac_p1 r4, r5, #0, r4`), seeds state slots
+   [0360..0368], and reaches stereo out [200b] (line 243). An op that
+   leaves r4 untouched leaves it undefined at first execution — the
+   pole-ful recursion propagates garbage into every lane-B state slot
+   forever. Vendor code cannot ship that. The k1458 G4 assumption
+   "inert" is REFUTED and the file now says so.
+2. **The law is CONSTRAINED by the mirror twin (structural).** The
+   instruction is the lane-B instance of the input-product stage whose
+   lane-A twin `mac_p1wc3 r0, r1, #0@2:32, #0@6, r5` decodes at a
+   MEASURED floor: dest = X·regcoef + Y_imm + C_imm (r0 = audioA·audioB,
+   stored [0352]). The mirror requires r4 = audioB·audioA (stored
+   [0360]) for the cascade structure to be coherent; commutativity of
+   the product is the testable implication.
+3. **The model run confirms the structure, weakly.** golden seg1458:
+   o0352 == o0360 on 65/65 samples — but the equality is DEGENERATE:
+   captured RAM carries zero immediates, so the model computes 0 on
+   every sample. Structural symmetry confirmed; rounding/quantization
+   of the product-sum NOT discriminable offline.
+
+Honesty classification: (1) is a context-consistency argument (the op
+cannot be inert IF the vendor program computes what the listing says
+it computes) — strong, but it lives on the listing's correctness; (2)
+is twin inference. Neither is device evidence: the ISA floor stays
+inferred. Consequences for the probe queue: **P6-MACNULL-WC3R gets a
+falsifiable expectation** — poke NONZERO X and regcoef, expect
+r4 = X·regcoef (+imm sum), full precision. Design constraint recorded:
+probes of seg-1458-family words at captured-RAM values are
+structurally vacuous (all-zero params); the probe must poked-load
+coefficients. mac_p1wc3r already has MEASURED-floor variants in other
+register combinations (non-quarantined): the family law is device-
+supported; only this slot combination's floor is soft.

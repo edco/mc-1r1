@@ -34,7 +34,20 @@
 //      program; flag/condition sequencing is scheduler-level, unmodeled;
 //   G3 channel mapping beyond lanes A/B (meta chan=5: 3 channels not
 //      visible in this segment's slot window);
-//   G4 the null-MAC line (P6 pending) is assumed INERT here.
+//   G4 the null-MAC line (mac_p1wc3r, inferred floor): INERTNESS IS
+//      REFUTED by dataflow (SURVEY-1 15) — r4 is that op's only writer
+//      in the segment, flows into the lane-B biquad recursion
+//      multiplicatively (line 12: mac_p1 r4, r5, #0, r4), seeds state
+//      slots [0360..0368], and reaches audio out [200b]; inert =>
+//      undefined r4 => permanent lane-B garbage, impossible for vendor
+//      code. Context CONSTRAINS the law: dest = X * regcoef + Y_imm +
+//      C_imm, the mirror of the measured lane-A twin (mac_p1wc3 r0 =
+//      r1*r5, same input stage, seeds [0352]). Model run: o0352 ==
+//      o0360 on 65/65 samples, degenerate (captured RAM zeros => both
+//      0) — symmetry confirmed, rounding law NOT discriminable
+//      offline. P6-MACNULL-WC3R must POKE NONZERO coefficients
+//      (captured-RAM probes of this segment are structurally vacuous).
+//      Rounding/quantization of the product-sum stays probe-bound.
 // Bit-exact replay stays on the program::Op machine; validation:
 // golden seg1458 (64 samples) via the Op kernel's parameters.
 
