@@ -1,0 +1,4283 @@
+0x612ca000 y Right (note)
+0x612ca010 Pitch1 Delay (note)
+0x612ca024 Pitch2 Delay (note)
+0x612ca038 Delay (note)
+0x612ca048 System Tempo (Dull)
+0x612ca05c Tremolo Speed (sync sw)
+0x612ca074 Delay 1 Time (sync sw)
+0x612ca08c Delay 2 Time (sync sw)
+0x612ca0a4 Delay 3 Time (sync sw)
+0x612ca0bc Delay 4 Time (sync sw)
+0x612ca0d4 M Delay Time (sync sw)
+0x612ca0ec S Delay Time (sync sw)
+0x612ca104 Rev Delay Time (sync sw)
+0x612ca120 AutoWah Rate (sync sw)
+0x612ca138 Tremolo Rate (sync sw)
+0x612ca150 Step Rate (sync sw)
+0x612ca164 Flanger Rate (sync sw)
+0x612ca17c Phaser Rate (sync sw)
+0x612ca194 Chorus Rate (sync sw)
+0x612ca1ac Rate (sync sw)
+0x612ca1bc Delay Center (sync sw)
+0x612ca1d4 Delay Left (sync sw)
+0x612ca1ec Delay Right (sync sw)
+0x612ca204 Pitch1 Delay (sync sw)
+0x612ca21c Pitch2 Delay (sync sw)
+0x612ca234 Delay (sync sw)
+0x612ca244 Tremolo Speed (Hz)
+0x612ca258 OFF
+0x612ca25c Length
+0x612ca263 Rate (Hz)
+0x612ca270 Impulse Rate (Hz)
+0x612ca284 AutoWah Rate (Hz)
+0x612ca298 Tremolo Rate (Hz)
+0x612ca2ac Step Rate (Hz)
+0x612ca2bc Flanger Rate (Hz)
+0x612ca2d0 Phaser Rate (Hz)
+0x612ca2e4 Chorus Rate (Hz)
+0x612ca2f8 Rate (Hz)
+0x612ca304 Band3 (1000Hz)
+0x612ca314 Band5 (2000Hz)
+0x612ca324 Band7 (4000Hz)
+0x612ca334 Band8 (8000Hz)
+0x612ca344 Band2 (500Hz)
+0x612ca354 Band6 (3150Hz)
+0x612ca364 Band1 (250Hz)
+0x612ca374 Band4 (1250Hz)
+0x612ca384 1/32
+0x612ca389 1/31
+0x612ca38e 1/30
+0x612ca393 1/29
+0x612ca398 1/28
+0x612ca39d 1/27
+0x612ca3a2 1/26
+0x612ca3a7 1/25
+0x612ca3ac 1/24
+0x612ca3b1 1/23
+0x612ca3b6 1/22
+0x612ca3bb 1/21
+0x612ca3c0 1/20
+0x612ca3c5 1/19
+0x612ca3ca 1/18
+0x612ca3cf 1/17
+0x612ca3d4 1/16
+0x612ca3d9 1/15
+0x612ca3de 1/14
+0x612ca3e3 1/13
+0x612ca3e8 1/12
+0x612ca3ed 1/11
+0x612ca3f2 1/10
+0x612ca3f7 1/9
+0x612ca3fb 1/8
+0x612ca3ff 1/7
+0x612ca403 1/6
+0x612ca407 1/5
+0x612ca40b 1/4
+0x612ca40f 1/3
+0x612ca413 1/2
+0x612ca417 OFF
+0x612ca478 -191
+0x612ca480 -8388608
+0x612ca48c 0.1
+0x612ca490 1.0
+0x612ca494 0.5
+0x612ca498 16.0
+0x612ca4a0 0.5
+0x612ca4a4 1.0
+0x612ca4a8 2.0
+0x612ca4ac 4.0
+0x612ca4b0 8.0
+0x612ca4b4 0.2
+0x612ca4b8 9.0
+0x612ca4bc 0.00
+0x612ca4c1 1.00
+0x612ca4c8 -1.00
+0x612ca4ce 1.00
+0x612ca4d4 0.05
+0x612ca4d9 1.00
+0x612ca4e0 -20000
+0x612ca4e7 20000
+0x612ca4f0 500
+0x612ca4f4 30000
+0x612ca4fc -1000
+0x612ca502 1000
+0x612ca508 SRV-2000
+0x612ca514 2000
+0x612ca519 25000
+0x612ca520 -100
+0x612ca525 100
+0x612ca52e 100
+0x612ca536 100
+0x612ca53e 100
+0x612ca544 Script 100
+0x612ca550 -100
+0x612ca555 +100
+0x612ca55e 200
+0x612ca564 -200
+0x612ca569 +200
+0x612ca570 OFF
+0x612ca594 Step 10
+0x612ca59c -10
+0x612ca5a0 +10
+0x612ca5a4 NAME10
+0x612ca5ac V_RSRV10
+0x612ca5b8 Multisample Name10
+0x612ca5cc Voice Reserve10
+0x612ca5dc LFO1 Step Curve10
+0x612ca5f0 LFO2 Step Curve10
+0x612ca604 LFO1 Step10
+0x612ca610 LFO2 Step10
+0x612ca61c Trunc Part Priority10
+0x612ca634 MFX Parameter {:}10
+0x612ca648 Reverb Parameter {:}10
+0x612ca660 Chorus Parameter {:}10
+0x612ca678 Organ OverDrive parameter {:}10
+0x612ca698 Organ Rotary parameter {:}10
+0x612ca6c0 -20
+0x612ca6c4 +20
+0x612ca6c8 -120
+0x612ca6cd 120
+0x612ca6d6 120
+0x612ca6dc SDD-320
+0x612ca6e4 A20
+0x612ca6e8 MFX Parameter {:}20
+0x612ca6fc Reverb Parameter {:}20
+0x612ca714 Chorus Parameter {:}20
+0x612ca72c Organ OverDrive parameter {:}20
+0x612ca74c Organ Rotary parameter {:}20
+0x612ca76c A30
+0x612ca770 MFX Parameter {:}30
+0x612ca784 Organ OverDrive parameter {:}30
+0x612ca7a4 Organ Rotary parameter {:}30
+0x612ca7c4 A40
+0x612ca7c8 -50
+0x612ca7d8 -50
+0x612ca7dc +50
+0x612ca7e3 250
+0x612ca7e8 Script 90
+0x612ca7f4 CTRL_SRC0
+0x612ca800 NAME0
+0x612ca808 V_RSRV0
+0x612ca810 DSP0_DT0_0
+0x612ca81c DSP1_DT0_0
+0x612ca828 DSP2_DT0_0
+0x612ca834 DSP3_DT0_0
+0x612ca840 DSP0_DT1_0
+0x612ca84c DSP1_DT1_0
+0x612ca858 DSP2_DT1_0
+0x612ca864 DSP3_DT1_0
+0x612ca870 TVF Env Level0
+0x612ca880 Pitch Env Level0
+0x612ca89c MFX CtrlSrc 1
+0x612ca8ac MCTL1 Destination 1
+0x612ca8c0 MCTL2 Destination 1
+0x612ca8d4 MCTL3 Destination 1
+0x612ca8e8 MCTL4 Destination 1
+0x612ca8fc MCTL1 Sens 1
+0x612ca90c MCTL2 Sens 1
+0x612ca91c MCTL3 Sens 1
+0x612ca92c MCTL4 Sens 1
+0x612ca93c MFX CtrlSens 1
+0x612ca94c CE-1
+0x612ca954 Receive Hold-1
+0x612ca964 Step 01
+0x612ca974 Step 11
+0x612ca97c -511
+0x612ca981 +511
+0x612ca988 NAME11
+0x612ca990 V_RSRV11
+0x612ca99c Multisample Name11
+0x612ca9b0 Voice Reserve11
+0x612ca9c0 LFO1 Step Curve11
+0x612ca9d4 LFO2 Step Curve11
+0x612ca9e8 LFO1 Step11
+0x612ca9f4 LFO2 Step11
+0x612caa00 Trunc Part Priority11
+0x612caa18 MFX Parameter {:}11
+0x612caa2c Reverb Parameter {:}11
+0x612caa44 Chorus Parameter {:}11
+0x612caa5c Organ OverDrive parameter {:}11
+0x612caa7c Organ Rotary parameter {:}11
+0x612caaa4 A21
+0x612caaa8 B21
+0x612caaac MFX Parameter {:}21
+0x612caac0 Organ OverDrive parameter {:}21
+0x612caae0 Organ Rotary parameter {:}21
+0x612cab00 OFF
+0x612cab58 A31
+0x612cab5c B31
+0x612cab60 MFX Parameter {:}31
+0x612cab74 Organ OverDrive parameter {:}31
+0x612cab94 Organ Rotary parameter {:}31
+0x612cabb4 A41
+0x612cabb8 B41
+0x612cabbc 1.5:1
+0x612cabc2 2:1
+0x612cabc6 4:1
+0x612cabca 100:1
+0x612cabd0 1:1
+0x612cabd4 2:1
+0x612cabd8 3:1
+0x612cabdc 4:1
+0x612cabe0 8:1
+0x612cabe4 16:1
+0x612cabe9 32:1
+0x612cabee INF:1
+0x612cabf4 1:1
+0x612cabf8 1.5:1
+0x612cabfe 2:1
+0x612cac02 4:1
+0x612cac06 16:1
+0x612cac0b INF:1
+0x612cac14 CTRL_SRC1
+0x612cac20 NAME1
+0x612cac2c V_RSRV1
+0x612cac34 Pad FX Wet GFX1
+0x612cac44 Step FX Wet GFX1
+0x612cac58 DSP0_DT0_1
+0x612cac64 DSP1_DT0_1
+0x612cac70 DSP2_DT0_1
+0x612cac7c DSP3_DT0_1
+0x612cac88 DSP0_DT1_1
+0x612cac94 DSP1_DT1_1
+0x612caca0 DSP2_DT1_1
+0x612cacac DSP3_DT1_1
+0x612cacb8 Control Source1
+0x612cacc8 Multisample Name1
+0x612cacdc TVA Env Time1
+0x612cacec TVF Env Time1
+0x612cacfc Pitch Env Time1
+0x612cad0c Voice Reserve1
+0x612cad1c LFO1 Step Curve1
+0x612cad30 LFO2 Step Curve1
+0x612cad44 TVA Env Level1
+0x612cad54 TVF Env Level1
+0x612cad64 Pitch Env Level1
+0x612cad78 Vowel1
+0x612cad80 SP Band Ctrl1
+0x612cad90 IFX Output Assign1
+0x612cada4 MFX CtrlAsgn1
+0x612cadb4 LFO1 Step1
+0x612cadc0 LFO2 Step1
+0x612cadcc Trunc Part Priority1
+0x612cade4 MFX Parameter {:}1
+0x612cadf8 Reverb Parameter {:}1
+0x612cae10 Chorus Parameter {:}1
+0x612cae28 Organ OverDrive parameter {:}1
+0x612cae48 Organ Rotary parameter {:}1
+0x612cae64 1/64T
+0x612cae6a 1/64
+0x612cae6f 1/32T
+0x612cae75 1/32
+0x612cae7a 1/16T
+0x612cae80 1/32.
+0x612cae86 1/16
+0x612cae8b 1/8T
+0x612cae90 1/16.
+0x612cae96 1/8
+0x612cae9a 1/4T
+0x612cae9f 1/8.
+0x612caea4 1/4
+0x612caea8 1/2T
+0x612caead 1/4.
+0x612caeb2 1/2
+0x612caeb9 1/2.
+0x612caed0 MFX CtrlSrc 2
+0x612caee0 MCTL1 Destination 2
+0x612caef4 MCTL2 Destination 2
+0x612caf08 MCTL3 Destination 2
+0x612caf1c MCTL4 Destination 2
+0x612caf30 MCTL1 Sens 2
+0x612caf40 MCTL2 Sens 2
+0x612caf50 MCTL3 Sens 2
+0x612caf60 MCTL4 Sens 2
+0x612caf70 MFX CtrlSens 2
+0x612caf80 Structure1-2
+0x612caf90 Step 02
+0x612caf98 Step 12
+0x612cafa0 NAME12
+0x612cafa8 V_RSRV12
+0x612cafb4 Multisample Name12
+0x612cafc8 Voice Reserve12
+0x612cafd8 LFO1 Step Curve12
+0x612cafec LFO2 Step Curve12
+0x612cb000 LFO1 Step12
+0x612cb00c LFO2 Step12
+0x612cb018 Trunc Part Priority12
+0x612cb030 MFX Parameter {:}12
+0x612cb044 Reverb Parameter {:}12
+0x612cb05c Chorus Parameter {:}12
+0x612cb074 Organ OverDrive parameter {:}12
+0x612cb094 Organ Rotary parameter {:}12
+0x612cb0b4 A22
+0x612cb0b8 B22
+0x612cb0bc MFX Parameter {:}22
+0x612cb0d0 Organ OverDrive parameter {:}22
+0x612cb0f0 Organ Rotary parameter {:}22
+0x612cb118 -32
+0x612cb120 A32
+0x612cb124 B32
+0x612cb128 MFX Parameter {:}32
+0x612cb13c Organ OverDrive parameter {:}32
+0x612cb15c Organ Rotary parameter {:}32
+0x612cb17c A42
+0x612cb180 B42
+0x612cb184 -72
+0x612cb188 +72
+0x612cb18e 192
+0x612cb194 CTRL_SRC2
+0x612cb1a0 OFF
+0x612cb1a4 SYNC
+0x612cb1a9 RING
+0x612cb1ae XMOD
+0x612cb1b3 XMOD2
+0x612cb1bc NAME2
+0x612cb1c8 SAW
+0x612cb1cc SQR
+0x612cb1d0 TRI
+0x612cb1d4 SIN
+0x612cb1d8 RAMP
+0x612cb1dd JUNO
+0x612cb1e2 TRI2
+0x612cb1e7 TRI3
+0x612cb1ec SIN2
+0x612cb1f4 MONO
+0x612cb1f9 POLY
+0x612cb1fe TONE
+0x612cb203 MONO2
+0x612cb20c V_RSRV2
+0x612cb214 TRI
+0x612cb218 SQR
+0x612cb21c SIN
+0x612cb220 SAW1
+0x612cb225 SAW2
+0x612cb22c Pad FX Wet GFX2
+0x612cb23c Step FX Wet GFX2
+0x612cb250 Control Source2
+0x612cb260 Multisample Name2
+0x612cb274 TVA Env Time2
+0x612cb284 TVF Env Time2
+0x612cb294 Pitch Env Time2
+0x612cb2a4 OFF
+0x612cb2a8 Type1
+0x612cb2ae Type2
+0x612cb2b4 Voice Reserve2
+0x612cb2c4 LFO1 Step Curve2
+0x612cb2d8 LFO2 Step Curve2
+0x612cb2ec TVA Env Level2
+0x612cb2fc TVF Env Level2
+0x612cb30c Pitch Env Level2
+0x612cb320 Vowel2
+0x612cb328 SP Band Ctrl2
+0x612cb338 IFX Output Assign2
+0x612cb34c MFX CtrlAsgn2
+0x612cb35c LFO1 Step2
+0x612cb368 LFO2 Step2
+0x612cb374 Trunc Part Priority2
+0x612cb38c MFX Parameter {:}2
+0x612cb3a0 Reverb Parameter {:}2
+0x612cb3b8 Chorus Parameter {:}2
+0x612cb3d0 Organ OverDrive parameter {:}2
+0x612cb3f0 Organ Rotary parameter {:}2
+0x612cb40c OFF
+0x612cb424 MFX CtrlSrc 3
+0x612cb434 MCTL1 Destination 3
+0x612cb448 MCTL2 Destination 3
+0x612cb45c MCTL3 Destination 3
+0x612cb470 MCTL4 Destination 3
+0x612cb484 MCTL1 Sens 3
+0x612cb494 MCTL2 Sens 3
+0x612cb4a4 MCTL3 Sens 3
+0x612cb4b4 MCTL4 Sens 3
+0x612cb4c4 MFX CtrlSens 3
+0x612cb4dc Step 03
+0x612cb4e4 Step 13
+0x612cb4ec NAME13
+0x612cb4f4 V_RSRV13
+0x612cb500 Multisample Name13
+0x612cb514 Voice Reserve13
+0x612cb524 LFO1 Step Curve13
+0x612cb538 LFO2 Step Curve13
+0x612cb54c LFO1 Step13
+0x612cb558 LFO2 Step13
+0x612cb564 Trunc Part Priority13
+0x612cb57c MFX Parameter {:}13
+0x612cb590 Reverb Parameter {:}13
+0x612cb5a8 Chorus Parameter {:}13
+0x612cb5c0 Organ OverDrive parameter {:}13
+0x612cb5e0 Organ Rotary parameter {:}13
+0x612cb602 1023
+0x612cb608 MFX Parameter {:}23
+0x612cb61c Organ OverDrive parameter {:}23
+0x612cb63c Organ Rotary parameter {:}23
+0x612cb65c A33
+0x612cb660 B33
+0x612cb664 A43
+0x612cb668 B43
+0x612cb674 -63
+0x612cb67c -64
+0x612cb684 -63
+0x612cb688 +63
+0x612cb68e 16383
+0x612cb69c CTRL_SRC3
+0x612cb6a8 NAME3
+0x612cb6b0 OFF
+0x612cb6b4 LPF
+0x612cb6b8 BPF
+0x612cb6bc HPF
+0x612cb6c0 PKG
+0x612cb6c4 LPF2
+0x612cb6c9 LPF3
+0x612cb6d4 LVL1
+0x612cb6d9 LVL2
+0x612cb6de LVL3
+0x612cb6e4 V_RSRV3
+0x612cb6ec Control Source3
+0x612cb6fc Multisample Name3
+0x612cb710 TVA Env Time3
+0x612cb720 TVF Env Time3
+0x612cb730 Pitch Env Time3
+0x612cb740 Voice Reserve3
+0x612cb750 LFO1 Step Curve3
+0x612cb764 LFO2 Step Curve3
+0x612cb778 TVA Env Level3
+0x612cb788 TVF Env Level3
+0x612cb798 Pitch Env Level3
+0x612cb7ac SP Band Ctrl3
+0x612cb7bc MFX CtrlAsgn3
+0x612cb7cc LFO1 Step3
+0x612cb7d8 LFO2 Step3
+0x612cb7e4 Trunc Part Priority3
+0x612cb7fc MFX Parameter {:}3
+0x612cb810 Reverb Parameter {:}3
+0x612cb828 Chorus Parameter {:}3
+0x612cb840 Organ OverDrive parameter {:}3
+0x612cb860 Organ Rotary parameter {:}3
+0x612cb87c 1/64T
+0x612cb882 1/64
+0x612cb887 1/32T
+0x612cb88d 1/32
+0x612cb892 1/16T
+0x612cb898 1/32.
+0x612cb89e 1/16
+0x612cb8a3 1/8T
+0x612cb8a8 1/16.
+0x612cb8ae 1/8
+0x612cb8b2 1/4T
+0x612cb8b7 1/8.
+0x612cb8bc 1/4
+0x612cb8c0 1/2T
+0x612cb8c5 1/4.
+0x612cb8ca 1/2
+0x612cb8d1 1/2.
+0x612cb8e4 OFF
+0x612cb8f4 MFX CtrlSrc 4
+0x612cb904 MCTL1 Destination 4
+0x612cb918 MCTL2 Destination 4
+0x612cb92c MCTL3 Destination 4
+0x612cb940 MCTL4 Destination 4
+0x612cb954 MCTL1 Sens 4
+0x612cb964 MCTL2 Sens 4
+0x612cb974 MCTL3 Sens 4
+0x612cb984 MCTL4 Sens 4
+0x612cb994 MFX CtrlSens 4
+0x612cb9ac 1+4
+0x612cb9b0 2+4
+0x612cb9b4 3+4
+0x612cb9b8 Structure3-4
+0x612cb9c8 OFF
+0x612cb9cc 1/16
+0x612cb9d1 1/8T
+0x612cb9d6 1/16.
+0x612cb9dc 1/8
+0x612cb9e0 1/4T
+0x612cb9e5 1/8.
+0x612cb9ea 1/4
+0x612cb9f0 Step 04
+0x612cb9f8 Step 14
+0x612cba00 NAME14
+0x612cba08 V_RSRV14
+0x612cba14 Multisample Name14
+0x612cba28 Voice Reserve14
+0x612cba38 LFO1 Step Curve14
+0x612cba4c LFO2 Step Curve14
+0x612cba60 LFO1 Step14
+0x612cba6c LFO2 Step14
+0x612cba78 Trunc Part Priority14
+0x612cba90 MFX Parameter {:}14
+0x612cbaa4 Reverb Parameter {:}14
+0x612cbabc Chorus Parameter {:}14
+0x612cbad4 Organ OverDrive parameter {:}14
+0x612cbaf4 Organ Rotary parameter {:}14
+0x612cbb1c -24
+0x612cbb24 -24
+0x612cbb28 +24
+0x612cbb2e 124
+0x612cbb34 MFX Parameter {:}24
+0x612cbb48 Organ OverDrive parameter {:}24
+0x612cbb68 Organ Rotary parameter {:}24
+0x612cbb88 A44
+0x612cbb8c B44
+0x612cbb98 NAME4
+0x612cbba4 OFF
+0x612cbba8 CC01
+0x612cbbad CC02
+0x612cbbb2 CC03
+0x612cbbb7 CC04
+0x612cbbbc CC05
+0x612cbbc1 CC06
+0x612cbbc6 CC07
+0x612cbbcb CC08
+0x612cbbd0 CC09
+0x612cbbd5 CC10
+0x612cbbda CC11
+0x612cbbdf CC12
+0x612cbbe4 CC13
+0x612cbbe9 CC14
+0x612cbbee CC15
+0x612cbbf3 CC16
+0x612cbbf8 CC17
+0x612cbbfd CC18
+0x612cbc02 CC19
+0x612cbc07 CC20
+0x612cbc0c CC21
+0x612cbc11 CC22
+0x612cbc16 CC23
+0x612cbc1b CC24
+0x612cbc20 CC25
+0x612cbc25 CC26
+0x612cbc2a CC27
+0x612cbc2f CC28
+0x612cbc34 CC29
+0x612cbc39 CC30
+0x612cbc3e CC31
+0x612cbc43 CC33
+0x612cbc48 CC34
+0x612cbc4d CC35
+0x612cbc52 CC36
+0x612cbc57 CC37
+0x612cbc5c CC38
+0x612cbc61 CC39
+0x612cbc66 CC40
+0x612cbc6b CC41
+0x612cbc70 CC42
+0x612cbc75 CC43
+0x612cbc7a CC44
+0x612cbc7f CC45
+0x612cbc84 CC46
+0x612cbc89 CC47
+0x612cbc8e CC48
+0x612cbc93 CC49
+0x612cbc98 CC50
+0x612cbc9d CC51
+0x612cbca2 CC52
+0x612cbca7 CC53
+0x612cbcac CC54
+0x612cbcb1 CC55
+0x612cbcb6 CC56
+0x612cbcbb CC57
+0x612cbcc0 CC58
+0x612cbcc5 CC59
+0x612cbcca CC60
+0x612cbccf CC61
+0x612cbcd4 CC62
+0x612cbcd9 CC63
+0x612cbcde CC64
+0x612cbce3 CC65
+0x612cbce8 CC66
+0x612cbced CC67
+0x612cbcf2 CC68
+0x612cbcf7 CC69
+0x612cbcfc CC70
+0x612cbd01 CC71
+0x612cbd06 CC72
+0x612cbd0b CC73
+0x612cbd10 CC74
+0x612cbd15 CC75
+0x612cbd1a CC76
+0x612cbd1f CC77
+0x612cbd24 CC78
+0x612cbd29 CC79
+0x612cbd2e CC80
+0x612cbd33 CC81
+0x612cbd38 CC82
+0x612cbd3d CC83
+0x612cbd42 CC84
+0x612cbd47 CC85
+0x612cbd4c CC86
+0x612cbd51 CC87
+0x612cbd56 CC88
+0x612cbd5b CC89
+0x612cbd60 CC90
+0x612cbd65 CC91
+0x612cbd6a CC92
+0x612cbd6f CC93
+0x612cbd74 CC94
+0x612cbd79 CC95
+0x612cbd7e BEND
+0x612cbd83 AFT
+0x612cbd87 SYS-CTRL1
+0x612cbd91 SYS-CTRL2
+0x612cbd9b SYS-CTRL3
+0x612cbda5 SYS-CTRL4
+0x612cbdb0 V_RSRV4
+0x612cbdb8 Control Source4
+0x612cbdc8 Multisample Name4
+0x612cbddc TVA Env Time4
+0x612cbdec TVF Env Time4
+0x612cbdfc Pitch Env Time4
+0x612cbe0c Voice Reserve4
+0x612cbe1c LFO1 Step Curve4
+0x612cbe30 LFO2 Step Curve4
+0x612cbe44 TVF Env Level4
+0x612cbe54 Pitch Env Level4
+0x612cbe68 SP Band Ctrl4
+0x612cbe78 MFX CtrlAsgn4
+0x612cbe88 LFO1 Step4
+0x612cbe94 LFO2 Step4
+0x612cbea0 Trunc Part Priority4
+0x612cbeb8 MFX Parameter {:}4
+0x612cbecc Reverb Parameter {:}4
+0x612cbee4 Chorus Parameter {:}4
+0x612cbefc Organ OverDrive parameter {:}4
+0x612cbf1c Organ Rotary parameter {:}4
+0x612cbf40 Step 05
+0x612cbf50 Step 15
+0x612cbf58 NAME15
+0x612cbf60 V_RSRV15
+0x612cbf6c Multisample Name15
+0x612cbf80 Voice Reserve15
+0x612cbf90 LFO1 Step Curve15
+0x612cbfa4 LFO2 Step Curve15
+0x612cbfb8 LFO1 Step15
+0x612cbfc4 LFO2 Step15
+0x612cbfd0 Trunc Part Priority15
+0x612cbfe8 MFX Parameter {:}15
+0x612cbffc Reverb Parameter {:}15
+0x612cc014 Chorus Parameter {:}15
+0x612cc02c Organ OverDrive parameter {:}15
+0x612cc04c Organ Rotary parameter {:}15
+0x612cc06c SBF-325
+0x612cc074 MFX Parameter {:}25
+0x612cc088 Organ OverDrive parameter {:}25
+0x612cc0a8 Organ Rotary parameter {:}25
+0x612cc0ca 65535
+0x612cc0d2 255
+0x612cc0d8 -255
+0x612cc0dd 255
+0x612cc0ec NAME5
+0x612cc0f4 V_RSRV5
+0x612cc0fc Multisample Name5
+0x612cc110 Voice Reserve5
+0x612cc120 LFO1 Step Curve5
+0x612cc134 LFO2 Step Curve5
+0x612cc148 SP Band Ctrl5
+0x612cc158 LFO1 Step5
+0x612cc164 LFO2 Step5
+0x612cc170 Trunc Part Priority5
+0x612cc188 MFX Parameter {:}5
+0x612cc19c Reverb Parameter {:}5
+0x612cc1b4 Chorus Parameter {:}5
+0x612cc1cc Organ OverDrive parameter {:}5
+0x612cc1ec Organ Rotary parameter {:}5
+0x612cc214 Step 06
+0x612cc21c OFF
+0x612cc248 Default
+0x612cc288 Step 16
+0x612cc290 1/1
+0x612cc294 1/2
+0x612cc298 1/3
+0x612cc29c 1/4
+0x612cc2a0 1/5
+0x612cc2a4 1/6
+0x612cc2a8 1/7
+0x612cc2ac 1/8
+0x612cc2b0 1/9
+0x612cc2b4 1/10
+0x612cc2b9 1/11
+0x612cc2be 1/12
+0x612cc2c3 1/13
+0x612cc2c8 1/14
+0x612cc2cd 1/15
+0x612cc2d2 1/16
+0x612cc2d8 Multisample Name16
+0x612cc2ec Voice Reserve16
+0x612cc2fc LFO1 Step Curve16
+0x612cc310 LFO2 Step Curve16
+0x612cc324 LFO1 Step16
+0x612cc330 LFO2 Step16
+0x612cc33c OFF
+0x612cc35b x10
+0x612cc35f x11
+0x612cc363 x12
+0x612cc367 x13
+0x612cc36b x14
+0x612cc36f x15
+0x612cc373 x16
+0x612cc378 Trunc Part Priority16
+0x612cc390 MFX Parameter {:}16
+0x612cc3a4 Reverb Parameter {:}16
+0x612cc3bc Chorus Parameter {:}16
+0x612cc3d4 Organ OverDrive parameter {:}16
+0x612cc3f4 Organ Rotary parameter {:}16
+0x612cc414 MFX Parameter {:}26
+0x612cc428 Organ OverDrive parameter {:}26
+0x612cc448 Organ Rotary parameter {:}26
+0x612cc478 NAME6
+0x612cc480 DRY
+0x612cc484 MFX
+0x612cc488 COMP1
+0x612cc48e COMP2
+0x612cc494 COMP3
+0x612cc49a COMP4
+0x612cc4a0 COMP5
+0x612cc4a6 COMP6
+0x612cc4ac V_RSRV6
+0x612cc4b4 Multisample Name6
+0x612cc4c8 Voice Reserve6
+0x612cc4d8 LFO1 Step Curve6
+0x612cc4ec LFO2 Step Curve6
+0x612cc500 SP Band Ctrl6
+0x612cc510 LFO1 Step6
+0x612cc51c LFO2 Step6
+0x612cc528 Trunc Part Priority6
+0x612cc540 MFX Parameter {:}6
+0x612cc554 Reverb Parameter {:}6
+0x612cc56c Chorus Parameter {:}6
+0x612cc584 Organ OverDrive parameter {:}6
+0x612cc5a4 Organ Rotary parameter {:}6
+0x612cc5c8 Step 07
+0x612cc5d2 8388607
+0x612cc5dc MFX Parameter {:}17
+0x612cc5f0 Reverb Parameter {:}17
+0x612cc608 Chorus Parameter {:}17
+0x612cc620 Organ OverDrive parameter {:}17
+0x612cc640 Organ Rotary parameter {:}17
+0x612cc662 127
+0x612cc668 OFF
+0x612cc66e 127
+0x612cc677 127
+0x612cc67e 127
+0x612cc684 -128
+0x612cc689 127
+0x612cc690 MFX Parameter {:}27
+0x612cc6a4 Organ OverDrive parameter {:}27
+0x612cc6c4 Organ Rotary parameter {:}27
+0x612cc6e6 2047
+0x612cc6ec NAME7
+0x612cc6f4 OFF
+0x612cc6f8 EXT IN L/R
+0x612cc703 EXT IN L
+0x612cc70c EXT IN R
+0x612cc715 RETURN L/R
+0x612cc720 RETURN L
+0x612cc729 RETURN R
+0x612cc732 PC IN L/R
+0x612cc73c PC IN L
+0x612cc744 PC IN R
+0x612cc74c TRACK1
+0x612cc753 TRACK2
+0x612cc75a TRACK3
+0x612cc761 TRACK4
+0x612cc768 TRACK5
+0x612cc76f TRACK6
+0x612cc776 TRACK7
+0x612cc780 V_RSRV7
+0x612cc788 Multisample Name7
+0x612cc79c Voice Reserve7
+0x612cc7ac LFO1 Step Curve7
+0x612cc7c0 LFO2 Step Curve7
+0x612cc7d4 LFO1 Step7
+0x612cc7e0 LFO2 Step7
+0x612cc7ec Trunc Part Priority7
+0x612cc804 MFX Parameter {:}7
+0x612cc818 Reverb Parameter {:}7
+0x612cc830 Chorus Parameter {:}7
+0x612cc848 Organ OverDrive parameter {:}7
+0x612cc868 Organ Rotary parameter {:}7
+0x612cc884 FREE
+0x612cc8b4 Step 08
+0x612cc8bc MFX Parameter {:}18
+0x612cc8d0 Reverb Parameter {:}18
+0x612cc8e8 Chorus Parameter {:}18
+0x612cc900 Organ OverDrive parameter {:}18
+0x612cc920 Organ Rotary parameter {:}18
+0x612cc942 128
+0x612cc948 MFX Parameter {:}28
+0x612cc95c Organ OverDrive parameter {:}28
+0x612cc97c Organ Rotary parameter {:}28
+0x612cc9a4 -48
+0x612cc9ac -48
+0x612cc9b0 +48
+0x612cc9b6 768
+0x612cc9be 32768
+0x612cc9c4 MAIN
+0x612cc9c9 IFX1
+0x612cc9ce IFX2
+0x612cc9d3 SUB1
+0x612cc9d8 SUB2
+0x612cc9dd SUB3
+0x612cc9e2 SUB4
+0x612cc9e7 SUB5
+0x612cc9ec SUB6
+0x612cc9f1 SUB7
+0x612cc9f6 SUB8
+0x612cc9fc DRY
+0x612cca00 MFX
+0x612cca04 MAIN
+0x612cca09 SUB1
+0x612cca0e SUB2
+0x612cca13 SUB3
+0x612cca18 SUB4
+0x612cca1d SUB5
+0x612cca22 SUB6
+0x612cca27 SUB7
+0x612cca2c SUB8
+0x612cca34 NAME8
+0x612cca3c V_RSRV8
+0x612cca44 Multisample Name8
+0x612cca58 Voice Reserve8
+0x612cca68 LFO1 Step Curve8
+0x612cca7c LFO2 Step Curve8
+0x612cca90 OFF
+0x612ccabb Random1
+0x612ccac3 Random2
+0x612ccacb Random3
+0x612ccad3 Random4
+0x612ccadb Random5
+0x612ccae3 Random6
+0x612ccaeb Random7
+0x612ccaf3 Random8
+0x612ccafc Default
+0x612ccb2b Random1
+0x612ccb33 Random2
+0x612ccb3b Random3
+0x612ccb43 Random4
+0x612ccb4b Random5
+0x612ccb53 Random6
+0x612ccb5b Random7
+0x612ccb63 Random8
+0x612ccb6c LFO1 Step8
+0x612ccb78 LFO2 Step8
+0x612ccb84 Trunc Part Priority8
+0x612ccb9c MFX Parameter {:}8
+0x612ccbb0 Reverb Parameter {:}8
+0x612ccbc8 Chorus Parameter {:}8
+0x612ccbe0 Organ OverDrive parameter {:}8
+0x612ccc00 Organ Rotary parameter {:}8
+0x612ccc34 Step 09
+0x612ccc3c MFX Parameter {:}19
+0x612ccc50 Reverb Parameter {:}19
+0x612ccc68 Chorus Parameter {:}19
+0x612ccc80 Organ OverDrive parameter {:}19
+0x612ccca0 Organ Rotary parameter {:}19
+0x612cccc0 MFX Parameter {:}29
+0x612cccd4 Organ OverDrive parameter {:}29
+0x612cccf4 Organ Rotary parameter {:}29
+0x612ccd26 9999
+0x612ccd2c NAME9
+0x612ccd34 TYPE1
+0x612ccd3a TYPE2
+0x612ccd40 TYPE3
+0x612ccd46 TYPE4
+0x612ccd4c TYPE5
+0x612ccd52 TYPE6
+0x612ccd58 TYPE7
+0x612ccd5e TYPE8
+0x612ccd64 TYPE9
+0x612ccd6c C-1
+0x612ccd74 V_RSRV9
+0x612ccd7c Multisample Name9
+0x612ccd90 Voice Reserve9
+0x612ccda0 LFO1 Step Curve9
+0x612ccdb4 LFO2 Step Curve9
+0x612ccdc8 LFO1 Step9
+0x612ccdd4 LFO2 Step9
+0x612ccde0 Trunc Part Priority9
+0x612ccdf8 MFX Parameter {:}9
+0x612cce0c Reverb Parameter {:}9
+0x612cce24 Chorus Parameter {:}9
+0x612cce3c Organ OverDrive parameter {:}9
+0x612cce5c Organ Rotary parameter {:}9
+0x612cce78 Part Scale Tune for A
+0x612cce90 R0.3
+0x612cce95 R1.0
+0x612cce9a R7.0
+0x612cce9f R15
+0x612ccea3 R22
+0x612ccea7 R26
+0x612cceab R32
+0x612cceaf R37
+0x612cceb3 H15
+0x612cceb7 H22
+0x612ccebb H26
+0x612ccebf H32
+0x612ccec3 H37
+0x612ccec7 P-B
+0x612ccecb P-A
+0x612cced0 CC_LFO_TVA
+0x612ccedc CAF_LFO_TVA
+0x612ccf0c Part Scale Tune for B
+0x612ccf24 THRU
+0x612ccf29 -12dB
+0x612ccf2f -24dB
+0x612ccf38 OFF
+0x612ccf3c -1dB
+0x612ccf41 -2dB
+0x612ccf46 -3dB
+0x612ccf4b -4dB
+0x612ccf50 -5dB
+0x612ccf55 -6dB
+0x612ccf5a -7dB
+0x612ccf5f -8dB
+0x612ccf64 -9dB
+0x612ccf69 -10dB
+0x612ccf6f -11dB
+0x612ccf75 -12dB
+0x612ccf7b -13dB
+0x612ccf81 -14dB
+0x612ccf87 -15dB
+0x612ccf8d -16dB
+0x612ccf93 -17dB
+0x612ccf99 -18dB
+0x612ccf9f -19dB
+0x612ccfa5 -20dB
+0x612ccfab -21dB
+0x612ccfb1 -22dB
+0x612ccfb7 -23dB
+0x612ccfbd -24dB
+0x612ccfc4 Part Scale Tune for C
+0x612ccfdc CUSTOM
+0x612ccfe3 EQUAL
+0x612ccfe9 JUST-MAJ
+0x612ccff2 JUST-MIN
+0x612ccffb PYTHAGORE
+0x612cd005 KIRNBERGE
+0x612cd00f MEANTONE
+0x612cd018 WERCKMEIS
+0x612cd022 ARABIC
+0x612cd02c MIDI_SRC
+0x612cd038 Part Scale Tune for D
+0x612cd050 Space-D
+0x612cd058 SN_INST_LOAD
+0x612cd068 INST_LOAD
+0x612cd074 MIDI
+0x612cd079 KBD
+0x612cd080 WMT1 Wave Group ID
+0x612cd094 WMT2 Wave Group ID
+0x612cd0a8 WMT3 Wave Group ID
+0x612cd0bc WMT4 Wave Group ID
+0x612cd0d0 Wave Group ID
+0x612cd0e0 Inst Group ID
+0x612cd0f0 EDIT_PRIVATE_WGID
+0x612cd104 Part Scale Tune for E
+0x612cd11c FORCE_GET_VOICE
+0x612cd12c CORE0_SYNC_MODE
+0x612cd13c SN_TRANS_MODE
+0x612cd14c 4-STAGE
+0x612cd154 8-STAGE
+0x612cd15c 12-STAGE
+0x612cd168 4-STAGE
+0x612cd170 8-STAGE
+0x612cd178 12-STAGE
+0x612cd181 16-STAGE
+0x612cd18a 20-STAGE
+0x612cd193 24-STAGE
+0x612cd19c PACKET
+0x612cd1a3 LARGE
+0x612cd1ac OFF
+0x612cd1b3 RANDOM
+0x612cd1ba CYCLE
+0x612cd1c0 MULTI
+0x612cd1c6 SINGLE
+0x612cd1d0 RATE
+0x612cd1d5 TIME
+0x612cd1dc MIC
+0x612cd1e0 LINE
+0x612cd1e8 FWD
+0x612cd1ec ONE-SHOT
+0x612cd1f5 REV
+0x612cd1f9 REV-ONE
+0x612cd245 TONE
+0x612cd36e 100
+0x612cd372 101
+0x612cd376 102
+0x612cd37a 103
+0x612cd37e 104
+0x612cd382 105
+0x612cd386 106
+0x612cd38a 107
+0x612cd38e 108
+0x612cd392 109
+0x612cd396 110
+0x612cd39a 111
+0x612cd39e 112
+0x612cd3a2 113
+0x612cd3a6 114
+0x612cd3aa 115
+0x612cd3ae 116
+0x612cd3b2 117
+0x612cd3b6 118
+0x612cd3ba 119
+0x612cd3be 120
+0x612cd3c2 121
+0x612cd3c6 122
+0x612cd3ca 123
+0x612cd3ce 124
+0x612cd3d2 125
+0x612cd3d6 126
+0x612cd3da 127
+0x612cd3de TONE
+0x612cd3e4 OFF
+0x612cd3eb TONE
+0x612cd3f0 RD-2000-TYPE
+0x612cd400 ASGN_THRE
+0x612cd40c OLDCASE
+0x612cd414 NEWCASE
+0x612cd41c AGING_INIT_PHASE
+0x612cd430 OFF
+0x612cd437 REVERSE
+0x612cd440 NORMAL
+0x612cd447 INVERSE
+0x612cd450 ROOM1
+0x612cd456 ROOM2
+0x612cd45c HALL1
+0x612cd462 HALL2
+0x612cd468 PLATE
+0x612cd470 SMALL ROOM
+0x612cd47b MEDIUM ROOM
+0x612cd487 LARGE ROOM
+0x612cd492 MEDIUM HALL
+0x612cd49e LARGE HALL
+0x612cd4a9 PLATE
+0x612cd4b0 FORCE_TRUNC_RATE
+0x612cd4c4 PITCH
+0x612cd4ca NOTE
+0x612cd4d0 MASTER
+0x612cd4d7 SLAVE
+0x612cd4e0 VK7 OVERDRIVE
+0x612cd4f0 Part Scale Tune for F
+0x612cd508 Total W/F
+0x612cd514 TVF
+0x612cd518 VCF
+0x612cd539 OFF
+0x612cd540 SOFT
+0x612cd545 HARD
+0x612cd54a NATURAL
+0x612cd552 OFF
+0x612cd558 CC_CUTOFF
+0x612cd564 CAF_CUTOFF
+0x612cd570 LPF/HPF
+0x612cd578 LPF
+0x612cd57c HPF
+0x612cd580 BPF
+0x612cd584 LPF
+0x612cd588 BPF
+0x612cd58c OFF
+0x612cd590 LPF
+0x612cd594 HPF
+0x612cd598 Pre HPF
+0x612cd5a0 Pre LPF
+0x612cd5a8 PreLoop LPF
+0x612cd5b4 Pre-LPF
+0x612cd5bc CC_LFO_TVF
+0x612cd5c8 CAF_LFO_TVF
+0x612cd5d4 Part Scale Tune for G
+0x612cd5ec OFF
+0x612cd5f0 LEVEL
+0x612cd5f6 PIT BEND
+0x612cd5ff RETRIG
+0x612cd608 THRU
+0x612cd60d LPF
+0x612cd611 HPF
+0x612cd615 BPF
+0x612cd619 PKG
+0x612cd620 LPF
+0x612cd624 BPF
+0x612cd628 HPF
+0x612cd62c NOTCH
+0x612cd634 LOW
+0x612cd638 MID
+0x612cd63c HIGH
+0x612cd644 LOW
+0x612cd648 MIDDLE
+0x612cd64f HIGH
+0x612cd654 LEGATO
+0x612cd65b SLASH
+0x612cd664 LFO1
+0x612cd669 LFO2
+0x612cd66e BOTH
+0x612cd674 MOD_DEPTH
+0x612cd685 I+II
+0x612cd68a JX I
+0x612cd68f JX II
+0x612cd698 CORE1_LOAD_QSPI
+0x612cd6a8 RHY_LOAD_QSPI
+0x612cd6b8 SMALL 1
+0x612cd6c0 SMALL 2
+0x612cd6c8 MIDDLE
+0x612cd6cf JC-120
+0x612cd6d6 BUILT-IN 1
+0x612cd6e1 BUILT-IN 2
+0x612cd6ec BUILT-IN 3
+0x612cd6f7 BUILT-IN 4
+0x612cd702 BUILT-IN 5
+0x612cd70d BG STACK 1
+0x612cd718 BG STACK 2
+0x612cd723 MS STACK 1
+0x612cd72e MS STACK 2
+0x612cd739 METAL STACK
+0x612cd745 2-STACK
+0x612cd74d 3-STACK
+0x612cd758 SMALL
+0x612cd75e BUILT-IN
+0x612cd767 2-STACK
+0x612cd76f 3-STACK
+0x612cd778 GATE
+0x612cd77d DUCK
+0x612cd784 WMT1 Wave Number L
+0x612cd798 WMT2 Wave Number L
+0x612cd7ac WMT3 Wave Number L
+0x612cd7c0 WMT4 Wave Number L
+0x612cd7d4 Wave Number L
+0x612cd7ea S+M
+0x612cd7ee S+L
+0x612cd7f2 M+L
+0x612cd7f6 S+M+L
+0x612cd7fc Osc Level DAC 0L
+0x612cd810 Osc Level DAC 1L
+0x612cd824 SERIAL
+0x612cd82b PARALLEL
+0x612cd834 CC_LEVEL
+0x612cd840 CAF_LEVEL
+0x612cd84c ANLG_INP_LEVEL
+0x612cd85c BT_INP_LEVEL
+0x612cd86c PLAY_LEVEL
+0x612cd878 LEVEL
+0x612cd880 LOWER
+0x612cd886 UPPER
+0x612cd88c LOWER&UPPER
+0x612cd898 ALL
+0x612cd89c MASTER
+0x612cd8a3 DULL
+0x612cd8a8 SINGLE
+0x612cd8af LIMITED
+0x612cd8b7 FULL
+0x612cd8bc TRUNC_VDSP_L
+0x612cd8cc T-SCREAM
+0x612cd8d8 SYSTEM
+0x612cd8df RHYTHM
+0x612cd8e8 OFF
+0x612cd8ef RANDOM
+0x612cd8f8 Meas
+0x612cd8fd BPM
+0x612cd904 Pri Meas/BPM
+0x612cd914 BPM
+0x612cd918 CC_NUM
+0x612cd920 REC_GAIN
+0x612cd92c NO-SUS
+0x612cd933 SUSTAIN
+0x612cd93c LINE
+0x612cd941 OLD
+0x612cd945 NEW
+0x612cd949 WURLY
+0x612cd94f TWIN
+0x612cd954 OFF
+0x612cd95c OFF
+0x612cd960 AUTO
+0x612cd968 OFF
+0x612cd96c READY
+0x612cd978 TUBE DISTORSION
+0x612cd988 OVERDRIVE
+0x612cd992 DISTORTION
+0x612cd9a0 DISTORTION
+0x612cd9af DOWN
+0x612cd9b4 MONAURAL
+0x612cd9bd STEREO
+0x612cd9c4 MONO
+0x612cd9c9 STEREO
+0x612cd9d0 ANLG_INP_STEREO
+0x612cd9e0 FL1
+0x612cd9e4 FL2
+0x612cd9e8 FL3
+0x612cd9ec CHO
+0x612cd9f0 INVERSE
+0x612cd9f8 SYNCHRO
+0x612cda00 STACK
+0x612cda06 LEGATO
+0x612cda10 NORMAL
+0x612cda17 LEGATO
+0x612cda20 2TAP
+0x612cda25 3TAP
+0x612cda2a 4TAP
+0x612cda30 SIN
+0x612cda34 TRI
+0x612cda38 SAW-UP
+0x612cda3f SAW-DW
+0x612cda46 SQR
+0x612cda4a RND
+0x612cda4e TRP
+0x612cda52 S&H
+0x612cda56 CHS
+0x612cda5a VSIN
+0x612cda5f STEP
+0x612cda64 INT
+0x612cda68 EXP
+0x612cda6c SAMP
+0x612cda74 INT
+0x612cda78 EXP
+0x612cda7c SAMP
+0x612cda81 MSAMP
+0x612cda88 TRI
+0x612cda8c SQR
+0x612cda90 SIN
+0x612cda94 SAW1
+0x612cda99 SAW2
+0x612cda9e TRP
+0x612cdab0 RTC_ITP
+0x612cdab8 DOWN
+0x612cdac0 PRESET
+0x612cdac7 USER
+0x612cdacc EXP
+0x612cdad0 M Mid1 Q
+0x612cdadc EQ Mid1 Q
+0x612cdae8 S Mid1 Q
+0x612cdaf4 Mid1 Q
+0x612cdafc M Mid2 Q
+0x612cdb08 S Mid2 Q
+0x612cdb14 Mid2 Q
+0x612cdb1c M Mid3 Q
+0x612cdb28 S Mid3 Q
+0x612cdb34 DrvPost3 Q
+0x612cdb40 EQ Mid Q
+0x612cdb4c EQ Hi Q
+0x612cdb54 Mid-Side EQ
+0x612cdb64 WMT1 Wave Number R
+0x612cdb78 WMT2 Wave Number R
+0x612cdb8c WMT3 Wave Number R
+0x612cdba0 WMT4 Wave Number R
+0x612cdbb4 Wave Number R
+0x612cdbc4 Pad FX Wet S/R
+0x612cdbd4 Step FX Wet S/R
+0x612cdbe4 Osc Level DAC 0R
+0x612cdbf8 Osc Level DAC 1R
+0x612cdc0c L64
+0x612cdc10 63R
+0x612cdc14 EXP
+0x612cdc18 LINEAR
+0x612cdc20 SRV-2000 NON-LINEAR
+0x612cdc34 TONE FATTENER
+0x612cdc44 LINEAR
+0x612cdc4b POWER
+0x612cdc54 PCMEX
+0x612cdc5a PCMR
+0x612cdc60 GUITAR AMP SIMULATOR
+0x612cdc78 DS-PH-SP-EN
+0x612cdc84 DS-PH-EN-SP
+0x612cdc90 DS-SP-PH-EN
+0x612cdc9c DS-SP-EN-PH
+0x612cdca8 DS-EN-PH-SP
+0x612cdcb4 DS-EN-SP-PH
+0x612cdcc0 PH-DS-SP-EN
+0x612cdccc PH-DS-EN-SP
+0x612cdcd8 PH-SP-DS-EN
+0x612cdce4 PH-SP-EN-DS
+0x612cdcf0 PH-EN-DS-SP
+0x612cdcfc PH-EN-SP-DS
+0x612cdd08 SP-DS-PH-EN
+0x612cdd14 SP-DS-EN-PH
+0x612cdd20 SP-PH-DS-EN
+0x612cdd2c SP-PH-EN-DS
+0x612cdd38 SP-EN-DS-PH
+0x612cdd44 SP-EN-PH-DS
+0x612cdd50 EN-DS-PH-SP
+0x612cdd5c EN-DS-SP-PH
+0x612cdd68 EN-PH-DS-SP
+0x612cdd74 EN-PH-SP-DS
+0x612cdd80 EN-SP-DS-PH
+0x612cdd8c EN-SP-PH-DS
+0x612cdd98 MUSICAL-NOTES
+0x612cdda8 MUSE
+0x612cddad MUSE_GS
+0x612cddb8 NORMAL
+0x612cddbf CROSS
+0x612cddc8 1/8
+0x612cddcc 1/16
+0x612cddd1 1/8T
+0x612cddd6 1/16T
+0x612cdddc 1/8
+0x612cdde0 1/16
+0x612cdde5 1/32
+0x612cddea 1/4T
+0x612cddef 1/8T
+0x612cddf4 1/16T
+0x612cddfc OFF
+0x612cde00 CC01
+0x612cde05 CC02
+0x612cde0a CC03
+0x612cde0f CC04
+0x612cde14 CC05
+0x612cde19 CC06
+0x612cde1e CC07
+0x612cde23 CC08
+0x612cde28 CC09
+0x612cde2d CC10
+0x612cde32 CC11
+0x612cde37 CC12
+0x612cde3c CC13
+0x612cde41 CC14
+0x612cde46 CC15
+0x612cde4b CC16
+0x612cde50 CC17
+0x612cde55 CC18
+0x612cde5a CC19
+0x612cde5f CC20
+0x612cde64 CC21
+0x612cde69 CC22
+0x612cde6e CC23
+0x612cde73 CC24
+0x612cde78 CC25
+0x612cde7d CC26
+0x612cde82 CC27
+0x612cde87 CC28
+0x612cde8c CC29
+0x612cde91 CC30
+0x612cde96 CC31
+0x612cde9b CC33
+0x612cdea0 CC34
+0x612cdea5 CC35
+0x612cdeaa CC36
+0x612cdeaf CC37
+0x612cdeb4 CC38
+0x612cdeb9 CC39
+0x612cdebe CC40
+0x612cdec3 CC41
+0x612cdec8 CC42
+0x612cdecd CC43
+0x612cded2 CC44
+0x612cded7 CC45
+0x612cdedc CC46
+0x612cdee1 CC47
+0x612cdee6 CC48
+0x612cdeeb CC49
+0x612cdef0 CC50
+0x612cdef5 CC51
+0x612cdefa CC52
+0x612cdeff CC53
+0x612cdf04 CC54
+0x612cdf09 CC55
+0x612cdf0e CC56
+0x612cdf13 CC57
+0x612cdf18 CC58
+0x612cdf1d CC59
+0x612cdf22 CC60
+0x612cdf27 CC61
+0x612cdf2c CC62
+0x612cdf31 CC63
+0x612cdf36 CC64
+0x612cdf3b CC65
+0x612cdf40 CC66
+0x612cdf45 CC67
+0x612cdf4a CC68
+0x612cdf4f CC69
+0x612cdf54 CC70
+0x612cdf59 CC71
+0x612cdf5e CC72
+0x612cdf63 CC73
+0x612cdf68 CC74
+0x612cdf6d CC75
+0x612cdf72 CC76
+0x612cdf77 CC77
+0x612cdf7c CC78
+0x612cdf81 CC79
+0x612cdf86 CC80
+0x612cdf8b CC81
+0x612cdf90 CC82
+0x612cdf95 CC83
+0x612cdf9a CC84
+0x612cdf9f CC85
+0x612cdfa4 CC86
+0x612cdfa9 CC87
+0x612cdfae CC88
+0x612cdfb3 CC89
+0x612cdfb8 CC90
+0x612cdfbd CC91
+0x612cdfc2 CC92
+0x612cdfc7 CC93
+0x612cdfcc CC94
+0x612cdfd1 CC95
+0x612cdfd6 BEND
+0x612cdfdb AFT
+0x612cdfe0 CC_PIT
+0x612cdfe8 CAF_PIT
+0x612cdff0 CC_LFO_PIT
+0x612cdffc CAF_LFO_PIT
+0x612ce008 OFF
+0x612ce00c AUTO
+0x612ce011 RESIDENT
+0x612ce01c STOP
+0x612ce021 START
+0x612ce028 SLOW
+0x612ce02d FAST
+0x612ce034 NORMAL
+0x612ce03b CATCH+LAST
+0x612ce048 MELLOW DRV
+0x612ce053 OVERDRIVE
+0x612ce05d CRY DRV
+0x612ce065 MELLOW DST
+0x612ce070 LIGHT DST
+0x612ce07a FAT DST
+0x612ce082 FUZZ DST
+0x612ce08c LAST
+0x612ce091 LOUDEST
+0x612ce09c NORMAL
+0x612ce0a3 TEST
+0x612ce0a8 ON-IN
+0x612ce0ae ON-OUT
+0x612ce0b5 OFF-IN
+0x612ce0bc OFF-OUT
+0x612ce0c4 OFF
+0x612ce0c8 EXT
+0x612ce0cf TRK1
+0x612ce0d4 TRK2
+0x612ce0d9 TRK3
+0x612ce0de TRK4
+0x612ce0e3 TRK5
+0x612ce0e8 TRK6
+0x612ce0ed TRK7
+0x612ce0f2 TRK8
+0x612ce0f7 MIXOUT
+0x612ce100 OFF
+0x612ce107 TRK1
+0x612ce10c TRK2
+0x612ce111 TRK3
+0x612ce116 TRK4
+0x612ce11b TRK5
+0x612ce120 TRK6
+0x612ce125 TRK7
+0x612ce12a TRK8
+0x612ce12f CHO
+0x612ce133 REV
+0x612ce137 GLITCHER
+0x612ce140 MIXOUT
+0x612ce148 INT
+0x612ce14c EXT
+0x612ce150 USB_MIDI_THRU
+0x612ce160 OFF
+0x612ce164 PCH
+0x612ce168 CUT
+0x612ce16c RES
+0x612ce170 LEV
+0x612ce174 PAN
+0x612ce178 CHO
+0x612ce17c REV
+0x612ce180 PIT-LFO1
+0x612ce189 PIT-LFO2
+0x612ce192 TVF-LFO1
+0x612ce19b TVF-LFO2
+0x612ce1a4 TVA-LFO1
+0x612ce1ad TVA-LFO2
+0x612ce1b6 PAN-LFO1
+0x612ce1bf PAN-LFO2
+0x612ce1c8 LFO1-RATE
+0x612ce1d2 LFO2-RATE
+0x612ce1dc PIT-ATK
+0x612ce1e4 PIT-DCY
+0x612ce1ec PIT-REL
+0x612ce1f4 TVF-ATK
+0x612ce1fc TVF-DCY
+0x612ce204 TVF-REL
+0x612ce20c TVA-ATK
+0x612ce214 TVA-DCY
+0x612ce21c TVA-REL
+0x612ce224 PMT
+0x612ce228 FXM
+0x612ce22c MFX-CTRL1
+0x612ce236 MFX-CTRL2
+0x612ce240 MFX-CTRL3
+0x612ce24a MFX-CTRL4
+0x612ce257 PWM
+0x612ce25b FAT
+0x612ce25f XMOD
+0x612ce264 LFO1_STEP
+0x612ce26e LFO2_STEP
+0x612ce278 SSAW-DETN
+0x612ce282 PIT_DEPTH
+0x612ce28c TVF-DEPTH
+0x612ce296 TVA-DEPTH
+0x612ce2a0 XMOD2
+0x612ce2a6 ATT
+0x612ce2aa RING-OSC1-LEV
+0x612ce2b8 RING-OSC2-LEV
+0x612ce2c6 XMOD-OSC1-LEV
+0x612ce2d4 XMOD-OSC2-LEV
+0x612ce2e4 ODD_LEV
+0x612ce2ec EVEN_LEV
+0x612ce2f8 OFF
+0x612ce2fc CC01
+0x612ce301 CC02
+0x612ce306 CC03
+0x612ce30b CC04
+0x612ce310 CC05
+0x612ce315 CC06
+0x612ce31a CC07
+0x612ce31f CC08
+0x612ce324 CC09
+0x612ce329 CC10
+0x612ce32e CC11
+0x612ce333 CC12
+0x612ce338 CC13
+0x612ce33d CC14
+0x612ce342 CC15
+0x612ce347 CC16
+0x612ce34c CC17
+0x612ce351 CC18
+0x612ce356 CC19
+0x612ce35b CC20
+0x612ce360 CC21
+0x612ce365 CC22
+0x612ce36a CC23
+0x612ce36f CC24
+0x612ce374 CC25
+0x612ce379 CC26
+0x612ce37e CC27
+0x612ce383 CC28
+0x612ce388 CC29
+0x612ce38d CC30
+0x612ce392 CC31
+0x612ce397 CC33
+0x612ce39c CC34
+0x612ce3a1 CC35
+0x612ce3a6 CC36
+0x612ce3ab CC37
+0x612ce3b0 CC38
+0x612ce3b5 CC39
+0x612ce3ba CC40
+0x612ce3bf CC41
+0x612ce3c4 CC42
+0x612ce3c9 CC43
+0x612ce3ce CC44
+0x612ce3d3 CC45
+0x612ce3d8 CC46
+0x612ce3dd CC47
+0x612ce3e2 CC48
+0x612ce3e7 CC49
+0x612ce3ec CC50
+0x612ce3f1 CC51
+0x612ce3f6 CC52
+0x612ce3fb CC53
+0x612ce400 CC54
+0x612ce405 CC55
+0x612ce40a CC56
+0x612ce40f CC57
+0x612ce414 CC58
+0x612ce419 CC59
+0x612ce41e CC60
+0x612ce423 CC61
+0x612ce428 CC62
+0x612ce42d CC63
+0x612ce432 CC64
+0x612ce437 CC65
+0x612ce43c CC66
+0x612ce441 CC67
+0x612ce446 CC68
+0x612ce44b CC69
+0x612ce450 CC70
+0x612ce455 CC71
+0x612ce45a CC72
+0x612ce45f CC73
+0x612ce464 CC74
+0x612ce469 CC75
+0x612ce46e CC76
+0x612ce473 CC77
+0x612ce478 CC78
+0x612ce47d CC79
+0x612ce482 CC80
+0x612ce487 CC81
+0x612ce48c CC82
+0x612ce491 CC83
+0x612ce496 CC84
+0x612ce49b CC85
+0x612ce4a0 CC86
+0x612ce4a5 CC87
+0x612ce4aa CC88
+0x612ce4af CC89
+0x612ce4b4 CC90
+0x612ce4b9 CC91
+0x612ce4be CC92
+0x612ce4c3 CC93
+0x612ce4c8 CC94
+0x612ce4cd CC95
+0x612ce4d2 BEND
+0x612ce4d7 AFT
+0x612ce4db SYS-CTRL1
+0x612ce4e5 SYS-CTRL2
+0x612ce4ef SYS-CTRL3
+0x612ce4f9 SYS-CTRL4
+0x612ce503 VELOCITY
+0x612ce50c KEYFOLLOW
+0x612ce516 TEMPO
+0x612ce51c LFO1
+0x612ce521 LFO2
+0x612ce526 PIT-ENV
+0x612ce52e TVF-ENV
+0x612ce536 TVA-ENV
+0x612ce540 NORM
+0x612ce545 INV
+0x612ce54c THRU
+0x612ce551 LPF
+0x612ce555 HPF
+0x612ce559 LSV
+0x612ce55d HSV
+0x612ce564 D100:0W
+0x612ce56c D0:100W
+0x612ce574 WIDE
+0x612ce579 MID
+0x612ce57d NARROW
+0x612ce584 TRK1 Cue SW
+0x612ce590 TRK2 Cue SW
+0x612ce59c TRK3 Cue SW
+0x612ce5a8 TRK4 Cue SW
+0x612ce5b4 TRK5 Cue SW
+0x612ce5c0 TRK6 Cue SW
+0x612ce5cc TRK7 Cue SW
+0x612ce5d8 TRK8 Cue SW
+0x612ce5e4 PC Cue SW
+0x612ce5f0 EXT Cue SW
+0x612ce5fc WAV Cue SW
+0x612ce608 Asgn Cue SW
+0x612ce614 Phones Cue SW
+0x612ce624 TRK1 Duck SW
+0x612ce634 TRK2 Duck SW
+0x612ce644 TRK3 Duck SW
+0x612ce654 TRK4 Duck SW
+0x612ce664 TRK5 Duck SW
+0x612ce674 TRK6 Duck SW
+0x612ce684 TRK7 Duck SW
+0x612ce694 TRK8 Duck SW
+0x612ce6a4 TRK1 Asgn SW
+0x612ce6b4 TRK2 Asgn SW
+0x612ce6c4 TRK3 Asgn SW
+0x612ce6d4 TRK4 Asgn SW
+0x612ce6e4 TRK5 Asgn SW
+0x612ce6f4 TRK6 Asgn SW
+0x612ce704 TRK7 Asgn SW
+0x612ce714 TRK8 Asgn SW
+0x612ce724 Gltcr SW
+0x612ce730 Bridger SW
+0x612ce73c CORE0_F8_SW
+0x612ce748 VA_AA_SW
+0x612ce754 AAF_SW
+0x612ce75c TUNE_RETRIG_SW
+0x612ce76c OSCTYPE_RETRIG_SW
+0x612ce780 WAVE_RETRIG_SW
+0x612ce790 OSCFORM_RETRIG_SW
+0x612ce7a4 UNISON_RETRIG_SW
+0x612ce7b8 FILTER_RETRIG_SW
+0x612ce7cc STRUCT_RETRIG_SW
+0x612ce7e0 LFOENV_RETRIG_SW
+0x612ce7f4 CORE0_METRO_SW
+0x612ce804 RHY_ASGN_AUTO_SW
+0x612ce818 BT_INP_SW
+0x612ce824 AGING_TIMER_SW
+0x612ce834 SYNC_START_SW
+0x612ce844 ANLG_INPUT_SW
+0x612ce854 PHONES+MIXOUT
+0x612ce862 PHONES
+0x612ce869 ASSIGN
+0x612ce870 PRE T-FX
+0x612ce879 POST T-FX
+0x612ce884 DRY
+0x612ce888 MFX
+0x612ce88c Pre TFX
+0x612ce894 Post TFX
+0x612ce8a0 VK7 VINTAGE
+0x612ce8ac VOX
+0x612ce8b0 NORMAL
+0x612ce8b7 HOLD
+0x612ce8bc KEYOFF-NORMAL
+0x612ce8ca KEYOFF-DECAY
+0x612ce8d8 ROOM1
+0x612ce8de ROOM2
+0x612ce8e4 ROOM3
+0x612ce8ea HALL1
+0x612ce8f0 HALL2
+0x612ce8f6 PLATE
+0x612ce8fc DELAY
+0x612ce902 PAN-DELAY
+0x612ce90c OFF
+0x612ce913 INST_ONLY
+0x612ce920 MONO
+0x612ce925 POLY
+0x612ce92c OLDCASE
+0x612ce934 NEWCASE
+0x612ce93c WURLY
+0x612ce944 OLDCASE MONO
+0x612ce951 OLDCASE STEREO
+0x612ce960 NEWCASE
+0x612ce968 DYNO
+0x612ce96d WURLY
+0x612ce974 JC-120
+0x612ce97b CLEAN TWIN
+0x612ce986 MATCH DRIVE
+0x612ce992 BG LEAD
+0x612ce99a MS1959I
+0x612ce9a2 MS1959II
+0x612ce9ab MS1959I+II
+0x612ce9b6 SLDN LEAD
+0x612ce9c0 METAL 5150
+0x612ce9cb METAL LEAD
+0x612ce9d6 OD-1
+0x612ce9db OD-2 TURBO
+0x612ce9e6 DISTORTION
+0x612ce9f1 FUZZ
+0x612ce9fa 200
+0x612ce9fe [%]
+0x612cea04 -400
+0x612cea09 400
+0x612cea0d [%]
+0x612cea16 400
+0x612cea1a [%]
+0x612cea20 -98
+0x612cea24 +98
+0x612cea28 [%]
+0x612cea31 [%]
+0x612cea38 -36
+0x612cea3c -35
+0x612cea40 -34
+0x612cea44 -33
+0x612cea48 -32
+0x612cea4c -31
+0x612cea50 -30
+0x612cea54 -29
+0x612cea58 -28
+0x612cea5c -27
+0x612cea60 -26
+0x612cea64 -25
+0x612cea68 -24
+0x612cea6c -23
+0x612cea70 -22
+0x612cea74 -21
+0x612cea78 -20
+0x612cea7c -19
+0x612cea80 -18
+0x612cea84 -17
+0x612cea88 -16
+0x612cea8c -15
+0x612cea90 -14
+0x612cea94 -13
+0x612cea98 -12
+0x612cea9c -11
+0x612ceaa0 -10
+0x612ceac1 [dB]
+0x612ceac8 -60
+0x612ceace [dB]
+0x612cead4 -60.0
+0x612ceada 0.0
+0x612ceade [dB]
+0x612ceae4 -48.0
+0x612ceaea +12.0
+0x612ceaf0 [dB]
+0x612ceaf8 -24.0
+0x612ceafe +24.0
+0x612ceb04 [dB]
+0x612ceb0c 0.0
+0x612ceb10 48.0
+0x612ceb15 [dB]
+0x612ceb1c -80.0
+0x612ceb22 0.00
+0x612ceb27 [dB]
+0x612ceb2c -12.00
+0x612ceb33 +12.00
+0x612ceb3a [dB]
+0x612ceb45 [dB]
+0x612ceb4c -12
+0x612ceb53 [dB]
+0x612ceb58 -24
+0x612ceb5f [dB]
+0x612ceb64 -18
+0x612ceb68 -12
+0x612ceb74 +12
+0x612ceb78 [dB]
+0x612ceb85 +12
+0x612ceb89 [dB]
+0x612ceb92 +12
+0x612ceb96 [dB]
+0x612ceb9c -24
+0x612ceba0 +12
+0x612ceba4 [dB]
+0x612cebac -60
+0x612cebb3 [dB]
+0x612cebba +24
+0x612cebbe [dB]
+0x612cebc4 -15
+0x612cebc8 +15
+0x612cebcc [dB]
+0x612cebd4 -12
+0x612cebd8 -24
+0x612cebdc -36
+0x612cebe0 [dB]
+0x612cebea +18
+0x612cebee [dB]
+0x612cebf7 127
+0x612cebfb [ASCII]
+0x612cec04 -24.0
+0x612cec0a +24.0
+0x612cec10 [EQGAIN]
+0x612cec1f 16000
+0x612cec25 [EQFREQ]
+0x612cec30 0.5
+0x612cec34 16.0
+0x612cec39 [EQQ]
+0x612cec40 -16777216
+0x612cec4a +166777215
+0x612cec55 [HEX]
+0x612cec5e 7200
+0x612cec63 [sec]
+0x612cec6c 0.1
+0x612cec73 [sec]
+0x612cec7c 0.3
+0x612cec83 [sec]
+0x612cec8c 0.0
+0x612cec90 0.1
+0x612cec94 0.2
+0x612cec98 0.3
+0x612cec9c 0.4
+0x612ceca0 0.5
+0x612ceca4 0.6
+0x612ceca8 0.7
+0x612cecac 0.8
+0x612cecb0 0.9
+0x612cecb4 1.0
+0x612cecb8 1.1
+0x612cecbc 1.2
+0x612cecc0 1.3
+0x612cecc4 1.4
+0x612cecc8 1.5
+0x612ceccc 1.6
+0x612cecd0 1.7
+0x612cecd4 1.8
+0x612cecd8 1.9
+0x612cecdc 2.0
+0x612cece0 2.1
+0x612cece4 2.2
+0x612cece8 2.3
+0x612cecec 2.4
+0x612cecf0 2.5
+0x612cecf4 2.6
+0x612cecf8 2.7
+0x612cecfc 2.8
+0x612ced00 2.9
+0x612ced04 3.0
+0x612ced08 3.1
+0x612ced0c 3.2
+0x612ced10 3.3
+0x612ced14 3.4
+0x612ced18 3.5
+0x612ced1c 3.6
+0x612ced20 3.7
+0x612ced24 3.8
+0x612ced28 3.9
+0x612ced2c 4.0
+0x612ced30 4.1
+0x612ced34 4.2
+0x612ced38 4.3
+0x612ced3c 4.4
+0x612ced40 4.5
+0x612ced44 4.6
+0x612ced48 4.7
+0x612ced4c 4.8
+0x612ced50 4.9
+0x612ced54 5.0
+0x612ced58 5.5
+0x612ced5c 6.0
+0x612ced60 6.5
+0x612ced64 7.0
+0x612ced68 7.5
+0x612ced6c 8.0
+0x612ced70 8.5
+0x612ced74 9.0
+0x612ced78 9.5
+0x612ced7c 10.0
+0x612ced81 11.0
+0x612ced86 12.0
+0x612ced8b 13.0
+0x612ced90 14.0
+0x612ced95 15.0
+0x612ced9a 16.0
+0x612ced9f 17.0
+0x612ceda4 18.0
+0x612ceda9 19.0
+0x612cedae 20.0
+0x612cedb3 21.0
+0x612cedb8 22.0
+0x612cedbd 23.0
+0x612cedc2 24.0
+0x612cedc7 25.0
+0x612cedcc 26.0
+0x612cedd1 27.0
+0x612cedd6 28.0
+0x612ceddb 29.0
+0x612cede0 30.0
+0x612cede5 31.0
+0x612cedea 32.0
+0x612cedef 33.0
+0x612cedf4 34.0
+0x612cedf9 35.0
+0x612cedfe 36.0
+0x612cee03 37.0
+0x612cee08 38.0
+0x612cee0d 39.0
+0x612cee12 40.0
+0x612cee17 41.0
+0x612cee1c 42.0
+0x612cee21 43.0
+0x612cee26 44.0
+0x612cee2b 45.0
+0x612cee30 46.0
+0x612cee35 47.0
+0x612cee3a 48.0
+0x612cee3f 49.0
+0x612cee44 50.0
+0x612cee49 52.0
+0x612cee4e 54.0
+0x612cee53 56.0
+0x612cee58 58.0
+0x612cee5d 60.0
+0x612cee62 62.0
+0x612cee67 64.0
+0x612cee6c 66.0
+0x612cee71 68.0
+0x612cee76 70.0
+0x612cee7b 72.0
+0x612cee80 74.0
+0x612cee85 76.0
+0x612cee8a 78.0
+0x612cee8f 80.0
+0x612cee94 82.0
+0x612cee99 84.0
+0x612cee9e 86.0
+0x612ceea3 88.0
+0x612ceea8 90.0
+0x612ceead 92.0
+0x612ceeb2 94.0
+0x612ceeb7 96.0
+0x612ceebc 98.0
+0x612ceec1 100.0
+0x612ceec7 [msec]
+0x612ceed2 100
+0x612ceed6 [msec]
+0x612ceee2 1300
+0x612ceee7 [msec]
+0x612ceef2 2600
+0x612ceef7 [msec]
+0x612cef02 120
+0x612cef06 [msec]
+0x612cef13 450
+0x612cef17 [msec]
+0x612cef22 160
+0x612cef26 [msec]
+0x612cef30 OFF
+0x612cef3d 128
+0x612cef41 [sample]
+0x612cef4c -48
+0x612cef50 +48
+0x612cef54 [semitone]
+0x612cef62 180
+0x612cef66 [deg]
+0x612cef6c -24
+0x612cef70 +12
+0x612cef74 [semi]
+0x612cef7c 0.1
+0x612cef80 99.0
+0x612cef85 [s]
+0x612cef8c -0.9
+0x612cef91 99.0
+0x612cef96 [s]
+0x612cef9f 1000
+0x612cefa4 [ms]
+0x612cefae 1000
+0x612cefb3 [ms]
+0x612cefb8 0.0
+0x612cefbc 0.1
+0x612cefc0 0.2
+0x612cefc4 0.3
+0x612cefc8 0.4
+0x612cefcc 0.5
+0x612cefd0 0.6
+0x612cefd4 0.7
+0x612cefd8 0.8
+0x612cefdc 0.9
+0x612cefe0 1.0
+0x612cefe4 1.1
+0x612cefe8 1.2
+0x612cefec 1.3
+0x612ceff0 1.4
+0x612ceff4 1.5
+0x612ceff8 1.6
+0x612ceffc 1.7
+0x612cf000 1.8
+0x612cf004 1.9
+0x612cf008 2.0
+0x612cf00c 2.1
+0x612cf010 2.2
+0x612cf014 2.3
+0x612cf018 2.4
+0x612cf01c 2.5
+0x612cf020 2.6
+0x612cf024 2.7
+0x612cf028 2.8
+0x612cf02c 2.9
+0x612cf030 3.0
+0x612cf034 3.1
+0x612cf038 3.2
+0x612cf03c 3.3
+0x612cf040 3.4
+0x612cf044 3.5
+0x612cf048 3.6
+0x612cf04c 3.7
+0x612cf050 3.8
+0x612cf054 3.9
+0x612cf058 4.0
+0x612cf05c 4.1
+0x612cf060 4.2
+0x612cf064 4.3
+0x612cf068 4.4
+0x612cf06c 4.5
+0x612cf070 4.6
+0x612cf074 4.7
+0x612cf078 4.8
+0x612cf07c 4.9
+0x612cf080 5.0
+0x612cf084 5.5
+0x612cf088 6.0
+0x612cf08c 6.5
+0x612cf090 7.0
+0x612cf094 7.5
+0x612cf098 8.0
+0x612cf09c 8.5
+0x612cf0a0 9.0
+0x612cf0a4 9.5
+0x612cf16b 100
+0x612cf16f [ms]
+0x612cf174 0.1
+0x612cf298 100
+0x612cf29c [ms]
+0x612cf2a8 [ms]
+0x612cf2b0 -12
+0x612cf2b4 -18
+0x612cf2b8 -24
+0x612cf2bc [dB/Oct]
+0x612cf2c8 -1000
+0x612cf2ce 1000
+0x612cf2d3 [deci-cent]
+0x612cf2e0 -50.0
+0x612cf2e6 50.0
+0x612cf2eb [cent]
+0x612cf2f4 -100
+0x612cf2f9 +100
+0x612cf2fe [cent]
+0x612cf30a 1200
+0x612cf30f [cent]
+0x612cf31a 10800
+0x612cf320 [cent]
+0x612cf328 -50
+0x612cf32f [cent]
+0x612cf338 -50
+0x612cf33c +50
+0x612cf340 [cent]
+0x612cf348 0.1
+0x612cf34c 10.0
+0x612cf351 [Hz]
+0x612cf358 0.05
+0x612cf35d 10.00
+0x612cf363 [Hz]
+0x612cf368 0.10
+0x612cf36d 20.00
+0x612cf373 [Hz]
+0x612cf378 0.02
+0x612cf37d 0.03
+0x612cf382 0.04
+0x612cf387 0.06
+0x612cf38c 0.08
+0x612cf391 0.10
+0x612cf396 0.12
+0x612cf39b 0.14
+0x612cf3a0 0.16
+0x612cf3a5 0.18
+0x612cf3aa 0.20
+0x612cf3af 0.22
+0x612cf3b4 0.24
+0x612cf3b9 0.26
+0x612cf3be 0.28
+0x612cf3c3 0.30
+0x612cf3c8 0.32
+0x612cf3cd 0.34
+0x612cf3d2 0.36
+0x612cf3d7 0.38
+0x612cf3dc 0.40
+0x612cf3e1 0.42
+0x612cf3e6 0.44
+0x612cf3eb 0.46
+0x612cf3f0 0.48
+0x612cf3f5 0.50
+0x612cf3fa 0.52
+0x612cf3ff 0.54
+0x612cf404 0.56
+0x612cf409 0.58
+0x612cf40e 0.60
+0x612cf413 0.62
+0x612cf418 0.64
+0x612cf41d 0.66
+0x612cf422 0.68
+0x612cf427 0.70
+0x612cf42c 0.72
+0x612cf431 0.74
+0x612cf436 0.76
+0x612cf43b 0.78
+0x612cf440 0.80
+0x612cf445 0.82
+0x612cf44a 0.84
+0x612cf44f 0.86
+0x612cf454 0.88
+0x612cf459 0.90
+0x612cf45e 0.92
+0x612cf463 0.94
+0x612cf468 0.96
+0x612cf46d 0.98
+0x612cf472 1.00
+0x612cf477 1.04
+0x612cf47c 1.08
+0x612cf481 1.12
+0x612cf486 1.16
+0x612cf48b 1.20
+0x612cf490 1.24
+0x612cf495 1.28
+0x612cf49a 1.32
+0x612cf49f 1.36
+0x612cf4a4 1.40
+0x612cf4a9 1.44
+0x612cf4ae 1.48
+0x612cf4b3 1.52
+0x612cf4b8 1.56
+0x612cf4bd 1.60
+0x612cf4c2 1.64
+0x612cf4c7 1.68
+0x612cf4cc 1.72
+0x612cf4d1 1.76
+0x612cf4d6 1.80
+0x612cf4db 1.84
+0x612cf4e0 1.88
+0x612cf4e5 1.92
+0x612cf4ea 1.96
+0x612cf4ef 2.00
+0x612cf4f4 2.04
+0x612cf4f9 2.08
+0x612cf4fe 2.12
+0x612cf503 2.16
+0x612cf508 2.20
+0x612cf50d 2.24
+0x612cf512 2.28
+0x612cf517 2.32
+0x612cf51c 2.36
+0x612cf521 2.40
+0x612cf526 2.50
+0x612cf52b 2.60
+0x612cf530 2.70
+0x612cf535 2.80
+0x612cf53a 2.90
+0x612cf53f 3.00
+0x612cf544 3.10
+0x612cf549 3.20
+0x612cf54e 3.30
+0x612cf553 3.40
+0x612cf558 3.50
+0x612cf55d 3.60
+0x612cf562 3.70
+0x612cf567 3.80
+0x612cf56c 3.90
+0x612cf571 4.00
+0x612cf576 4.10
+0x612cf57b 4.20
+0x612cf580 4.30
+0x612cf585 4.40
+0x612cf58a 4.50
+0x612cf58f 4.60
+0x612cf594 4.70
+0x612cf599 4.80
+0x612cf59e 4.90
+0x612cf5a3 5.00
+0x612cf5a8 [Hz]
+0x612cf5b0 3000
+0x612cf5b5 10000
+0x612cf5bb [Hz]
+0x612cf5c9 100
+0x612cf5cd 125
+0x612cf5d1 160
+0x612cf5d5 200
+0x612cf5d9 250
+0x612cf5dd 320
+0x612cf5e1 400
+0x612cf5e5 500
+0x612cf5e9 640
+0x612cf5ed 800
+0x612cf5f1 1000
+0x612cf5f6 1250
+0x612cf5fb 1600
+0x612cf600 2000
+0x612cf605 2500
+0x612cf60a 3200
+0x612cf60f 4000
+0x612cf614 [Hz]
+0x612cf61f 4000
+0x612cf624 [Hz]
+0x612cf62c 2000
+0x612cf631 5000
+0x612cf636 [Hz]
+0x612cf63c BYPASS
+0x612cf65b 100
+0x612cf65f 125
+0x612cf663 160
+0x612cf667 200
+0x612cf66b 250
+0x612cf66f 315
+0x612cf673 400
+0x612cf677 500
+0x612cf67b 630
+0x612cf67f 800
+0x612cf683 1000
+0x612cf688 1250
+0x612cf68d 1600
+0x612cf692 2000
+0x612cf697 2500
+0x612cf69c 3150
+0x612cf6a1 4000
+0x612cf6a6 5000
+0x612cf6ab 6300
+0x612cf6b0 8000
+0x612cf6b5 10000
+0x612cf6bb 12500
+0x612cf6c1 15000
+0x612cf6c7 [Hz]
+0x612cf6cc 2000
+0x612cf6d1 2500
+0x612cf6d6 3150
+0x612cf6db 4000
+0x612cf6e0 5000
+0x612cf6e5 6300
+0x612cf6ea 8000
+0x612cf6ef 10000
+0x612cf6f5 12500
+0x612cf6fb 16000
+0x612cf701 [Hz]
+0x612cf70b 16000
+0x612cf711 [Hz]
+0x612cf71b 16000
+0x612cf721 [Hz]
+0x612cf728 200
+0x612cf72c 250
+0x612cf730 315
+0x612cf734 400
+0x612cf738 500
+0x612cf73c 630
+0x612cf740 800
+0x612cf744 1000
+0x612cf749 1250
+0x612cf74e 1600
+0x612cf753 2000
+0x612cf758 2500
+0x612cf75d 3150
+0x612cf762 4000
+0x612cf767 5000
+0x612cf76c 6300
+0x612cf771 8000
+0x612cf776 [Hz]
+0x612cf791 100
+0x612cf795 125
+0x612cf799 160
+0x612cf79d 200
+0x612cf7a1 250
+0x612cf7a5 315
+0x612cf7a9 400
+0x612cf7ad [Hz]
+0x612cf7b4 4000
+0x612cf7b9 5000
+0x612cf7be 6400
+0x612cf7c3 8000
+0x612cf7c8 10000
+0x612cf7ce 12500
+0x612cf7d4 [Hz]
+0x612cf7ee 100
+0x612cf7f2 112
+0x612cf7f6 125
+0x612cf7fa [Hz]
+0x612cf818 100
+0x612cf81c 125
+0x612cf820 160
+0x612cf824 200
+0x612cf828 250
+0x612cf82c 315
+0x612cf830 400
+0x612cf834 500
+0x612cf838 630
+0x612cf83c 800
+0x612cf840 1000
+0x612cf845 1250
+0x612cf84a 1600
+0x612cf84f 2000
+0x612cf854 2500
+0x612cf859 3150
+0x612cf85e 4000
+0x612cf863 5000
+0x612cf868 6300
+0x612cf86d 8000
+0x612cf872 10000
+0x612cf878 12500
+0x612cf87e 15000
+0x612cf884 BYPASS
+0x612cf88b [Hz]
+0x612cf890 200
+0x612cf894 250
+0x612cf898 315
+0x612cf89c 400
+0x612cf8a0 500
+0x612cf8a4 630
+0x612cf8a8 800
+0x612cf8ac 1000
+0x612cf8b1 1250
+0x612cf8b6 1600
+0x612cf8bb 2000
+0x612cf8c0 2500
+0x612cf8c5 3150
+0x612cf8ca 4000
+0x612cf8cf 5000
+0x612cf8d4 6300
+0x612cf8d9 8000
+0x612cf8de BYPASS
+0x612cf8e5 [Hz]
+0x612cf8ec 160
+0x612cf8f0 200
+0x612cf8f4 250
+0x612cf8f8 320
+0x612cf8fc 400
+0x612cf900 500
+0x612cf904 640
+0x612cf908 800
+0x612cf90c 1000
+0x612cf911 1250
+0x612cf916 1600
+0x612cf91b 2000
+0x612cf920 2500
+0x612cf925 3200
+0x612cf92a 4000
+0x612cf92f 5000
+0x612cf934 6400
+0x612cf939 8000
+0x612cf93e 10000
+0x612cf944 12500
+0x612cf94a BYPASS
+0x612cf951 [Hz]
+0x612cf967 100
+0x612cf96b 110
+0x612cf96f 120
+0x612cf973 130
+0x612cf977 140
+0x612cf97b 150
+0x612cf97f 160
+0x612cf983 170
+0x612cf987 180
+0x612cf98b 190
+0x612cf98f 200
+0x612cf993 210
+0x612cf997 220
+0x612cf99b 230
+0x612cf99f 240
+0x612cf9a3 250
+0x612cf9a7 260
+0x612cf9ab 270
+0x612cf9af 280
+0x612cf9b3 290
+0x612cf9b7 300
+0x612cf9bb 320
+0x612cf9bf 350
+0x612cf9c3 380
+0x612cf9c7 410
+0x612cf9cb 440
+0x612cf9cf 470
+0x612cf9d3 500
+0x612cf9d7 530
+0x612cf9db 560
+0x612cf9df 590
+0x612cf9e3 620
+0x612cf9e7 650
+0x612cf9eb 680
+0x612cf9ef 710
+0x612cf9f3 740
+0x612cf9f7 770
+0x612cf9fb 800
+0x612cf9ff 830
+0x612cfa03 860
+0x612cfa07 890
+0x612cfa0b 920
+0x612cfa0f 950
+0x612cfa13 980
+0x612cfa17 1010
+0x612cfa1c 1.1k
+0x612cfa21 1.3k
+0x612cfa26 1.5k
+0x612cfa2b 1.7k
+0x612cfa30 1.9k
+0x612cfa35 2.1k
+0x612cfa3a 2.3k
+0x612cfa3f 2.5k
+0x612cfa44 2.7k
+0x612cfa49 2.9k
+0x612cfa4e 3.1k
+0x612cfa53 3.3k
+0x612cfa58 3.5k
+0x612cfa5d 3.7k
+0x612cfa62 3.9k
+0x612cfa67 4.1k
+0x612cfa6c 4.3k
+0x612cfa71 4.5k
+0x612cfa76 4.7k
+0x612cfa7b 4.9k
+0x612cfa80 5.1k
+0x612cfa85 5.3k
+0x612cfa8a 5.5k
+0x612cfa8f 5.7k
+0x612cfa94 5.9k
+0x612cfa99 6.1k
+0x612cfa9e 6.3k
+0x612cfaa3 6.5k
+0x612cfaa8 6.7k
+0x612cfaad 6.9k
+0x612cfab2 7.1k
+0x612cfab7 7.3k
+0x612cfabc 7.5k
+0x612cfac1 7.7k
+0x612cfac6 7.9k
+0x612cfacb 8.1k
+0x612cfad0 8.5k
+0x612cfad5 9.0k
+0x612cfada 9.5k
+0x612cfadf 10.0k
+0x612cfae5 10.5k
+0x612cfaeb 11.0k
+0x612cfaf1 11.5k
+0x612cfaf7 12.0k
+0x612cfafd 12.5k
+0x612cfb03 13.0k
+0x612cfb09 13.5k
+0x612cfb0f 14.0k
+0x612cfb15 14.5k
+0x612cfb1b 15.0k
+0x612cfb21 [Hz]
+0x612cfb28 0.04
+0x612cfb2d 1.00
+0x612cfb32 [kHz]
+0x612cfb38 0.80
+0x612cfb3d 9.99
+0x612cfb42 [kHz]
+0x612cfb48 0.25
+0x612cfb4d 9.99
+0x612cfb52 [kHz]
+0x612cfb58 GM2 Reverb
+0x612cfb64 INTEGRA-7 Reverb
+0x612cfb78 GS Reverb
+0x612cfb84 Pad Pitch Chromatic
+0x612cfb98 Step Pitch Chromatic
+0x612cfbb0 Rcdr Pitch Chromatic
+0x612cfbc8 Pitch Chromatic
+0x612cfbd8 Gltcr MIDI Sync
+0x612cfbe8 Rcdr MIDI Sync
+0x612cfbf8 MIDI Sync
+0x612cfc04 WMT1 DelayTime Sync
+0x612cfc18 WMT2 DelayTime Sync
+0x612cfc2c WMT3 DelayTime Sync
+0x612cfc40 WMT4 DelayTime Sync
+0x612cfc54 DelayTime Sync
+0x612cfc64 Mid Release Sync
+0x612cfc78 High Release Sync
+0x612cfc8c Low Release Sync
+0x612cfca0 LFO1 Rate Sync
+0x612cfcb0 LFO2 Rate Sync
+0x612cfcc0 Wave Tempo Sync
+0x612cfcd0 Step Pad
+0x612cfcdc Gltcr Pad
+0x612cfce8 Spread
+0x612cfcf0 OFF
+0x612cfcf4 Speed
+0x612cfcfc Gltcr Speed
+0x612cfd08 Rcdr Speed
+0x612cfd14 Woofer Fast Speed
+0x612cfd28 Tweeter Fast Speed
+0x612cfd3c Woofer Slow Speed
+0x612cfd50 Tweeter Slow Speed
+0x612cfd64 Speed
+0x612cfd6c Reserved
+0x612cfd78 Boost/Cut Mid
+0x612cfd88 Rhythm Comp Valid
+0x612cfd9c Pad Hold
+0x612cfda8 Step Hold
+0x612cfdb4 Hold
+0x612cfdbc Band2 Threshold
+0x612cfdcc Band3 Threshold
+0x612cfddc M Threshold
+0x612cfde8 S Threshold
+0x612cfdf4 Input Sync Threshold
+0x612cfe0c Mid Threshold
+0x612cfe1c High Threshold
+0x612cfe2c Comp Threshold
+0x612cfe3c Low Threshold
+0x612cfe4c Pad Pitch Bend
+0x612cfe5c Receive Pitch Bend
+0x612cfe70 Step Pitch Bend
+0x612cfe80 Rcdr Pitch Bend
+0x612cfe90 Pitch Bend
+0x612cfe9c PC Cho Send
+0x612cfea8 EXT Cho Send
+0x612cfeb8 PC Rev Send
+0x612cfec4 EXT Rev Send
+0x612cfed4 OFF
+0x612cfed8 Soft
+0x612cfedd Hard
+0x612cfee4 OFF
+0x612cfee8 Rate (Hz)
+0x612cfef2 Balance
+0x612cfefc OFF
+0x612cff00 Feedback
+0x612cff09 Rate (Hz)
+0x612cff13 Balance
+0x612cff1c OFF
+0x612cff20 Chorus Rate (Hz)
+0x612cff31 Tremolo Rate (Hz)
+0x612cff43 Balance
+0x612cff4c OFF
+0x612cff50 Rate (Hz)
+0x612cff5a Feedback
+0x612cff63 Step Rate (Hz)
+0x612cff72 Balance
+0x612cff7c OFF
+0x612cff80 Total Noise Lev
+0x612cff90 Total W/F
+0x612cff9a Balance
+0x612cffa4 OFF
+0x612cffa8 Threshold
+0x612cffb2 Balance
+0x612cffbc OFF
+0x612cffc0 Delay Time (msec)
+0x612cffd2 Feedback
+0x612cffdb Balance
+0x612cffe4 OFF
+0x612cffe8 Rate (Hz)
+0x612cfff2 Feedback
+0x612cfffb Balance
+0x612d0004 OFF
+0x612d0008 Feedback
+0x612d0011 Balance
+0x612d001c OFF
+0x612d0020 Coarse
+0x612d0027 Fine
+0x612d002c Feedback
+0x612d0035 Balance
+0x612d0040 OFF
+0x612d0044 Delay 1 Feedback
+0x612d0055 Balance
+0x612d0060 OFF
+0x612d0064 Rev Delay Feedback
+0x612d0077 Delay 3 Feedback
+0x612d0088 Balance
+0x612d0090 OFF
+0x612d0094 Center Feedback
+0x612d00a4 Balance
+0x612d00ac OFF
+0x612d00b0 Delay Time (msec)
+0x612d00c2 Delay Feedback
+0x612d00d1 Balance
+0x612d00dc OFF
+0x612d00e0 Noise Level
+0x612d00ec Balance
+0x612d00f4 OFF
+0x612d00f8 Pitch1 Coarse
+0x612d0106 Pitch1 Fine
+0x612d0112 Pitch1 Feedback
+0x612d0122 Pitch1 Pan
+0x612d012d Pitch2 Coarse
+0x612d013b Pitch2 Fine
+0x612d0147 Pitch2 Feedback
+0x612d0157 Pitch2 Pan
+0x612d0162 Balance
+0x612d016c OFF
+0x612d0170 Frequency
+0x612d017a Sens
+0x612d017f Balance
+0x612d0188 Drive Balance
+0x612d0198 OFF
+0x612d019c Drive
+0x612d01a2 Tone
+0x612d01a7 TWah Sens
+0x612d01b1 TWah Manual
+0x612d01bd TWah Peak
+0x612d01c7 TWah Balance
+0x612d01d4 TWah Balance
+0x612d01e4 OFF
+0x612d01e8 Drive
+0x612d01ee Tone
+0x612d01f3 AutoWah Manual
+0x612d0202 AutoWah Peak
+0x612d020f AutoWah Rate (Hz)
+0x612d0221 AutoWah Depth
+0x612d022f AutoWah Balance
+0x612d0240 AutoWah Balance
+0x612d0250 OFF
+0x612d0254 Chorus Rate (Hz)
+0x612d0265 Chorus Balance
+0x612d0274 Flanger Rate (Hz)
+0x612d0286 Flanger Feedback
+0x612d0297 Flanger Balance
+0x612d02a8 OFF
+0x612d02ac Overdrive Drive
+0x612d02bc Overdrive Pan
+0x612d02ca Flanger Rate (Hz)
+0x612d02dc Flanger Feedback
+0x612d02ed Flanger Balance
+0x612d0300 OFF
+0x612d0304 Distortion Drive
+0x612d0315 Distortion Pan
+0x612d0324 Flanger Rate (Hz)
+0x612d0336 Flanger Feedback
+0x612d0347 Flanger Balance
+0x612d0358 OFF
+0x612d035c Enhancer Sens
+0x612d036a Enhancer Mix
+0x612d0377 Flanger Rate (Hz)
+0x612d0389 Flanger Feedback
+0x612d039a Flanger Balance
+0x612d03ac OFF
+0x612d03b0 Bass
+0x612d03b5 Treble
+0x612d03bc Flanger Switch
+0x612d03cb Flanger Rate (Hz)
+0x612d03dd Flanger Depth
+0x612d03eb Flanger Feedback
+0x612d03fc Flanger Balance
+0x612d040c OFF
+0x612d0410 Pre Amp Drive
+0x612d041e Pre Amp Master
+0x612d042d Flanger Switch
+0x612d043c Flanger Rate (Hz)
+0x612d044e Flanger Depth
+0x612d045c Flanger Feedback
+0x612d046d Flanger Balance
+0x612d0480 Flanger Balance
+0x612d0490 OFF
+0x612d0494 Overdrive Drive
+0x612d04a4 Overdrive Pan
+0x612d04b2 Chorus Rate (Hz)
+0x612d04c3 Chorus Balance
+0x612d04d4 OFF
+0x612d04d8 Distortion Drive
+0x612d04e9 Distortion Pan
+0x612d04f8 Chorus Rate (Hz)
+0x612d0509 Chorus Balance
+0x612d0518 OFF
+0x612d051c Enhancer Sens
+0x612d052a Enhancer Mix
+0x612d0537 Chorus Rate (Hz)
+0x612d0548 Chorus Balance
+0x612d0558 OFF
+0x612d055c Bass
+0x612d0561 Treble
+0x612d0568 Chorus Switch
+0x612d0576 Chorus Rate (Hz)
+0x612d0587 Chorus Depth
+0x612d0594 Chorus Balance
+0x612d05a4 OFF
+0x612d05a8 Pre Amp Drive
+0x612d05b6 Pre Amp Master
+0x612d05c5 Chorus Switch
+0x612d05d3 Chorus Rate (Hz)
+0x612d05e4 Chorus Depth
+0x612d05f1 Chorus Balance
+0x612d0600 Chorus Balance
+0x612d0610 OFF
+0x612d0614 Bass
+0x612d0619 Treble
+0x612d0620 Delay Switch
+0x612d062d Delay Time (msec)
+0x612d063f Delay Feedback
+0x612d064e Delay Balance
+0x612d065c OFF
+0x612d0660 Enhancer Sens
+0x612d066e Enhancer Mix
+0x612d067b Delay Time (msec)
+0x612d068d Delay Feedback
+0x612d069c Delay Balance
+0x612d06ac OFF
+0x612d06b0 Flanger Rate (Hz)
+0x612d06c2 Flanger Feedback
+0x612d06d3 Flanger Balance
+0x612d06e3 Delay Feedback
+0x612d06f2 Delay Balance
+0x612d0700 OFF
+0x612d0704 Chorus Rate (Hz)
+0x612d0715 Chorus Balance
+0x612d0724 Delay Feedback
+0x612d0733 Delay Balance
+0x612d0744 OFF
+0x612d0748 Pre Amp Drive
+0x612d0756 Pre Amp Master
+0x612d0765 Delay Switch
+0x612d0772 Delay Time
+0x612d077d Delay Feedback
+0x612d078c Delay Balance
+0x612d079c OFF
+0x612d07a0 Overdrive Drive
+0x612d07b0 Overdrive Pan
+0x612d07be Delay Feedback
+0x612d07cd Delay Balance
+0x612d07dc OFF
+0x612d07e0 Distortion Drive
+0x612d07f1 Distortion Pan
+0x612d0800 Delay Feedback
+0x612d080f Delay Balance
+0x612d0820 Delay Balance
+0x612d0830 Balance
+0x612d0838 OFF
+0x612d083c Manual
+0x612d0843 Rate (Hz)
+0x612d084d Resonance
+0x612d0858 TVF Resonance
+0x612d0868 PH Resonance
+0x612d0878 Phaser Resonance
+0x612d088c OFF
+0x612d0890 Rate (Hz)
+0x612d089a Attack
+0x612d08a1 Filter Resonance
+0x612d08b4 Filter Resonance
+0x612d08c8 Resonance
+0x612d08d4 Pre Amp Presence
+0x612d08e8 Sequence
+0x612d08f4 MCTL1 Source
+0x612d0904 MCTL2 Source
+0x612d0914 MCTL3 Source
+0x612d0924 MCTL4 Source
+0x612d0934 Effect Tempo Source
+0x612d0948 Rec Fade
+0x612d0954 Bridger XFade
+0x612d0964 Pad Retrig Glide
+0x612d0978 Step Retrig Glide
+0x612d098c Pad Pitch Glide
+0x612d099c Step Pitch Glide
+0x612d09b0 Pad Level Glide
+0x612d09c0 Step Level Glide
+0x612d09d4 Pad Pan Glide
+0x612d09e4 Step Pan Glide
+0x612d09f4 OFF
+0x612d09f8 Mode
+0x612d0a00 Pad Mode
+0x612d0a0c Bend Mode
+0x612d0a18 LFO1 Fade Mode
+0x612d0a28 LFO2 Fade Mode
+0x612d0a38 Envelope Mode
+0x612d0a48 TWah Mode
+0x612d0a54 AutoWah Mode
+0x612d0a64 Feedback Mode
+0x612d0a74 Assign Mode
+0x612d0a80 USB Audio Mode
+0x612d0a90 Portamento Mode
+0x612d0aa0 Loop Mode
+0x612d0aac Input Mode
+0x612d0ab8 WMT1 Delay Mode
+0x612d0ac8 WMT2 Delay Mode
+0x612d0ad8 WMT3 Delay Mode
+0x612d0ae8 WMT4 Delay Mode
+0x612d0af8 M Delay Mode
+0x612d0b08 S Delay Mode
+0x612d0b18 Delay Mode
+0x612d0b24 SoundMode
+0x612d0b30 Mode
+0x612d0b38 Core0 application mode
+0x612d0b50 M Knee
+0x612d0b58 S Knee
+0x612d0b60 Mid Knee
+0x612d0b6c High Knee
+0x612d0b78 Comp Knee
+0x612d0b84 Low Knee
+0x612d0b90 Part Bend Range
+0x612d0ba0 Frequency Range
+0x612d0bb0 Receive Program Change
+0x612d0bc8 Brake
+0x612d0bd0 Rcdr Base Scale
+0x612d0be0 Base Scale
+0x612d0bec Pre Amp Treble
+0x612d0bfc  Double
+0x612d0c04 Pre Amp Middle
+0x612d0c14 OFF
+0x612d0c18 Rate (Hz)
+0x612d0c22 Attack
+0x612d0c29 Shuffle
+0x612d0c34 Shuffle
+0x612d0c3c   Whole
+0x612d0c44 Reverb Time
+0x612d0c50 LFO1 Fade Time
+0x612d0c60 LFO2 Fade Time
+0x612d0c70 Mid Release Time
+0x612d0c84 High Release Time
+0x612d0c98 Comp Release Time
+0x612d0cac Low Release Time
+0x612d0cc0 Gate Time
+0x612d0ccc Mid Attack Time
+0x612d0cdc High Attack Time
+0x612d0cf0 Comp Attack Time
+0x612d0d04 Rcdr Attack Time
+0x612d0d18 Low Attack Time
+0x612d0d28 Pad Atk Time
+0x612d0d38 Step Atk Time
+0x612d0d48 Portamento Time
+0x612d0d58 LFO1 Delay Time
+0x612d0d68 LFO2 Delay Time
+0x612d0d78 Delay Time
+0x612d0d84 Pad Dcy Time
+0x612d0d94 Step Dcy Time
+0x612d0da4 WMT1 DelayTime
+0x612d0db4 WMT2 DelayTime
+0x612d0dc4 WMT3 DelayTime
+0x612d0dd4 WMT4 DelayTime
+0x612d0de4 DelayTime
+0x612d0df0 Time
+0x612d0df8 Step
+0x612d0dfd Realtime
+0x612d0e08 Receive Volume
+0x612d0e18 Pre Amp Volume
+0x612d0e28 Pitch1 Fine
+0x612d0e34 Pitch2 Fine
+0x612d0e40 Pad Pitch Fine
+0x612d0e50 Step Pitch Fine
+0x612d0e60 Rcdr Pitch Fine
+0x612d0e70 Pitch Fine
+0x612d0e7c Fine
+0x612d0e84 OFF
+0x612d0e88 Drive
+0x612d0e8e Tone
+0x612d0e94 OFF
+0x612d0e98 Distortion
+0x612d0ea3 Tone
+0x612d0ea8 Filter Tone
+0x612d0eb4 Tone
+0x612d0ebc Tone Fine Tune
+0x612d0ecc WMT1 Wave Fine Tune
+0x612d0ee0 WMT2 Wave Fine Tune
+0x612d0ef4 WMT3 Wave Fine Tune
+0x612d0f08 WMT4 Wave Fine Tune
+0x612d0f1c Partial Fine Tune
+0x612d0f30 Tone Coarse Tune
+0x612d0f44 WMT1 Wave Coarse Tune
+0x612d0f5c WMT2 Wave Coarse Tune
+0x612d0f74 WMT3 Wave Coarse Tune
+0x612d0f8c WMT4 Wave Coarse Tune
+0x612d0fa4 Coarse Tune
+0x612d0fb0 SuperSAW Detune
+0x612d0fc0 LFO1 Rate Detune
+0x612d0fd4 LFO2 Rate Detune
+0x612d0fe8 Unison Detune
+0x612d0ff8 Stereo Detune
+0x612d1008 Tremolo Shape
+0x612d1018 EQ High Slope
+0x612d1028 OFF
+0x612d102c Filter Type
+0x612d1038 Filter Tone
+0x612d1044 Filter Color
+0x612d1051 Filter Slope
+0x612d1060 Filter Slope
+0x612d1070 TRK1 Type
+0x612d107c DrvPost1 Type
+0x612d108c TRK2 Type
+0x612d1098 DrvPost2 Type
+0x612d10a8 TRK3 Type
+0x612d10b4 DrvPost3 Type
+0x612d10c4 TRK4 Type
+0x612d10d0 TRK5 Type
+0x612d10dc TRK6 Type
+0x612d10e8 TRK7 Type
+0x612d10f4 TRK8 Type
+0x612d1100 OSC Type
+0x612d110c VCF Type
+0x612d1118 DS Type
+0x612d1120 MFX Type
+0x612d112c Reverb Type
+0x612d1138 Disc Type
+0x612d1144 Hold Type
+0x612d1150 Metronome Type
+0x612d1160 Tone Type
+0x612d116c Part Scale Tune Type
+0x612d1184 DrvPre Type
+0x612d1190 Organ OverDrive Type
+0x612d11a8 Drive Type
+0x612d11b4 Portamento Curve Type
+0x612d11cc Bridger Curve Type
+0x612d11e0 Velocity Curve Type
+0x612d11f4 LoFi Type
+0x612d1200 Click Type
+0x612d120c Assign Type
+0x612d1218 Tremolo Type
+0x612d1228 Portamento Type
+0x612d1238 Pre Amp Type
+0x612d1248 WMT1 Wave Group Type
+0x612d1260 WMT2 Wave Group Type
+0x612d1278 WMT3 Wave Group Type
+0x612d1290 WMT4 Wave Group Type
+0x612d12a8 Wave Group Type
+0x612d12b8 Speaker Type
+0x612d12c8 TVF Filter Type
+0x612d12d8 Pre Filter Type
+0x612d12e8 Post Filter Type
+0x612d12fc Filter Type
+0x612d1308 Chorus Type
+0x612d1314 Organ Rotary Type
+0x612d1328 Type
+0x612d1330 Rcdr Rec Measure
+0x612d1344 Rec Measure
+0x612d1350 Gltcr Measure
+0x612d1360 Measure
+0x612d1368 Receive Channel Pressure
+0x612d1384 Receive Poly Key Pressure
+0x612d13a0 IFX Structure
+0x612d13b0 OFF
+0x612d13b4 Attack
+0x612d13bb Release
+0x612d13c4 OFF
+0x612d13c8 Sustain
+0x612d13d0 Attack
+0x612d13d7 Release
+0x612d13e0 M Release
+0x612d13ec S Release
+0x612d13f8 Release
+0x612d1400 OFF
+0x612d1404 Manual
+0x612d140b Sens
+0x612d1410 Rate (Hz)
+0x612d141a Depth
+0x612d1420 Phase
+0x612d1428 CH-L Phase
+0x612d1434 CH-R Phase
+0x612d1440 CH-R Mod Phase
+0x612d1450 Tremolo Phase
+0x612d1460 PCM
+0x612d1467 PCM-Sync
+0x612d1470 SuperSAW
+0x612d1479 Noise
+0x612d1480 Makeup Sense
+0x612d1490 Sense
+0x612d1498 Pitch1 Coarse
+0x612d14a8 Pitch2 Coarse
+0x612d14b8 Coarse
+0x612d14c0 Pad Reverse
+0x612d14cc Step Reverse
+0x612d14dc Rcdr Reverse
+0x612d14ec Reverse
+0x612d14f4 Gate
+0x612d14fc OFF
+0x612d1500 Rate
+0x612d1508 LFO1 Rate
+0x612d1514 LFO2 Rate
+0x612d1520 W/F Rate
+0x612d152c PH Rate
+0x612d1534 Sample Rate
+0x612d1540 Phrase Velo Rate
+0x612d1554 Repeat Rate
+0x612d1560 Rate
+0x612d1568 Damper Free Note
+0x612d157c TRK1 Lpr Mute
+0x612d158c TRK2 Lpr Mute
+0x612d159c TRK3 Lpr Mute
+0x612d15ac TRK4 Lpr Mute
+0x612d15bc TRK5 Lpr Mute
+0x612d15cc TRK6 Lpr Mute
+0x612d15dc TRK7 Lpr Mute
+0x612d15ec TRK8 Lpr Mute
+0x612d15fc Mix Out Mute
+0x612d160c Tremolo Mod Wave
+0x612d1620 Modulation Wave
+0x612d1630 OD Drive
+0x612d163c DS Drive
+0x612d1648 Overdrive Drive
+0x612d1658 Distortion Drive
+0x612d166c Pre Amp Drive
+0x612d167c Overdrive
+0x612d1688 Bridger Active
+0x612d1698 TRK1 Lpr Active
+0x612d16a8 TRK2 Lpr Active
+0x612d16b8 TRK3 Lpr Active
+0x612d16c8 TRK4 Lpr Active
+0x612d16d8 TRK5 Lpr Active
+0x612d16e8 TRK6 Lpr Active
+0x612d16f8 TRK7 Lpr Active
+0x612d1708 TRK8 Lpr Active
+0x612d1718 PMT Level Curve
+0x612d1728 TVF Cutoff Velocity Curve
+0x612d1744 TVA Level Velocity Curve
+0x612d1760 TVF Env Velocity Curve
+0x612d1778 Pitch Env Velocity Curve
+0x612d1794 Pad Size
+0x612d17a0 Unison Size
+0x612d17ac LFO1 Step Size
+0x612d17bc LFO2 Step Size
+0x612d17cc Step Size
+0x612d17d8 Size
+0x612d17e0 Pad Quantize
+0x612d17f0 Off
+0x612d17f4 HPF Cutoff
+0x612d1800 Post Filter Cutoff
+0x612d1814 Filter Cutoff
+0x612d1824    Half
+0x612d182c TriHalf
+0x612d1834 DotHalf
+0x612d183c Pad Retrig
+0x612d1848 Step Retrig
+0x612d1854 On Timing
+0x612d1860 Mic Setting
+0x612d186c Auto Wah
+0x612d1878 OD/DS->TouchWah
+0x612d1888 OD/DS->AutoWah
+0x612d1898 Rcdr Pitch/Stretch
+0x612d18ac Pitch/Stretch
+0x612d18bc OD Switch
+0x612d18c8 EH Switch
+0x612d18d4 PH Switch
+0x612d18e0 WMT1 Wave FXM Switch
+0x612d18f8 WMT2 Wave FXM Switch
+0x612d1910 WMT3 Wave FXM Switch
+0x612d1928 WMT4 Wave FXM Switch
+0x612d1940 FXM Switch
+0x612d194c SP Switch
+0x612d1958 M EQ Switch
+0x612d1964 S EQ Switch
+0x612d1970 EQ Switch
+0x612d197c DS Switch
+0x612d1988 MFX Switch
+0x612d1994 Mute Switch
+0x612d19a0 WMT1 Wave Switch
+0x612d19b4 WMT2 Wave Switch
+0x612d19c8 WMT3 Wave Switch
+0x612d19dc WMT4 Wave Switch
+0x612d19f0 Organ OverDrive Switch
+0x612d1a08 Drive Switch
+0x612d1a18 TWah Switch
+0x612d1a24 AutoWah Switch
+0x612d1a34 PMT1 Partial Switch
+0x612d1a48 PMT2 Partial Switch
+0x612d1a5c PMT3 Partial Switch
+0x612d1a70 PMT4 Partial Switch
+0x612d1a84 Unison Switch
+0x612d1a94 Tremolo Switch
+0x612d1aa4 Legato Switch
+0x612d1ab4 Portamento Switch
+0x612d1ac8 Amp Switch
+0x612d1ad4 M Comp Switch
+0x612d1ae4 S Comp Switch
+0x612d1af4 Comp Switch
+0x612d1b00 AENV LFO Trigger Switch
+0x612d1b18 FENV LFO Trigger Switch
+0x612d1b30 PENV LFO Trigger Switch
+0x612d1b48 Flanger Switch
+0x612d1b58 Redamper Switch
+0x612d1b68 Phaser Switch
+0x612d1b78 Chorus Switch
+0x612d1b88 Metronome Accent Switch
+0x612d1ba0 Part Switch
+0x612d1bac VA Waveform Invert Switch
+0x612d1bc8 ADSREnv Switch
+0x612d1bd8 Delay Switch
+0x612d1be8 Organ Rotary Switch
+0x612d1bfc Switch
+0x612d1c04 Low
+0x612d1c08 Middle
+0x612d1c0f High
+0x612d1c14 Split Freq High
+0x612d1c24 OFF
+0x612d1c28 Boost/Cut Low
+0x612d1c36 Boost/Cut Mid
+0x612d1c44 Boost/Cut High
+0x612d1c54 Phonograph
+0x612d1c60    32th
+0x612d1c68 Dot32th
+0x612d1c70     4th
+0x612d1c78    64th
+0x612d1c80  Dot4th
+0x612d1c88    16th
+0x612d1c90 Dot16th
+0x612d1c98     8th
+0x612d1ca0  Dot8th
+0x612d1ca8 SP Width
+0x612d1cb4 Pulse Width
+0x612d1cc0 Stereo Width
+0x612d1cd0 Boost Width
+0x612d1cdc On Length
+0x612d1ce8 Rcdr Step Length
+0x612d1cfc Step Length
+0x612d1d08 Length
+0x612d1d10 OFF
+0x612d1d14 Rate (Hz)
+0x612d1d1e Depth
+0x612d1d24 CrossMod2 1-2 Depth
+0x612d1d38 CrossMod1-2 Depth
+0x612d1d4c CrossMod2 3-4 Depth
+0x612d1d60 CrossMod3-4 Depth
+0x612d1d74 LFO1 TVA Depth
+0x612d1d84 LFO2 TVA Depth
+0x612d1d94 W/F Depth
+0x612d1da0 LFO1 TVF Depth
+0x612d1db0 LFO2 TVF Depth
+0x612d1dc0 PH Depth
+0x612d1dcc PWM Depth
+0x612d1dd8 WMT1 Wave FXM Depth
+0x612d1dec WMT2 Wave FXM Depth
+0x612d1e00 WMT3 Wave FXM Depth
+0x612d1e14 WMT4 Wave FXM Depth
+0x612d1e28 FXM Depth
+0x612d1e34 LFO1 PAN Depth
+0x612d1e44 LFO2 PAN Depth
+0x612d1e54 TVF Env Fine Depth
+0x612d1e68 Stretch Tune Depth
+0x612d1e7c AutoWah Depth
+0x612d1e8c LFO1 Pitch Depth
+0x612d1ea0 LFO2 Pitch Depth
+0x612d1eb4 Random Pitch Depth
+0x612d1ec8 Alternate Pan Depth
+0x612d1edc Random Pan Depth
+0x612d1ef0 Pitch Down Depth
+0x612d1f04 OFF
+0x612d1f08 Bass
+0x612d1f0d Treble
+0x612d1f14 Tremolo Switch
+0x612d1f23 Tremolo Speed (Hz)
+0x612d1f36 Tremolo Depth
+0x612d1f44 Tremolo Depth
+0x612d1f54 Flanger Depth
+0x612d1f64 Phaser Depth
+0x612d1f74 Chorus Depth
+0x612d1f84 TVF Env Depth
+0x612d1f94 Pitch Env Depth
+0x612d1fa4 Depth
+0x612d1fac 32thTri
+0x612d1fb4  4thTri
+0x612d1fbc 64thTri
+0x612d1fc4 16thTri
+0x612d1fcc  8thTri
+0x612d1fd4  DblTri
+0x612d1fdc WholTri
+0x612d1fe4 JD Multi
+0x612d1ff0 TWah Peak
+0x612d1ffc AutoWah Peak
+0x612d200c M Delay 1 Feedback
+0x612d2020 OFF
+0x612d2024 M Delay Level
+0x612d2032 M Delay 1 Feedback
+0x612d2045 S Delay Level
+0x612d2053 S Delay 1 Feedback
+0x612d2068 S Delay 1 Feedback
+0x612d207c Delay 1 Feedback
+0x612d2090 Pitch1 Feedback
+0x612d20a0 Pitch2 Feedback
+0x612d20b0 Delay 3 Feedback
+0x612d20c4 Flanger Feedback
+0x612d20d8 Center Feedback
+0x612d20e8 Cross Feedback
+0x612d20f8 Rev Delay Feedback
+0x612d210c Feedback
+0x612d2118 OFF
+0x612d211c Filter Cutoff
+0x612d212a Filter Resonance
+0x612d213b Rate (Hz)
+0x612d2145 Attack
+0x612d214c M Attack
+0x612d2158 S Attack
+0x612d2164 Attack
+0x612d216c De-Click
+0x612d2178 Partial LFO Phase Lock
+0x612d2190 Partial Phase Lock
+0x612d21a4 Int/Ext Clock
+0x612d21b4 Tone Bank
+0x612d21c0 Inst Bank
+0x612d21cc Pad Mask
+0x612d21d8 Step Mask
+0x612d21e4 Gltcr AllAtk
+0x612d21f4 OFF
+0x612d21f8 Rate (Hz)
+0x612d2202 Depth
+0x612d2208 Manual
+0x612d2210 PH Manual
+0x612d221c TWah Manual
+0x612d2228 AutoWah Manual
+0x612d2238 Phaser Manual
+0x612d2248 Manual
+0x612d2250 Legato Retrigger Interval
+0x612d226c Metronome Out Sel
+0x612d2280 USB Mix Sel
+0x612d228c Delay Accel
+0x612d2298 Analog Feel
+0x612d22a4 Receive Channel
+0x612d22b4 OFF
+0x612d22b8 Level
+0x612d22c0 OFF
+0x612d22c4 Speed
+0x612d22ca Level
+0x612d22d0 OFF
+0x612d22d4 Release
+0x612d22dc Threshold
+0x612d22e6 Level
+0x612d22ec OFF
+0x612d22f0 Attack
+0x612d22f7 Threshold
+0x612d2301 Level
+0x612d2308 OFF
+0x612d230c Balance
+0x612d2314 Level
+0x612d231c OFF
+0x612d2320 Drive
+0x612d2326 Drive Balance
+0x612d2334 Level
+0x612d233c OFF
+0x612d2340 EQ Low Gain
+0x612d234c EQ High Frequency
+0x612d235e Drive
+0x612d2364 Drive Balance
+0x612d2372 Level
+0x612d2378 OFF
+0x612d237c Mic Level
+0x612d2386 Direct Level
+0x612d2393 Level
+0x612d239c OFF
+0x612d23a0 Pre Amp Drive
+0x612d23ae Pre Amp Master
+0x612d23bd Pan
+0x612d23c1 Level
+0x612d23c8 OFF
+0x612d23cc Low Gain
+0x612d23d5 High Gain
+0x612d23df Level
+0x612d23e8 Delay 1 Level
+0x612d23f8 RING OSC1 Level
+0x612d2408 CrossMod OSC1 Level
+0x612d241c Pitch1 Level
+0x612d242c Delay 2 Level
+0x612d243c RING1-2 Level
+0x612d244c RING OSC2 Level
+0x612d245c CrossMod OSC2 Level
+0x612d2470 Pitch2 Level
+0x612d2480 Delay 3 Level
+0x612d2490 RING OSC3 Level
+0x612d24a0 CrossMod OSC3 Level
+0x612d24b4 Delay 4 Level
+0x612d24c4 RING3-4 Level
+0x612d24d4 RING OSC4 Level
+0x612d24e4 CrossMod OSC4 Level
+0x612d24f8 DC Level
+0x612d2504 PJC Level
+0x612d2510 PC Level
+0x612d251c OFF
+0x612d2520 Speed
+0x612d2526 Brake
+0x612d252c OD Gain
+0x612d2534 OD Drive
+0x612d253d OD Level
+0x612d2548 OD Level
+0x612d2554 ER Level
+0x612d2560 DS Level
+0x612d256c EXT Level
+0x612d2578 WAV Level
+0x612d2584 Reverb Level
+0x612d2594 Mic Level
+0x612d25a0 Pad Level
+0x612d25ac Odd Level
+0x612d25b8 Anti Phase Mid Level
+0x612d25d0 MFX Reverb Send Level
+0x612d25e8 MFX Chorus Send Level
+0x612d2600 Send Level
+0x612d260c Metronome Level
+0x612d261c Sine Level
+0x612d2628 Square Level
+0x612d2638 Noise Level
+0x612d2644 Impulse Level
+0x612d2654 White Level
+0x612d2660 TRK1 Cue Level
+0x612d2670 TRK2 Cue Level
+0x612d2680 TRK3 Cue Level
+0x612d2690 TRK4 Cue Level
+0x612d26a0 TRK5 Cue Level
+0x612d26b0 TRK6 Cue Level
+0x612d26c0 TRK7 Cue Level
+0x612d26d0 TRK8 Cue Level
+0x612d26e0 PC Cue Level
+0x612d26f0 EXT Cue Level
+0x612d2700 WAV Cue Level
+0x612d2710 Asgn Cue Level
+0x612d2720 WMT1 Wave Level
+0x612d2730 WMT2 Wave Level
+0x612d2740 WMT3 Wave Level
+0x612d2750 WMT4 Wave Level
+0x612d2760 OFF
+0x612d2764 Odd Level
+0x612d276e Even Level
+0x612d277c Even Level
+0x612d2788 Asgn Level
+0x612d2794 Return Level
+0x612d27a4 Echo Level
+0x612d27b0 Step Level
+0x612d27bc Woofer Level
+0x612d27cc Tweeter Level
+0x612d27dc Center Level
+0x612d27ec Master Level
+0x612d27fc Bias Level
+0x612d2808 Phones Level
+0x612d2818 Chorus Level
+0x612d2828 Direct Level
+0x612d2838 Right Level
+0x612d2844 Low Boost Level
+0x612d2854 Mix Out Level
+0x612d2864 TRK1 Mix Level
+0x612d2874 TRK2 Mix Level
+0x612d2884 TRK3 Mix Level
+0x612d2894 TRK4 Mix Level
+0x612d28a4 TRK5 Mix Level
+0x612d28b4 TRK6 Mix Level
+0x612d28c4 TRK7 Mix Level
+0x612d28d4 TRK8 Mix Level
+0x612d28e4 Organ OverDrive DryMix Level
+0x612d2904 M Delay Level
+0x612d2914 S Delay Level
+0x612d2924 Rev Delay Level
+0x612d2934 Level
+0x612d293c Warm Hall
+0x612d2948 Hall
+0x612d2950 DotWhol
+0x612d2958 WMT Velocity Control
+0x612d2970 T-Scream
+0x612d297c RD EPAmpSim
+0x612d2988 Random
+0x612d2990 LFO1 Waveform
+0x612d29a0 LFO2 Waveform
+0x612d29b0 VA Waveform
+0x612d29bc Spectrum
+0x612d29c8 OFF
+0x612d29cc Drive
+0x612d29d2 Tone
+0x612d29d7 Pan
+0x612d29dc OFF
+0x612d29e0 Drive
+0x612d29e6 Rate (Hz)
+0x612d29f0 Depth
+0x612d29f6 Manual
+0x612d29fd Pan
+0x612d2a04 OFF
+0x612d2a08 Manual
+0x612d2a0f Rate (Hz)
+0x612d2a19 Resonance
+0x612d2a23 Mix
+0x612d2a27 Pan
+0x612d2a2c OFF
+0x612d2a30 Speed
+0x612d2a36 Resonance
+0x612d2a40 Mix
+0x612d2a44 Pan
+0x612d2a48 OFF
+0x612d2a4c DS Drive
+0x612d2a55 PH Manual
+0x612d2a5f PH Rate
+0x612d2a67 PH Depth
+0x612d2a70 PH Resonance
+0x612d2a7d PH Mix
+0x612d2a84 EH Mix
+0x612d2a8b Pan
+0x612d2a90 M Delay 1 Pan
+0x612d2aa0 S Delay 1 Pan
+0x612d2ab0 Delay 1 Pan
+0x612d2abc TRK1 Pan
+0x612d2ac8 Pitch1 Pan
+0x612d2ad4 M Delay 2 Pan
+0x612d2ae4 S Delay 2 Pan
+0x612d2af4 Delay 2 Pan
+0x612d2b00 TRK2 Pan
+0x612d2b0c Pitch2 Pan
+0x612d2b18 M Delay 3 Pan
+0x612d2b28 S Delay 3 Pan
+0x612d2b38 Delay 3 Pan
+0x612d2b44 TRK3 Pan
+0x612d2b50 M Delay 4 Pan
+0x612d2b60 S Delay 4 Pan
+0x612d2b70 Delay 4 Pan
+0x612d2b7c TRK4 Pan
+0x612d2b88 TRK5 Pan
+0x612d2b94 TRK6 Pan
+0x612d2ba0 TRK7 Pan
+0x612d2bac TRK8 Pan
+0x612d2bb8 PC Pan
+0x612d2bc0 Head L Pan
+0x612d2bcc Head M Pan
+0x612d2bd8 Head S Pan
+0x612d2be4 EXT Pan
+0x612d2bec Pad Pan
+0x612d2bf4 WMT1 Wave Pan
+0x612d2c04 WMT2 Wave Pan
+0x612d2c14 WMT3 Wave Pan
+0x612d2c24 WMT4 Wave Pan
+0x612d2c34 Receive Pan
+0x612d2c40 Overdrive Pan
+0x612d2c50 Distortion Pan
+0x612d2c60 Auto Pan
+0x612d2c6c Step Pan
+0x612d2c78 Rev Delay Pan
+0x612d2c88 Pan
+0x612d2c8c Rcdr Base Stp Len
+0x612d2ca0 Base Stp Len
+0x612d2cb0 Vibrato LFO Assign
+0x612d2cc4 Reverb Output Assign
+0x612d2cdc Sample Output Assign
+0x612d2cf4 Click Output Assign
+0x612d2d08 Comp Output Assign
+0x612d2d1c Chorus Output Assign
+0x612d2d34 Output Assign
+0x612d2d44 Pad Velo Asgn
+0x612d2d54 Min
+0x612d2d58 M Mid1 Gain
+0x612d2d64 EQ Mid1 Gain
+0x612d2d74 S Mid1 Gain
+0x612d2d80 Mid1 Gain
+0x612d2d8c DrvPost1 Gain
+0x612d2d9c M Mid2 Gain
+0x612d2da8 EQ Mid2 Gain
+0x612d2db8 S Mid2 Gain
+0x612d2dc4 Mid2 Gain
+0x612d2dd0 DrvPost2 Gain
+0x612d2de0 M Mid3 Gain
+0x612d2dec EQ Mid3 Gain
+0x612d2dfc S Mid3 Gain
+0x612d2e08 DrvPost3 Gain
+0x612d2e18 OD Gain
+0x612d2e20 EQ Mid Gain
+0x612d2e2c DrvPre Gain
+0x612d2e38 WMT1 Wave Gain
+0x612d2e48 WMT2 Wave Gain
+0x612d2e58 WMT3 Wave Gain
+0x612d2e68 WMT4 Wave Gain
+0x612d2e78 M High Gain
+0x612d2e84 EQ High Gain
+0x612d2e94 OFF
+0x612d2e98 M Low Gain
+0x612d2ea3 M Mid1 Gain
+0x612d2eaf M Mid2 Gain
+0x612d2ebb M Mid3 Gain
+0x612d2ec7 M High Gain
+0x612d2ed3 S Low Gain
+0x612d2ede S Mid1 Gain
+0x612d2eea S Mid2 Gain
+0x612d2ef6 S Mid3 Gain
+0x612d2f02 S High Gain
+0x612d2f10 S High Gain
+0x612d2f1c High Gain
+0x612d2f28 EQ Hi Gain
+0x612d2f34 Attack Gain
+0x612d2f40 Pre Amp Gain
+0x612d2f50 HF Damp Gain
+0x612d2f60 LF Damp Gain
+0x612d2f70 Filter Gain
+0x612d2f7c M Post Gain
+0x612d2f88 OFF
+0x612d2f8c M Attack
+0x612d2f95 M Release
+0x612d2f9f M Threshold
+0x612d2fab M Post Gain
+0x612d2fb7 S Attack
+0x612d2fc0 S Release
+0x612d2fca S Threshold
+0x612d2fd6 S Post Gain
+0x612d2fe4 S Post Gain
+0x612d2ff0 DrvPost Gain
+0x612d3000 Post Gain
+0x612d300c OFF
+0x612d3010 Boost Frequency
+0x612d3020 Boost Gain
+0x612d302c M Input Gain
+0x612d303c EQ Input Gain
+0x612d304c S Input Gain
+0x612d305c Mid Output Gain
+0x612d306c High Output Gain
+0x612d3080 Comp Output Gain
+0x612d3094 Low Output Gain
+0x612d30a4 M Low Gain
+0x612d30b0 EQ Low Gain
+0x612d30bc S Low Gain
+0x612d30c8 Low Gain
+0x612d30d4 Band2 Max Gain
+0x612d30e4 OFF
+0x612d30e8 Band2 Threshold
+0x612d30f8 Band2 Max Gain
+0x612d3107 Band3 Threshold
+0x612d3117 Band3 Max Gain
+0x612d3128 Band3 Max Gain
+0x612d3138 Gain
+0x612d3140 Pad Grain
+0x612d314c Step Grain
+0x612d3158 Gltcr AllGrain
+0x612d3168 Sustain
+0x612d3170 Distorsion
+0x612d317c Receive Expression
+0x612d3190 Diffusion
+0x612d319c Depth Deviation
+0x612d31ac Pan Deviation
+0x612d31bc Pre Delay Deviation
+0x612d31d0 Receive Modulation
+0x612d31e4 Tremolo Separation
+0x612d31f8 Woofer Acceleration
+0x612d320c Tweeter Acceleration
+0x612d3224 Selection
+0x612d3230 Bias Direction
+0x612d3240 VCF Gain Correction
+0x612d3254 Condition
+0x612d3260 Pad Position
+0x612d3270 LFO1 Phase Position
+0x612d3284 LFO2 Phase Position
+0x612d3298 Bias Position
+0x612d32a8 OFF
+0x612d32ac Distortion
+0x612d32b8 HMS Distortion
+0x612d32c8 Tape Distortion
+0x612d32d8 Distortion
+0x612d32e4 Gltcr Turn
+0x612d32f0 Bend Range Down
+0x612d3300 Bend Range Fine Down
+0x612d3318 Woofer Trans Down
+0x612d332c Tweeter Trans Down
+0x612d3340 Bit Down
+0x612d334c EXT Mono/Stereo
+0x612d335c Send Mono/Stereo
+0x612d3370 Return Mono/Stereo
+0x612d3384 Tape Echo
+0x612d3390 M Ratio
+0x612d3398 S Ratio
+0x612d33a0 Mid Ratio
+0x612d33ac Rcdr Shuffle Ratio
+0x612d33c0 Shuffle Ratio
+0x612d33d0 High Ratio
+0x612d33dc HF Damp Ratio
+0x612d33ec Comp Ratio
+0x612d33f8 Low Ratio
+0x612d3404 Pad Velo
+0x612d3410 EPAmpSim->Tremolo
+0x612d3424 Delay->Tremolo
+0x612d3434 Tremolo
+0x612d343c System Tempo
+0x612d344c 1.0
+0x612d3450 0.75
+0x612d3455 0.5
+0x612d3459 0.375
+0x612d345f 0.25
+0x612d3464 Auto
+0x612d346c Bend Range Up
+0x612d347c Bend Range Fine Up
+0x612d3490 Woofer Trans Up
+0x612d34a0 Tweeter Trans Up
+0x612d34b4 Rcdr Start Step
+0x612d34c4 Start Step
+0x612d34d0 Rcdr Last Step
+0x612d34e0 Last Step
+0x612d34ec Rcdr Clip
+0x612d34f8 Clip
+0x612d3500 M HF Damp
+0x612d350c S HF Damp
+0x612d3518 Rev Delay HF Damp
+0x612d352c HF Damp
+0x612d3534 LF Damp
+0x612d353c Rcdr Start/Stop
+0x612d354c Start/Stop
+0x612d3558 Mute Group
+0x612d3564 Step Seq
+0x612d3570 Mid1 Freq
+0x612d357c Mid2 Freq
+0x612d3588 EQ Mid Freq
+0x612d3594 Sine Freq
+0x612d35a0 Square Freq
+0x612d35ac Cutoff Freq
+0x612d35b8 High Freq
+0x612d35c4 EQ Hi Freq
+0x612d35d0 HF Damp Freq
+0x612d35e0 LF Damp Freq
+0x612d35f0 EQ Low Freq
+0x612d35fc Low Freq
+0x612d3608 HF DampFreq
+0x612d3614 Pitch Drift Cycle Number
+0x612d3630 Tone Number
+0x612d363c Phrase Number
+0x612d364c PCM-Sync Wave Number
+0x612d3664 Wave Number
+0x612d3670 Inst Number
+0x612d367c Slicer
+0x612d3684 Enhancer
+0x612d3690 Receive Bender
+0x612d36a0 LFO1 Key Trigger
+0x612d36b4 LFO2 Key Trigger
+0x612d36c8 Step Flanger
+0x612d36d8 Overdrive->Flanger
+0x612d36ec EPAmpSim->Flanger
+0x612d3700 GtAmpSim->Flanger
+0x612d3714 Distortion->Flanger
+0x612d3728 Enhancer->Flanger
+0x612d373c Chorus->Flanger
+0x612d374c Bit Crusher
+0x612d3758 Aging Timer
+0x612d3764 Tone Fattener
+0x612d3774 Sustainer
+0x612d3780 None
+0x612d3785 Tone
+0x612d378a Rhythm
+0x612d3791 Looper
+0x612d3798 BPM Looper
+0x612d37a4 DJFX Looper
+0x612d37b0 PMT1 VeloFade Upper
+0x612d37c4 WMT1 VeloFade Upper
+0x612d37d8 PMT2 VeloFade Upper
+0x612d37ec WMT2 VeloFade Upper
+0x612d3800 PMT3 VeloFade Upper
+0x612d3814 WMT3 VeloFade Upper
+0x612d3828 PMT4 VeloFade Upper
+0x612d383c WMT4 VeloFade Upper
+0x612d3850 PMT1 KeyFade Upper
+0x612d3864 PMT2 KeyFade Upper
+0x612d3878 PMT3 KeyFade Upper
+0x612d388c PMT4 KeyFade Upper
+0x612d38a0 Keyboard Range Upper
+0x612d38b8 Velocity Range Upper
+0x612d38d0 PMT1 VeloRange Upper
+0x612d38e8 WMT1 VeloRange Upper
+0x612d3900 PMT2 VeloRange Upper
+0x612d3918 WMT2 VeloRange Upper
+0x612d3930 PMT3 VeloRange Upper
+0x612d3948 WMT3 VeloRange Upper
+0x612d3960 PMT4 VeloRange Upper
+0x612d3978 WMT4 VeloRange Upper
+0x612d3990 PMT1 KeyRange Upper
+0x612d39a4 PMT2 KeyRange Upper
+0x612d39b8 PMT3 KeyRange Upper
+0x612d39cc PMT4 KeyRange Upper
+0x612d39e0 Keyboard Fade Width Upper
+0x612d39fc Velocity Fade Width Upper
+0x612d3a18 Multi Stage Phaser
+0x612d3a2c Infinite Phaser
+0x612d3a3c Small Phaser
+0x612d3a4c Step Phaser
+0x612d3a58 EPAmpSim->Phaser
+0x612d3a6c GtAmpSim->Phaser
+0x612d3a80 Phaser
+0x612d3a88 Character
+0x612d3a94 2Voice Pitch Shifter
+0x612d3aac Pitch Shifter
+0x612d3abc Exciter
+0x612d3ac4 Limiter
+0x612d3acc OFF
+0x612d3ad0 Sample Rate
+0x612d3adc Filter
+0x612d3ae4 Multi Mode Filter
+0x612d3af8 Step Filter
+0x612d3b04 Super Filter
+0x612d3b14 Filter
+0x612d3b1c Pre Amp Master
+0x612d3b2c Flutter
+0x612d3b34 PMT1 VeloFade Lower
+0x612d3b48 WMT1 VeloFade Lower
+0x612d3b5c PMT2 VeloFade Lower
+0x612d3b70 WMT2 VeloFade Lower
+0x612d3b84 PMT3 VeloFade Lower
+0x612d3b98 WMT3 VeloFade Lower
+0x612d3bac PMT4 VeloFade Lower
+0x612d3bc0 WMT4 VeloFade Lower
+0x612d3bd4 PMT1 KeyFade Lower
+0x612d3be8 PMT2 KeyFade Lower
+0x612d3bfc PMT3 KeyFade Lower
+0x612d3c10 PMT4 KeyFade Lower
+0x612d3c24 Keyboard Range Lower
+0x612d3c3c Velocity Range Lower
+0x612d3c54 PMT1 VeloRange Lower
+0x612d3c6c WMT1 VeloRange Lower
+0x612d3c84 PMT2 VeloRange Lower
+0x612d3c9c WMT2 VeloRange Lower
+0x612d3cb4 PMT3 VeloRange Lower
+0x612d3ccc WMT3 VeloRange Lower
+0x612d3ce4 PMT4 VeloRange Lower
+0x612d3cfc WMT4 VeloRange Lower
+0x612d3d14 PMT1 KeyRange Lower
+0x612d3d28 PMT2 KeyRange Lower
+0x612d3d3c PMT3 KeyRange Lower
+0x612d3d50 PMT4 KeyRange Lower
+0x612d3d64 Keyboard Fade Width Lower
+0x612d3d80 Velocity Fade Width Lower
+0x612d3d9c Equalizer
+0x612d3da8 Humanizer
+0x612d3db4 Generic
+0x612d3dbc Vendor
+0x612d3dc4 WMT1 Wave FXM Color
+0x612d3dd8 WMT2 Wave FXM Color
+0x612d3dec WMT3 Wave FXM Color
+0x612d3e00 WMT4 Wave FXM Color
+0x612d3e14 FXM Color
+0x612d3e20 Filter Color
+0x612d3e30 Color
+0x612d3e38 Mid-Side Compressor
+0x612d3e4c Compressor
+0x612d3e58 Isolator
+0x612d3e64 Ring Modulator
+0x612d3e74 Guitar Amp Simulator
+0x612d3e8c Speaker Simulator
+0x612d3ea0 Warm Saturator
+0x612d3eb0 Saturator
+0x612d3ebc OSC Attenuator
+0x612d3ecc Rcdr Input Trig Thres
+0x612d3ee4 EH Sens
+0x612d3eec Soft EQ Sens
+0x612d3efc EXT Sens
+0x612d3f08 Vibrato Cutoff Sens
+0x612d3f1c TWah Sens
+0x612d3f28 Vibrato Pitch Sens
+0x612d3f3c Vibrato Level Sens
+0x612d3f50 Soft Level Sens
+0x612d3f60 Enhancer Sens
+0x612d3f70 TVF Env T1 Velocity Sens
+0x612d3f8c Pitch Env T1 Velocity Sens
+0x612d3fa8 TVA Env Time1 Velocity Sens
+0x612d3fc4 TVF Env T4 Velocity Sens
+0x612d3fe0 Pitch Env T4 Velocity Sens
+0x612d3ffc TVA Env Time4 Velocity Sens
+0x612d4018 TVF Resonance Velocity Sens
+0x612d4034 TVF Cutoff Velocity Sens
+0x612d4050 TVA Level Velocity Sens
+0x612d4068 TVF Env Velocity Sens
+0x612d4080 Pitch Env Velocity Sens
+0x612d4098 Sens
+0x612d40a0 Rcdr Shuffle Pos
+0x612d40b4 Shuffle Pos
+0x612d40c0 Recording Pos
+0x612d40d0 Send Return Pos
+0x612d40e0 Glitcher Pos
+0x612d40f0 Pre Amp Bass
+0x612d4100 LOFI Compress
+0x612d4110 JUNO-106 Chorus
+0x612d4120 Tremolo Chorus
+0x612d4130 Hexa-Chorus
+0x612d413c Overdrive->Chorus
+0x612d4150 EPAmpSim->Chorus
+0x612d4164 GtAmpSim->Chorus
+0x612d4178 Distortion->Chorus
+0x612d418c Enhancer->Chorus
+0x612d41a0 Chorus
+0x612d41a8 Fat
+0x612d41ac EXT Select
+0x612d41b8 Receive Bank Select
+0x612d41cc Rhythm Comp Select
+0x612d41e0 LFO1 Offset
+0x612d41ec LFO2 Offset
+0x612d41f8 TVF Resonance Offset
+0x612d4210 TVA Release Time Offset
+0x612d4228 TVA Attack Time Offset
+0x612d4240 TVA Decay Time Offset
+0x612d4258 Fine Tune Offset
+0x612d426c TVF Cutoff Offset
+0x612d4280 Part Velocity Sens Offset
+0x612d429c Damper Free Decay Offset
+0x612d42b8 Key Offset
+0x612d42c4 Phase Left
+0x612d42d0 Part Octave Shift
+0x612d42e4 Octave Shift
+0x612d42f4 Phrase Velo Shift
+0x612d4308 MasterKeyShift
+0x612d4318 Pitch Drift
+0x612d4324 Phase Right
+0x612d4330 Pre Amp Bright
+0x612d4340 Gltcr Split
+0x612d434c Transient
+0x612d4358 End Point
+0x612d4364 Cutoff Keyfollow Base Point
+0x612d4380 Loop Start Point
+0x612d4394 Start Point
+0x612d43a0 Rhythm Comp Part
+0x612d43b4 Portamento Start
+0x612d43c8 TRK1 Audio Insert
+0x612d43dc TRK2 Audio Insert
+0x612d43f0 TRK3 Audio Insert
+0x612d4404 TRK4 Audio Insert
+0x612d4418 TRK5 Audio Insert
+0x612d442c TRK6 Audio Insert
+0x612d4440 TRK7 Audio Insert
+0x612d4454 TRK8 Audio Insert
+0x612d4468 Rcdr End Ofst
+0x612d4478 End Ofst
+0x612d4484 Rcdr Start Ofst
+0x612d4494 Start Ofst
+0x612d44a0 Signal Dist
+0x612d44ac Low Boost
+0x612d44b8 Bridger Curve Adjust
+0x612d44d0 High Cut
+0x612d44dc Direct USB Mixout
+0x612d44fc Thru
+0x612d4504 Total Noise Lev
+0x612d4514 Hiss Noise Lev
+0x612d4524 Dust Noise Lev
+0x612d4534 ScratchNoise Lev
+0x612d4548 TRK1 Track Insert Lev
+0x612d4560 TRK2 Track Insert Lev
+0x612d4578 TRK3 Track Insert Lev
+0x612d4590 TRK4 Track Insert Lev
+0x612d45a8 TRK5 Track Insert Lev
+0x612d45c0 TRK6 Track Insert Lev
+0x612d45d8 TRK7 Track Insert Lev
+0x612d45f0 TRK8 Track Insert Lev
+0x612d4608 Input Sync Sw
+0x612d4618 Anti Phase Mid Sw
+0x612d462c Porta Reset Enable Sw
+0x612d4644 ScaleTune Sw
+0x612d4654 Pad Mute Sw
+0x612d4660 Step Mute Sw
+0x612d4670 Drive Sw
+0x612d467c Manual Sw
+0x612d4688 WMT1 Wave Alternate Pan Sw
+0x612d46a4 WMT2 Wave Alternate Pan Sw
+0x612d46c0 WMT3 Wave Alternate Pan Sw
+0x612d46dc WMT4 Wave Alternate Pan Sw
+0x612d46f8 WMT1 Wave Random Pan Sw
+0x612d4710 WMT2 Wave Random Pan Sw
+0x612d4728 WMT3 Wave Random Pan Sw
+0x612d4740 WMT4 Wave Random Pan Sw
+0x612d4758 Tone Remain Sw
+0x612d4768 Modulation Sw
+0x612d4778 Pre Amp Sw
+0x612d4784 Rhythm Comp Sw
+0x612d4794 OFF
+0x612d4798 Length
+0x612d479f Speed
+0x612d47a5 Loop Sw
+0x612d47b0 Loop Sw
+0x612d47b8 Speaker Sw
+0x612d47c4 Low Boost Sw
+0x612d47d4 Anti Phase Low Sw
+0x612d47e8 Split Freq Low
+0x612d47f8 Boost/Cut Low
+0x612d4808 Wow
+0x612d480c Rcdr P/S Window
+0x612d481c P/S Window
+0x612d4828 TVA Env Time Keyfollow
+0x612d4840 TVF Env Time Keyfollow
+0x612d4858 Pitch Env Time Keyfollow
+0x612d4874 TVF Cutoff Keyfollow
+0x612d488c Pitch Keyfollow
+0x612d489c Pan Keyfollow
+0x612d48ac LFO1 Delay Time Keyfolow
+0x612d48c8 LFO2 Delay Time Keyfolow
+0x612d48e4 Max
+0x612d48e8 OFF
+0x612d48ec Manual
+0x612d48f3 Rate (Hz)
+0x612d48fd Resonance
+0x612d4907 Step Rate (Hz)
+0x612d4916 Mix
+0x612d491c OFF
+0x612d4920 Rate (Hz)
+0x612d492a Min
+0x612d492e Max
+0x612d4932 Manual
+0x612d4939 Resonance
+0x612d4943 Mix
+0x612d4948 OFF
+0x612d494c Sens
+0x612d4951 Mix
+0x612d4958 EH Mix
+0x612d4960 PH Mix
+0x612d4968 Enhancer Mix
+0x612d4978 OFF
+0x612d497c Bass
+0x612d4981 Treble
+0x612d4988 Phaser Switch
+0x612d4996 Phaser Rate (Hz)
+0x612d49a7 Phaser Manual
+0x612d49b5 Phaser Depth
+0x612d49c2 Phaser Resonance
+0x612d49d3 Phaser Mix
+0x612d49e0 OFF
+0x612d49e4 Pre Amp Drive
+0x612d49f2 Pre Amp Master
+0x612d4a01 Phaser Switch
+0x612d4a0f Phaser Rate (Hz)
+0x612d4a20 Phaser Manual
+0x612d4a2e Phaser Depth
+0x612d4a3b Phaser Resonance
+0x612d4a4c Phaser Mix
+0x612d4a58 Mix
+0x612d4a5c Gltcr Loop Play
+0x612d4a6c Rcdr Loop Play
+0x612d4a7c Loop Play
+0x612d4a88 Mid-Side Delay
+0x612d4a98 Flanger Pre Delay
+0x612d4aac Chorus Pre Delay
+0x612d4ac0 Pre Delay
+0x612d4acc Reverse Delay
+0x612d4adc Time Ctrl Delay
+0x612d4aec T-Ctrl Delay
+0x612d4afc 2Tap Pan Delay
+0x612d4b0c 3Tap Pan Delay
+0x612d4b1c 4Tap Pan Delay
+0x612d4b2c Modulation Delay
+0x612d4b40 Multi Tap Delay
+0x612d4b50 Overdrive->Delay
+0x612d4b64 EPAmpSim->Delay
+0x612d4b74 GtAmpSim->Delay
+0x612d4b84 Distortion->Delay
+0x612d4b98 Enhancer->Delay
+0x612d4ba8 Flanger->Delay
+0x612d4bb8 Chorus->Delay
+0x612d4bc8 Rcdr Rec Standby
+0x612d4bdc Rec Standby
+0x612d4be8 Gltcr AllDcy
+0x612d4bf8 M Mid1 Frequency
+0x612d4c0c EQ Mid1 Frequency
+0x612d4c20 S Mid1 Frequency
+0x612d4c34 Split1 Frequency
+0x612d4c48 DrvPost1 Frequency
+0x612d4c5c M Mid2 Frequency
+0x612d4c70 EQ Mid2 Frequency
+0x612d4c84 S Mid2 Frequency
+0x612d4c98 Split2 Frequency
+0x612d4cac DrvPost2 Frequency
+0x612d4cc0 M Mid3 Frequency
+0x612d4cd4 EQ Mid3 Frequency
+0x612d4ce8 S Mid3 Frequency
+0x612d4cfc DrvPost3 Frequency
+0x612d4d10 EQ Mid Frequency
+0x612d4d24 DrvPre Frequency
+0x612d4d38 TVF Cutoff Frequency
+0x612d4d50 M High Frequency
+0x612d4d64 EQ High Frequency
+0x612d4d78 S High Frequency
+0x612d4d8c Boost Frequency
+0x612d4d9c M Low Frequency
+0x612d4dac EQ Low Frequency
+0x612d4dc0 S Low Frequency
+0x612d4dd0 Frequency
+0x612d4ddc Source Key
+0x612d4de8 Part Scale Tune Key
+0x612d4dfc Original Key
+0x612d4e0c Part Mono/Poly
+0x612d4e1c Mono/Poly
+0x612d4e28 Dummy
+0x612d4e30 Pad FX Dry
+0x612d4e3c Step FX Dry
+0x612d4e48 VK Rotary
+0x612d4e54 Rotary
+0x612d4e5c Category
+0x612d4e68 TWah Polarity
+0x612d4e78 Polarity
+0x612d4e84 Priority
+0x612d4e90 ER Density
+0x612d4e9c Density
+0x612d4ea4 OFF
+0x612d4ea8 Intensity
+0x612d4eb4 OFF
+0x612d4eb8 Mode
+0x612d4ebd Repeat Rate
+0x612d4ec9 Intensity
+0x612d4ed4 Intensity
+0x612d4ee0 Tremolo Duty
+0x612d4ef0 Fuzz
+0x612d4ef8 ****
+0x612d4f00 TRESET
+0x612d4f08 S1 Down Edge
+0x612d4f18 S2 Down Edge
+0x612d4f28 S1 Up Edge
+0x612d4f34 S2 Up Edge
+0x612d4f40 Lap Timer
+0x612d4f4c Sync Counter
+0x612d4f5c MTCB Monitor
+0x612d4f6c VTCB Monitor
+0x612d4f7c <<NoMedia>>
+0x612d4f88 PCME
+0x612d4f90 PCMR
+0x612d4f98 Voice DT0
+0x612d4fa4 Voice DT1
+0x612d4fb0 Voice ECF
+0x612d4fbc <<NO Media>>
+0x612d4fd0 Phrase Type
+0x612d4fdc Phrase Octave
+0x612d4fec Live
+0x612d4ff4 Patch
+0x612d4ffc Rhythm
+0x612d5004 SNDrum
+0x612d500c Phrase Velo Ofst
+0x612d5020 Sector Top L
+0x612d5030 Sector Top R
+0x612d5040 Wave End
+0x612d504c Stereo Switch
+0x612d5060 StepInfo_dsp1
+0x612d5070 StepInfo_dsp3
+0x612d5080 StepInfo_dsp5
+0x612d5090 [Hz]
+0x612d5098 TargetMagnitude
+0x612d50a8 TestOsc_ImpulseRate
+0x612d50bc step
+0x612d50c4 TestOsc_SineFreq
+0x612d50d8 TestOsc_DCLev
+0x612d50e8 TestOsc_SineLev
+0x612d50f8 TestOsc_ImpulseLev
+0x612d510c TestOsc_WhiteLev
+0x612d5120 TestOsc_LeftSw
+0x612d5130 TestOsc_RightSw
+0x612d5140 MUTED
+0x612d5146 UNMUTED
+0x612d5150 AmpMute
+0x612d5158 Core1Total
+0x612d5164 AmpStandby
+0x612d5170 SN-PCM
+0x612d5178 HQ-PCM
+0x612d5180 dummyPCM
+0x612d518c PCM
+0x612d5190 HQ-PCM-R
+0x612d519c HQ-PCM-S
+0x612d51a8 VSSine-S
+0x612d51b4 VSSine
+0x612d51bc sine
+0x612d51c4 undef
+0x612d51cc vari
+0x612d51d4 tri
+0x612d51d8 sastm
+0x612d51e0 astm
+0x612d51e8 juno
+0x612d51f0 ramp
+0x612d51f8 sqr
+0x612d51fc white-ns
+0x612d5208 tri-oss
+0x612d5210 juno-oss
+0x612d521c ramp-oss
+0x612d5228 sqr-oss
+0x612d5230 saw-oss
+0x612d5238 dummyfat
+0x612d5244 PCM-Rev
+0x612d524c ssaw
+0x612d5254 saw
+0x612d5258 dummy
+0x612d5260 SD-RAM2 
+0x612d526c W0-MEM0 (CORE0)
+0x612d527c W1-MEM0 (CORE0)
+0x612d528c  D-MEM0 (CORE0)
+0x612d529c ID-MEM0 (CORE0)
+0x612d52ac W0-MEM1 (CORE1)
+0x612d52bc W1-MEM1 (CORE1)
+0x612d52cc  D-MEM1 (CORE1)
+0x612d52dc ID-MEM1 (CORE1)
+0x612d52ec SD-RAM1
+0x612d52f4 AHB3
+0x612d52fc PPB
+0x612d5300 TFPU
+0x612d5308 IniDTX_PART_RTC_TVA
+0x612d531c IniDTX_PART_RTC_VIB
+0x612d5330 IniDTX_VOICE
+0x612d5340 IniDTX_PART_RTC_TVF
+0x612d5354 IniWM_VOICE_CMN_LFO_SEL
+0x612d536c VOICE_CMN_LFO_SEL
+0x612d5380 IniWM_VOICE_CMN_TRUNC_GEN
+0x612d539c VOICE_CMN_TRUNC_GEN
+0x612d53b0 IniDTX_LFO
+0x612d53bc IniDTX_PART_RTC_PIT
+0x612d53d0 IniDTX_PART
+0x612d53dc IniDTX_CLOCK_MST
+0x612d53f0 IniWM_VOICE_CMN_PORTA_SERV
+0x612d540c VOICE_CMN_PORTA_SERV
+0x612d5424 PART_RTC_TVA_SERV
+0x612d5438 IniWM_VOICE_PCM_TVA_SERV
+0x612d5454 VOICE_PCM_TVA_SERV
+0x612d5468 IniWM_VOICE_PCMEX_TVA_SERV
+0x612d5484 VOICE_PCMEX_TVA_SERV
+0x612d549c PART_RTC_VIB_SERV
+0x612d54b0 PART_RTC_TVF_SERV
+0x612d54c4 IniWM_VOICE_PCM_TVF_SERV
+0x612d54e0 VOICE_PCM_TVF_SERV
+0x612d54f4 IniWM_VOICE_PCMEX_TVF_SERV
+0x612d5510 VOICE_PCMEX_TVF_SERV
+0x612d5528 IniWM_VOICE_CMN_ANLG_SERV
+0x612d5544 VOICE_CMN_ANLG_SERV
+0x612d5558 IniWM_VOICE_PCMEX_PWM_SERV
+0x612d5574 VOICE_PCMEX_PWM_SERV
+0x612d558c IniWM_VOICE_CMN_PAN_SERV
+0x612d55a8 VOICE_CMN_PAN_SERV
+0x612d55bc IniWM_LFO_SERV
+0x612d55cc LFO_SERV
+0x612d55d8 PART_RTC_PIT_SERV
+0x612d55ec IniWM_VOICE_PCM_PIT_SERV
+0x612d5608 VOICE_PCM_PIT_SERV
+0x612d561c IniWM_VOICE_PCMEX_PIT_SERV
+0x612d5638 VOICE_PCMEX_PIT_SERV
+0x612d5650 IniWM_PART_SERV
+0x612d5660 PART_SERV
+0x612d566c IniWM_CLOCK_MST_SERV
+0x612d5684 CLOCK_MST_SERV
+0x612d5694             
+0x612d56a4 Pan         
+0x612d56b4 Soft        
+0x612d56c4 Hold-1      
+0x612d56d4 Hold-2      
+0x612d56e4 Reverb      
+0x612d56f4 Volume      
+0x612d5704 Cutoff      
+0x612d5714 Breath      
+0x612d5724 Phaser      
+0x612d5734 Chorus      
+0x612d5744 RPN LSB     
+0x612d5754 RPN MSB     
+0x612d5764 Balance     
+0x612d5774 Celeste     
+0x612d5784 Tremolo     
+0x612d5794 NRPN LSB    
+0x612d57a4 NRPN MSB    
+0x612d57b4 Data Dec    
+0x612d57c4 Data Inc    
+0x612d57d4 Vib Rate    
+0x612d57e4 General-1   
+0x612d57f4 General-2   
+0x612d5804 General-3   
+0x612d5814 General-4   
+0x612d5824 General-5   
+0x612d5834 General-6   
+0x612d5844 General-7   
+0x612d5854 General-8   
+0x612d5864 Resonance   
+0x612d5874 Foot Type   
+0x612d5884 Vib Depth   
+0x612d5894 Sostenuto   
+0x612d58a4 Legato Sw   
+0x612d58b4 Vib Delay   
+0x612d58c4 Porta Time  
+0x612d58d4 Decay Time  
+0x612d58e4 Porta Ctrl  
+0x612d58f4 Expression  
+0x612d5904 Modulation  
+0x612d5914 Data Entry  
+0x612d5940 Attack Time 
+0x612d5950 OmniMode On 
+0x612d5960 Bank Select 
+0x612d5978 AllSound Off
+0x612d5988 OmniMode Off
+0x612d5998 All Note Off
+0x612d59a8 LocalControl
+0x612d59b8 ResetAllCtrl
+0x612d59c8 Mono Mode On
+0x612d59d8 Poly Mode On
+0x612d59e8 PortamentoSw
+0x612d59f8 -         
+0x612d5a04 CUE L     
+0x612d5a10 WAV L     
+0x612d5a1c CUE R     
+0x612d5a28 WAV R     
+0x612d5a34 SEND L    
+0x612d5a40 SEND R    
+0x612d5a4c PC IN L   
+0x612d5a58 PC IN R   
+0x612d5a64 TRACK1 L  
+0x612d5a70 TRACK2 L  
+0x612d5a7c TRACK3 L  
+0x612d5a88 TRACK4 L  
+0x612d5a94 TRACK5 L  
+0x612d5aa0 TRACK6 L  
+0x612d5aac TRACK7 L  
+0x612d5ab8 TRACK8 L  
+0x612d5ac4 ASSIGN L  
+0x612d5ad0 RETURN L  
+0x612d5adc PHONES L  
+0x612d5ae8 TRACK1 R  
+0x612d5af4 TRACK2 R  
+0x612d5b00 TRACK3 R  
+0x612d5b0c TRACK4 R  
+0x612d5b18 TRACK5 R  
+0x612d5b24 TRACK6 R  
+0x612d5b30 TRACK7 R  
+0x612d5b3c TRACK8 R  
+0x612d5b48 ASSIGN R  
+0x612d5b54 RETURN R  
+0x612d5b60 PHONES R  
+0x612d5b6c REC BUS L 
+0x612d5b78 MIX OUT L 
+0x612d5b84 REC BUS R 
+0x612d5b90 MIX OUT R 
+0x612d5b9c TFX CMP HI
+0x612d5ba8 TFX CMP MI
+0x612d5bb4 MFX10_OSC_LevL
+0x612d5bc4 MFX01_OSC_LevL
+0x612d5bd4 MFX11_OSC_LevL
+0x612d5be4 MFX02_OSC_LevL
+0x612d5bf4 MFX12_OSC_LevL
+0x612d5c04 MFX03_OSC_LevL
+0x612d5c14 MFX13_OSC_LevL
+0x612d5c24 MFX04_OSC_LevL
+0x612d5c34 MFX14_OSC_LevL
+0x612d5c44 MFX05_OSC_LevL
+0x612d5c54 MFX15_OSC_LevL
+0x612d5c64 MFX06_OSC_LevL
+0x612d5c74 MFX16_OSC_LevL
+0x612d5c84 MFX07_OSC_LevL
+0x612d5c94 MFX08_OSC_LevL
+0x612d5ca4 MFX09_OSC_LevL
+0x612d5cb4 TFX CMP LO
+0x612d5cc0 MFX10_OSC_LevR
+0x612d5cd0 MFX01_OSC_LevR
+0x612d5ce0 MFX11_OSC_LevR
+0x612d5cf0 MFX02_OSC_LevR
+0x612d5d00 MFX12_OSC_LevR
+0x612d5d10 MFX03_OSC_LevR
+0x612d5d20 MFX13_OSC_LevR
+0x612d5d30 MFX04_OSC_LevR
+0x612d5d40 MFX14_OSC_LevR
+0x612d5d50 MFX05_OSC_LevR
+0x612d5d60 MFX15_OSC_LevR
+0x612d5d70 MFX06_OSC_LevR
+0x612d5d80 MFX16_OSC_LevR
+0x612d5d90 MFX07_OSC_LevR
+0x612d5da0 MFX08_OSC_LevR
+0x612d5db0 MFX09_OSC_LevR
+0x612d5dc0 start:0x%06X size:0x%06X owner:0x%08X pPrev:0x%08X pNext:0x%08X
+0x612d5e04 SN10 SN-Synth 2/2,Tambur,SopSax2..
+0x612d5e28 SN 0 Erth,Oboe,Tb,Tp,PanFlute..
+0x612d5e48 SN17 TenorSax2,Whistle,Shinobue..
+0x612d5e6c SN 2 Accordion,Marimba,Vib,Timpani..
+0x612d5e94 SN 1 Harmonica,Viola,Cello,Violin..
+0x612d5eb8 SN 3 Shakuhachi,AcBass,FrHorn..
+0x612d5ed8 SN 6 MuteTp,Clarinet,Sitar,Harp..
+0x612d5efc SN 4 PickedBass,JazzGtr,Strat..
+0x612d5f1c SN 5 SN-Piano,VTW,Elepi,Clav..
+0x612d5f3c VP770
+0x612d5f44 SRX11
+0x612d5f4c SN 9 SN-Synth 1/2
+0x612d5f60 SN 7 SN-Drum 1/2
+0x612d5f74 SN 8 SN-Drum 2/2
+0x612d5f88 EXZ02
+0x612d5f90 RPG68
+0x612d5f98 ULTGRD
+0x612d5fa0 EXGRD
+0x612d5fa8 75TINE
+0x612d5fb0 79TINE
+0x612d5fb8 Linear PCM
+0x612d5fc4 PCM-EX ROM
+0x612d5fd0 PCMX ROM
+0x612d5fdc EXSNAP
+0x612d5fe4 VR750EP
+0x612d5fec RD700SX
+0x612d5ff4 SN11 EXPSN-01/Ethnic
+0x612d600c For Expansion
+0x612d601c SN13 EXPSN-03/Session
+0x612d6034 SN14 EXPSN-04/A.Guitar
+0x612d604c SN12 EXPSN-02/Wood Winds
+0x612d6068 SN15 EXPSN-05/Brass
+0x612d607c        +------------------------------------------------------------+
+0x612d60c4        :                                                            :
+0x612d6190 cmn
+0x612d6196 cmn
+0x612d61b8 metro
+0x612d61cd vtw
+0x612d61d4 cmn
+0x612d61e2 snsyn
+0x612d61e9 ax_jd
+0x612d61f7 test

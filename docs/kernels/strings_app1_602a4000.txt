@@ -1,0 +1,1936 @@
+0x602a4007 `?l
+0x602a405b `mk
+0x602a40a7 `1m
+0x602a40af `5l
+0x602a40db `?l
+0x602a412f `mk
+0x602a417b `1m
+0x602a4183 `5l
+0x602a41af `?l
+0x602a4203 `mk
+0x602a424f `1m
+0x602a4257 `5l
+0x602a4283 `?l
+0x602a42d7 `mk
+0x602a4323 `1m
+0x602a432b `5l
+0x602a4357 `?l
+0x602a43ab `mk
+0x602a43f7 `1m
+0x602a43ff `5l
+0x602a442b `?l
+0x602a447f `mk
+0x602a44cb `1m
+0x602a44d3 `5l
+0x602a44ff `?l
+0x602a4553 `mk
+0x602a459f `1m
+0x602a45a7 `5l
+0x602a45d3 `?l
+0x602a4627 `mk
+0x602a4673 `1m
+0x602a467b `5l
+0x602a46a7 `?l
+0x602a46fb `mk
+0x602a478b `A0
+0x602a478f `}0
+0x602a47cb `70
+0x602a49df `?0
+0x602a49e3 `;0
+0x602a4b2f `?0
+0x602a4b33 `;0
+0x602a4d8b `_&
+0x602a4d8f `c&
+0x602a4d97 `S(
+0x602a4d9b `Q(
+0x602a4da3 `A'
+0x602a4dab `i&
+0x602a4ddf `=+
+0x602a4de3 `q+
+0x602a4e1f `m/
+0x602a4e33 `-/
+0x602a4e73 `]3
+0x602a4e77 `!3
+0x602a4e8f `#7
+0x602a4eab `)7
+0x602a4eb7 `Q7
+0x602a4ecb `O;
+0x602a4ecf `S;
+0x602a4ed7 `C=
+0x602a4edb `A=
+0x602a4ee3 `1<
+0x602a4eeb `Y;
+0x602a4f17 `sA
+0x602a4f1b `qA
+0x602a4f1f `-@
+0x602a4f23 `a@
+0x602a4f5f `]D
+0x602a4fb3 `iI
+0x602a4fb7 `-I
+0x602a4ff3 `yL
+0x602a4ff7 `=L
+0x602a502b `%O
+0x602a5037 `MO
+0x602a504b `+R
+0x602a504f `/R
+0x602a506b `5R
+0x602a5077 `]R
+0x602a508b `;U
+0x602a508f `?U
+0x602a5097 `/W
+0x602a509b `-W
+0x602a50ab `EU
+0x602a50b7 `mU
+0x602a50cb `KX
+0x602a50cf `OX
+0x602a50d7 `?Z
+0x602a50db `=Z
+0x602a50e3 `-Y
+0x602a50eb `UX
+0x602a50f7 `}X
+0x602a510b `[[
+0x602a510f `_[
+0x602a5117 `O]
+0x602a511b `M]
+0x602a5123 `=\
+0x602a512b `e[
+0x602a514b `k^
+0x602a514f `o^
+0x602a5157 `_`
+0x602a515b `]`
+0x602a5163 `M_
+0x602a516b `u^
+0x602a518b `1m
+0x602a5193 `5l
+0x602a51bf `?l
+0x602a5213 `mk
+0x602a525f `1m
+0x602a5267 `5l
+0x602a5293 `?l
+0x602a52e7 `mk
+0x602a534b `1m
+0x602a5353 `5l
+0x602a537f `?l
+0x602a53d3 `mk
+0x602a541f `1m
+0x602a5427 `5l
+0x602a5453 `?l
+0x602a54a7 `mk
+0x602a54f7 `1m
+0x602a54ff `5l
+0x602a552b `?l
+0x602a557f `mk
+0x602a55cb `1m
+0x602a55d3 `5l
+0x602a55ff `?l
+0x602a5653 `mk
+0x602a569f `1m
+0x602a56a7 `5l
+0x602a56d3 `?l
+0x602a5727 `mk
+0x602a581b `ad
+0x602a581f `ud
+0x602a583f `+f
+0x602a596b `?0
+0x602a596f `;0
+0x602a5b03 `70
+0x602a5ba3 `?0
+0x602a5ba7 `;0
+0x602a5cf3 `?0
+0x602a5cf7 `;0
+0x602a5e43 `?0
+0x602a5e47 `;0
+0x602a5f93 `?0
+0x602a5f97 `;0
+0x602a6244 %d.VERSION
+0x602a6250 Ap0 Version:%s
+0x602a6260 Ap0 Build:  %s
+0x602a6270  %s
+0x602a6275 Dt0 Version:%s
+0x602a6285 Dt0 Build:  %s
+0x602a6295 Ld0 Version:%s
+0x602a62a5 Ld0 Build:  %s
+0x602a62b5 Up0 Version:%s
+0x602a62c5 Up0 Build:  %s
+0x602a62d4 BMC Slave Adrs = %d
+0x602a62e9 TEMPO:
+0x602a62f0 BPM        %3d.%1d
+0x602a6303 BPM          EXT
+0x602a6314 Clear Scene:%02d-%d
+0x602a6328 Call Scene :%02d-%d
+0x602a633c SCENE    EDIT
+0x602a634a SCENE %c  EDIT
+0x602a6359 %5s    %02d-%02d
+0x602a636a      
+0x602a6370 %02d-%02d    %02d-%02d
+0x602a6387 Store Scene:%02d-%d
+0x602a639b Undefined
+0x602a63a5 %4ld
+0x602a63aa Undefined
+0x602a63b4 %4ld
+0x602a63b9 Undefined
+0x602a63c3 %4ld
+0x602a63c8 Undefined
+0x602a63d2 %4ld
+0x602a63d7 Undefined
+0x602a63e1 %4ld
+0x602a63e6 Undefined
+0x602a63f0 %4ld
+0x602a63f5 Undefined
+0x602a63ff %4ld
+0x602a6404 Undefined
+0x602a640e %4ld
+0x602a6413 Undefined
+0x602a641d %4ld
+0x602a6422 Undefined
+0x602a642c %4ld
+0x602a6431 Undefined
+0x602a643b %4ld
+0x602a6440 Undefined
+0x602a644a %4ld
+0x602a644f Undefined
+0x602a6459 %4ld
+0x602a645e Undefined
+0x602a6468 %4ld
+0x602a646d Undefined
+0x602a6477 %4ld
+0x602a647c Undefined
+0x602a6486 %4ld
+0x602a648b Undefined
+0x602a6495 %4ld
+0x602a649a Undefined
+0x602a64a4 %4ld
+0x602a64a9 Undefined
+0x602a64b3 %4ld
+0x602a64b8 Undefined
+0x602a64c2 %4ld
+0x602a64c7 Undefined
+0x602a64d1 %4ld
+0x602a64d6 Undefined
+0x602a64e0 %4ld
+0x602a64e5 Undefined
+0x602a64ef %4ld
+0x602a64f4 Undefined
+0x602a64fe %4ld
+0x602a6503 Undefined
+0x602a650d %4ld
+0x602a6512 Undefined
+0x602a651c %4ld
+0x602a6521 Undefined
+0x602a652b %4ld
+0x602a6530 Undefined
+0x602a653a %4ld
+0x602a653f Undefined
+0x602a6549 %4ld
+0x602a654e Undefined
+0x602a6558 %4ld
+0x602a655d Undefined
+0x602a6567 %4ld
+0x602a656c Undefined
+0x602a6576 %4ld
+0x602a657b Undefined
+0x602a6585 %4ld
+0x602a658a Undefined
+0x602a6594 %4ld
+0x602a6599 Undefined
+0x602a65a3 %4ld
+0x602a65a8 Undefined
+0x602a65b2 %4ld
+0x602a65b7 Undefined
+0x602a65c1 %4ld
+0x602a65c6 Undefined
+0x602a65d0 %4ld
+0x602a65d5 Undefined
+0x602a65df %4ld
+0x602a65e4 Undefined
+0x602a65ee %4ld
+0x602a65f3 Undefined
+0x602a65fd %4ld
+0x602a6602 Undefined
+0x602a660c %4ld
+0x602a6611 FX EDIT MENU:
+0x602a661f %c%s
+0x602a6624 %-16s
+0x602a662a %d. ENV %c
+0x602a6637 %d. MXM Monitor %c
+0x602a664c MXM%d Ch%3d (%08Xh) = %08Xh %f  
+0x602a666d [INC]/[DEC] = Find Prev/Next
+0x602a668a %d.PDW ANALYZER
+0x602a669a  %d
+0x602a669f F3[CLEAR]
+0x602a66ad --------
+0x602a66b6 %8ld (%6ld) 
+0x602a66c3 %8ld (------) 
+0x602a66d2 Switch %3d [%-12s] OFF
+0x602a66ea Switch %3d [%-12s] ON 
+0x602a6702 Encoder [%6d]        
+0x602a6719 Modulation [%6d]     
+0x602a6730 Bender [%6d]         
+0x602a6747 Aftertouch [%6d]     
+0x602a675e Hold [%6d]           
+0x602a6775 Pedal%d [%6d]         
+0x602a678d A/D %3d [%-15s]%4d       
+0x602a67a8 D Beam %s [%6d]        
+0x602a67c1 Key %3d Off [%6d] (%3d)
+0x602a67da Key %3d On  [%6d] (%3d)
+0x602a67f3 Key Flush                      
+0x602a6814 Pad %3d Off [%6d]      
+0x602a682d Pad %3d On  [%6d]      
+0x602a6846 Pad Flush                     
+0x602a6866 Touch Panel On [%3d-%3d]   
+0x602a6883 Touch Panel Drag [%3d-%3d] 
+0x602a68a0 Touch Panel Off                
+0x602a68c1 XY Pad On [%3d-%3d]        
+0x602a68de XY Pad Drag [%3d-%3d]      
+0x602a68fb XY Pad Off                 
+0x602a6918 Misc                              
+0x602a693c %d. Version
+0x602a694a  BMC CORE%1d (%s)
+0x602a695e  Appli Version     : %s
+0x602a697b %cT%d-%02d:   %cPAD%2d
+0x602a6992 %-16s
+0x602a6998                 
+0x602a69a9 %s-%02d           
+0x602a69bc Now playing!
+0x602a69c9 Stop sequencer
+0x602a69d8 UTILITY:
+0x602a69e1 %c%s
+0x602a69e6 %-16s
+0x602a69ec Debug LED
+0x602a69f6   OFF
+0x602a69fc    ON
+0x602a6a02 BLINK
+0x602a6a08 %5s
+0x602a6a0c %3d:%-32s
+0x602a6a16     Complete    
+0x602a6a27  Turn off power 
+0x602a6a38 Shutdown Process
+0x602a6a49 Now Processing..
+0x602a6a5a Undefined
+0x602a6a64 %4ld
+0x602a6a69 Undefined
+0x602a6a73 %4ld
+0x602a6a78 Undefined
+0x602a6a82 %4ld
+0x602a6a87 Menu
+0x602a6a8c %2d:%s
+0x602a6a93 %-16s
+0x602a6a99 Group%2d/%2d %5s
+0x602a6aaa %-16s
+0x602a6ab0 %-16s
+0x602a6ab6 %16s
+0x602a6abd %d. SND Param %4s %c Grp=%2d/%2d  Sub=%3d/%3d
+0x602a6aed %d. SND Param %4s %c Grp=%2d/%2d
+0x602a6b10 %d. SND Param %4s %c
+0x602a6b27 %d. User Sample Info %c  Adrs %08Xh Size %6Xh
+0x602a6b56  Processing...
+0x602a6b65 SMPL ERROR %d
+0x602a6b73 Completed!
+0x602a6b7e %d. VEXP QSPI %c
+0x602a6b91 TEMPORARY NOT AVAILABLE
+0x602a6ba9 CMsgBroadcaster::mList
+0x602a6bc0 %08ld: Switch %3d [%-16s] OFF
+0x602a6bdf Debug Panel Mon                 
+0x602a6c00 Switch       %3s
+0x602a6c14 OFF
+0x602a6c18 %3d:%-32s
+0x602a6c22 A/D Change   %3d
+0x602a6c33 Encoder      %3d
+0x602a6c44 %08ld: Encoder %2d [%-16s]%4d
+0x602a6c63 %08ld: Switch %3d [%-16s]  ON
+0x602a6c82 %08ld: A/D    %3d [%-16s]%4d
+0x602a6ca0 %08ld: Switch %3d [%-16s] OFF
+0x602a6cbf Switch       %3s
+0x602a6cd3 OFF
+0x602a6cd7 %3d:%-32s
+0x602a6ce1 A/D Change   %3d
+0x602a6cf2 Encoder      %3d
+0x602a6d03 Debug Work 1-Log (1st try test) 
+0x602a6d24 Debug Work 1   * (1st try test) 
+0x602a6d45 Debug Work 1     (1st try test) 
+0x602a6d66 %08ld: Encoder %2d [%-16s]%4d
+0x602a6d85 %08ld: Switch %3d [%-16s]  ON
+0x602a6da4 %08ld: A/D    %3d [%-16s]%4d
+0x602a6dc2 ========== Log ==========
+0x602a6ddd %s%s
+0x602a6de2 A:/
+0x602a6de6 UI_LOG.TXT
+0x602a6df4                 
+0x602a6e05 %stest_txt/%d.txt
+0x602a6e17 A:/
+0x602a6e1d    No files !!  
+0x602a6e2e Debug Work 2      (SD Card Read)
+0x602a6e4f  < Mounted SD > 
+0x602a6e60  < No SD Card > 
+0x602a6e71                 
+0x602a6e82 MFX Report                      
+0x602a6ea3 Project Info                    
+0x602a6ec4   < Untitled >  
+0x602a6ed6 %16s
+0x602a6edc Prm rev:%08d
+0x602a6eea Prm rev: < OLD >
+0x602a6efc Saved Build: %03d
+0x602a6f0f Saved Build: ---
+0x602a6f21 Saved Model: 707
+0x602a6f33 Saved Model: 101
+0x602a6f45 Saved Model: ---
+0x602a6f57 Now Executing ! 
+0x602a6f68  Please Wait ...
+0x602a6f79 Please Select   
+0x602a6f8a  1:Clean up(101)
+0x602a6f9b  2:Clean up     
+0x602a6fac  3:Lock Samples 
+0x602a6fbd  4:Init Scatter 
+0x602a6fce                 
+0x602a6fdf 0 SOUNDBROWSER
+0x602a6fee BROWS
+0x602a6ff4 3/3
+0x602a6ff8 :SAMPLE FOLDER   
+0x602a700a SAMPLE FOLDER
+0x602a7018 :VengeranseSound Vol2
+0x602a702e VengeranseSound Vol2
+0x602a7043 :808Kick
+0x602a704c NOW LOADING...
+0x602a705b NOW LOADED!
+0x602a7067 1 PROJECT MENU
+0x602a7076 Proj load
+0x602a7080 PROJECT
+0x602a7088 :LOAD
+0x602a708e 1/3
+0x602a7092 LOAD
+0x602a7097 :DEMO PROJECT 1
+0x602a70a7 2 PROJECT MENU
+0x602a70b6 Proj Setting
+0x602a70c3 :SETTING
+0x602a70cc 2/3
+0x602a70d0 SETTING
+0x602a70d8 :PROJECT LOCK
+0x602a70e6 PROJECT LOCK
+0x602a70f3 :UNLOCK
+0x602a70fb 3 PROJECT MENU
+0x602a710a :SAMPLE BANK
+0x602a7117 :SAMPLE EDIT
+0x602a7124 SAMPLE EDIT
+0x602a7130 :001:707kick
+0x602a713d 001:707kick
+0x602a7149 :START POINT
+0x602a7156 1/5
+0x602a715a START POINT
+0x602a7166 :1220sample
+0x602a7172 5:CLIP MENU
+0x602a717f TRACK 1 - 5
+0x602a718b BROWS SOUND FROM
+0x602a719c %d/%d
+0x602a71a2 %3d
+0x602a71a6 FILTER
+0x602a71ad %d/%d
+0x602a71b3 Debug Work 9                    
+0x602a71d4 Now Processing..
+0x602a71e5 %3d%%
+0x602a71eb %sROLAND/MIDI
+0x602a71f9 A:/
+0x602a71fd DIRECTORY NOT FOUND
+0x602a7214 %sROLAND/SOUND
+0x602a7223 A:/
+0x602a7227 Directory Not Found
+0x602a723e %sROLAND/SAMPLE
+0x602a724e A:/
+0x602a7252 DIRECTORY NOT FOUND
+0x602a726b mSectCount;%d mTotalSec:%d 
+0x602a7288 %d. VPX-Console %c
+0x602a729d %d. CORE Box %c
+0x602a72ad %d. DSP Dump %c
+0x602a72bf BUSY (%3d%%)
+0x602a72ce %d. EDM Wave View %c %31s
+0x602a72ea  Processing...
+0x602a72f9 KNOB  
+0x602a7300 SLIDER
+0x602a7307 CREATE:  %cCLIP%02d
+0x602a731b %c%s
+0x602a7320 %-16s
+0x602a7326 Debug Dialog
+0x602a7333 %3d/%3d  [Ent]
+0x602a7342 Debug MsgBox
+0x602a734f %3d/%3d  [Ent]
+0x602a735e      Roland          MC-101     
+0x602a737f BATT:  %04d
+0x602a738b LED4V: %04d
+0x602a7397 KIT EDIT MENU:
+0x602a73a6 %c%s
+0x602a73ab %-16s
+0x602a73b1 [NEW]
+0x602a73b7 [WRITE]
+0x602a73bf Track Not Found!
+0x602a73d0 PROJECT:
+0x602a73d9 %c%s
+0x602a73de %-16s
+0x602a73e4 PROJECT NAME:
+0x602a73f2 PLEASE TURN OFF 
+0x602a7403 THE POWER       
+0x602a7414   STORAGE MODE  
+0x602a7425                 
+0x602a7436 Too Many Looper!
+0x602a7447 Already Used!
+0x602a7455 CREATE:
+0x602a745d >%s
+0x602a7461 %-16s
+0x602a7467 = Upd  Sub Cpu =                
+0x602a7488       Erasing...
+0x602a7499       Writing...
+0x602a74aa     Verifying...
+0x602a74bb    Complete !!  
+0x602a74cc  Turn off power 
+0x602a74dd  Error !!       
+0x602a74ee %d. FILE LIST %c
+0x602a7501 %d. VPX Index %c
+0x602a7514 %d. CORE1 TESTMODE %c
+0x602a752c %d. VEXP INFO %c
+0x602a753f TEMPORARY NOT AVAILABLE
+0x602a7557 WCS-%c
+0x602a7563 %d.WAVE DUMP
+0x602a7571 [DEC]/[INC](SLOT SELECT) [UP]/[DOWN](ADDRESS -/+)
+0x602a75a4      
+0x602a75af %s:%08lX 
+0x602a75b9 %02X 
+0x602a75c1 BUSY (%3d%%)
+0x602a75d0 %d. User Wave View %c %31s
+0x602a75ed  Processing...
+0x602a75ff DRUM COMP:
+0x602a760a %c%s
+0x602a760f %-16s
+0x602a7615 Factory Reset?  
+0x602a7626 [Exit]:N [Ent]:Y
+0x602a7637 SCAT EDIT MENU:
+0x602a7647 %c%s
+0x602a764c %-16s
+0x602a7652 EDIT   :  %cPAD%02d
+0x602a7666 BROWSER:  %cPAD%02d
+0x602a767a BROWSER:  %cT%d-%02d
+0x602a768f %c%s
+0x602a7694 %-16s
+0x602a769a TONE EDIT MENU:
+0x602a76aa %c%s
+0x602a76af %-16s
+0x602a76b5 %d. CORE1 Info %c
+0x602a76c9 %d. QSPI1 DUMP %c
+0x602a76dd %d.User Sample Preview
+0x602a76f5 COMPLETE
+0x602a76fe [CHORD DESIGNER]
+0x602a770f %c%s
+0x602a7714 %7s
+0x602a7718 %3d
+0x602a771c %c%s:%s
+0x602a7724  %s%c%s
+0x602a772c %c%s PAD%d
+0x602a7737 %-16s
+0x602a774d COMPLETE
+0x602a7766 COMPLETE
+0x602a776f FX KNOB:
+0x602a7778 >%s
+0x602a777c %-16s
+0x602a7782 %d. DSP CORE Box %c
+0x602a7796 %d. QSPI0 BLOCK %c
+0x602a77ab %d. QSPI1 BLOCK %c
+0x602a77c0 SECT%02d-%s       
+0x602a77d3 A:/ROLAND/GROOVEBOX/CLIP/TONE
+0x602a77f1 A:/ROLAND/GROOVEBOX/CLIP/DRUM
+0x602a780f A:/ROLAND/GROOVEBOX/CLIP/LOOPER
+0x602a782f %s/%s.mvc
+0x602a7839 Now Saving...   
+0x602a784a %3d%%
+0x602a7850 Protected Clip!
+0x602a7860 Checking File.  
+0x602a7871 Checking File.. 
+0x602a7882 Checking File...
+0x602a7894 Now Loading%s
+0x602a78a2 %3d%%
+0x602a78a8 LOAD CLIP:      
+0x602a78b9 %c%s
+0x602a78be %-16s
+0x602a78c4 LOOPER MENU:
+0x602a78d1 %c%s
+0x602a78d6 %-16s
+0x602a78dc CREATE MOTION
+0x602a78ea [CREATE MOTION]
+0x602a78fa %3s
+0x602a78fe %3d
+0x602a7902 %c%s  %s
+0x602a790b  %s %c%s
+0x602a7914 %c%s
+0x602a7919 %-16s
+0x602a791f %-16s
+0x602a7925 Processing...
+0x602a7933 PROJECT LOAD:  %c
+0x602a7945 PROJECT LOAD:
+0x602a7953 PROJECT DELETE:%c
+0x602a7965 PROJECT DELETE:
+0x602a7975 PROJECT UNLOCK:%c
+0x602a7987 PROJECT LOCK:
+0x602a7995 [LOAD]
+0x602a799c [WRITE]
+0x602a79a4 Locked File!
+0x602a79b1 Unlocking
+0x602a79bb Locking
+0x602a79c3 %sROLAND/SOUND
+0x602a79d2 A:/
+0x602a79d6 Directory Not Found
+0x602a79ed COMPLETE
+0x602a79f6 NOTE UTILITY:
+0x602a7a04 %c%s
+0x602a7a09 %-16s
+0x602a7a0f Now Processing..
+0x602a7a20 %3d%%
+0x602a7a26 Now Loading...
+0x602a7a35 %3d%%
+0x602a7a3b Factory Reset...
+0x602a7a4c Now Writing...
+0x602a7a5b %3d%%
+0x602a7a61 %-16s
+0x602a7a69 DELETE:
+0x602a7a71 RENAME:
+0x602a7a79 USER SAMPLE:
+0x602a7a86 EMPTY
+0x602a7a8c DELETE:%c%03d
+0x602a7a9a DELETE: %03d
+0x602a7aaa %-16s
+0x602a7ab0 RENAME:%c%03d
+0x602a7abe RENAME: %03d
+0x602a7acb USER SAMPLE  -----:
+0x602a7adf Processing...
+0x602a7aed     Failed.    
+0x602a7afd  Turn off power.
+0x602a7b0e Now Processing..
+0x602a7b1f %3d%%
+0x602a7b25 Optimize Error!
+0x602a7b35 WrongTrackType!
+0x602a7b45 POLY
+0x602a7b4a MONO
+0x602a7b4f PAD
+0x602a7b53 ANALOG
+0x602a7b5a MOD
+0x602a7b5e KICK
+0x602a7b63 SNARE
+0x602a7b69 DRUM
+0x602a7b6e CYMBAL
+0x602a7b75 COWBELL
+0x602a7b7d COMPLETE
+0x602a7b86 ALGORITHM:
+0x602a7b91 %c%s
+0x602a7b96 %-16s
+0x602a7b9c TONE:
+0x602a7ba2 %s:
+0x602a7ba6 %-9s %c%s-%03d
+0x602a7bb5 %-9s%c%s-%04d
+0x602a7bc6 TONE:-----------
+0x602a7bd7 DRUM KIT: %c%s-%03d
+0x602a7beb DRUM KIT:-------
+0x602a7bfc DRUM INST:
+0x602a7c07 %-12s%c%03d
+0x602a7c13 DRUM INST:------
+0x602a7c24                 
+0x602a7c38 COMPLETE
+0x602a7c41 NOTE UTILITY:
+0x602a7c4f %c%s
+0x602a7c54 %-16s
+0x602a7c5a CATEGORY: %cT%d-%02d
+0x602a7c6f %c%-15s
+0x602a7c77 %c%02d:%-15s
+0x602a7c84 file not open
+0x602a7c92 cannot read 'Data Block Header'
+0x602a7cb2 cannot allocate memory @ReadDataBlockFixed:Table
+0x602a7ce3 cannot read 'Data Block Table'
+0x602a7d02 file not open
+0x602a7d10 cannot read 'Data Block Header'
+0x602a7d30 cannot allocate memory @ReadDataBlockFixed:Table
+0x602a7d61 cannot read 'Data Block Table'
+0x602a7d80 %cT%d-%02d:
+0x602a7d8c %-16s
+0x602a7d92 [REC] %cSTEP %d
+0x602a7da2 %cSTEP SELECT
+0x602a7db0 %cSTEP %d
+0x602a7dba KNOB ASSIGN C%d:
+0x602a7dcb No Track
+0x602a7dd4 KNOB ASSIGN C%d:
+0x602a7de5 No Assign
+0x602a7def FX KNOB ASSIGN 
+0x602a7e00                 
+0x602a7e11 PLAY     EDIT
+0x602a7e1f PLAY     NEXT
+0x602a7e2d %cT%d-%02d %c %cT%d-%02d
+0x602a7e46 %cT%d-%02d   %cT%d-%02d
+0x602a7e5e STOP     EDIT
+0x602a7e6c STOP %c   EDIT
+0x602a7e7b PLAY %c   EDIT
+0x602a7e8a %-16s
+0x602a7e90 COPY:
+0x602a7e96 %c%s
+0x602a7e9b %-16s
+0x602a7ea1 Wrong TrackType!
+0x602a7eb2 %cT%d-%02d:    %s
+0x602a7ec4 [ENT]
+0x602a7eca      
+0x602a7ed0 [REC] %cSTEP %d
+0x602a7ee0 [EDIT] %cSTEP %d
+0x602a7ef1                 
+0x602a7f02 PAD Velo:%ld
+0x602a7f0f Clip Is Exist!
+0x602a7f1e CLEAR
+0x602a7f24 PASTE : PAD %d
+0x602a7f33 COPY : PAD %d
+0x602a7f41 %cT%d-%02d:
+0x602a7f4d %-16s
+0x602a7f53 SCATTER SEQ ON 
+0x602a7f63 SCATTER        
+0x602a7f75 i*`
+0x602a7f79 i*`
+0x602a7f7d j*`SRV-2000
+0x602a7f8c Phaser 100
+0x602a7f98 SDD-320
+0x602a7fa0 Phaser 1
+0x602a7fac CE-1
+0x602a7fb4 Phaser 2
+0x602a7fc0 Phaser 3
+0x602a7fcc SBF-325
+0x602a7fd4 Space-D
+0x602a7fdc OFF
+0x602a7fe0 SRV-2000NL
+0x602a7fec Mid-Side EQ
+0x602a7ff8 GM2 Reverb
+0x602a8004 GS Reverb
+0x602a8010 Ring Mod
+0x602a801c Gate
+0x602a8024 Overdrive
+0x602a8030 Auto Wah
+0x602a803c OD/DS>A.Wah
+0x602a8048 OD/DS>T.Wah
+0x602a8054 Phonograph
+0x602a8060 JD Multi
+0x602a806c Enhncr->Fl
+0x602a8078 Chorus->Fl
+0x602a8084 Warm Hall
+0x602a8090 Hall
+0x602a8098 T-Scream
+0x602a80a4 Delay->Trem
+0x602a80b0 EP Amp Sim
+0x602a80bc Gt Amp Sim
+0x602a80c8 Speaker Sim
+0x602a80d4 Spectrum
+0x602a80e0 Auto Pan
+0x602a80ec Distortion
+0x602a80f8 Enhncr->Cho
+0x602a8104 Tape Echo
+0x602a8110 EP->Tremolo
+0x602a811c LOFI Comp
+0x602a8128 M/S Comp
+0x602a8134 Slicer
+0x602a813c Enhancer
+0x602a8148 OD->Flanger
+0x602a8154 EP->Flanger
+0x602a8160 DS->Flanger
+0x602a816c Gt->Flanger
+0x602a8178 StepFlanger
+0x602a8184 Bit Crusher
+0x602a8190 Fattener
+0x602a819c Sustainer
+0x602a81a8 BPM Looper
+0x602a81b4 DJFX Looper
+0x602a81c0 Inf Phaser
+0x602a81cc Step Phaser
+0x602a81d8 EP->Phaser
+0x602a81e4 Gt->Phaser
+0x602a81f0 2V PShifter
+0x602a81fc Exciter
+0x602a8204 Limiter
+0x602a820c MM Filter
+0x602a8218 Step Filter
+0x602a8224 SuperFilter
+0x602a8230 Equalizer
+0x602a823c Humanizer
+0x602a8248 Compressor
+0x602a8254 Isolator
+0x602a8260 W Saturator
+0x602a826c Saturator
+0x602a8278 M StagePhsr
+0x602a8284 PitchShiftr
+0x602a8290 JUNO Chorus
+0x602a829c Trem Chorus
+0x602a82a8 Hexa-Chorus
+0x602a82b4 OD->Chorus
+0x602a82c0 EP->Chorus
+0x602a82cc DS->Chorus
+0x602a82d8 Gt->Chorus
+0x602a82e4 Transient
+0x602a82f0 HMS Distort
+0x602a82fc Low Boost
+0x602a8308 Thru
+0x602a8310 INTEGRA7Rev
+0x602a831c M/S Delay
+0x602a8328 Mod Delay
+0x602a8334 OD->Delay
+0x602a8340 EP->Delay
+0x602a834c DS->Delay
+0x602a8358 Gt->Delay
+0x602a8364 Delay
+0x602a836c Reverse Dly
+0x602a8378 T-Ctrl Dly
+0x602a8384 Enhncr->Dly
+0x602a8390 Chorus->Dly
+0x602a839c Flanger>Dly
+0x602a83a8 TimeCtrlDly
+0x602a83b4 2Tap PanDly
+0x602a83c0 3Tap PanDly
+0x602a83cc 4Tap PanDly
+0x602a83d8 MultiTapDly
+0x602a83e4 VK Rotary
+0x602a83f0 Rotary
+0x602a83f8 Fuzz
+0x602a8400 A:/ROLAND/GROOVEBOX/PROJECT
+0x602a841c A:/ROLAND/GROOVEBOX/SAMPLE
+0x602a8450 Hold_1
+0x602a8458 Hold_2
+0x602a8460 SysEx:F7
+0x602a8484 NRPN_L
+0x602a848c RPN_L
+0x602a8494 Bank_Sel_L
+0x602a84a0 Data_Entry_L
+0x602a84b0 NRPN_M
+0x602a84b8 RPN_M
+0x602a84c0 Bank_Sel_M
+0x602a84cc Data_Entry_M
+0x602a84dc Copyright_N
+0x602a84e8 Meta
+0x602a84f0 Dec
+0x602a84f4 Seq_Specific
+0x602a8504 Lyric
+0x602a850c Inc
+0x602a8510 P_Bend
+0x602a8518 Balance
+0x602a8520 Seq_Trk_Name
+0x602a8530 Inst_Name
+0x602a853c Porta_Time
+0x602a8548 Volume
+0x602a8550 Celeste
+0x602a8558 N_Off
+0x602a8560 All_Sound_Off
+0x602a8570 Omni_Mode_Off
+0x602a8580 All_Notes_Off
+0x602a8590 Breath
+0x602a8598 End_of_Track
+0x602a85a8 Porta_Ctrl
+0x602a85b4 Local_Ctrl
+0x602a85c0 Program
+0x602a85c8 N_On
+0x602a85d0 Omni_Mode_On
+0x602a85e0 Mono_Mode_On
+0x602a85f0 Poly_Mode_On
+0x602a8600 Time_Sign
+0x602a860c Key_Sign
+0x602a8618 Unkwoun
+0x602a8620 Unknown
+0x602a8628 Set_Tempo
+0x602a8634 Portamento
+0x602a8640 Sostenuto
+0x602a864c Seq_Number
+0x602a8658 Marker
+0x602a8660 Reset_All_Ctrls
+0x602a8670 Ch_Press
+0x602a867c Pk_Press
+0x602a8688 SMPTE_Offset
+0x602a8698 Soft
+0x602a86a0 Text_Event
+0x602a86ac Cue_Point
+0x602a86b8 Panpot
+0x602a86c0 SysEx
+0x602a86c8 Ch_Prefix
+0x602a86d4 A:/ROLAND/GROOVEBOX/MIDI
+0x602a86f0 A:/ROLAND/SOUND
+0x602a8700 A:/ROLAND/GROOVEBOX/CLIP
+0x602a871c ---
+0x602a8720 PAD10
+0x602a8728 PAD11
+0x602a8734 PAD1
+0x602a873c SEL1
+0x602a8744 LEVEL1
+0x602a874c MEAS_P1
+0x602a8754 PAD12
+0x602a8760 PAD2
+0x602a8768 SEL2
+0x602a8770 LEVEL2
+0x602a8778 MEAS_P2
+0x602a8780 PAD13
+0x602a878c PAD3
+0x602a8794 SEL3
+0x602a879c LEVEL3
+0x602a87a4 MEAS_P3
+0x602a87ac PAD14
+0x602a87b8 PAD4
+0x602a87c0 SEL4
+0x602a87c8 LEVEL4
+0x602a87d0 MEAS_P4
+0x602a87d8 PAD15
+0x602a87e0 PAD5
+0x602a87e8 PAD16
+0x602a87f0 PAD6
+0x602a87f8 PAD7
+0x602a8800 PAD8
+0x602a8808 PAD9
+0x602a8810 REC
+0x602a8814 SOUND
+0x602a881c VOLUME
+0x602a8824 NOTE
+0x602a882c VALUE
+0x602a8834 FX_DEPTH
+0x602a8840 PROJ
+0x602a8848 MEAS_L
+0x602a8850 FX_PRM
+0x602a8858 TEMPO
+0x602a8860 SEQ
+0x602a8864 ENTER
+0x602a886c POWER
+0x602a8874 MEAS_R
+0x602a887c SCAT
+0x602a8884 SHIFT
+0x602a888c EXIT
+0x602a8894 START
+0x602a889c BATT
+0x602a88a4 LED4V
+0x602a88ac MFX
+0x602a88b0 Project Common 2
+0x602a88c4 Project Glitcher 2
+0x602a88d8 ProjCom2
+0x602a88e4 ProjGltcr2
+0x602a88f0 Track1 CLIP PHR_CC
+0x602a8904 Track2 CLIP PHR_CC
+0x602a8918 Track3 CLIP PHR_CC
+0x602a892c Track4 CLIP PHR_CC
+0x602a8940 Track5 CLIP PHR_CC
+0x602a8954 Track6 CLIP PHR_CC
+0x602a8968 Track7 CLIP PHR_CC
+0x602a897c Track8 CLIP PHR_CC
+0x602a8990 Trackx CLIP PHR_CC
+0x602a89a4 T1ClipPHR_CC
+0x602a89b4 T2ClipPHR_CC
+0x602a89c4 T3ClipPHR_CC
+0x602a89d4 T4ClipPHR_CC
+0x602a89e4 T5ClipPHR_CC
+0x602a89f4 T6ClipPHR_CC
+0x602a8a04 T7ClipPHR_CC
+0x602a8a14 T8ClipPHR_CC
+0x602a8a24 TxClipPHR_CC
+0x602a8a34 Track1 CLIP CLC
+0x602a8a44 Track2 CLIP CLC
+0x602a8a54 Track3 CLIP CLC
+0x602a8a64 Track4 CLIP CLC
+0x602a8a74 Track5 CLIP CLC
+0x602a8a84 Track6 CLIP CLC
+0x602a8a94 Track7 CLIP CLC
+0x602a8aa4 Track8 CLIP CLC
+0x602a8ab4 Trackx CLIP CLC
+0x602a8ac4 T1ClipCLC
+0x602a8ad0 T2ClipCLC
+0x602a8adc T3ClipCLC
+0x602a8ae8 T4ClipCLC
+0x602a8af4 T5ClipCLC
+0x602a8b00 T6ClipCLC
+0x602a8b0c T7ClipCLC
+0x602a8b18 T8ClipCLC
+0x602a8b24 TxClipCLC
+0x602a8b30 Track1 CLIP PHR_BND
+0x602a8b44 Track2 CLIP PHR_BND
+0x602a8b58 Track3 CLIP PHR_BND
+0x602a8b6c Track4 CLIP PHR_BND
+0x602a8b80 Track5 CLIP PHR_BND
+0x602a8b94 Track6 CLIP PHR_BND
+0x602a8ba8 Track7 CLIP PHR_BND
+0x602a8bbc Track8 CLIP PHR_BND
+0x602a8bd0 Trackx CLIP PHR_BND
+0x602a8be4 T1ClipPHR_BND
+0x602a8bf4 T2ClipPHR_BND
+0x602a8c04 T3ClipPHR_BND
+0x602a8c14 T4ClipPHR_BND
+0x602a8c24 T5ClipPHR_BND
+0x602a8c34 T6ClipPHR_BND
+0x602a8c44 T7ClipPHR_BND
+0x602a8c54 T8ClipPHR_BND
+0x602a8c64 TxClipPHR_BND
+0x602a8c74 PNL
+0x602a8c78 Track1 LOOP CMN
+0x602a8c88 Track2 LOOP CMN
+0x602a8c98 Track3 LOOP CMN
+0x602a8ca8 Track4 LOOP CMN
+0x602a8cb8 Track5 LOOP CMN
+0x602a8cc8 Track6 LOOP CMN
+0x602a8cd8 Track7 LOOP CMN
+0x602a8ce8 Track8 LOOP CMN
+0x602a8cf8 Trackx LOOP CMN
+0x602a8d08 T1ClipLoopCMN
+0x602a8d18 T2ClipLoopCMN
+0x602a8d28 T3ClipLoopCMN
+0x602a8d38 T4ClipLoopCMN
+0x602a8d48 T5ClipLoopCMN
+0x602a8d58 T6ClipLoopCMN
+0x602a8d68 T7ClipLoopCMN
+0x602a8d78 T8ClipLoopCMN
+0x602a8d88 TxClipLoopCMN
+0x602a8d98 Track1 Partial LFO
+0x602a8dac Track2 Partial LFO
+0x602a8dc0 Track3 Partial LFO
+0x602a8dd4 Track4 Partial LFO
+0x602a8de8 Track5 Partial LFO
+0x602a8dfc Track6 Partial LFO
+0x602a8e10 Track7 Partial LFO
+0x602a8e24 Track8 Partial LFO
+0x602a8e38 Trackx Partial LFO
+0x602a8e4c T1ClipCLP
+0x602a8e58 T2ClipCLP
+0x602a8e64 T3ClipCLP
+0x602a8e70 T4ClipCLP
+0x602a8e7c T5ClipCLP
+0x602a8e88 T6ClipCLP
+0x602a8e94 T7ClipCLP
+0x602a8ea0 T8ClipCLP
+0x602a8eac TxClipCLP
+0x602a8eb8 TMP
+0x602a8ebc Track1 CLIP ARP
+0x602a8ecc Track2 CLIP ARP
+0x602a8edc Track3 CLIP ARP
+0x602a8eec Track4 CLIP ARP
+0x602a8efc Track5 CLIP ARP
+0x602a8f0c Track6 CLIP ARP
+0x602a8f1c Track7 CLIP ARP
+0x602a8f2c Track8 CLIP ARP
+0x602a8f3c T1ClipARP
+0x602a8f48 T2ClipARP
+0x602a8f54 T3ClipARP
+0x602a8f60 T4ClipARP
+0x602a8f6c T5ClipARP
+0x602a8f78 T6ClipARP
+0x602a8f84 T7ClipARP
+0x602a8f90 T8ClipARP
+0x602a8f9c TxClipARP
+0x602a8fa8 T1ClipRhym Partial EQ
+0x602a8fc0 T2ClipRhym Partial EQ
+0x602a8fd8 T3ClipRhym Partial EQ
+0x602a8ff0 T4ClipRhym Partial EQ
+0x602a9008 T5ClipRhym Partial EQ
+0x602a9020 T6ClipRhym Partial EQ
+0x602a9038 T7ClipRhym Partial EQ
+0x602a9050 T8ClipRhym Partial EQ
+0x602a9068 TxClipRhym Partial EQ
+0x602a9080 Project Master EQ
+0x602a9094 Project EQ
+0x602a90a0 ProjMEQ
+0x602a90a8 ProjEQ
+0x602a90b0 Track1 CLIP PHR
+0x602a90c0 Track2 CLIP PHR
+0x602a90d0 Track3 CLIP PHR
+0x602a90e0 Track4 CLIP PHR
+0x602a90f0 Track5 CLIP PHR
+0x602a9100 Track6 CLIP PHR
+0x602a9110 Track7 CLIP PHR
+0x602a9120 Track8 CLIP PHR
+0x602a9130 T1ClipPHR
+0x602a913c T2ClipPHR
+0x602a9148 T3ClipPHR
+0x602a9154 T4ClipPHR
+0x602a9160 T5ClipPHR
+0x602a916c T6ClipPHR
+0x602a9178 T7ClipPHR
+0x602a9184 T8ClipPHR
+0x602a9190 TxClipPHR
+0x602a919c Track1 Tone PMT
+0x602a91ac Track2 Tone PMT
+0x602a91bc Track3 Tone PMT
+0x602a91cc Track4 Tone PMT
+0x602a91dc Track5 Tone PMT
+0x602a91ec Track6 Tone PMT
+0x602a91fc Track7 Tone PMT
+0x602a920c Track8 Tone PMT
+0x602a921c Trackx Tone PMT
+0x602a922c Track1 Synth PMT
+0x602a9240 Track2 Synth PMT
+0x602a9254 Track3 Synth PMT
+0x602a9268 Track4 Synth PMT
+0x602a927c Track5 Synth PMT
+0x602a9290 Track6 Synth PMT
+0x602a92a4 Track7 Synth PMT
+0x602a92b8 Track8 Synth PMT
+0x602a92cc Trackx Synth PMT
+0x602a92e0 T1ClipTonePMT
+0x602a92f0 T2ClipTonePMT
+0x602a9300 T3ClipTonePMT
+0x602a9310 T4ClipTonePMT
+0x602a9320 T5ClipTonePMT
+0x602a9330 T6ClipTonePMT
+0x602a9340 T7ClipTonePMT
+0x602a9350 T8ClipTonePMT
+0x602a9360 TxClipTonePMT
+0x602a9370 T1ClipToneSynPMT
+0x602a9384 T2ClipToneSynPMT
+0x602a9398 T3ClipToneSynPMT
+0x602a93ac T4ClipToneSynPMT
+0x602a93c0 T5ClipToneSynPMT
+0x602a93d4 T6ClipToneSynPMT
+0x602a93e8 T7ClipToneSynPMT
+0x602a93fc T8ClipToneSynPMT
+0x602a9410 TxClipToneSynPMT
+0x602a9424 Track1 CLIP PHR_NT
+0x602a9438 Track2 CLIP PHR_NT
+0x602a944c Track3 CLIP PHR_NT
+0x602a9460 Track4 CLIP PHR_NT
+0x602a9474 Track5 CLIP PHR_NT
+0x602a9488 Track6 CLIP PHR_NT
+0x602a949c Track7 CLIP PHR_NT
+0x602a94b0 Track8 CLIP PHR_NT
+0x602a94c4 Trackx CLIP PHR_NT
+0x602a94d8 T1ClipPHR_NT
+0x602a94e8 T2ClipPHR_NT
+0x602a94f8 T3ClipPHR_NT
+0x602a9508 T4ClipPHR_NT
+0x602a9518 T5ClipPHR_NT
+0x602a9528 T6ClipPHR_NT
+0x602a9538 T7ClipPHR_NT
+0x602a9548 T8ClipPHR_NT
+0x602a9558 TxClipPHR_NT
+0x602a9568 Track1 Partial AENV
+0x602a957c Track2 Partial AENV
+0x602a9590 Track3 Partial AENV
+0x602a95a4 Track4 Partial AENV
+0x602a95b8 Track5 Partial AENV
+0x602a95cc Track6 Partial AENV
+0x602a95e0 Track7 Partial AENV
+0x602a95f4 Track8 Partial AENV
+0x602a9608 Trackx Partial AENV
+0x602a961c Track1 Partial FENV
+0x602a9630 Track2 Partial FENV
+0x602a9644 Track3 Partial FENV
+0x602a9658 Track4 Partial FENV
+0x602a966c Track5 Partial FENV
+0x602a9680 Track6 Partial FENV
+0x602a9694 Track7 Partial FENV
+0x602a96a8 Track8 Partial FENV
+0x602a96bc Trackx Partial FENV
+0x602a96d0 Track1 Partial PENV
+0x602a96e4 Track2 Partial PENV
+0x602a96f8 Track3 Partial PENV
+0x602a970c Track4 Partial PENV
+0x602a9720 Track5 Partial PENV
+0x602a9734 Track6 Partial PENV
+0x602a9748 Track7 Partial PENV
+0x602a975c Track8 Partial PENV
+0x602a9770 Trackx Partial PENV
+0x602a9784 Project IFX
+0x602a9790 ProjIFX
+0x602a9798 Trackx LOOP MFX
+0x602a97a8 TxClipLoopMFX
+0x602a97b8 Project Reverb
+0x602a97c8 Debug
+0x602a97d0 Project Track
+0x602a97e0 ProjTrk
+0x602a97e8 Track1 Partial EQl
+0x602a97fc Track2 Partial EQl
+0x602a9810 Track3 Partial EQl
+0x602a9824 Track4 Partial EQl
+0x602a9838 Track5 Partial EQl
+0x602a984c Track6 Partial EQl
+0x602a9860 Track7 Partial EQl
+0x602a9874 Track8 Partial EQl
+0x602a9888 Trackx Partial EQl
+0x602a989c Track1 Tone Partial
+0x602a98b0 Track2 Tone Partial
+0x602a98c4 Track3 Tone Partial
+0x602a98d8 Track4 Tone Partial
+0x602a98ec Track5 Tone Partial
+0x602a9900 Track6 Tone Partial
+0x602a9914 Track7 Tone Partial
+0x602a9928 Track8 Tone Partial
+0x602a993c Trackx Tone Partial
+0x602a9950 Track1 Synth Partial
+0x602a9968 Track2 Synth Partial
+0x602a9980 Track3 Synth Partial
+0x602a9998 Track4 Synth Partial
+0x602a99b0 Track5 Synth Partial
+0x602a99c8 Track6 Synth Partial
+0x602a99e0 Track7 Synth Partial
+0x602a99f8 Track8 Synth Partial
+0x602a9a10 Trackx Synth Partial
+0x602a9a28 T1ClipRhym Partial
+0x602a9a3c T2ClipRhym Partial
+0x602a9a50 T3ClipRhym Partial
+0x602a9a64 T4ClipRhym Partial
+0x602a9a78 T5ClipRhym Partial
+0x602a9a8c T6ClipRhym Partial
+0x602a9aa0 T7ClipRhym Partial
+0x602a9ab4 T8ClipRhym Partial
+0x602a9ac8 TxClipRhym Partial
+0x602a9adc HMI Panel
+0x602a9ae8 Track1 LOOP MFX Ctrl
+0x602a9b00 Track2 LOOP MFX Ctrl
+0x602a9b18 Track3 LOOP MFX Ctrl
+0x602a9b30 Track4 LOOP MFX Ctrl
+0x602a9b48 Track5 LOOP MFX Ctrl
+0x602a9b60 Track6 LOOP MFX Ctrl
+0x602a9b78 Track7 LOOP MFX Ctrl
+0x602a9b90 Track8 LOOP MFX Ctrl
+0x602a9ba8 Track1 Tone MFX Ctrl
+0x602a9bc0 Track2 Tone MFX Ctrl
+0x602a9bd8 Track3 Tone MFX Ctrl
+0x602a9bf0 Track4 Tone MFX Ctrl
+0x602a9c08 Track5 Tone MFX Ctrl
+0x602a9c20 Track6 Tone MFX Ctrl
+0x602a9c38 Track7 Tone MFX Ctrl
+0x602a9c50 Track8 Tone MFX Ctrl
+0x602a9c68 Trackx Tone MFX Ctrl
+0x602a9c80 T1ClipRhym Mfx Ctrl
+0x602a9c94 T2ClipRhym Mfx Ctrl
+0x602a9ca8 T3ClipRhym Mfx Ctrl
+0x602a9cbc T4ClipRhym Mfx Ctrl
+0x602a9cd0 T5ClipRhym Mfx Ctrl
+0x602a9ce4 T6ClipRhym Mfx Ctrl
+0x602a9cf8 T7ClipRhym Mfx Ctrl
+0x602a9d0c T8ClipRhym Mfx Ctrl
+0x602a9d20 T1ClipToneMFXCtrl
+0x602a9d34 T2ClipToneMFXCtrl
+0x602a9d48 T3ClipToneMFXCtrl
+0x602a9d5c T4ClipToneMFXCtrl
+0x602a9d70 T5ClipToneMFXCtrl
+0x602a9d84 T6ClipToneMFXCtrl
+0x602a9d98 T7ClipToneMFXCtrl
+0x602a9dac T8ClipToneMFXCtrl
+0x602a9dc0 TxClipToneMFXCtrl
+0x602a9dd4 T1ClipLoopMFXCtrl
+0x602a9de8 T2ClipLoopMFXCtrl
+0x602a9dfc T3ClipLoopMFXCtrl
+0x602a9e10 T4ClipLoopMFXCtrl
+0x602a9e24 T5ClipLoopMFXCtrl
+0x602a9e38 T6ClipLoopMFXCtrl
+0x602a9e4c T7ClipLoopMFXCtrl
+0x602a9e60 T8ClipLoopMFXCtrl
+0x602a9e74 T1ClipRhymMfxCtrl
+0x602a9e88 T2ClipRhymMfxCtrl
+0x602a9e9c T3ClipRhymMfxCtrl
+0x602a9eb0 T4ClipRhymMfxCtrl
+0x602a9ec4 T5ClipRhymMfxCtrl
+0x602a9ed8 T6ClipRhymMfxCtrl
+0x602a9eec T7ClipRhymMfxCtrl
+0x602a9f00 T8ClipRhymMfxCtrl
+0x602a9f14 T1ClipTonePtl
+0x602a9f24 T2ClipTonePtl
+0x602a9f34 T3ClipTonePtl
+0x602a9f44 T4ClipTonePtl
+0x602a9f54 T5ClipTonePtl
+0x602a9f64 T6ClipTonePtl
+0x602a9f74 T7ClipTonePtl
+0x602a9f84 T8ClipTonePtl
+0x602a9f94 TxClipTonePtl
+0x602a9fa4 T1ClipRhymPtl
+0x602a9fb4 T2ClipRhymPtl
+0x602a9fc4 T3ClipRhymPtl
+0x602a9fd4 T4ClipRhymPtl
+0x602a9fe4 T5ClipRhymPtl
+0x602a9ff4 T6ClipRhymPtl
+0x602aa004 T7ClipRhymPtl
+0x602aa014 T8ClipRhymPtl
+0x602aa024 TxClipRhymPtl
+0x602aa034 T1ClipToneSynPtl
+0x602aa048 T2ClipToneSynPtl
+0x602aa05c T3ClipToneSynPtl
+0x602aa070 T4ClipToneSynPtl
+0x602aa084 T5ClipToneSynPtl
+0x602aa098 T6ClipToneSynPtl
+0x602aa0ac T7ClipToneSynPtl
+0x602aa0c0 T8ClipToneSynPtl
+0x602aa0d4 TxClipToneSynPtl
+0x602aa0e8 T1ClipToneCom
+0x602aa0f8 T2ClipToneCom
+0x602aa108 T3ClipToneCom
+0x602aa118 T4ClipToneCom
+0x602aa128 T5ClipToneCom
+0x602aa138 T6ClipToneCom
+0x602aa148 T7ClipToneCom
+0x602aa158 T8ClipToneCom
+0x602aa168 TxClipToneCom
+0x602aa178 ProjCom
+0x602aa180 T1ClipRhymCom
+0x602aa190 T2ClipRhymCom
+0x602aa1a0 T3ClipRhymCom
+0x602aa1b0 T4ClipRhymCom
+0x602aa1c0 T5ClipRhymCom
+0x602aa1d0 T6ClipRhymCom
+0x602aa1e0 T7ClipRhymCom
+0x602aa1f0 T8ClipRhymCom
+0x602aa200 TxClipRhymCom
+0x602aa210 T1ClipToneSynCom
+0x602aa224 T2ClipToneSynCom
+0x602aa238 T3ClipToneSynCom
+0x602aa24c T4ClipToneSynCom
+0x602aa260 T5ClipToneSynCom
+0x602aa274 T6ClipToneSynCom
+0x602aa288 T7ClipToneSynCom
+0x602aa29c T8ClipToneSynCom
+0x602aa2b0 TxClipToneSynCom
+0x602aa2c4 SysCom
+0x602aa2cc T1ClipRhymInstCom
+0x602aa2e0 T2ClipRhymInstCom
+0x602aa2f4 T3ClipRhymInstCom
+0x602aa308 T4ClipRhymInstCom
+0x602aa31c T5ClipRhymInstCom
+0x602aa330 T6ClipRhymInstCom
+0x602aa344 T7ClipRhymInstCom
+0x602aa358 T8ClipRhymInstCom
+0x602aa36c TxClipRhymInstCom
+0x602aa380 UserSampleCmn
+0x602aa390 Track1 Tone Common
+0x602aa3a4 Track2 Tone Common
+0x602aa3b8 Track3 Tone Common
+0x602aa3cc Track4 Tone Common
+0x602aa3e0 Track5 Tone Common
+0x602aa3f4 Track6 Tone Common
+0x602aa408 Track7 Tone Common
+0x602aa41c Track8 Tone Common
+0x602aa430 Trackx Tone Common
+0x602aa444 Track1 Synth Common
+0x602aa458 Track2 Synth Common
+0x602aa46c Track3 Synth Common
+0x602aa480 Track4 Synth Common
+0x602aa494 Track5 Synth Common
+0x602aa4a8 Track6 Synth Common
+0x602aa4bc Track7 Synth Common
+0x602aa4d0 Track8 Synth Common
+0x602aa4e4 Trackx Synth Common
+0x602aa4f8 System Common
+0x602aa508 T1ClipRhym Common
+0x602aa51c T2ClipRhym Common
+0x602aa530 T3ClipRhym Common
+0x602aa544 T4ClipRhym Common
+0x602aa558 T5ClipRhym Common
+0x602aa56c T6ClipRhym Common
+0x602aa580 T7ClipRhym Common
+0x602aa594 T8ClipRhym Common
+0x602aa5a8 TxClipRhym Common
+0x602aa5bc Project Common
+0x602aa5cc T1ClipRhymInst Common
+0x602aa5e4 T2ClipRhymInst Common
+0x602aa5fc T3ClipRhymInst Common
+0x602aa614 T4ClipRhymInst Common
+0x602aa62c T5ClipRhymInst Common
+0x602aa644 T6ClipRhymInst Common
+0x602aa65c T7ClipRhymInst Common
+0x602aa674 T8ClipRhymInst Common
+0x602aa68c TxClipRhymInst Common
+0x602aa6a4 T1ClipTonePtlLfo
+0x602aa6b8 T2ClipTonePtlLfo
+0x602aa6cc T3ClipTonePtlLfo
+0x602aa6e0 T4ClipTonePtlLfo
+0x602aa6f4 T5ClipTonePtlLfo
+0x602aa708 T6ClipTonePtlLfo
+0x602aa71c T7ClipTonePtlLfo
+0x602aa730 T8ClipTonePtlLfo
+0x602aa744 TxClipTonePtlLfo
+0x602aa758 ProjCho
+0x602aa760 T1ClipRhym Comp
+0x602aa770 T2ClipRhym Comp
+0x602aa780 T3ClipRhym Comp
+0x602aa790 T4ClipRhym Comp
+0x602aa7a0 T5ClipRhym Comp
+0x602aa7b0 T6ClipRhym Comp
+0x602aa7c0 T7ClipRhym Comp
+0x602aa7d0 T8ClipRhym Comp
+0x602aa7e0 TxClipRhym Comp
+0x602aa7f0 Project Master Comp
+0x602aa804 ProjMComp
+0x602aa810 T1ClipRhymComp
+0x602aa820 T2ClipRhymComp
+0x602aa830 T3ClipRhymComp
+0x602aa840 T4ClipRhymComp
+0x602aa850 T5ClipRhymComp
+0x602aa860 T6ClipRhymComp
+0x602aa870 T7ClipRhymComp
+0x602aa880 T8ClipRhymComp
+0x602aa890 TxClipRhymComp
+0x602aa8a0 Setup
+0x602aa8a8 T1ClipTonePtlEq
+0x602aa8b8 T2ClipTonePtlEq
+0x602aa8c8 T3ClipTonePtlEq
+0x602aa8d8 T4ClipTonePtlEq
+0x602aa8e8 T5ClipTonePtlEq
+0x602aa8f8 T6ClipTonePtlEq
+0x602aa908 T7ClipTonePtlEq
+0x602aa918 T8ClipTonePtlEq
+0x602aa928 TxClipTonePtlEq
+0x602aa938 T1ClipRhymPtlEq
+0x602aa948 T2ClipRhymPtlEq
+0x602aa958 T3ClipRhymPtlEq
+0x602aa968 T4ClipRhymPtlEq
+0x602aa978 T5ClipRhymPtlEq
+0x602aa988 T6ClipRhymPtlEq
+0x602aa998 T7ClipRhymPtlEq
+0x602aa9a8 T8ClipRhymPtlEq
+0x602aa9b8 TxClipRhymPtlEq
+0x602aa9c8 ProjGltcr
+0x602aa9d4 Project Glitcher
+0x602aa9e8 Project Chorus
+0x602aa9f8 ProjRev
+0x602aaa00 T1ClipRhymInst AEnv
+0x602aaa14 T2ClipRhymInst AEnv
+0x602aaa28 T3ClipRhymInst AEnv
+0x602aaa3c T4ClipRhymInst AEnv
+0x602aaa50 T5ClipRhymInst AEnv
+0x602aaa64 T6ClipRhymInst AEnv
+0x602aaa78 T7ClipRhymInst AEnv
+0x602aaa8c T8ClipRhymInst AEnv
+0x602aaaa0 TxClipRhymInst AEnv
+0x602aaab4 T1ClipRhymInst FEnv
+0x602aaac8 T2ClipRhymInst FEnv
+0x602aaadc T3ClipRhymInst FEnv
+0x602aaaf0 T4ClipRhymInst FEnv
+0x602aab04 T5ClipRhymInst FEnv
+0x602aab18 T6ClipRhymInst FEnv
+0x602aab2c T7ClipRhymInst FEnv
+0x602aab40 T8ClipRhymInst FEnv
+0x602aab54 TxClipRhymInst FEnv
+0x602aab68 T1ClipRhymInst PEnv
+0x602aab7c T2ClipRhymInst PEnv
+0x602aab90 T3ClipRhymInst PEnv
+0x602aaba4 T4ClipRhymInst PEnv
+0x602aabb8 T5ClipRhymInst PEnv
+0x602aabcc T6ClipRhymInst PEnv
+0x602aabe0 T7ClipRhymInst PEnv
+0x602aabf4 T8ClipRhymInst PEnv
+0x602aac08 TxClipRhymInst PEnv
+0x602aac1c T1ClipTonePtlAenv
+0x602aac30 T2ClipTonePtlAenv
+0x602aac44 T3ClipTonePtlAenv
+0x602aac58 T4ClipTonePtlAenv
+0x602aac6c T5ClipTonePtlAenv
+0x602aac80 T6ClipTonePtlAenv
+0x602aac94 T7ClipTonePtlAenv
+0x602aaca8 T8ClipTonePtlAenv
+0x602aacbc TxClipTonePtlAenv
+0x602aacd0 T1ClipRhymInstAenv
+0x602aace4 T2ClipRhymInstAenv
+0x602aacf8 T3ClipRhymInstAenv
+0x602aad0c T4ClipRhymInstAenv
+0x602aad20 T5ClipRhymInstAenv
+0x602aad34 T6ClipRhymInstAenv
+0x602aad48 T7ClipRhymInstAenv
+0x602aad5c T8ClipRhymInstAenv
+0x602aad70 TxClipRhymInstAenv
+0x602aad84 T1ClipTonePtlFenv
+0x602aad98 T2ClipTonePtlFenv
+0x602aadac T3ClipTonePtlFenv
+0x602aadc0 T4ClipTonePtlFenv
+0x602aadd4 T5ClipTonePtlFenv
+0x602aade8 T6ClipTonePtlFenv
+0x602aadfc T7ClipTonePtlFenv
+0x602aae10 T8ClipTonePtlFenv
+0x602aae24 TxClipTonePtlFenv
+0x602aae38 T1ClipRhymInstFenv
+0x602aae4c T2ClipRhymInstFenv
+0x602aae60 T3ClipRhymInstFenv
+0x602aae74 T4ClipRhymInstFenv
+0x602aae88 T5ClipRhymInstFenv
+0x602aae9c T6ClipRhymInstFenv
+0x602aaeb0 T7ClipRhymInstFenv
+0x602aaec4 T8ClipRhymInstFenv
+0x602aaed8 TxClipRhymInstFenv
+0x602aaeec T1ClipTonePtlPenv
+0x602aaf00 T2ClipTonePtlPenv
+0x602aaf14 T3ClipTonePtlPenv
+0x602aaf28 T4ClipTonePtlPenv
+0x602aaf3c T5ClipTonePtlPenv
+0x602aaf50 T6ClipTonePtlPenv
+0x602aaf64 T7ClipTonePtlPenv
+0x602aaf78 T8ClipTonePtlPenv
+0x602aaf8c TxClipTonePtlPenv
+0x602aafa0 T1ClipRhymInstPenv
+0x602aafb4 T2ClipRhymInstPenv
+0x602aafc8 T3ClipRhymInstPenv
+0x602aafdc T4ClipRhymInstPenv
+0x602aaff0 T5ClipRhymInstPenv
+0x602ab004 T6ClipRhymInstPenv
+0x602ab018 T7ClipRhymInstPenv
+0x602ab02c T8ClipRhymInstPenv
+0x602ab040 TxClipRhymInstPenv
+0x602ab054 TxClipRhym Mfx
+0x602ab064 TxClipRhymMfx
+0x602ab074 UserSampleModify
+0x602ab088 HMI Temporary
+0x602ab098 Warning!
+0x602ab0a4 Fatal Error!
+0x602ab0b4 Unknown Error!
+0x602ab0c4 System Error C1
+0x602ab0d4 Format SD CARD?
+0x602ab0e4 Sound Src CLIP?
+0x602ab0f4 Copy Sound?
+0x602ab100 Delete Sample?
+0x602ab110 Delete Clip Line?
+0x602ab124 Overwrite?
+0x602ab130 Optimize?
+0x602ab13c Delete Track?
+0x602ab14c Copy Track?
+0x602ab158 Create Motion?
+0x602ab168 Clear Motion?
+0x602ab178 Reload Clip?
+0x602ab188 Delete Clip?
+0x602ab198 Copy Clip?
+0x602ab1a4 Load Project?
+0x602ab1b4 Delete Project?
+0x602ab1c4 Write Project?
+0x602ab1d4 New Project?
+0x602ab1e4 Factory Reset?
+0x602ab1f4 No SD CARD
+0x602ab200 SD CARD FULL
+0x602ab210 CONFIRM
+0x602ab218 [PROJECT]+PWR ON
+0x602ab22c SD CARD         Protected
+0x602ab248 Prj is not saved
+0x602ab25c Custom Message
+0x602ab26c Disconnect      USB cable
+0x602ab288 Temporary not   available
+0x602ab2a4 Locked Proj File
+0x602ab2b8 No File
+0x602ab2c0 Illegale Name
+0x602ab2d0 Install License
+0x602ab2e0 Now Playing
+0x602ab2ec No Tone Clip
+0x602ab2fc No Drum Clip
+0x602ab30c No Looper Clip
+0x602ab31c Format SD CARD  Error
+0x602ab334 File Load Error
+0x602ab344 File Save Error
+0x602ab354 Empty
+0x602ab35c SysMem Damaged!
+0x602ab36c Not Registered!
+0x602ab37c Manual Executed!
+0x602ab390 Clip Not Found!
+0x602ab3a0 Invalid Type!
+0x602ab3b0 Can not open!
+0x602ab3c0 Program Error!
+0x602ab3d0 Format Error!
+0x602ab3e0 No More Regist!
+0x602ab3f0 STEP 10
+0x602ab3f8 STEP 20
+0x602ab400 STEP 30
+0x602ab408 STEP 40
+0x602ab410 STEP 50
+0x602ab418 STEP 60
+0x602ab420 STEP  1
+0x602ab428 STEP 11
+0x602ab430 STEP 21
+0x602ab438 STEP 31
+0x602ab440 STEP 41
+0x602ab448 STEP 51
+0x602ab450 STEP 61
+0x602ab458 STEP  2
+0x602ab460 STEP 12
+0x602ab468 STEP 22
+0x602ab470 STEP 32
+0x602ab478 STEP 42
+0x602ab480 STEP 52
+0x602ab488 STEP 62
+0x602ab490 STEP  3
+0x602ab498 STEP 13
+0x602ab4a0 STEP 23
+0x602ab4a8 STEP 33
+0x602ab4b0 STEP 43
+0x602ab4b8 STEP 53
+0x602ab4c0 STEP 63
+0x602ab4c8 STEP  4
+0x602ab4d0 STEP 14
+0x602ab4d8 STEP 24
+0x602ab4e0 STEP 34
+0x602ab4e8 STEP 44
+0x602ab4f0 STEP 54
+0x602ab4f8 STEP 64
+0x602ab500 STEP  5
+0x602ab508 STEP 15
+0x602ab510 STEP 25
+0x602ab518 STEP 35
+0x602ab520 STEP 45
+0x602ab528 STEP 55
+0x602ab530 STEP  6
+0x602ab538 STEP 16
+0x602ab540 STEP 26
+0x602ab548 STEP 36
+0x602ab550 STEP 46
+0x602ab558 STEP 56
+0x602ab560 STEP  7
+0x602ab568 STEP 17
+0x602ab570 STEP 27
+0x602ab578 STEP 37
+0x602ab580 STEP 47
+0x602ab588 STEP 57
+0x602ab590 STEP  8
+0x602ab598 STEP 18
+0x602ab5a0 STEP 28
+0x602ab5a8 STEP 38
+0x602ab5b0 STEP 48
+0x602ab5b8 STEP 58
+0x602ab5c0 STEP  9
+0x602ab5c8 STEP 19
+0x602ab5d0 STEP 29
+0x602ab5d8 STEP 39
+0x602ab5e0 STEP 49
+0x602ab5e8 STEP 59
+0x602ab5f0 Not Found
+0x602ab5fc Incorrect File
+0x602ab60c MIDI Offline
+0x602ab61c Write Complete
+0x602ab62c Complete
+0x602ab638 Now Recording
+0x602ab648 SD Card Full
+0x602ab658 MIDI Buff Full
+0x602ab668 Prm Memory Full
+0x602ab678 Read Error
+0x602ab684 Write Error
+0x602ab690 SDCard NotReady
+0x602ab6a0 XITEM_LIST_PRM2
+0x602ab6b0 XITEM_LIST_PRM3
+0x602ab6c0 XITEM_STRING
+0x602ab6d0 XITEM_EDIT_PRM
+0x602ab6e0 XITEM_LIST_PRM
+0x602ab6f0 XITEM_CHAR_VALUE_BOX
+0x602ab708 OFF
+0x602ab82c 100
+0x602ab830 101
+0x602ab834 102
+0x602ab838 103
+0x602ab83c 104
+0x602ab840 105
+0x602ab844 106
+0x602ab848 107
+0x602ab84c 108
+0x602ab850 109
+0x602ab854 110
+0x602ab858 111
+0x602ab85c 112
+0x602ab860 113
+0x602ab864 114
+0x602ab868 115
+0x602ab86c 116
+0x602ab870 117
+0x602ab874 118
+0x602ab878 119
+0x602ab87c 120
+0x602ab880 121
+0x602ab884 122
+0x602ab888 123
+0x602ab88c 124
+0x602ab890 125
+0x602ab894 126
+0x602ab898 127
+0x602ab8a0 0(C-1)
+0x602ab8a7 1(C#-1)
+0x602ab8af 2(D-1)
+0x602ab8b6 3(D#-1)
+0x602ab8be 4(E-1)
+0x602ab8c5 5(F-1)
+0x602ab8cc 6(F#-1)
+0x602ab8d4 7(G-1)
+0x602ab8db 8(G#-1)
+0x602ab8e3 9(A-1)
+0x602ab8ea 10(A#-1)
+0x602ab8f3 11(B-1)
+0x602ab8fb 12(C0)
+0x602ab902 13(C#0)
+0x602ab90a 14(D0)
+0x602ab911 15(D#0)
+0x602ab919 16(E0)
+0x602ab920 17(F0)
+0x602ab927 18(F#0)
+0x602ab92f 19(G0)
+0x602ab936 20(G#0)
+0x602ab93e 21(A0)
+0x602ab945 22(A#0)
+0x602ab94d 23(B0)
+0x602ab954 24(C1)
+0x602ab95b 25(C#1)
+0x602ab963 26(D1)
+0x602ab96a 27(D#1)
+0x602ab972 28(E1)
+0x602ab979 29(F1)
+0x602ab980 30(F#1)
+0x602ab988 31(G1)
+0x602ab98f 32(G#1)
+0x602ab997 33(A1)
+0x602ab99e 34(A#1)
+0x602ab9a6 35(B1)
+0x602ab9ad 36(C2)
+0x602ab9b4 37(C#2)
+0x602ab9bc 38(D2)
+0x602ab9c3 39(D#2)
+0x602ab9cb 40(E2)
+0x602ab9d2 41(F2)
+0x602ab9d9 42(F#2)
+0x602ab9e1 43(G2)
+0x602ab9e8 44(G#2)
+0x602ab9f0 45(A2)
+0x602ab9f7 46(A#2)
+0x602ab9ff 47(B2)
+0x602aba06 48(C3)
+0x602aba0d 49(C#3)
+0x602aba15 50(D3)
+0x602aba1c 51(D#3)
+0x602aba24 52(E3)
+0x602aba2b 53(F3)
+0x602aba32 54(F#3)
+0x602aba3a 55(G3)
+0x602aba41 56(G#3)
+0x602aba49 57(A3)
+0x602aba50 58(A#3)
+0x602aba58 59(B3)
+0x602aba5f 60(C4)
+0x602aba66 61(C#4)
+0x602aba6e 62(D4)
+0x602aba75 63(D#4)
+0x602aba7d 64(E4)
+0x602aba84 65(F4)
+0x602aba8b 66(F#4)
+0x602aba93 67(G4)
+0x602aba9a 68(G#4)
+0x602abaa2 69(A4)
+0x602abaa9 70(A#4)
+0x602abab1 71(B4)
+0x602abab8 72(C5)
+0x602ababf 73(C#5)
+0x602abac7 74(D5)
+0x602abace 75(D#5)
+0x602abad6 76(E5)
+0x602abadd 77(F5)
+0x602abae4 78(F#5)
+0x602abaec 79(G5)
+0x602abaf3 80(G#5)
+0x602abafb 81(A5)
+0x602abb02 82(A#5)
+0x602abb0a 83(B5)
+0x602abb11 84(C6)
+0x602abb18 85(C#6)
+0x602abb20 86(D6)
+0x602abb27 87(D#6)
+0x602abb2f 88(E6)
+0x602abb36 89(F6)
+0x602abb3d 90(F#6)
+0x602abb45 91(G6)
+0x602abb4c 92(G#6)
+0x602abb54 93(A6)
+0x602abb5b 94(A#6)
+0x602abb63 95(B6)
+0x602abb6a 96(C7)
+0x602abb71 97(C#7)
+0x602abb79 98(D7)
+0x602abb80 99(D#7)
+0x602abb88 100(E7)
+0x602abb90 101(F7)
+0x602abb98 102(F#7)
+0x602abba1 103(G7)
+0x602abba9 104(G#7)
+0x602abbb2 105(A7)
+0x602abbba 106(A#7)
+0x602abbc3 107(B7)
+0x602abbcb 108(C8)
+0x602abbd3 109(C#8)
+0x602abbdc 110(D8)
+0x602abbe4 111(D#8)
+0x602abbed 112(E8)
+0x602abbf5 113(F8)
+0x602abbfd 114(F#8)
+0x602abc06 115(G8)
+0x602abc0e 116(G#8)
+0x602abc17 117(A8)
+0x602abc1f 118(A#8)
+0x602abc28 119(B8)
+0x602abc30 120(C9)
+0x602abc38 121(C#9)
+0x602abc41 122(D9)
+0x602abc49 123(D#9)
+0x602abc52 124(E9)
+0x602abc5a 125(F9)
+0x602abc62 126(F#9)
+0x602abc6b 127(G9)
+0x602abc73 OFF
+0x602abc77 OFF
+0x602abc7b OFF
+0x602abc7f OFF
+0x602abc83 OFF
+0x602abc87 OFF
+0x602abc8b OFF
+0x602abc8f OFF
+0x602abc93 OFF
+0x602abc97 OFF
+0x602abc9b OFF
+0x602abc9f OFF
+0x602abca3 OFF
+0x602abca7 OFF
+0x602abcab OFF
+0x602abcaf OFF
+0x602abcb3 OFF
+0x602abcb7 OFF
+0x602abcbb OFF
+0x602abcbf OFF
+0x602abcc3 OFF
+0x602abcc7 OFF
+0x602abccb OFF
+0x602abccf OFF
+0x602abcd3 OFF
+0x602abcd7 OFF
+0x602abcdb OFF
+0x602abcdf OFF
+0x602abce3 OFF
+0x602abce7 OFF
+0x602abceb OFF
+0x602abcef OFF
+0x602abcf3 OFF
+0x602abcf7 OFF
+0x602abcfb OFF
+0x602abcff OFF
+0x602abd03 OFF
+0x602abd07 OFF
+0x602abd0b OFF
+0x602abd0f OFF
+0x602abd13 OFF
+0x602abd17 OFF
+0x602abd1b OFF
+0x602abd1f OFF
+0x602abd23 OFF
+0x602abd27 OFF
+0x602abd2b OFF
+0x602abd2f OFF
+0x602abd33 OFF
+0x602abd37 OFF
+0x602abd3b OFF
+0x602abd3f OFF
+0x602abd43 OFF
+0x602abd47 OFF
+0x602abd4b OFF
+0x602abd4f OFF
+0x602abd53 OFF
+0x602abd57 OFF
+0x602abd5b OFF
+0x602abd5f OFF
+0x602abd63 OFF
+0x602abd67 OFF
+0x602abd6b OFF
+0x602abd6f OFF
+0x602abd73 OFF
+0x602abd77 OFF
+0x602abd7b OFF
+0x602abd7f OFF
+0x602abd83 OFF
+0x602abd87 OFF
+0x602abd8b OFF
+0x602abd8f OFF
+0x602abd93 OFF
+0x602abd97 OFF
+0x602abd9b OFF
+0x602abd9f OFF
+0x602abda3 OFF
+0x602abda7 OFF
+0x602abdab OFF
+0x602abdaf OFF
+0x602abdb3 OFF
+0x602abdb7 OFF
+0x602abdbb OFF
+0x602abdbf OFF
+0x602abdc3 OFF
+0x602abdc7 OFF
+0x602abdcb OFF
+0x602abdcf OFF
+0x602abdd3 OFF
+0x602abdd7 OFF
+0x602abddb OFF
+0x602abddf OFF
+0x602abde3 OFF
+0x602abde7 OFF
+0x602abdeb OFF
+0x602abdef OFF
+0x602abdf3 OFF
+0x602abdf7 OFF
+0x602abdfb OFF
+0x602abdff OFF
+0x602abe03 OFF
+0x602abe07 OFF
+0x602abe0b OFF
+0x602abe0f OFF
+0x602abe13 OFF
+0x602abe17 OFF
+0x602abe1b OFF
+0x602abe1f OFF
+0x602abe23 OFF
+0x602abe27 OFF
+0x602abe2b OFF
+0x602abe2f OFF
+0x602abe33 OFF
+0x602abe37 OFF
+0x602abe3b OFF
+0x602abe3f OFF
+0x602abe43 OFF
+0x602abe47 OFF
+0x602abe4b OFF
+0x602abe4f OFF
+0x602abe53 OFF
+0x602abe57 OFF
+0x602abe5b OFF
+0x602abe5f OFF
+0x602abe63 OFF
+0x602abe67 OFF
+0x602abe6b OFF
+0x602abe6f OFF
+0x602abe74 MIX OUT
+0x602abe7c ASSIGN OUT 
+0x602abe88 D.Time Nt 
+0x602abe94 D.Time(ms)
+0x602abea0 D.Time(Nt)
+0x602abeac OFF
+0x602abeb0 Length
+0x602abeb7 Rate (Hz)
+0x602abec4    1.
+0x602abecc  1/2.
+0x602abed4 1/32.
+0x602abedc  1/4.
+0x602abee4 1/16.
+0x602abeec  1/8.
+0x602abef8 -63
+0x602abf00 -8388607
+0x602abf0c -127
+0x602abf14 0.1
+0x602abf18 1.0
+0x602abf1c 0.5
+0x602abf20 1.0
+0x602abf24 2.0
+0x602abf28 4.0
+0x602abf2c 8.0
+0x602abf30 16.0
+0x602abf38 0.5
+0x602abf3c 16.0
+0x602abf44 0.5
+0x602abf48 1.0
+0x602abf4c 2.0
+0x602abf50 4.0
+0x602abf54 8.0
+0x602abf58 0.2
+0x602abf5c 9.0
+0x602abf60 20.00
+0x602abf66 300.00
+0x602abf70 40.00
+0x602abf76 300.00
+0x602abf80 20.00
+0x602abf86 250.00
+0x602abf90 -1.00
+0x602abf96 1.00
+0x602abf9c 0.05
+0x602abfa1 1.00
+0x602abfa8 -20000
+0x602abfaf 20000
+0x602abfb8 -1000
+0x602abfbe 1000
+0x602abfc4 -100
+0x602abfc9 100
+0x602abfd2 100
+0x602abfd8 -100
+0x602abfdd +100
+0x602abfe4 50:50
+0x602abfea 49:51
+0x602abff0 48:52
+0x602abff6 47:53
+0x602abffc 46:5

@@ -421,6 +421,39 @@ need one probe to bind rows to window classes.
   `KernelObjTabDeref(grp, idx)` → param object, mode byte 0–8; modes 5–8
   emit descriptors with **type 0x14** (`DescriptorTypeSet/SubIndexSet`).
   Modes 2–4 fold a gate fire. This is the wire law G9.2 must reproduce.
+- **Effect/parameter name registry (2026-12-12, string-trace probe):**
+  the exact vendor string `JUNO-106 Chorus` lives at sdram1
+  `0x612D_4110` (QSPI1 file mirror `0x311130`; `0x3D020` row law
+  re-verified). It sits in a **16-byte NUL-padded name-record pool**
+  (neighbors: `Pre Amp Bass` rec[15], `LOFI Compress` rec[16],
+  `Tremolo Chorus` rec[18], `Hexa-Chorus` rec[19],
+  `Overdrive->Chorus`/`EPAmpSim->Chorus`/`GtAmpSim->Chorus`/
+  `Distortion->Chorus` rec[20–23] — consecutive = effect-list order);
+  dense string regions span at least `0x612C_Axxx..0x612D_48xx` and
+  `0x612D_4ECC..0x612D_610C` (full extent OPEN). **Reference model:**
+  effect-name records carry ZERO literal pointers (index addressing,
+  `base + idx*16`); pointer tables at `0x6109_B000..0x6109_DFxx`
+  (data region, census functionless) reference parameter/switch names
+  (`Pre Amp Sw`, `Pre Amp Bright`, `Speaker Sw`, `Shuffle Pos`,
+  `Recording Pos`…) with a recurring shared 5-pointer tuple
+  (`0x612d2934/cada4/cb34c/cb7bc/cbe78`) repeated across effect groups
+  = per-effect parameter lists + shared param set. **Registry join
+  (verified 91/91):** every `registry.json` MFX type name exists in the
+  firmware bytes — 87/91 in the sdram1 pool region (after normalizing
+  the registry's `→` to the vendor's ASCII `->`; 4,283 strings dumped
+  `0x612C_A000..0x612D_6200`), and the 4 phaser names (`Phaser 1/2/3/
+  100`) in the C0-side APP1 short-name effect list (`0x602A_7F8C..`,
+  same region as the `JUNO Chorus/Trem Chorus/Hexa-Chorus/OD->Chorus`
+  cluster — a parallel 12-byte-field UI list). The vendor bytes contain
+  the same effect list the community model documents (cross-source
+  agreement; the name basis is now image-verified). `JUNO-106 Chorus`
+  = `registry.json` type 87, slots 4, family `mod`, candidate segs
+  1456/1457 @chan5 `0xa000` 759w/4p/57d, 64, 1320/1321.
+  Grades: string/pointer structure image-verified; name↔MFX-type join
+  cross-source consistent; effect↔segment runtime binding OPEN
+  (programs.json candidate segs are the offline join; the pointer-table
+  record layout = next offline decode, yields per-effect ordered param
+  names → param-semantics narrowing lever).
 
 ### 9.4 Naming pass (done)
 
