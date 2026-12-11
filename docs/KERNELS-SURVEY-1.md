@@ -632,6 +632,11 @@ golden walk law stops at them. 12/12-seed fit required before adoption
 1. **P6-NOP-CONT** — SEG 3 `0x0000`-pad continuation law: rig-run SEG 3
    tail (12 seeds); if output matches NOP-continued replay, promote law
    12/12, else RECORD. Gate: unlocks +4,811 words (3.8% of catalog).
+   **CLOSED 2026-12-12 offline (no bench slot needed): REFUTED as
+   stream law on existing rig data (v4 #4 zlen-CONTINUES refuted
+   pos0/2/3; v3 #11 pos0/2 STOP; loader len-0 stop VERIFIED); core-
+   consistency fit 12/12 x 14 recorded (`KERNELS.md` P6-NOP-CONT
+   section, `nopcont_lawfit.json`); 5,143 bucket retained.**
 2. **P6-ABSENT-CL** — permissiveness of ABSENT class/len top combos
    (`0x0e0/4, 0x060/3, 0x0f0/5, 0x3c0/9`) decode+run tests.
 3. **P6-SEG3-IDENT** — which table slots fire on patch change (G8.3 item

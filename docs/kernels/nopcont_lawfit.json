@@ -1,0 +1,148 @@
+{
+ "law": "NOP-CONT (0x0000=1-word NOP continue, 0x001F=1-word barrier, walk to size bound)",
+ "protocol": "12 seeds x 256 samples on dspref.Machine (rig-decodability oracle)",
+ "tail_words_total": 21093,
+ "segments": {
+  "1": {
+   "insns": 753,
+   "seed_addrs": 5,
+   "outs": 3,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": true,
+   "tail_words": 148
+  },
+  "2": {
+   "insns": 192,
+   "seed_addrs": 4,
+   "outs": 4,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": true,
+   "tail_words": 104
+  },
+  "3": {
+   "insns": 4813,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": true,
+   "tail_words": 19490
+  },
+  "24": {
+   "insns": 18,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 2
+  },
+  "27": {
+   "insns": 18,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 2
+  },
+  "41": {
+   "insns": 18,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 2
+  },
+  "48": {
+   "insns": 18,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 2
+  },
+  "65": {
+   "insns": 845,
+   "seed_addrs": 208,
+   "outs": 482,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 2
+  },
+  "1461": {
+   "insns": 36,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 223
+  },
+  "1463": {
+   "insns": 36,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 223
+  },
+  "1465": {
+   "insns": 36,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 223
+  },
+  "1467": {
+   "insns": 36,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 223
+  },
+  "1469": {
+   "insns": 36,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 223
+  },
+  "1471": {
+   "insns": 38,
+   "seed_addrs": 0,
+   "outs": 0,
+   "runs_ok": "12/12",
+   "finite": "12/12",
+   "errors": [],
+   "current_law_core_refused": false,
+   "tail_words": 226
+  }
+ },
+ "verdict": "12/12 on all tail segments"
+}

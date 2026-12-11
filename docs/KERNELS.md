@@ -505,6 +505,38 @@ mac_p1c1 promoted 2026-12-10), MAC 30 inferred need `allow_inferred`,
 the 118 mask-promoted G9.5 classes list units with an inferred honesty
 floor (bic → measured); XB5 has no syntax.
 
+### P6-NOP-CONT law fit — RECORDED, stream law REFUTED (2026-12-12, offline, `tools/fit_nopcont_law.py` → `docs/kernels/nopcont_lawfit.json`)
+
+The proposed NOP-CONT walk law (`0x0000` header = 1-word NOP, walk
+continues; `0x001F` = 1-word barrier; partial final unit = not an
+instruction) was fitted over the 14 segments with post-stop tails
+(21,093 catalog words, dominated by SEG 3's 19,490):
+
+* **Core-consistency fit = 12/12 x 14** (runs on `dspref.Machine`,
+  outputs finite; the same rig-decodability oracle golden generation
+  uses). Grammar fact: the core decodes **all 4,813** SEG 3 NOP-CONT
+  units, **including the 1,586 class/len combos ABSENT from the ledger**
+  (consistency: decoder-legality, per the separation law).
+* **Stream-semantics verdict = REFUTED.** The rig evidence already
+  exists and says STOP: probes-v4 #4 "the zlen model-CONTINUES baseline
+  REFUTED at pos0/2/3 (6 sets mismatch)"; probes-v3 #11 "pos0/2 STOP,
+  pos1 CONTINUE"; the loader zero-length-header stop is a VERIFIED walk
+  law (probes-v3 #11 design). The C core cannot arbitrate (it takes
+  explicit unit starts and has no zero-length semantics), so the 12/12
+  core fit is consistency, not understanding. The 5,143 size-bound words
+  stay post-stop data/padding (never executed); the 18-segment 5,143
+  unannotated bucket is **retained**, P6-NOP-CONT needs no new probe
+  (closed on existing rig data); the 7 `0x001F`-deferred segments stay
+  deferred.
+* **`0x001F` is context-ambiguous (measured, 2026-12-12):** the exact
+  word `0x001F` at an instruction start is a REAL 31-word class-0
+  instruction in ~470 segments (their blessed goldens prove core
+  execution), and a 31-word core-REFUSED unit at insn 1 of SEG 1/2/3
+  (0/12 seeds, all seeds refuse). A blanket 1-word split rewrites 492
+  goldens — recorded as the refutation basis for the naive fix. The
+  split law for the 7 deferred segments remains the named probes-v4
+  gap #11b.
+
 ### Canonical coverage metrics (2026-12-11, user-directed, binding on summaries)
 
 **Consistency–understanding separation law (2026-12-11, third
