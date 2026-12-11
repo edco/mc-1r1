@@ -971,3 +971,231 @@ RAW hex (journal already carries the raw16 lane — keep it), expectation
 metadata records the bitfield hypothesis; fit sessions state register-lane
 observations as WORDS with stability stats, numeric interpretation only where
 the grid/observability evidence exists.
+
+## 2026-12-11 — bench trip 5: probes-v5 FULL CAMPAIGN (1,645 runnable rows) — COMPLETE, 2 cure cycles, terminus gate STOP (data complete)
+
+Mission: run the pre-registered v5 agenda (`probe5_journal.jsonl`,
+append-only), score against the frozen design §2 expectations, change
+NOTHING else (no fit/promotion/model/isa.json/goldens/suites/agenda rows).
+Command: `python3 tools/probe_campaign.py --run5 --port /dev/ttyACM0`
+(run4/5 laws in the runner: auto-`ff70` cure at decay-STOP, 12/12 fresh-poke
+resume gate, peek-before-cure on v5-7 latch, PHASE table `tone`).
+Result: **agenda COMPLETE — all 1,645 runnable rows `done` (144 BLOCKED
+journalized loud, never run), terminus `v5/tail/ff71/s11` read all-zero =
+poison as designed (campaign-terminating).** The runner exit 3 at the
+terminus cure gate (11/12) is the gate-fail STOP law AFTER full data
+collection — no resume needed; the rig requires a human power-cycle.
+
+*Preflight* (human at the power switch):
+- Trees: mc-1r1 `6c566600c67f592708f61d14c2f25e28e4bcc1c4` (certified
+  harness commit `6c56660`), reveng `f47232b` (untouched), both clean.
+- **Firmware-identity law caught the documented trap**: pre-stage `ver`
+  answered `MC1R1 core0 v0.3.9 sha cb4a3f6 up 58808231ms …` — a stale
+  trip-4-era flash (and 16.3 h uptime, not a fresh boot). Restaged per law.
+- Stale-sha law: `touch .git/HEAD` + `make package` + `make validate-dist`
+  **green** (4 containers, exit 0), footer tags `MC1R1-C0A git-6c56660
+  2026-12-11` / `MC1R1-C1A git-6c56660 2026-12-11`. Dist sha256:
+  `MC1R1.C0A 75e3b14d5f60573d7b7da8e51ae8c1fca1120769cf45b205c06300c59f2fe770`,
+  `MC1R1.C1A 5fd5231eeb31a9ea313a5024733b56d9c87fe113d32dacd3c1d8e50bf754190a`.
+- Serial staging: `OK verify (saving)` + `OK saved /firmware/mc1r1/MC1R1.C1A`
+  and `… C0A` (CRC-clean). Console `reboot` for the SD boot (boot law §7,
+  deviation #1; `SerialException` at the reboot instant = USB
+  re-enumeration, deviation #3).
+- **`ver` sha gate VERIFIED** (VERBATIM):
+  `MC1R1 core0 v0.3.9 sha 6c56660 up 15093ms usb HS batt=2345 led4v=1897 q0=0020000C/007FFFB0 q1=00200010/003FFF30`
+  — image-reported sha == dist footer tag == certified tree HEAD (the
+  `9230e71` cross-check: agree).
+- Span guard: `dspprobe c1f4 9 0001` → `ERR dspprobe span` **VERIFIED**.
+- `--selftest5` green at preflight (rc=0), cert VERBATIM:
+  `v5 agenda: 1789 rows (design §2 budget 1,789 EXACT) — 1645 runnable + 144 BLOCKED:hw-store-target (v5-3 cat0/cat1, §1.6/§5(d) + 2026-12-11 amendment); per battery: v5-1=420 v5-2=192 v5-3=504 v5-4=144 v5-5=144 v5-6=132 v5-7=156 v5-ctl=24 v5-tail=73`
+  (+ the full selftest5 line, identical to the harness-session block in
+  task_G9_5; the offline BLOCKED fixture law fired VERBATIM:
+  `BLOCKED v5 rows (1) NOT RUN (rig law: BLOCKED:hw-store-target ['c1f4']): v5/tail/blocked-fixture/s0`).
+- Cold-boot absorb: first probe read all-zero (`cold_boot_init` one-shot,
+  law), re-poke. Canonical vector `dspprobe 10 8 0902 3c01` →
+  **`r3 ieee=3f400000 raw=2c000000`** (+0.75 bit-exact). 12-seed FRESH-poke
+  control gate **12/12**. Rig clean, campaign started. Expected agenda
+  total recorded: 1,789 rows = 1,645 runnable + 144 BLOCKED.
+- S1 machinery pre-check (amended `tone <hz>` syntax): `OK tone seq=22
+  status=0 hz=440` starts the engine — DAC words `0x4113_C080/84` animate
+  (4/4 distinct sawtooth words); `OK tone seq=23 status=0 hz=0` settles
+  them static (`3e900000/bef00000`). VERIFIED before the S1 blocks.
+  Datum: DSP_SYS `+0x30` is a free-running DOWN counter (identical deltas
+  tone-on/off, ≈ −70.7k/0.6 s) — NOT an engine indicator; the DAC lane is.
+
+*Rig-state log*: boot mode **NON-LATCHING** (v5-7: all 6 trigger rows read
+LIVE; tail: 72/72 non-terminus rows read LIVE — trip-4 precedent, both
+modes are designed behavior). Cure cycles = **2** (budget 6–10; margin 12
+fresh-poke probes/cycle):
+1. `cure@v5/3/src_r4_-2.7/bank/S1/s7` `cure-attempt` → `cure-gate n=12
+   gate12=true` → `ctl/decay@… cured`. The v5-3 sentinel-r4 E-band store,
+   bank lane, S1, seed 7: zero-read latch (wider-band law re-confirmed at
+   bench); auto-cure + 12/12 gate, resumed.
+2. `cure@v5/tail/ff71/s11` → `cure-gate n=11 gate12=false` →
+   `ctl/decay@v5/tail/ff71/s11 status=decay r3=0.0 cure_gate=11 want=-0.75`
+   — THE TERMINUS: `0a02 ff71` read all-zero (poison class VERIFIED, count
+   +1); the runner's post-terminus ff70 cure restored 11/12 controls, the
+   12th (seed 11, want −0.75) stayed muted → gate-fail STOP law: exit 3,
+   **human power-cycle required** (data collection already complete).
+Decay arm: 202 all-zero reads armed the fresh-poke control; ALL 202 read
+LIVE (`checked`) — benign bank-window zeros (trip-4 pattern, keep as-is).
+Zero crashes, zero resume boundaries (single clean pass; journal
+append-only, no line edited). Phases journalized: `state@S1` (console
+`tone 440`), `state@S2` (cure transition, no console line), `state@S0`
+(`tone off`).
+
+*Journal reconciliation*: agenda 1,789 − 144 BLOCKED = **1,645 `done`**;
+journal `probe5_journal.jsonl` = 2,000 lines = 1,645 done + 144 `blocked`
++ 202 `ctl/decay@… checked` + 3 `state@` + 2 cure-attempt + 2 cure-gate +
+1 `cured` + 1 `decay`. BLOCKED law VERBATIM at bench:
+`BLOCKED v5 rows (144) NOT RUN (rig law: BLOCKED:hw-store-target ['623c']): v5/3/cat0/regs/S0/s0, …`
+— journalized, never `done`, never executed.
+Control-vector law `r3 = r0 + r1`: **12/12 bit-exact at session start AND
+session end** (the runner-gate rows).
+
+*Scoring* (`--report5` → `docs/kernels/probe5_campaign_report.json`;
+comparison vs the frozen §2 expectations — this session records, never
+fits). Verbatim:
+`v5 report: 9 batteries, 143 probe sets {'mixed': 10, 'all-inconclusive': 133} sidecar {'cure-window-excluded': 146, 'blocked': 144, 'checked': 202, 'phase': 3, 'cure-attempt': 2, 'cure-gate': 2, 'cured': 1, 'decay': 1} (cure-window-excluded 146)`.
+Battery verdict headlines (words + stability stats, lens law; no numeric
+reading of register-lane words):
+
+1. **v5-1 (letter-granular write observability): falsifier RECORDED.**
+   Sentinel-tracking class = 0: 12-seed word classification over 420 rows
+   (13 (form,slot,lane) groups × 8 positions) = 169 seed-echo (a), 76
+   residue (dominated by lanes 1,5,7 = the shadow-register signature), 3
+   constant (cat049_len5 pos1 = word `00000000` ×12, slots 0/2/4). Direct
+   sentinel-word landing probes: the grid word of each row's sentinel
+   appears NOWHERE on the register lane, the window lane (incl. the
+   pinned-cell 0x790 rows), or the all-sentinel controls. Pre-registered
+   falsifier fires: every letter reads (a) under sentinel drive —
+   write-landing is NOT observable via the register lane (nor the window
+   lane): the writability law stays UNGATEABLE on this transport, named
+   as such.
+2. **v5-2 (0x1f live-content identity): partial map + falsifier.**
+   Per-word (a/b/c) map COMPLETE for the position-1 forms: pos1/001f
+   regs+win = pos0 `c-constant 34cc0000`, remaining positions seed-tracking
+   (a); pos1/pass2 (no-repoke) = complete (c) map (`34cc0000, a6000000,
+   2c000000`×6 — pass2 echoes are seed-INDEPENDENT constants); pos1/zlen
+   = (c)+ (a). Positions 0/2/3: residue in ALL 8 word positions (words
+   seed-dependent, not (a) grid-echo, not (b) prior-row echo, not (c)) —
+   pre-registered falsifier fires: content depends on campaign order
+   beyond the immediate prior row — recorded, v6 scope. No numeric law;
+   RAW lane journaled per position.
+3. **v5-3 (E-bank write journal × config states — FLAGSHIP): writability
+   map SEPARABLE; mirror discriminator REFUTED; lane-5 matrix falsifier
+   fires.** (form, source, state, lane) cells classify completely:
+   S0/S1 bank lane (SAFE 0xE930) = **drop** — unwritten-cell zero law
+   reproduces 96/96 cells per (form, state), all 5 forms × S0,S1; S2
+   (post-cure) bank lane = **bank-visible writes**: src_r2, src_r4,
+   sweep_8e20, sweep_8e40 = 12/12 rows LIVE, thru_8e93 = 3/12 live;
+   regs lane = live all states (seed-echo view); **latch** = the 1 cure
+   cell (src_r4/bank/S1/s7, VOID). E930-37 mirror (census d, verbatim
+   claim): sentinel-from-r2 rows return **NOT** the sentinel — S2 mirror
+   cells E934-37 read word `ae000000` (48/48) = a seed[4] grid word (the
+   v4 seed-source pattern); S0/S1 all-zero. The mirror reflects the r4
+   seed grid, not the store DATA register → **mirror claim REFUTED**
+   (recorded; the discriminator resolved with an answer). Lane-5 decode
+   matrix: word `0xc02cc000` appears **0/180** regs rows on this boot;
+   lane 5 = seed-echo (`== grid(seed[5])` 178/180, the 2 exceptions are
+   post-cure crosscheck rows) — pre-registered stability arm FALSIFIED:
+   the lane-5 view is seed-tracking (live-register echo), the v4 84×
+   constant did NOT reproduce on the S0/S1/S2 grid. No float adopted
+   (lens law).
+4. **v5-4 (xfer r0 = 0.0 shape): law HOLDS, falsifier NOT fired.**
+   0.0-sentinel rows: r0 lands the zero word **24/24** (fit + sentinel
+   carriers, mode-3 `0ff0`): 0.0-in ⇒ 0.0-out (probe3 B3 12/12 extended
+   to the sentinel-carrier pair). Controls: 1.3-sentinel + `0ff0` +
+   sentinel carrier leaves r0 = `34cc0000` (the mov-immediate word) 12/12;
+   grid-source + sentinel carrier = seed-echo. Datum: on the FIT carrier
+   BOTH reps (`0ff0` mode-3 AND `0a80` mode-1) land the zero word 12/12
+   for every r0 source (1 outlier `420cc000`) — the zero-landing is
+   carrier/store-shape, not mode-3-exclusive (recorded raw). Words, not
+   numbers (lens law).
+5. **v5-5 (newton pair-shape): recorded-RARE baseline REFUTED — pair shape
+   DOMINATES the clean lanes on the encodable form class.** Write maps on
+   lanes 0..3: d0 = `{0,1}` 12/12 (falsifier of the 1/~144 record: pair
+   shape dominates 12 seeds for d0); d1 = `{0,1,2}` 11/12; d2 = `{0,2,3}`
+   11/12; d3 = `{0,3}` 12/12; d4/d5 = `{0}` only (pair targets off the
+   clean lanes) — systematic pair+ r0, consistent with the model pair law
+   restricted to lanes 0..3. Rig forms (`[0002 (d<<12)|0080]`): inert
+   59/60 (register-form inertness record holds; d0 seed-4 outlier `{3}`).
+   1/~144 record re-scopes to a form class; rides under
+   **S1-RE-DIVERGENCE** (v4 pair-FLIP-refuted signature (5,7)/(0,4,5,7) vs
+   this trip's pair-dominant encodable forms — scorecard row current).
+6. **v5-6 (st-win multi-store tail vs LAW-S): the 54/96 mix DECOMPOSED —
+   window-view law complete.** All 120 rows classify on both target
+   patterns (sentinel sources made E-stream values pairwise distinct):
+   N=1 tail = `quantize(E[-2])` (LAW-S, 24/24); N=2, N=3 tail =
+   `quantize(E[-1])` (the bic (1,3) offset family, 48/48); N=4 tail =
+   `quantize(E[-2])` (LAW-S, 24/24); N=5 tail = word `434c0000` =
+   `quantize(E[-3])` (24/24). Unified per-store-count rule: tail =
+   broadcast of store #min(N,3) (N=1: the pre-store E[-2] fill). Grid
+   match earned the numeric reading on the window lane (lens law).
+7. **v5-7 (post-latch/pre-cure interconnect state): hypothesis 2 SUPPORTED
+   — readable armed state EXISTS, latch set = FORMS.** On this
+   NON-LATCHING boot the POST rows are the armed-state reads (live window):
+   baseline-vs-post differential fires after ALL THREE latch-class forms,
+   in all 6 seed windows (15/66 read-set rows moved; 51/66 identical):
+   IOMD DAC words `6020` move in 6/6 windows, bank-2 tap anchors `0x4000`
+   5/6, `0x4300` 3/6, bank-7 `E000` counters 1/6 (IEEE lane; raw word
+   `00000040` static). Falsifier (state identical to baseline) NOT fired.
+   Peek-before-cure did NOT fire this boot (no latching v5-7 windows:
+   peek@ rows 0 — the peek-differential law rides a future latching boot).
+   E000 NOP-pair "N samples apart" identity: raw counter word static
+   00000040 — counter identity stays open (recorded).
+
+§4 success-criteria outcomes (for the record): (1) writability separable?
+**NO — both halves recorded falsifiers**: v5-1 observability map empty of
+sentinel-tracking (write-landing NOT observable on this transport) and the
+E930-37 mirror did not land the sentinel (reflects seed-r4 grid) → the 3c
+canary gate STAYS CLOSED, named missing observables: device-visible
+letter-slot write landing; data-register mirror at 0xE934-37. (2) lane-5
+word: **NARROWED** — classified seed-tracking/live-register-echo on this
+boot (`0xc02cc000` 0/180): NOT the pre-registered state-constant machine
+word; v4 constant did not reproduce → config-linked/live view; float
+reading NOT adopted. (3) armed state **OBSERVED** — hypothesis 2 SUPPORTED
+(latch set = FORMS; trigger-class membership t8e20/t8e40/tinslot8f60,
+moved words recorded raw). (4) 0x1f identity: pos1 map complete; pos0/2/3
+residue enumerated → v6 gap. (5) window-view law complete (per-N tail
+rule); v5-4 shape law holds 24/24; v5-5 S1-RE-DIVERGENCE row updated
+(pair-RARE → form-class pair-dominant). (6) panel gate: coverage ledger
+UNCHANGED (this session: tools + journals + docs only; no isa.json/model/
+golden touch — suites untouched by construction).
+
+*Data-quality guidance for the FIT session 5* (same derivation law):
+`tools/probe5_cure_windows.py` → `probe5_cure_windows.json`, verify asserts
+green (rc=0): `wrote docs/kernels/probe5_cure_windows.json (286 caveated
+rows, exclusion set 155)`; cycles: `E-band-latch trigger
+v5/3/src_r4_-2.7/bank/S1/s7 gate12=True n=12 peek 0 in-window 0 post-cure
+crosscheck 14`, `terminus trigger v5/tail/ff71/s11 gate12=False n=11`;
+`VOID 1 · terminus 1 · cure-window-read 0 · peek rows 0 · benign
+zero-reads 202 · tail-live 72 · crosscheck 14 · phases ['state@S1',
+'state@S2', 'state@S0']`. Exclusion set for the fit = exactly the
+cure-window flavors (VOID trigger, terminus, cure/gate/cured/decay rows,
+144 blocked, state@ rows; peek/cure-window-read = 0 this boot). The 14
+post-cure crosscheck rows (rule (a), ts ≤5 s after the 12/12 gate) stay
+in the corpus WITH the flag; the 202 benign `checked` zero reads stay as-is
+(bank-window zeros, controls live); the 72 tail-live rows + 6 v5-7
+trigger-live rows are device data, scored as normal verdicts (latch state
+boot-dependent, law unchanged).
+
+*Deviations* (trip-3/4 precedent format): #1 staged with console `reboot`
+(precedent #1, boot law §7). #2 pre-stage rig ran a STALE flash (`sha
+cb4a3f6`, up 58808231 ms) — the session prompt's "fresh boot" did not
+hold on arrival (the uptime counter contradicted the pre-stage `ver`);
+the firmware-identity law resolved it: restage + reboot + gates re-verified
+12/12; the campaign ran on a fresh boot of the certified image. #3
+`SerialException` at the reboot instant (USB re-enumeration), no rig
+consequence. #4 runner exit 3 = terminus cure gate 11/12 AFTER the full
+agenda (terminus row `done`): data collection complete, no resume; rig
+power-cycle requested of the human (the ff71 class is campaign-terminating
+by design; trip-3/4 precedent — this boot the post-terminus cure restored
+11/12 controls). #5 tone verification evidence channel: DSP_SYS `+0x30`
+recorded as a free-running down counter (not the engine indicator the
+design names); engine start/stop verified on the DAC lane
+(`0x4113_C080/84` differential) — affordance confirmed, indicator
+substituted, no design claim affected.
+
+Next serial step: **FIT session 5 on probe5** (143-set law-material corpus
++ the seven battery verdict records above).

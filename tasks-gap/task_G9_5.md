@@ -1331,3 +1331,48 @@ to the trip-4 certification block). Reveng asm suite / s1cc: not run
 **Next serial step: bench trip #5** (`--run5` on the rig, attended,
 cure tail LAST per design §3) — NOT started; harness sessions do not
 touch the bench.
+
+---
+
+**2026-12-11 bench session (trip 5) — probes-v5 FULL CAMPAIGN: COMPLETE.**
+`python3 tools/probe_campaign.py --run5 --port /dev/ttyACM0`: all 1,645
+runnable rows `done`, 144 BLOCKED journalized (never run), journal 2,000
+lines (append-only, no edits), terminus `v5/tail/ff71/s11` zero-poison as
+designed; runner exit 3 at the terminus cure gate (11/12) = gate-fail STOP
+law AFTER full collection — rig needs a human power-cycle.
+- Preflight gates all VERBATIM-green: stale-flash trap (`sha cb4a3f6`) →
+  dist rebuild (`touch .git/HEAD` + `make package` + `make validate-dist`
+  green, dist sha256 recorded) → serial stage → `ver` = `MC1R1 core0
+  v0.3.9 sha 6c56660 …` == tree HEAD; span guard `ERR dspprobe span`;
+  `--selftest5` rc=0 (cert identical to the harness session above);
+  canonical vector `r3 ieee=3f400000 raw=2c000000`; fresh-poke gate 12/12;
+  `tone 440`/`tone off` verified via the DAC lane (`0x4113_C080/84`
+  animates/settles; DSP_SYS `+0x30` recorded: free-running down counter).
+- Cure cycles 2 (margin 12 probes/cycle honored): E-band latch
+  `v5/3/src_r4_-2.7/bank/S1/s7` cured 12/12 (VOID, sidecar `E-band-latch`)
+  + terminus. 202 all-zero reads armed the control, ALL read LIVE
+  (`checked`) — benign bank zeros. Boot = NON-LATCHING (72/72 tail rows
+  live; peek-before-cure did not fire: 0 peek@ rows).
+- Sidecar `tools/probe5_cure_windows.py` → `docs/kernels/probe5_cure_windows.json`:
+  verify asserts green, rc=0 (286 caveated rows, exclusion set 155).
+  Report `--report5` → `docs/kernels/probe5_campaign_report.json` (9
+  batteries, 143 probe sets; sidecar tallies VERBATIM in BENCH.md).
+- Scoring vs frozen design §2 (record, NOT fit): v5-1 falsifier (no
+  sentinel-tracking; sentinel grid words land NOWHERE → write observability
+  ungatable on this transport); v5-2 pos1 map complete / pos0,2,3 residue
+  falsifier; v5-3 SEPARABLE drop(S0/S1 zeros 96/96)-vs-S2-bank-visible,
+  E930-37 mirror REFUTED (lands seed[4] grid word `ae000000` 48/48, not
+  the sentinel), lane-5 `0xc02cc000` 0/180 → seed-echo falsifier arm;
+  v5-4 r0=0.0 shape 24/24 + carrier datum; v5-5 pair-shape DOMINATES
+  encodable lanes 0..3 (d0 `{0,1}` 12/12 refutes the 1/~144 rare record;
+  rig forms inert 59/60; S1-RE-DIVERGENCE row updated); v5-6 window law
+  COMPLETE (N=1/4 LAW-S E[-2], N=2/3 E[-1], N=5 `434c0000`=E[-3]);
+  v5-7 hypothesis 2 SUPPORTED (15/66 post rows moved after all 3
+  latch-class forms, 6/6 IOMD `6020`; falsifier not fired).
+- Deviations #1–#5 recorded in the BENCH.md trip-5 section. Tree:
+  journal + sidecar + report + BENCH.md + this file; model/isa.json/
+  goldens/suites/agenda NOT touched (session law).
+
+**Next serial step: FIT session 5 on probe5** (143 probe-set corpus +
+cure-windows exclusion set + the seven battery verdict records) — NOT
+started; bench session records only.
