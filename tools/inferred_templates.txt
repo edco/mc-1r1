@@ -118,3 +118,11 @@
 0x0718 10 inferred       ATTTTRRRR        e30a 004e efe0 ffe2 6fe4 7fe6 0000 0001 e062 e063
 0x071a  8 inferred       CAAAAAAI         e348 0090 0283 7285 1683 4685 6c80 0042
 0x071c  8 inferred       ATTRRRR          e388 d1f8 9280 9281 9680 9681 98a0 98a1
+0x0014  3 inferred       MT               0283 1686 9fe4
+0x0114  4 inferred       TRR              2284 3285 4687 5688
+0x0288  8 inferred       AAATRRR          5108 2472 8c10 9f61 99b2 0002 0300 0000
+0x02ff 22 inferred       CCCAAAAATRRRRRRRRRRRR 5ff6 0002 0004 2304 a78e 9849 048f 49c1 df6f a284 c687 3ff2 0000 a4ce b8cb 0403 4503 dfe0 1280 7ff2 8280 5683
+0x037f 16 inferred       AAAAAACCIIIIIII  6ff0 a68e 4708 348e 550e 6680 7ff4 0003 0005 a6ce 8ecd 348f 550f ce04 b285 d688
+0x04a8 12 inferred       MMAATNNRRRR      950c 3e66 0469 dd61 ee52 7fe4 1007 3000 034b 2fe0 002f e000
+0x05ec 11 inferred       AAAATTTRRR       bd8b 1072 8e0b ac90 1041 1fe0 99b2 a9b3 a0b4 85ce 13bc
+0x0634  3 inferred       CI               c683 0301 a50e

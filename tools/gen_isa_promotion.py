@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """G9.5 item 2 — promote the 120 layout-DB classes into reveng's asm isa.json.
 
+Input: `docs/kernels/inferred_layouts.json` (the template classes) merged
+with `docs/kernels/raw_layouts.json` (the G9.5 raw-class grammar campaign
+fits, `tools/fit_raw_layouts.py`, 2026-12-12).
+
 Mechanical entry generation (regeneration is the maintenance path): every
 (class, length) variant of `docs/kernels/inferred_layouts.json` becomes a
 mask-aware isa.json class entry:
@@ -47,6 +51,7 @@ sys.path.insert(0, os.path.join(RPR, "asm"))
 from layout import prefix_length  # noqa: E402  (the shared unit-prefix law)
 import isa                        # noqa: E402  (the free-bit law: variant fields)
 LAYOUTS = os.path.join(ROOT, "docs", "kernels", "inferred_layouts.json")
+RAW_LAYOUTS = os.path.join(ROOT, "docs", "kernels", "raw_layouts.json")
 TEMPLATES = os.path.join(HERE, "inferred_templates.txt")
 RESIDUE = os.path.join(HERE, "isa_promotion_residue.json")
 ISA_JSON = os.path.join(RPR, "asm", "isa.json")
@@ -208,6 +213,10 @@ def main():
     args = ap.parse_args()
 
     layouts = json.load(open(LAYOUTS))
+    if os.path.exists(RAW_LAYOUTS):
+        # G9.5 grammar campaign: raw-class fits (fit_raw_layouts.py); same
+        # keys re-fit the mask-promoted classes at their raw lengths
+        layouts.update(json.load(open(RAW_LAYOUTS)))
     templates = load_templates()
     residue = load_residue()
     entries, thin, skipped = build_entries(layouts, templates, residue)
@@ -223,6 +232,14 @@ def main():
              and isinstance(v, dict) and "gen_isa_promotion.py" in str(v.get("$doc", ""))]
     for k in drops:
         del merged[k]
+    # regeneration must not destroy probe-earned per-length status or the
+    # $probe audit record: carry those fields over from the replaced entry
+    for k, ent in entries.items():
+        old = merged.get(k)
+        if isinstance(old, dict):
+            for f in ("status_by_length", "$probe"):
+                if f in old:
+                    ent[f] = old[f]
     merged.update(entries)
     merged["$doc"] = table["classes"]["$doc"]
     table["classes"] = {k: v for k, v in

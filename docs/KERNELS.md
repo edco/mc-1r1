@@ -483,7 +483,19 @@ segments **byte-identical** (value/length/rejection/decode-gap 0).
 assembler replays those verbatim, so they remain byte-identical —
 syntax coverage, not round-trip failure. Per-instruction listing
 status: **exact 64,406 · measured 36,047 · fitted 0 · inferred
-15,482 · raw 5,067 = 121,002** listing insns (fit-session promotions
+15,510 · raw 5,039 = 121,002** listing insns (raw-class grammar
+campaign 2026-12-12: `tools/fit_raw_layouts.py` fitted 90 pure-raw
+classes / 158 (class,len) variants, promoted 8 new + refreshed 118 at
+their raw lengths, **28 lines raw → inferred** (gates: asm suite 95
+green, partition 0 violations, collisions clean, census 1,561/1,561
+byte-identical, goldens untouched); `0x4a8` len11/13 EXCLUDED as
+residue — its fitted pattern overlays the 0x440 decode set (228
+baseline lines ambiguous, resched suite failure — the recorded
+multiset-overlay law at work); the fitted-but-still-raw 1,889 lines
+are the reassembly-capability tail: mask-promoted layouts whose unit
+letters cannot reproduce those variants (`0x446/len14` is the type
+case: pattern matches, assembler cannot re-encode the line) — the
+variant-tail work, not a pattern gap. (Earlier fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
 `mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` **per-length**
 status `measured` at len6 (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5
@@ -502,7 +514,8 @@ unchanged.
 Generative round-trip (mnemonic syntax per class) remains PARTIAL by
 isa.json policy: 99 classes emit (exact 40 + measured 59 — bic and
 mac_p1c1 promoted 2026-12-10), MAC 30 inferred need `allow_inferred`,
-the 118 mask-promoted G9.5 classes list units with an inferred honesty
+the 126 mask-promoted G9.5 classes (8 more from the 2026-12-12
+raw-class campaign) list units with an inferred honesty
 floor (bic → measured); XB5 has no syntax.
 
 ### P6-NOP-CONT law fit — RECORDED, stream law REFUTED (2026-12-12, offline, `tools/fit_nopcont_law.py` → `docs/kernels/nopcont_lawfit.json`)
@@ -555,8 +568,9 @@ any summary sentence: if the check's data comes from our own artifacts
 count **126,145**, never the listing count 121,002 (which silently drops
 the 5,143 size-count-only instructions in 18 stream-format segments —
 the hardest to express). The honest three-bucket ledger: reconstructed
-from printed mnemonics **115,935 = 91.9%**; byte-copied (recognized, no
-mnemonic) **5,067 = 4.0%**; counted by size only, never annotated
+from printed mnemonics **115,963 = 91.9%** (2026-12-12 raw campaign:
++28); byte-copied (recognized, no
+mnemonic) **5,039 = 4.0%**; counted by size only, never annotated
 **5,143 = 4.1%**. Round-trip goal = 126,145/126,145 with ZERO copies and
 ZERO unannotated.
 
