@@ -641,3 +641,17 @@ golden walk law stops at them. 12/12-seed fit required before adoption
    transport touches (ties §9.6 grp 0..6 to the mod-name array).
 5. **P6-OBJTBL** — observe SRAM `0x2008_0854` kernel-object table
    contents at boot + on patch change (name↔packet key, §9.6).
+
+**Granularity finding (2026-12-12, post-9.8):** **No MFX effect ↔ packet
+correspondence exists.** The registry join (91 types × 5 signature
+candidates = 455 claims) lands **439/455 inside the ≥19-copy placement
+grids** — every effect type resolves to kernel SLOTS of a placement
+family, never to a dedicated effect packet. Amp family is the clean case:
+19 amp types ↔ 19 slots of ONE packet, 1:1. Packets therefore describe
+units SMALLER than a complete effect: one kernel × N slot placements;
+an effect = the assembled configuration (slot kernel + shared engine
+kernels on other chans — SEG 3's pure-compute/newton oscillators, the
+delay/mix families — + mod wiring from the §9.8 name array + parameters).
+Grades: grid arithmetic = consistency (our join + segmentation); "the
+assembled-effect model" = INFERRED, structure-consistent; amp 19:19 =
+image-verified placement law.
