@@ -1,0 +1,1799 @@
+{
+ "source": "disasm.program under isa.Table.load(quarantine='off')",
+ "law": "no raw lines, no .words tail; tier CERTIFIED = every line exact/measured (nothing inferred, nothing quarantined)",
+ "n_segments": 179,
+ "certified": [
+  579,
+  580,
+  581,
+  582,
+  583,
+  584,
+  585,
+  586,
+  587,
+  588,
+  589,
+  590,
+  591,
+  592,
+  593,
+  594,
+  595,
+  596,
+  597
+ ],
+ "segments": [
+  {
+   "seg": 62,
+   "words": 200,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 10,
+    "exact": 16,
+    "inferred": 4
+   }
+  },
+  {
+   "seg": 579,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 580,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 581,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 582,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 583,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 584,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 585,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 586,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 587,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 588,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 589,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 590,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 591,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 592,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 593,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 594,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 595,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 596,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 597,
+   "words": 597,
+   "tier": "CERTIFIED",
+   "statuses": {
+    "measured": 5,
+    "exact": 53
+   }
+  },
+  {
+   "seg": 674,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 675,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 676,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 677,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 678,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 679,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 680,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 681,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 682,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 683,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 684,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 685,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 686,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 687,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 688,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 689,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 690,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 691,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 692,
+   "words": 404,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 52,
+    "inferred": 18,
+    "measured": 3
+   }
+  },
+  {
+   "seg": 693,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 694,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 695,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 696,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 697,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 698,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 699,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 700,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 701,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 702,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 703,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 704,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 705,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 706,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 707,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 708,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 709,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 710,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 711,
+   "words": 408,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 2,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1035,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1036,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1037,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1038,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1039,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1040,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1041,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1042,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1043,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1044,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1045,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1046,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1047,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1048,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1049,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1050,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1051,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1052,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1053,
+   "words": 628,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 38,
+    "exact": 27,
+    "inferred": 15
+   }
+  },
+  {
+   "seg": 1301,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1302,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1303,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1304,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1305,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1306,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1307,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1308,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1309,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1310,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1311,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1312,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1313,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1314,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1315,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1316,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1317,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1318,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1319,
+   "words": 716,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 55,
+    "measured": 19,
+    "inferred": 5
+   }
+  },
+  {
+   "seg": 1320,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1321,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1322,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1323,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1324,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1325,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1326,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1327,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1328,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1329,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1330,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1331,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1332,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1333,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1334,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1335,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1336,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1337,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1338,
+   "words": 235,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 8,
+    "exact": 32,
+    "inferred": 2
+   }
+  },
+  {
+   "seg": 1434,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1435,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1436,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1437,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1438,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1439,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1440,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1441,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1442,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1443,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1444,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1445,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1446,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1447,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1448,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1449,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1450,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1451,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1452,
+   "words": 530,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 36,
+    "exact": 34,
+    "inferred": 3
+   }
+  },
+  {
+   "seg": 1453,
+   "words": 578,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 41,
+    "inferred": 22,
+    "measured": 8
+   }
+  },
+  {
+   "seg": 1454,
+   "words": 574,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 41,
+    "inferred": 18,
+    "measured": 4
+   }
+  },
+  {
+   "seg": 1455,
+   "words": 286,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 23,
+    "inferred": 4,
+    "measured": 2
+   }
+  },
+  {
+   "seg": 1456,
+   "words": 759,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 53,
+    "measured": 9,
+    "inferred": 17
+   }
+  },
+  {
+   "seg": 1457,
+   "words": 759,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 53,
+    "measured": 9,
+    "inferred": 17
+   }
+  },
+  {
+   "seg": 1458,
+   "words": 1316,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "measured": 12,
+    "exact": 135,
+    "inferred": 1
+   }
+  },
+  {
+   "seg": 1491,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1492,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1493,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1494,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1495,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1496,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1497,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1498,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1499,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1500,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1501,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1502,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1503,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1504,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1505,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1506,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1507,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1508,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1509,
+   "words": 447,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 35,
+    "inferred": 16,
+    "measured": 19
+   }
+  },
+  {
+   "seg": 1510,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1511,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1512,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1513,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1514,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1515,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1516,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1517,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1518,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1519,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1520,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1521,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1522,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1523,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1524,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1525,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1526,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1527,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1528,
+   "words": 655,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 24,
+    "inferred": 31,
+    "measured": 21
+   }
+  },
+  {
+   "seg": 1567,
+   "words": 752,
+   "tier": "inferred-mixed",
+   "statuses": {
+    "exact": 70,
+    "inferred": 12,
+    "measured": 9
+   }
+  }
+ ]
+}
