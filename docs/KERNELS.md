@@ -495,12 +495,30 @@ round-trip distance: the tail is cost-superlinear, evidenced by every
 tail family to date requiring a grammar/tool change (mask classes
 2026-12-09; per-length status 2026-12-10; `0x6d4` grammar open; stream
 listing support open), and the probe campaigns' thin-27 diverging 27/27.
-**Unknown-unknowns:** for binary→binary, the bound is the OBSERVED type
-space (clean-walk + byte-identity corroboration); unobserved class slots
-do not bound reconstruction of existing binaries — they bound new-code
-compilation and full ISA documentation, and the corpus cannot bound the
-ISA's permitted forms. Canonical summary phrasing = the three-bucket
-ledger + the type ledger, both, quoted from this section.
+**Unknown-unknowns (classification-correctness bound, 2026-12-11
+amended).** Every word carries a label, so the observed set is closed
+TRIVIALLY — the real claim "observed type set = firmware's type set" is
+exactly "classification has zero misclassifications," and a true unknown
+opcode mislabeled as class X hides INSIDE an observed class. Closure is
+therefore bounded by classification correctness, NOT proven by the
+consistency checks: clean walks certify length-model consistency (holes:
+single-sample compensating lengths; embedded data walking clean as
+phantom instructions); byte-identity certifies the encoding inverse on
+printed text, never class assignment (a misclassified word reassembles
+perfectly as its mislabel). **The round-trip metric is
+classification-invariant: it reproduces our own reading and can NEVER
+detect misclassification.** Clean walk + vendor checksum (95%) +
+byte-identity + execution-to-expected-output are mutually reinforcing
+consistency evidence that makes systematic misclassification unlikely;
+the residual windows are named: 22 single-sample classes, the 5% not
+checksummed, the stream regions. Closure evidence for the type set =
+the same open items as for semantics: vendor checksum on the 5%,
+hardware probes, vendor-machine audio arbitration. Unobserved class
+slots do not bound reconstruction of existing binaries (under the
+bound above); they bound new-code compilation and full ISA
+documentation, and the corpus cannot bound the ISA's permitted forms.
+Canonical summary phrasing = the three-bucket ledger + the type ledger,
+both, quoted from this section.
 Layout-fitting progress (2026-12-09, `tools/fit_class_layouts.py` →
 `docs/kernels/inferred_layouts.json`): all **5,160** catalog instances of
 the 120 inferred classes fit a per-(class, length) subfield layout
