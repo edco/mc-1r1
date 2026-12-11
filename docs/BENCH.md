@@ -1199,3 +1199,102 @@ substituted, no design claim affected.
 
 Next serial step: **FIT session 5 on probe5** (143-set law-material corpus
 + the seven battery verdict records above).
+
+## 2026-12-11 — FIT session 5 (probe5 corpus, fully offline): flagship E-bank writability law + battery verdicts
+
+Device in storage; every number below is computed offline by new tools
+(`tools/probe5_fit_base.py` fit-base join, `tools/probe5_v53_lawfit.py`,
+`tools/probe5_lawfit.py`, `tools/probe5_tail_replay.py`) over the
+committed corpus (agenda5 + `probe5_journal.jsonl` +
+`probe5_campaign_report.json` + sidecar). Fit base reconciles by
+construction: agenda 1,789 = 1,645 done + 144 BLOCKED; journal 2,000 =
+1,645 + 144 + 202 checked + 3 state@ + 2 cure-attempt + 2 cure-gate + 1
+cured + 1 decay. Exclusions per the sidecar law (VOID / terminus /
+cure-window-read / armed-state / blocked / state@); the 14 crosscheck
+rows stay IN with the flag.
+
+**Flagship (v5-3, the E-bank writability law) — FITTED, kernel evidence:**
+- S0/S1 (bank-lane reads, 10 store sets): E930-37 fully **write-invisible**
+  — 24/24 reads (both boots) zero-group, ALL sets, `invisible_24: true`.
+- S2 (register-lane reads): group A (E930-33) = **zero 24/24 under ALL
+  forms** — store values NEVER land; group B (E934-37) = the seed grid
+  word (`ae000000` family) 24/24 for the src/sweep forms. The probe4
+  "E930-37 mirror" reading is REFINED: A = zero, B = seed word (the
+  mirror-A-vs-B refutation).
+- Thru (`0a02 8e93`, the rung-3c canary): S0/S1 invisible 24/24; at S2
+  group B lands in 3/12 = the BENCH trip-5 "thru 3/12 LIVE" B-group, and
+  the cross-boot landing census = 0/12 store values land. **The probe
+  side of rung 3c is CLOSED: the Thru E-cell store is word-invisible on
+  rig.** Remaining 3c = s1cc encoder + Thru goldens + lift32 driver
+  (probes-v6 named item).
+- Lane-5 (register word 5): the trip-5 seed-echo arm re-scored: `0xc02cc000`
+  0/180 this boot (constant word absent), echo(-seed4) census scattered
+  (`24000000/28000000/a2000000...` per seed) — recorded family, no law.
+
+**Model-pair growth attempt — TRIPWIRE REJECTION (growth reverted, recorded):**
+growing `dsp-model/src/program.rs` with the store-path drop law
+(0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF at
+every store site) **regressed the blessed goldens segs 49-58 (10 failed /
+1,575)**: vendor XB5 indexed stores land in the drop range and the
+goldens DEPEND on them. Verdict: the drop law is **kernel-conditional**
+(rig/device store-path semantics, not model-memory semantics); model
+growth CLOSED on this evidence, change reverted (tree re-verified). The
+blessed model's store-landing over-prediction (probe4 battery-3: 282
+match / 66 mismatch / 11 match-ieee) stays OPEN, kernel-conditional.
+
+**v5-1 (write-landing observability) — falsifier CONFIRMED**: 0 landing
+rows (24 window rows = no-landing words); register lane 146 model-match /
+250 differ. The sentinel never tracks into readback: write landing is NOT
+observable on this transport (trip-5 reading holds as a law).
+
+**v5-2 (0x1f-slot live content) — pos map COMPLETE**: pos1 = `34cc0000`
+in 12/12 rows of every arm (dump/regs/plain) — the sentinel-landing word,
+seed-independent; pos0/pos2/pos3 = scattered seed grid words + other
+(1-3/12 per class) = the residue falsifier (no seed-tracking law).
+
+**v5-5 (newton d0..d5 pair shape) — fit of record = trip-5 BENCH fit
+(recorded, not patched)**: this re-fit scores rows vs the blessed model —
+enc arm IEEE 68/72 (d0 12/12, d1 12/12, d2 11/12, d3 11/12, d4 10/12,
+d5 12/12); RAW full 55/72 (RAW-encoding open item, diff positions
+recorded per set); rig arm = model-refused (baseline role, no model
+claim). The RAW lane truncates to a 20-bit mantissa vs full `raw_encode`
+(`x & 0xFFFFF000` census: 0/12 full, diffs confined to low mantissa) —
+recorded, not fit.
+
+**v5-6 (per-N tail) — window law CONFIRMED on the model**: landing class
+vs frozen §2.6: n2/n3 = E[-1] 12/12, n4 = E[-2] 12/12, n5 = E[-3] 12/12
+(all CLEAN); n1 = E[-1]-mapped, INDETERMINATE vs frozen E[-2] — the
+sentinel-0 grid word (`34cc0000`) is word-distinct from every other
+sentinel word, so n1's landing carries no index information (the census
+map is self-referential at n1). Per-N tail rule: **E[-2] at N=1,4;
+E[-1] at N=2,3; E[-3] at N=5** (recorded, not patched).
+Tail replay vs probe2c (`tools/probe5_tail_replay.py`): baseline IEEE
+16,312 REPRODUCED (4,969 rows, RAW 39,463); every tail law (E[-1..-4])
+= **NULL, delta 0** — probe2c reads are ALL register-lane (`read_off
+0x10`), the window-tail law has no probe2c domain. Law-S stays 0-firing
+on probe2c.
+
+**v5-7 (latch-class triggers) — hypothesis (2) CONFIRMED at lane
+resolution**: 66 base/post lane pairs compared (3 forms x 2 windows x 11
+lanes): 14 lanes moved — **iomd_6020 moved 6/6** (the armed state is
+readable DSP-visible interconnect state on the IOMD lane, census-notes
+discriminator (b)); tap_4000/tap_4300 moved 9 lanes; 51 lanes quiet;
+ctl rows 21/24 match (3 = boot drift, recorded). The armed set is FORMS,
+not values (all three trigger forms arm the same lane).
+
+**Tail families**: read-ee00 pos7 = `ae000000` 12/12 = LAW-S
+tail-live-ee00 confirmed this boot; the 8f60/store-8ee0/sweep-8e20 tail
+families are scattered seed grid words (recorded, no law).
+
+**Certifications**: NONE promoted (FIT-4 closure stands: the flagship
+law is kernel evidence, not a model-removal certification).
+
+Gates: `make test` (below), program suite 1,575 + vectors bit-exact —
+the REVERTED model keeps the tree at the blessed state; census tool +
+`e_cell_census.json` regenerated with the probe5 overlay; reveng tree
+untouched this session.
+
+Next serial step: probes-v6 (named list in `docs/kernels/probes_v5_design.md`
+amendment): Thru goldens + s1cc raw encoder for `0a02 8e93` (rung 3c),
+window-domain read transport for the tail-law tests, 0x6020 armed-state
+census expansion.

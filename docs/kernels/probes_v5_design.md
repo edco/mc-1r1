@@ -628,3 +628,38 @@ forms (the design's canonical names) at the transfer-PINNING source
 slot (slot 1)** — the only (form, slot) cells whose sentinel provably
 lands in a window cell under the pin law. 420 = 348 register-lane +
 24 window-lane + 48 controls, exact.
+
+## 7. FIT session 5 amendment (2026-12-11): probes-v6 named list
+
+FIT-5 fitted the v5 material offline (BENCH "FIT session 5"); the open
+items below are the pre-registered probe requests for the next session —
+this section is an amendment AFTER the campaign (the §6 design-amendment
+law: no v5 re-scope, v5 verdicts stand as frozen-scored).
+
+1. **Thru goldens + s1cc raw encoder for `0a02 8e93`** (rung 3c,
+   task_G9_3): the probe side is CLOSED (the E-cell store is word-
+   invisible on rig, 24/24 — probe5_v53_lawfit). What remains is
+   offline: compiled Thru round-trip goldens (the family does not exist
+   in reveng yet) + the s1cc encoder path that emits `0a02 8e93` raw +
+   the lift32 driver acceptance. Tripwire = full asm suite + goldens
+   bit-exact.
+2. **Window-domain read transport**: every probe2c/v5 window-tail law
+   test is NULL on this transport (all reads `0x10`; v5 battery 3's bank
+   reads = the only window-lane domain). v6 must read window regions
+   (0x0780-0x079F, 0x0400-0x041F) through a NON-latching address class,
+   else the per-N tail law (v5-6) and LAW-S can never be scored on the
+   big corpora.
+3. **IOMD 0x6020 armed-state census expansion**: the trigger moved-lane
+   law (v5-7: iomd_6020 6/6) is a 1-lane census; v6 should read the full
+   IOMD window (0x6000-0x603F) per trigger form BEFORE/AFTER the ff70
+   cure, to map armed-state words (census-notes hypothesis (2) is
+   confirmed at 1 lane; depth unknown).
+4. **RAW-lane encoding**: the v5-5 re-fit shows the RAW lane carries the
+   model IEEE value with the low 12 mantissa bits zeroed
+   (`x & 0xFFFFF000` census: 0/12 full-word RAW matches) — a dedicated
+   RAW-encoding battery (known values, both lanes) is a cheap offline-
+   scoreable probe.
+5. **E-window group-B depth**: group B (E934-37) = seed grid word 24/24;
+   WHICH seed slot per position (pos4-7) is unmeasured (this boot all
+   seeds share the `ae000000` family at those slots); v6 needs seeds
+   with distinct slot-4..7 values to resolve the seed-slot map.

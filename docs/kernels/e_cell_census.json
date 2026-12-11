@@ -80327,10 +80327,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E20": {
    "addr": "0x8E20",
@@ -80369,7 +80370,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3/7 store target (window + lane)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
@@ -80379,10 +80392,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E40": {
    "addr": "0x8E40",
@@ -80421,7 +80435,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3/7 store target (window + lane)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
@@ -80431,10 +80457,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E80": {
    "addr": "0x8E80",
@@ -80483,10 +80510,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E8A": {
    "addr": "0x8E8A",
@@ -80546,10 +80574,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E8D": {
    "addr": "0x8E8D",
@@ -80609,10 +80638,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8E93": {
    "addr": "0x8E93",
@@ -80699,7 +80729,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3 store target (the E-window write: 24/24 word-invisible at 0xE930-37, both boots, all 10 sets)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
@@ -80709,10 +80751,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8EC0": {
    "addr": "0x8EC0",
@@ -80761,10 +80804,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8ED8": {
    "addr": "0x8ED8",
@@ -80824,10 +80868,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8EDA": {
    "addr": "0x8EDA",
@@ -80887,10 +80932,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8EE0": {
    "addr": "0x8EE0",
@@ -80975,7 +81021,19 @@
      "BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH trip-4 tail observation (VERBATIM): 'the 36 in-slot-8f60/store-8ee0/sweep-8ee0 rows and the 12 read-ee00 rows read LIVE (0/48 zero-reads) \u2014 a NON-LATCHING boot for those forms (poison law VERIFIED x3 at trip 3; this boot is evidence that latch state is boot-dependent, not a retraction)'; 'read-ee00 cell 0xEE00 word0 non-zero, seed-dependent (be800000\u2026bf600000 band), words 1-7 zero'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 7 trigger form (latch band)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
@@ -80985,10 +81043,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8EF0": {
    "addr": "0x8EF0",
@@ -81044,10 +81103,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0x8F60": {
    "addr": "0x8F60",
@@ -81148,10 +81208,11 @@
      "BENCH: BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'",
      "BENCH: BENCH trip-4 cure cycle 1 (VERBATIM): 'A battery-#2 E-band store sweep, bank-lane read, poisoned the preload latch (row read all-zero, fresh-poke control failed). NEW poison datum: the 0x8Exx E-band store forms latch at bench beyond the recorded 0x8EE0 band'",
      "BENCH: BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
-     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form"
+     "v5 discriminator: if 0x8Exx is an MXM output path, a sentinel store V to 0x8Exx in slot S must change the MXM-input-side readback (window lane) on the receiving lane within 1 sample on a NON-latching boot; if it is an executor reference, the same program must diverge in the REGISTER lane at the row that runs the form",
+     "FIT-5 RESULT: the first arm MEASURED TRUE \u2014 the E-window store is word-invisible at 0xE930-37 on 24/24 reads, both boots, all 10 sets (the store DROP, rig-measured); model-pair growth per the drop-set REJECTED by the tripwire (segs 49-58 goldens), the law is KERNEL-CONDITIONAL"
     ]
    },
-   "tag": "inferred"
+   "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
   },
   "0xE000": {
    "addr": "0xE000",
@@ -82244,7 +82305,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3 read cell (group A: zero 24/24 all forms)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "bank-7 window cell: unwritten in the model (reads 0.0 = the unwritten-cell law), and on silicon 91/96 reads are zero while 5 rows read a live value = the seed r4 grid value, constant across positions 4..7 \u2014 a BANK-VISIBLE MIRROR of an E-band store event; mechanism not named",
@@ -82289,7 +82362,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3 read cell (group A: zero 24/24 all forms)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "bank-7 window cell: unwritten in the model (reads 0.0 = the unwritten-cell law), and on silicon 91/96 reads are zero while 5 rows read a live value = the seed r4 grid value, constant across positions 4..7 \u2014 a BANK-VISIBLE MIRROR of an E-band store event; mechanism not named",
@@ -82424,7 +82509,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3 read cell (group B: seed grid word 24/24 for src/sweep forms; 3/12 for the thru form = BENCH trip-5 'thru 3/12')",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "bank-7 window cell: unwritten in the model (reads 0.0 = the unwritten-cell law), and on silicon 91/96 reads are zero while 5 rows read a live value = the seed r4 grid value, constant across positions 4..7 \u2014 a BANK-VISIBLE MIRROR of an E-band store event; mechanism not named",
@@ -82559,7 +82656,19 @@
     "laws_quoted": [
      "BENCH trip-4 headline 2 (VERBATIM): '#2 E-cell: bank-lane (SAFE 0xE930) reads: 91/96 zero (unwritten-cell law confirmed: 4 sets match + 1 match-ieee); 5 live bank reads = bank-visible write events; register lane 11 sets diverge from the recorded write set.'"
     ],
-    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+    "void_law": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts",
+    "probe5": {
+     "role": "probe-5 battery 3 read cell (group B)",
+     "laws_quoted": [
+      "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+      "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+      "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
+     ],
+     "records": [
+      "docs/kernels/probe5_v53_lawfit.json",
+      "docs/kernels/probe5_lawfit.json"
+     ]
+    }
    },
    "semantic_hypothesis": {
     "feature": "bank-7 window cell: unwritten in the model (reads 0.0 = the unwritten-cell law), and on silicon 91/96 reads are zero while 5 rows read a live value = the seed r4 grid value, constant across positions 4..7 \u2014 a BANK-VISIBLE MIRROR of an E-band store event; mechanism not named",
@@ -83952,6 +84061,11 @@
   "law_8f60": "BENCH trip-3 (VERBATIM): '8f60 = unitB in-slot executor, poison family of ff71 (VERIFIED x3 deaths total)' \u2014 the class-0x050/len2 0a02 XX shape is an EXECUTOR form on silicon, not a plain store",
   "law_cure": "BENCH trip-3 (VERBATIM): 'Poison/cure symmetry: ff71 (SYSTEM-1 start shape) latches the slot scheduler off; ff70 (SYSTEM-8 end shape) re-arms it.'",
   "void_rows": "VOID battery-#2 rows (fit-session-4 data-quality law): v4/2/sweep_8e20/bank/s2, v4/2/cat0/bank/s6 (zero-read poison triggers); terminus v4/tail/ff71/s11 = report sidecar, excluded from verdicts"
+ },
+ "probe5_overlay_laws": {
+  "law_drop": "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, kernel evidence, VERBATIM): S0/S1 E930-37 fully write-invisible 24/24 both boots (all 10 store sets) = the E-window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store values NEVER land)",
+  "law_drop_kernel_conditional": "FIT-5 model-pair growth attempt + TRIPWIRE (recorded, growth REVERTED): adding the store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs regressed blessed goldens segs 49-58 (10 failed / 1,575) \u2014 vendor XB5 indexed stores land in the drop range and the goldens DEPEND on them. The drop law is KERNEL-CONDITIONAL: device/rig store-path semantics, NOT a model memory law; model growth CLOSED on this evidence.",
+  "law_mirror_refuted": "FIT-5 (docs/kernels/probe5_v53_lawfit.json): the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 48/48)' reading REFINED: group B (E934-37) = seed grid word 24/24 for src/sweep forms, group A (E930-33) = zero; the store NEVER lands in A (the drop)"
  },
  "summary": {
   "a_features_absent_on_MC101_dropped_writes_named": [
@@ -87253,67 +87367,67 @@
    {
     "cell": "0x8E00",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E20",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E40",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E80",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E8A",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E8D",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8E93",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8EC0",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8ED8",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8EDA",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8EE0",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8EF0",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    },
    {
     "cell": "0x8F6C",
     "feature": "store to the bank-4 MXM zone (inter-CHIP output path, Vol II 7.1 bank 4 = 8NNN) \u2014 on the single-chip MC-101 the MXM path is the ABSENT feature: E-band stores show no bank-visible landing (91/96 zero) and latch the preload latch (the whole 0x8Exx store-form family, wider than the first-recorded 0x8EE0 band); the class-0x050/len2 shape is additionally an EXECUTOR shape on silicon (8f60 law)",
-    "tag": "inferred"
+    "tag": "inferred (FIT-5 rig-measured drop, kernel-conditional: docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
    }
   ],
   "b_features_present_live_reads_counters": [

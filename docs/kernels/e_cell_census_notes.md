@@ -53,3 +53,37 @@ Consequences (binding on the queue):
   (c) BENCH: probe from a second DSP unit if any plug-out slot maps to one —
       feature set per unit vs per machine (hypothesis 1, direct test; slot→
       unit mapping is a design question for the v5 session)
+
+## 2026-12-11 (FIT session 5) — flagship law fit + model-growth tripwire REJECTION
+
+The census drop-set hypothesis met its flagship fit on rig data (device in
+storage; the fit is fully offline over the probe-5 corpus):
+
+- **E-window store DROP, rig-measured**: probe-5 battery 3 — every store to
+  the E-window cells (0x8E20 / 0x8E40 / 0x8E93) is word-invisible at the
+  SAFE bank window 0xE930-37 on 24/24 reads, both boots, all 10 store sets
+  (`invisible_24`, docs/kernels/probe5_v53_lawfit.json). Group A (E930-33)
+  reads zero 24/24 under ALL forms — the store values NEVER land. The
+  probe4 "mirror" reading is refuted: group B (E934-37) carries the seed
+  grid word (24/24 for the src/sweep forms), not the store.
+- **Hypothesis (2) (section-(d) discriminator b) CONFIRMED**: v5-7 — after
+  the latch-class trigger forms, the IOMD interconnect lane 0x6020 MOVED on
+  6/6 trigger/window comparisons (15/66 post rows moved total): the armed
+  state is readable DSP-visible interconnect state, and the armed set is
+  FORMS, not magic values (BENCH trip-5, hypothesis (2) SUPPORTED).
+- **Model-pair growth REJECTED by the tripwire (recorded, growth
+  REVERTED)**: adding the store-path drop law (0x2020-22, 0x623c, 0x66bf,
+  0x8E20/40/93/EE0, bank lane 0xA000-0xBFFF) to `dsp-model/src/program.rs`
+  regressed the blessed goldens segs 49-58 (10 failed / 1,575): vendor XB5
+  indexed stores land in the drop range and the goldens DEPEND on them.
+  The drop law is therefore **kernel-conditional** — device/rig store-path
+  semantics, NOT a model-memory law. The blessed model's store-landing
+  over-prediction (probe4 battery-3 divergence, 282 match / 66 mismatch)
+  stays OPEN as a kernel-conditional item; it is not patchable into the
+  model without breaking vendor-kernel replay.
+
+Records: `docs/kernels/probe5_v53_lawfit.json` (flagship),
+`docs/kernels/probe5_lawfit.json` (batteries 1/2/5/6/7 + tail),
+`docs/kernels/probe5_tail_replay.json` (per-N tail law vs probe2c corpus:
+NULL — probe2c reads register lanes only, all rows `read_off 0x10`;
+baseline 16,312 confirmed).

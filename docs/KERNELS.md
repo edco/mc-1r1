@@ -226,6 +226,40 @@ replay harness reproduces the pinned 16,312-IEEE-diff baseline exactly;
 the shadow law is out of the v2 corpus domain (0 rows fire) — residual
 stays 16,312. Full detail: BENCH "FIT session 4 results".
 
+## FIT session 5 (2026-12-11, offline, probe5 corpus)
+
+**Flagship (v5-3, E-bank writability) — FITTED as kernel evidence**: E-window
+stores (0x8E20/0x8E40/0x8E93) are **word-invisible** at the SAFE window
+0xE930-37 — 24/24 reads both boots, all 10 sets (`invisible_24`), group A
+(E930-33) zero 24/24 under ALL forms, group B (E934-37) = seed grid word
+(the probe4 mirror reading REFINED: A zero, B seed word). The Thru canary
+store `0a02 8e93` is word-invisible on rig (S0/S1 24/24; 0/12 land at S2) —
+the probe side of rung 3c is CLOSED (`docs/kernels/probe5_v53_lawfit.json`).
+
+**Model-pair growth — TRIPWIRE REJECTION (reverted, recorded)**: adding the
+store-path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, bank lane
+0xA000-0xBFFF, every store site in `dsp-model/src/program.rs`) regressed the
+blessed program goldens segs 49-58 (10 failed / 1,575): vendor XB5 indexed
+stores land in the drop range and the goldens DEPEND on them. The drop law
+is **kernel-conditional** (rig store-path semantics, not model memory);
+model growth CLOSED on this evidence, the model stays at the blessed state.
+
+**Battery verdicts vs the frozen design (§2.1-2.7)**: v5-1 falsifier
+CONFIRMED (0 landing rows; write landing not observable on this transport);
+v5-2 pos map COMPLETE (pos1 = `34cc0000` 12/12 all arms = sentinel-landing
+word; pos0/2/3 scattered residue); v5-5 fit of record = the trip-5 BENCH
+fit, row scoring vs the model enc IEEE 68/72, RAW full 55/72 (RAW lane
+truncates the mantissa to 20 bits vs `raw_encode` — recorded open);
+v5-6 per-N tail CONFIRMED (n2/n3 = E[-1], n4 = E[-2], n5 = E[-3], all
+12/12; n1 indeterminate — sentinel-0 word carries no index); v5-7
+hypothesis (2) CONFIRMED at lane resolution (iomd_6020 moved 6/6, tap
+lanes 9/66, 51 quiet; the armed state is readable IOMD state, armed set =
+FORMS). Tail replay vs probe2c: baseline 16,312 REPRODUCED, every
+window-tail law NULL (probe2c reads are register-lane only).
+Records: `docs/kernels/probe5_lawfit.json`, `probe5_tail_replay.json`,
+census overlay in `e_cell_census.json` (+ notes amendment). No promotions
+(FIT-4 closure stands). Full detail: BENCH "FIT session 5".
+
 ## Wave A tone-engine census (2026-12-08, G9.3 step-1 pass)
 
 Full-catalog decode with the ISA oracle (all 301 images through

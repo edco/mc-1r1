@@ -558,3 +558,23 @@ validation rows; run `tools/probe_campaign.py --run` (1,225, journal-
 resumable, crash-pause) + `--report`; panel P1–P5 readout; then fit →
 isa.json `inferred`→`measured` promotions → encoders → lift 3c canary
 → 3d flagship → Mid-Side. Nothing offline remains.
+
+## 2026-12-11 — FIT session 5: rung 3c probe-side CLOSED (E-cell write law measured)
+
+The 3c gate item "Thru E-cell `0a02 8e93` as G8.3 probe-agenda input" is
+delivered: probe-5 battery 3 measured the E-window store on silicon —
+word-invisible at the SAFE window 0xE930-37 on 24/24 reads, both boots,
+all 10 store sets; the Thru form lands 0/12 at S2 (`invisible_24`,
+`docs/kernels/probe5_v53_lawfit.json`). The model-pair growth of the
+store-drop law was TRIPWIRE-REJECTED (segs 49-58 goldens depend on
+in-range XB5 stores; growth reverted, law kernel-conditional) — the
+MODEL keeps landing stores, the DEVICE drops them: exactly the semantics
+the lift canary must survive (a compiled Thru round-trip is validated on
+the DEVICE acceptance lane, and the model replay keeps its blessed
+store-landing law).
+
+**Rung 3c remaining = pure offline toolchain work** (probes-v6 named
+item 1, `docs/kernels/probes_v5_design.md` §7): Thru compiled round-trip
+goldens (the family does not exist in reveng yet) + s1cc raw encoder for
+`0a02 8e93` + `lift32_gtr_amp`-style driver. Gate = asm suite + goldens
+bit-exact.

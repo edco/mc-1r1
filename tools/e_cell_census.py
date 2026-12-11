@@ -165,6 +165,46 @@ PROBE4_LAWS = {
                  "sidecar, excluded from verdicts",
 }
 
+PROBE5_LAWS = {
+    "law_drop": "FIT-5 flagship law fit (docs/kernels/probe5_v53_lawfit.json, "
+                "kernel evidence, VERBATIM): S0/S1 E930-37 fully write-"
+                "invisible 24/24 both boots (all 10 store sets) = the E-"
+                "window (0x8E20/0x8E40/0x8E93, bank-4) store DROP measured "
+                "on rig; S2 group-A (0-3) = zero 24/24 ALL forms (store "
+                "values NEVER land)",
+    "law_drop_kernel_conditional": "FIT-5 model-pair growth attempt + "
+                "TRIPWIRE (recorded, growth REVERTED): adding the store-"
+                "path drop law (0x2020-22, 0x623c, 0x66bf, 0x8E20/40/93/EE0, "
+                "bank lane 0xA000-0xBFFF) to dsp-model/src/program.rs "
+                "regressed blessed goldens segs 49-58 (10 failed / 1,575) — "
+                "vendor XB5 indexed stores land in the drop range and the "
+                "goldens DEPEND on them. The drop law is KERNEL-"
+                "CONDITIONAL: device/rig store-path semantics, NOT a model "
+                "memory law; model growth CLOSED on this evidence.",
+    "law_mirror_refuted": "FIT-5 (docs/kernels/probe5_v53_lawfit.json): "
+                "the probe4 'E930-37 = seed[4] grid-word mirror (ae000000 "
+                "48/48)' reading REFINED: group B (E934-37) = seed grid "
+                "word 24/24 for src/sweep forms, group A (E930-33) = zero; "
+                "the store NEVER lands in A (the drop)",
+}
+
+PROBE5_CELLS = {
+    0x8E20: "probe-5 battery 3/7 store target (window + lane)",
+    0x8E40: "probe-5 battery 3/7 store target (window + lane)",
+    0x8E93: "probe-5 battery 3 store target (the E-window write: 24/24 "
+            "word-invisible at 0xE930-37, both boots, all 10 sets)",
+    0x8EE0: "probe-5 battery 7 trigger form (latch band)",
+    0xE930: "probe-5 battery 3 read cell (group A: zero 24/24 all forms)",
+    0xE931: "probe-5 battery 3 read cell (group A: zero 24/24 all forms)",
+    0xE934: "probe-5 battery 3 read cell (group B: seed grid word 24/24 "
+            "for src/sweep forms; 3/12 for the thru form = BENCH trip-5 "
+            "'thru 3/12')",
+    0xE937: "probe-5 battery 3 read cell (group B)",
+    0x6020: "probe-5 battery 7 trigger + read lane: the ONE lane that "
+            "moved on every trigger form 6/6 (BENCH trip-5 '6/6 IOMD "
+            "6020', v5-7 hypothesis (2) SUPPORTED)",
+}
+
 def probe4_overlay():
     """battery-#2 + tail per-set verdicts, computed from the COMMITTED report
     (overlay, not re-fit). Returns {cell: {form, sets: {...}, law keys}}."""
@@ -527,7 +567,15 @@ def hypothesis(a, wentry, vals, silicon, any_write):
               "lane) on the receiving lane within 1 sample on a NON-latching "
               "boot; if it is an executor reference, the same program must "
               "diverge in the REGISTER lane at the row that runs the form")
-        return feat, tag, ev + ["v5 discriminator: " + v5]
+        ev += ["v5 discriminator: " + v5,
+               "FIT-5 RESULT: the first arm MEASURED TRUE — the E-window "
+               "store is word-invisible at 0xE930-37 on 24/24 reads, both "
+               "boots, all 10 sets (the store DROP, rig-measured); model-"
+               "pair growth per the drop-set REJECTED by the tripwire "
+               "(segs 49-58 goldens), the law is KERNEL-CONDITIONAL"]
+        tag = "inferred (FIT-5 rig-measured drop, kernel-conditional: " \
+              "docs/kernels/probe5_v53_lawfit.json + probe5_lawfit.json)"
+        return feat, tag, ev
     if 0x4000 <= a <= 0x43FF:
         feat = ("delay-line tap destination / EDM DMA window: the external "
                 "delay-memory DMA (tapreq, h4/h5) — the ANCHOR ABSENT "
@@ -750,6 +798,14 @@ def main():
             silicon = {"status": "not-probed (battery #2 did not touch this "
                                  "cell; writability law = FIT session 4)",
                        "form": None, "lanes": {}}
+        p5 = PROBE5_CELLS.get(a)
+        if p5:
+            silicon = dict(silicon)
+            silicon["probe5"] = {"role": p5,
+                                 "laws_quoted": list(PROBE5_LAWS.values()),
+                                 "records": ["docs/kernels/"
+                                             "probe5_v53_lawfit.json",
+                                             "docs/kernels/probe5_lawfit.json"]}
         any_write = bool(wvals)
         feat, tag, ev = hypothesis(a, wentry, vals,
                                    overlay.get(a), any_write)
@@ -845,6 +901,7 @@ def main():
         },
         "cells": cells,
         "probe4_battery2_overlay_laws": PROBE4_LAWS,
+        "probe5_overlay_laws": PROBE5_LAWS,
         "summary": summary,
     }
     os.makedirs(os.path.dirname(out), exist_ok=True)

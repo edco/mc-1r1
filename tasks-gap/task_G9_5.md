@@ -1376,3 +1376,50 @@ law AFTER full collection — rig needs a human power-cycle.
 **Next serial step: FIT session 5 on probe5** (143 probe-set corpus +
 cure-windows exclusion set + the seven battery verdict records) — NOT
 started; bench session records only.
+
+---
+
+## 2026-12-11 — FIT session 5 EXECUTED (offline, device in storage)
+
+Fit base (`tools/probe5_fit_base.py`) reconciles by construction: agenda5
+1,789 = 1,645 done + 144 BLOCKED; journal 2,000 = 1,645 + 144 + 202
+checked + 3 state@ + 2 cure-attempt + 2 cure-gate + 1 cured + 1 decay;
+sidecar 286 rows, 155 excluded from fits (146 agenda + 9 sidecar-only);
+VOID/terminus/crosscheck-14/tail-live-72/benign-202 asserts green.
+
+Results (VERBATIM summary in BENCH.md "FIT session 5"):
+- Flagship v5-3 FITTED as kernel evidence: E-window store DROP —
+  `invisible_24` 24/24 both boots all 10 sets; group A zero 24/24 all
+  forms; group B = seed grid word (mirror REFINED); Thru `0a02 8e93`
+  word-invisible (0/12 land at S2) → rung-3c probe side CLOSED.
+- Model-pair growth (store-path drop law in `dsp-model/src/program.rs`)
+  TRIPWIRE-REJECTED: blessed program goldens segs 49-58 regressed
+  (10 failed / 1,575 — vendor XB5 indexed stores land in the drop range);
+  growth REVERTED same session, law recorded KERNEL-CONDITIONAL
+  (`docs/kernels/probe5_lawfit.json` v5_3 record + census notes).
+- v5-1 falsifier CONFIRMED (0 landing rows); v5-2 pos map COMPLETE
+  (pos1 `34cc0000` 12/12 all arms); v5-5 model row scoring enc IEEE
+  68/72, RAW full 55/72 (RAW lane = IEEE & 0xFFFFF000 census, recorded);
+  v5-6 per-N tail CONFIRMED (n2/n3 E[-1], n4 E[-2], n5 E[-3] all 12/12;
+  n1 indeterminate); v5-7 hypothesis (2) CONFIRMED (iomd_6020 moved 6/6,
+  14/66 lanes, 51 quiet, ctl 21/24).
+- probe2c tail replay (`tools/probe5_tail_replay.py`): baseline IEEE
+  16,312 REPRODUCED (4,969 rows, RAW 39,463); all per-N tail laws NULL
+  (probe2c is register-lane only, `read_off 0x10`).
+- Certifications: NONE promoted (FIT-4 closure stands).
+
+Gates VERBATIM (`make test`, post-revert, 2026-12-11):
+`19 passed; 0 failed` · `114 passed; 0 failed` · `0 passed` (x2) ·
+`3 passed; 0 failed` · `1575 passed; 0 failed` · `0 passed` — 7 suites,
+zero rollbacks. `make lint`: `MOD-DECL SELF-TEST: PASS` / `MOD-DECL LINT PASS`.
+Reveng tree untouched (no asm/s1cc gates required).
+
+New files: `tools/probe5_{fit_base,v53_lawfit,lawfit,tail_replay}.py`,
+`docs/kernels/probe5_{v53_lawfit,lawfit,tail_replay}.json`; census
+regenerated with the probe5 overlay (`e_cell_census.py` +
+`e_cell_census.json` + notes amendment); probes-v6 named list appended
+to `docs/kernels/probes_v5_design.md` §7.
+
+**Next serial step: probes-v6 session** (Thru goldens + s1cc raw encoder
+= rung 3c remainder; window-domain read transport; 0x6020 armed-state
+census; RAW-encoding battery; group-B seed-slot resolution).
