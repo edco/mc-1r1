@@ -217,11 +217,16 @@ in the QSPI1 C1A archive (block-relative `0x0C2F_C984`, QSPI1 row offset
 0 ⇒ `f:0x2FC984` per notation law #779; found by pointer-needle scan for
 the entry values). Table census (slot: entry → target):
 
-- [12] `0x0113_19AE` = **flag-1 partial application** of
-  `WriteUniqueDspProgSegmentImpl 0x0112_EFA2` — body
-  `movs r2,#1; b.w 0x0112_EFA2` (byte-decoded; the band is NOT disassembled
-  by Ghidra, decode is from raw bytes);
-  [16] `0x0113_19B5` = flag-0 variant, same target.
+- Loader partial applications (flag = 3rd arg `fFlush`-style selector):
+  [6] flag1, [8] flag0 → `WriteDspProgAllImpl 0x0112_EAA2`;
+  [7] flag1, [9] flag0 → `WriteDramIOProgAllImpl 0x0112_EB48`;
+  [10] flag1, [15] flag0 → `WriteDspProgSegImpl 0x0112_ECC4`;
+  [11] flag1, [16] flag0 → `WriteDramIOProgSegImpl 0x0112_EDE6`;
+  [12] flag1 → `WriteUniqueDspProgSegmentImpl 0x0112_EFA2`;
+  [13] flag1 → `WriteUniqueDramIOProgSegmentPreImpl 0x0112_F0D8`.
+  Body form `movs r2,#0|#1; b.w Impl`.
+- Stack-family trampolines: [2] `mov r0,r1; b.w 0x0112_C2F6`,
+  [3] `b.w 0x0112_C304`, [18] `b.w 0x0112_C358`.
 - [17] `DramIOProgFlagClearKick`, [19] `FillDspProgNopImpl`,
   [20] `FillDramIOProgNopImpl`, [21] `FillDramIONopSegImpl`,
   [22–24] Set/DmaKick/Copy`DramIOProgSegPages`,
@@ -231,25 +236,41 @@ the entry values). Table census (slot: entry → target):
   [56–58] mute mode/counter, [59] `KernelCtlMailboxCmdVen`,
   [60] `GetDramIOMuteCtrChanVen`, [61–66] Write/Read`IdmEdmMem`
   {Flt,Fix,Raw}Ven.
-- Stub families in the table: getters (`ldr r0,[r0,#8]; bx lr`), flag
-  partial applications (`movs r2,#0|#1; bl.w Impl`), field-dispatch thunks
-  (`ldr r2,[r2,#4]; ldr.w r3,[r2,#0xC4|#0xCC|#0xD4]; bx r3`).
+- Stub families in the table: getters (`ldr r0,[r0,#8|#0x10]; bx lr`),
+  field-dispatch/vtbl thunks (`ldr r2,[r0,#0]; ldr.w r3,[r2,#0xC4|#0xCC|
+  #0xD4|#0xDC]; movs r2,#0; bx r3`), arg-shuffle wrappers
+  (e.g. [32] `mov r2,r1; ldr r1,[r0,#8]; mov r0,r2; … → RampDspCoefFloat…`).
+
+**Band-decode root cause (2026-12-11, follow-up session):** the stub band
+`0x0113_19B4..0x0113_19D3` (and `0x0112_EA10`, `0x0112_F2F6`,
+`0x0112_FC B2`) was NOT "missing disassembly" — census pool-labeling pass
+symbols (`g_abGapLitBt011319B4 db[32]`, `g_abGapLitBt0112EA10 db[14]`,
+`g_abGapLitBt0112F2F6 db[4]`, `g_szGapWd0112FCB2 char[2]`) had defined
+code bytes **as data**, blocking auto-disassembly. After
+`clearCodeUnits` + `disassemble`, Ghidra decoded every slot (all wiring
+above is Ghidra-disassembler output, not hand-decode). Lesson recorded:
+gap-literal pool labels on code bands manufacture phantom "undecoded"
+regions; when a census symbol's range is targeted by a table slot
+(+1-tagged), the symbol is a misclassification — re-disassemble before
+trusting the data view. (Bridge-session decode is in-memory only; the
+project on disk is untouched — fix-forward: re-apply via saved program
+if the census pass is re-run.)
 
 Consequences (structural, image-verified): the kernel-management API is
 **data**, shipped inside the C1A image — the engine/patch code on the C1
-side calls these slots. `WriteDspProgAllImpl`/`WriteDspProgSegImpl` have
-**no static xref and no table slot**: the ALL pass is not wired in v182
-(consistent with the entry-granular per-slot install law), and the SEG
-path is wired exactly through slot [12] (`flag1 → WriteUnique…Impl →
-StackWriteDspProg`). The `0x6107_Dxxx` pool is the parallel long-call
-veneer layer: 1,711 `movw/movt/bx r12` veneers image-wide, 301 targeting
-idm1 (e.g. `0x6107_D49A → 0x0112_C77A` GetDspProgAdrs); installed by
-`Core1VecTblInit` (boot). INFERRED, not traced: the consumer call sites —
-zero direct pc-relative xrefs into the table exist; three core1 services
-store to the slot-[0] region (`DspEvqBlkInitTrio 0x6100_1FB4`,
-`AssignStampInitSvc 0x6102_5D94`, `DspCoefEvqPostSvc 0x6101_BDBC`), so
-consumers load the base via register; which patch-install path fires
-slot [12] remains G8.3 open item 1 (live observation pending).
+side calls these slots. BOTH granularities are wired: the ALL pass via
+slots [6]/[8] (flag1/flag0 partial application of `WriteDspProgAllImpl`)
+and the SEG path via slots [10]/[15] (+ DramIO parallels [7]/[9],
+[11]/[16]); unique-segment installs via [12]/[13]. The Impl trio's
+zero-xref status is fully explained: their only static callers are the
+flag partial-application stubs, whose addresses appear **only** as table
+data (pointer-needle scan, not xref graph). Consumer call sites:
+INFERRED, not traced — zero direct pc-relative xrefs into the table;
+three core1 services store to the slot-[0] region (`DspEvqBlkInitTrio
+0x6100_1FB4`, `AssignStampInitSvc 0x6102_5D94`, `DspCoefEvqPostSvc
+0x6101_BDBC`), so consumers load the base via register; which patch
+install path fires which slot remains G8.3 open item 1 (live observation
+pending).
 
 ### 9.2 Address law + the DSP window map (`g_adDspWinBaseTab @ 0113_8184`)
 
