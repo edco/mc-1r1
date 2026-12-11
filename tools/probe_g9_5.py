@@ -87,6 +87,44 @@ class Mc101Probe:
         assert 1 <= n_words <= 8, "bank reads are register-limited (r0..r7)"
         return self.run_words(test_hw, read_off=cell, read_words=n_words)
 
+    # ---- probes-v5 runner hooks (design §5(a)/§5(b)): the ARM console
+    # channel on the SAME CDC-ACM port. `tone` = the poly4-saw engine
+    # (core0 Cmd::Tone -> core1 cold_boot_init + set_test_tone; the rig
+    # enable syntax is `tone <hz 20..20000>`, disable `tone off` —
+    # design amendment 2026-12-11). `peek` = the guarded ARM word read
+    # (allowlist 0x4000_0000..0x5000_0000 covers the v5-7 peek list).
+
+    def console(self, line: str, timeout: float = 1.5) -> list[str]:
+        """Send one ASCII console line, collect reply lines (terminates on
+        an OK/ERR line, a blank read, or the deadline)."""
+        self.s.reset_input_buffer()
+        self.s.write((line + "\r\n").encode())
+        lines: list[str] = []
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            raw = self.s.readline().decode(errors="replace").strip()
+            if not raw:
+                break
+            lines.append(raw)
+            if raw.startswith(("OK", "ERR")):
+                break
+        return lines
+
+    def tone(self, on: bool, freq_hz: int = 440) -> list[str]:
+        """Phase hook: start/stop the resident poly4-saw engine
+        (`tone <hz>` / `tone off`)."""
+        return self.console(f"tone {freq_hz}" if on else "tone off")
+
+    def peek(self, addr: int, words: int) -> list[tuple[int, int]]:
+        """Evidence hook: guarded ARM MMIO words (`peek <addr> <words>`);
+        returns [(addr, value)] for the `XXXXXXXX=YYYYYYYY` reply lines."""
+        out: list[tuple[int, int]] = []
+        for line in self.console(f"peek {addr:08x} {words}", timeout=2.0):
+            m = re.match(r"^([0-9A-Fa-f]{8})=([0-9A-Fa-f]{8})$", line)
+            if m:
+                out.append((int(m.group(1), 16), int(m.group(2), 16)))
+        return out
+
 
 def probe_001f(pk: Mc101Probe):
     pk.set_regs(REGS)

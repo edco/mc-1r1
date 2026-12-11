@@ -1242,3 +1242,92 @@ device truth.
   `tools/probe5_cure_windows.py` + runner phase/peek hooks — fully
   offline, BEFORE any bench; the bench (trip #5) only after selftest5
   certifies the exact row counts and the preflight laws.
+
+## task_G9_5 — probes-v5 HARNESS session (2026-12-11, OFFLINE)
+
+**Deliverables (all offline; NO bench, NO journal writes, design
+appended ONLY via §6 dated amendment blocks):**
+
+- `tools/probe_campaign.py` — `agenda5()` (design §3 order: ctl start →
+  v5-1 → v5-4 → v5-5 → v5-6 → v5-2 → v5-3 S0 → `tone` → v5-3 S1 →
+  v5-3 S2 → `tone off` → v5-7 → poison TAIL (6 grouped × 12) → ctl end
+  → `0a02 ff71` terminus LAST); stable phase-tagged ids;
+  `meta.pins.config_state ∈ {S0,S1,S2}` + lens word/stability metadata
+  on every battery row; RAW-hex lane on every row; stage law at BUILD;
+  E0E0 never generated; latch-class rows ONLY in cure-window batteries
+  {3,7} + TAIL; v5-8 = ZERO rows (parked list asserted by name); §2
+  expectations as metadata; `latch_form5()`/`hw_store_target5()` build
+  laws; `run5` (phase-block `state@<phase>` sidecars, peek-before-cure
+  `peek@<id>` armed-state-evidence hook — journalized BEFORE the cure
+  fires, differential-only law recorded on the trigger rows — auto-`ff70`
+  cure + 12/12 fresh-poke gate, crash-pause exit 3, resume by row id,
+  `--skip` named quarantines only, BLOCKED journalized loud, v5-2
+  no-repoke law); `report5` (match / mismatch-signature / inconclusive,
+  WORDS + stability stats, NO numeric reading, cure-window exclusion via
+  the sidecar, §4 success-criteria sections pre-shaped); `--selftest5`
+  (full offline certification, below) + `--build5/--run5/--report5`.
+- `tools/probe5_cure_windows.py` — NEW §1.9 sidecar: §1.9 rules verbatim
+  + v5 extensions (in-window agenda reads tag `cure-window-read`,
+  `peek@` rows tag `armed-state-evidence` asserted BEFORE the cure,
+  VOID = zero-read latch triggers, ~5 s post-gate crosscheck flag,
+  terminus = poison-terminus sidecar, benign `checked` zeros and LIVE
+  tail rows keep verdicts, exclusion set = exactly the cure-window
+  flavors), journal-shape + journal-reconciliation asserts,
+  `verify()` mechanical.
+- `tools/probe_g9_5.py` — `Mc101Probe.console(line)` / `tone(on)`
+  (`tone 440` / `tone off`) / `peek(addr, words)` hooks (bench-time
+  only; NOT run).
+- **Rust untouched**: no `shared/`/`core1/` change — every cited
+  console affordance (`tone`, `peek`, `ver`, `send`, `dspprobe`) exists
+  in OUR firmware (verified against `shared/src/console.rs`,
+  `core0/src/console.rs` peek allowlist — it covers every v5-7 peek
+  address — `core1/src/main.rs`, `core1/src/audio_poc.rs`); goldens
+  unmoved (see `make test` below, identical counts). The reveng tree is
+  read-only and untouched (`git status` clean).
+
+**Row counts (exact §2 reconciliation):** 1,789 rows =
+ctl 24 + v5-1 420 + v5-2 192 + v5-3 504 (360 runnable + 144 BLOCKED)
++ v5-4 144 + v5-5 144 + v5-6 132 + v5-7 156 + poison TAIL 73 + v5-8 0;
+campaign runnable = **1,645**; cure margin = 12 fresh-poke probes/cycle.
+
+**Amendments (filed as dated §6 blocks in `probes_v5_design.md`, the
+only design edit):** (1) v5-3 `cat0`/`cat1` (class-0x050 len-3 catalog
+forms) store to bank-3 cells = `BLOCKED:hw-store-target` per §1.6 +
+§5(d) — 144 rows built loud, journalized, NEVER run; battery stays
+504 = 360 + 144. (2) console `tone` syntax: the parser (verified) is
+`tone <hz 20..20000>` / `tone off`; the runner sends `tone 440` for the
+design's S0→S1 `tone on` (semantics: engine RUNNING; the exact line
+journalized in `state@`). (3) v5-1 window-lane scope: all five
+canonical forms pin transfers, so the literal per-form reading (540)
+breaks the binding ≤420 budget; the 24 window rows ride exactly the
+catalog-000 forms at the transfer-pinning source slot (420 = 348 +
+24 + 48, exact).
+
+**Gates (VERBATIM, this session):**
+```
+v5 agenda: 1789 rows (design §2 budget 1,789 EXACT) — 1645 runnable + 144 BLOCKED:hw-store-target (v5-3 cat0/cat1, §1.6/§5(d) + 2026-12-11 amendment); per battery: v5-1=420 v5-2=192 v5-3=504 v5-4=144 v5-5=144 v5-6=132 v5-7=156 v5-ctl=24 v5-tail=73
+selftest5: 1789 rows / 9 batteries certified — exact §2 budgets (1,789 = 1645 runnable + 144 BLOCKED cat0/cat1 hw-store, amendment-recorded), cure margin 12 fresh-poke probes/cycle, every row decodes/stages/predicts (dspref, 12 seeds) with RAW-hex lanes, expectation + config_state + lens word/stability metadata on every row, 0 truncation violations, agenda order per design §3, E0E0 = 0 rows, latch band (wider 0x8Exx + 8f60 + ee00) ONLY in cure-window batteries {3,7} + TAIL, v5-8 = 0 rows (parked list asserted by name), §2-pinned predictions ASSERTED (ctl bit-exact, v5-6 LAW-S quantize(E[-2]) per row, v5-5 model pair-consistency, lane-5 matrix shape), open baselines RECORDED never asserted (v5-1 separability, v5-3 zero-law/mirror, v5-4 shape, v5-7 armed), match/mismatch-signature/inconclusive + cure-window-exclusion report, phase (state@ tone) + peek-before-cure (armed-state-evidence) + crash-pause/--skip/decay-cure/12-12-gate-resume/BLOCKED-loud laws exercised, §1.9 sidecar derivation (probe5_cure_windows) verified on latching-boot + in-window-fixture journals
+```
+`--selftest5` rc=0 (~22 s). Regression selftests, verbatim:
+```
+selftest4: 7909 rows / 9 batteries certified — every row decodes/stages/predicts (dspref, 12 seeds), expectation metadata on every row, 0 truncation violations, agenda order per design §3, poison forms TAIL-only (E0E0 never; ff71 1 terminus agenda-LAST, 8f60 in-slot/0x8EE0/0xEE00 = 12 each in the tail group), pinned model predictions asserted (#3/#6 decode, #7 pair writes, #4 0x001F abstain), recorded-falsifiable baselines RECORDED never asserted (#1, #2, #4 zlen, #5, tail), match/resume/report/crash-pause/--skip/decay-cure/12-12-gate-resume/BLOCKED-loud laws exercised
+selftest3: 8496 rows / 12 batteries certified — every row decodes/stages/predicts/scores, 0 truncation violations, expectation metadata on every row, agenda order per design §3, ff71 agenda-LAST (1 terminus + 11 controls), match/resume/crash-pause/skip/decay laws exercised
+v2 selftest: 415 sets match/model-refused; agenda deterministic; resume + crash-pause laws exercised
+```
+all rc=0. `make test` (7 suites):
+```
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1575 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+0 rollbacks; Rust changes: NONE, so goldens unmoved (counts identical
+to the trip-4 certification block). Reveng asm suite / s1cc: not run
+(reveng NOT touched).
+
+**Next serial step: bench trip #5** (`--run5` on the rig, attended,
+cure tail LAST per design §3) — NOT started; harness sessions do not
+touch the bench.

@@ -577,3 +577,54 @@ it; these gaps are NOT, and are named for the harness session:
 Pre-bench amendments to this design are appended HERE as dated blocks
 (the v3 §1.1 precedent). Post-bench this document is frozen; verdicts
 compare against it, never edit it.
+
+### Amendment 2026-12-11 (harness session, pre-bench) — v5-3 `cat0`/`cat1`
+are hw-store targets: 144 rows parked `BLOCKED:hw-store-target`
+
+§2 v5-3 names the catalog class-0x050 E-forms `cat0` `[0A03 9050 623C]`
+and `cat1` `[0A03 8010 66BF]` as agenda forms. Mechanically the forms'
+cell-reference words store to BANK 3 cells (0x050/0x23C/0x010 with the
+mode-9/8 store words) — §1.6 VERIFIED + §5(d): bank 3/6/7 store targets
+latch the interconnect ("NOT generatable" outside the cure-window
+automation). They ARE latch-class, so §1.1 admits them ONLY in the
+cure-window batteries — v5-3 is one — but the §1.6 law is stricter for
+HW-bank STORE targets: the rig's interconnect latches on the FIRST such
+store, and these two forms give no safe readback lane before the cure.
+Resolution per the §6 amendment law: all 2 forms × 2 lanes × 3 states ×
+12 seeds = **144 rows emit as `BLOCKED:hw-store-target` records** (built
+loud, journalized, NEVER run at the bench — the v4 BLOCKED law). Battery
+total stays 504 = 360 runnable + 144 blocked; the campaign runs 1,645
+rows of the 1,789 budget. The decode-matrix statistic loses the two
+catalog forms; the sweep/thru/sentinel-source forms (5 seed-forms +
+2 source-forms) carry the battery as designed.
+
+### Amendment 2026-12-11 (harness session, pre-bench) — console `tone`
+syntax: the enable line is `tone <hz>`, not `tone on`
+
+§2 v5-3 / §3 name the S0→S1 transition console line `tone on`. The
+VERIFIED firmware parser (`shared/src/console.rs:208`) reads `tone` as
+`tone <hz 20..20000>` for ENABLE and `tone off` for DISABLE; the literal
+`tone on` parses as Unknown. The runner's PHASE table therefore issues
+`tone 440` at S0→S1 (the enable the design means; frequency is not part
+of the router-config claim — recorded so any config-state effect is
+attributed to the tone engine RUNNING, not to a pitch) and `tone off`
+at S2→S0, exactly the design's `tone on` / `tone off` semantics
+(`SetTestTone` → core1 `cold_boot_init` + `set_test_tone`, engine start
+as §2 requires). The `state@<phase>` sidecar journalizes the exact line
+sent. No other affordance gap: `peek`, `ver`, `send`, `dspprobe` exist
+as designed (core0/src/console.rs peek allowlist covers every v5-7 peek
+address).
+
+### Amendment 2026-12-11 (harness session, pre-bench) — v5-1 window-lane
+scope: the §2 budget fixes the literal reading
+
+§2 v5-1 says "window-lane (CELL_WINDOW) rows where the form pins
+transfers" with a ≤ 420 budget. MECHANICALLY all five canonical forms
+pin transfers (pin law: word 2 → 0x790 in len5, words 2,3 → 0x791 in
+len7 — verified at build), so a literal per-form reading gives 348 +
+(5 forms × slots × 12) window rows = 540 > 420. The binding budget
+fixes the scope: **the 24 window rows ride exactly the two catalog-000
+forms (the design's canonical names) at the transfer-PINNING source
+slot (slot 1)** — the only (form, slot) cells whose sentinel provably
+lands in a window cell under the pin law. 420 = 348 register-lane +
+24 window-lane + 48 controls, exact.

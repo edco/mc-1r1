@@ -24,6 +24,7 @@ Design laws of this harness:
 """
 import argparse
 import collections
+import importlib.util
 import json
 import random
 import sys
@@ -3350,6 +3351,1665 @@ def selftest4(tmp):
     return 0
 
 
+# ============================================================================
+# probes v5 — design docs/kernels/probes_v5_design.md (2026-12-11, FROZEN
+# pre-bench). 7 law-material batteries + controls + the poison TAIL; v5-8
+# parked (no rows). Row shape inherited from agenda4; config-state phase
+# rides meta.pins (§5(b)); cure-window sidecar law EXTENDED per §1.9
+# (tools/probe5_cure_windows.py).
+# ============================================================================
+
+JOURNAL5 = ROOT / "docs" / "kernels" / "probe5_journal.jsonl"
+REPORT5 = ROOT / "docs" / "kernels" / "probe5_campaign_report.json"
+
+TERMINUS5 = f"v5/tail/ff71/s{NSEED - 1}"
+
+# §2 expectations, condensed to the per-battery carrier on every row
+V5_EXPECT = {
+    "ctl": "rig control: 12/12 bit-exact r3 = r0 + r1 on a FRESH seed poke "
+           "(§1.4); all-zero + failed fresh-poke control = cure cycle "
+           "(0a02 ff70, 12/12 gate), gate FAIL = STOP human power-cycle",
+    "1": "letter-granular write observability (named item 1): sentinel-driven "
+         "letter-position sweep on 0x3b0 len5/len7 canonical forms; the "
+         "layout-DB letter-write claim is the RECORDED falsifiable baseline "
+         "(#3-reg-pos1 REFUTED, 1,058/1,173 device 0.0 — expect mostly "
+         "non-landing). PRE-REGISTERED success = 12-seed SEPARABILITY of the "
+         "(a) seed-echo / (b) sentinel-tracking / (c) constant-word "
+         "classification per (form, slot, lane), NOT all-(a); falsifier = "
+         "every letter reads (a) under sentinel drive (write-landing not "
+         "observable on the register lane — named, writability law stays "
+         "ungateable on this transport)",
+    "2": "0x1f-slot live-content identity (named item 2): each live dump "
+         "word classifies (a) seed-tracking / (b) prior-seed echo (pass-2 "
+         "no-repoke law) / (c) constant-across-seeds (words + stability, "
+         "lens law, NO numeric reading); success = complete per-word class "
+         "map, no unclassifiable residue; recorded baseline: 119/120 "
+         "model-refused rows read LIVE, zlen all-live (probe4 #4-0x1f-dump)",
+    "3": "E-bank write journal across audio-router config states (named "
+         "item 3, FLAGSHIP): all forms latch-class (§1.1 wider band — "
+         "cure-window battery). PRE-REGISTERED: (i) unwritten-cell zero law "
+         "reproduces (91/96, v4 #2) on non-write lanes; (ii) bank-visible "
+         "write events EXIST (5 live reads, v4 #2); (iii) E930-37 mirror "
+         "discriminator: sentinel-from-r2 rows return the sentinel at "
+         "0xE934..37 on a NON-LATCHING boot (r2-sentinel rows; NOT the "
+         "seed-r4 grid value). Lane-5 decode matrix for 0xc02cc000: NOT a "
+         "BMC_INIT match (router values are u32 0x801/0xC01), grid "
+         "fingerprint PRESENT, PRE-REGISTERED CONSTANT across S0/S1/S2 — "
+         "FALSIFIER = the word changes between phases (config-linked). "
+         "Success = (form, source, state, lane) cells classify "
+         "write/drop/latch; separability, not a value",
+    "4": "seed-including-0.0 xfer (named item 4): with r0 = 0.0 (the "
+         "missing sentinel, mov r0 #0 — §5(g) build-assert), the mode-3 form "
+         "leaves r0 = 0.0 (probe3 B3 12/12 + v4 12/48 seed-conditioned "
+         "shape: 0.0-in ⇒ 0.0-out per carrier); 1.3/seed-source rows are "
+         "the absence controls. Falsifier: a non-zero word lands on "
+         "0.0-source rows (shape record REFUTED, mode-3 address law "
+         "re-opens). No number claims: r0 scored as words + stability",
+    "5": "newton d0..d5 pair-shape (named item 5): pair writes (d, d+1 mod "
+         "8) stay RARE (≈1/144 recorded, probe4 #7-newton; the v4 FLIP is "
+         "REFUTED — recorded baseline, not the model). Pair-shape scored on "
+         "clean lanes 0..3 as WORDS + stability; lanes 4..7 carry "
+         "device-internal state (LAW-S record). Success = separable "
+         "per-(d, form) write map; falsifier of the recorded reading = pair "
+         "shape DOMINATES the clean lanes on 12 seeds for some d",
+    "6": "st-win multi-store tail vs LAW-S (named item 6): N = 1..5 window "
+         "stores with pairwise-distinct sentinel sources; PRE-REGISTERED "
+         "(falsifiable): LAW-S reproduces — tail = quantize(E[-2]) with E = "
+         "the window-region WRITE event stream (seed preamble fills + "
+         "stores, one per group; grid LOAD groups do NOT count; 150 rows "
+         "fixed 0 broken, offsets bic (1,3), L6 (2,2), probe4 (2,2,2)). "
+         "Falsifiers recorded per row: tail = quantize(E[-1]) (bic family) "
+         "or store-target-cell echo (STORE-RESULT law at the window lane). "
+         "Success = the tail offset law resolved per store-count",
+    "7": "post-latch/pre-cure interconnect state (census discriminator (b), "
+         "hypothesis 2): 3 latch-class triggers × 2 seed windows: baseline "
+         "read-set → trigger → POST read-set BEFORE any cure. PRE-REGISTERED: "
+         "the POST/peek state DIFFERS from the baseline after ANY latch form "
+         "(armed handshake state is READABLE, latch set = FORMS not values). "
+         "On latching boots the armed evidence is the ARM-side peek@ sidecar "
+         "(journalized BEFORE the cure fires; 0x4110_x310 reads F000_0000 on "
+         "a HEALTHY rig — differential only); on non-latching boots the POST "
+         "rows run live and ARE the armed reads. FALSIFIER: baseline-identical "
+         "POST + zero peek differentials (rig cure-BLIND at this granularity "
+         "— hypothesis 2 WEAKENED, both directions are law material). "
+         "Scoring = WORDS + stability (lens law), no numeric reading",
+    "tail": "poison-group TAIL (§1.1 grouped per design §3: in-slot 8f60, "
+            "store-8ee0, sweep-8ee0, sweep-8e20, sweep-8e40, read-ee00): "
+            "zero readback = the row COMPLETED; the runner auto-cures "
+            "0a02 ff70 + 12/12 gate; answers recorded raw, no promotion",
+}
+
+# §2 v5-8 / §5: parked row classes — NO agenda5 rows; selftest5 asserts the
+# parked list BY NAME (never silently dropped).
+V5_PARKED = [
+    {"battery": "v5-8", "name": "second-DSP-unit probe (census discriminator (c))",
+     "status": "BLOCKED:probe-transport-single-unit", "rows": 0,
+     "gap": "DspProbe chan field + probe-handler chan support + row unit "
+            "field (design §2 v5-8, §5(c)); bench-lite peek-map half rides "
+            "the runner peek hook (§5(b))"},
+    {"battery": "census-iomd-stores",
+     "name": "census IOMD-store discriminators st r_k,[0x623c]/[0x66bf]",
+     "status": "BLOCKED:hw-store-target", "rows": 0,
+     "gap": "design §5(d): banks 3/6/7 store ban (VERIFIED rig safety); the "
+            "IOMD-presence question routes through v5-7 READS + peek"},
+    {"battery": "scheduler-fband",
+     "name": "scheduler-zone (F-band) write probes (0xEE9C, 0xEEDE, ...)",
+     "status": "PARKED:poison-adjacent-by-construction", "rows": 0,
+     "gap": "design §5(e): ff71/ff70 ARE scheduler-domain references; "
+            "F-band reads unrecorded risk; rides v5-7's peek channel (v6)"},
+    {"battery": "e0e0-counter",
+     "name": "counter N-samples-apart identity on the E0E0 family",
+     "status": "QUARANTINED:e0e0-never-generated", "rows": 0,
+     "gap": "design §5(f): the E0E0 read stays quarantined; the E000-E007 "
+            "NOP-pair rows in v5-7 answer the census mod-512 discriminator"},
+]
+
+# §1.1 WIDER latch band (trip-4 lesson): the E-band (bank 4, 0x8000..0x9FFF)
+# store/transfer forms latch at bench — the 0x8EE0 cell, the 0x8E20/0x8E40
+# sweeps, the thru 0x8E93 form and the in-slot 8f60 executor shape. A raw16
+# IMMEDIATE landing in the band (fit data words) is NOT the store shape
+# (v4 law preserved); register-indirect mode-3 reps (7/9-word groups, mode
+# 0xFF0 address) ran clean ×48 rows on trip 4 and are NOT latch.
+LATCH_BANK = 4                                   # 0x8000..0x9FFF E-bank
+
+
+def latch_form5(words):
+    """§1.1 poison classes at form level, WIDENED law: the ff71 system-start
+    shape, the 8f60 in-slot executor, and ANY bank-4 (E-band) store/transfer
+    cell reference: 2-word transfer forms (class 0x050) at bank-4 cells, and
+    3-word transfer stores (mode 0x00/0xFE, R >= 8) at bank-4 cells.
+    Latch-class rows live ONLY in cure-window batteries {3, 7} or the TAIL."""
+    if words == FF71_WORDS or words == FF71_IN_SLOT:
+        return True
+    i = 0
+    while i < len(words):
+        n = words[i] & 0x1F or 1
+        grp = words[i:i + n]
+        cls = (grp[0] >> 5) & 0x7FF
+        if len(grp) == 2 and cls == 0x050 and (grp[1] >> 13) == LATCH_BANK:
+            return True
+        if len(grp) == 3 and cls == 0x050 and (grp[1] >> 12) >= 8 \
+                and ((grp[1] >> 4) & 0xFF) in (0x00, 0xFE) \
+                and (grp[2] >> 13) == LATCH_BANK:
+            return True
+        i += n
+    return False
+
+
+def hw_store_target5(words):
+    """§1.6: form-level probe stores into hardware banks 3/6/7 (IOMD/params/
+    hardware state) = BLOCKED:hw-store-target (journalized loud, never
+    silent; §5(d): the 0x623c/0x66bf census forms land here)."""
+    hits = []
+    i = 0
+    while i < len(words):
+        n = words[i] & 0x1F or 1
+        grp = words[i:i + n]
+        cls = (grp[0] >> 5) & 0x7FF
+        cell = None
+        if len(grp) == 2 and cls == 0x050:
+            cell = grp[1]
+        if len(grp) == 3 and cls in (0x050, 0x060) and (grp[1] >> 12) >= 8:
+            cell = grp[2]
+        if cell is not None and (cell >> 13) in HW_STORE_BANKS:
+            hits.append(f"{cell:04x}")
+        i += n
+    return hits
+
+
+def window_write_events(prog, seed):
+    """LAW-S E-stream (probe4_shadow_verdicts.json): the window-region
+    (0x0780..0x079F) WRITE events IN PROGRAM ORDER, one per instruction
+    group — grid LOAD groups read cells and do NOT count; seed-preamble
+    fills DO count. Returns the list of written values."""
+    dspref = ref_model()
+    m = dspref.Machine()
+    m.regs = list(seed)
+    for i, v in enumerate(seed):
+        m.mem[0xA000 + i] = v
+    full = RIG_PREAMBLE + list(prog)
+    win = range(0x0780, 0x07A0)          # the flat mem has 0x10000 words:
+    prev = {c: m.mem.get(c, 0.0) for c in win}   # watch ONLY the window
+    ev = []
+    i = 0
+    while i < len(full):
+        n = full[i] & 0x1F or 1
+        grp = full[i:i + n]
+        try:
+            m.run(grp)
+        except (ValueError, IndexError):
+            break
+        for c in win:
+            v = m.mem.get(c, 0.0)
+            if v != prev[c]:
+                ev.append(v)
+                prev[c] = v
+        i += n
+    return ev
+
+
+# v5-7 ARM-side peek list (design §2 v5-7 / §5(a)): console `peek` reads —
+# the DSP-side read path is MUTED while latched (trip-3 recovery evidence).
+PEEK5 = (
+    (0x4110_8310, 1, "DSP4 control block +0x310 (run/task word; reads "
+                     "F000_0000 EVEN on a HEALTHY rig — differential only)"),
+    (0x4110_8318, 1, "DSP4 control block +0x318 (task mask)"),
+    (0x4113_C080, 2, "IOMD0 window: DAC words 6020/6021 -> 0x4113_C080/84"),
+    (0x4110_0030, 1, "DSP_SYS +0x30 (sample counter)"),
+    (0x4110_0048, 1, "DSP_SYS +0x48 (EDM monitor, Vol II debug-page law)"),
+    (0x4110_0058, 1, "DSP_SYS +0x58 (IDM monitor, Vol II debug-page law)"),
+)
+
+# v5-1 letter-slot sentinels: distinct NON-grid values (§1.4 VALUES set has
+# none of these); the raw16 encoding law is sentinel_load's (imm16).
+V5_SENTINELS = [1.3, -2.7, 3.3, -1.7, 2.9, -3.1, 4.2]
+
+# v5-3 forms (§2 D): ALL latch-class — catalog class-0x050 E-forms cat0/cat1
+# (their cell refs 0x623c/0x66bf are bank-3 = hw-store-target: the rows
+# journalize BLOCKED loud, design §1.6/§5(d) + 2026-12-11 amendment), the
+# thru form, the two named sweeps, and the census register-source
+# discriminators ("sentinel V from r2 (not r4)" verbatim, e_cell_census d).
+def _v5_3_forms():
+    forms = [(f"cat{i}", list(ins))
+             for i, (_, ins) in enumerate(catalog_instances(0x050, 3, limit=2))]
+    forms += [("thru_8e93", [0x0A02, 0x8E93]),
+              ("sweep_8e20", [0x0A03, 0x9FE0, 0x8E20]),
+              ("sweep_8e40", [0x0A03, 0x9FE0, 0x8E40])]
+    m2 = sentinel_load(2, 1.3)
+    m4 = sentinel_load(4, -2.7)
+    assert m2 and m4, "sentinel mov not encodable (§5(g) fail-loud)"
+    forms += [("src_r2_1.3", m2 + [0x0A03, 0xAFE0, 0x8E93]),
+              ("src_r4_-2.7", m4 + [0x0A03, 0xCFE0, 0x8E93])]
+    return forms
+
+
+# v5-7 baseline/post read-set (11 rows, seed-independent by design): 5 IOMD
+# bank-3 windows (Vol II §7.1), 2 bank-2 tap/EDM anchors, the bank-7 E000
+# counters (NOT the quarantined E0E0), 2 NOP-pair double-read rows (the
+# census "N samples apart" discriminator, 6-NOP pad), SAFE E930.
+V5_7_NOPPAIR = [0x0C03, 0x0FE0, 0xE000] + [0x0001] * 6 + \
+               [0x0C03, 0x1FE0, 0xE000] + \
+               [0x0C03, 0x8FE0, 0x0790, 0x0C03, 0x9FE0, 0x0791]
+
+
+def _v5_7_readset():
+    rows = [(f"iomd_{off:04x}", [0x0001], off)
+            for off in (0x6000, 0x6008, 0x6010, 0x6018, 0x6020)]
+    rows += [(f"tap_{off:04x}", [0x0001], off) for off in (0x4000, 0x4300)]
+    rows += [("counters_e000", [0x0001], 0xE000)]
+    rows += [("noppair_a", V5_7_NOPPAIR, CELL_WINDOW),
+             ("noppair_b", V5_7_NOPPAIR, CELL_WINDOW)]
+    rows += [("e930_safe", [0x0001], 0xE930)]
+    assert len(rows) == 11, len(rows)
+    return rows
+
+
+V5_7_TRIGGERS = {"t8e20": [0x0A03, 0x9FE0, 0x8E20],
+                 "t8e40": [0x0A03, 0x9FE0, 0x8E40],
+                 "tinslot8f60": FF71_IN_SLOT}
+
+
+def agenda5():
+    """the v5 agenda, design §3 order: ctl start -> v5-1 -> v5-4 -> v5-5 ->
+    v5-6 -> v5-2 (agenda-safe) -> v5-3 S0 -> (tone on) -> v5-3 S1 -> v5-3 S2
+    -> (tone off) -> v5-7 -> poison TAIL -> ctl end -> ff71 terminus LAST."""
+    global _agenda5_cache
+    if _agenda5_cache is None:
+        _agenda5_cache = _agenda5_build()
+    return _agenda5_cache
+
+
+_agenda5_cache = None
+
+
+def _agenda5_build():
+    probes = []
+    all_seeds = seeds()
+    blocked = []
+
+    def add(pid, battery, words, read_off, read_words, si, role,
+            model_expect, pins=None, phase="S0", repoke=True):
+        ok, why = stage_words4(words, read_off, read_words)
+        if not ok:
+            raise AssertionError(f"{pid}: stage law violated: {why}")
+        if not read_off_clean(read_off, read_words):
+            raise AssertionError(f"{pid}: reads the quarantined E0E0 poison window")
+        for w in words:
+            if POISON_READ[0] <= w <= POISON_READ[1]:
+                raise AssertionError(f"{pid}: E0E0 word in the program")
+        if battery not in ("3", "7", "tail") and \
+                (latch_form5(words) or ee00_band_read(read_off, read_words)):
+            raise AssertionError(
+                f"{pid}: latch-class form outside the cure-window group "
+                f"{{3, 7, tail}} (§1.1 wider 0x8Exx band)")
+        sim = simulate4(words, all_seeds[si], read_off, read_words)
+        meta = {"expectation": V5_EXPECT[battery],
+                "battery_expect_q": V5_EXPECT[battery],
+                "model_role": role, "model_expect": model_expect,
+                "pins": dict({"config_state": phase}, **(pins or {}))}
+        row = {"id": pid, "battery": battery, "seed": si,
+               "words": list(words), "read_off": read_off,
+               "read_words": read_words, "expected": sim, "meta": meta}
+        if not repoke:
+            row["repoke"] = False              # v5-2 pass-2 no-repoke law
+        hw = hw_store_target5(words)
+        if hw:
+            row["blocked"] = f"BLOCKED:hw-store-target {sorted(set(hw))}"
+            blocked.append(pid)
+        probes.append(row)
+        return row
+
+    def lens_pins(lane, extra=None):
+        """lens law (BENCH 2026-12-11): rows carry RAW hex + the word/
+        stability scoring hooks; numeric reading is NOT claimed."""
+        p = {"lens": {"lane": lane,
+                      "word": "report5: per-position RAW-word frequency",
+                      "stability": "report5: max word frequency / n (words + "
+                                   "stability stats, no numeric reading)",
+                      "grid_fingerprint_flag":
+                          "raw word low 16 bits zero = RAW-grid quantized "
+                          "live state (flagged, not read as a float)"}}
+        if extra:
+            p.update(extra)
+        return p
+
+    # ---- session-start controls (12, fresh seed poke, §1.4)
+    for si in range(NSEED):
+        add(f"v5/ctl/start/s{si}", "ctl", CTRL_WORDS, 0x10, 8, si,
+            "predict", "match",
+            {"law": "r3 = r0 + r1, bit-exact, FRESH seed poke (§1.4)",
+             "want": all_seeds[si][0] + all_seeds[si][1]},
+            phase="S0")
+
+    # ---- v5-1 letter-granular write observability (named item 1): one
+    # letter slot per row carries a distinct non-grid raw16 sentinel, the
+    # rest ride the seed grid; transfers pinned (rig-safety law); window-
+    # lane rows only where the form pins transfers; controls all-sentinel /
+    # all-seed per length. The layout-DB letter-write claim is the RECORDED
+    # falsifiable baseline (REFUTED battery-wide) — separability is the
+    # pre-registered success, no value claimed.
+    cat5 = catalog_all(0x3B0, 6)
+    cat7 = catalog_all(0x3B0, 8)
+    v51_forms = [("cat000_len5", list(cat5[0][1])),
+                 ("cat049_len5", list(cat5[49][1])),
+                 ("min_len5", [(0x3B0 << 5) | 6] + fitted_body("0x3b0/len5", "min")),
+                 ("cat000_len7", list(cat7[0][1])),
+                 ("min_len7", [(0x3B0 << 5) | 8] + fitted_body("0x3b0/len7", "min"))]
+    # Window-lane scope (2026-12-11 §6 amendment #3): ALL five canonical
+    # forms pin transfers (pin law: word 2 -> 0x790 in both lengths, word 3
+    # -> 0x791 in len7), so "window-lane rows where the form pins transfers"
+    # is scoped by the binding §2 budget (420 = 348 + 24 + 48): the 24
+    # window rows ride exactly the catalog-000 forms (the design's canonical
+    # names) at the transfer-PINNING source slot (slot 1 — the only slot
+    # whose sentinel provably lands in a window cell under the pin law).
+    v51_win = {("cat000_len5", 1), ("cat000_len7", 1)}
+    for tag, form in v51_forms:
+        L = len(form) - 1
+        for slot in range(L):
+            f2 = list(form)
+            f2[1 + slot] = raw16_encode(V5_SENTINELS[slot])
+            letters = ref_model().template(f2) or ""
+            pinned, plog = pin_transfers(f2, letters)
+            prog = SEED_PREAMBLE + pinned
+            pins = {"family": f"0x3b0/len{L}", "form": tag, "slot": slot,
+                    "letter": (letters[slot] if slot < len(letters) else "?"),
+                    "sentinel": V5_SENTINELS[slot], "letters": letters,
+                    "transfers": plog,
+                    "recorded_baseline": "layout-DB letter-write claim REFUTED "
+                                         "battery-wide (probe4 #3-reg-pos1: "
+                                         "1,058/1,173 pos-1 diff rows device "
+                                         "0.0) — expect mostly non-landing",
+                    "success_law": "per (form, slot, lane) 12-seed "
+                                   "classification (a) seed-echo / (b) "
+                                   "sentinel-tracking / (c) constant word "
+                                   "must be SEPARABLE and NOT all-(a)"}
+            for si in range(NSEED):
+                add(f"v5/1/{tag}/slot{slot}/regs/s{si}", "1", prog, 0x10, 8,
+                    si, "baseline", "fail", dict(pins, **lens_pins("register")))
+            if (tag, slot) in v51_win:
+                for si in range(NSEED):
+                    add(f"v5/1/{tag}/slot{slot}/win/s{si}", "1", prog,
+                        CELL_WINDOW, 8, si, "baseline", "fail",
+                        dict(pins, read="store targets",
+                             **lens_pins("window")))
+    for tag, form in (("cat000_len5", list(cat5[0][1])),
+                      ("cat000_len7", list(cat7[0][1]))):
+        L = len(form) - 1
+        for ctl_tag, f2 in (("ctl_all_sentinel",
+                             [form[0]] + [raw16_encode(V5_SENTINELS[s % 7])
+                                          for s in range(L)]),
+                            ("ctl_all_seed", list(form))):
+            letters = ref_model().template(f2) or ""
+            pinned, plog = pin_transfers(f2, letters)
+            prog = SEED_PREAMBLE + pinned
+            for si in range(NSEED):
+                add(f"v5/1/{ctl_tag}/{tag}/s{si}", "1", prog, 0x10, 8, si,
+                    "baseline", "fail",
+                    {"family": f"0x3b0/len{L}", "control": ctl_tag,
+                     "letters": letters, "transfers": plog,
+                     **lens_pins("register")})
+
+    # ---- v5-4 seed-including-0.0 xfer (named item 4): reps × r0-source
+    # {seed grid, mov r0 #0 (the missing sentinel — §5(g) build-assert),
+    # mov r0 #1.3} × carrier {fitted, sentinel cell} × register lane.
+    zero = sentinel_load(0, 0.0)
+    assert zero is not None, \
+        "BLOCKED:sentinel-not-encodable — mov r0 #0 refused (§5(g) fail loud)"
+    one3 = sentinel_load(0, 1.3)
+    assert one3 is not None, "sentinel 1.3 not encodable (§5(g))"
+    for rep, rtag in ((XFER_MODE3_REP, "0ff0"), (XFER_MODE1_REP, "0a80")):
+        for src, pre in (("grid", []), ("zero", zero), ("one3", one3)):
+            for car, car_addr in (("fit", None), ("sentinel", CELL_WINDOW)):
+                w = list(rep)
+                if car_addr is not None:
+                    w[1] = car_addr
+                prog = list(pre) + w
+                pins = {"family": f"xfer_{rtag}",
+                        "carrier": car, "cell": f"{w[1]:04x}",
+                        "r0_source": src,
+                        "sentinels": {"zero": 0.0, "one3": 1.3}.get(src),
+                        "recorded_law": "mode-3 writes r0 = 0.0 on the "
+                                        "sweep (probe3 B3 12/12; v4 12/48 "
+                                        "seed-conditioned) — 0.0-in ⇒ 0.0-out "
+                                        "shape claim, falsifiable",
+                        **lens_pins("register")}
+                for si in range(NSEED):
+                    add(f"v5/4/{rtag}/{src}/{car}/s{si}", "4", prog, 0x10, 8,
+                        si, "baseline", "fail", dict(pins))
+
+    # ---- v5-5 newton d0..d5 pair-shape (named item 5): enc form (mov r0
+    # #1.3 sentinel prefix + newton) + the v1 rig form (model refuses,
+    # refused-baseline scoring); the PAIR-RARE recorded baseline (1/~144),
+    # NOT the model, is the pre-registered expectation; pair-shape scored on
+    # clean lanes 0..3 (WORDS + stability).
+    for d in range(6):
+        blessed = asm_words(f"newton r{d}, r0")
+        assert blessed, "newton asm form not encodable (§5(g) fail loud)"
+        enc = one3 + blessed
+        rig = [0x0002, (d << 12) | 0x0080]
+        for si in range(NSEED):
+            add(f"v5/5/d{d}/enc/s{si}", "5", enc, 0x10, 8, si,
+                "baseline", "fail",
+                {"d": d, "form": "encodable (class 0x048 len 2, mov r0 #1.3 "
+                                 "sentinel prefix — 1.3 is not a newton "
+                                 "fixed point)",
+                 "pair_law_recorded": "pair-shape (d, d+1 mod 8) writes stay "
+                                      "RARE (≈1/144, probe4 #7-newton; the "
+                                      "v4 FLIP REFUTED) — recorded baseline",
+                 **lens_pins("register")})
+            add(f"v5/5/d{d}/rig/s{si}", "5", rig, 0x10, 8, si,
+                "baseline", "refused",
+                {"d": d, "form": "v1 rig header (class 0x000 len 2, runs on "
+                                 "silicon; model refuses: no class-0 "
+                                 "template)",
+                 "pair_law_recorded": "rig forms r7-only 45/108 (probe3 fit "
+                                      "#8); 72/216 model-refused = newton-"
+                                      "with-r7 exactly where the device "
+                                      "diverges (probe4)",
+                 **lens_pins("register")})
+
+    # ---- v5-6 st-win multi-store tail vs LAW-S (named item 6): N = 1..5
+    # window stores, pairwise-distinct sentinel sources (mov rK #v + st rK),
+    # two target patterns, window lane; fresh-poke controls bracket. LAW-S
+    # tail = quantize(E[-2]) is PRE-REGISTERED (150 rows fixed 0 broken) and
+    # carried per row with the E-stream; the N=1 program rides the seed
+    # preamble fills so E[-2] is defined (stage law: N>=2 drops it, 30-word
+    # cap).
+    for N in range(1, 6):
+        for pattern, ptag in (("single", "cell0790"), ("cycling", "cyc0790_4")):
+            stores = []
+            for k in range(N):
+                mv = sentinel_load(k + 1, V5_SENTINELS[k])
+                assert mv, f"sentinel {V5_SENTINELS[k]} not encodable (§5(g))"
+                cell = 0x0790 if pattern == "single" else 0x0790 + (k % 5)
+                stores += mv + [0x0C03, ((8 + k + 1) << 12) | 0x0FE0, cell]
+            prog = (SEED_PREAMBLE + stores) if N == 1 else stores
+            for si in range(NSEED):
+                seed = all_seeds[si]
+                ev = window_write_events(prog, seed)
+                assert len(ev) >= 2, (N, len(ev))
+                assert ev[-1] != ev[-2], (N, "E[-1]/E[-2] not readable")
+                q = ref_model().quant
+                tail_word = f32_to_u32(q(ev[-2]))
+                row = add(f"v5/6/n{N}/{ptag}/s{si}", "6", prog, CELL_WINDOW,
+                          8, si, "baseline", "fail",
+                          {"n_stores": N, "target_pattern": ptag,
+                           "sentinels": V5_SENTINELS[:N],
+                           "law_s": {
+                               "law": "tail (window words 4..7) = "
+                                      "quantize(E[-2]), E = window-region "
+                                      "WRITE event stream (seed preamble "
+                                      "fills + stores, per group; grid LOADs "
+                                      "do NOT count) — PRE-REGISTERED "
+                                      "(probe4_shadow_verdicts: 150 rows "
+                                      "fixed 0 broken)",
+                               "e_values_last4": [q(v) for v in ev[-4:]],
+                               "e_last2": [q(ev[-2]), q(ev[-1])],
+                               "pred_tail_words": [f"{tail_word:08x}"] * 4,
+                               "pred_tail_raw":
+                                   [f"{raw_encode(q(ev[-2])):08x}"] * 4,
+                               "falsifiers": ["tail = quantize(E[-1]) (bic "
+                                              "(1,3) family)",
+                                              "tail = store-target-cell echo "
+                                              "(STORE-RESULT law at the "
+                                              "window lane)"]},
+                           **lens_pins("window")})
+
+    for si in range(NSEED):                   # fresh-poke bracket controls
+        add(f"v5/6/ctl/s{si}", "6", CTRL_WORDS, 0x10, 8, si,
+            "predict", "match",
+            dict({"law": "r3 = r0 + r1, bit-exact, FRESH seed poke (§1.4)",
+                  "want": all_seeds[si][0] + all_seeds[si][1]},
+                 **lens_pins("register")))
+
+    # ---- v5-2 0x1f-slot live-content identity (named item 2): the v4 #4
+    # stream family (AB pattern with 0x001F at positions 0..3 + mid_dump(3))
+    # with DUMP_WINDOW + register lanes (96); a SECOND consecutive pass of
+    # the same streams WITHOUT any register re-poke between rows (the prior-
+    # seed echo test, 48); zlen controls (48). Lens classes per word.
+    lens_classes = ["seed-tracking (equals the current seed's grid-decoded "
+                    "value: the consumer executed)",
+                    "prior-seed echo (equals the prior pass's value: RAM "
+                    "history, not the program)",
+                    "constant-across-seeds (machine/config word: report word "
+                    "+ stability, no numeric reading)"]
+    for pos in range(4):
+        words = [0x0A02, AB_PATTERN]
+        words.insert(pos, 0x001F)
+        prog = words + mid_dump(3)
+        for off, rtag in ((DUMP_WINDOW, "dump"), (0x10, "regs")):
+            for si in range(NSEED):
+                add(f"v5/2/pos{pos}/001f/{rtag}/s{si}", "2", prog, off, 8,
+                    si, "baseline", "refused",
+                    {"terminator": "0x1f", "position": pos,
+                     "recorded": "119/120 model-refused rows read LIVE "
+                                 "(probe4 #4-0x1f-dump): the model predicts "
+                                 "NOTHING",
+                     "lens_classes": lens_classes,
+                     **lens_pins("register" if rtag == "regs" else "dump")})
+        for si in range(NSEED):               # pass 2: NO re-poke (echo test)
+            add(f"v5/2/pos{pos}/pass2/s{si}", "2", prog, DUMP_WINDOW, 8,
+                si, "baseline", "refused",
+                {"terminator": "0x1f", "position": pos, "pass": 2,
+                 "no_repoke_law": "no register re-poke between rows: RAM "
+                                  "echo predicts the dump words equal the "
+                                  "PREVIOUS row's seed-derived values",
+                 "lens_classes": lens_classes,
+                 **lens_pins("dump")}, repoke=False)
+        words = [0x0A02, AB_PATTERN]
+        words.insert(pos, 0x0000)
+        zprog = words + mid_dump(3)
+        for si in range(NSEED):
+            add(f"v5/2/pos{pos}/zlen/s{si}", "2", zprog, DUMP_WINDOW, 8,
+                si, "baseline", "refused" if pos == 1 else "fail",
+                {"terminator": "0x0", "position": pos,
+                 "recorded": "zlen readbacks all-live ('device RAM, not "
+                             "zeros', probe4 #4-0x1f-dump)",
+                 "lens_classes": lens_classes,
+                 **lens_pins("dump")})
+
+    # ---- v5-3 E-bank write journal × config states (FLAGSHIP, named item
+    # 3): 7 forms × register lane (lane-5 decode target 0xc02cc000) + SAFE
+    # bank window 0xE930 × 3 config states (S0 cold/init, S1 engine-playing
+    # — tone on, S2 post-cure) × 12 seeds = 504. ALL forms latch-class:
+    # the battery lives in the cure-window group (§1.1). cat0/cat1 store to
+    # bank 3 (0x623c/0x66bf): BLOCKED:hw-store-target per §1.6/§5(d) + the
+    # 2026-12-11 design amendment (journalized loud at bench, never run).
+    lane5_decode = {
+        "word": "0xc02cc000",
+        "bmc_init_match": False,
+        "bmc_init_note": "pre-registered NOT to match (probe4 #5: "
+                         "BMC_INIT_WRITES are u32 router values 0x801/0xC01, "
+                         "no IEEE-word correlation offline)",
+        "grid_fingerprint": "pre-registered PRESENT (lens law: low bits "
+                            "exactly zero = RAW-grid quantized live state)",
+        "stability": "PRE-REGISTERED CONSTANT across S0/S1/S2 (machine "
+                     "state: seed-invariance 84×, BMC init one-shot per "
+                     "boot)",
+        "falsifier": "the word CHANGES between phases -> config-linked "
+                     "state; the change pattern vs the state@/cure@ "
+                     "timeline is the hypothesis-3 datum",
+    }
+    e930_claim = {
+        "cells": "0xE934..0xE937",
+        "law": "census d (verbatim): if 0xE934..37 mirror the LAST E-band "
+               "store's DATA register, a sweep writing a sentinel V from r2 "
+               "(not r4) mid-program must return V at those cells "
+               "(window-lane readback) on a non-latching boot",
+    }
+    for state in ("S0", "S1", "S2"):        # design §3: contiguous phase
+        for tag, words in _v5_3_forms():    # blocks (tone on/off between S0,
+            for off, lane in ((0x10, "regs"), (0xE930, "bank")):  # S1, S2)
+                pins = {"family": "E-band latch (§1.1 wider band)",
+                        "form": tag, "lane": lane,
+                        "latch_class": True,
+                        "cure_window_battery": True}
+                if lane == "regs":
+                    pins["lane5_decode"] = dict(lane5_decode)
+                    pins.update(lens_pins("register"))
+                else:
+                    pins["bank_read"] = "0xE930 SAFE (VERIFIED §1.6); RAW-hex " \
+                                        "journal per position (lens law)"
+                    pins["zero_law"] = "unwritten-cell zero law reproduces " \
+                                       "(91/96, v4 #2) on non-write lanes — " \
+                                       "pre-registered"
+                    pins["bank_visible"] = "bank-visible write events EXIST " \
+                                           "(5 live reads, v4 #2) — the " \
+                                           "separability material"
+                    pins.update(lens_pins("bank"))
+                if tag.startswith("src_"):
+                    pins["e930_mirror_claim"] = dict(
+                        e930_claim,
+                        sentinel=1.3 if "r2" in tag else -2.7,
+                        source="r2" if "r2" in tag else "r4",
+                        expectation="the sentinel V lands at 0xE934..37 "
+                                   "(NOT the seed-r4 grid value: the v4 "
+                                   "observed pattern with seed sources)")
+                for si in range(NSEED):
+                    add(f"v5/3/{tag}/{lane}/{state}/s{si}", "3", words, off,
+                        8, si, "baseline", "fail", dict(pins), phase=state)
+
+    # ---- v5-7 post-latch/pre-cure interconnect state (census
+    # discriminator (b)): 3 latch triggers × 2 seeds: fresh-poke ctl →
+    # 11-row BASELINE read-set → trigger → 11-row POST read-set (immediately
+    # after, BEFORE any cure: on latching boots the POST rows run post-gate
+    # = RESTORED state, the armed evidence is the peek@ sidecar; on non-
+    # latching boots they run live = the armed reads). 3 × 2 × 24 + 12 = 156.
+    readset = _v5_7_readset()
+    for trig, twords in V5_7_TRIGGERS.items():
+        for si in (0, 1):                     # armed state is seed-independent
+            base = f"v5/7/{trig}/s{si}"
+            add(f"{base}/ctl", "7", CTRL_WORDS, 0x10, 8, si, "predict",
+                "match", dict({"window_role": "ctl-bracket", "trigger": trig,
+                               "law": "fresh-poke 12/12 control (§1.4)",
+                               "cure_window_battery": True},
+                              **lens_pins("register")))
+            for role in ("base", "post"):
+                for name, rwords, roff in readset:
+                    add(f"{base}/{role}/{name}", "7", rwords, roff, 8, si,
+                        "baseline", "fail",
+                        {"window_role": role, "trigger": trig,
+                         "seed_independent": True,
+                         "counter_law": "NOP-pair rows: the census counter "
+                                        "discriminator — reading E000 (Vol "
+                                        "II frame counter) N=6 NOP samples "
+                                        "apart must return values increasing "
+                                        "by N mod 512 (the recorded E0E0 "
+                                        "datum is 511.875 in a mod-511 ring)"
+                                        if name.startswith("noppair") else
+                                        None,
+                         "cure_window_battery": True,
+                         **lens_pins("register" if roff == 0x10 else
+                                     ("window" if roff == CELL_WINDOW
+                                      else "bank-hw"))})
+            add(f"{base}/trig", "7", twords, 0x10, 8, si, "baseline", "fail",
+                {"window_role": "trigger", "trigger": trig,
+                 "latch_class": True,
+                 "peek_list": [{"addr": f"{a:08x}", "words": n, "note": note}
+                               for a, n, note in PEEK5],
+                 "peek_law": "on a latch zero-read the runner runs the peek "
+                             "list (ARM side, console `peek`) BEFORE the "
+                             "ff70 cure fires: DSP4 +0x310/+0x318, IOMD0 "
+                             "window (DAC 6020/6021 -> 0x4113_C080/84), "
+                             "DSP_SYS +0x30/+0x48/+0x58 — journalized "
+                             "peek@<id>, tag armed-state-evidence (§1.9); "
+                             "0x4110_x310 reads F000_0000 EVEN on a HEALTHY "
+                             "rig: the indicator is the DIFFERENTIAL, never "
+                             "the absolute",
+                 "cure_window_battery": True,
+                 **lens_pins("register")})
+    for si in range(NSEED):                   # battery-7 ctl bracket (12)
+        add(f"v5/7/ctl/s{si}", "7", CTRL_WORDS, 0x10, 8, si, "predict",
+            "match", dict({"window_role": "ctl",
+                           "law": "fresh-poke 12/12 control (§1.4)",
+                           "cure_window_battery": True},
+                          **lens_pins("register")))
+
+    # ---- poison TAIL (§1.1 grouped per design §3, wider latch band):
+    # in-slot 8f60, store-8ee0, sweep-8ee0, sweep-8e20, sweep-8e40,
+    # read-ee00 × 12.
+    tail_groups = [
+        ("in-slot-8f60", FF71_IN_SLOT, 0x10,
+         "unitB in-slot executor (VERIFIED x3 deaths; the 'safe control' "
+         "reading REFUTED — scheduled program-slot executor)"),
+        ("store-8ee0", [0x0A02, CELL_8EE0], 0x10,
+         "0x8EE0-band store (shallow preload latch; serial reopen recovers)"),
+        ("sweep-8ee0", [0x0A03, 0x9FE0, CELL_8EE0], 0x10,
+         "0x8EE0-band store (transfer form)"),
+        ("sweep-8e20", [0x0A03, 0x9FE0, 0x8E20], 0x10,
+         "wider latch band (§1.1 trip-4): the 0x8E20 sweep latched on bench "
+         "(cure@v4/2/sweep_8e20/bank/s2)"),
+        ("sweep-8e40", [0x0A03, 0x9FE0, 0x8E40], 0x10,
+         "wider latch band (§1.1 trip-4): the 0x8E40 sweep"),
+        ("read-ee00", [0x0A02, 0x8E93], 0xEE00,
+         "0xEE00 bank-7 read band (shallow preload latch)"),
+    ]
+    for tag, words, off, cls in tail_groups:
+        for si in range(NSEED):
+            add(f"v5/tail/{tag}/s{si}", "tail", words, off, 8, si,
+                "baseline", "fail",
+                {"poison_class": cls,
+                 "completion_law": "zero readback = the row COMPLETED "
+                                   "(poison); the runner auto-cures "
+                                   "0a02 ff70 + 12/12 gate",
+                 "promotion": "none (answer recorded raw)"})
+
+    # ---- session-end controls (12, post-tail gate)
+    for si in range(NSEED):
+        add(f"v5/ctl/end/s{si}", "ctl", CTRL_WORDS, 0x10, 8, si,
+            "predict", "match",
+            {"law": "r3 = r0 + r1, bit-exact, FRESH seed poke (§1.4)",
+             "want": all_seeds[si][0] + all_seeds[si][1]})
+
+    # ---- the ff71 terminus: agenda-LAST, campaign-terminating (§1.1)
+    probes.append({
+        "id": TERMINUS5, "battery": "tail", "seed": NSEED - 1,
+        "words": list(FF71_WORDS), "read_off": FF71_READ_OFF, "read_words": 8,
+        "expected": simulate4(FF71_WORDS, all_seeds[NSEED - 1],
+                              FF71_READ_OFF, 8),
+        "terminus": True,
+        "meta": {"expectation": V5_EXPECT["tail"],
+                 "battery_expect_q": V5_EXPECT["tail"],
+                 "model_role": "baseline", "model_expect": "raw",
+                 "pins": {
+                     "config_state": "S0",
+                     "poison_law": "0a02 ff71 (the system-start shape) mutes "
+                                   "the DPC4 preload path for the whole boot "
+                                   "(VERIFIED x2 + cure VERIFIED x3); every "
+                                   "later probe reads zeros = the row "
+                                   "COMPLETED",
+                     "campaign": "TERMINATES after this row; the runner "
+                                 "auto-cures ff70 for the post-session rig "
+                                 "(design §3)",
+                     "promotion": "none (answer recorded raw)"}}})
+    if blocked:
+        print(f"BLOCKED v5 rows at build ({len(blocked)}): "
+              f"{', '.join(sorted(blocked)[:8])}", file=sys.stderr)
+    return probes
+
+
+# phase transitions between agenda blocks (design §5(b) runner PHASE table):
+# console `tone <hz>` starts the poly4-saw engine (S1; the rig syntax is
+# `tone <20..20000>`, the 2026-12-11 amendment), `tone off` stops it.
+PHASE_CMD5 = {("S0", "S1"): "tone on", ("S1", "S2"): None, ("S2", "S0"): "tone off"}
+
+
+def run5(pk, journal_path, only=None, skip=(), agenda=None):
+    """the v5 runner: run4 laws verbatim (auto-ff70 cure at decay-STOP,
+    12/12 fresh-poke resume gate, STOP on gate failure = human power-cycle,
+    append-only journal, resume by row id, crash-pause exit 3, --skip,
+    BLOCKED journalized loud) + the v5 harness hooks: PHASE table (console
+    tone on/off between blocks -> state@<phase> sidecar rows), the v5-7 PEEK
+    hook (on a latch zero-read: run the ARM peek list BEFORE the cure fires,
+    journalize peek@<id> tagged armed-state-evidence), and the v5-2
+    no-repoke law (repoke=False rows run on the PREVIOUS row's poked
+    registers)."""
+    ag = agenda if agenda is not None else agenda5()
+    done = journal_done(journal_path)
+    probes = [p for p in ag
+              if p["id"] not in done and p["id"] not in set(skip)
+              and (not only or p["battery"] in only.split(","))]
+    jf = open(journal_path, "a")
+    blocked = [p for p in probes if p.get("blocked")]
+    if blocked:
+        for p in blocked:
+            jf.write(json.dumps({"id": p["id"], "status": "blocked",
+                                 "why": p["blocked"], "ts": time.time()}) + "\n")
+        jf.flush()
+        print(f"BLOCKED v5 rows ({len(blocked)}) NOT RUN (rig law: "
+              f"{blocked[0]['blocked']}): "
+              f"{', '.join(p['id'] for p in blocked[:8])}", file=sys.stderr)
+        probes = [p for p in probes if not p.get("blocked")]
+    all_seeds = seeds()
+
+    def jw(rec):
+        jf.write(json.dumps(rec) + "\n")
+        jf.flush()
+
+    def ctl_ok(seed):
+        pk.set_regs(seed)
+        out = pk.run_words(CTRL_WORDS, 0x10, 8)
+        want = f32_to_u32(ref_model().quant(seed[0] + seed[1]))
+        return out[3][0] == want
+
+    def peek_evidence(pid):
+        """§1.9 / §5(a): the armed-state evidence on a LATCHING boot is the
+        ARM-side peek list, journalized BEFORE the cure fires (the DSP-side
+        read path is muted while latched)."""
+        for addr, n, note in PEEK5:
+            rec = {"id": f"peek@{pid}", "addr": f"{addr:08x}", "words": n,
+                   "status": "peek", "tag": "armed-state-evidence",
+                   "cure-window": True, "note": note, "ts": time.time()}
+            try:
+                vals = pk.peek(addr, n)
+                rec["vals"] = [f"{v:08x}" for _, v in vals]
+            except Exception as exc:
+                rec["status"] = "peek-error"
+                rec["err"] = str(exc)
+            jw(rec)
+
+    def cure_and_gate(pid):
+        """the VERIFIED cure law (bench3_cure / supervisor v2 / run4): send
+        the cure word, certify 12/12; journalized as sidecar rows."""
+        jw({"id": f"cure@{pid}", "status": "cure-attempt",
+            "cure_words": "0a02 ff70", "cure-window": True,
+            "ts": time.time()})
+        try:
+            pk.run_words(CURE_WORDS, 0x10, 8)
+        except Exception as exc:
+            jw({"id": f"cure@{pid}", "status": "crash", "err": str(exc),
+                "cure-window": True, "ts": time.time()})
+            return -1
+        n = 0
+        for s in all_seeds:
+            try:
+                n += 1 if ctl_ok(s) else 0
+            except Exception as exc:
+                jw({"id": f"cure@{pid}", "status": "crash", "err": str(exc),
+                    "cure-window": True, "ts": time.time()})
+                return -1
+        jw({"id": f"cure@{pid}", "status": "cure-gate", "n": n,
+            "gate12": n == NSEED, "cure-window": True, "ts": time.time()})
+        return n
+
+    try:                                    # cold-boot law: absorb one-shot init
+        pk.run_words([0x0001])
+    except Exception:
+        pass
+    phase = "S0"
+    ran = 0
+    for p in probes:
+        cs = p["meta"]["pins"].get("config_state", "S0")
+        if cs != phase:                     # PHASE table: tone on/off (state@ row)
+            cmd = PHASE_CMD5.get((phase, cs))
+            warn = None
+            if cmd is not None:
+                try:
+                    pk.tone(cmd == "tone on")
+                except Exception as exc:
+                    warn = str(exc)         # console failure never crashes the campaign
+            jw({"id": f"state@{cs}", "status": "phase", "tone": cmd,
+                "from": phase, "warn": warn, "ts": time.time()})
+            phase = cs
+        if p.get("repoke", True):           # v5-2 pass-2 rows ride the prior poke
+            pk.set_regs(all_seeds[p["seed"]])
+        try:
+            out = pk.run_words(p["words"], p["read_off"], p["read_words"])
+        except Exception as exc:            # crash-pause, same law as v1-v4
+            jw({"id": p["id"], "status": "crash", "err": str(exc),
+                "ts": time.time()})
+            print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
+            return 3
+        jw({"id": p["id"], "status": "done", "seed": all_seeds[p["seed"]],
+            "out": [[b_i, b_r] for b_i, b_r in out], "ts": time.time()})
+        ran += 1
+        if all(b_i == 0 and b_r == 0 for b_i, b_r in out):
+            # decay arm on a FRESH seed poke (§1.4); failing control = poison:
+            # peek evidence (v5-7) THEN auto-cure + 12/12 gate (§1.2)
+            try:
+                pk.set_regs(all_seeds[p["seed"]])
+                ctl = pk.run_words(CTRL_WORDS, 0x10, 8)
+            except Exception as exc:
+                jw({"id": f"ctl/decay@{p['id']}", "status": "crash",
+                    "err": str(exc), "ts": time.time()})
+                print(f"CRASH-PAUSED at decay check for {p['id']}: {exc}",
+                      file=sys.stderr)
+                return 3
+            v = _f32(ctl[3][0])
+            if abs(v - (all_seeds[p["seed"]][0] + all_seeds[p["seed"]][1])) > 1e-9:
+                if p["battery"] == "7":
+                    peek_evidence(p["id"])   # BEFORE the cure fires (§5(a))
+                n = cure_and_gate(p["id"])
+                if n != NSEED:
+                    jw({"id": f"ctl/decay@{p['id']}", "status": "decay",
+                        "r3": v, "cure_gate": n,
+                        "want": all_seeds[p["seed"]][0] + all_seeds[p["seed"]][1],
+                        "ts": time.time()})
+                    print(f"RIG POISON at probe {p['id']}: control r3 = {v}, "
+                          f"cure gate {n}/12 — STOP, human power-cycle "
+                          f"required", file=sys.stderr)
+                    return 3
+                jw({"id": f"ctl/decay@{p['id']}", "status": "cured",
+                    "ts": time.time()})
+                pk.set_regs(all_seeds[p["seed"]])   # re-poke after the gate
+                print(f"poison at {p['id']}: ff70 cure + 12/12 gate, resumed",
+                      flush=True)
+            else:
+                jw({"id": f"ctl/decay@{p['id']}", "status": "checked",
+                    "ts": time.time()})
+        if p.get("terminus"):
+            print(f"{ran} v5 probes recorded; ff71 row complete: CAMPAIGN "
+                  f"TERMINATED (design §3: agenda-last, campaign-terminating)",
+                  flush=True)
+            try:                            # runner auto-cures ff70 for the
+                pk.run_words(CURE_WORDS, 0x10, 8)   # post-session rig (§3)
+            except Exception:
+                pass
+            return 0
+        if ran % 250 == 0:
+            print(f"{ran} v5 probes recorded (battery {p['battery']}, "
+                  f"phase {phase})", flush=True)
+    return 0
+
+
+def report5(journal_path, out_path, agenda=None):
+    """the v5 report skeleton (design §3 scoring law, lens law binding):
+    per-row model comparison recorded raw (match / mismatch-signature /
+    inconclusive: baseline-role, model-refused and cure-window rows carry
+    NO model claim); battery verdicts score as WORDS + stability statistics
+    (per-position RAW-word frequency across seeds AND across config-state
+    blocks), numeric reading ONLY where the grid/observability evidence is
+    earned (LAW-S-class on the window lane; register lanes carry no earned
+    numeric semantics until v5-1/v5-3 establish write observability).
+    Cure-window rows (ALL flavors: VOID triggers, in-window reads, peek@
+    sidecars, terminus, gates) are EXCLUDED via the §1.9 sidecar law
+    (tools/probe5_cure_windows.py). §4 success-criteria sections
+    pre-shaped: data hooks filled, verdicts PENDING (post-bench fit owns
+    them; sessions score vs frozen §2 expectations only, never fit/promote)."""
+    ag = agenda if agenda is not None else agenda5()
+    lines = journal_path.read_text().splitlines()
+    recs = [json.loads(l) for l in lines if l.strip()]
+    rows = {}
+    for rec in recs:
+        rows[rec["id"]] = rec
+    spec = importlib.util.spec_from_file_location(
+        "probe5_cure_windows",
+        Path(__file__).resolve().parent / "probe5_cure_windows.py")
+    p5cw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(p5cw)
+    sidecar5 = p5cw.build(journal_path)
+    excl = set(sidecar5["exclusion_set"])
+
+    batteries = collections.defaultdict(lambda: collections.defaultdict(list))
+    sidecar = collections.Counter()
+    for p in ag:
+        rec = rows.get(p["id"])
+        if not rec:
+            continue
+        if p["id"] in excl:
+            sidecar["cure-window-excluded"] += 1
+            continue
+        key = "/".join(p["id"].split("/")[1:-1])
+        exp = p["expected"]
+        obs_i = [w[0] for w in rec["out"]]
+        obs_r = [w[1] for w in rec["out"]]
+        is_zero = all(b_i == 0 and b_r == 0 for b_i, b_r in rec["out"])
+        if is_zero and (p["battery"] == "tail" or p.get("terminus")):
+            sidecar["poison-window-zero-read"] += 1     # row COMPLETED law
+            continue
+        if p["meta"]["model_role"] == "predict":
+            v = ("match" if obs_i == exp["ieee"][:len(obs_i)]
+                 and obs_r == exp["raw"][:len(obs_r)] else "mismatch-signature")
+        elif exp.get("refused"):
+            v = "inconclusive"                          # model-refused (raw)
+        else:
+            v = "inconclusive"                          # baseline: no model claim
+        batteries[p["battery"]][key].append(
+            {"seed": rec["seed"], "verdict": v, "obs": obs_i, "obs_raw": obs_r})
+    for rec in recs:
+        if rec["status"] != "done":
+            sidecar[rec["status"]] += 1
+
+    # WORDS + stability scoring (lens law): per battery/form key and word
+    # position: RAW-word frequency across seeds, stability = max/n, grid-
+    # fingerprint flag = low 16 bits zero. NO numeric reading is performed.
+    summary = {}
+    for bat, keys in batteries.items():
+        summary[bat] = {}
+        for key, rws in keys.items():
+            vs = [r["verdict"] for r in rws]
+            n = len(rws)
+            words_stats = []
+            for i in range(max(len(r["obs_raw"]) for r in rws)):
+                cnt = collections.Counter(r["obs_raw"][i] for r in rws
+                                          if i < len(r["obs_raw"]))
+                top = cnt.most_common(3)
+                words_stats.append({
+                    "position": i,
+                    "top_raw_words": [f"{w:08x}" for w, _ in top],
+                    "stability": round(max(c for _, c in top) / n, 4) if top else 0,
+                    "grid_fingerprint": all(w & 0xFFFF == 0 for w in cnt),
+                })
+            summary[bat][key] = {
+                "verdict": "all-" + collections.Counter(vs).most_common(1)[0][0]
+                           if len(set(vs)) == 1 else "mixed",
+                "row_verdicts": vs,        # per-row match / mismatch-signature
+                                           # / inconclusive (scoring law)
+                "n": n, "words": words_stats, "raw": rws}
+    meta = {}
+    for p in ag:
+        meta.setdefault(p["battery"], p["meta"])
+
+    # §4 success-criteria sections, pre-shaped (LAW-MATERIAL terms, no
+    # promotion criterion; verdicts = post-bench fit, data hooks filled now).
+    crit = {
+        "1_writability_separable": {
+            "design": "v5-1's observability map is non-empty (>= 1 letter "
+                      "slot per family tracks a sentinel on a lane) AND v5-3 "
+                      "classifies every (form, source, state, lane) cell "
+                      "write/drop/latch with the E930-37 data-register-"
+                      "mirror discriminator resolved (sentinel-from-r2 "
+                      "lands). Both green = the E-bank writability law is "
+                      "fittable offline (3c canary gate opens); any "
+                      "falsifier = gate stays closed, named missing observable.",
+            "inputs": {"v5-1_map": "summary['1'] per (form, slot, lane): "
+                                   "seed-echo / sentinel-tracking / constant "
+                                   "classification (words + stability)",
+                       "v5-3_cells": "summary['3'] per (form, source, "
+                                     "state, lane) write/drop/latch",
+                       "e930_mirror": "src_r2 rows vs 0xE934..37"},
+            "status": "PENDING (post-bench fit)"},
+        "2_lane5_word_decode": {
+            "design": "0xc02cc000 classified by the §2 v5-3 matrix: "
+                      "state-constant = machine state of the unit; state-"
+                      "varying = config-linked (timeline-bound); write-"
+                      "tracking = writable view. Words + stability stats; "
+                      "no float adopted (lens law).",
+            "inputs": {"phase_blocks": "summary['3'] regs-lane word "
+                                       "stability per S0/S1/S2 block",
+                       "sidecars": "state@ + cure@ timeline (journal)"},
+            "status": "PENDING (post-bench fit)"},
+        "3_armed_state": {
+            "design": "v5-7 baseline-vs-post differential (live boots) + "
+                      "peek@ sidecars (latching boots) -> hypothesis 2 "
+                      "SUPPORTED (latch set = FORMS) or WEAKENED (cure-"
+                      "blind at this granularity) — both law material; "
+                      "residue = named v6 gap.",
+            "inputs": {"windows": "summary['7'] base-vs-post per (trigger, seed)",
+                       "peek_rows": sidecar5.get("peek_rows", 0),
+                       "cure_cycles": len(sidecar5.get("cure_cycles", []))},
+            "status": "PENDING (post-bench fit)"},
+        "4_0x1f_content_identity": {
+            "design": "the per-word (a)/(b)/(c) class map complete over all "
+                      "forms (v5-2); residue enumerated as v6.",
+            "inputs": {"pass2_echo": "summary['2'] pos*/pass2 rows (no-"
+                                     "repoke law)",
+                       "words": "summary['2'] per-position word stats"},
+            "status": "PENDING (post-bench fit)"},
+        "5_window_view_law": {
+            "design": "v5-6 resolves the tail offset per store count (LAW-S "
+                      "E[-2] confirmed where due, the 54/96 mix decomposed, "
+                      "the bic (1,3) family bounded); v5-5/v5-4 word "
+                      "signatures recorded per the recorded baselines.",
+            "inputs": {"law_s_per_N": "summary['6'] n1..n5: rows whose "
+                                      "window words 4..7 == pins.law_s."
+                                      "pred_tail_words",
+                       "pair_shape": "summary['5'] clean-lane write maps",
+                       "xfer_shape": "summary['4'] r0-source classification"},
+            "status": "PENDING (post-bench fit)"},
+        "6_panel_gate": {
+            "design": "the coverage ledger is UNCHANGED by the v5 design; "
+                      "trip #5's law material feeds the fit session that "
+                      "moves the ledger — standard protocol, emergent 12/12 "
+                      "laws only (charter item 1). Ledger after FIT-4: "
+                      "board 1,560/1,567, 7 deferred 0x001F segments; "
+                      "census measured 36,047 / inferred 15,482.",
+            "inputs": {"ledger": "unchanged by design (this session is "
+                                 "tools-only + docs; no isa.json/model/"
+                                 "golden change)"},
+            "status": "ledger unchanged (design §4.6)"}
+    }
+    out_path.write_text(json.dumps(
+        {"v5_verdicts": summary,
+         "sidecar": dict(sidecar),
+         "cure_windows": {k: sidecar5[k] for k in
+                          ("cure_cycles", "voided_rows", "terminus",
+                           "cure_window_read_rows", "peek_rows",
+                           "post_cure_crosscheck_rows", "exclusion_set")},
+         "sidecar_law": "§1.9 (probe4 derivation law, EXTENDED): cure "
+                        "windows derive mechanically from cure@<id> + "
+                        "cure-gate + ctl/decay@ + monotonic ts; VOID = "
+                        "zero-read triggers; in-window agenda rows tagged "
+                        "cure-window-read; peek@ rows tagged armed-state-"
+                        "evidence; ~5 s post-gate rows carry the rule-(a) "
+                        "crosscheck flag; ALL cure-window flavors EXCLUDED "
+                        "from every future fit (tools/probe5_cure_windows.py)",
+         "scoring_law": "words + stability statistics (lens law); numeric "
+                        "reading only where earned (LAW-S class on the "
+                        "window lane); match / mismatch-signature / "
+                        "inconclusive per row",
+         "success_criteria": crit,
+         "pre_registered": meta}, indent=1) + "\n")
+    counts = collections.Counter(r["verdict"] for b in summary.values()
+                                 for r in b.values())
+    print(f"v5 report: {len(summary)} batteries, "
+          f"{sum(len(b) for b in summary.values())} probe sets {dict(counts)} "
+          f"sidecar {dict(sidecar)} "
+          f"(cure-window-excluded {sidecar.get('cure-window-excluded', 0)}) "
+          f"-> {out_path}")
+    return 0
+
+
+class FakeProbe5(FakeProbe4):
+    """--selftest5 transport: v4 laws + the ARM console hooks (tone state,
+    canned peek values: 0x4110_x310 answers F000_0000 exactly like a HEALTHY
+    rig — the differential law). A nudge rigs the CONTROL row itself (the
+    ctl bypass answers the live-register law, so the rigged rig models a
+    decayed control register)."""
+    def tone(self, on):
+        self.tone_state = on
+
+    def peek(self, addr, words):
+        base = 0xF000_0000 if addr in (0x4110_8310, 0x4110_8318) \
+            else 0xA113_0000
+        return [(addr, (base + i) & 0xFFFF_FFFF) for i in range(words)]
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        if (self.nudge and words == CTRL_WORDS and read_off == 0x10
+                and self.nudge.endswith(f"/s{seed_index(tuple(self.regs))}")):
+            # the rigged rig: the control answer for the nudged row's seed
+            # answers one bit off (a decayed control register).
+            out = list(self._ctl_answer(read_words))
+            out[0] = ((out[0][0] ^ 0x00000001) & 0xFFFF_FFFF, out[0][1])
+            return out
+        return super().run_words(words, read_off, read_words)
+
+
+class Fake5Adapter(Fake4Adapter):
+    def tone(self, on):
+        self.fake.tone(on)
+
+    def peek(self, addr, words):
+        return self.fake.peek(addr, words)
+
+
+class DeadDevice5(Fake5Adapter):
+    """a rig that never recovers: zeros everywhere (cure included) -> decay
+    arm -> cure attempt -> gate FAIL -> STOP."""
+    def run_words(self, words, read_off=0x10, read_words=8):
+        self.fake.serve(None)
+        return self._poisoned(read_words)
+
+
+class CuredDevice5(Fake5Adapter):
+    """poisons on its first probe, revives at the ff70 cure word (auto-cure
+    + 12/12-gate resume law offline)."""
+    poison_left = 1
+    alive = True
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        if words == CURE_WORDS:
+            self.alive = True
+            self.fake.serve("ctl/cure")
+            return self.fake.run_words(words, read_off, read_words)
+        if self.poison_left and words not in (CTRL_WORDS, [0x0001]):
+            self.poison_left -= 1
+            self.alive = False
+        if not self.alive:
+            return self._poisoned(read_words)
+        return super().run_words(words, read_off, read_words)
+
+
+class LatchDevice5(Fake5Adapter):
+    """a LATCHING boot (design §2 v5-7): every latch-class form (incl. the
+    EE00 read band) zeros the rig; the ff70 cure restores it. Exercises the
+    v5-7 peek-before-cure hook, the v5-3 cure cycles, the POST-rows-post-
+    gate ordering, and the §1.9 sidecar derivation end-to-end."""
+    alive = True
+
+    def run_words(self, words, read_off=0x10, read_words=8):
+        if words == CURE_WORDS:
+            self.alive = True
+            self.fake.serve("ctl/cure")
+            return self.fake.run_words(words, read_off, read_words)
+        if not self.alive:
+            return self._poisoned(read_words)
+        if latch_form5(words) or ee00_band_read(read_off, read_words):
+            self.alive = False
+            return self._poisoned(read_words)
+        return super().run_words(words, read_off, read_words)
+
+
+def selftest5(tmp):
+    """offline certification of the v5 agenda (green BEFORE the bench):
+    every row decodes/stages/predicts via dspref on 12 seeds; expectation
+    metadata + config_state on every row; the §2-pinned predictions
+    ASSERTED (v5-3 decode-matrix baselines, v5-6 LAW-S quantize(E[-2]),
+    E930-37 mirror claim, ctl bit-exact, v5-5 model-write consistency);
+    open/separability baselines RECORDED, never asserted; exact §2 row-count
+    budgets + cure-cycle margin; 0 truncation violations; E0E0 = 0 rows;
+    poison forms ONLY in cure-window batteries {3, 7} + the TAIL (wider
+    band); v5-8 = 0 rows (parked list asserted by name); lens-law shape
+    checks; the runner phase/peek/cure laws + the §1.9 sidecar derivation
+    exercised on fake rigs."""
+    ag = agenda5()
+    ids = [p["id"] for p in ag]
+    assert len(ids) == len(set(ids)), "agenda5 row ids must be unique"
+    by_bat = collections.Counter(p["battery"] for p in ag)
+    budget = {"ctl": 24, "1": 420, "2": 192, "3": 504, "4": 144, "5": 144,
+              "6": 132, "7": 156, "tail": 73}
+    assert dict(by_bat) == budget, f"row counts vs design §2 budgets: {dict(by_bat)}"
+    total = sum(budget.values())
+    assert total == 1789 == len(ag), (total, len(ag))
+    blocked = [p for p in ag if p.get("blocked")]
+    runnable = len(ag) - len(blocked)
+    assert runnable == 1645 and len(blocked) == 144, (runnable, len(blocked))
+    print(f"v5 agenda: {len(ag)} rows (design §2 budget 1,789 EXACT) — "
+          f"{runnable} runnable + {len(blocked)} BLOCKED:hw-store-target "
+          f"(v5-3 cat0/cat1, §1.6/§5(d) + 2026-12-11 amendment); per "
+          f"battery: " + " ".join(f"v5-{b}={by_bat[b]}" for b in
+                                  sorted(by_bat, key=str)))
+
+    # determinism: a rebuild yields identical rows
+    global _agenda5_cache
+    _agenda5_cache = None
+    ag2 = agenda5()
+    assert [p["id"] for p in ag2] == ids, "agenda5 must be deterministic"
+    assert [p["words"] for p in ag2] == [p["words"] for p in ag]
+    assert [p["expected"] for p in ag2] == [p["expected"] for p in ag]
+
+    all_seeds = seeds()
+    q = ref_model().quant
+
+    def rows(bat):
+        return [p for p in ag if p["battery"] == bat]
+
+    # per-row laws: staging, quarantine, expectation metadata, config_state,
+    # lens-law shape (raw-hex lane + word/stability hooks)
+    for p in ag:
+        assert p["id"].startswith("v5/"), p["id"]
+        ok, why = stage_words4(p["words"], p["read_off"], p["read_words"])
+        assert ok, (p["id"], why)
+        assert read_off_clean(p["read_off"], p["read_words"]), p["id"]
+        for k in ("expectation", "battery_expect_q", "model_role",
+                  "model_expect", "pins"):
+            assert k in p["meta"], (p["id"], k)
+        assert p["meta"]["model_role"] in ("predict", "baseline"), p["id"]
+        assert p["meta"]["model_expect"] in ("match", "fail", "refused",
+                                             "raw"), p["id"]
+        cs = p["meta"]["pins"].get("config_state")
+        assert cs in ("S0", "S1", "S2"), (p["id"], cs)
+        assert set(p["expected"]) >= {"ieee", "raw", "regs", "stores",
+                                      "refused"}
+        assert len(p["expected"]["ieee"]) == len(p["expected"]["raw"]) == \
+            p["read_words"], p["id"]          # RAW-hex lane on EVERY row
+        # lens law: word + stability metadata on EVERY battery row (any lane)
+        if p["battery"] not in ("ctl", "tail"):
+            lens = p["meta"]["pins"].get("lens")
+            assert lens and "word" in lens and "stability" in lens, p["id"]
+    assert max(len(p["words"]) for p in ag) <= STAGE_CAP
+    # E0E0 never generated (quarantine law, §1.6/§5(f))
+    e0e0 = [p["id"] for p in ag
+            if any(POISON_READ[0] <= w <= POISON_READ[1] for w in p["words"])]
+    assert not e0e0, e0e0
+
+    # §1.1 wider latch band: latch forms ONLY in cure-window batteries
+    for p in ag:
+        if p["battery"] not in ("3", "7", "tail"):
+            assert not latch_form5(p["words"]), p["id"]
+            assert not ee00_band_read(p["read_off"], p["read_words"]), p["id"]
+    # the trip-4 clean-running forms are NOT latch (register-indirect reps)
+    assert not latch_form5(XFER_MODE3_REP) and not latch_form5(XFER_MODE1_REP)
+    assert not hw_store_target5(XFER_MODE3_REP)
+    for w in ([0x0A02, 0x8F60], [0x0A02, 0x8EE0], [0x0A03, 0x9FE0, 0x8E20],
+              [0x0A03, 0x9FE0, 0x8E40], [0x0A02, 0x8E93],
+              sentinel_load(2, 1.3) + [0x0A03, 0xAFE0, 0x8E93]):
+        assert latch_form5(w), [hex(x) for x in w]
+    # ff71 terminus: exactly 1, agenda-LAST
+    ff = [p for p in ag if p["words"] == FF71_WORDS]
+    assert len(ff) == 1 and ag[-1]["id"] == ff[0]["id"] == TERMINUS5
+    assert ff[0].get("terminus")
+
+    # agenda order (design §3): ctl start -> 1 -> 4 -> 5 -> 6 -> 2 -> 3S0
+    # -> 3S1 -> 3S2 -> 7 -> tail -> ctl end -> terminus LAST
+    def first(pred):
+        return min(i for i, p in enumerate(ag) if pred(p))
+    marks = [first(lambda p: "/ctl/start/" in p["id"]),
+             first(lambda p: p["battery"] == "1"),
+             first(lambda p: p["battery"] == "4"),
+             first(lambda p: p["battery"] == "5"),
+             first(lambda p: p["battery"] == "6"),
+             first(lambda p: p["battery"] == "2"),
+             first(lambda p: "/S0/" in p["id"] and p["battery"] == "3"),
+             first(lambda p: "/S1/" in p["id"] and p["battery"] == "3"),
+             first(lambda p: "/S2/" in p["id"] and p["battery"] == "3"),
+             first(lambda p: p["battery"] == "7"),
+             first(lambda p: p["battery"] == "tail"),
+             first(lambda p: "/ctl/end/" in p["id"])]
+    assert marks == sorted(marks), f"agenda order violates design §3: {marks}"
+    assert ag[-1]["id"] == TERMINUS5, "ff71 terminus agenda-LAST"
+
+    # v5-8: ZERO rows; the parked list asserted BY NAME (never silent)
+    assert not [p for p in ag if p["battery"] == "8" or "/8/" in p["id"]]
+    parked = {v["status"] for v in V5_PARKED}
+    assert "BLOCKED:probe-transport-single-unit" in parked, V5_PARKED
+    assert all(v["rows"] == 0 for v in V5_PARKED)
+    assert {"BLOCKED:hw-store-target", "PARKED:poison-adjacent-by-construction",
+            "QUARANTINED:e0e0-never-generated"} <= parked
+
+    # controls: the model pins bit-exact r3 = r0 + r1
+    for p in rows("ctl"):
+        s = all_seeds[p["seed"]]
+        assert not p["expected"]["refused"], p["id"]
+        assert p["expected"]["ieee"][3] == f32_to_u32(q(s[0] + s[1])), p["id"]
+    assert len([p for p in rows("ctl") if "/start/" in p["id"]]) == NSEED
+    assert len([p for p in rows("ctl") if "/end/" in p["id"]]) == NSEED
+
+    # ---- v5-1: exactly ONE sentinel slot per row (non-grid), controls
+    # all-sentinel / all-seed; window lane only on the pinned forms; the
+    # recorded REFUTED baseline + separability law on every row (RECORDED).
+    r1 = rows("1")
+    assert len(r1) == 420, len(r1)
+    for p in r1:
+        pins = p["meta"]["pins"]
+        assert not p["expected"]["refused"], p["id"]
+        if "slot" in pins:
+            assert pins["sentinel"] not in VALUES, p["id"]   # non-grid
+            assert "success_law" in pins and "recorded_baseline" in pins
+    assert len([p for p in r1 if "/win/" in p["id"]]) == 2 * NSEED
+    assert len([p for p in r1 if "/ctl_all_sentinel/" in p["id"]]) == 2 * NSEED
+    assert len([p for p in r1 if "/ctl_all_seed/" in p["id"]]) == 2 * NSEED
+
+    # ---- v5-2: the 001f rows = model-refused (the consumer model abstains);
+    # pass2 rows carry the no-repoke law flag (runner honors repoke=False);
+    # lens classes (a/b/c) on every row; zlen pos1 abstains (v4 pattern).
+    for p in rows("2"):
+        pins = p["meta"]["pins"]
+        assert len(pins["lens_classes"]) == 3, p["id"]
+        if pins["terminator"] == "0x1f":
+            assert p["expected"]["refused"], p["id"]
+        else:
+            assert bool(p["expected"]["refused"]) == (pins["position"] == 1), p["id"]
+    p2 = [p for p in rows("2") if "/pass2/" in p["id"]]
+    assert len(p2) == 4 * NSEED and all(p.get("repoke") is False for p in p2)
+    assert len([p for p in rows("2") if "/zlen/" in p["id"]]) == 4 * NSEED
+
+    # ---- v5-3: 7 forms × 2 lanes × 3 states × 12 = 504; cat0/cat1 rows =
+    # BLOCKED:hw-store-target (bank 3, §1.6/§5(d)); ALL rows latch-class
+    # (cure-window battery); the lane-5 decode matrix + E930 mirror claim +
+    # zero-law/bank-visible baselines RECORDED; bank rows model-predict the
+    # unwritten-cell zeros (recorded baseline).
+    r3 = rows("3")
+    assert len(r3) == 504
+    states = collections.Counter(p["id"].split("/")[4] for p in r3)
+    assert dict(states) == {s: 168 for s in ("S0", "S1", "S2")}, dict(states)
+    bcat = [p for p in r3 if p.get("blocked")]
+    assert len(bcat) == 144 and all("/cat0/" in p["id"] or "/cat1/" in p["id"]
+                                    for p in bcat), len(bcat)
+    assert all(p["blocked"].startswith("BLOCKED:hw-store-target") for p in bcat)
+    for p in r3:
+        if p.get("blocked"):
+            continue
+        assert latch_form5(p["words"]), p["id"]      # cure-window battery law
+        pins = p["meta"]["pins"]
+        assert pins.get("latch_class") and pins.get("cure_window_battery")
+        if p["read_off"] == 0x10:
+            m = pins["lane5_decode"]
+            assert m["word"] == "0xc02cc000"
+            assert m["bmc_init_match"] is False          # pre-registered
+            assert "PRESENT" in m["grid_fingerprint"]
+            assert "CONSTANT" in m["stability"]
+        else:
+            assert p["read_off"] == 0xE930 and \
+                all(w == 0 for w in p["expected"]["ieee"]), p["id"]
+            assert "zero_law" in pins and "bank_visible" in pins
+        if p["meta"]["pins"].get("e930_mirror_claim"):
+            cl = pins["e930_mirror_claim"]
+            assert cl["cells"] == "0xE934..0xE937"
+            assert cl["source"] in ("r2", "r4")
+            assert cl["sentinel"] in (1.3, -2.7)
+    assert all(p["meta"]["pins"]["config_state"] in ("S0", "S1", "S2")
+               for p in r3)
+
+    # ---- v5-4: the §5(g) build-assert stood (mov r0 #0 encodable, raw16
+    # immediate 0); all 2×3×2×12 rows; the 0.0-in ⇒ 0.0-out shape claim
+    # RECORDED per row (falsifiable, never asserted).
+    r4 = rows("4")
+    assert len(r4) == 144 and sentinel_load(0, 0.0) == [2307, 80, 0]
+    assert {p["meta"]["pins"]["r0_source"] for p in r4} == {"grid", "zero", "one3"}
+    assert len([p for p in r4 if p["meta"]["pins"]["r0_source"] == "zero"]) == 48
+    for p in r4:
+        assert "recorded_law" in p["meta"]["pins"], p["id"]
+
+    # ---- v5-5: the model's pair-write baseline is asserted CONSISTENT
+    # (writes ⊆ {d, d+1 mod 8, 0}) — model self-law, not the device claim;
+    # rig forms = model refusal (refused-baseline scoring); the pair-RARE
+    # recorded baseline on every row.
+    for d in range(6):
+        enc = [p for p in rows("5") if f"/d{d}/enc/" in p["id"]]
+        rig = [p for p in rows("5") if f"/d{d}/rig/" in p["id"]]
+        assert len(enc) == len(rig) == NSEED
+        pair = {d, (d + 1) % 8}
+        for p in enc:
+            w = [i for i in range(8)
+                 if abs(p["expected"]["regs"][i] - q(all_seeds[p["seed"]][i])) > 1e-12]
+            assert set(w) <= pair | {0}, (p["id"], d, w)
+            assert "RARE" in p["meta"]["pins"]["pair_law_recorded"]
+        for p in rig:
+            assert p["expected"]["refused"], p["id"]
+            assert p["meta"]["model_expect"] == "refused"
+
+    # ---- v5-6: LAW-S pinned prediction ASSERTED per row: the row's
+    # pred_tail_words = quantize(E[-2]) recomputed independently from the
+    # E-stream; E[-1] ≠ E[-2] (the sentinel distinctness law); N=1..5 ×
+    # 2 patterns × 12 + 12 fresh-poke controls = 132.
+    r6 = rows("6")
+    assert len(r6) == 132
+    assert len([p for p in r6 if "/ctl/" in p["id"]]) == NSEED
+    for p in r6:
+        if "/ctl/" in p["id"]:
+            continue
+        ls = p["meta"]["pins"]["law_s"]
+        ev = window_write_events(p["words"], all_seeds[p["seed"]])
+        assert ev[-1] != ev[-2], p["id"]
+        assert ls["pred_tail_words"] == [f"{f32_to_u32(q(ev[-2])):08x}"] * 4, \
+            (p["id"], ls["pred_tail_words"])
+        assert ls["pred_tail_raw"] == [f"{raw_encode(q(ev[-2])):08x}"] * 4
+        assert len(ls["falsifiers"]) == 2
+    assert len({p["id"].split("/")[2] for p in r6 if "/n" in p["id"]}) == 5
+    assert len({p["id"].split("/")[3] for p in r6 if "/n" in p["id"]}) == 2
+
+    # ---- v5-7: 3 triggers × 2 seed windows of 24 rows (1 ctl + 11 base +
+    # 1 trigger + 11 post) + 12 ctl = 156; triggers = latch-class; read-set
+    # rows seed-independent (no seed words); the peek list + the F000_0000
+    # differential caveat on every trigger row.
+    r7 = rows("7")
+    assert len(r7) == 156
+    assert len([p for p in r7 if p["id"].count("/") == 4 and
+                p["id"].endswith("/ctl")]) == 6
+    assert len([p for p in r7 if "/ctl/s" in p["id"]]) == NSEED
+    for trig in V5_7_TRIGGERS:
+        for si in (0, 1):
+            base = f"v5/7/{trig}/s{si}"
+            ws = [p for p in r7 if p["id"].startswith(base + "/")]
+            assert len(ws) == 24, (base, len(ws))
+            trig_row = [p for p in ws if p["id"] == f"{base}/trig"]
+            assert trig_row and latch_form5(trig_row[0]["words"])
+            assert trig_row[0]["meta"]["pins"]["peek_list"]
+            assert "F000_0000" in trig_row[0]["meta"]["pins"]["peek_law"]
+            assert len([p for p in ws if "/base/" in p["id"]]) == 11
+            assert len([p for p in ws if "/post/" in p["id"]]) == 11
+            for p in ws:
+                if "/base/" in p["id"] or "/post/" in p["id"]:
+                    assert p["meta"]["pins"]["seed_independent"], p["id"]
+                    # read-set safety: NO latch-class form, NO poison read
+                    assert not latch_form5(p["words"]), p["id"]
+                    assert not hw_store_target5(p["words"]), p["id"]
+                    assert not any(POISON_READ[0] <= w <= POISON_READ[1]
+                                   for w in p["words"]), p["id"]
+                assert p["meta"]["pins"].get("cure_window_battery")
+    np_rows = [p for p in r7 if "noppair_a" in p["id"]]
+    assert all(p["read_off"] == CELL_WINDOW for p in np_rows)
+
+    # ---- TAIL: the 6 named groups × 12 + terminus = 73 (wider band grouped)
+    tail = rows("tail")
+    fam_t = collections.Counter(p["id"].split("/")[2] for p in tail)
+    assert dict(fam_t) == {"in-slot-8f60": NSEED, "store-8ee0": NSEED,
+                           "sweep-8ee0": NSEED, "sweep-8e20": NSEED,
+                           "sweep-8e40": NSEED, "read-ee00": NSEED,
+                           "ff71": 1}, dict(fam_t)
+    assert tail[-1]["id"] == ag[-1]["id"]
+
+    # ---- fake campaign: full run, every predict row classifies match;
+    # resume no-ops; report5 scoring + §4 skeleton.
+    nb = len(blocked)
+    jp = tmp / "journal5.jsonl"
+    assert run5(Fake5Adapter(ag, FakeProbe5(ag), jp), jp) == 0
+    assert len(journal_done(jp)) == len(ag) - nb, len(journal_done(jp))
+    assert run5(Fake5Adapter(ag, FakeProbe5(ag), jp), jp) == 0     # resume
+    rp = tmp / "report5.json"
+    report5(jp, rp)
+    data = json.load(open(rp))
+    vs = [v for b in data["v5_verdicts"].values() for r in b.values()
+          for v in r["row_verdicts"]]
+    assert vs and all(v in ("match", "inconclusive") for v in vs), set(vs)
+    agg = [r["verdict"] for b in data["v5_verdicts"].values() for r in b.values()]
+    assert all(v in ("all-match", "all-inconclusive", "all-mismatch-signature",
+                     "mixed") for v in agg), set(agg)
+    assert set(data["v5_verdicts"]) == set(by_bat)
+    assert data["pre_registered"], "the report carries pre-registered expectations"
+    assert set(data["success_criteria"]) == {
+        "1_writability_separable", "2_lane5_word_decode", "3_armed_state",
+        "4_0x1f_content_identity", "5_window_view_law", "6_panel_gate"}
+    for c in data["success_criteria"].values():
+        assert c["inputs"] and c["status"]
+
+    # rigged device: one predict row perturbed -> mismatch-signature.
+    # v5 predict rows are ctl rows; the fake ctl bypass answers the
+    # live-register law, so FakeProbe5 rigs the control answer itself
+    # (a decayed control register on the real rig).
+    rig = [p for p in rows("ctl")][0]
+    jp2 = tmp / "journal5_rig.jsonl"
+    run5(Fake5Adapter(ag, FakeProbe5(ag, nudge=rig["id"]), jp2), jp2)
+    rp2 = tmp / "report5_rig.json"
+    report5(jp2, rp2)
+    d2 = json.load(open(rp2))
+    tags = [v for b in d2["v5_verdicts"].values() for r in b.values()
+            for v in r["row_verdicts"]]
+    assert "mismatch-signature" in tags, tags[:4]
+
+    # crash-pause exit 3, resume completes; --skip honors quarantine law
+    cp = tmp / "journal5_crash.jsonl"
+    assert run5(Fake5Adapter(ag, FakeProbe5(ag, crash_after=9), cp), cp) == 3
+    assert sum(1 for r in (json.loads(l) for l in cp.read_text().splitlines())
+               if r["status"] == "crash") == 1
+    assert run5(Fake5Adapter(ag, FakeProbe5(ag), cp), cp) == 0
+    assert len(journal_done(cp)) == len(ag) - nb
+    sp = tmp / "journal5_skip.jsonl"
+    skipped = TERMINUS5
+    assert run5(Fake5Adapter(ag, FakeProbe5(ag), sp, skip=(skipped,)), sp,
+                skip=(skipped,)) == 0
+    assert len(journal_done(sp)) == len(ag) - nb - 1
+
+    # decay + CURE laws: dead rig -> cure attempt, gate FAIL, STOP exit 3
+    dp = tmp / "journal5_decay.jsonl"
+    assert run5(DeadDevice5(ag, FakeProbe5(ag), dp), dp) == 3
+    recs = [json.loads(l) for l in dp.read_text().splitlines()]
+    assert any(r["status"] == "cure-attempt" for r in recs)
+    assert any(r["status"] == "cure-gate" and r["n"] < NSEED for r in recs)
+    assert any(r["status"] == "decay" for r in recs)
+
+    # the cure RESUMES (auto-cure + 12/12 gate, journal append-only)
+    gp = tmp / "journal5_cure.jsonl"
+    assert run5(CuredDevice5(ag, FakeProbe5(ag), gp), gp) == 0
+    recs = [json.loads(l) for l in gp.read_text().splitlines()]
+    gates = [r for r in recs if r["status"] == "cure-gate"]
+    assert gates and all(r["n"] == NSEED for r in gates), gates[:2]
+    assert sum(1 for r in recs if r["status"] == "cured") == len(gates)
+    assert len(journal_done(gp)) == len(ag) - nb
+
+    # ---- PHASE + PEEK hooks (LatchDevice5: a latching boot): state@ rows
+    # journalized at the tone transitions (S1 = tone on, S0 = tone off);
+    # peek@<id> rows for EVERY v5-7 trigger cycle, BEFORE the cure fires;
+    # POST rows run post-gate; every gate 12/12; agenda completes.
+    lp = tmp / "journal5_latch.jsonl"
+    assert run5(LatchDevice5(ag, FakeProbe5(ag), lp), lp) == 0
+    recs = [json.loads(l) for l in lp.read_text().splitlines()]
+    idx = {i: r for i, r in enumerate(recs)}
+    phases = [r for r in recs if r["status"] == "phase"]
+    assert [p["id"] for p in phases] == ["state@S1", "state@S2", "state@S0"], \
+        [p["id"] for p in phases]
+    assert phases[0]["tone"] == "tone on" and phases[2]["tone"] == "tone off"
+    gates = [r for r in recs if r["status"] == "cure-gate"]
+    assert gates and all(r["n"] == NSEED for r in gates)
+    attempts = [i for i, r in enumerate(recs) if r["status"] == "cure-attempt"]
+    trig_attempts = [i for i in attempts
+                     if recs[i]["id"].split("@")[1].startswith("v5/7/")]
+    assert len(trig_attempts) == 6, len(trig_attempts)
+    for i in trig_attempts:
+        pid = recs[i]["id"][len("cure@"):]
+        peeks = [j for j, r in enumerate(recs)
+                 if r["status"] == "peek" and r["id"] == f"peek@{pid}"]
+        assert len(peeks) == len(PEEK5), (pid, len(peeks))
+        assert all(j < i for j in peeks), f"peek@ rows must PRECEDE {pid} cure"
+        assert all(r["tag"] == "armed-state-evidence"
+                   for j, r in enumerate(recs) if j in peeks)
+    assert len(journal_done(lp)) == len(ag) - nb
+
+    # ---- §1.9 sidecar derivation (tools/probe5_cure_windows.py) on the
+    # latching-boot journal: VOID triggers, peek rows attached, crosscheck
+    # flags on post-cure rows, terminus sidecar, exclusion set = exactly the
+    # cure-window flavors.
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location(
+        "probe5_cure_windows",
+        Path(__file__).resolve().parent / "probe5_cure_windows.py")
+    p5cw = ilu.module_from_spec(spec)
+    spec.loader.exec_module(p5cw)
+    sc = p5cw.build(lp)
+    p5cw.verify(sc)
+    assert len(sc["cure_cycles"]) == len(attempts)
+    void = set(sc["voided_rows"])
+    # VOID = latch-class trigger rows only: cure-window batteries {3, 7} +
+    # the poison TAIL + the terminus (latching boot = zero reads, §1.1/§1.9)
+    assert all(v.startswith("v5/3/") or v.startswith("v5/7/") or
+               v.startswith("v5/tail/") or v == TERMINUS5
+               for v in void), sorted(void)[:4]
+    assert sum(1 for c in sc["cure_cycles"] if c["peek_rows"]) == 6
+    assert sc["terminus"] == TERMINUS5
+    excl = set(sc["exclusion_set"])
+    assert {TERMINUS5} <= excl and void <= excl
+    assert all(f"peek@{c['trigger_row']}" in excl
+               for c in sc["cure_cycles"] if c["peek_rows"])
+    # POST rows (post-gate) are NOT excluded: cross-check flag only
+    post = [p["id"] for p in r7 if "/post/" in p["id"]]
+    assert not (set(post) & void)
+    assert all(p not in excl for p in post), "post-gate rows keep verdicts"
+
+    # the deliberate-in-window rule (§1.9 v5 extension): a declared read row
+    # INSIDE [trigger -> gate] tags cure-window-read (synthetic journal)
+    sj = tmp / "journal5_synth.jsonl"
+    seed0 = list(all_seeds[0])
+    lines = [
+        {"id": "v5/ctl/start/s0", "status": "done", "seed": seed0,
+         "out": [[1, 2]] * 8, "ts": 100.0},
+        {"id": "v5/7/t8e20/s0/trig", "status": "done", "seed": seed0,
+         "out": [[0, 0]] * 8, "ts": 101.0},
+        {"id": "peek@v5/7/t8e20/s0/trig", "status": "peek",
+         "addr": "41108310", "words": 1, "vals": ["f0000000"],
+         "tag": "armed-state-evidence", "cure-window": True, "ts": 101.2},
+        {"id": "v5/3/thru_8e93/regs/S1/s0", "status": "done", "seed": seed0,
+         "out": [[0, 0]] * 8, "ts": 101.3},
+        {"id": "cure@v5/7/t8e20/s0/trig", "status": "cure-attempt",
+         "cure_words": "0a02 ff70", "cure-window": True, "ts": 101.5},
+        {"id": "cure@v5/7/t8e20/s0/trig", "status": "cure-gate", "n": 12,
+         "gate12": True, "cure-window": True, "ts": 102.0},
+        {"id": "ctl/decay@v5/7/t8e20/s0/trig", "status": "cured", "ts": 102.1},
+        {"id": "v5/7/t8e20/s0/post/e930_safe", "status": "done", "seed": seed0,
+         "out": [[7, 7]] * 8, "ts": 102.2},
+        {"id": TERMINUS5, "status": "done", "seed": list(all_seeds[11]),
+         "out": [[0, 0]] * 8, "ts": 110.0},
+    ]
+    sj.write_text("".join(json.dumps(l) + "\n" for l in lines))
+    sc2 = p5cw.build(sj)
+    p5cw.verify(sc2)
+    assert sc2["voided_rows"] == ["v5/7/t8e20/s0/trig"], sc2["voided_rows"]
+    inwin = [r for r, v in sc2["rows"].items()
+             if v.get("caveat") == "cure-window-read"]
+    assert inwin == ["v5/3/thru_8e93/regs/S1/s0"], inwin
+    assert sc2["rows"]["peek@v5/7/t8e20/s0/trig"]["tag"] == "armed-state-evidence"
+    assert sc2["rows"]["v5/7/t8e20/s0/post/e930_safe"]["caveat"] == \
+        "post-cure-crosscheck"
+    ex2 = set(sc2["exclusion_set"])
+    assert {"v5/3/thru_8e93/regs/S1/s0", "v5/7/t8e20/s0/trig",
+            "peek@v5/7/t8e20/s0/trig", TERMINUS5,
+            "cure@v5/7/t8e20/s0/trig",
+            "ctl/decay@v5/7/t8e20/s0/trig"} <= ex2
+    assert "v5/7/t8e20/s0/post/e930_safe" not in ex2
+    assert "v5/ctl/start/s0" not in ex2
+
+    # BLOCKED rows fail LOUD at bench, never silently (hw-store law)
+    bp = tmp / "journal5_blocked.jsonl"
+    probe = {"id": "v5/tail/blocked-fixture/s0", "battery": "tail", "seed": 0,
+             "words": [0x0C03, 0xFFE0, 0xC1F4],   # st r7 -> bank 6 (HW store)
+             "read_off": 0x10, "read_words": 8,
+             "expected": simulate4([0x0C03, 0xFFE0, 0xC1F4], all_seeds[0],
+                                   0x10, 8),
+             "meta": {"expectation": V5_EXPECT["tail"],
+                      "battery_expect_q": V5_EXPECT["tail"],
+                      "model_role": "baseline", "model_expect": "fail",
+                      "pins": {"config_state": "S0"}}}
+    assert hw_store_target5(probe["words"]), "the fixture IS hw-targeted"
+    probe["blocked"] = "BLOCKED:hw-store-target ['c1f4']"
+    assert run5(Fake5Adapter([probe], FakeProbe5([probe]), bp), bp,
+                agenda=[probe]) == 0
+    recs = [json.loads(l) for l in bp.read_text().splitlines()]
+    assert any(r["status"] == "blocked" for r in recs), recs
+    assert not journal_done(bp), "BLOCKED rows are never `done`"
+
+    cure_margin = NSEED            # the 12 fresh-poke probes per cure cycle
+    print(f"selftest5: {len(ag)} rows / {len(by_bat)} batteries certified — "
+          f"exact §2 budgets (1,789 = {runnable} runnable + 144 BLOCKED "
+          f"cat0/cat1 hw-store, amendment-recorded), cure margin 12 fresh-"
+          f"poke probes/cycle, every row decodes/stages/predicts (dspref, "
+          f"12 seeds) with RAW-hex lanes, expectation + config_state + "
+          f"lens word/stability metadata on every row, 0 truncation "
+          f"violations, agenda order per design §3, E0E0 = 0 rows, latch "
+          f"band (wider 0x8Exx + 8f60 + ee00) ONLY in cure-window batteries "
+          f"{{3,7}} + TAIL, v5-8 = 0 rows (parked list asserted by name), "
+          f"§2-pinned predictions ASSERTED (ctl bit-exact, v5-6 LAW-S "
+          f"quantize(E[-2]) per row, v5-5 model pair-consistency, lane-5 "
+          f"matrix shape), open baselines RECORDED never asserted (v5-1 "
+          f"separability, v5-3 zero-law/mirror, v5-4 shape, v5-7 armed), "
+          f"match/mismatch-signature/inconclusive + cure-window-exclusion "
+          f"report, phase (state@ tone) + peek-before-cure (armed-state-"
+          f"evidence) + crash-pause/--skip/decay-cure/12-12-gate-resume/"
+          f"BLOCKED-loud laws exercised, §1.9 sidecar derivation "
+          f"(probe5_cure_windows) verified on latching-boot + in-window-"
+          f"fixture journals")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
@@ -3368,15 +5028,21 @@ def main():
     ap.add_argument("--build4", action="store_true")
     ap.add_argument("--run4", action="store_true")
     ap.add_argument("--report4", action="store_true")
+    ap.add_argument("--selftest5", action="store_true")
+    ap.add_argument("--build5", action="store_true")
+    ap.add_argument("--run5", action="store_true")
+    ap.add_argument("--report5", action="store_true")
     ap.add_argument("--port", default="/dev/ttyACM0")
     ap.add_argument("--journal", type=Path, default=JOURNAL)
     ap.add_argument("--journal2", type=Path, default=JOURNAL2)
     ap.add_argument("--journal3", type=Path, default=JOURNAL3)
     ap.add_argument("--journal4", type=Path, default=JOURNAL4)
+    ap.add_argument("--journal5", type=Path, default=JOURNAL5)
     ap.add_argument("--out", type=Path, default=REPORT)
     ap.add_argument("--out2", type=Path, default=REPORT2)
     ap.add_argument("--out3", type=Path, default=REPORT3)
     ap.add_argument("--out4", type=Path, default=REPORT4)
+    ap.add_argument("--out5", type=Path, default=REPORT5)
     ap.add_argument("--only", default="", help="battery filter, e.g. B1,B2 or 1,10")
     ap.add_argument("--skip", default="", help="quarantined probe ids")
     args = ap.parse_args()
@@ -3392,6 +5058,14 @@ def main():
     if args.selftest4:
         import tempfile
         sys.exit(selftest4(Path(tempfile.mkdtemp())))
+    if args.selftest5:
+        import tempfile
+        sys.exit(selftest5(Path(tempfile.mkdtemp())))
+    if args.build5:
+        ag = agenda5()
+        json.dump(ag, sys.stdout, indent=1)
+        print(f"\n# {len(ag)} v5 probes", file=sys.stderr)
+        return
     if args.build4:
         ag = agenda4()
         json.dump(ag, sys.stdout, indent=1)
@@ -3420,6 +5094,12 @@ def main():
         sys.exit(report3(args.journal3, args.out3))
     if args.report4:
         sys.exit(report4(args.journal4, args.out4))
+    if args.report5:
+        sys.exit(report5(args.journal5, args.out5))
+    if args.run5:
+        from probe_g9_5 import Mc101Probe
+        sys.exit(run5(Mc101Probe(args.port), args.journal5,
+                      only=args.only, skip=tuple(args.skip.split(","))))
     if args.run4:
         from probe_g9_5 import Mc101Probe
         sys.exit(run4(Mc101Probe(args.port), args.journal4,
