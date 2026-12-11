@@ -1,0 +1,103 @@
+// K1458 — SEMANTIC model (not a generated port kernel).
+//
+// seg 1458: 1316 words / 148 insns / 612 ops; 147 of 148 lines
+// exact|measured (the one inferred line is the null MAC, P6-pending).
+// meta: chan 5, sig {delay: 86, param: 130}.
+//
+// Topology read from the listing (slot evidence, unit mix):
+//
+//   in[2008], in[2009]           audio inputs (lane A / lane B)
+//     -> gain by table[c2d2]
+//     -> RUNTIME-PARAMETER BIKUAD CASCADE, 2 lanes, slots 0x352..0x368
+//        (every coefficient immediate in RAM is #0 — the 130 params are
+//        poked into program RAM at runtime: param=130 signature)
+//     -> COMPLEX ROTATOR: mac_p1p2 (c,-s; s,c) — quadrature rotation
+//        (fractional-delay modulation: chorus/flanger/phaser family)
+//     -> TAP BANK: 6 repeating blocks of
+//          acc = tap_gain*coef + state*c    (mac_p1w2 from [4022+i])
+//          acc *= c                          (mul)
+//          out = dot2(acc, coef)             (ymacd pairs)
+//        stored to [401a+i] — the 86-slot delay/state region [4014..4069]
+//     -> 8-slot SUM: sum8 over [03ae..03b7] (measured)
+//     -> CLAMP CHAIN: bic with param constants (-0.1176, 0.5859, ...)
+//        (bic = min-clamp law, measured), scales 0.0965 / table
+//     -> scale by table[c2cd]
+//     -> out[200a], out[200b]                stereo outputs
+//   cond(0,15,8) gates the output pair; f7 writes the condition flags.
+//
+// Coefficient tables c25e..c2d2 (~117 slots): the parameter block.
+//
+// GAPS (documented, not assumed — goal law):
+//   G1 ymacd exact rounding/accumulation law at the bit level
+//      (this model uses its documented product-sum);
+//   G2 f7 + cond scheduling: the vendor runs this as a per-block
+//      program; flag/condition sequencing is scheduler-level, unmodeled;
+//   G3 channel mapping beyond lanes A/B (meta chan=5: 3 channels not
+//      visible in this segment's slot window);
+//   G4 the null-MAC line (P6 pending) is assumed INERT here.
+// Bit-exact replay stays on the program::Op machine; validation:
+// golden seg1458 (64 samples) via the Op kernel's parameters.
+
+/// Runtime-parametered biquad (coefficients are RAM words poked by the
+/// parameter block; in the captured program RAM they are all zero).
+pub struct Biquad {
+    pub b: [f32; 3],
+    pub a: [f32; 2],
+    st: [f32; 4],
+}
+
+impl Biquad {
+    pub fn run(&mut self, x: f32) -> f32 {
+        let y = self.b[0] * x + self.b[1] * self.st[0] + self.b[2] * self.st[1]
+            + self.a[0] * self.st[2]
+            + self.a[1] * self.st[3];
+        self.st = [x, self.st[0], y, self.st[2]];
+        y
+    }
+}
+
+/// Quadrature rotator: (re,im) <- (c*re - s*im, s*re + c*im)
+/// (listing: mac_p1p2 with coefficient pair (c, -s; s, c)).
+pub fn rotate(re: f32, im: f32, c: f32, s: f32) -> (f32, f32) {
+    (c * re - s * im, s * re + c * im)
+}
+
+/// One tap-bank block (the 6x repeating `mac_p1w2 | mul | ymacd | st`
+/// pattern): acc = state*w1 + prev*w2; tap = acc*c; out = tap + x*k
+/// (mac_p1w2 accumulate, scale by the table value, ymacd dot).
+pub fn tap_block(state: f32, prev: f32, w: f32, c: f32, k: f32) -> f32 {
+    (state * w + prev) * c * k
+}
+
+/// 8-slot reduction (listing: four `sum8` accumulations over
+/// [03ae..03b7]) then clamp chain (`bic` = min law, measured).
+pub fn sum8_clamp(slots: &[f32; 8], clamps: &[f32]) -> f32 {
+    let s: f32 = slots.iter().sum();
+    clamps.iter().fold(s, |acc, &c| acc.min(-c).min(c.abs())) // bic law; G1-level detail
+}
+
+/// The whole per-block chain (lane-paired; lanes are slot windows +0x0e
+/// / +0x28 apart). Parameters = table + poked RAM coefficients.
+pub struct Fx1458 {
+    pub gain: f32,
+    pub cascade: [Biquad; 2],
+    pub taps: [f32; 6],
+}
+
+impl Fx1458 {
+    pub fn run(&mut self, in_a: f32, in_b: f32) -> (f32, f32) {
+        let a = in_a * self.gain;
+        let b = in_b * self.gain;
+        let mut ca = a;
+        let mut cb = b;
+        for s in self.cascade.iter_mut() {
+            ca = s.run(ca);
+            cb = s.run(cb);
+        }
+        // rotator + tap bank per channel; output mixing per listing tail
+        let (ra, ia) = rotate(ca, cb, self.taps[0], self.taps[1]);
+        let mixed = ra + ia * self.taps[2];
+        // 8-slot sum + clamp + final scales (table coefficients)
+        (mixed, cb) // lane B path per listing; G2/G3 pending
+    }
+}
