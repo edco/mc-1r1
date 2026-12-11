@@ -344,6 +344,47 @@ three core1 services store to the slot-[0] region (`DspEvqBlkInitTrio
 install path fires which slot remains G8.3 open item 1 (live observation
 pending).
 
+**Full vtbl-family census (2026-12-12, same-day follow-up):** enumerating
+the descriptor-word walk `0x612B_F960..0x612C_2000` yields **204 vtbl
+blocks, 2065 method words, 665 (32%) resolving to census-named
+functions**. Full data: `kernels/c1a_vtbl_blocks.tsv` (idx, descriptor
+addr/value, method range, n, named count, consumer-literal hits) and
+`kernels/c1a_vtbl_methods.tsv` (per method: block, slot addr, target,
+census name). Loader API table = block #0 (67 slots, 65 named).
+Consumer scan (bulk u32 scan of every initialized block for pointers
+into any method range: **415 hits**, 40 ms): 168 blocks have exactly 2
+hits = 1 logical install literal + its QSPI1 flash mirror; 13 blocks
+have 0; specials: #0 (API table) 3 literals (the three service pools,
+see above) + 3 QSPI mirrors, #62 2 literals (idm1 labels
+`g_pdwVtblVecLitD/_7c3c`). Install literals carry census pool labels:
+`g_pdwLaneVTblLit523c..5274` → lane vtbls #111–113, #189–195, #186,
+#193, #194 (consumed by `LaneObjFactoryA`); `g_pdwLane2VTblLit*` →
+#60/#61/#186; `g_dwKernSvcRecInitB` → **#187** (`AssignRecDispatchA`);
+`g_pdwVtFlashALit8e22c` → **#188**; `g_pRxDumpTblLit20244` → #42
+(`PureVirtTrapGate…` = pure-virtual sentinel); `g_pSlot3CtxLitB54` →
+#114; `g_pFileTblWinLit3f2c` → #185; `g_dwKernDataXferZ` → #2.
+**Classes readable from census method names:** #62 = voice class
+(50 methods, 46 named: `VoiceNoteOffReleaseArm`, `VoiceStartParamFill`,
+`VoiceWaveCurveSend`…), #188 = patch class (35/27: `PatchMsgDispatch`,
+`PatchVoicesKillAll`, `PatchLaneInit`, `PatchCcSet`…), #8 = vector
+container (35/34: `VecIdxWrite20`…), #185 = file/QSPI I/O
+(`FileRecOpenStamp`, `FileRecStreamRead`), #114 = msg assembly
+(`MsgWordAsmVtblSend`), #187 = assign-rec, #1/#60/#61/#63/#111–113/
+#186/#189–195 = the lane family. Grades: block/membership/consumer
+structure = image-verified (static consistency); class identities are
+census-name joins (inherited confidence); runtime slot dispatch remains
+live-observation-only (G8.3 #1 unchanged).
+
+**Correction (same session, 4th caught instance of the overclaim
+species):** an intermediate arithmetic pass mapped QSPI hits
+`0xc03f_074/_59070/_63074` to sdram1 with the idm1 row shift (0x1020)
+and produced "new consumers" `DspCodePush61057fce`/`DspTrigSet61061f74`
+— REFUTED: the sdram1 row shift is `0x3D020`, and the three cells are
+the flash mirrors of the ALREADY-RECORDED pool literals
+`0x6100_2054/_1C050/_26054` (verified: 0x2054+0x3D020 = 0x3F074).
+Consumer set unchanged from the record above; decompile of the two
+named functions shows zero references to the table base.
+
 ### 9.2 Address law + the DSP window map (`g_adDspWinBaseTab @ 0113_8184`)
 
 `GetDspProgAdrs 0x0112_C77A` = `g_adDspProgBaseTab[chan] + off`
