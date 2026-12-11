@@ -287,7 +287,26 @@ solely as table exports; the static caller graph terminates at the table
 itself — in-image callers do not exist (now proven by three independent
 scans: reference-manager, veneer-target scan, raw pointer-needle scan),
 not merely unobserved. Runtime consumers are C1-side engine/patch
-program code indexing the table from RAM. BOTH granularities are wired: the ALL pass via
+program code indexing the table from RAM.
+
+**Table header + consumers (2026-12-12):** 0x60 bytes immediately
+BEFORE the table (byte-identical flash `0x0C2F_C920` = RAM
+`0x612B_F900`) = an ASCII ID block, \0-delimited, overlapping
+(rotating-write) content: `yDSPSymmfxE`, `N7CFSPSys1CSMyDSPSysRevE`,
+`N7CFSPSy21syDyMCySPSQESs7N`, `EPSFC1sySyMC4SPSDCSsyEpmo` (tokens
+"DSP Sym", "Rev E", "MC4SPSD"; semantic reading OPEN — no numeric
+magic/count/checksum words; all-ASCII). Tail: two zero words + `u32
+0x612B_AE7C → 0x612C_59D8` (sdram1 data, chained). A string-descriptor
+triple at `0x612B_D47C/_D488/_D490` (file `0x0C2F_A49C/_A4A8/_A4B0`)
+points at string starts `_F90C/_F925/_F93E` — the ID strings are
+naming entries in a nearby descriptor table. Table-base pointer
+consumers (pool literals, flash-mirrored): `0x6100_2054`
+(DspEvqBlkInit-region pool), `0x6101_C050` (DspCoefEvqPostSvc pool),
+`0x6102_6054` (AssignStampInitSvc pool), `0x6107_E36C` (veneer-pool
+word, ldr-literal long-call site) — closing the earlier observation
+that these services write the slot-[0] region: they also materialize
+the table base. Plus an idm1 literal `0x0112_5244 → 0x612B_FA78`
+(table end +0x0C). BOTH granularities are wired: the ALL pass via
 slots [6]/[8] (flag1/flag0 partial application of `WriteDspProgAllImpl`)
 and the SEG path via slots [10]/[15] (+ DramIO parallels [7]/[9],
 [11]/[16]); unique-segment installs via [12]/[13]. The Impl trio's
