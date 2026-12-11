@@ -468,3 +468,52 @@ labeled `DSPSET_001..016`; `g_adDspWinBaseTab @ 0113_8184`.
   session; the 4 boot msg pools + `DspPset` record law are the entry
   points).
 - Bind size rows to window classes (one G8.3 probe).
+
+### 9.6 Name→loader trace (2026-12-12 solo run; T1)
+
+User hypothesis: tracing MFX-name references and DSP-packet-loader
+references meets a common function that links names↔packets. **Attempted;
+partially confirmed — the join is a group INDEX chain, not a pointer
+chain, and is runtime-bound.** Chain map (image-verified):
+
+- **Names side is index-addressed data, not code-referenced.** Every
+  pointer into the param-table region `0x6109_B000..0x6109_DFxx` and the
+  effect-name pool base has a containing function of **`none`** (bulk
+  scan, 32 hits: PARAMTB 6, POOLBASE 26) — i.e. the param pointer
+  tables are consumed by computed indexing (per-effect records read by
+  `base + idx*4`), not by loading a literal address, so **no code site
+  pins them**. This matches the §9.3 finding (effect names carry zero
+  literal pointers).
+- **Loader side converges on the kernel-object table.**
+  `KernelParamGateDispatch 0x6100_A960` ← 4× `UNCONDITIONAL_CALL` from
+  **`MsgEngineXfer61080b6c`** (the message-engine transfer svc; calls
+  KernelParamNudgeUp / KernelParamIdxClamp / KernelObjTabDeref /
+  ParamDataWordRead / KernelObjEnumWrap / KernelParamDialTransit /
+  KernelTabGrpStep / ParamCountShortRead).
+  `KernelObjTabDeref 0x6100_39B6` = `*(grp*4 + 0x2008_0854)` — the
+  **kernel object table lives in SRAM at runtime** (why it has no static
+  back-pointer). `KernelTabGrpStep 0x6100_AA72` bounds grp to **0..6**
+  (7 groups, stepping to groups with non-null deref + vtbl cnt>1).
+- **Common function = the `MsgEngineXfer` → `KernelParamGateDispatch` →
+  `KernelObjTabDeref(grp)` spine.** The name↔packet link is the **group
+  index** (0..6) selecting a kernel-object in the SRAM table; each object
+  v-dispatches (param count, gate fire, mode 0–8, descriptor type 0x14).
+  This is the live structure the §9.3 name registry describes and the
+  §9.3 param dispatch drives.
+
+**Honest grade:** the spine and the grp-bound 0..6 are image-verified
+(decompile + call graph). The claim "group index = the name↔packet join
+key" is **INFERRED** — the object table is built at runtime in SRAM
+(`0x2008_0854`), so which MFX name lands in which grp, and which
+segment, is set by the boot/`KernelObjCreateSvc` path that is
+`COMPUTED_CALL`-only (not statically enumerable) — **live observation**
+closes it. No patching.
+
+**Byproduct (recorded):** the §9.4 KPROG/DSPSET labels are absent from
+the working program (`App1_Main_decrypted.bin` v67): symbol scan
+KPROG=0 DSPSET=0. They live in a sibling program in the same project
+(`MC101_sys_v182` v5 / `.bak-*`). Naming pass §9.4 was applied to a
+different program; do not re-apply to v67. Loader `Impl` census names
+`DspProgSegImpl/DramIOProgAllImpl/DramIOProgSegImpl/UniqueDspProgSegmentImpl/UniqueDramIOProgSegmentPreImpl`
+are likewise **absent as function names** in v67 (only
+`WriteDspProgAllImpl` exists) — the census names predate this program.
