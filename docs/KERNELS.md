@@ -17,6 +17,37 @@ Extractor: `tools/extract_dsp_progs.py` (`WriteDspProgAllImpl` `0x0112_EAA2` + `
 | no delay · no-params | 62 |
 | delay-bank · no-params | 2 |
 
+### Packet semantics — dated amendment (2026-12-11, user-directed)
+
+Prior summaries loosely implied packet-granular installation ("boot
+installs every copy"). That is REFUTED by capacity arithmetic
+(computed 2026-12-11 from the manifest): slot-targeted entries carry
+**1,605,970 bytes** against a slot-array capacity of 19 × 1,792 =
+**34,048 bytes** — the catalog overflows the hardware **47×**, so a
+bulk install of every packet is physically impossible, and sequential
+whole-packet installs would clobber (last family wins).
+
+Adopted architecture reading: **a packet is a source catalog, not the
+unit of installation.** Each family packet carries one copy per slot
+position (family width = positions it can occupy; the 19-wide families
+map 1:1 onto the 19 slot addresses) so ANY subset of slots can take
+that family. Installation is **entry-granular per slot**: the
+slot-assignment mechanism writes the chosen family's per-slot copy
+into each assigned slot; coexisting effects occupy distinct slots and
+never collide; writing a slot's new copy IS the reassignment.
+`StackWriteDspProg` (single-entry write) is the identified mechanism
+this requires; `WriteDspProgAllImpl` (whole-packet) serves bulk jobs
+(boot/factory state — jobs not enumerated).
+Evidence grades: loader functions + two-granularity `[code]`
+(Ghidra-identified); shared slot destinations + 47× arithmetic = data;
+per-slot entry writes driving patch changes = strongly implied,
+UNTRACED (G8.3 open item 1 — selector call sequence); live observation
+of ANY install = ZERO (rig runs mc1r1 firmware; vendor-OS patch
+changes never observed). Consequence for open item 1: the probe/audit
+target is sharpened from `chan/adrs → slot → KPROG` mapping to the
+**patch-change call sequence that selects packets and issues
+entry-granular writes**.
+
 ## MFX type registry × kernel families (re-indexed to real DSP4/DSP5 `ProgListPkt` segments)
 
 **Re-derivation status (2026-12-09, `tools/wavea_rederive.py` →
