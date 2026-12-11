@@ -278,7 +278,16 @@ if the census pass is re-run.)
 
 Consequences (structural, image-verified): the kernel-management API is
 **data**, shipped inside the C1A image — the engine/patch code on the C1
-side calls these slots. BOTH granularities are wired: the ALL pass via
+side calls these slots. Proven by caller sweep (2026-12-12, all 20
+ven/thunk/getter functions created from the band): **each has exactly
+two xrefs, both being the table copies** (`0x0C2F_C9xx` flash +
+`0x612B_F9xx` RAM, slot indices match in both), **zero veneer-stub
+callers** (full 1,711-veneer scan), **zero code xrefs**. The vens exist
+solely as table exports; the static caller graph terminates at the table
+itself — in-image callers do not exist (now proven by three independent
+scans: reference-manager, veneer-target scan, raw pointer-needle scan),
+not merely unobserved. Runtime consumers are C1-side engine/patch
+program code indexing the table from RAM. BOTH granularities are wired: the ALL pass via
 slots [6]/[8] (flag1/flag0 partial application of `WriteDspProgAllImpl`)
 and the SEG path via slots [10]/[15] (+ DramIO parallels [7]/[9],
 [11]/[16]); unique-segment installs via [12]/[13]. The Impl trio's
