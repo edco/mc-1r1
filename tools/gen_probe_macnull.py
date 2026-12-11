@@ -154,9 +154,14 @@ def L_dspq(r, D, X, K, Y, C):               # DSP-grid-quantized product
     return f32(f32(dspq(r[X] * r[K]) + Y) + C)
 
 
+def L_two_product(r, D, X, K, Y, C):       # DISCOVERED ON DEVICE 2026-12-12:
+    return f32(f32(r[X] * Y) + f32(r[K] * C))   # two-product MAC: X*Y + K*C
+
+
 LAWS = {"mul_chain_rne": L_mul_chain, "mul_only": L_mul_only,
         "fma_single": L_fma, "inert": L_inert, "accumulate": L_accum,
-        "dsp_quant_product": L_dspq}
+        "dsp_quant_product": L_dspq,
+        "two_product_XY_KC": L_two_product}
 
 # ------------------------------------------------------------- stages
 # (name, base words, imm Y, imm C, D, X, K, custom regs or None)
@@ -183,6 +188,26 @@ def stages():
         st.append(("m5/fam/d%d_x%d_k%d" % (d, x, k),
                    None, IMM_Y, IMM_C, d, x, k, None))
     return st
+
+
+_DXMAP = {}
+
+
+def dx_map(table):
+    """(D,X) -> word[1] for every wc3r word: one 64K disasm sweep,
+    mapping harvested from the verified listing text (K is added
+    separately in the slot-0 data word, high nibble)."""
+    if _DXMAP:
+        return _DXMAP
+    base = words13(0x580D, 0x4978, 0x1F00, 0.0, 0.0)
+    for w1 in range(0x10000):
+        w = list(base)
+        w[1] = w1
+        m = re.match(r"mac_p1wc3r r(\d), r(\d), #0@8:32, #0@4, r\d",
+                     disasm.disassemble_insn(table, w).text)
+        if m:
+            _DXMAP.setdefault((int(m.group(1)), int(m.group(2))), w1)
+    return _DXMAP
 
 
 _DXMAP = {}

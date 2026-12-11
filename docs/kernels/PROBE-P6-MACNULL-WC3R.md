@@ -61,5 +61,5 @@ probe words carry their own nonzero values.
   m5 alias mismatch → field law is word-specific (no family
   promotion).
 - Selftest of the fit path: fake-journal simulation (mul_chain
-  generator) reproduces PASS on both gates; the fit discriminates
+  generator) reproduces PASS on both gates; the grid discriminates
   (m4/round4 kills `fma_single`; m4/round6-7 kill `dsp_quant`).

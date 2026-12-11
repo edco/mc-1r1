@@ -211,7 +211,29 @@ def journal_done(path):
     return done
 
 
+def preflight(pk):
+    """DPC4 preload canary (2026-12-12, after the macnull taint).
+    The rig law (task_G8_3, VERIFIED x2): `0a02 ff71` poisons the
+    DPC4 preload path FOR THE BOOT; console reboot does not restore;
+    a campaign run on a poisoned boot records zero-register garbage.
+    This canary is NEVER journal-skipped: it runs before any agenda
+    work and aborts (exit 4) on a poisoned boot."""
+    sd = seeds()[0]
+    pk.set_regs(sd)
+    v = _f32(pk.run_words([0x0902, 0x3C01], 0x10, 8)[3][0])
+    want = sd[0] + sd[1]
+    if abs(v - want) > 1e-9:
+        print("PREFLIGHT FAIL: DPC4 preload dead (sanity r3=%r, want %r).\n"
+              "This boot is poisoned (`0a02 ff71` rig law) - POWER-CYCLE "
+              "required.\nCampaign NOT started." % (v, want), file=sys.stderr)
+        return 4
+    print("preflight: DPC4 preload live (sanity r3 exact)")
+    return 0
+
+
 def run(pk, journal_path):
+    if preflight(pk) != 0:
+        return 4
     done = journal_done(journal_path)
     probes = [p for p in agenda() if p["id"] not in done]
     jf = open(journal_path, "a")
@@ -231,6 +253,8 @@ def run(pk, journal_path):
                     v = _f32(out[3][0])
                     if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
                         raise RuntimeError(f"sanity probe mismatch: r3={v}")
+                if p.get("regs") and p["regs"] != all_seeds[si]:
+                    pk.set_regs(all_seeds[si])   # restore group preload
             except Exception as exc:  # crash-pause: record and stop
                 jf.write(json.dumps({"id": p["id"], "status": "crash",
                                      "err": str(exc), "ts": time.time()}) + "\n")

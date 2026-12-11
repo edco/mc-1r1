@@ -906,3 +906,37 @@ then `python3 tools/gen_probe_macnull.py --report`. Verdict file:
 docs/kernels/p6_macnull_verdict.json. Refutation outcomes are
 RECORDED (inert => k1458 lane-B interpretation collapses; accumulate
 => biquad model changes; alias mismatch => no family promotion).
+
+## 16. P6-MACNULL-WC3R: the deduced op law, probed to measured/exact (2026-12-12)
+
+Design (docs/kernels/PROBE-P6-MACNULL-WC3R.md; agenda + fit:
+tools/gen_probe_macnull.py; 200 probes merged into the probe_campaign
+agenda, journal-resumable). The probe set decides every open question
+about the word `580d 4978` from section 15, and the acceptance rules
+pre-register the promotion tiers:
+
+- measured (word floor): m1 (product vs INERT vs ACCUMULATE — r4
+  preloaded sentinel), m2 (immediates inclusion), m3 (lane-A twin
+  commutativity): 12/12 seeds, ONE globally consistent law.
+- exact (family law): m4 (LSB rounding grid + 300x300 saturation)
+  and m5 ((D,X,K) field sweep incl. alias cases D==X, D==K): 12/12
+  under the SAME law, then the isa.json promotion protocol.
+
+Design notes: (1) probe words are the seg-1458 words with co-units
+rewritten as scratch stores — REQUIRED, since zero co-unit words
+decode as mac_p1wc0, a fact about the family learned during word
+construction; (2) every word is disasm-asserted at generation
+(layout claims machine-verified); (3) the vacuity problem from
+section 15 does not arise: inputs are registers + immediate words
+carried by the probe itself; (4) the fit path was smoke-tested by
+simulating a device that obeys mul_chain_rne — the grid discriminates
+the six candidate laws down to one, and both gates fire. Six
+candidate laws cover the deduced semantics: RNE chain, single-round
+FMA, product-only, inert, accumulate, DSP-grid-quantized product
+(saturating).
+
+Bench: `python3 tools/probe_campaign.py --run --port /dev/ttyACM0`
+then `python3 tools/gen_probe_macnull.py --report`. Verdict file:
+docs/kernels/p6_macnull_verdict.json. Refutation outcomes are
+RECORDED (inert => k1458 lane-B interpretation collapses; accumulate
+=> biquad model changes; alias mismatch => no family promotion).

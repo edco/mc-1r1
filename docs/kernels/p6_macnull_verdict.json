@@ -8,7 +8,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m2/c": {
@@ -19,7 +20,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m2/f": {
@@ -30,7 +32,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m2/y": {
@@ -41,7 +44,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m3/twin": {
@@ -52,7 +56,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m3/twinf": {
@@ -63,7 +68,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round0": {
@@ -74,7 +80,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round1": {
@@ -85,7 +92,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round2": {
@@ -96,7 +104,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round3": {
@@ -107,7 +116,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round4": {
@@ -118,7 +128,8 @@
     "fma_single": 0,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round5": {
@@ -129,7 +140,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 1
+    "dsp_quant_product": 1,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round6": {
@@ -140,7 +152,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 0
+    "dsp_quant_product": 0,
+    "two_product_XY_KC": 0
    }
   },
   "m4/round7": {
@@ -151,7 +164,8 @@
     "fma_single": 1,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 0
+    "dsp_quant_product": 0,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d0_x1_k3": {
@@ -162,7 +176,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d1_x3_k0": {
@@ -173,7 +188,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d2_x2_k6": {
@@ -184,7 +200,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d2_x4_k6": {
@@ -195,7 +212,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d3_x5_k7": {
@@ -206,7 +224,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d5_x0_k2": {
@@ -217,7 +236,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d5_x2_k5": {
@@ -228,7 +248,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d5_x5_k2": {
@@ -239,7 +260,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d6_x2_k7": {
@@ -250,7 +272,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   },
   "m5/fam/d7_x6_k1": {
@@ -261,7 +284,8 @@
     "fma_single": 12,
     "inert": 0,
     "accumulate": 0,
-    "dsp_quant_product": 12
+    "dsp_quant_product": 12,
+    "two_product_XY_KC": 0
    }
   }
  },
@@ -274,6 +298,7 @@
   "fma_single": "199/200",
   "inert": "0/200",
   "accumulate": "0/200",
-  "dsp_quant_product": "198/200"
+  "dsp_quant_product": "198/200",
+  "two_product_XY_KC": "0/200"
  }
 }
