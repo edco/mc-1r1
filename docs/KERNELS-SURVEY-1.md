@@ -517,3 +517,46 @@ different program; do not re-apply to v67. Loader `Impl` census names
 `DspProgSegImpl/DramIOProgAllImpl/DramIOProgSegImpl/UniqueDspProgSegmentImpl/UniqueDramIOProgSegmentPreImpl`
 are likewise **absent as function names** in v67 (only
 `WriteDspProgAllImpl` exists) — the census names predate this program.
+
+### 9.7 Engine-kernel census: where ZEN-core DSP lives (2026-12-12 solo run; T2)
+
+Question: after MFX entries link to packets, are the ZEN-core filters /
+VA waveforms "the handful of leftover DSP packets"? **Answer: the
+leftover population is large in segments but small in unique kernels,
+and the waveforms are not kernels at all — they are sampled data in
+C1C.** Numbers (image-verified over our catalog = consistency metrics):
+
+- MFX registry candidates claim **110/1,567 segments** (chan 4: 106,
+  chan 5: 4). Unclaimed: **1,457 segments, all frac 1.0, zero
+  missing_classes** (fully decodable; all 1,567 are).
+- **Placement families** (grouping = equal `words` at equal `chan`;
+  OUR grouping = consistency): **104 families**; 69 families have
+  ≥19 copies, covering 1,501 segments (95%). Grid multiplicities
+  10/19/38 (38 = two 19-grids, matching the amp-family 19-slot law;
+  amp family 1054–1072 sits in a claimed-mixed 19-grid, chan 4).
+- **25 families carry ≥1 MFX-claimed seg; 79 families (~1,390 segs)
+  are fully unclaimed** = the engine/non-MFX kernel set. Their census
+  signature classes (§4 readings, role labels INFERRED): delay+param
+  780 = FX/delay backbone (echo/chorus/reverb/comp); param-only 463 =
+  parameterized slot kernels (the simple PCM mixing/voice bulk);
+  **sfu-touching 167** = transcendental legs (pitch/log-delay, dB/
+  scale-law paths); pure-compute 58 (median **3 words** — stubs; up
+  to 403) = algebra/oscillator; mailbox/iomd/mxm ~10 = cross-DSP
+  routing/messaging.
+- **VA waveforms = sampled data, C1C SPF/MUSE tables** (image-verified
+  vendor strings): 39 `…HD` waveform names in ≥3 table clusters
+  (`0x0C42_1D9C…`, `0x0C4B_CF8C…`, `0x0C50_D65C…`): modeled classics —
+  MG/P5/CS80/Juno/OB2/TB303 **Saw/Sqr HD**, JP-8 **Pls 10/15/25/30/40/
+  45 HD**, AP/Calc **Sin HD**, DigitalSaw, Custm Saw, + Bass/Str/
+  Brass/Brass-family names. Kernel side of waveforms = the
+  pure-compute + sfu classes. C1C sample consumption (which kernel
+  reads which sample table) = OPEN.
+- Filters = the delay/param FX families (census reading); no
+  missing-delay mystery (116/301 §4 + 845 delay-touching segments in
+  the 1,567 catalog).
+
+Grade note: family counts are computed from our own segmentation
+(consistency, not understanding); role labels inherit §4's census
+(=INFERRED); the C1C waveform names are vendor bytes (image-verified).
+The "handful" intuition is right at **unique-kernel** granularity
+(79 unclaimed families) and wrong at **segment** granularity (1,457).
