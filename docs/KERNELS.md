@@ -462,6 +462,18 @@ floor (bic → measured); XB5 has no syntax.
 
 ### Canonical coverage metrics (2026-12-11, user-directed, binding on summaries)
 
+**Consistency–understanding separation law (2026-12-11, third
+overclaim of one session, binding):** consistency results may never be
+phrased as understanding/fidelity evidence. Captured phrasings (all
+same species): "coexistence understood" (goldens are model-generated =
+tautology); "95.8% of words" off the 121,002 denominator (drops the
+hardest 5,143); "observed type set closed by clean-walk + byte-identity"
+(the checks certify length-model consistency + encoding inverse, not
+class assignment). Understanding/fidelity requires EXTERNAL evidence:
+vendor checksum, hardware probes, vendor-machine arbitration. Test for
+any summary sentence: if the check's data comes from our own artifacts
+(model, listing, walker), it is consistency; phrase it as consistency.
+
 **Denominator law.** Understanding/coverage claims use the FULL catalog
 count **126,145**, never the listing count 121,002 (which silently drops
 the 5,143 size-count-only instructions in 18 stream-format segments —
