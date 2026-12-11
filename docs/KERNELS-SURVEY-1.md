@@ -560,3 +560,84 @@ Grade note: family counts are computed from our own segmentation
 (=INFERRED); the C1C waveform names are vendor bytes (image-verified).
 The "handful" intuition is right at **unique-kernel** granularity
 (79 unclaimed families) and wrong at **segment** granularity (1,457).
+
+### 9.8 The modulation-routing data region + unannotated clustering (2026-12-12 solo run; T1b/T3/T4)
+
+**(a) Name-registry record layout decoded (closes §9.3 open item).**
+The `0x6109_B000..0x6109_DFxx` "pointer tables" are one flat
+**string-pointer array (~2,920 entries, 4 B stride)** at sdram1
+`0x6109_B000+` (QSPI mirror present), preceded (immediately, `0x6109_A2D0..`)
+by **self-describing descriptor records** `[count, idx-list…, 0, self-ptr]`
+(lists of small ints `0x0..0x12`) and, below those, a **float curve table**
+(sine-shaped, `0x3F80_0000` = 1.0f terminating at `0x6109_A2CC`). Array
+content = UI-ordered **modulation source/destination names**: `SoundMode,
+Master Key Shift, Master Tune, Master Level, ScaleTune Sw, Rhythm Comp…,
+MFX CtrlAsgn1..4`, per-effect parameter runs (`Pre Amp Sw/Type/Drive/
+Master/Gain/Bass/Middle/Treble/Presence/Bright`, `Speaker Sw/Type`,
+`Mic Setting/Level`, `Chorus Rate (Hz)`, `Delay 1 Time (msec)`…), plus
+vendor system/test entries (`DT40 (IEEE)`, `DT41 (SD31)`, `IPG4, PRG4,
+ENV4, DPC5 (RAW)`, `RD-2000-TYPE`) — the data-format MFX entries our
+probe goldens use. Structure census: **95 parameter groups each terminated
+by `MFX CtrlAsgn1..4`; 95 = 4 + 91** (registry MFX type count) — per-slot
+mod-destination candidate lists (consistency arithmetic).
+**Static consumers (image-verified, functions defined):** the array feeds
+debug/format code — `FUN_6100cf00` (calls `StrFormatPkt` with
+`ModSrcValueFor%d` templates, `StrCompareWord` chains, veneer
+`0x0112_99CE`), `ModSrcValueFormatB36`, `FUN_6100c2c4` (setter + dirty-bit
+`|=2`), literal-pool loads of `SoundMode/Master Tune` entries near
+`0x6100_C1xx/C4xx`. **No literal pointer to the array base** (page
+`0x6109B0xx`: 0 owners; movw/movt pair-scan for the base: 0 sites) — the
+base is passed as a runtime argument, matching §9.6. The `ModSrc*` vendor
+function names put the vendor's own label on this world: **modulation
+routing**. The 16-byte effect-name pool (§9.3) is the effect-IDENTITY
+table; this array is the mod-ENDPOINT name table. Both are index-addressed.
+Band `0x0113_94xx..0x0113_98xx` (effect-name pointers in ITCM): a mixed
+data region (name-pointer runs + DSP-symbol strings `DSP_CUF/01:timer/
+Script 90`); my linear disassembly there was mis-synced GARBAGE and was
+**reverted** (`clearListing 0x0113_9300..0x0113_9880` → data restored).
+
+**(b) Unannotated clustering (T3, decision point).** Rebuilt the 5,143
+from raw (programs.json walk vs golden-walk stop): **exactly 5,143 across
+18 segments** (canonical number reproduced). SEG 3 = **4,811 (93.6%)**;
+family `1461–1471` = 6×35 copies; SEG 1/2 tails are data-ish (10 zero-hdr
+cells each). Tails RE-WALK with the length-field law: **5,062/5,143
+walkable** (27 zero-header pads, 5 desyncs) — the tails are instruction
+streams, not data blobs; all opcode classes are ledger-known, **1,586
+insns in class/len combos ABSENT from the ledger** (grammar-legal
+lengths never observed, e.g. `0x0e0/4, 0x060/3, 0x0f0/5, 0x3c0/9,
+0x000/1`). Verdict: **concentrated** → per-family narrowing has high
+leverage; SEG 3 (chan 6, MFX-unclaimed = engine program) is THE cluster.
+Artifact: `docs/kernels/unannotated_clusters.json`.
+
+**(c) SEG 3 tail narrowing (T4).** Disassembled the 4,802-insn tail with
+the EXISTING grammar: 3,507 decoded / 1,295 raw (73% text coverage).
+Per-`(class,len,ledger,mnemonic)` census (302 rows) →
+`docs/kernels/seg3_tail_narrow.tsv`: `raw 1,719` (no-syntax classes = the
+grammar-gap inventory), `mov 647, cond 349, addxy 340, st 306, mul 268,
+jmp 230, cmp 227, ld 205, mac_p1 152, f5 80, min 72, newton 54, max 34,
+hset 26`. `newton` (Newton-iteration) + sfu-7 = transcendental math legs;
+pure-compute profile (no param/delay/mxm window refs) matches the §9.7
+"oscillator/algebra" reading for chan-6 engine kernels (**INFERRED**).
+The `raw 1,719` list IS the per-class probe/narrowing agenda.
+
+**(d) Law status (RECORDED, not patched).** "Header word `0x0000` =
+1-word NOP pad, walk continues" is PROPOSED by (b) (27 pads, tails
+re-walk clean) — loader size-bound counts them as instructions; the
+golden walk law stops at them. 12/12-seed fit required before adoption
+(probes-v6 P6-NOP-CONT). Grades: (a) layout+consumers image-verified;
+(b,c) consistency (our artifacts); engine/modulation role-labels INFERRED.
+
+## 10. probes-v6 queue (added 2026-12-12, batched; bench-window items)
+
+1. **P6-NOP-CONT** — SEG 3 `0x0000`-pad continuation law: rig-run SEG 3
+   tail (12 seeds); if output matches NOP-continued replay, promote law
+   12/12, else RECORD. Gate: unlocks +4,811 words (3.8% of catalog).
+2. **P6-ABSENT-CL** — permissiveness of ABSENT class/len top combos
+   (`0x0e0/4, 0x060/3, 0x0f0/5, 0x3c0/9`) decode+run tests.
+3. **P6-SEG3-IDENT** — which table slots fire on patch change (G8.3 item
+   1) with SEG 3 (chan 6, 0xa000) as the observed segment.
+4. **P6-MODSRC-JOIN** — set a known mod routing (e.g. Knob1 → Pre Amp
+   Bass), observe which array index / (grp,idx) pair the kernel param
+   transport touches (ties §9.6 grp 0..6 to the mod-name array).
+5. **P6-OBJTBL** — observe SRAM `0x2008_0854` kernel-object table
+   contents at boot + on patch change (name↔packet key, §9.6).
