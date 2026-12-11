@@ -47,6 +47,15 @@ changes never observed). Consequence for open item 1: the probe/audit
 target is sharpened from `chan/adrs → slot → KPROG` mapping to the
 **patch-change call sequence that selects packets and issues
 entry-granular writes**.
+**Update (2026-12-11, Ghidra bridge):** the static half of the dispatch
+question is answered — see KERNELS-SURVEY-1 §9.1 caller graph: the
+kernel-management API ships as a 67-entry vector table inside the C1A
+image (`f:0x2FC984` / sdram1 `0x612B_F964`); the SEG install path is
+wired through slot [12] (flag-1 partial application of
+`WriteUniqueDspProgSegmentImpl`), the ALL pass has no static caller and
+no slot (unwired in v182). Open item 1 narrows to: **which table-slot
+calls fire on a patch change** — consumers load the table base by
+register, so no static xref can name them; only live observation can.
 
 ## MFX type registry × kernel families (re-indexed to real DSP4/DSP5 `ProgListPkt` segments)
 

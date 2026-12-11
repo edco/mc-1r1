@@ -209,6 +209,48 @@ pair (functional parallelism, not address identity).
 - Busy handshake: `g_abDspProgBusyWdBB0` / `g_abDramIoProgBusyWdBB1`;
   completion `DspListFlush 0x0112C4F4 (1)`.
 
+**Caller graph (2026-12-11, Ghidra REST-bridge session, structural facts
+in the unified image `App1_Main_decrypted.bin`):** the zero-xref status of
+the Impl trio resolves through a **shipped C1A vector table** — 67 u32
+thumb-tagged entries at sdram1 `0x612B_F964..0x612B_FA6C`, byte-identical
+in the QSPI1 C1A archive (block-relative `0x0C2F_C984`, QSPI1 row offset
+0 ⇒ `f:0x2FC984` per notation law #779; found by pointer-needle scan for
+the entry values). Table census (slot: entry → target):
+
+- [12] `0x0113_19AE` = **flag-1 partial application** of
+  `WriteUniqueDspProgSegmentImpl 0x0112_EFA2` — body
+  `movs r2,#1; b.w 0x0112_EFA2` (byte-decoded; the band is NOT disassembled
+  by Ghidra, decode is from raw bytes);
+  [16] `0x0113_19B5` = flag-0 variant, same target.
+- [17] `DramIOProgFlagClearKick`, [19] `FillDspProgNopImpl`,
+  [20] `FillDramIOProgNopImpl`, [21] `FillDramIONopSegImpl`,
+  [22–24] Set/DmaKick/Copy`DramIOProgSegPages`,
+  [25–31] Write/Read`DspCoef`{Float,Fixed,Raw} + `RampDspCoefFloatInterp`,
+  [33–36] `DspSymMem{Float,Fixed}Store`, `WriteMemoryRawImpl`,
+  `ReadMemoryFloatImpl`, [42,43] `ChangeDspLabelAdrs`/`ChangeDramIORWAdrs`,
+  [56–58] mute mode/counter, [59] `KernelCtlMailboxCmdVen`,
+  [60] `GetDramIOMuteCtrChanVen`, [61–66] Write/Read`IdmEdmMem`
+  {Flt,Fix,Raw}Ven.
+- Stub families in the table: getters (`ldr r0,[r0,#8]; bx lr`), flag
+  partial applications (`movs r2,#0|#1; bl.w Impl`), field-dispatch thunks
+  (`ldr r2,[r2,#4]; ldr.w r3,[r2,#0xC4|#0xCC|#0xD4]; bx r3`).
+
+Consequences (structural, image-verified): the kernel-management API is
+**data**, shipped inside the C1A image — the engine/patch code on the C1
+side calls these slots. `WriteDspProgAllImpl`/`WriteDspProgSegImpl` have
+**no static xref and no table slot**: the ALL pass is not wired in v182
+(consistent with the entry-granular per-slot install law), and the SEG
+path is wired exactly through slot [12] (`flag1 → WriteUnique…Impl →
+StackWriteDspProg`). The `0x6107_Dxxx` pool is the parallel long-call
+veneer layer: 1,711 `movw/movt/bx r12` veneers image-wide, 301 targeting
+idm1 (e.g. `0x6107_D49A → 0x0112_C77A` GetDspProgAdrs); installed by
+`Core1VecTblInit` (boot). INFERRED, not traced: the consumer call sites —
+zero direct pc-relative xrefs into the table exist; three core1 services
+store to the slot-[0] region (`DspEvqBlkInitTrio 0x6100_1FB4`,
+`AssignStampInitSvc 0x6102_5D94`, `DspCoefEvqPostSvc 0x6101_BDBC`), so
+consumers load the base via register; which patch-install path fires
+slot [12] remains G8.3 open item 1 (live observation pending).
+
 ### 9.2 Address law + the DSP window map (`g_adDspWinBaseTab @ 0113_8184`)
 
 `GetDspProgAdrs 0x0112_C77A` = `g_adDspProgBaseTab[chan] + off`
