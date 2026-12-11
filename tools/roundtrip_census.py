@@ -50,6 +50,12 @@ def classes_of(words):
 
 def main():
     table = isa.Table.load()
+    # hygiene-vs-understanding split (2026-12-12 goal refinement):
+    # also tally the listing with quarantined claims removed, i.e. the
+    # grammar standing on evidence alone; the delta is what the audit
+    # is deferring
+    table_off = isa.Table.load(quarantine="off")
+    status_off = collections.Counter()
     known = set(c for c in table.class_ids()) if hasattr(table, "class_ids") \
         else set(int(k, 16) for k in json.load(
             open(os.path.join(RPR, "asm/isa.json")))["classes"]
@@ -77,6 +83,9 @@ def main():
         for c in cls:
             cls_all[c] += 1
         text, rep = disasm.program(words, table, f"SEG{seg}")
+        text_off, _ = disasm.program(words, table_off, f"SEG{seg}")
+        for m in re.finditer(r"(\w+) (\d+)", _status_line(text_off)):
+            status_off[m.group(1)] += int(m.group(2))
         # disasm marks classes it has no syntax for as `.class 0xNNNN` +
         # `raw <words>` lines; `; status: exact n, measured n, ...` in the
         # header counts the per-instruction listing status
@@ -120,6 +129,7 @@ def main():
     json.dump({"total": total,
                "counts": {k: len(v) for k, v in census.items()},
                "status_instructions": dict(status_all),
+               "status_instructions_quarantine_off": dict(status_off),
                "status_by_class_len": {k: dict(v)
                                        for k, v in sorted(status_by_class_len.items())},
                "segments": census,
@@ -128,6 +138,7 @@ def main():
               open(OUT, "w"), indent=1)
     print("counts:", {k: len(v) for k, v in census.items()})
     print("instruction listing status:", dict(status_all))
+    print("quarantine-off (evidence-only) status:", dict(status_off))
     print("report ->", OUT)
 
 

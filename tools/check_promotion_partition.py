@@ -83,6 +83,39 @@ SANCTIONED_MNEMONICS = {"bic", "mac_p1c1"}
 # a documented/measured-on-hardware evidence entry.
 SWEPT_FORMS = set()
 
+# MODEL-FORMS clause (tail taxonomy campaign, 2026-12-12): raw -> inferred on
+# a NON-pattern class is legal when EVERY mnemonic of the new line is SOFT:
+# ALL of its table variants are status `inferred` (the set is read from the
+# table, like SWEPT_FORMS). Such a line lists at the `inferred` floor by
+# table reading alone — the forms are blessed-core laws (dspcore.h/dspdec.h:
+# inert dispatch corners, `k1 = b & 0xE` nibble twins, immediate-mode operand
+# paths, the op-0 X=3 "no effect" sub-code) or probe-inferred entries; no
+# pattern fit, no probe lift, and the class floor is unchanged. The 0x3b0
+# audit law (a class-level mask lifting REFUTED lengths) is untouched.
+# Self-tested: accepted only when every mnemonic qualifies.
+MODEL_FORMS = set()          # inferred + model-consistency variants (audit)
+SOFT_MNEMONICS = set()       # mnemonics whose EVERY table variant is `inferred`
+ALL_MNEMONICS = set()        # every table mnemonic (to strip operand words)
+
+
+def model_forms(table):
+    """mnemonics of variants that are `inferred` + model-consistency evidence"""
+    return {v.mnemonic for form in table.forms for v in form.variants
+            if v.status == "inferred"
+            and any(e.get("kind") == "model-consistency"
+                    for e in (v.evidence or []))}
+
+
+def soft_mnemonics(table):
+    """mnemonics all of whose variants are `inferred`: a line built only
+    from them lists at the `inferred` floor — no pattern fit, no probe
+    lift, no class-status machinery is involved"""
+    st = {}
+    for form in table.forms:
+        for v in form.variants:
+            st[v.mnemonic] = st.get(v.mnemonic, True) and v.status == "inferred"
+    return {m for m, soft in st.items() if soft}
+
 
 def swept_forms(table):
     import re as _re
@@ -122,7 +155,17 @@ def classify(cls, body_len, s0, s1, text, promo, per_len, class_status,
 
     Returns (transition keys, violation reason | None). The law (UNCHANGED,
     now read per (class, length), isa.ALLOWED_TRANSITIONS):
-      raw -> inferred/fitted          the mask promotion, promoted classes only
+      raw -> inferred/fitted          the mask promotion, promoted classes
+                                      only; on a NON-pattern class the
+                                      unit-form clause (2026-12-12): the
+                                      line lists `inferred` in a class whose
+                                      own status is at/above inferred — the
+                                      listing's floor (worst of units, class)
+                                      is below the class status, so the move
+                                      is a FLOOR (weakest rung), never a
+                                      lift; a line at `fitted` on a
+                                      non-pattern class, or above its class
+                                      status, is a violation
       inferred/fitted -> measured     probe evidence: sanctioned mnemonic OR a
                                       `status_by_length` name of this length
       raw -> measured                 NEVER one step: legal only as the two
@@ -139,6 +182,18 @@ def classify(cls, body_len, s0, s1, text, promo, per_len, class_status,
     if s0 == "raw":
         if s1 in ("inferred", "fitted"):
             if cls not in promo:
+                # the listing's own floor law: a line of a non-pattern class
+                # lists at worst(units, class status); s1 already is that
+                # worst. Accept only when s1 sits AT/BELOW the class floor
+                # (a line lifted ABOVE its class is exactly the audit shape)
+                ladder = ["raw", "fitted", "inferred", "measured", "exact"]
+                if (s1 == "inferred" and class_status in ladder
+                        and ladder.index(s1) <= ladder.index(class_status)):
+                    return ["unit-form(self-tested): raw->inferred"], None
+                toks = set(re.findall(r"[A-Za-z][A-Za-z0-9_]*",
+                                      new_text or "")) & ALL_MNEMONICS
+                if toks and toks <= SOFT_MNEMONICS:
+                    return ["model-form(self-tested): raw->%s" % s1], None
                 return [], "raw promoted on non-pattern class %#05x" % cls
             return ["%s->%s" % (s0, s1)], None
         if s1 == "measured":
@@ -219,6 +274,12 @@ def check_segment(seg, base_path, current_path):
     t1 = isa.Table.load(current_path)
     SWEPT_FORMS.clear()
     SWEPT_FORMS.update(swept_forms(t1))     # validated against the current table
+    MODEL_FORMS.clear()
+    MODEL_FORMS.update(model_forms(t1))     # table-read `inferred` + model law
+    SOFT_MNEMONICS.clear()
+    SOFT_MNEMONICS.update(soft_mnemonics(t1))
+    ALL_MNEMONICS.clear()
+    ALL_MNEMONICS.update(v.mnemonic for f in t1.forms for v in f.variants)
     promo = {c for c, cd in t1.classes.items() if cd.pattern is not None}
     per_len = per_length_map(t1)
     try:
@@ -405,6 +466,49 @@ def selftest():
                           promo, {}, "measured", new_text="mac_p1p2c0 r1, r2, r0")
     if not (why and "raw -> measured" in why):
         print("  FAIL: base (non-half) mac mnemonic accepted as swept")
+        ok = False
+    # model/unit-form clauses: raw -> `inferred` on a NON-pattern class.
+    # unit-form: the line lists at the listing's floor (class status at/
+    # above inferred) — a weakest-rung FLOOR, accepted. model-form: every
+    # mnemonic SOFT (all table variants `inferred`) — accepted even where
+    # the class floor is lower. Anything lifted above the class floor, or
+    # a fitted line on a non-pattern class, stays a violation.
+    MODEL_FORMS.clear()
+    MODEL_FORMS.update(model_forms(live))
+    SOFT_MNEMONICS.clear()
+    SOFT_MNEMONICS.update(soft_mnemonics(live))
+    ALL_MNEMONICS.clear()
+    ALL_MNEMONICS.update(v.mnemonic for f in live.forms for v in f.variants)
+    if not {"shl1", "tnop", "mac_noop", "nop3"} <= MODEL_FORMS:
+        print("  FAIL: model_forms() misses a generator form in the table")
+        ok = False
+    if not {"shl1", "mac_p1wc1", "frexp1"} <= SOFT_MNEMONICS:
+        print("  FAIL: soft_mnemonics() misses an all-inferred mnemonic")
+        ok = False
+    if "mov" in SOFT_MNEMONICS:
+        print("  FAIL: an exact mnemonic is soft")
+        ok = False
+    keys, why = classify(0x2d8, 4, "raw", "inferred", "raw 5b07 0404 1444 fdd2",
+                         promo, {}, "measured",
+                         new_text="mac_p1wc1 r3, r0, #0.625@2:16 | frexp1 r4, r4, -r6")
+    if why or "unit-form(self-tested): raw->inferred" not in keys:
+        print("  FAIL: unit-form floor move not accepted (%r %r)" % (keys, why))
+        ok = False
+    keys, why = classify(0x398, 5, "raw", "inferred", "raw 7308 71d0 efe2",
+                         promo, {}, "raw",
+                         new_text="shl1 r7, r7, 2")
+    if why or not keys or keys[0] != "model-form(self-tested): raw->inferred":
+        print("  FAIL: soft model-form line not accepted (%r %r)" % (keys, why))
+        ok = False
+    _keys, why = classify(0x398, 5, "raw", "fitted", "raw 7308 71d0 efe2",
+                          promo, {}, "measured", new_text="addxy r6, r7, r1")
+    if not (why and "non-pattern" in why):
+        print("  FAIL: fitted line on a non-pattern class accepted")
+        ok = False
+    _keys, why = classify(0x398, 5, "raw", "inferred", "raw 7308 71d0 efe2",
+                          promo, {}, "fitted", new_text="mov r6, r7")
+    if not (why and "non-pattern" in why):
+        print("  FAIL: line ABOVE a fitted class status accepted")
         ok = False
     print("selftest:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

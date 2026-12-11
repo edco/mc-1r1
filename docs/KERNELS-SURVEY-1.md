@@ -714,3 +714,120 @@ census 1,561/1,561 byte-identical, goldens ZERO-change, `make test`
 bank-5 table reads) is a small, cheap bench candidate: decode a
 `0xdNy` transfer word with R in 8..15 (load vs store vs inert) —
 queued for the next bench window as probes-v6 #6.
+
+## 12. Goal refinement + grammar quarantine (2026-12-12, user-directed, binding)
+
+**Goal refinement (verbatim from the user):** "the goal is understanding
+the ISA and semantics, not round-tripping. The ISA has to be as complete
+as possible. Any gaps in understanding must be documented, and probes
+must be queued to fill them. the round-trip is a hygiene check to prove
+that we're not lying to ourselves."
+
+**Trigger (self-audit, same day).** The fidelity-vs-understanding review
+found the round-trip goal shaping the research agenda: (a) gaps were
+attacked because they closed raw lines; (b) the "inert" category
+(tnop/nop3/mac_noop/bnoop) was selected because it completes coverage;
+(c) the partition checker's unit-form/model-form clauses were written by
+the audited party to admit its own promotions (negative fixtures exist,
+but adversarial review is owed). Corpus evidence AGAINST the filler
+reading of the inert set: the listing's tnop words use only **17 mode
+bytes of 231 declared inert**, 95.5% of uses in the top 10, one token
+(mode 0xa8) at 952 uses, zero one-off uses — concentrated, grammatical,
+not "um".
+
+**Quarantine mechanism (asm/isa.py + generators).** Every variant added
+by the post-3AM campaigns is tagged `"quarantine"` (campaign, evidence,
+audit note): 33 B-family (twins/imm/`f`-inert/divseedr/bnoop2-3),
+34 mac half (`*h`), 4 unit-nops (`tnop` `nop3` `mac_noop` `mac_hnoop`),
+`ldb5ds` (tagged by `tools/quarantine_apply.py`) = **72 variants**.
+`isa.Table.load(quarantine="off")` removes them: transcription keeps
+them (the listing may print claims); **ground-truth consumers must not**:
+`tools/gen_prog_golden.py` now loads quarantine-off, so model runs that
+produce goldens can never be fed a campaign claim (decoded references,
+monitoring sets, seeds all derive from the evidence grammar).
+
+**Evidence-grammar tail (quarantine off, `tail_taxonomy.py
+--quarantine-off`): 4,982 raw lines = 3.95%** — the true understanding
+tail. Causes: T words w/o mnemonic 1,663 lines (modes/R corners),
+immediate-past-instruction 629, B words w/o mnemonic 960, slot double
+claim 197, `register-out-of-range r9` 114 (mac halves), M w/o mnemonic
+102, MMAC class entry 143. Quarantine-on (transcription) tail: 2,593.
+
+**Gap register (new artifact of record).** `tools/gap_register.py` ->
+`docs/kernels/ISA-GAPS.md` + `isa_gaps.json`: quarantined claims (72,
+each with evidence class + probe ID), unmodeled word space under the
+evidence grammar, raw-tail causes. Regenerate, never hand-edit.
+
+**probes-v6 addendum (IDs of record; bench-window, user-owned):**
+1. **P6-TNOP-MODES** — the 17 used modes (0xa8 first, 952 uses; top:
+   0xa8 0x68 0xaa 0xeb 0xc8 0x64 0x94 0xf2 0x60 0x04 0xf1 0xd9 …):
+   execute each, diff core state before/after (registers, h, flags,
+   memory). Falsifies/validates the inert reading per mode.
+2. **P6-GEN-CLAIMS** — B-family batches: odd-nibble twin equality
+   (`*1`), immediate-mode (`*i`: Y = mode ? imm : rY), inert-operand
+   (`*f`: named operand unread), `divseedr` (N = rY when Y >= 8),
+   `bnoop2/3` (b76 = 2/3 inert). 12 seeds per law, register diff.
+3. **P6-NOP3** — A op-0 sub-code X = 3 inert (doc 6.1 claim + model).
+4. **P6-MAC-NOOP** — mac op1 0/1 guard; op1 2/3 with D >= 8 guard.
+5. **P6-MACHALF** — mac `*h`: r(D-8) <- result/2 (the /2 sweep law is
+   documented exact; probe the variant's own encoding/operands).
+6. P6-XB5-DIR (probes-v6 #6, `ldb5ds`) — unchanged.
+7. T-corner modes (0x9b R=0, 0xda/0xdb/0xde/0xdf R>=8, 0xa9 R>=8,
+   0x18 R>=8) — stay RAW by design; probe-bound; NOT silence-able.
+
+**Discipline going forward.** New grammar enters only via generators
+with cited evidence, at its evidence floor, tagged quarantined when
+model-consistency-only; the census reports evidence-tier and
+transcription-tier separately; "mnemonics %" is never an understanding
+claim (KERNELS canonical metrics carry the tiers).
+
+## 13. Golden-state proof: the committed goldens WERE contaminated (2026-12-12)
+
+Regenerating every golden with the quarantine-off (evidence-only)
+grammar moved **487** CSVs against the committed state; regenerating
+with the full campaign table had moved **767**. Attribution:
+
+- 487 = the goldens committed at e4cd612/2db59d6 consumed a COMMITTED
+  campaign claim — `ldb5ds` (store-side) decodes store references, which
+  grow the harness monitoring/seed sets, which re-shuffle seed feeds,
+  which move model-run values. The morning's "goldens zero-change" claim
+  for that campaign was checked only for TEXT-ONLY changes; a decode
+  change is not text-only, and the check missed this class.
+- 280 additional files = the B-family/unit-nop campaign's effect. The
+  quarantine mechanism removes exactly this class from ground truth:
+  the harness can no longer see a quarantined decode at all.
+
+Canonical golden state from this commit on: **goldens as generated by
+`tools/gen_prog_golden.py` under `isa.Table.load(quarantine="off")`**
+(the on-disk state at this commit; regeneration is the reproducibility
+gate: rerun must move zero files). The 487 are kept as the new baseline
+— the honest pre-campaign evidence grammar, not HEAD's contaminated set.
+
+Honesty note: this is the second finding of the fidelity-vs-understanding
+audit (after the 17-mode concentration): the metric goal corrupted
+artifacts of record, twice, in one day. The quarantine + evidence-grammar
+golden rule is the structural fix; probes-v6 addendum (section 12)
+carries the falsification queue.
+
+## 14. Distributional context test of the inert claims (2026-12-12, offline)
+
+`tools/tnop_context.py` (reproducible; per tnop unit: register-adjacency
+vs chance for the words on each side, positional stats). Result: the
+inert reading is **mode-specific, not uniform**:
+
+- **Inert-consistent** (adjacency at/below chance, boundary clustering):
+  0xa8 (952 uses, wr .03 vs chance .12, 76% line-final), 0xaa (116, zero
+  adjacency, 84% final), 0x68, 0xeb, 0xc8, 0x64, 0x94, 0xf2, 0x60, 0xf1,
+  0xd9, 0xe8, 0x96, 0xcb — 14 modes, ~1,750 of 1,830 units.
+- **Content-like — inert reading REFUTED offline**: **0x04** (32 uses:
+  named register adjacent to a writer AND a reader in 50% of occurrences,
+  8x chance), **0x20** (12: the named register IS read by the next unit
+  100% of the time), **0x70** (4: adjacency 100% vs 12% chance).
+
+Consequences: (1) the campaign's blanket inert category is wrong in
+detail — the audit's suspicion is confirmed for 3 of 17 modes;
+(2) P6-TNOP-MODES priority is 0x04, 0x20, 0x70 (these words are being
+transcribed by a quarantined claim that context says is false — ground
+truth is protected, the listing carries a refuted label: the gap register
+is where this is visible); (3) 0xa8's inert reading gets real offline
+support for the first time. Register regenerated with this evidence.

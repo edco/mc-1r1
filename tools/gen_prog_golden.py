@@ -22,7 +22,12 @@ sys.path.insert(0, EMU + "/re")
 sys.path.insert(0, RPR + "/asm")
 import dspref, disasm, isa, dspnum, chain, dspcomp
 
-TABLE = isa.Table.load()
+# Ground-truth consumer (2026-12-12 goal refinement: understanding, not
+# round-trip): quarantined variants are EXCLUDED. The model runs recorded
+# in dsp-model/golden may only see the grammar standing on evidence; a
+# campaign claim can never feed the harness (decoded slot references,
+# monitoring sets, seeds) that produces the goldens.
+TABLE = isa.Table.load(quarantine="off")
 SDRAM = "/home/ecoffey/dev/reverse-engineering/mc101/mc-101-re/vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin"
 PROGRAMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "dsp-model", "kernels", "programs.json")

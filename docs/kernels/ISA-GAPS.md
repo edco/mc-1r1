@@ -1,0 +1,160 @@
+# ISA gap register (auto-generated: tools/gap_register.py)
+
+Goal: understanding the ISA and semantics. Round-trip byte-identity
+is the hygiene gate. Every gap below has a probe of record; none
+may be closed by declaring words inert.
+
+## 1. Quarantined claims (transcription permitted, semantics under audit)
+
+### family `alu_a` — 1 variants
+- `nop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-NOP3 (op-0 sub-code 3 inert)`
+
+### family `alu_b` — 33 variants
+- `bnoop2`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `bnoop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `and1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `andi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `and1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `andn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `andni`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `andn1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `or1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `ori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `or1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `orn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `orni`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `orn1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xor1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xor1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xnor1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xnori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `xnor1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absxi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absxf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absxif`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absyi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absyf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `absyif`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `divseedr`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `divseedf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `divseedrf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `shl1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `shr1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `shrn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `frexp1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+
+### family `mac` — 36 variants
+- `mac_p1wh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc0h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc1h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc3h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc0h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc1h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc3h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c0h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c0yh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c1h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c3h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c0h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c0yh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c1h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c3h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc1rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc2rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1wc3rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc1rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc2rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wc3rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c1rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c2rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2c3rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c1rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c2rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_p1p2wp2c3rh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+- `mac_noop`: model-consistency / template extension; no rig probe of this claim → probe `P6-MAC-NOOP (op1 0/1 guard)`
+- `mac_hnoop`: model-consistency / template extension; no rig probe of this claim → probe `P6-MAC-NOOP (op1 2/3, D >= 8 guard)`
+
+### family `transfer` — 2 variants
+- `ldb5ds`: dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6) → probe `P6-XB5-DIR (probes-v6 #6: store-side direction)`
+- `tnop`: model-consistency / template extension; no rig probe of this claim → probe `P6-TNOP-MODES (17 modes in corpus use). Context evidence (tools/tnop_context.py, 2026-12-12): 0xa8 (952 uses) and 12 others show register-adjacency AT or BELOW chance and boundary clustering — inert-consistent; 0x04 (32: wr/rd adjacency 8x chance), 0x20 (12: rd 100%), 0x70 (4: wr 100%) are CONTENT-LIKE — inert reading refuted offline, probe FIRST (12 seeds, state diff).`
+
+## 2. Unmodeled word space (evidence-only grammar)
+
+| letter | words with no mnemonic | top clusters |
+|---|---|---|
+| A | 512 | 0x0:64, 0x2:64, 0x4:64, 0x6:64, 0x8:64 |
+| B | 33216 | 0x0:1792, 0x2:1792, 0x4:1792, 0x6:1792, 0x8:1792 |
+| M | 16384 | 0x0:1024, 0x2:1024, 0x4:1024, 0x6:1024, 0x8:1024 |
+| T | 61824 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
+
+## 3. Raw-tail causes (evidence grammar)
+
+- 797 — decode: body word 3 (T) has no mnemonic
+- 629 — decode: an immediate reads past the last word of the instruction
+- 439 — decode: body word 2 (B) has no mnemonic
+- 419 — decode: body word 1 (B) has no mnemonic
+- 305 — decode: body word 2 (T) has no mnemonic
+- 249 — decode: body word 4 (T) has no mnemonic
+- 192 — decode: body word 1 (T) has no mnemonic
+- 138 — decode: slot 0 is claimed twice
+- 120 — decode: body word 5 (T) has no mnemonic
+- 114 — assemble-error: register-out-of-range r9
+- 102 — decode: body word 3 (B) has no mnemonic
+- 102 — decode: body word 1 (M) has no mnemonic
+- 95 — assemble-error: no class in the table holds these units (MMAC)
+- 94 — decode: body word 2 (M) has no mnemonic
+- 87 — assemble-error: register-out-of-range r8
+- 77 — word-diff slots [1, 2]
+- 76 — assemble-error: register-out-of-range r12
+- 71 — decode: body word 2 (A) has no mnemonic
+- 69 — assemble-error: register-out-of-range r14
+- 59 — decode: slot 1 is claimed twice
+- 58 — word-diff slots [2]
+- 55 — assemble-error: register-out-of-range r15
+- 40 — decode: class 0x178 cannot hold 3 body words
+- 40 — decode: class 0x1e0 cannot hold 4 body words
+- 39 — decode: class 0x4a8 cannot hold 11 body words
+- 38 — assemble-error: no class in the table holds these units (AACCTTT)
+- 38 — assemble-error: register-out-of-range r11
+- 32 — word-diff slots [4]
+- 31 — word-diff slots [1]
+- 31 — decode: body word 5 (A) has no mnemonic
+- 25 — decode: body word 6 (T) has no mnemonic
+- 24 — word-diff slots [3]
+- 23 — assemble-error: slot 4 is outside the array (4 words)
+- 20 — word-diff slots [5]
+- 20 — decode: body word 4 (A) has no mnemonic
+- 20 — decode: body word 1 (A) has no mnemonic
+- 19 — decode: transfer 1fe6 addresses slot 3, the array has 3
+- 19 — decode: body word 4 (B) has no mnemonic
+- 19 — decode: body word 5 (M) has no mnemonic
+- 19 — assemble-error: no class in the table holds these units (AAAACT)
+- 19 — decode: class 0x4a8 cannot hold 13 body words
+- 18 — decode: class 0x178 cannot hold 4 body words
+- 17 — assemble-error: register-out-of-range r13
+- 14 — decode: body word 3 (A) has no mnemonic
+- 13 — assemble-error: no class in the table holds these units (AACTTTTT)
+- 10 — word-diff slots []
+- 10 — decode: class 0x178 cannot hold 5 body words
+- 8 — assemble-error: no class in the table holds these units (MMCTTTT)
+- 7 — word-diff slots [3, 4]
+- 4 — word-diff slots [2, 3]
+- 4 — decode: class 0x6d4 cannot hold 8 body words
+- 2 — assemble-error: an immediate runs past the slot array (2 words)
+- 2 — decode: jump 0090 names slot 0, the array has 0
+- 2 — decode: class 0x1e0 cannot hold 3 body words
+- 2 — decode: slot 2 is claimed twice
+- 1 — decode: transfer 9fe4 addresses slot 2, the array has 0
+- 1 — assemble-error: no class in the table holds these units (AAAAACCCT)
+- 1 — assemble-error: no class in the table holds these units (AAAATT)
+- 1 — decode: body word 7 (T) has no mnemonic
+- 1 — decode: class 0x1e0 cannot hold 6 body words
+- 1 — assemble-error: no class in the table holds these units (AACTT)

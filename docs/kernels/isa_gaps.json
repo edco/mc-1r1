@@ -1,0 +1,589 @@
+{
+ "quarantined_variants": {
+  "alu_a": [
+   {
+    "mnemonic": "nop3",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-NOP3 (op-0 sub-code 3 inert)"
+   }
+  ],
+  "alu_b": [
+   {
+    "mnemonic": "bnoop2",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "bnoop3",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "and1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "andi",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "and1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "andn1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "andni",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "andn1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "or1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "ori",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "or1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "orn1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "orni",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "orn1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xor1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xori",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xor1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xnor1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xnori",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "xnor1i",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absxi",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absxf",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absxif",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absyi",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absyf",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "absyif",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "divseedr",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "divseedf",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "divseedrf",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "shl1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "shr1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "shrn1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "frexp1",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   }
+  ],
+  "mac": [
+   {
+    "mnemonic": "mac_p1wh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc0h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc1h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc3h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc0h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc1h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc3h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c0h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c0yh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c1h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c3h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c0h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c0yh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c1h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c2h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c3h",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc1rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc2rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1wc3rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc1rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc2rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wc3rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c1rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c2rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2c3rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c1rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c2rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_p1p2wp2c3rh",
+    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
+    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
+   },
+   {
+    "mnemonic": "mac_noop",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-MAC-NOOP (op1 0/1 guard)"
+   },
+   {
+    "mnemonic": "mac_hnoop",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-MAC-NOOP (op1 2/3, D >= 8 guard)"
+   }
+  ],
+  "transfer": [
+   {
+    "mnemonic": "ldb5ds",
+    "evidence": "dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6)",
+    "probe": "P6-XB5-DIR (probes-v6 #6: store-side direction)"
+   },
+   {
+    "mnemonic": "tnop",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-TNOP-MODES (17 modes in corpus use). Context evidence (tools/tnop_context.py, 2026-12-12): 0xa8 (952 uses) and 12 others show register-adjacency AT or BELOW chance and boundary clustering \u2014 inert-consistent; 0x04 (32: wr/rd adjacency 8x chance), 0x20 (12: rd 100%), 0x70 (4: wr 100%) are CONTENT-LIKE \u2014 inert reading refuted offline, probe FIRST (12 seeds, state diff)."
+   }
+  ]
+ },
+ "unmodeled_word_space_evidence_grammar": {
+  "A": {
+   "unmodeled_words": 512,
+   "clusters": [
+    [
+     0,
+     64
+    ],
+    [
+     2,
+     64
+    ],
+    [
+     4,
+     64
+    ],
+    [
+     6,
+     64
+    ],
+    [
+     8,
+     64
+    ],
+    [
+     10,
+     64
+    ],
+    [
+     12,
+     64
+    ],
+    [
+     14,
+     64
+    ]
+   ]
+  },
+  "B": {
+   "unmodeled_words": 33216,
+   "clusters": [
+    [
+     0,
+     1792
+    ],
+    [
+     2,
+     1792
+    ],
+    [
+     4,
+     1792
+    ],
+    [
+     6,
+     1792
+    ],
+    [
+     8,
+     1792
+    ],
+    [
+     10,
+     1792
+    ],
+    [
+     12,
+     1792
+    ],
+    [
+     14,
+     1792
+    ]
+   ]
+  },
+  "M": {
+   "unmodeled_words": 16384,
+   "clusters": [
+    [
+     0,
+     1024
+    ],
+    [
+     2,
+     1024
+    ],
+    [
+     4,
+     1024
+    ],
+    [
+     6,
+     1024
+    ],
+    [
+     8,
+     1024
+    ],
+    [
+     10,
+     1024
+    ],
+    [
+     12,
+     1024
+    ],
+    [
+     14,
+     1024
+    ]
+   ]
+  },
+  "T": {
+   "unmodeled_words": 61824,
+   "clusters": [
+    [
+     0,
+     256
+    ],
+    [
+     1,
+     256
+    ],
+    [
+     2,
+     256
+    ],
+    [
+     3,
+     256
+    ],
+    [
+     4,
+     256
+    ],
+    [
+     5,
+     256
+    ],
+    [
+     6,
+     256
+    ],
+    [
+     7,
+     256
+    ]
+   ]
+  }
+ },
+ "raw_tail_evidence_grammar": {
+  "probed_raw_insns": 4982,
+  "grammar": "quarantine-off",
+  "causes": {
+   "decode: body word 3 (T) has no mnemonic": 797,
+   "decode: an immediate reads past the last word of the instruction": 629,
+   "decode: body word 2 (B) has no mnemonic": 439,
+   "decode: body word 1 (B) has no mnemonic": 419,
+   "decode: body word 2 (T) has no mnemonic": 305,
+   "decode: body word 4 (T) has no mnemonic": 249,
+   "decode: body word 1 (T) has no mnemonic": 192,
+   "decode: slot 0 is claimed twice": 138,
+   "decode: body word 5 (T) has no mnemonic": 120,
+   "assemble-error: register-out-of-range r9": 114,
+   "decode: body word 3 (B) has no mnemonic": 102,
+   "decode: body word 1 (M) has no mnemonic": 102,
+   "assemble-error: no class in the table holds these units (MMAC)": 95,
+   "decode: body word 2 (M) has no mnemonic": 94,
+   "assemble-error: register-out-of-range r8": 87,
+   "word-diff slots [1, 2]": 77,
+   "assemble-error: register-out-of-range r12": 76,
+   "decode: body word 2 (A) has no mnemonic": 71,
+   "assemble-error: register-out-of-range r14": 69,
+   "decode: slot 1 is claimed twice": 59,
+   "word-diff slots [2]": 58,
+   "assemble-error: register-out-of-range r15": 55,
+   "decode: class 0x178 cannot hold 3 body words": 40,
+   "decode: class 0x1e0 cannot hold 4 body words": 40,
+   "decode: class 0x4a8 cannot hold 11 body words": 39,
+   "assemble-error: no class in the table holds these units (AACCTTT)": 38,
+   "assemble-error: register-out-of-range r11": 38,
+   "word-diff slots [4]": 32,
+   "word-diff slots [1]": 31,
+   "decode: body word 5 (A) has no mnemonic": 31,
+   "decode: body word 6 (T) has no mnemonic": 25,
+   "word-diff slots [3]": 24,
+   "assemble-error: slot 4 is outside the array (4 words)": 23,
+   "word-diff slots [5]": 20,
+   "decode: body word 4 (A) has no mnemonic": 20,
+   "decode: body word 1 (A) has no mnemonic": 20,
+   "decode: transfer 1fe6 addresses slot 3, the array has 3": 19,
+   "decode: body word 4 (B) has no mnemonic": 19,
+   "decode: body word 5 (M) has no mnemonic": 19,
+   "assemble-error: no class in the table holds these units (AAAACT)": 19,
+   "decode: class 0x4a8 cannot hold 13 body words": 19,
+   "decode: class 0x178 cannot hold 4 body words": 18,
+   "assemble-error: register-out-of-range r13": 17,
+   "decode: body word 3 (A) has no mnemonic": 14,
+   "assemble-error: no class in the table holds these units (AACTTTTT)": 13,
+   "word-diff slots []": 10,
+   "decode: class 0x178 cannot hold 5 body words": 10,
+   "assemble-error: no class in the table holds these units (MMCTTTT)": 8,
+   "word-diff slots [3, 4]": 7,
+   "word-diff slots [2, 3]": 4,
+   "decode: class 0x6d4 cannot hold 8 body words": 4,
+   "assemble-error: an immediate runs past the slot array (2 words)": 2,
+   "decode: jump 0090 names slot 0, the array has 0": 2,
+   "decode: class 0x1e0 cannot hold 3 body words": 2,
+   "decode: slot 2 is claimed twice": 2,
+   "decode: transfer 9fe4 addresses slot 2, the array has 0": 1,
+   "assemble-error: no class in the table holds these units (AAAAACCCT)": 1,
+   "assemble-error: no class in the table holds these units (AAAATT)": 1,
+   "decode: body word 7 (T) has no mnemonic": 1,
+   "decode: class 0x1e0 cannot hold 6 body words": 1,
+   "assemble-error: no class in the table holds these units (AACTT)": 1
+  }
+ }
+}

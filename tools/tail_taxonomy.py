@@ -47,7 +47,8 @@ def normalize(msg):
 
 
 def main():
-    table = isa.Table.load()
+    qoff = "--quarantine-off" in sys.argv
+    table = isa.Table.load(quarantine="off" if qoff else "keep")
     reasons = collections.Counter()
     per_class = collections.defaultdict(collections.Counter)
     example = {}
@@ -59,13 +60,14 @@ def main():
             if len(ins) == 1:
                 continue      # program() lists 1-word units as exact no-ops
             # the census's per-line status, mirrored (disasm.program loop):
+            # the listing's gate is the PINNED one (program() knows the class;
+            # `assembles_to` without pin is the stricter listing-identity
+            # check, not a status cause), so probe the pin form
             dec = disasm.disassemble_insn(table, ins)
-            if dec.status != "raw":
-                if disasm.assembles_to(table, dec.text, ins, dec.free,
-                                       slots=dec.slots) or \
-                   disasm.assembles_to(table, dec.text, ins, dec.free,
-                                       pin=ins[0] >> 5, slots=dec.slots):
-                    continue        # the line lists decoded: not in the tail
+            if dec.status != "raw" and disasm.assembles_to(
+                    table, dec.text, ins, dec.free, pin=ins[0] >> 5,
+                    slots=dec.slots):
+                continue        # the line lists decoded: not in the tail
             n_raw += 1
             if dec.status == "raw":
                 r = "decode: " + normalize(dec.reason or "?")
@@ -94,7 +96,7 @@ def main():
     report = {r: {"count": n, "classes": dict(per_class[r].most_common(6)),
                  "example_seg": example[r][0], "example_words": example[r][1]}
               for r, n in reasons.most_common()}
-    json.dump({"n_raw": n_raw, "reasons": report}, open(OUT, "w"), indent=1)
+    json.dump({"n_raw": n_raw, "grammar": "quarantine-off" if qoff else "full", "reasons": report}, open(OUT, "w"), indent=1)
     print("raw insns probed:", n_raw)
     for r, n in reasons.most_common(25):
         print("%6d  %s" % (n, r[:100]))

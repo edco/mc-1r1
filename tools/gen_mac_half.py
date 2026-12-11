@@ -59,6 +59,14 @@ def half_variant(v):
     h["fields"]["D"] = {"from": "D", "add": 8,
                        "$doc": "spec 5.4: D = 8 + d, result/2 (product bus)"}
     h["result"] = "%s; D >= 8: r(D-8) <- result / 2" % v.get("result", "")
+    h["quarantine"] = {
+        "campaign": "2026-12-12 raw-tail closure campaigns",
+        "evidence": "documented exact /2 sweep (2026-10-29) of the "
+                    "D >= 8 law; the variant itself unprobed",
+        "audit": "quarantined 2026-12-12: transcription only; "
+                 "ground-truth consumers load with "
+                 "Table.load(quarantine='off')",
+    }
     h["evidence"] = list(v.get("evidence", [])) + [{"kind": "documented",
                                                     "tag": DOC}]
     return h
