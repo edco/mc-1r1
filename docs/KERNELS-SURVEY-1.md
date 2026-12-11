@@ -306,7 +306,31 @@ consumers (pool literals, flash-mirrored): `0x6100_2054`
 word, ldr-literal long-call site) — closing the earlier observation
 that these services write the slot-[0] region: they also materialize
 the table base. Plus an idm1 literal `0x0112_5244 → 0x612B_FA78`
-(table end +0x0C). BOTH granularities are wired: the ALL pass via
+(table end +0x0C).
+
+**Consumer trace + vtbl-family discovery (2026-12-12, follow-up):** the
+pool-literal sites resolve (reference-manager) to exactly one load each:
+`0x6100_1FB8 ldr r5` (DspEvqBlkInit trio), `0x6101_BDC0 ldr r4`
+(DspCoefEvqPostSvc), `0x6102_5DA0 ldr r7` (AssignStampInitSvc) — forward
+scan shows these use the base ONLY for slot-[0] region stores: **no
+indexed `ldr`+`blx` call sites exist statically** (consistent with the
+closed caller graph). `0x6107_E36C` = unreferenced word. The idm1 site
+`0x0112_504E ldr r2,[0x0112_5244]` is inside census function
+**`LaneObjFactoryA 0x0112_4F82`** (lane-obj factory, kind codes
+0x71–0x79): it stores the loaded pointer as the object **vtbl** at
+`ctx[0x20]`. Decoding what it points to: the region after the 67-entry
+API table is a **series of zero-terminated vtbl blocks**, each preceded
+by a back-pointer into the descriptor block at `0x612B_AE7C..`:
+`0x612B_FA70=0` (terminates API table), `0x612B_FA74=0x612BAE88`
+(descriptor), then methods `0x0112_5945/594D, 0x0113_2567/63/65/67/69/6D,
+0x0112_597B, 0x0113_364B` (vtbl #1 — the lane-obj vtbl LaneObjFactoryA
+installs), `0` terminator, `0x612B_AEB8` descriptor, methods
+`0x0112_8EDD/EDF…` (vtbl #2)… **Structural reading:** the loader API
+table is vtbl-block #0 of the **C1A object-model table** — ID strings +
+descriptor words + method vectors into idm1; engine objects
+(`ctx[0x20]`) v-dispatch through these blocks, and block-0 slot calls
+are made by code reaching the base via descriptor chains, not static
+xrefs. BOTH granularities are wired: the ALL pass via
 slots [6]/[8] (flag1/flag0 partial application of `WriteDspProgAllImpl`)
 and the SEG path via slots [10]/[15] (+ DramIO parallels [7]/[9],
 [11]/[16]); unique-segment installs via [12]/[13]. The Impl trio's
