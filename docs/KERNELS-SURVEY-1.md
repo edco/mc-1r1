@@ -250,8 +250,16 @@ the entry values). Table census (slot: entry → target):
   {Flt,Fix,Raw}Ven.
 - Stub families in the table: getters (`ldr r0,[r0,#8|#0x10]; bx lr`),
   field-dispatch/vtbl thunks (`ldr r2,[r0,#0]; ldr.w r3,[r2,#0xC4|#0xCC|
-  #0xD4|#0xDC]; movs r2,#0; bx r3`), arg-shuffle wrappers
-  (e.g. [32] `mov r2,r1; ldr r1,[r0,#8]; mov r0,r2; … → RampDspCoefFloat…`).
+  #0xD4|#0xDC]; movs r2,#0; bx r3`). Slot [32] `0x0112_FC B2`
+  (`ParseDspSymWordAdrsVen`, corrected 2026-12-12): arg-shuffle
+  `mov r2,r1; ldr r1,[r0,#8]; mov r0,r2; b.w ParseDspSymWordAdrs
+  0x0112_E7BC` — a **tail-jump wrapper of `ParseDspSymWordAdrs`**, not
+  a ramp-coef call (the initial census guessed the adjacent
+  `RampDspCoefFloatInterp`; the decoded `b.w` target refutes it).
+  Companion ven stubs functioned in the same pass: [2]
+  `DspFlagOrStoreVen 0x0112_EA10` (`mov r0,r1; b.w DspFlagOrStore
+  0x0112_C2F6`), [3] `GlueTo112c304Ven _EA16`, [18] `GlueTo112c358Ven
+  0x0112_F2F6`. Project state: App1 v67 (commits `1ad8b53`, `8f95e91`).
 
 **Band-decode root cause (2026-12-11, follow-up session):** the stub band
 `0x0113_19B4..0x0113_19D3` (and `0x0112_EA10`, `0x0112_F2F6`,
