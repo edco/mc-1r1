@@ -224,7 +224,19 @@ the entry values). Table census (slot: entry → target):
   [11] flag1, [16] flag0 → `WriteDramIOProgSegImpl 0x0112_EDE6`;
   [12] flag1 → `WriteUniqueDspProgSegmentImpl 0x0112_EFA2`;
   [13] flag1 → `WriteUniqueDramIOProgSegmentPreImpl 0x0112_F0D8`.
-  Body form `movs r2,#0|#1; b.w Impl`.
+  Body form `movs r2,#0|#1; b.w Impl`. Stub functions created + named in
+  the 2026-12-11 bridge session (in-memory, project not saved; names are
+  ours): [6] `DspProgAllFlag1Ven 0x0113_1920`, [8] `DspProgAllFlag0Ven
+  _193C`, [7] `DramIOProgAllFlag1Ven _1930`, [9] `DramIOProgAllFlag0Ven
+  _1948`, [10] `DspProgSegImplFlag1Ven _1936`, [15] `DspProgSegImplFlag0Ven
+  _194E`, [11] `DramIOProgSegFlag1Ven _1942`, [16] `DramIOProgSegFlag0Ven
+  _19B4`, [13] `DramIOProgSegPreFlag1Ven _19CE`; getters [0]
+  `DspObjField8GetVen 0x0113_191C`, [1] `DspObjField10hGetVen _1A10`;
+  vtbl thunks [48] `DspThunkFldC4Ven _19BA`, [50] `DspThunkFldCcVen _1926`,
+  [52] `DspThunkFldD4Ven _19C4`, [54] `DspThunkFldDcVen _1A14`, [46]
+  `DspThunkFldBcCallVen _1954`. Pre-existing census names kept:
+  `DspProgSegFlag1Ven19ae` (= [12], flag1 → Unique DspProg Impl),
+  `VTblCallB4Shim`, `VTblDualC4BCShim`, `CfgNotifyKickFire`.
 - Stack-family trampolines: [2] `mov r0,r1; b.w 0x0112_C2F6`,
   [3] `b.w 0x0112_C304`, [18] `b.w 0x0112_C358`.
 - [17] `DramIOProgFlagClearKick`, [19] `FillDspProgNopImpl`,
