@@ -1,0 +1,624 @@
+{
+ "n_raw": 5039,
+ "reasons": {
+  "decode: body word 3 (T) has no mnemonic": {
+   "count": 768,
+   "classes": {
+    "01f0/5": 323,
+    "0158/5": 137,
+    "0198/4": 44,
+    "01e8/4": 32,
+    "0630/10": 19,
+    "0128/7": 19
+   },
+   "example_seg": 1,
+   "example_words": "5806 350a 8286 9686 6eb8 0003"
+  },
+  "decode: an immediate reads past the last word of the instruction": {
+   "count": 658,
+   "classes": {
+    "056c/8": 48,
+    "0482/12": 38,
+    "0588/7": 38,
+    "0108/9": 38,
+    "06f0/9": 26,
+    "0308/6": 24
+   },
+   "example_seg": 1,
+   "example_words": "3905 cd12 cd00 2eb4 000b"
+  },
+  "decode: body word 2 (B) has no mnemonic": {
+   "count": 439,
+   "classes": {
+    "0140/7": 152,
+    "0090/6": 57,
+    "0320/5": 38,
+    "0320/4": 19,
+    "02a0/7": 19,
+    "0530/11": 19
+   },
+   "example_seg": 49,
+   "example_words": "6f07 8ece 9da8 3fe0 7fe2 000b"
+  },
+  "decode: body word 1 (B) has no mnemonic": {
+   "count": 419,
+   "classes": {
+    "0050/1": 289,
+    "0388/5": 47,
+    "06c8/8": 26,
+    "01b8/4": 19,
+    "01d0/6": 19,
+    "0378/6": 9
+   },
+   "example_seg": 4,
+   "example_words": "7308 6190 99b1 fff2 fff4 0004"
+  },
+  "decode: body word 2 (T) has no mnemonic": {
+   "count": 286,
+   "classes": {
+    "02c0/10": 57,
+    "00e8/3": 33,
+    "0348/7": 27,
+    "00d8/3": 19,
+    "01a0/6": 19,
+    "02c0/7": 19
+   },
+   "example_seg": 1,
+   "example_words": "1d04 cd00 2eb4 0008"
+  },
+  "decode: body word 4 (T) has no mnemonic": {
+   "count": 249,
+   "classes": {
+    "03b8/7": 78,
+    "02f8/4": 20,
+    "0320/7": 19,
+    "0338/7": 19,
+    "02c0/7": 19,
+    "0558/9": 19
+   },
+   "example_seg": 1,
+   "example_words": "5f05 6042 7043 a280 b680"
+  },
+  "decode: body word 1 (T) has no mnemonic": {
+   "count": 192,
+   "classes": {
+    "0060/1": 66,
+    "00f0/3": 44,
+    "01f0/5": 38,
+    "0560/5": 16,
+    "03c0/6": 12,
+    "00f0/2": 7
+   },
+   "example_seg": 1,
+   "example_words": "1e03 5d9e 3eb5"
+  },
+  "decode: slot 0 is claimed twice": {
+   "count": 138,
+   "classes": {
+    "05b4/11": 38,
+    "05ba/11": 20,
+    "061c/11": 19,
+    "0594/12": 19,
+    "0594/13": 16,
+    "058e/12": 15
+   },
+   "example_seg": 42,
+   "example_words": "b68d 0426 74c7 00d4 0963 efe0"
+  },
+  "decode: body word 5 (T) has no mnemonic": {
+   "count": 120,
+   "classes": {
+    "0558/9": 78,
+    "0550/10": 19,
+    "05c0/6": 4,
+    "05b2/8": 4,
+    "0530/7": 2,
+    "059c/9": 2
+   },
+   "example_seg": 1,
+   "example_words": "b807 0046 1047 5ff0 6280 7680"
+  },
+  "assemble-error: register-out-of-range r9": {
+   "count": 114,
+   "classes": {
+    "0446/14": 114
+   },
+   "example_seg": 389,
+   "example_words": "88cf 2c4b 6d4f 9f60 df60 afe4"
+  },
+  "decode: body word 3 (B) has no mnemonic": {
+   "count": 102,
+   "classes": {
+    "05a0/9": 38,
+    "02d8/6": 23,
+    "02d8/4": 19,
+    "05a0/7": 19,
+    "05a0/6": 2,
+    "02e0/7": 1
+   },
+   "example_seg": 1,
+   "example_words": "5b07 0404 1444 fdd2 4020 0004"
+  },
+  "decode: body word 1 (M) has no mnemonic": {
+   "count": 102,
+   "classes": {
+    "05ba/12": 38,
+    "06f0/11": 19,
+    "062c/12": 16,
+    "0604/11": 10,
+    "0594/10": 9,
+    "05b4/11": 9
+   },
+   "example_seg": 49,
+   "example_words": "c08c 7050 ee12 0e10 00d6 efe4"
+  },
+  "assemble-error: no class in the table holds these units (MMAC)": {
+   "count": 95,
+   "classes": {
+    "0208/9": 38,
+    "0208/10": 38,
+    "0208/12": 19
+   },
+   "example_seg": 66,
+   "example_words": "410a 550e 550e 0427 1b12 0003"
+  },
+  "decode: body word 2 (M) has no mnemonic": {
+   "count": 94,
+   "classes": {
+    "04a6/13": 38,
+    "04dc/14": 22,
+    "057c/11": 16,
+    "057c/10": 16,
+    "0702/12": 1,
+    "049c/16": 1
+   },
+   "example_seg": 25,
+   "example_words": "e04d 40e8 00a0 00a2 0823 dfe4"
+  },
+  "assemble-error: register-out-of-range r8": {
+   "count": 87,
+   "classes": {
+    "0444/12": 38,
+    "0158/6": 38,
+    "06f0/9": 10,
+    "0436/13": 1
+   },
+   "example_seg": 42,
+   "example_words": "86ce 244b 654b 8f61 cf61 fe14"
+  },
+  "word-diff slots [1, 2]": {
+   "count": 77,
+   "classes": {
+    "00f0/4": 77
+   },
+   "example_seg": 4,
+   "example_words": "1e05 fff0 fff2 20cb 30db"
+  },
+  "assemble-error: register-out-of-range r12": {
+   "count": 76,
+   "classes": {
+    "0454/14": 19,
+    "04fe/14": 19,
+    "02c0/8": 19,
+    "0158/6": 19
+   },
+   "example_seg": 66,
+   "example_words": "8a8f 140e 140e ce14 1b12 afe6"
+  },
+  "decode: body word 2 (A) has no mnemonic": {
+   "count": 71,
+   "classes": {
+    "00d0/2": 20,
+    "01c8/4": 19,
+    "01c8/3": 16,
+    "0620/8": 16
+   },
+   "example_seg": 58,
+   "example_words": "3904 be0a 00d3 c9b1"
+  },
+  "assemble-error: register-out-of-range r14": {
+   "count": 69,
+   "classes": {
+    "06f0/9": 19,
+    "0528/11": 19,
+    "04b6/13": 16,
+    "055c/15": 15
+   },
+   "example_seg": 4,
+   "example_words": "ab90 7d52 efe4 eff6 0fe8 2fea"
+  },
+  "decode: slot 1 is claimed twice": {
+   "count": 59,
+   "classes": {
+    "04a6/14": 19,
+    "04a2/10": 19,
+    "04a2/11": 19,
+    "0534/13": 1,
+    "057e/11": 1
+   },
+   "example_seg": 2,
+   "example_words": "a68e ab4a 5c4f 2284 4687 7ff2"
+  },
+  "word-diff slots [2]": {
+   "count": 58,
+   "classes": {
+    "00a0/3": 16,
+    "00f0/3": 13,
+    "03b0/7": 10,
+    "00a0/4": 8,
+    "00d8/3": 7,
+    "0158/6": 2
+   },
+   "example_seg": 1,
+   "example_words": "1405 184e 7ff2 33c0 cc10"
+  },
+  "assemble-error: ldb5d": {
+   "count": 57,
+   "classes": {
+    "0552/14": 38,
+    "0560/7": 19
+   },
+   "example_seg": 351,
+   "example_words": "ac08 0d43 0d03 1460 eee6 1b12"
+  },
+  "assemble-error: register-out-of-range r15": {
+   "count": 55,
+   "classes": {
+    "06cc/12": 19,
+    "04dc/14": 17,
+    "06f0/9": 12,
+    "06f0/8": 7
+   },
+   "example_seg": 42,
+   "example_words": "de0a fe10 9ff2 8fe4 1fe6 99b1"
+  },
+  "decode: class 0x178 cannot hold 3 body words": {
+   "count": 40,
+   "classes": {
+    "0178/3": 40
+   },
+   "example_seg": 1,
+   "example_words": "2f04 404c 8ed8 9c4c"
+  },
+  "decode: class 0x1e0 cannot hold 4 body words": {
+   "count": 40,
+   "classes": {
+    "01e0/4": 40
+   },
+   "example_seg": 4,
+   "example_words": "3c05 00d7 00e8 6fe0 e040"
+  },
+  "decode: class 0x4a8 cannot hold 11 body words": {
+   "count": 39,
+   "classes": {
+    "04a8/11": 39
+   },
+   "example_seg": 64,
+   "example_words": "950c 3e66 0469 dd61 ee52 7fe4"
+  },
+  "assemble-error: no class in the table holds these units (AACCTTT)": {
+   "count": 38,
+   "classes": {
+    "06dc/10": 38
+   },
+   "example_seg": 199,
+   "example_words": "db8b 8407 0a10 0a45 0b60 dfe0"
+  },
+  "assemble-error: register-out-of-range r11": {
+   "count": 38,
+   "classes": {
+    "0534/13": 19,
+    "0452/10": 19
+   },
+   "example_seg": 731,
+   "example_words": "a68e 0f0e be12 1fe4 b9b2 8fe6"
+  },
+  "word-diff slots [4]": {
+   "count": 32,
+   "classes": {
+    "03b0/6": 30,
+    "0270/11": 1,
+    "02c0/11": 1
+   },
+   "example_seg": 4,
+   "example_words": "4e0c 596a 7054 efe6 eff8 4480"
+  },
+  "word-diff slots [1]": {
+   "count": 31,
+   "classes": {
+    "0058/2": 13,
+    "0060/2": 12,
+    "00f0/4": 5,
+    "01f0/6": 1
+   },
+   "example_seg": 1,
+   "example_words": "0c03 7ff0 a50e"
+  },
+  "decode: body word 5 (A) has no mnemonic": {
+   "count": 31,
+   "classes": {
+    "05e4/10": 31
+   },
+   "example_seg": 65,
+   "example_words": "bc8b 2cb2 ced4 ed10 1950 00e3"
+  },
+  "decode: body word 6 (T) has no mnemonic": {
+   "count": 25,
+   "classes": {
+    "04e2/12": 19,
+    "05a2/7": 4,
+    "05a4/10": 2
+   },
+   "example_seg": 1,
+   "example_words": "b448 0046 1047 cf59 5ff0 6280"
+  },
+  "word-diff slots [3]": {
+   "count": 24,
+   "classes": {
+    "02c0/8": 8,
+    "0170/3": 4,
+    "0168/4": 2,
+    "0110/6": 2,
+    "0170/6": 2,
+    "02c0/11": 2
+   },
+   "example_seg": 1,
+   "example_words": "2e04 4402 5443 d28c"
+  },
+  "assemble-error: slot 4 is outside the array (4 words)": {
+   "count": 23,
+   "classes": {
+    "0470/10": 19,
+    "071c/9": 4
+   },
+   "example_seg": 24,
+   "example_words": "e38a 80a0 9282 9283 9682 9683"
+  },
+  "word-diff slots [5]": {
+   "count": 20,
+   "classes": {
+    "04c2/13": 15,
+    "01d8/5": 4,
+    "0550/13": 1
+   },
+   "example_seg": 4,
+   "example_words": "aa0e 596c 4014 7fe6 efe8 effa"
+  },
+  "decode: body word 4 (A) has no mnemonic": {
+   "count": 20,
+   "classes": {
+    "0522/10": 16,
+    "05ea/7": 4
+   },
+   "example_seg": 4,
+   "example_words": "a44b 7dcc 1041 40e4 00d0 3fe2"
+  },
+  "decode: body word 1 (A) has no mnemonic": {
+   "count": 20,
+   "classes": {
+    "0710/8": 9,
+    "03a8/5": 9,
+    "0718/9": 2
+   },
+   "example_seg": 42,
+   "example_words": "e30a 00d6 ffe0 ffe2 ffe4 7fe6"
+  },
+  "decode: transfer 1fe6 addresses slot 3, the array has 3": {
+   "count": 19,
+   "classes": {
+    "054c/11": 19
+   },
+   "example_seg": 332,
+   "example_words": "a98c 0e0a 1834 4052 3a80 7a80"
+  },
+  "decode: body word 4 (B) has no mnemonic": {
+   "count": 19,
+   "classes": {
+    "04aa/14": 19
+   },
+   "example_seg": 731,
+   "example_words": "954f 0866 507c ce12 fde3 8fe4"
+  },
+  "decode: body word 5 (M) has no mnemonic": {
+   "count": 19,
+   "classes": {
+    "043a/13": 19
+   },
+   "example_seg": 731,
+   "example_words": "874e 1e14 1c18 fedf decf 2312"
+  },
+  "assemble-error: no class in the table holds these units (AAAACT)": {
+   "count": 19,
+   "classes": {
+    "057a/8": 19
+   },
+   "example_seg": 883,
+   "example_words": "af49 3403 7587 9044 ce60 8c20"
+  },
+  "assemble-error: no class in the table holds these units (AAATTTT)": {
+   "count": 19,
+   "classes": {
+    "06a4/9": 19
+   },
+   "example_seg": 883,
+   "example_words": "d48a 8187 85c6 dd50 1b12 7fe0"
+  },
+  "decode: class 0x4a8 cannot hold 13 body words": {
+   "count": 19,
+   "classes": {
+    "04a8/13": 19
+   },
+   "example_seg": 883,
+   "example_words": "950e 24a6 91ec 6d92 cee4 9fe4"
+  },
+  "decode: class 0x178 cannot hold 4 body words": {
+   "count": 18,
+   "classes": {
+    "0178/4": 18
+   },
+   "example_seg": 1,
+   "example_words": "2f05 4510 bf2c 8ec7 2800"
+  },
+  "assemble-error: register-out-of-range r13": {
+   "count": 17,
+   "classes": {
+    "05f4/11": 16,
+    "052c/15": 1
+   },
+   "example_seg": 58,
+   "example_words": "be8c 1ed0 de12 ded1 0a80 99b2"
+  },
+  "decode: body word 3 (A) has no mnemonic": {
+   "count": 14,
+   "classes": {
+    "06e0/6": 10,
+    "04d8/9": 2,
+    "0470/9": 2
+   },
+   "example_seg": 2,
+   "example_words": "9b0a 4b0c 5054 00fd bfe6 7cb1"
+  },
+  "assemble-error: no class in the table holds these units (AACTTTTT)": {
+   "count": 13,
+   "classes": {
+    "0636/17": 8,
+    "0636/16": 5
+   },
+   "example_seg": 4,
+   "example_words": "c6d1 452a 402d ffe0 fdb3 0fe2"
+  },
+  "word-diff slots []": {
+   "count": 10,
+   "classes": {
+    "0000/30": 9,
+    "0000/10": 1
+   },
+   "example_seg": 1,
+   "example_words": "001f 0001 0001 0b02 00fd 0001"
+  },
+  "decode: class 0x178 cannot hold 5 body words": {
+   "count": 10,
+   "classes": {
+    "0178/5": 10
+   },
+   "example_seg": 49,
+   "example_words": "2f06 5550 aeda b4d2 1000 0000"
+  },
+  "assemble-error: no class in the table holds these units (MMCTTTT)": {
+   "count": 8,
+   "classes": {
+    "0474/14": 8
+   },
+   "example_seg": 42,
+   "example_words": "8e8f 140b 550b 4094 8fe6 cfe8"
+  },
+  "word-diff slots [3, 4]": {
+   "count": 7,
+   "classes": {
+    "02f8/6": 4,
+    "0230/7": 2,
+    "03b0/7": 1
+   },
+   "example_seg": 1,
+   "example_words": "5f07 0c0a 1c4b 7ff0 4ff2 cc12"
+  },
+  "word-diff slots [2, 3]": {
+   "count": 4,
+   "classes": {
+    "01e8/5": 2,
+    "01e8/6": 1,
+    "01d0/5": 1
+   },
+   "example_seg": 4,
+   "example_words": "3d07 40d0 fff2 fff4 0400 20cb"
+  },
+  "decode: class 0x6d4 cannot hold 8 body words": {
+   "count": 4,
+   "classes": {
+    "06d4/8": 4
+   },
+   "example_seg": 24,
+   "example_words": "da89 aca2 1850 1860 0090 2740"
+  },
+  "assemble-error: an immediate runs past the slot array (2 words)": {
+   "count": 2,
+   "classes": {
+    "0298/7": 2
+   },
+   "example_seg": 1,
+   "example_words": "5308 354a 8c12 4022 e285 0003"
+  },
+  "decode: jump 0090 names slot 0, the array has 0": {
+   "count": 2,
+   "classes": {
+    "071a/7": 2
+   },
+   "example_seg": 1,
+   "example_words": "e348 0090 0283 7285 1683 4685"
+  },
+  "decode: class 0x1e0 cannot hold 3 body words": {
+   "count": 2,
+   "classes": {
+    "01e0/3": 2
+   },
+   "example_seg": 1,
+   "example_words": "3c04 4005 00fd e94d"
+  },
+  "decode: slot 2 is claimed twice": {
+   "count": 2,
+   "classes": {
+    "0454/13": 2
+   },
+   "example_seg": 42,
+   "example_words": "8a8e 244b 654b fdd0 40a8 9fe4"
+  },
+  "decode: transfer 9fe4 addresses slot 2, the array has 0": {
+   "count": 1,
+   "classes": {
+    "0014/2": 1
+   },
+   "example_seg": 2,
+   "example_words": "0283 1686 9fe4"
+  },
+  "assemble-error: no class in the table holds these units (AAAAACCCT)": {
+   "count": 1,
+   "classes": {
+    "02ff/21": 1
+   },
+   "example_seg": 2,
+   "example_words": "5ff6 0002 0004 2304 a78e 9849"
+  },
+  "assemble-error: no class in the table holds these units (AAAATT)": {
+   "count": 1,
+   "classes": {
+    "0476/12": 1
+   },
+   "example_seg": 2,
+   "example_words": "8ecd 348f 550f ce04 b285 d688"
+  },
+  "decode: body word 7 (T) has no mnemonic": {
+   "count": 1,
+   "classes": {
+    "05c6/10": 1
+   },
+   "example_seg": 2,
+   "example_words": "b8cb 0403 4503 dfe0 1280 7ff2"
+  },
+  "decode: class 0x1e0 cannot hold 6 body words": {
+   "count": 1,
+   "classes": {
+    "01e0/6": 1
+   },
+   "example_seg": 28,
+   "example_words": "3c07 1320 4062 efe0 a02a 0000"
+  },
+  "assemble-error: no class in the table holds these units (AACTT)": {
+   "count": 1,
+   "classes": {
+    "06e0/7": 1
+   },
+   "example_seg": 42,
+   "example_words": "dc08 8a40 00d2 0842 3fe0 2fe2"
+  }
+ }
+}

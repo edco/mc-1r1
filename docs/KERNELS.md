@@ -495,19 +495,25 @@ multiset-overlay law at work); the fitted-but-still-raw 1,889 lines
 are the reassembly-capability tail: mask-promoted layouts whose unit
 letters cannot reproduce those variants (`0x446/len14` is the type
 case: pattern matches, assembler cannot re-encode the line) — the
-variant-tail work, not a pattern gap. **Raw decomposition map
-(2026-12-12, post-campaign, for the next campaign):** the remaining
-5,039 raw lines are exactly 3,150 **handwritten-class-tail** (raw
-variants of measured/exact classes: 0x1f0 382, 0x50 289, 0x158 204,
-0x140 152, 0xf0 150, 0x2c0 139… — need per-variant field coverage,
-class-level masks can't separate them), 1,784 **fitted-reassembly-fail**
-(patterned class matches and is selected, but the unit letters'
-fields cannot re-encode the original words — bits outside field
-coverage; `0x446/len14` verified as the type case: pattern matches,
-assembles, re-encoding diverges → kept verbatim), and 105 thin
-no-entry residue. Both big buckets are FIELD-MODEL extensions
-(earlier bucket split misread `0x1F0`-style uppercase isa keys as
-missing — lookups must normalize `int(k,16)`). (Earlier fit-session promotions
+variant-tail work, not a pattern gap. **Raw cause taxonomy
+(2026-12-12, `tools/tail_taxonomy.py` →
+`docs/kernels/raw_tail_taxonomy.json`): all 5,039 raw lines probed
+through the listing's own decode+reassembly gate, cause per line —
+2,991 unit-form-gap (body word has no form: T-letters 1,513, B 1,021,
+M 254, A ~71; top combos 0x1f0/5 361, 0x50/1 289, 0x140/7 152);
+658 imm-past-instruction (spec 4.4: an immediate reads past the last
+word — the listing refuses to print what it cannot re-encode);
+456 out[]-dest (`register-out-of-range r8..r15`: the MAC/a_op
+destination field is the PRODUCT BUS — core `out[d & 7]` with bit3 =
+half-scale, dspcore.h mac/a_op; the grammar has no syntax for d>=8);
+263 field-model-gap (assembles to different words: bits outside field
+coverage); 199 slot-double-claim (two T words name one slot word —
+streams run in the goldens, so the listing's claim law is too strict);
+195 class-entry-missing (no class holds the unit multiset);
+173 length-not-in-layout (residue-excluded lengths); ~104 misc
+(ldb5d operand range, slot-outside-array, slot-count jump). The
+earlier 3-bucket decomposition (above) bucketed by table provenance;
+this is the cause-level map the campaigns work from. (Earlier fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
 `mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` **per-length**
 status `measured` at len6 (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5
