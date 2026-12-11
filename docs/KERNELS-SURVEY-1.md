@@ -642,8 +642,13 @@ golden walk law stops at them. 12/12-seed fit required before adoption
    **SUPERSEDED 2026-12-12: these combos live in post-stop tails
    (NOP-CONT refuted, loader len-0 stop VERIFIED) — words the rig
    never executes; no probe value. The grammar agenda is the
-   `KERNELS.md` raw-decomposition map (handwritten-class-tail 3,150
-   lines + fitted-reassembly-fail 1,784 = field-model extensions).**
+   `KERNELS.md` raw-cause taxonomy (`tools/tail_taxonomy.py`):
+   unit-form-gap 2,991, imm-past-instruction 658, field-model-gap 263,
+   slot-double-claim 199, class-entry-missing 195, length-not-in-layout
+   173 (the provenance-bucket wording of this item, and the
+   fitted-reassembly-fail reading of 0x446/len14, were superseded the
+   same day: 458 of those lines were MAC-half/ldb5d FORM gaps, now
+   cleared — see §11).**
 3. **P6-SEG3-IDENT** — which table slots fire on patch change (G8.3 item
    1) with SEG 3 (chan 6, 0xa000) as the observed segment.
 4. **P6-MODSRC-JOIN** — set a known mod routing (e.g. Knob1 → Pre Amp
@@ -651,6 +656,11 @@ golden walk law stops at them. 12/12-seed fit required before adoption
    transport touches (ties §9.6 grp 0..6 to the mod-name array).
 5. **P6-OBJTBL** — observe SRAM `0x2008_0854` kernel-object table
    contents at boot + on patch change (name↔packet key, §9.6).
+6. **P6-XB5-DIR** — `ldb5d` family direction law: decode `0xdNy`
+   transfer words with R in 8..15 (model says STORE:
+   `bank5[N*16+Y] <- r(R-8)`, dspcore.c K_XB5; the documented exact
+   sweep covers R < 8 load only). `ldb5ds` enters at `inferred`
+   (model-consistency, 2026-12-12) — a 12/12 probe certifies it.
 
 **Granularity finding (2026-12-12, post-9.8):** **No MFX effect ↔ packet
 correspondence exists.** The registry join (91 types × 5 signature
@@ -665,3 +675,42 @@ delay/mix families — + mod wiring from the §9.8 name array + parameters).
 Grades: grid arithmetic = consistency (our join + segmentation); "the
 assembled-effect model" = INFERRED, structure-consistent; amp 19:19 =
 image-verified placement law.
+
+
+## 11. Raw-tail grammar campaigns (2026-12-12, offline, no bench)
+
+**Cause taxonomy.** `tools/tail_taxonomy.py` mirrors the listing's own
+decode+reassembly gate per instruction and records WHY each raw line
+stays raw (`docs/kernels/raw_tail_taxonomy.json`): 5,039 lines probed,
+causes unit-form-gap 2,991 / imm-past-instruction 658 / out[]-dest 456
+/ field-model-gap 263 / slot-double-claim 199 / class-entry-missing 195
+/ length-not-in-layout 173 / misc ~104.
+
+**out[]-dest campaign.** The 456 `register-out-of-range r8..r15` lines
+are MAC destination words: the MAC `d` field is the product bus
+(`dspcore.h mac(): out[d & 7]`, `d >= 8` = result/2, guard `d >= 8 &&
+op1 < 4` writes nothing), documented EXACT (`core_architecture.md` 5.4:
+"20 forms x 1536 cases" 2026-10-29; register-coefficient forms
+"also D >= 8 = /2: exact" 2026-10-28). `tools/gen_mac_half.py`
+generates 34 half-variants (`mac_*h`, D operand via `add: 8` — the
+sum8/min convention), placed before their bases (codec first-match).
+`ldb5d` (instruction_set_reference.md transfer table, exact: mode
+0xd0+d7, N = mode & 7) gains N as an operand; the documented domain is
+R < 8, R-bit-3 words stay raw (unmeasured role — probe candidate, not
+silence). Grammar changes: reveng `disasm.py` (mac_text `add` spec,
+transfer_text N), isa.json (half-variants, ldb5d N), mc-1r1 checker
+(new rig-swept-FORM partition clause, self-tested against the 0x3b0
+audit fixtures).
+
+**Result:** raw 5,039 → 4,581 (byte-copy 3.6%); measured 36,123
+(raw→measured 76 via swept forms), inferred 15,892 (raw→inferred 410);
+canonical mnemonic coverage 116,421 = 92.3%; fully-mnemonic segments
+179 → 234. Gates: asm suite 95 green (+136 subtests from new-variant
+self-tests), partition 0 violations (selftest PASS), collisions clean,
+census 1,561/1,561 byte-identical, goldens ZERO-change, `make test`
+1,575 green.
+
+**Probe-bound tail note:** the `ldb5d` R>=8 role (bit 3 of R in
+bank-5 table reads) is a small, cheap bench candidate: decode a
+`0xdNy` transfer word with R in 8..15 (load vs store vs inert) —
+queued for the next bench window as probes-v6 #6.

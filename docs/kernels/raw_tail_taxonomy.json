@@ -1,5 +1,5 @@
 {
- "n_raw": 5039,
+ "n_raw": 4581,
  "reasons": {
   "decode: body word 3 (T) has no mnemonic": {
    "count": 768,
@@ -118,14 +118,6 @@
    "example_seg": 1,
    "example_words": "b807 0046 1047 5ff0 6280 7680"
   },
-  "assemble-error: register-out-of-range r9": {
-   "count": 114,
-   "classes": {
-    "0446/14": 114
-   },
-   "example_seg": 389,
-   "example_words": "88cf 2c4b 6d4f 9f60 df60 afe4"
-  },
   "decode: body word 3 (B) has no mnemonic": {
    "count": 102,
    "classes": {
@@ -175,17 +167,6 @@
    "example_seg": 25,
    "example_words": "e04d 40e8 00a0 00a2 0823 dfe4"
   },
-  "assemble-error: register-out-of-range r8": {
-   "count": 87,
-   "classes": {
-    "0444/12": 38,
-    "0158/6": 38,
-    "06f0/9": 10,
-    "0436/13": 1
-   },
-   "example_seg": 42,
-   "example_words": "86ce 244b 654b 8f61 cf61 fe14"
-  },
   "word-diff slots [1, 2]": {
    "count": 77,
    "classes": {
@@ -193,17 +174,6 @@
    },
    "example_seg": 4,
    "example_words": "1e05 fff0 fff2 20cb 30db"
-  },
-  "assemble-error: register-out-of-range r12": {
-   "count": 76,
-   "classes": {
-    "0454/14": 19,
-    "04fe/14": 19,
-    "02c0/8": 19,
-    "0158/6": 19
-   },
-   "example_seg": 66,
-   "example_words": "8a8f 140e 140e ce14 1b12 afe6"
   },
   "decode: body word 2 (A) has no mnemonic": {
    "count": 71,
@@ -215,17 +185,6 @@
    },
    "example_seg": 58,
    "example_words": "3904 be0a 00d3 c9b1"
-  },
-  "assemble-error: register-out-of-range r14": {
-   "count": 69,
-   "classes": {
-    "06f0/9": 19,
-    "0528/11": 19,
-    "04b6/13": 16,
-    "055c/15": 15
-   },
-   "example_seg": 4,
-   "example_words": "ab90 7d52 efe4 eff6 0fe8 2fea"
   },
   "decode: slot 1 is claimed twice": {
    "count": 59,
@@ -251,26 +210,6 @@
    },
    "example_seg": 1,
    "example_words": "1405 184e 7ff2 33c0 cc10"
-  },
-  "assemble-error: ldb5d": {
-   "count": 57,
-   "classes": {
-    "0552/14": 38,
-    "0560/7": 19
-   },
-   "example_seg": 351,
-   "example_words": "ac08 0d43 0d03 1460 eee6 1b12"
-  },
-  "assemble-error: register-out-of-range r15": {
-   "count": 55,
-   "classes": {
-    "06cc/12": 19,
-    "04dc/14": 17,
-    "06f0/9": 12,
-    "06f0/8": 7
-   },
-   "example_seg": 42,
-   "example_words": "de0a fe10 9ff2 8fe4 1fe6 99b1"
   },
   "decode: class 0x178 cannot hold 3 body words": {
    "count": 40,
@@ -304,14 +243,13 @@
    "example_seg": 199,
    "example_words": "db8b 8407 0a10 0a45 0b60 dfe0"
   },
-  "assemble-error: register-out-of-range r11": {
+  "assemble-error: no class in the table holds these units (MMACTTT)": {
    "count": 38,
    "classes": {
-    "0534/13": 19,
-    "0452/10": 19
+    "0444/12": 38
    },
-   "example_seg": 731,
-   "example_words": "a68e 0f0e be12 1fe4 b9b2 8fe6"
+   "example_seg": 655,
+   "example_words": "888d 4c40 2c40 8ec9 de76 9fe4"
   },
   "word-diff slots [4]": {
    "count": 32,
@@ -459,14 +397,13 @@
    "example_seg": 1,
    "example_words": "2f05 4510 bf2c 8ec7 2800"
   },
-  "assemble-error: register-out-of-range r13": {
-   "count": 17,
+  "assemble-error: no class in the table holds these units (MMCCCTTT)": {
+   "count": 16,
    "classes": {
-    "05f4/11": 16,
-    "052c/15": 1
+    "04b6/13": 16
    },
    "example_seg": 58,
-   "example_words": "be8c 1ed0 de12 ded1 0a80 99b2"
+   "example_words": "96ce 548c 4043 ee14 2750 1e40"
   },
   "decode: body word 3 (A) has no mnemonic": {
    "count": 14,
@@ -619,6 +556,14 @@
    },
    "example_seg": 42,
    "example_words": "dc08 8a40 00d2 0842 3fe0 2fe2"
+  },
+  "assemble-error: no class in the table holds these units (MCTTTTT)": {
+   "count": 1,
+   "classes": {
+    "052c/15": 1
+   },
+   "example_seg": 60,
+   "example_words": "a590 4d0f ded5 4012 8fe4 8fe6"
   }
  }
 }

@@ -70,6 +70,35 @@ PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
 # floor lines move fitted -> inferred. Extend ONLY with a probe tag.
 SANCTIONED_MNEMONICS = {"bic", "mac_p1c1"}
 
+# rig-swept FORMS: word syntax whose semantics carry a dated hardware sweep in
+# the isa.json evidence (a FORM, not a pattern fit). The tail-taxonomy
+# campaign (2026-12-12) added the MAC D>=8 half-variants (core_architecture.md
+# 5.4: r(D-8) = result/2, exact, 20 forms x 1536 cases, 2026-10-29) and the
+# ldb5d N operand (instruction_set_reference.md transfer/ldb5d, exact, bank-5
+# table reads). A raw line whose NEW listing text decodes through such forms
+# rides its class floor (measured): rig evidence, NOT a fit — the 0x3b0 audit
+# case (class-level mask lifting refuted lengths) stays a violation,
+# self-tested. Validation is per run against the current table: a mnemonic
+# counts only when its variant exists, is status measured/exact, and carries
+# a documented/measured-on-hardware evidence entry.
+SWEPT_FORMS = set()
+
+
+def swept_forms(table):
+    import re as _re
+    out = set()
+    for form in table.forms:
+        for v in form.variants:
+            if v.status not in ("measured", "exact"):
+                continue
+            if not any(e.get("kind") in ("documented", "measured-on-hardware")
+                       for e in (v.evidence or [])):
+                continue
+            if v.mnemonic == "ldb5d" or _re.fullmatch(r"mac_[a-z0-9_]+h",
+                                                       v.mnemonic):
+                out.add(v.mnemonic)
+    return out
+
 
 def sanctioned_transition(s0, s1, line_text):
     toks = set(re.findall(r"[A-Za-z][A-Za-z0-9_]*", line_text))
@@ -87,7 +116,8 @@ def per_length_map(table):
             for ln, st in cd.status_by_length.items()}
 
 
-def classify(cls, body_len, s0, s1, text, promo, per_len, class_status):
+def classify(cls, body_len, s0, s1, text, promo, per_len, class_status,
+             new_text=None):
     """one listing line's baseline -> current status transition.
 
     Returns (transition keys, violation reason | None). The law (UNCHANGED,
@@ -98,7 +128,10 @@ def classify(cls, body_len, s0, s1, text, promo, per_len, class_status):
       raw -> measured                 NEVER one step: legal only as the two
                                       rungs raw -> class status (inferred/
                                       fitted) and class status -> measured for
-                                      a length named by status_by_length
+                                      a length named by status_by_length, OR
+                                      via a rig-swept FORM mnemonic carried by
+                                      the new line (validated evidence; see
+                                      SWEPT_FORMS — a FORM sweep, not a fit)
     Everything else that moves is a violation.
     """
     if s0 == s1:
@@ -109,6 +142,9 @@ def classify(cls, body_len, s0, s1, text, promo, per_len, class_status):
                 return [], "raw promoted on non-pattern class %#05x" % cls
             return ["%s->%s" % (s0, s1)], None
         if s1 == "measured":
+            if new_text and set(re.findall(r"[A-Za-z][A-Za-z0-9_]*",
+                                            new_text)) & SWEPT_FORMS:
+                return ["rig-swept-form(self-tested): raw->measured"], None
             cd_measured = per_len.get((cls, body_len)) == "measured"
             if (cls in promo and cd_measured
                     and isa.transition_allowed(class_status, "measured")):
@@ -181,6 +217,8 @@ def check_segment(seg, base_path, current_path):
     """returns (transitions Counter, by_len Counter, moved list, violations list)"""
     t0 = isa.Table.load(base_path)
     t1 = isa.Table.load(current_path)
+    SWEPT_FORMS.clear()
+    SWEPT_FORMS.update(swept_forms(t1))     # validated against the current table
     promo = {c for c, cd in t1.classes.items() if cd.pattern is not None}
     per_len = per_length_map(t1)
     try:
@@ -209,7 +247,8 @@ def check_segment(seg, base_path, current_path):
             continue
         keys, violation = classify(cls, body_len, s0, s1, r0[3],
                                    promo, per_len, t1.classes[cls].status
-                                   if cls in t1.classes else "unknown")
+                                   if cls in t1.classes else "unknown",
+                                   new_text=r1[3])
         for k in keys:
             trans[k] += 1
             by_len["%s: %s" % (lenkey, k)] += 1
@@ -340,6 +379,32 @@ def selftest():
                           per_len, t1.classes[0x3b0].status)
     if not (why and "raw -> measured" in why):
         print("  FAIL: per-length table raw->measured at REFUTED len5 not rejected")
+        ok = False
+    # rig-swept FORM clause: validated against the repo table, accepted for
+    # swept text, rejected without a swept mnemonic
+    live = isa.Table.load(os.path.join(RPR, "asm", "isa.json"))
+    forms = swept_forms(live)
+    if "ldb5d" not in forms or not any(m.endswith("h") and m.startswith("mac_")
+                                       for m in forms):
+        print("  FAIL: swept_forms() finds no ldb5d / mac-*h evidence in the table")
+        ok = False
+    SWEPT_FORMS.clear()
+    SWEPT_FORMS.update(forms)
+    keys, why = classify(0x080, 3, "raw", "measured", "raw 0803 8c0a 9281",
+                         promo, {}, "measured",
+                         new_text="mac_p1p2c0h r1, r2, r0")
+    if why or not keys or not keys[0].startswith("rig-swept-form"):
+        print("  FAIL: swept-form raw->measured not accepted (%r %r)" % (keys, why))
+        ok = False
+    _keys, why = classify(0x080, 3, "raw", "measured", "raw 0803 8c0a 9281",
+                          promo, {}, "measured", new_text="add r1, r2, r3")
+    if not (why and "raw -> measured" in why):
+        print("  FAIL: non-swept raw->measured accepted")
+        ok = False
+    _keys, why = classify(0x080, 3, "raw", "measured", "raw 0803 8c0a 9281",
+                          promo, {}, "measured", new_text="mac_p1p2c0 r1, r2, r0")
+    if not (why and "raw -> measured" in why):
+        print("  FAIL: base (non-half) mac mnemonic accepted as swept")
         ok = False
     print("selftest:", "PASS" if ok else "FAIL")
     return 0 if ok else 1

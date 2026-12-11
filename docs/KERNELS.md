@@ -478,13 +478,26 @@ Text round-trip census (`tools/roundtrip_census.py`,
 `docs/kernels/roundtrip_census.json`): disasm → `Assembler`
 (`allow_inferred=True`) re-encodes **1,561/1,561** instruction-bearing
 segments **byte-identical** (value/length/rejection/decode-gap 0).
-**1,382** of them (115,444 insns) list part of their content as
+**1,327** of them (105,622 insns) list part of their content as
 `.class`/`raw` pass-through (no mnemonic syntax for the class); the
 assembler replays those verbatim, so they remain byte-identical —
 syntax coverage, not round-trip failure. Per-instruction listing
-status: **exact 64,406 · measured 36,047 · fitted 0 · inferred
-15,510 · raw 5,039 = 121,002** listing insns (raw-class grammar
-campaign 2026-12-12: `tools/fit_raw_layouts.py` fitted 90 pure-raw
+status: **exact 64,406 · measured 36,123 · fitted 0 · inferred
+15,892 · raw 4,581 = 121,002** listing insns (out[]-dest campaign
+2026-12-12: 456 lines of MAC-destination `register-out-of-range
+r8..r15` — the MAC `d` field is the PRODUCT BUS, core `out[d & 7]`
+with `d >= 8` = result/2, documented exact (`core_architecture.md`
+5.4, 20 forms x 1536 cases 2026-10-29; guard `op1 >= 4` = P2) —
+`tools/gen_mac_half.py` generates the half-variants (`mac_*h`, D
+operand with `add: 8`, the sum8/min convention), and the `ldb5d`
+bank-5 table number `N = mode & 7` (instruction_set_reference.md,
+exact) becomes an operand; **458 lines escaped raw** — 382 raw →
+inferred at promoted classes, 76 raw → measured at measured classes
+as rig-swept FORMS (new partition clause, self-tested: swept-form
+transitions need table-validated measured/exact evidence; the 0x3b0
+fit-audit fixture stays protected). The type case `0x446/len14` —
+earlier called a field-model gap — was exactly this: pattern
+matches, `mac_p1p2wp2c0yh r1` decodes, gate passes; Raw-class grammar campaign 2026-12-12: `tools/fit_raw_layouts.py` fitted 90 pure-raw
 classes / 158 (class,len) variants, promoted 8 new + refreshed 118 at
 their raw lengths, **28 lines raw → inferred** (gates: asm suite 95
 green, partition 0 violations, collisions clean, census 1,561/1,561
@@ -492,12 +505,12 @@ byte-identical, goldens untouched); `0x4a8` len11/13 EXCLUDED as
 residue — its fitted pattern overlays the 0x440 decode set (228
 baseline lines ambiguous, resched suite failure — the recorded
 multiset-overlay law at work); the fitted-but-still-raw 1,889 lines
-are the reassembly-capability tail: mask-promoted layouts whose unit
-letters cannot reproduce those variants (`0x446/len14` is the type
-case: pattern matches, assembler cannot re-encode the line) — the
-variant-tail work, not a pattern gap. **Raw cause taxonomy
-(2026-12-12, `tools/tail_taxonomy.py` →
-`docs/kernels/raw_tail_taxonomy.json`): all 5,039 raw lines probed
+were NOT a pattern gap: the cause-level probe below (same day) found
+word-form syntax — the MAC product-bus destinations and the `ldb5d`
+table nibble — and the out[]-dest campaign cleared 458 lines. **Raw
+cause taxonomy (2026-12-12 snapshot, `tools/tail_taxonomy.py` →
+`docs/kernels/raw_tail_taxonomy.json`): all 5,039 raw lines then
+standing probed
 through the listing's own decode+reassembly gate, cause per line —
 2,991 unit-form-gap (body word has no form: T-letters 1,513, B 1,021,
 M 254, A ~71; top combos 0x1f0/5 361, 0x50/1 289, 0x140/7 152);
@@ -511,9 +524,12 @@ coverage); 199 slot-double-claim (two T words name one slot word —
 streams run in the goldens, so the listing's claim law is too strict);
 195 class-entry-missing (no class holds the unit multiset);
 173 length-not-in-layout (residue-excluded lengths); ~104 misc
-(ldb5d operand range, slot-outside-array, slot-count jump). The
-earlier 3-bucket decomposition (above) bucketed by table provenance;
-this is the cause-level map the campaigns work from. (Earlier fit-session promotions
+(ldb5d operand range 57 — cleared same day, slot-outside-array,
+slot-count jump). The earlier 3-bucket decomposition (above) bucketed
+by table provenance; this is the cause-level map the campaigns work
+from; post-out[]-dest tail: 4,581 lines (unit-form-gap 2,991,
+imm-past-instruction 658, field-model-gap 263, slot-double-claim 199,
+class-entry-missing 195, length-not-in-layout 173, misc ~100). (Earlier fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
 `mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` **per-length**
 status `measured` at len6 (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5
@@ -586,16 +602,17 @@ any summary sentence: if the check's data comes from our own artifacts
 count **126,145**, never the listing count 121,002 (which silently drops
 the 5,143 size-count-only instructions in 18 stream-format segments —
 the hardest to express). The honest three-bucket ledger: reconstructed
-from printed mnemonics **115,963 = 91.9%** (2026-12-12 raw campaign:
-+28); byte-copied (recognized, no
-mnemonic) **5,039 = 4.0%**; counted by size only, never annotated
+from printed mnemonics **116,421 = 92.3%** (2026-12-12: raw-class
+campaign +28, out[]-dest campaign +458); byte-copied (recognized, no
+mnemonic) **4,581 = 3.6%**; counted by size only, never annotated
 **5,143 = 4.1%**. Round-trip goal = 126,145/126,145 with ZERO copies and
 ZERO unannotated.
 
 **Lossless-archive phrasing law.** "1,561/1,561 byte-identical" is an
-archive-fidelity + encoding-inverse claim, NOT understanding: 1,382 of
-the 1,561 segments (88.5%) contain copy content (byte-copy words survive
-reassembly trivially); only **179 segments reassemble entirely from
+archive-fidelity + encoding-inverse claim, NOT understanding: 1,327 of
+the 1,561 segments (85.0%, 2026-12-12 campaigns; was 1,382/88.5%)
+contain copy content (byte-copy words survive
+reassembly trivially); only **234 segments reassemble entirely from
 mnemonics**. The semantic pillar is separate: 1,560/1,567 segments
 EXECUTE to expected outputs (execution cannot be faked by copying).
 
