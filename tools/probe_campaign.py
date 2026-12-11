@@ -126,6 +126,11 @@ def agenda():
                 "words": [0x0002, AB_PATTERN | (m << 4)],
                 "read_off": 0x10, "read_words": 8,
             })
+    # queued generated agendas (P6-MACNULL et al.): machine-emitted,
+    # layout self-verified by their generator; merged when present
+    extra = ROOT / "docs" / "kernels" / "p6_macnull_wc3r_probes.json"
+    if extra.exists():
+        probes.extend(json.load(open(extra)))
     return probes
 
 
@@ -218,6 +223,8 @@ def run(pk, journal_path):
     for si in sorted(by_seed):
         pk.set_regs(all_seeds[si])
         for p in by_seed[si]:
+            if p.get("regs") and p["regs"] != all_seeds[si]:
+                pk.set_regs(p["regs"])       # probe-specific preload
             try:
                 out = pk.run_words(p["words"], p["read_off"], p["read_words"])
                 if p["kind"] == "sanity":
@@ -702,6 +709,8 @@ def run2(pk, journal_path, only=None, skip=()):
     for si in sorted(by_seed):
         pk.set_regs(all_seeds[si])
         for p in by_seed[si]:
+            if p.get("regs") and p["regs"] != all_seeds[si]:
+                pk.set_regs(p["regs"])       # probe-specific preload
             try:
                 out = pk.run_words(p["words"], p["read_off"], p["read_words"])
             except Exception as exc:      # crash-pause, same law as v1
@@ -1630,6 +1639,8 @@ def run3(pk, journal_path, only=None, skip=()):
     for si in sorted(by_seed):
         pk.set_regs(all_seeds[si])
         for p in by_seed[si]:
+            if p.get("regs") and p["regs"] != all_seeds[si]:
+                pk.set_regs(p["regs"])       # probe-specific preload
             try:
                 out = pk.run_words(p["words"], p["read_off"], p["read_words"])
             except Exception as exc:        # crash-pause, same law as v1/v2
@@ -2762,6 +2773,8 @@ def run4(pk, journal_path, only=None, skip=(), agenda=None):
     for si in sorted(by_seed):
         pk.set_regs(all_seeds[si])
         for p in by_seed[si]:
+            if p.get("regs") and p["regs"] != all_seeds[si]:
+                pk.set_regs(p["regs"])       # probe-specific preload
             try:
                 out = pk.run_words(p["words"], p["read_off"], p["read_words"])
             except Exception as exc:        # crash-pause, same law as v1-v3
