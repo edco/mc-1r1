@@ -495,7 +495,19 @@ multiset-overlay law at work); the fitted-but-still-raw 1,889 lines
 are the reassembly-capability tail: mask-promoted layouts whose unit
 letters cannot reproduce those variants (`0x446/len14` is the type
 case: pattern matches, assembler cannot re-encode the line) — the
-variant-tail work, not a pattern gap. (Earlier fit-session promotions
+variant-tail work, not a pattern gap. **Raw decomposition map
+(2026-12-12, post-campaign, for the next campaign):** the remaining
+5,039 raw lines are exactly 3,150 **handwritten-class-tail** (raw
+variants of measured/exact classes: 0x1f0 382, 0x50 289, 0x158 204,
+0x140 152, 0xf0 150, 0x2c0 139… — need per-variant field coverage,
+class-level masks can't separate them), 1,784 **fitted-reassembly-fail**
+(patterned class matches and is selected, but the unit letters'
+fields cannot re-encode the original words — bits outside field
+coverage; `0x446/len14` verified as the type case: pattern matches,
+assembles, re-encoding diverges → kept verbatim), and 105 thin
+no-entry residue. Both big buckets are FIELD-MODEL extensions
+(earlier bucket split misread `0x1F0`-style uppercase isa keys as
+missing — lookups must normalize `int(k,16)`). (Earlier fit-session promotions
 2026-12-10: bic `fitted → measured` 1,262 + 19 inferred floor,
 `mac_p1c1` status `measured` with 0 corpus lines, `0x3b0` **per-length**
 status `measured` at len6 (probe3 `10/0x3b0/len6` 12/12 IEEE+RAW; len5

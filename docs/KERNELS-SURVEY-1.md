@@ -639,6 +639,11 @@ golden walk law stops at them. 12/12-seed fit required before adoption
    section, `nopcont_lawfit.json`); 5,143 bucket retained.**
 2. **P6-ABSENT-CL** — permissiveness of ABSENT class/len top combos
    (`0x0e0/4, 0x060/3, 0x0f0/5, 0x3c0/9`) decode+run tests.
+   **SUPERSEDED 2026-12-12: these combos live in post-stop tails
+   (NOP-CONT refuted, loader len-0 stop VERIFIED) — words the rig
+   never executes; no probe value. The grammar agenda is the
+   `KERNELS.md` raw-decomposition map (handwritten-class-tail 3,150
+   lines + fitted-reassembly-fail 1,784 = field-model extensions).**
 3. **P6-SEG3-IDENT** — which table slots fire on patch change (G8.3 item
    1) with SEG 3 (chan 6, 0xa000) as the observed segment.
 4. **P6-MODSRC-JOIN** — set a known mod routing (e.g. Knob1 → Pre Amp
