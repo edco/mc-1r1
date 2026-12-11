@@ -177,7 +177,20 @@ All items **VERIFIED** from decompiled source unless marked HYPOTHESIS.
 
 ### 9.1 The program loader (idm1 driver layer, C0A ITCM twin)
 
-`WriteDramIOProgAllImpl 0x0112_EA48` (named; twin family
+**Amendment (2026-12-11, term audit; 'twin' retired per mc-101-ghidra
+ledger #777 audit + LOAD-TABLE LAW, `cross_core_protocol.md`):** the
+'sdram1 twin' entries `0x6107_D49A/_D4A4/_D4C2`
+(GetDspProgAdrs/GetDramIOProgAdrs/ProgListFlagClear) are **long-call
+veneers** — 8-byte-pitch stubs `movw r12,lo; movt r12,hi; bx r12` —
+byte-verified at all three addresses 2026-12-11; NOT body twins.
+Ghidra propagates census names onto the stubs, so name searches create
+phantom twins; the separation test is byte-compare under the
+load-table law (Ghidra VA = fileoff + VMA − offset; idm1/sdram1 rows
+offset `0x20`, App0-overlay rows `0x10` — 'never assume a base, read
+the row'). 'twin family' below = the parallel DspProg/DramIO family
+pair (functional parallelism, not address identity).
+
+`WriteDramIOProgAllImpl 0x0112_EA48` (named; parallel DramIO family
 `WriteDspProgAllImpl 0x0112_EAA2`, `WriteDramIOProgSegImpl 0x0112_EDE6`,
 `WriteUniqueDspProgSegment(Pre)Impl 0x0112_EFA2/0x0112_F246`,
 `FillDspProgNopImpl 0x0112_F2FA`) implements the load contract:
@@ -199,7 +212,8 @@ All items **VERIFIED** from decompiled source unless marked HYPOTHESIS.
 ### 9.2 Address law + the DSP window map (`g_adDspWinBaseTab @ 0113_8184`)
 
 `GetDspProgAdrs 0x0112_C77A` = `g_adDspProgBaseTab[chan] + off`
-(chan ≤ 6, off even ⇒ halfword addressing; sdram1 twin `0x6107_D49A`,
+(chan ≤ 6, off even ⇒ halfword addressing; sdram1 **veneer**
+`0x6107_D49A` — stub, see §9.1 amendment;
 called by `Core1VecTblInit` = boot vector-table write). The in-image base
 table at `0x0113_8184` (idm1) holds the full MMIO window map (VERIFIED raw):
 
