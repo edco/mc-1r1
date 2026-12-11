@@ -459,6 +459,48 @@ isa.json policy: 99 classes emit (exact 40 + measured 59 — bic and
 mac_p1c1 promoted 2026-12-10), MAC 30 inferred need `allow_inferred`,
 the 118 mask-promoted G9.5 classes list units with an inferred honesty
 floor (bic → measured); XB5 has no syntax.
+
+### Canonical coverage metrics (2026-12-11, user-directed, binding on summaries)
+
+**Denominator law.** Understanding/coverage claims use the FULL catalog
+count **126,145**, never the listing count 121,002 (which silently drops
+the 5,143 size-count-only instructions in 18 stream-format segments —
+the hardest to express). The honest three-bucket ledger: reconstructed
+from printed mnemonics **115,935 = 91.9%**; byte-copied (recognized, no
+mnemonic) **5,067 = 4.0%**; counted by size only, never annotated
+**5,143 = 4.1%**. Round-trip goal = 126,145/126,145 with ZERO copies and
+ZERO unannotated.
+
+**Lossless-archive phrasing law.** "1,561/1,561 byte-identical" is an
+archive-fidelity + encoding-inverse claim, NOT understanding: 1,382 of
+the 1,561 segments (88.5%) contain copy content (byte-copy words survive
+reassembly trivially); only **179 segments reassemble entirely from
+mnemonics**. The semantic pillar is separate: 1,560/1,567 segments
+EXECUTE to expected outputs (execution cannot be faked by copying).
+
+**Type law (occurrence counts flatter).** Occurrence-weighted 83%
+(exact+measured of listing lines) rides on high-frequency variants of a
+few big classes (top-10 classes = 47.1% of all occurrences). Per
+OBSERVED class word (258 classes in the listing, census
+`status_by_class_len`, computed 2026-12-11): fully exact 5 + fully
+measured 37 = **42 classes (16.3%) fully certified**; 12 mixed-status
+(4.7%); 39 all-inferred (15.1%); 165 (64%) contain raw lines. The real
+remaining work is the variant tail INSIDE common classes, not a small
+long tail: 22 classes have ≤5 samples (40 occurrences) — those thin
+single-sample classes are also the compensating-length-error window
+(misclassification risk in the count).
+
+**Non-linearity law.** Percent coverage does NOT extrapolate to
+round-trip distance: the tail is cost-superlinear, evidenced by every
+tail family to date requiring a grammar/tool change (mask classes
+2026-12-09; per-length status 2026-12-10; `0x6d4` grammar open; stream
+listing support open), and the probe campaigns' thin-27 diverging 27/27.
+**Unknown-unknowns:** for binary→binary, the bound is the OBSERVED type
+space (clean-walk + byte-identity corroboration); unobserved class slots
+do not bound reconstruction of existing binaries — they bound new-code
+compilation and full ISA documentation, and the corpus cannot bound the
+ISA's permitted forms. Canonical summary phrasing = the three-bucket
+ledger + the type ledger, both, quoted from this section.
 Layout-fitting progress (2026-12-09, `tools/fit_class_layouts.py` →
 `docs/kernels/inferred_layouts.json`): all **5,160** catalog instances of
 the 120 inferred classes fit a per-(class, length) subfield layout
