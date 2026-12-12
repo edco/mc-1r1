@@ -976,3 +976,20 @@ dead preload path). Verdict (docs/kernels/p6_macnull_verdict.json):
   recorded: the poisoning is transient/boot-scoped, not permanent.
 - Seg 1458 model gap G4: RESOLVED (k1458_fx.rs updated): lane-B
   seed = r5*Yimm + r1*Cimm two-product; lane-A twin symmetry holds.
+
+## 18. Cure-law consolidation (2026-12-12)
+
+Section 17's "power-cycle restores" framing cited the G8.3-era rig
+law (task_G8_3) and MISSED the superseding VERIFIED law (BENCH.md,
+probe3 cure campaign, 2026-12-10, tools/bench3_cure.py): `0a02 ff70`
+(SYSTEM-8 program-end shape) is a FULL REMOTE CURE for the unitB
+in-slot poison class (ff71, 8f60; VERIFIED x3 classes + x3 supervisor
+cures). Mechanism (confirmed at register granularity): ff71 (SYSTEM-1
+start shape) latches the slot scheduler off; ff70 re-arms it; console
+reboot cannot cure because boot's soft reset does not cover the
+poison domain; power-cycle cures for the same reason ff70 does. The
+probe_campaign preflight now self-heals: sanity fail -> 0a02 ff70 ->
+re-poke + re-sanity (post-cure seed-integrity caveat honored by the
+re-poke) -> campaign proceeds; power-cycle is demanded only if the
+remote cure fails. No new device facts needed: this is ledger
+hygiene - the cure law already existed, VERIFIED, at writing time.

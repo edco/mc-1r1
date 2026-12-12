@@ -219,16 +219,31 @@ def preflight(pk):
     This canary is NEVER journal-skipped: it runs before any agenda
     work and aborts (exit 4) on a poisoned boot."""
     sd = seeds()[0]
-    pk.set_regs(sd)
-    v = _f32(pk.run_words([0x0902, 0x3C01], 0x10, 8)[3][0])
-    want = sd[0] + sd[1]
-    if abs(v - want) > 1e-9:
-        print("PREFLIGHT FAIL: DPC4 preload dead (sanity r3=%r, want %r).\n"
-              "This boot is poisoned (`0a02 ff71` rig law) - POWER-CYCLE "
-              "required.\nCampaign NOT started." % (v, want), file=sys.stderr)
-        return 4
-    print("preflight: DPC4 preload live (sanity r3 exact)")
-    return 0
+
+    def sanity():
+        pk.set_regs(sd)
+        return abs(_f32(pk.run_words([0x0902, 0x3C01], 0x10, 8)[3][0])
+                   - (sd[0] + sd[1])) < 1e-9
+
+    if sanity():
+        print("preflight: DPC4 preload live (sanity r3 exact)")
+        return 0
+    # Remote cure (VERIFIED rig law, BENCH.md probe3-cure: x3 classes,
+    # x3 supervisor cures): 0a02 ff70 (SYSTEM-8 end shape) re-arms the
+    # slot scheduler that ff71/8f60 (SYSTEM-1 start shape) latched off.
+    # Power-cycle cures for the same reason; console reboot does not
+    # (boot soft reset does not cover the poison domain).
+    try:
+        pk.run_words([0x0A02, 0xFF70], 0x10, 8)
+    except Exception:
+        pass                      # the cure word itself must not crash-pause
+    if sanity():                  # re-poke: post-cure seed-integrity caveat
+        print("preflight: DPC4 preload poisoned -> remote-cured (0a02 ff70)")
+        return 0
+    print("PREFLIGHT FAIL: DPC4 preload dead and 0a02 ff70 did NOT cure.\n"
+          "Power-cycle required (outside remote reach). Campaign NOT started.",
+          file=sys.stderr)
+    return 4
 
 
 def run(pk, journal_path):
