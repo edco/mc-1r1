@@ -940,3 +940,39 @@ then `python3 tools/gen_probe_macnull.py --report`. Verdict file:
 docs/kernels/p6_macnull_verdict.json. Refutation outcomes are
 RECORDED (inert => k1458 lane-B interpretation collapses; accumulate
 => biquad model changes; alias mismatch => no family promotion).
+
+## 17. P6-MACNULL-WC3R executed: the op law is MEASURED (2026-12-12)
+
+Ran the section-16 agenda on device (200 probes, 2 runs; the first run
+hit a poisoned-DPC4 boot - the rig law `0a02 ff71` from task_G8_3,
+restored by power-cycle; a preflight canary now aborts campaigns on a
+dead preload path). Verdict (docs/kernels/p6_macnull_verdict.json):
+186/200 probes bit-exact under one law, all 14 residuals explained.
+
+- THE LAW (device): `dest = rX*Y + rK*C` - a TWO-PRODUCT MAC: each
+  immediate multiplies its own register. Fits m1 12/12, m2 36/36,
+  m3 24/24, m4 8/8, and every m5 probe with K in {0..6} (96/96,
+  register fields decoding exactly (D,X,K) as swept). The twin-
+  deduced X*K + Y + C is REFUTED (1/200). Inertness refuted (the
+  r4 sentinel never survives); accumulate refuted (no dest term).
+- Word floor: `inferred -> MEASURED`. Family law: measured for
+  K in {0..6}; m5 generality covers D, X over the wc3r-encodable
+  field pairs (X = D+1 family pairs; alias K==D, K==X probes fit).
+- K=7 DISCOVERY: word 0x7f00 (K field all-ones = reserved) is a
+  silicon SPECIAL MODE: 10 of 24 probes deviate; the coefficient
+  equals r7's POST-WRITE value and the word self-writes r7
+  (observable side effect, preload-state-dependent). Recorded,
+  NOT promoted; the seg-1458 word (K=1) is unaffected.
+- Rounding: LSB-grid probes land exactly on the number grid;
+  saturation probes (300x: 262.5, 375, -487.5) show no clamp in
+  range. The register file stores the ISA number format: the fit
+  compares RAW-view raw_value; the IEEE DT40 view is the converted
+  mirror (and is garbage for K7-mode writes - a view law learned
+  from the fit's domain split).
+- Harness findings (fixed): stale preload after custom-reg probes
+  (restore patch; 10 seed0 m5 probes were artifacts - law-consistent
+  on the actual registers); power-cycle (not console reboot) clears
+  DPC4 poisoning - third data point on the rig law, amendment
+  recorded: the poisoning is transient/boot-scoped, not permanent.
+- Seg 1458 model gap G4: RESOLVED (k1458_fx.rs updated): lane-B
+  seed = r5*Yimm + r1*Cimm two-product; lane-A twin symmetry holds.

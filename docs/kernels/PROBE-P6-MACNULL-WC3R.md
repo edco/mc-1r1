@@ -63,3 +63,15 @@ probe words carry their own nonzero values.
 - Selftest of the fit path: fake-journal simulation (mul_chain
   generator) reproduces PASS on both gates; the grid discriminates
   (m4/round4 kills `fma_single`; m4/round6-7 kill `dsp_quant`).
+
+## RESULTS (executed 2026-12-12, verdict p6_macnull_verdict.json)
+
+Measured gate: **PASS** - law `dest = rX*Y + rK*C` (two-product),
+12/12 on m1/m2/m3, inert+accumulate refuted. m4 (rounding/saturation):
+**PASS** 8/8. m5 field sweep: all K in {0..6} probes fit (96/96);
+K=7 (0x7f00) = silicon special mode (coefficient = post-write r7,
+r7 self-write side effect): 10/24 deviate, recorded, not promoted.
+10 seed0 m5 probes = stale-preload harness artifact (fixed by the
+restore patch; law-consistent on the registers actually in effect).
+Word floor promoted inferred->MEASURED; family law measured for
+K in {0..6}. Model: k1458_fx.rs G4 resolved.

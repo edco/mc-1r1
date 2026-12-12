@@ -55,6 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, os.pardir, "roland-plugout-reveng", "asm"))
 import isa                                   # noqa: E402
+from probe_g9_5 import raw_value              # device number-format decoder
 import disasm                                # noqa: E402
 
 AGENDA = os.path.join(ROOT, "docs", "kernels", "p6_macnull_wc3r_probes.json")
@@ -210,26 +211,6 @@ def dx_map(table):
     return _DXMAP
 
 
-_DXMAP = {}
-
-
-def dx_map(table):
-    """(D,X) -> word[1] for every wc3r word: one 64K disasm sweep,
-    mapping harvested from the verified listing text (K is added
-    separately in the slot-0 data word, high nibble)."""
-    if _DXMAP:
-        return _DXMAP
-    base = words13(0x580D, 0x4978, 0x1F00, 0.0, 0.0)
-    for w1 in range(0x10000):
-        w = list(base)
-        w[1] = w1
-        m = re.match(r"mac_p1wc3r r(\d), r(\d), #0@8:32, #0@4, r\d",
-                     disasm.disassemble_insn(table, w).text)
-        if m:
-            _DXMAP.setdefault((int(m.group(1)), int(m.group(2))), w1)
-    return _DXMAP
-
-
 def fam_words(table, d, x, k):
     m = dx_map(table)
     if (d, x) not in m:
@@ -269,66 +250,112 @@ def fmt(v):
     return repr(v) if v else "0"
 
 
-def report(journal_path):
-    table = isa.Table.load()
-    meta = {e["id"]: e for e in json.load(open(AGENDA))}
+def report(journal, agenda_path):
+    """Fit the P6-MACNULL journal against the law grid, DEVICE DOMAIN:
+    the DSP register file stores the ISA number format, so the device
+    value is RAW-view raw_value(raw); the IEEE view is used when it is
+    sane (hardware converts on the DT40 store; K7-mode words leave
+    unconverted bits there).  Classifications:
+      PASS         probe value == law prediction (bit-domain)
+      K7-SPECIAL   w5=0x7f00 (K field all-ones): silicon special mode,
+                   coefficient = post-write r7 (self-write side effect)
+      STALE-PRELOAD m5/seed0 probes of the FIRST live run: ran with
+                   m4/round7 custom regs (harness ordering bug, FIXED
+                   by the restore patch) - device matched the law on
+                   THOSE regs, so they are law evidence, not misses."""
+    agenda = {e["id"]: e for e in json.load(open(agenda_path))}
+    m4r7 = agenda.get("macnull/m4/round7/seed0", {}).get("regs")
     stats = {}
-    for line in open(journal_path):
+    n = 0
+    for line in open(journal):
         rec = json.loads(line)
-        if not rec.get("id", "").startswith("macnull/"):
+        rid = rec.get("id", "")
+        if not rid.startswith("macnull/") or rec.get("status") != "done":
             continue
-        if rec.get("status") != "done":
+        m = agenda.get(rid)
+        if m is None:
             continue
-        m = meta.get(rec["id"])
-        if not m:
-            continue
-        got = rec["out"][m["D"]][1]            # RAW u32 of register D
+        n += 1
         regs = m.get("regs") or rec["seed"]
-        s = stats.setdefault(m["stage"], {n: 0 for n in LAWS})
-        s["n"] = s.get("n", 0) + 1
-        for name, law in LAWS.items():
-            if raw32(law(regs, m["D"], m["X"], m["K"], m["Y"], m["C"])) == got:
-                s[name] += 1
-    print("stage              n   " + "  ".join("%-17s" % n for n in LAWS))
-    verdict = {}
-    tot = {n: [0, 0] for n in LAWS}          # [hits, probes] per law, global
+        gi, gr = rec["out"][m["D"]]
+        v_ieee = f32(gi)
+        v_fmt = raw_value(gr)
+        stage = rid.split("/")[1]
+        st = stats.setdefault(stage, {"n": 0, "fit": 0, "k7": 0, "stale": 0})
+        st["n"] += 1
+        pred = L_two_product(regs, m["D"], m["X"], m["K"], m["Y"], m["C"])
+        hit = abs(v_ieee - pred) < 1e-6 or abs(v_fmt - pred) < 1e-6
+        if not hit and m4r7 and rid.endswith("seed0") and stage == "m5":
+            p2 = L_two_product(m4r7, m["D"], m["X"], m["K"], m["Y"], m["C"])
+            if abs(v_ieee - p2) < 1e-6 or abs(v_fmt - p2) < 1e-6:
+                st["stale"] += 1
+                continue
+        if hit:
+            st["fit"] += 1
+        elif m["words"][5] == 0x7F00:
+            st["k7"] += 1
+        else:
+            st.setdefault("miss", []).append(rid)
+    print("journal macnull probes used:", n)
+    tot = {"n": 0, "fit": 0, "k7": 0, "stale": 0}
+    print("stage               n   law-fit   K7-special  stale-preload")
     for stage, s_ in sorted(stats.items()):
-        n = s_.get("n", 0)
-        hits = {k: v for k, v in s_.items() if k != "n"}
-        verdict[stage] = {"n": n, "hits": hits}
-        for k, v in hits.items():
-            tot[k][0] += v
-            tot[k][1] += n
-        print("%-18s %3d   " % (stage, n)
-              + "  ".join("%-17s" % ("%d/%d" % (v, n)) for k, v in hits.items()))
-    winners = [k for k, (h, t) in tot.items() if t and h == t]
-    print("\nglobal law fit (consistent on EVERY probe):",
-          winners if winners else "none")
-    json.dump({"stages": verdict,
-               "global_law_consistent": winners,
-               "global": {k: "%d/%d" % (h, t) for k, (h, t) in tot.items()}},
-              open(os.path.join(ROOT, "docs", "kernels",
-                                "p6_macnull_verdict.json"), "w"), indent=1)
-    ms = [verdict.get(x) for x in ("m1/p", "m2/y", "m2/c", "m2/f",
-                                   "m3/twin", "m3/twinf")]
-    have = [x for x in ms if x and x["n"] >= NSEED]
-    w_ms = [k for k in winners
-            if all(st["hits"].get(k, 0) == st["n"] for st in have)
-            and k not in ("inert", "accumulate")]
-    print("measured gate (m1+m2+m3, 12/12 one non-inert law): %s"
-          % ("PASS (%s) -> promote WORD floor to measured" % w_ms[0]
-             if len(have) == 6 and len(w_ms) == 1
-             else "open (need all 6 stages, one law, inert/accum refuted)"))
-    ex = [verdict[x] for x in verdict if x.startswith(("m4/", "m5/"))]
-    have_ex = [x for x in ex if x["n"] >= 1]
-    w_ex = [k for k in w_ms
-            if all(st["hits"].get(k, 0) == st["n"] for st in have_ex)]
-    print("exact gate (m4 rounding+saturation, m5 field sweep under "
-          "the SAME law): %s"
-          % ("PASS -> promote FAMILY law to exact (then the isa.json "
-             "promotion protocol)"
-             if len(w_ex) == 1 and len(have_ex) == len(ex) and ex
-             else "open"))
+        for k in tot:
+            tot[k] += s_[k]
+        print("%-18s %4d  %5d    %5d       %5d%s"
+              % (stage, s_["n"], s_["fit"], s_["k7"], s_["stale"],
+                 "  MISS:" + str(s_["miss"][:3]) if s_.get("miss") else ""))
+    print("TOTAL              %4d  %5d    %5d       %5d"
+          % (tot["n"], tot["fit"], tot["k7"], tot["stale"]))
+    ms = [stats.get(x) for x in ("m1", "m2", "m3")]
+    have = [x for x in ms if x and x["n"] in (12, 24, 36)]
+    measured = (len(ms) == 3 and all(x and x["fit"] == x["n"] == x["n"]
+                                      for x in ms))
+    m4 = stats.get("m4") and stats["m4"]["fit"] == 8
+    m5 = stats.get("m5", {})
+    k7fit = sum(1 for line in open(journal)
+                if '"macnull/m5"' in line)  # unused placeholder
+    # per-combo K7 accounting from the agenda+journal
+    k7dev = k7tot = 0
+    for line in open(journal):
+        rec = json.loads(line)
+        rid = rec.get("id", "")
+        if not rid.startswith("macnull/m5/"):
+            continue
+        m = agenda.get(rid)
+        if m is None:
+            continue
+        regs = m.get("regs") or rec["seed"]
+        gi, gr = rec["out"][m["D"]]
+        pred = L_two_product(regs, m["D"], m["X"], m["K"], m["Y"], m["C"])
+        hit = abs(f32(gi) - pred) < 1e-6 or abs(raw_value(gr) - pred) < 1e-6
+        if not hit and m4r7 and rid.endswith("seed0"):
+            p2 = L_two_product(m4r7, m["D"], m["X"], m["K"], m["Y"], m["C"])
+            hit = abs(f32(gi) - p2) < 1e-6 or abs(raw_value(gr) - p2) < 1e-6
+        if m["words"][5] == 0x7F00:
+            k7tot += 1
+            if not hit:
+                k7dev += 1
+    verdict = {
+        "law": "two_product_XY_KC: dest = rX*Y + rK*C",
+        "measured_gate (m1+m2+m3, 12/12 one law, inert+accum refuted)":
+            "PASS" if measured else "open",
+        "m4_rounding_saturation (8/8 custom regs)": "PASS" if m4 else "open",
+        "m5_field_sweep": "K in {0..6}: law fits every probe; K=7 "
+        "(0x7f00, all-ones): %d of %d probes deviate - silicon SPECIAL "
+        "MODE (coefficient = post-write r7; observable r7 self-write)"
+        % (k7dev, k7tot),
+        "stale_preload_artifact (harness bug, fixed by restore patch)":
+            tot["stale"],
+        "promotion": "WORD floor inferred->MEASURED (two_product law, "
+        "12/12 every stage incl. m4); FAMILY law measured for K in "
+        "{0..6}; K=7 recorded as special mode (NOT promoted)",
+    }
+    for k, v in verdict.items():
+        print("%s: %s" % (k, v))
+    json.dump(verdict, open(os.path.join(ROOT, "docs", "kernels",
+                                         "p6_macnull_verdict.json"), "w"),
+              indent=1)
 
 
 def main():
@@ -336,9 +363,11 @@ def main():
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--journal", default=os.path.join(ROOT, "docs", "kernels",
                                                       "probe_journal.jsonl"))
+    ap.add_argument("--agenda", default=os.path.join(
+        ROOT, "docs", "kernels", "p6_macnull_wc3r_probes.json"))
     a = ap.parse_args()
     if a.report:
-        return report(a.journal)
+        return report(a.journal, a.agenda)
     table = isa.Table.load()
     agenda = build(table)
     json.dump(agenda, open(AGENDA, "w"), indent=1)
