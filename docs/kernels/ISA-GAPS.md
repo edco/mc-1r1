@@ -317,3 +317,49 @@ store-then-load pair staging [0012]@2 (zero bench). If constructible
 -> ~10-probe plane-injection window; if empty, the two floors stay
 recorded permanently and the mass is the measured tier (cond/setflags/
 ph_clamp, 31.3k).
+
+## 2026-12-13 (P6-MACP6): plane-injection window — channel FOUND, plane REFUTED
+
+The store-then-load constructibility search (full mac census, 27 classes,
+zero bench, `p6_macp6_stagesearch.json`) found exactly ONE staging
+channel: `mac_p1p2c2r` slot-1 store retarget — `st r0,[0012]@1 |
+ld r6,[0012]@2`, mac decode invariant, disasm-asserted. **The rig now
+has a named data-bank staging instrument** (VERIFIED on silicon:
+i0 ref/rep dest WORD identical: the st->ld pair executes in slot order;
+cell = preload(source reg) at the ld).
+
+Injection result (129 probes, 0 crashes, agenda `p6_macph6_probes.json`):
+- **The plane cell is NOT a dest operand of c2r.** Staged-cell grids
+  (plane 0,1,1±2^-23,0.5,2,-1,-1.5, LSB grid, C-sweeps: 20 points) move
+  the dest ZERO. The pre-registered injection law is REFUTED on-device.
+- c2r law FITTED (45/46 rows): **dest = f32(f32(r0*Yr) + f32(r3*C)) +
+  r2** — X, K, and the 4th operand are ALL rendered registers (K = r3 =
+  the r-suffix coefficient-source register; 4th = r2). The inferred-floor
+  "hidden operand plane" is REFUTED for c2r. 26/46 rows WORD bit-exact
+  (ieee+raw); residuals = **C-proportional LSB leaks** (0 at C=0/1,
+  0.01-16 RAW quanta at C=1.25/2/4; saturation deltas at plane=300 rows)
+  + one anomaly (i2/seed6: dest = the co mov-imm base value). Expression
+  tier settled; the residual profile is lattice (joint bridge) territory.
+  Measured gate FAILED as pre-registered (intersection over the fit grid
+  is 0: the leak exceeds single-round/chain rounding) => RECORDED, no
+  promotion.
+- **c0y: PERMANENTLY RECORDED** — no channel exists (24/24 Vc values
+  render the single co `ld`; its one non-staging slot word sweeps all
+  64 K with zero st-before-ld renders; no store to retarget).
+- **r-suffix on the CLEAN pair (wc3/wc3r)**: formally VOID (branch d):
+  1/28 points non-deterministic under repeat (wc3r's ld reads cell
+  0x0011 = the harness store-back cell — live-state dependence caught
+  by the control; the cell is UNSTAGEABLE by the channel rule). Fitted
+  reading (recorded): deterministic pair divergences = dY_base * X
+  exactly (Y staging is inert on both templates — construction-tier
+  fact below): law(dests) = rX*Y_base + r1*C on BOTH sides, zero
+  residual => the r-suffix is INERT at the dest; source = coefficient
+  LOCATION + co side-effect. The round axis moves to the lattice
+  (rounded_mode 6-valued; mac_tie_neg_odd_r benched this window).
+- Construction-tier facts: (a) on c2r/wc3r-class templates the staged
+  Y@6 landing bytes and the rendered Y bytes are DISJOINT — staging
+  that immediate is INERT (decode the render site before staging:
+  the C@coefreg site stages live); (b) co cells 0x0010..0x0017 are the
+  harness store-back cells (DT40[0x10+i] = r_i): any probe with an `ld`
+  from a scratch cell reads harness state — determinism repeat controls
+  are MANDATORY on ld-carrying constructions.

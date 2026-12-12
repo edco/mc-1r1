@@ -1,0 +1,130 @@
+# NEXT-OP-4 — iteration 7 handoff (seeded 2026-12-13 from P6-MACP6 + the fresh cohort)
+
+Loop: `docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md` (governing constitution;
+the 2026-12-13 bench addendum is binding: agendas sized by
+INFORMATION VALUE, probe count NOT rationed, recovery registry cures,
+operator needed only for a failed-recovery power-cycle). Data:
+`tools/softop_report.py` -> `docs/kernels/softop_cohort.json`
+(evidence view, isa `4de978dcbc245dba`, REGENERATED + byte-stable
+2026-12-13 post-macp6 — verify, never inherit),
+`docs/kernels/p6_macph6_verdict.json` (the 6-item `next`),
+`docs/kernels/p6_macp6_stagesearch.json` (the channel census),
+`docs/kernels/kernel_stats.json` (stats_ver 2, BOTH views: word level
+235,223 exact / 56,096 measured / 10,088 inferred / 35,771 raw per
+decoded unit — fresh-verified; instruction floors for line-level
+honesty).
+
+This file is the live brief for the executing agent: execute, then
+APPEND your window results and dispositions below (append-only from
+here on).
+
+## 0. What iteration 6 settled (read this first, it retires designs)
+
+- **The rig HAS a data-bank staging channel (VERIFIED, named):**
+  `mac_p1p2c2r` slot-1 retarget `st r0,[0012]@1 | ld r6,[0012]@2`
+  renders fully constructed, executes in slot order, deterministic
+  (i0 ref/rep dest WORD identical). Cell = preload(source reg) at the
+  ld. No other census class (27) stages its ld cell (the store-before-
+  load candidates wc2r/wc3r render st AFTER the ld: order-rejected).
+- **The hidden-plane hypothesis is DEAD for the p1p2 targets.**
+  Staging the plane cell moves the c2r dest ZERO (20 grid points:
+  plane 0,1,1±2^-23,0.5,2,-1,-1.5,LSB, C-sweeps). c2r law FITTED
+  (45/46 rows): `dest = f32(f32(r0*Yr) + f32(r3*C)) + r2` — X, K, and
+  the 4th operand are ALL rendered registers (K = r3 = the r-suffix
+  coefficient-source register; 4th = r2); the co ld/st pair is a
+  side-effect (r6 clobber). 26/46 rows WORD bit-exact (ieee+raw);
+  residuals = C-proportional LSB leaks (0 at C in {0,1}; 0.01-16 RAW
+  quanta at C = 1.25/2/4; plane=300 saturation) + ONE anomaly row
+  (i2/seed6: dest = the co mov-imm base value). Measured gate FAILED
+  as pre-registered (intersection 0: the leak exceeds single-round/
+  chain rounding) => RECORDED, no promotion.
+- **c0y PERMANENTLY RECORDED** (no channel exists: 24/24 Vc render the
+  single co `[ld]`; the one non-staging slot word sweeps 64 K empty).
+  wp2c0y: class not constructible (untestable by construction). c1:
+  canonical co = stores only (no ld plane), K-sweep closed: permanent
+  record. **The p1p2 district (9,067 fresh-verified: c0y 3,674 + c2r
+  3,618 + c3r 773 + c1 450 + wp2c0y 552) is CLOSED as a target.**
+- **r-suffix at the dest: INERT (fitted) / VOID (formal).** wc3/wc3r
+  clean-pair: formal (d) — 1/28 repeat-divergent (the wc3r ld reads
+  cell 0x0011 = the harness store-back cell; UNSTAGEABLE: the pair is
+  permanently contaminated). Fitted: every deterministic divergence =
+  dY_base * X exactly (law(dests) = rX*Y_base + r1*C on BOTH sides,
+  zero residual). The round axis lives in the LATTICE (rounded_mode
+  6-valued, round_flag_scope, round_overflow), not at dest WORDs.
+- **Construction-tier facts (recorded, bind future generators):**
+  (a) on c2r/wc3r-class templates the staged Y@6 landing bytes and the
+  rendered Y bytes are DISJOINT: staging that imm is INERT — decode
+  the RENDER site before staging any immediate (the C@coefreg byte-8
+  site stages live, proven WORD-exact at C = 0.5/1/2/4); (b) co cells
+  0x0010..0x0017 are the harness store-back cells (DT40[0x10+i] =
+  r_i): any probe with an `ld` from a scratch cell reads HARNESS state
+  — determinism repeat controls are MANDATORY on ld-carrying
+  constructions (the macp6 m9 flip is the signature); (c) ALL-ONES:
+  kvals is EMPTY on c2r/c0y/wc3r N-spaces: no K15 repoints to carve
+  out there.
+
+## 1. PRIMARY: the MEASURED -> EXACT tier, family `cond` (7,126 ops)
+
+Fresh cohort (66,184 targetable): the top of the tally is the MEASURED
+tier — cond 7,126 / setflags 5,737 / ph_clamp 4,027 / sum8 3,876 /
+ph_wrap 3,317 / cmp 3,212 (all fresh-verified 2026-12-13). Expression
+laws are settled; the exact gate dies at the DATAPATH rung (rounding/
+quantization/overflow) — the lattice owns those axes (joint bridge:
+77,286 shared bit-exact profiles, 313 vectors, two opcodes; rounded_mode
+6-valued, round_flag_scope 2-valued, round_overflow 2-valued = the open
+datapath questions).
+
+Design (per NEXT-OP-3 §2, unchanged): LSB/unity/half-way grids on the
+constructed word (macph b4/c3 pattern), pre-registered predictions
+FROM THE SURVIVING JOINT-BRIDGE PROFILE CLASS (single-round-f64 vs
+RNE-f32-chain vs quantized-product — predictions from the profile
+class, not from shopping), then the exact gate = intersection nonempty
+AND one surviving profile reproduces every dest WORD bit-exact
+(representation axis included). Family-split promotion; full protocol
+(census 1,561 byte-identical, partition selftest, collisions, asm
+suite, `make test`, golden zero-diff quarantine-off). Predictions must
+be pinned from the profile class in CLEAN HEADSPACE (the c2 bound-
+carrier lesson).
+
+## 2. SECOND (zero-bench, feeds 1): lattice growth
+
+- c2r into the joint bridge: add the fitted-law map to
+  `tools/journal_to_vectors.py`/`tools/joint_bridge.py` (c2r: op0 =
+  r0 preload, op2 = r3 preload, op1 = C, op3 = Yr; ~46 fresh vectors
+  with the rX*Y + rK*C form at NEW cell roles) -> sweep (free) -> the
+  C-proportional LSB-leak axis: which surviving profiles reproduce the
+  26/46 WORD-exact rows AND locate the leak (0.01-16 quanta at
+  C=1.25/2/4, zero at C=0/1, plane=300 saturation)?
+- Solver queue: acc_per_product_quant_f40 (dest 0.0, benched) +
+  mac_tie_neg_odd_r (benched prior window) into the trace CSV;
+  re-run `dsp-profile-solver` -> next probe CSV -> agenda
+  (`tools/solver_probes_to_agenda.py`, fidelity flags).
+
+## 3. Free offline (filler for any session)
+
+- Structural zero-bench queue: imm-past-instruction family (~629
+  lines), sdram1 descriptor, `mac_p1wc1` clean template (851 ops,
+  518 segs).
+- K=7 special mode decode (macnull m5: 10/24 deviate, coefficient =
+  POST-WRITE r7): documented carve-out, recorded-only.
+- The i2/seed6 anomaly (c2r dest = 0.0003357 = the co mov-imm base
+  value): one row, recorded; investigate offline (journal row +
+  word-level decode) — do NOT bench without a pre-registered design.
+
+## 4. Standing constraints (binding, unchanged)
+
+- Journal `docs/kernels/probe_journal.jsonl` APPEND-ONLY (3,740 rows
+  post-macp6); probe ids unique, id-skip = idempotent re-run.
+- Pre-register every prediction into the generator docstring / agenda
+  BEFORE the first bench call; mismatches recorded + fitted offline,
+  never patched.
+- Lattice/fit match = law-fit, never understanding; silicon
+  assumptions carry VERIFY-ON-SILICON.
+- Cohort/census claims recomputed fresh, never quoted from this brief.
+- ALL-ONES probes: carve-outs, recorded, never gated. Determinism
+  repeat controls mandatory on ld-carrying constructions (§0(b)).
+- Crashes: journal `crash` -> recovery -> continue only if healed.
+  Preflight `tools/recover.py` before the first live probe.
+- Promotion ONLY via the full protocol; family-split promotion is the
+  rule; a pre-registered gate's failure is a RESULT.
+- Docs append-only with dated addenda (this file: execute-then-append).

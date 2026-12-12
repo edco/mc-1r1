@@ -1,0 +1,540 @@
+{
+ "date": "2026-12-13",
+ "note": "iteration-6 GATE: store-then-load constructibility search over the full mac variant census (construction tier = offline probe, zero bench). Interpretation: the store must render the ld's CELL (0x0012); the ld's own slot word is never swept (moving the ld is not staging).",
+ "acceptance": "constructible = at least one fully constructed word sequence (<= 32 words) renders co `st rV,[0012]@2` ahead of the mac word with the mac word's decode INVARIANT (co set, operand drift)",
+ "fork_rule": "target hit -> FORK A (per-variant family split); no target hit -> FORK B (permanent record + structural queue pivot)",
+ "classes": {
+  "mac_p1": {
+   "Vc_count": 128,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 128
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1b9": {
+   "Vc_count": 128,
+   "base_co": [
+    "mul r3, r3, r7",
+    "mov r4, #0.00803@0:16",
+    "ld r1, [0011]@1",
+    "ld r2, [0012]@2",
+    "st r0, [0013]@3"
+   ],
+   "natural_co_sets": {
+    "mul r3, r3, r7 | mov r4, #0.00803@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.009003@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.00998@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.01096@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0119324@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.01291@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0139@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0148621@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.07053@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.071503@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.07248@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.07346@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0744324@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.07541@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0764@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.0773621@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.12842@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.144043@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.1597@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.1753@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.191@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.206543@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.2222@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #0.238@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.12842@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.144043@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.1597@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.1753@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.191@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.206543@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.2222@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #1.238@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #2.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #2.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #2.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #2.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #3.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #3.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #3.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #3.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #18.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #18.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #18.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #18.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #19.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #19.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #19.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #19.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #32.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #36.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #40.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #44.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #48.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #52.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #56.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #60.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #288.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #292.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #296.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #300.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #304.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #308.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #312.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #316.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.00803@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.009003@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.00998@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.01096@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0119324@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.01291@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0139@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0148621@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.07053@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.071503@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.07248@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.07346@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0744324@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.07541@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0764@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.0773621@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.12842@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.144043@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.1597@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.1753@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.191@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.206543@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.2222@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-0.238@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.12842@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.144043@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.1597@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.1753@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.191@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.206543@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.2222@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-1.238@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-2.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-2.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-2.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-2.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-3.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-3.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-3.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-3.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-18.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-18.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-18.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-18.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-19.055@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-19.305@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-19.555@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-19.805@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-32.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-36.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-40.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-44.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-48.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-52.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-56.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-60.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-288.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-292.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-296.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-300.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-304.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-308.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-312.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1,
+    "mul r3, r3, r7 | mov r4, #-316.9@0:16 | ld r1, [0011]@1 | ld r2, [0012]@2 | st r0, [0013]@3": 1
+   },
+   "channel_hits": [
+    {
+     "slot": 2,
+     "hits": []
+    },
+    {
+     "slot": 3,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 2,
+     "word": 9,
+     "role": "new-unit-sweep",
+     "ld_cell": "0011"
+    },
+    {
+     "slot": 3,
+     "word": 10,
+     "role": "store-retarget",
+     "ld_cell": "0011"
+    }
+   ]
+  },
+  "mac_p1c2": {
+   "Vc_count": 2304,
+   "base_co": [
+    "mul r0, r0, r3"
+   ],
+   "natural_co_sets": {
+    "mul r0, r0, r3": 2304
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2c0": {
+   "Vc_count": 8,
+   "base_co": [
+    "f6 r0, r1",
+    "st r0, [0011]@1"
+   ],
+   "natural_co_sets": {
+    "f6 r0, r1 | st r0, [0011]@1": 8
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2c0y": {
+   "Vc_count": 24,
+   "base_co": [
+    "ld r6, [0012]@2"
+   ],
+   "natural_co_sets": {
+    "ld r6, [0012]@2": 24
+   },
+   "channel_hits": [
+    {
+     "slot": 1,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 1,
+     "word": 4,
+     "role": "new-unit-sweep",
+     "ld_cell": "0012"
+    }
+   ]
+  },
+  "mac_p1p2c1": {
+   "Vc_count": 192,
+   "base_co": [
+    "st r7, [0013]@3",
+    "st r3, [0014]@4"
+   ],
+   "natural_co_sets": {
+    "st r7, [0013]@3 | st r3, [0014]@4": 192
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2c2": {
+   "Vc_count": 6,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 6
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2c2r": {
+   "Vc_count": 6,
+   "base_co": [
+    "mov r7, #0.0003357@12:24",
+    "st r0, [0011]@1",
+    "ld r6, [0012]@2"
+   ],
+   "natural_co_sets": {
+    "mov r7, #0.0003357@12:24 | st r0, [0011]@1 | ld r6, [0012]@2": 6
+   },
+   "channel_hits": [
+    {
+     "slot": 1,
+     "hits": [
+      {
+       "word_value": "0x12",
+       "co": [
+        "mov r7, #0.0003357@12:24",
+        "st r0, [0012]@1",
+        "ld r6, [0012]@2"
+       ],
+       "store": "st r0, [0012]@1",
+       "st_index": 1,
+       "ld_index": 2
+      }
+     ]
+    },
+    {
+     "slot": 7,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 1,
+     "word": 6,
+     "role": "store-retarget",
+     "ld_cell": "0012"
+    },
+    {
+     "slot": 7,
+     "word": 12,
+     "role": "new-unit-sweep",
+     "ld_cell": "0012"
+    }
+   ]
+  },
+  "mac_p1p2c3": {
+   "Vc_count": 7,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 7
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2w": {
+   "Vc_count": 16,
+   "base_co": [
+    "ld r1, [0011]@1"
+   ],
+   "natural_co_sets": {
+    "ld r1, [0011]@1": 16
+   },
+   "channel_hits": [],
+   "candidates": []
+  },
+  "mac_p1p2wc2": {
+   "Vc_count": 64,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 64
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2wp2c0": {
+   "Vc_count": 8,
+   "base_co": [
+    "mac_p1p2wp2c0 r5, r5, r0, #0@1:16",
+    "f6 r3, r4"
+   ],
+   "natural_co_sets": {
+    "mac_p1p2wp2c0 r5, r5, r0, #0@1:16 | f6 r3, r4": 2,
+    "mac_p1p2wp2c0 r5, r5, r0, #raw.4000@1:16 | f6 r3, r4": 2,
+    "mac_p1p2wp2c0 r5, r5, r0, #raw.8000@1:16 | f6 r3, r4": 2,
+    "mac_p1p2wp2c0 r5, r5, r0, #raw.c000@1:16 | f6 r3, r4": 2
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1p2wp2c3": {
+   "Vc_count": 5,
+   "base_co": [
+    "ld r1, [0011]@1"
+   ],
+   "natural_co_sets": {
+    "ld r1, [0011]@1": 5
+   },
+   "channel_hits": [
+    {
+     "slot": 2,
+     "hits": []
+    },
+    {
+     "slot": 3,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 2,
+     "word": 5,
+     "role": "new-unit-sweep",
+     "ld_cell": "0011"
+    },
+    {
+     "slot": 3,
+     "word": 6,
+     "role": "new-unit-sweep",
+     "ld_cell": "0011"
+    }
+   ]
+  },
+  "mac_p1p2wp2c3r": {
+   "Vc_count": 1,
+   "base_co": [
+    "st r3, [0011]@1"
+   ],
+   "natural_co_sets": {
+    "st r3, [0011]@1": 1
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1w": {
+   "Vc_count": 16,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 16
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1wc1": {
+   "Vc_count": 128,
+   "base_co": [
+    "ld r6, [0012]@2"
+   ],
+   "natural_co_sets": {
+    "ld r6, [0012]@2": 128
+   },
+   "channel_hits": [
+    {
+     "slot": 1,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 1,
+     "word": 4,
+     "role": "new-unit-sweep",
+     "ld_cell": "0012"
+    }
+   ]
+  },
+  "mac_p1wc2": {
+   "Vc_count": 96,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 96
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1wc2r": {
+   "Vc_count": 32,
+   "base_co": [
+    "ld r0, [0011]@1",
+    "st r2, [0012]@2"
+   ],
+   "natural_co_sets": {
+    "ld r0, [0011]@1 | st r2, [0012]@2": 32
+   },
+   "channel_hits": [
+    {
+     "slot": 2,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 2,
+     "word": 6,
+     "role": "store-retarget",
+     "ld_cell": "0011"
+    }
+   ]
+  },
+  "mac_p1wc3": {
+   "Vc_count": 112,
+   "base_co": [],
+   "natural_co_sets": {
+    "": 112
+   },
+   "channel_hits": [],
+   "candidates": [],
+   "no_ld": "co set carries no ld: no plane to stage"
+  },
+  "mac_p1wc3r": {
+   "Vc_count": 48,
+   "base_co": [
+    "ld r2, [0011]@1",
+    "st r3, [0012]@2"
+   ],
+   "natural_co_sets": {
+    "ld r2, [0011]@1 | st r3, [0012]@2": 48
+   },
+   "channel_hits": [
+    {
+     "slot": 2,
+     "hits": []
+    }
+   ],
+   "candidates": [
+    {
+     "slot": 2,
+     "word": 6,
+     "role": "store-retarget",
+     "ld_cell": "0011"
+    }
+   ]
+  }
+ },
+ "fails": {
+  "mac_p1c2r": "mac_p1c2r: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1c2r r0, r3, #0.00068665@4:24, #0.0006@2:16 | mac_p1 r0, r3, #0@10:24, #0@7:24)",
+  "mac_p1p2": "mac_p1p2: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2)",
+  "mac_p1p2c3r": "mac_p1p2c3r: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2c3r r2, r0, #0.15338334@8:32, #0.076691672@4, r1, r2 | ld r0, [0325]@1 | ld r1, [0326]@2 | st r6, [033e]@3)",
+  "mac_p1p2wp2": "unparsed operand '2' in 'ldb5d r7, 2, 5 | st r6, [218a]@2 | mac_p1p2wp2 r14, r7, #-0.759887874@6:32, r0, r1, r2 | ld r0, [8030]@4 | ld r2, [20c8]@5 | ld r4, [20cf]@6 | ld r3, [c079]@7'",
+  "mac_p1p2wp2c0y": "mac_p1p2wp2c0y: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2wp2c0y r1, r3, #1@0:16, r3, r0, r0 | mac_p1p2wp2c0y r13, r0, #0@2:16, r0, r0, r0 | sum8 r5, r3, #0@1:16, r7 | ymsubd r0, r2, r0 | setflags 1, 2 | ld r2, [4017]@2 | ld r4, [4016]@3)",
+  "mac_p1p2wp2c1": "mac_p1p2wp2c1: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2wp2c1 r3, r3, #0.0113220215@2:16, #0.0113220215@4, r4, r3 | mov r0, r6 | cond !15, 2, 0 | ld r4, [c23e]@3)",
+  "mac_p1w2": "mac_p1w2: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1)"
+ },
+ "target_hits": {
+  "mac_p1": [],
+  "mac_p1b9": [],
+  "mac_p1c2": [],
+  "mac_p1p2c0": [],
+  "mac_p1p2c0y": [],
+  "mac_p1p2c1": [],
+  "mac_p1p2c2": [],
+  "mac_p1p2c2r": [
+   {
+    "word_value": "0x12",
+    "co": [
+     "mov r7, #0.0003357@12:24",
+     "st r0, [0012]@1",
+     "ld r6, [0012]@2"
+    ],
+    "store": "st r0, [0012]@1",
+    "st_index": 1,
+    "ld_index": 2
+   }
+  ],
+  "mac_p1p2c3": [],
+  "mac_p1p2w": [],
+  "mac_p1p2wc2": [],
+  "mac_p1p2wp2c0": [],
+  "mac_p1p2wp2c3": [],
+  "mac_p1p2wp2c3r": [],
+  "mac_p1w": [],
+  "mac_p1wc1": [],
+  "mac_p1wc2": [],
+  "mac_p1wc2r": [],
+  "mac_p1wc3": [],
+  "mac_p1wc3r": []
+ },
+ "fork": "A",
+ "fork_targets": [
+  "mac_p1p2c2r"
+ ]
+}

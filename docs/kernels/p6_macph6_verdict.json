@@ -1,0 +1,625 @@
+{
+ "targets": [
+  "mac_p1p2c0y",
+  "mac_p1p2c2r"
+ ],
+ "fork_targets": [
+  "mac_p1p2c2r"
+ ],
+ "gate": {
+  "acceptance": "constructible = at least one fully constructed word sequence (<= 32 words) renders co `st rV,[0012]@2` ahead of the mac word with the mac word's decode INVARIANT (co set, operand drift)",
+  "stagesearch": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/p6_macp6_stagesearch.json"
+ },
+ "cells": {
+  "mac_p1p2c2r": {
+   "probes": 46,
+   "cells": 35,
+   "stages": {
+    "i0": 2,
+    "i1": 12,
+    "i2": 1,
+    "i3": 20
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {},
+   "field_explained": true
+  }
+ },
+ "gates": {
+  "mac_p1p2c2r": {
+   "deterministic": true,
+   "injection_shape": false,
+   "measured_gate": false,
+   "exact_gate": false
+  }
+ },
+ "i3_predictions": {
+  "match": 0,
+  "diverge": 20,
+  "pending": 0,
+  "rows": {
+   "macph/mac_p1p2c2r/i3/u0/seed0": {
+    "pred": 0.0,
+    "obs": 7.0,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u1/seed0": {
+    "pred": 1.0,
+    "obs": 7.000002861022949,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u2/seed0": {
+    "pred": 0.9999998807907104,
+    "obs": 7.000002801418304,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u3/seed0": {
+    "pred": 1.0000001192092896,
+    "obs": 7.000002861022949,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u4/seed0": {
+    "pred": 0.5,
+    "obs": 7.000001430511475,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u5/seed0": {
+    "pred": 2.0,
+    "obs": 7.000005722045898,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u6/seed0": {
+    "pred": -1.0,
+    "obs": 6.999997138977051,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/u7/seed0": {
+    "pred": -1.5,
+    "obs": 6.999995708465576,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l0/seed0": {
+    "pred": 1.0000001192092896,
+    "obs": 7.000002861022949,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l1/seed0": {
+    "pred": 1.0000001192092896,
+    "obs": 7.000002861022949,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l2/seed0": {
+    "pred": 0.5000001192092896,
+    "obs": 7.000001430511475,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l3/seed0": {
+    "pred": 1.5,
+    "obs": 7.000004291534424,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l4/seed0": {
+    "pred": -1.0000001192092896,
+    "obs": 6.999997138977051,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l5/seed0": {
+    "pred": -1.0000001192092896,
+    "obs": 6.999997138977051,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l6/seed0": {
+    "pred": 300.0,
+    "obs": 7.000858306884766,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/l7/seed0": {
+    "pred": 300.0,
+    "obs": 7.000858306884766,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/c0/seed0": {
+    "pred": 0.5,
+    "obs": 5.000002384185791,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/c1/seed0": {
+    "pred": 1.0,
+    "obs": 7.000002861022949,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/c2/seed0": {
+    "pred": 2.0,
+    "obs": 11.000003933906555,
+    "match": false
+   },
+   "macph/mac_p1p2c2r/i3/c3/seed0": {
+    "pred": 4.0,
+    "obs": 19.000004053115845,
+    "match": false
+   }
+  }
+ },
+ "r_suffix_clean_pair": {
+  "points": {
+   "q1/g0": {
+    "wc3": [
+     3223388118,
+     3263430489
+    ],
+    "wc3r": [
+     3223388902,
+     3263433625
+    ],
+    "rep": [
+     3223388902,
+     3263433625
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/g1": {
+    "wc3": [
+     3222470531,
+     3259760142
+    ],
+    "wc3r": [
+     3222471315,
+     3259763278
+    ],
+    "rep": [
+     3222471315,
+     3259763278
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/g2": {
+    "wc3": [
+     3222929325,
+     3261595316
+    ],
+    "wc3r": [
+     3222930109,
+     3261598452
+    ],
+    "rep": [
+     3222930109,
+     3261598452
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/g3": {
+    "wc3": [
+     0,
+     3263430489
+    ],
+    "wc3r": [
+     3223388902,
+     3263433625
+    ],
+    "rep": [
+     3223388902,
+     3263433625
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m0": {
+    "wc3": [
+     1010819296,
+     50299776
+    ],
+    "wc3r": [
+     1010826464,
+     50328448
+    ],
+    "rep": [
+     1010826464,
+     50328448
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m1": {
+    "wc3": [
+     3203792647,
+     2813327416
+    ],
+    "wc3r": [
+     3203793991,
+     2813338168
+    ],
+    "rep": [
+     3203793991,
+     2813338168
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m10": {
+    "wc3": [
+     3198746914,
+     2772961556
+    ],
+    "wc3r": [
+     3198747474,
+     2772966036
+    ],
+    "rep": [
+     3198747474,
+     2772966036
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m11": {
+    "wc3": [
+     1025506000,
+     167750912
+    ],
+    "wc3r": [
+     1025507792,
+     167779584
+    ],
+    "rep": [
+     1025507792,
+     167779584
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m2": {
+    "wc3": [
+     3196256463,
+     2753037948
+    ],
+    "wc3r": [
+     3196256911,
+     2753041532
+    ],
+    "rep": [
+     3196256911,
+     2753041532
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m3": {
+    "wc3": [
+     1050279853,
+     617610600
+    ],
+    "wc3r": [
+     1050280637,
+     617616872
+    ],
+    "rep": [
+     1050280637,
+     617616872
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m4": {
+    "wc3": [
+     1054408994,
+     650643732
+    ],
+    "wc3r": [
+     1054409778,
+     650650004
+    ],
+    "rep": [
+     1054409778,
+     650650004
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m5": {
+    "wc3": [
+     3189112583,
+     2723675164
+    ],
+    "wc3r": [
+     3189113479,
+     2723678748
+    ],
+    "rep": [
+     3189113479,
+     2723678748
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m6": {
+    "wc3": [
+     3190030170,
+     2727345512
+    ],
+    "wc3r": [
+     3190031066,
+     2727349096
+    ],
+    "rep": [
+     3190031066,
+     2727349096
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m7": {
+    "wc3": [
+     3198222294,
+     2768764596
+    ],
+    "wc3r": [
+     3198223078,
+     2768770868
+    ],
+    "rep": [
+     3198223078,
+     2768770868
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m8": {
+    "wc3": [
+     3201039886,
+     2791305328
+    ],
+    "wc3r": [
+     3201041230,
+     2791316080
+    ],
+    "rep": [
+     3201041230,
+     2791316080
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/m9": {
+    "wc3": [
+     3186361150,
+     2642438080
+    ],
+    "wc3r": [
+     3186361598,
+     2642452416
+    ],
+    "rep": [
+     3186361598,
+     3087007744
+    ],
+    "deterministic": false
+   },
+   "q1/s0": {
+    "wc3": [
+     1010819296,
+     50299776
+    ],
+    "wc3r": [
+     3213885648,
+     2986351104
+    ],
+    "rep": [
+     3213885648,
+     2986351104
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s1": {
+    "wc3": [
+     3203792647,
+     2813327416
+    ],
+    "wc3r": [
+     1066795268,
+     851452032
+    ],
+    "rep": [
+     1066795268,
+     851452032
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s10": {
+    "wc3": [
+     3198746914,
+     2772961556
+    ],
+    "wc3r": [
+     3210477048,
+     2915032960
+    ],
+    "rep": [
+     3210477048,
+     2915032960
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s11": {
+    "wc3": [
+     1025506000,
+     167750912
+    ],
+    "wc3r": [
+     3203923344,
+     2814372992
+    ],
+    "rep": [
+     3203923344,
+     2814372992
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s2": {
+    "wc3": [
+     3196256463,
+     2753037948
+    ],
+    "wc3r": [
+     3215721072,
+     3045084672
+    ],
+    "rep": [
+     3215721072,
+     3045084672
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s3": {
+    "wc3": [
+     1050279853,
+     617610600
+    ],
+    "wc3r": [
+     3196583728,
+     2755656064
+    ],
+    "rep": [
+     3196583728,
+     2755656064
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s4": {
+    "wc3": [
+     1054408994,
+     650643732
+    ],
+    "wc3r": [
+     1065746380,
+     817887616
+    ],
+    "rep": [
+     1065746380,
+     817887616
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s5": {
+    "wc3": [
+     3189112583,
+     2723675164
+    ],
+    "wc3r": [
+     1058799928,
+     700453760
+    ],
+    "rep": [
+     1058799928,
+     700453760
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s6": {
+    "wc3": [
+     3190030170,
+     2727345512
+    ],
+    "wc3r": [
+     1057751560,
+     683679872
+    ],
+    "rep": [
+     1057751560,
+     683679872
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s7": {
+    "wc3": [
+     3198222294,
+     2768764596
+    ],
+    "wc3r": [
+     1060635872,
+     729828864
+    ],
+    "rep": [
+     1060635872,
+     729828864
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s8": {
+    "wc3": [
+     3201039886,
+     2791305328
+    ],
+    "wc3r": [
+     1071513444,
+     1002433664
+    ],
+    "rep": [
+     1071513444,
+     1002433664
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "q1/s9": {
+    "wc3": [
+     3186361150,
+     2642438080
+    ],
+    "wc3r": [
+     3206020704,
+     2843731456
+    ],
+    "rep": [
+     3206020704,
+     2843731456
+    ],
+    "deterministic": true,
+    "word_equal": false
+   }
+  },
+  "identical": 0,
+  "diverged": 27,
+  "pending": 0,
+  "contaminated": 1,
+  "repr_variance_points": [
+   "q1/m9"
+  ],
+  "pair_repr_only": [],
+  "verdict": "(d) 1 pair point(s) NON-DETERMINISTIC under repeat: the pair is program-dependent (the VERIFIED contamination law) - the round test is FORMALLY VOID on the pair, recorded"
+ },
+ "gate_note": "intersection form; seedD refutation VACUOUS where D is a rendered operand (both targets: plane == rV == D alias, recorded); ALL-ONES (i4) recorded carve-outs, never gated; divergent i0 repeats CONTAMINATE the variant's channel verdicts; family-split promotion, full protocol",
+ "next": [
+  "1. c2r (3,618 ops) RECORDED with the fitted law f32(f32(r0*Yr)+f32(r3*C))+r2 + C-proportional LSB-leak profile. Route: joint bridge (journal_to_vectors under the fitted expression law -> dsp-profile-solver): the leak axis is the first cut (26/46 rows already WORD-exact at C<=1; the surviving-profile WORD-exact criterion, playbook). isa.json: c2r stays inferred (gate failed as pre-registered: NO promotion).",
+  "2. c0y (3,674) PERMANENTLY recorded; wp2c0y (552) class not constructible (no template: untestable by construction); c1 (450) canonical co = stores only (no ld plane), K-sweep closed: permanent-record candidates. The p1p2 district (9,067 fresh-verified) is CLOSED as a target: the next mass is the MEASURED->EXACT tier (pick: cond 7,126, NEXT-OP-3 \u00a72 table, fresh-verified this window).",
+  "3. r-suffix (wc3/wc3r): permanently contaminated pair (unstageable ld cell): round NOT separable at the dest on any constructible pair: RECORDED; the round axis rides the lattice (rounded_mode / round_flag_scope / round_overflow) and the solver probes (mac_tie_neg_odd_r dest recorded this window).",
+  "4. CONSTRUCTION-TIER FACTS recorded: (a) staged-immediate landing bytes and render bytes are DISJOINT for Y@6 on c2r/wc3r-class constructions (Y staging inert: decode the RENDER site before staging immediates; the C@coefreg site stages live); (b) co cell 0x0011 = the harness store-back cell (DT40[0x10+i] = r_i): probes with ld from 0x0010..0x0017 read harness state: determinism controls are REQUIRED on any ld-carrying construction (the m9 flip caught it); (c) the store-then-load channel is a real, deterministic instrument (P6-MACP6 VERIFIED: the st->ld pair executes in slot order; cell = preload(source reg) at the ld).",
+  "5. Solver: acc_per_product_quant_f40 (dest 0.0) + mac_tie_neg_odd_r rows -> feed the joint bridge; omy_exp0_half_nibble / omy_non_canonical_half / mac_tie_neg_odd_r agenda rows idempotent-skipped (journal rows from the prior window).",
+  "6. ALL-ONES K15: no K-field repoints exist on the c2r/c0y/wc3r N-spaces (kvals empty): nothing to carve out; the macnull K7/m5 special mode remains the only documented ALL-ONES mode (journal)."
+ ],
+ "fitted_record": {
+  "c2r_channel": "the store-then-load channel RENDERS and EXECUTES DETERMINISTICALLY (i0 ref/rep dest WORD identical): `st r0,[0012]@1 -> ld r6,[0012]@2` is a rig instrument (the named missing data-bank staging channel: FIRST constructive staging of a bank cell). BUT the staged plane moves the dest ZERO: the pre-registered injection law (dest tracks rV of the staged store) is REFUTED on-device at all 20 i3 grid points (dest invariant at plane 0,1,0.5,2,-1,-1.5,LSB,C-sweeps). The co pair is a side-effect (ld r6 = clobber): the plane cell is NOT a dest operand of c2r.",
+  "c2r_law": "dest = f32(f32(r0*Yr) + f32(r3*C)) + r2 (fitted offline from the journal, 45/46 rows): X=r0 (rendered), K=r3 (rendered: the r-suffix coefficient SOURCE register), 4th operand = r2 (RENDERED, not hidden), Yr = the rendered byte-6 constant (staged Y lands on disjoint bytes: Y staging INERT on this construction, recorded), C = the staged byte-8 coefficient (proven: c-grid dest = r2 + r3*C at C=0.5,1,2,4 WORD-exact). The inferred-floor 'hidden operand plane' is REFUTED for c2r: the law is fully rendered-register.",
+  "word_exact": "26/46 rows dest WORD bit-exact (ieee+raw) under the fitted law; residuals = C-proportional LSB leaks (0.01-16 RAW quanta at C=1.25/2/4; 0 at C=0/1), saturation deltas at the plane=300 rows (l6/l7), and ONE anomaly row (i2/seed6: dest = 0.0003357 = the co mov-imm base value, law predicts r2=-0.125): the residual profile = the lattice datapath tier (joint bridge: leak/rounding axes); the expression tier is settled.",
+  "r_suffix_clean_pair": "FORMAL (d): 1/28 points non-deterministic under repeat (q1/m9 rep flip: the wc3r ld reads cell 0x0011 = the harness store-back cell: live-state dependence caught by the control) => the round test is FORMALLY VOID on this pair; the pair is permanently contaminated (the wc3r ld-cell word IS the ld address word: the channel rule excludes staging it: unstageable). FITTED reading (recorded): every deterministic pair divergence = dY_base * X (dY = -2.67e-5: the two templates' byte-2/byte-6 Y base renders differ; Y staging is inert on both): law(dests) = rX*Y_base + r1*C on BOTH sides, zero residual => the r-suffix is INERT at the dest (source = coefficient LOCATION + co side-effect); the ROUND question moves to the lattice (rounded_mode 6-valued; mac_tie_neg_odd_r benched this window).",
+  "c0y": "PERMANENTLY RECORDED: no channel in the exhaustive search (Vc 24/24 render the one co set [ld] only; the single non-staging slot word swept over all 64 K: zero st-before-ld renders; retarget n/a: no store co). Law not identifiable from constructed words (iteration-5 disposition stands, channel-tier confirmed)."
+ }
+}

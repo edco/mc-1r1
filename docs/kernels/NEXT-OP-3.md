@@ -171,3 +171,79 @@ testable). Family-split promotion; full protocol.
 - Cohort/census claims verified from fresh numbers, never inherited.
 - ALL-ONES (K15) probes: carve-outs, recorded, never gated.
 - Docs append-only with dated addenda (this file: execute-then-append).
+
+---
+
+## P6-MACP6 window results (2026-12-13, iteration 6 PRIMARY: plane injection)
+
+**GATE (zero bench, `p6_macp6_stagesearch.json`):** the store-then-load
+search over the FULL mac census (27 classes; natural Vc co sets + store
+retarget + 64 K new-unit sweeps, adjudicated by the disasm asserts)
+found exactly ONE channel: **`mac_p1p2c2r` slot-1 retarget
+`st r0,[0012]@1` before `ld r6,[0012]@2`, mac decode invariant** →
+FORK A (pre-registered rule; family-split, per-variant). No other class
+in the census stages its ld cell (the store-before-load cell pairs
+`mac_p1wc2r`/`wc3r` render st AFTER the ld: order-rejected).
+**c0y: no channel** (24/24 Vc one co `[ld]`; its single non-staging slot
+sweeps 64 K empty) → PERMANENTLY RECORDED (fork B for the variant).
+
+**Bench (one session, 129 probes, 0 crashes; journal 3,609 → 3,740):**
+preflight clean; validation slice (i0) first. The channel pair executes
+DETERMINISTICALLY (i0 ref/rep dest WORD identical): the rig gains its
+named instrument (P6-MACP6 VERIFIED: the st→ld pair executes in slot
+order; cell = preload(source)).
+
+**The injection law is REFUTED (the discovery):** staging the plane
+cell moves the dest ZERO at all 20 grid points (plane 0,1,1±2^-23,0.5,
+2,-1,-1.5, LSB, C-sweeps). Fit over all (source, coefficient) pairs
+identifies the c2r law offline: **dest = f32(f32(r0·Yr) + f32(r3·C)) +
+r2** (45/46 rows; K = r3 and the 4th operand = r2 are RENDERED
+registers: the hidden-plane hypothesis is dead for c2r; the ld/st co
+pair is a side-effect, r6 = clobber). 26/46 rows WORD bit-exact
+(ieee+raw); residuals = C-proportional LSB leaks (0 at C∈{0,1};
+0.01–16 RAW quanta at C=1.25/2/4; plane=300 saturation) + one anomaly
+row (i2/seed6: dest = the mov-imm base value). Y@6 staging is INERT on
+this construction (staged/render byte sites disjoint — construction-tier
+fact); the staged byte-8 coefficient drives dest WORD-exactly (C grid
+0.5/1/2/4).
+
+**Gates:** measured gate FAILED as pre-registered (intersection 0 over
+the fit grid: the leak exceeds single-round/chain rounding) → c2r
+RECORDED with the fitted law, NO promotion (family gate = honest
+result). exact_gate n/a. ALL-ONES: no K15 repoints exist on these
+N-spaces (kvals empty) — recorded, nothing carved out.
+
+**r-suffix clean pair (wc3/wc3r):** FORMAL (d) — 1/28 points
+non-deterministic under repeat (q1/m9: the wc3r ld reads cell 0x0011 =
+the harness store-back cell; the cell is unstageable by the channel
+rule: pair permanently contaminated). FITTED reading (recorded): every
+deterministic divergence = dY_base·X exactly (Δ = -2.67e-5·X: Y staging
+inert on both sides) → law(dests) = rX·Y_base + r1·C on BOTH, zero
+residual: the r-suffix is INERT at the dest (source = coefficient
+LOCATION + co side-effect); the ROUND question moves to the lattice
+(rounded_mode 6-valued; mac_tie_neg_odd_r benched).
+
+**Solver rows (next_probes_joint3.csv):** 4/4 built for wp2c3r (VARIANT
+unchanged: the CSV's 2 mulr rows have no template here, recorded
+skipped); 3 idempotent-skipped (journal), 1 new:
+acc_per_product_quant_f40 → dest 0.0 (feed the joint bridge).
+
+**Fresh cohort (regenerated this window, isa 4de978dcbc245dba, verify-
+never-inherit):** soft_ops_targetable 66,184; district verified fresh:
+c0y 3,674 + c2r 3,618 + c3r 773 + c1 450 + wp2c0y 552 = 9,067 (the
+"~9.1k" claim survives); measured tier fresh: cond 7,126, setflags
+5,737, ph_clamp 4,027, sum8 3,876, ph_wrap 3,317, cmp 3,212. The p1p2
+district is CLOSED as a target (see next).
+
+**Verdict:** `docs/kernels/p6_macph6_verdict.json` (gates + fitted
+record + `next`). `next` (condensed, full text in the verdict): (1)
+c2r's fitted law + LSB-leak profile → joint bridge (journal_to_vectors
+with a c2r law→ops map: op0=r0, op2=r3, op1=C, op3=Yr; leak axis first
+cut, 26/46 rows already WORD-exact at C≤1); (2) p1p2 district CLOSED
+(c0y permanent, wp2c0y unconstructible, c1 no-ld plane + ksweep closed)
+→ pivot the MEASURED→EXACT tier, pick `cond` (7,126) per §2 with the
+profile-class pre-registration; (3) r-suffix: permanently contaminated
+pair — round lives in the lattice, not the dest; (4) construction-tier
+facts (Y staging inert sites; harness store-back cells: determinism
+controls mandatory on ld-carrying probes); (5) solver rows into the
+bridge. **NEXT-OP-4 seeded.**

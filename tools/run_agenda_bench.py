@@ -14,8 +14,10 @@ continues (healed) or stops (not healed) - never a silent continue.
 
 Pre-registered predictions (ISA-GAPS 2026-12-13) are compared live:
 c1/p3lo selector points (predicted dest = 6 + sign*(1+n)), the
-3-operand structural pair {6, 13}, and c2 unity-blend points (exact
-vs f32-chain). Results summary -> --out JSON.
+3-operand structural pair {6, 13}, c2 unity-blend points (exact vs
+f32-chain), and macp6 plane-grid rows (pred kind "value": the dest
+must equal the pre-registered staged/poked value). Results summary
+-> --out JSON.
 """
 import argparse
 import json
@@ -51,6 +53,8 @@ def predict(e):
             return ("word_eq", (p.get("ref"), p.get("store")))
         if kind == "pair":
             return ("npair", (p.get("ref"), p.get("delta")))
+        if kind == "value":
+            return ("dest", p.get("v"))
     st = e.get("stage", "")
     if st.startswith("c1/") and st.split("/")[1] == "p3lo":
         r, sg = e["field"]["rendered"][3]
