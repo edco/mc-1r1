@@ -1227,3 +1227,71 @@ One window, 35 probes, zero crashes (macph_c_results.json):
   the canonical word = stage c3, queued.
 Verdict regen: wp2c3r meas=1 exact=0 (gates stable, no promotion);
 carrier_pts=1. Journal 3,061 -> 3,096, append-only law held.
+
+## 26. P6-MACPH5: the p1p2 plane is LIVE STATE; `r`-suffix is SOURCE, not ROUND (2026-12-13)
+
+Iteration 5 (NEXT-OP-2): the two largest inferred floors, c0y (3,674
+ops) + c2r (3,618). The generator (`tools/gen_probe_macph5.py`) ran the
+construction tier as a probe BEFORE benching and got two refutations at
+zero bench cost (`--nibblesweep` -> p6_macph5_nibbledecode.json):
+
+- **The Phase-C family trait does NOT generalize.** Sweeping every
+  co-unit-invariant coefficient nibble of c0y/c2r (8 + 16 positions)
+  renders the CANONICAL operand structure at every point: no 4th-operand
+  selector exists on these T words — the wp2c3r hidden plane rides a
+  nibble that simply is not a selector here. The non-invariant
+  positions are co-move/raw (the contamination law), bench-forbidden.
+- **The plane is not register-stageable.** The full constructed N-word
+  space (Vc: 24 values c0y, 6 c2r) renders exactly ONE co set per
+  variant, and NO N word stages a store into the `ld r6, [0012]@2`
+  cell: the plane reads LIVE BANK-CELL STATE. The law of these two
+  variants is therefore NOT identifiable from fully constructed words —
+  macp2's recording, RE-VERIFIED at the construction tier.
+
+Bench window (one sitting, batched, zero crashes): Phase-C c3+c4 (17
+rows, 7/17 pre-registered unity/LSB predictions HIT) + 488 macp5 rows +
+validation slice (8). Journal 3,096 -> 3,609, append-only law held.
+
+- **c1 nibble-confirmation (264 points)**: 23/24 families
+  DETERMINISTIC under a pre-registered repeat control (ref dest word ==
+  repeat dest word); dest IEEE word identical to the reference at
+  262/264 points — the sweepable nibbles carry NO dest-visible
+  structure and NO dest-visible value. The 2 word-moves are
+  DECODED-VALUE-IDENTICAL: the writeback REPRESENTATION axis
+  (canonical vs exp-floor), never an operand change (the mirror lesson,
+  on-device). The one non-deterministic family is c2r/p2/hi — the
+  plane-carrying variant, an N-adjacent position: the VERIFIED
+  contamination law signature, from the device, for free.
+- **`r`-suffix = ROUND (matrix row-2) — answered offline+device**: the
+  coefficient-MATCHED pair (c2, co set EMPTY, vs c2r, carries the ld
+  plane; identical staging + identical preloads) DIVERGES at 27/27
+  deterministic points (seed-matched, coefficient-matched, and the LSB
+  grid; 1 point shows ieee-identical/RAW-divergent repeat = the
+  representation axis, formally (d) contamination-void). At identical
+  staging and identical coefficient VALUE the dests differ => the
+  r-suffix moves the coefficient SOURCE (documented reading survives);
+  this pair CANNOT split round from source — the split needs the
+  decoded register-C pair, queued.
+- **c3 unity grid (canonical word)**: linear-in-Y, C-INDEPENDENT at
+  Y=0 (obs -3.0039 at (0,1), (0,.5), (0,4)): the staged-C term is
+  ABSENT at Y=0 on these templates — the plane, not the rendered
+  operand, carries it (the plane-staging refutation, per-device).
+- Gates as pre-registered: c0y/c2r meas=0 exact=0 (gate-fail = a
+  RESULT, recorded); the b3 anchor siblings c0/c2 stay gate-passers
+  (meas=1/meas=2). Degenerate-partition K sweep (offline, all 6
+  variants): NO constructed N word carries two stageable non-colliding
+  selectors — the promote-candidate route is EMPTY (p6_macp5_ksweep.json).
+- Lattice (free, zero bench): the 75-vector wp2c3r trace re-scan leaves
+  154,572 bit-exact profiles (exit 0); the MULTI-OPCODE joint bridge
+  (`tools/joint_bridge.py`: wp2c3r + macnull's measured two_product law
+  as `mac_dualr`, 313 vectors) cuts to 77,286 profiles with
+  `zero_policy` LOCKED (CanonicalPositiveZero) and
+  round_flag_scope 2, round_overflow 2, rounded_mode 6, omy 5,
+  accumulator 85, ports 17 options — the shared-hardware axes are now
+  constrained jointly across two opcodes.
+- Infra (the scoreboard caveat, closed): the WORD-LEVEL floor hook
+  exists — disasm carries per-unit statuses, kernel_stats.json v2
+  reports both views: INSTRUCTION floors 64,406 exact / 39,146
+  measured / 12,468 inferred / 4,982 raw vs WORD level (per decoded
+  unit) 235,223 / 56,096 / 10,088 / 35,771. Word-level promotions now
+  propagate into the census; `make test` green with the hook.

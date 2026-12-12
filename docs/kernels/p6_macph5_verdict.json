@@ -1,0 +1,3058 @@
+{
+ "targets": [
+  "mac_p1p2c0y",
+  "mac_p1p2c2r"
+ ],
+ "offline_refutations": {
+  "family_trait_coefficient_nibble": "REFUTED (offline, zero bench): no 4-operand selector on any co-unit-invariant coefficient nibble of c0y/c2r; every invariant point renders the canonical structure (pure value bits); non-invariant positions are contaminated (co-move/raw), bench-forbidden",
+  "plane_staging": "REFUTED (offline, zero bench): the full N-word space renders exactly one co set per variant (24 c0y / 6 c2r values); no N word renders a store into the ld r6 cell - the plane rides live bank-cell state, the law is NOT identifiable from fully constructed words (the VERIFIED contamination law, re-verified at the construction tier)"
+ },
+ "nibbledecode_summary": {
+  "mac_p1p2c0y": {
+   "p2/hi": false,
+   "p2/lo": false,
+   "p4/hi": false,
+   "p4/lo": false,
+   "p6/hi": false,
+   "p6/lo": false,
+   "p7/hi": false,
+   "p7/lo": false
+  },
+  "mac_p1p2c2r": {
+   "p2/hi": false,
+   "p2/lo": false,
+   "p3/hi": false,
+   "p3/lo": false,
+   "p4/hi": false,
+   "p4/lo": false,
+   "p8/hi": false,
+   "p8/lo": false,
+   "p9/hi": false,
+   "p9/lo": false,
+   "p10/hi": false,
+   "p10/lo": false,
+   "p11/hi": false,
+   "p11/lo": false,
+   "p12/hi": false,
+   "p12/lo": false
+  }
+ },
+ "cells": {
+  "mac_p1p2c0": {
+   "probes": 12,
+   "cells": 1,
+   "stages": {
+    "b3": 1
+   },
+   "measured_alive": 1,
+   "measured_shapes": [
+    "r4 + r5 + r6*h7 [f32chain]"
+   ],
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 1,
+   "exact_shapes": [
+    "r4 + r5 + r6*h7 [f32chain]"
+   ],
+   "exact_gate": true,
+   "field_binding": {},
+   "field_explained": true
+  },
+  "mac_p1p2c0y": {
+   "probes": 236,
+   "cells": 144,
+   "stages": {
+    "a0": 1,
+    "a1": 6,
+    "b1": 1,
+    "b2": 2,
+    "c3": 8,
+    "a2": 10,
+    "b4": 8,
+    "c1": 108
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a1/n8": [],
+    "a1/n16": [],
+    "a1/n32": [],
+    "a2/p2/c1": [],
+    "a2/p2/c2": [],
+    "a2/p3/c1": [],
+    "a2/p3/c2": [],
+    "a2/p4/c1": [],
+    "a2/p4/c2": [],
+    "a2/p6/c1": [],
+    "a2/p6/c2": [],
+    "a2/p7/c1": [],
+    "a2/p7/c2": [],
+    "c1/p2/hi/ref": [],
+    "c1/p2/hi/rep": [],
+    "c1/p2/hi/15": [],
+    "c1/p2/lo/ref": [],
+    "c1/p2/lo/rep": [],
+    "c1/p2/lo/5": [],
+    "c1/p4/hi/ref": [],
+    "c1/p4/hi/rep": [],
+    "c1/p4/hi/0": [],
+    "c1/p4/hi/2": [],
+    "c1/p4/hi/3": [],
+    "c1/p4/hi/4": [],
+    "c1/p4/hi/5": [],
+    "c1/p4/hi/6": [],
+    "c1/p4/hi/7": [],
+    "c1/p4/hi/8": [],
+    "c1/p4/hi/9": [],
+    "c1/p4/hi/10": [],
+    "c1/p4/hi/11": [],
+    "c1/p4/hi/12": [],
+    "c1/p4/hi/13": [],
+    "c1/p4/hi/14": [],
+    "c1/p4/hi/15": [],
+    "c1/p4/lo/ref": [],
+    "c1/p4/lo/rep": [],
+    "c1/p4/lo/0": [],
+    "c1/p4/lo/2": [],
+    "c1/p4/lo/3": [],
+    "c1/p4/lo/4": [],
+    "c1/p4/lo/5": [],
+    "c1/p4/lo/6": [],
+    "c1/p4/lo/7": [],
+    "c1/p4/lo/8": [],
+    "c1/p4/lo/9": [],
+    "c1/p4/lo/10": [],
+    "c1/p4/lo/11": [],
+    "c1/p4/lo/12": [],
+    "c1/p4/lo/13": [],
+    "c1/p4/lo/14": [],
+    "c1/p4/lo/15": [],
+    "c1/p6/hi/ref": [],
+    "c1/p6/hi/rep": [],
+    "c1/p6/hi/1": [],
+    "c1/p6/hi/2": [],
+    "c1/p6/hi/3": [],
+    "c1/p6/hi/4": [],
+    "c1/p6/hi/5": [],
+    "c1/p6/hi/6": [],
+    "c1/p6/hi/7": [],
+    "c1/p6/hi/8": [],
+    "c1/p6/hi/9": [],
+    "c1/p6/hi/10": [],
+    "c1/p6/hi/11": [],
+    "c1/p6/hi/12": [],
+    "c1/p6/hi/13": [],
+    "c1/p6/hi/14": [],
+    "c1/p6/hi/15": [],
+    "c1/p6/lo/ref": [],
+    "c1/p6/lo/rep": [],
+    "c1/p6/lo/1": [],
+    "c1/p6/lo/2": [],
+    "c1/p6/lo/3": [],
+    "c1/p6/lo/4": [],
+    "c1/p6/lo/5": [],
+    "c1/p6/lo/6": [],
+    "c1/p6/lo/7": [],
+    "c1/p6/lo/8": [],
+    "c1/p6/lo/9": [],
+    "c1/p6/lo/10": [],
+    "c1/p6/lo/11": [],
+    "c1/p6/lo/12": [],
+    "c1/p6/lo/13": [],
+    "c1/p6/lo/14": [],
+    "c1/p6/lo/15": [],
+    "c1/p7/hi/ref": [],
+    "c1/p7/hi/rep": [],
+    "c1/p7/hi/0": [],
+    "c1/p7/hi/2": [],
+    "c1/p7/hi/3": [],
+    "c1/p7/hi/4": [],
+    "c1/p7/hi/5": [],
+    "c1/p7/hi/6": [],
+    "c1/p7/hi/7": [],
+    "c1/p7/hi/8": [],
+    "c1/p7/hi/9": [],
+    "c1/p7/hi/10": [],
+    "c1/p7/hi/11": [],
+    "c1/p7/hi/12": [],
+    "c1/p7/hi/13": [],
+    "c1/p7/hi/14": [],
+    "c1/p7/hi/15": [],
+    "c1/p7/lo/ref": [],
+    "c1/p7/lo/rep": [],
+    "c1/p7/lo/0": [],
+    "c1/p7/lo/1": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "c1/p7/lo/2": [],
+    "c1/p7/lo/3": [],
+    "c1/p7/lo/5": [],
+    "c1/p7/lo/6": [],
+    "c1/p7/lo/7": [],
+    "c1/p7/lo/8": [],
+    "c1/p7/lo/9": [],
+    "c1/p7/lo/10": [],
+    "c1/p7/lo/11": [],
+    "c1/p7/lo/12": [],
+    "c1/p7/lo/13": [],
+    "c1/p7/lo/14": [],
+    "c1/p7/lo/15": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2c2": {
+   "probes": 40,
+   "cells": 29,
+   "stages": {
+    "b3": 1,
+    "r1": 28
+   },
+   "measured_alive": 2,
+   "measured_shapes": [
+    "r0 + r1*imm0 + r2*imm1 [f32chain]",
+    "r0 + r1*imm0 + r2*imm1 [f64]"
+   ],
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 2,
+   "exact_shapes": [
+    "r0 + r1*imm0 + r2*imm1 [f32chain]",
+    "r0 + r1*imm0 + r2*imm1 [f64]"
+   ],
+   "exact_gate": true,
+   "field_binding": {},
+   "field_explained": true
+  },
+  "mac_p1p2c2r": {
+   "probes": 408,
+   "cells": 260,
+   "stages": {
+    "a0": 1,
+    "a1": 3,
+    "a3": 8,
+    "b1": 1,
+    "b2": 3,
+    "a2": 16,
+    "b4": 8,
+    "c1": 156,
+    "c3": 8,
+    "r1": 56
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a3/w7/n0": [],
+    "a3/w7/n1": [],
+    "a3/w7/n2": [],
+    "a3/w7/n3": [],
+    "a3/w7/n4": [],
+    "a3/w7/n5": [],
+    "a3/w7/n6": [],
+    "a3/w7/n7": [],
+    "a2/p3/c1": [],
+    "a2/p3/c2": [],
+    "a2/p4/c1": [],
+    "a2/p4/c2": [],
+    "a2/p5/c1": [],
+    "a2/p5/c2": [],
+    "a2/p6/c1": [],
+    "a2/p6/c2": [],
+    "a2/p8/c1": [],
+    "a2/p8/c2": [],
+    "a2/p9/c1": [],
+    "a2/p9/c2": [],
+    "a2/p10/c1": [],
+    "a2/p10/c2": [],
+    "a2/p12/c1": [],
+    "a2/p12/c2": [],
+    "c1/p10/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/0": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/0": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p10/lo/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p11/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p11/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p11/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p11/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/0": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/0": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p12/lo/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p2/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p2/hi/rep": [],
+    "c1/p2/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p2/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p3/lo/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p4/lo/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p8/lo/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/hi/15": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/ref": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/rep": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/1": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/2": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/3": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/4": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/5": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/6": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/7": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/8": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/9": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/10": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/11": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/12": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/13": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/14": [
+     1,
+     4,
+     5
+    ],
+    "c1/p9/lo/15": [
+     1,
+     4,
+     5
+    ]
+   },
+   "field_explained": false
+  }
+ },
+ "gated_variants": [
+  "mac_p1p2c0y",
+  "mac_p1p2c2r"
+ ],
+ "measured_gate_family": false,
+ "exact_gate_family": false,
+ "gate_note": "intersection form (nonempty intersection over all stage evidence = one prediction); inert+accumulate refuted = no surviving shape uses seedD (vacuous where D is a rendered operand); value-bit c1 points explained iff the cell fit is nonempty; ALL-ONES (a4 K15) recorded carve-outs, never gated; family-split: gate-passers promote on their own evidence, the rest recorded",
+ "r_suffix_round": {
+  "points": {
+   "r1/g0": {
+    "c2": [
+     1087242115,
+     1181744155
+    ],
+    "c2r": [
+     3225421232,
+     3271562944
+    ],
+    "rep": [
+     3225421232,
+     3271562944
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/g1": {
+    "c2": [
+     1087242115,
+     1181744155
+    ],
+    "c2r": [
+     3225421232,
+     3271562944
+    ],
+    "rep": [
+     3225421232,
+     3271562944
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/g2": {
+    "c2": [
+     1087635331,
+     1184889883
+    ],
+    "c2r": [
+     3225421232,
+     3271562944
+    ],
+    "rep": [
+     3225421232,
+     3271562944
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/g3": {
+    "c2": [
+     1086848899,
+     1178598428
+    ],
+    "c2r": [
+     3225421232,
+     3271562944
+    ],
+    "rep": [
+     3225421232,
+     3271562944
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m0": {
+    "c2": [
+     3189772176,
+     2726313536
+    ],
+    "c2r": [
+     1051722144,
+     629148928
+    ],
+    "rep": [
+     1051722144,
+     629148928
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m1": {
+    "c2": [
+     1065614862,
+     813679040
+    ],
+    "c2r": [
+     3218866800,
+     3145747968
+    ],
+    "rep": [
+     3218866800,
+     3145747968
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m10": {
+    "c2": [
+     1061420060,
+     742375872
+    ],
+    "c2r": [
+     3216113924,
+     1441792
+    ],
+    "rep": [
+     3216113924,
+     3057655936
+    ],
+    "deterministic": false
+   },
+   "r1/m11": {
+    "c2": [
+     3196061640,
+     2751479360
+    ],
+    "c2r": [
+     3208642352,
+     2885677824
+    ],
+    "rep": [
+     3208642352,
+     2885677824
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m2": {
+    "c2": [
+     1057750044,
+     683655616
+    ],
+    "c2r": [
+     1067974448,
+     889185792
+    ],
+    "rep": [
+     1067974448,
+     889185792
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m3": {
+    "c2": [
+     3212313572,
+     2944417344
+    ],
+    "c2r": [
+     3192911008,
+     2738868864
+    ],
+    "rep": [
+     3192911008,
+     2738868864
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m4": {
+    "c2": [
+     3216114162,
+     3057663552
+    ],
+    "c2r": [
+     1038096064,
+     469948416
+    ],
+    "rep": [
+     1038096064,
+     469948416
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m5": {
+    "c2": [
+     1043329136,
+     582992320
+    ],
+    "c2r": [
+     3213099216,
+     2961185280
+    ],
+    "rep": [
+     3213099216,
+     2961185280
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m6": {
+    "c2": [
+     1046474864,
+     595575232
+    ],
+    "c2r": [
+     3215720656,
+     3045071360
+    ],
+    "rep": [
+     3215720656,
+     3045071360
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m7": {
+    "c2": [
+     1059322908,
+     708821440
+    ],
+    "c2r": [
+     3223650486,
+     3264479960
+    ],
+    "rep": [
+     3223650486,
+     3264479960
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m8": {
+    "c2": [
+     1061157916,
+     738181568
+    ],
+    "c2r": [
+     3203402176,
+     2810203648
+    ],
+    "rep": [
+     3203402176,
+     2810203648
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/m9": {
+    "c2": [
+     1043329136,
+     582992320
+    ],
+    "c2r": [
+     3213230132,
+     2965374592
+    ],
+    "rep": [
+     3213230132,
+     2965374592
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s0": {
+    "c2": [
+     1051725048,
+     629172160
+    ],
+    "c2r": [
+     1068236904,
+     897584384
+    ],
+    "rep": [
+     1068236904,
+     897584384
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s1": {
+    "c2": [
+     1069810494,
+     947939264
+    ],
+    "c2r": [
+     3208119520,
+     2877312512
+    ],
+    "rep": [
+     3208119520,
+     2877312512
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s10": {
+    "c2": [
+     1065484454,
+     809505984
+    ],
+    "c2r": [
+     3211002376,
+     2923438208
+    ],
+    "rep": [
+     3211002376,
+     2923438208
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s11": {
+    "c2": [
+     3191868000,
+     2734696832
+    ],
+    "c2r": [
+     3206545200,
+     2852123392
+    ],
+    "rep": [
+     3206545200,
+     2852123392
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s2": {
+    "c2": [
+     1054339848,
+     650090560
+    ],
+    "c2r": [
+     1065877296,
+     822076928
+    ],
+    "rep": [
+     1065877296,
+     822076928
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s3": {
+    "c2": [
+     3204971216,
+     2826939648
+    ],
+    "c2r": [
+     1059848920,
+     717237632
+    ],
+    "rep": [
+     1059848920,
+     717237632
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s4": {
+    "c2": [
+     3213491892,
+     2973750912
+    ],
+    "c2r": [
+     1060897496,
+     734014848
+    ],
+    "rep": [
+     1060897496,
+     734014848
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s5": {
+    "c2": [
+     3200786208,
+     2789275904
+    ],
+    "c2r": [
+     3221880936,
+     3257401760
+    ],
+    "rep": [
+     3221880936,
+     3257401760
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s6": {
+    "c2": [
+     1051721064,
+     629140288
+    ],
+    "c2r": [
+     3213623504,
+     2977962496
+    ],
+    "rep": [
+     3213623504,
+     2977962496
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s7": {
+    "c2": [
+     1060371816,
+     725603968
+    ],
+    "c2r": [
+     3223126198,
+     3262382808
+    ],
+    "rep": [
+     3223126198,
+     3262382808
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s8": {
+    "c2": [
+     1044365760,
+     587138816
+    ],
+    "c2r": [
+     3217818224,
+     3112193536
+    ],
+    "rep": [
+     3217818224,
+     3112193536
+    ],
+    "deterministic": true,
+    "word_equal": false
+   },
+   "r1/s9": {
+    "c2": [
+     3181398176,
+     2483622912
+    ],
+    "c2r": [
+     3217424436,
+     3099592320
+    ],
+    "rep": [
+     3217424436,
+     3099592320
+    ],
+    "deterministic": true,
+    "word_equal": false
+   }
+  },
+  "identical": 0,
+  "diverged": 27,
+  "pending": 0,
+  "contaminated": 1,
+  "deterministic_word_equal": 0,
+  "deterministic_word_diverged": 27,
+  "repr_variance_points": [
+   "r1/m10"
+  ],
+  "observation": "  recorded observation: 28/28 pair points DETERMINISTIC, dest words: 0 identical, 27 divergent; coefficient-matched families (m, g) diverge => the r-suffix moves the coefficient SOURCE at the dest (documented reading survives at the dest); writeback-representation variance (ieee-identical, RAW-divergent repeat) at ['r1/m10']",
+  "verdict": "(d) %d pair point(s) NON-DETERMINISTIC under repeat: the pair is program-dependent (the VERIFIED contamination law) - the round test is FORMALLY VOID on this pair, recorded; the hypothesis rides a clean pair (wc3/wc3r design) next. FORMAL: (d).  recorded observation: 28/28 pair points DETERMINISTIC, dest words: 0 identical, 27 divergent; coefficient-matched families (m, g) diverge => the r-suffix moves the coefficient SOURCE at the dest (documented reading survives at the dest); writeback-representation variance (ieee-identical, RAW-divergent repeat) at ['r1/m10']"
+ },
+ "c1_carriers": {
+  "mac_p1p2c0y/p2/hi": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/14": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/14": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p2/lo": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/4": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/4": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p4/hi": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/1": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p4/lo": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/1": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p6/hi": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p6/lo": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p7/hi": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/1": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c0y/p7/lo": {
+   "deterministic_repeat": true,
+   "d_ref": -3.00390625,
+   "points_done": 17,
+   "moves": 1,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/1": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": true
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "ref/4": {
+     "render": "ref",
+     "dest": -3.00390625,
+     "moves": false
+    },
+    "repeat/4": {
+     "render": "repeat",
+     "dest": -3.00390625,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p2/hi": {
+   "deterministic_repeat": false,
+   "d_ref": 7.000002861022949,
+   "points_done": 2,
+   "moves": 1,
+   "points": {
+    "ref/6": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/6": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": true
+    }
+   }
+  },
+  "mac_p1p2c2r/p2/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 2,
+   "moves": 0,
+   "points": {
+    "ref/12": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/12": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p3/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/14": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/14": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p3/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/2": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/2": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p4/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/14": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/14": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p4/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 3,
+   "moves": 0,
+   "points": {
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/4": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/4": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p8/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p8/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p9/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p9/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/0": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/0": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p10/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/1": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p10/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/5": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/5": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p11/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 2,
+   "moves": 0,
+   "points": {
+    "ref/1": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p11/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 2,
+   "moves": 0,
+   "points": {
+    "ref/6": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/6": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p12/hi": {
+   "deterministic_repeat": true,
+   "d_ref": 0.000335693359375,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/7": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/1": {
+     "render": "ref",
+     "dest": 0.000335693359375,
+     "moves": false
+    },
+    "repeat/1": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "mac_p1p2c2r/p12/lo": {
+   "deterministic_repeat": true,
+   "d_ref": 7.000002861022949,
+   "points_done": 17,
+   "moves": 0,
+   "points": {
+    "canon/0": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/1": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/10": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/11": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/12": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/13": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/14": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/15": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/2": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/3": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/4": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/5": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/6": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/8": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "canon/9": {
+     "render": "canon",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "ref/7": {
+     "render": "ref",
+     "dest": 7.000002861022949,
+     "moves": false
+    },
+    "repeat/7": {
+     "render": "repeat",
+     "dest": 7.000002861022949,
+     "moves": false
+    }
+   }
+  },
+  "_summary": {
+   "families_deterministic": 23,
+   "families_non_deterministic": 1,
+   "points": 264,
+   "dest_word_moves": 2,
+   "moves_value_identical": 2,
+   "verdict": "device CONFIRMS the offline nibble decode: 23/24 families deterministic under repeat (the plane quiescent at the scratch cell); dest IEEE WORD identical to the reference at 262/264 bench points => the sweepable coefficient nibbles carry NO dest-visible structure and NO dest-visible value under this staging (no 4th operand: refutation (1) confirmed on-device); the 2 IEEE-word move(s) all have a DECODED-VALUE-IDENTICAL dest (2 of them) = the writeback-REPRESENTATION axis (canonical vs exp-floor), never an operand change - the standing mirror lesson; the one NON-deterministic family is mac_p1p2c2r/p2/hi (the plane-carrying variant, an N-adjacent position: the VERIFIED contamination law signature)"
+  }
+ }
+}

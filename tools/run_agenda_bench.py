@@ -35,12 +35,27 @@ def f3(x):
 
 def predict(e):
     """pre-registered prediction for this entry (None = observation
-    only). Returns (kind, payload)."""
+    only). Returns (kind, payload). Data-driven first: generator
+    entries may carry their own pre-registered prediction in e["pred"]
+    (kinds: ref = store the dest word under a key; word_eq = dest WORD
+    must equal a stored word (contamination-guard repeats, r-suffix
+    pairs); pair = dest is one of {ref, ref + delta} (decoded-plane
+    selectors)). Legacy stage-based predictions follow (macph Phase C
+    agenda files)."""
+    p = e.get("pred")
+    if p:
+        kind = p.get("kind")
+        if kind == "ref":
+            return ("store", p.get("store"))
+        if kind == "word_eq":
+            return ("word_eq", (p.get("ref"), p.get("store")))
+        if kind == "pair":
+            return ("npair", (p.get("ref"), p.get("delta")))
     st = e.get("stage", "")
     if st.startswith("c1/") and st.split("/")[1] == "p3lo":
         r, sg = e["field"]["rendered"][3]
         return ("dest", 6.0 + sg * (1.0 + r))
-    if st.startswith("c1/") and len(e["field"]["rendered"]) == 3:
+    if st.startswith("c1/") and len(e["field"].get("rendered", [])) == 3:
         return ("pair", (6.0, 13.0))
     if st.startswith("c2"):
         # fitted law for the bound-carrier form (measured 2026-12-13):
@@ -51,6 +66,10 @@ def predict(e):
         exact = a * c - b * y
         chain = f3(f3(a * c) + f3(-b * y))
         return ("blend", (exact, chain))
+    if st.startswith("c3") and e.get("field") is not None:
+        # macp5 unity-grid rows: the law shape is not pre-known (the
+        # fit grid decides EXACT vs CHAIN offline) - observation rows
+        return (None, None)
     if st.startswith("c3"):
         # canonical word, measured law: atoms (-r6*Y, r5*C, r6),
         # left-associated RNE f32 chain vs single-round exact
@@ -118,6 +137,7 @@ def main():
         print("PREFLIGHT: rig not healed by recovery registry - STOP")
         return 1
     n_done = n_crash = n_match = 0
+    store_map = {}          # key -> (ieee, raw, value) live registry
     with open(a.journal, "a") as jf:
         for e, kind, pred in results:
             try:
@@ -132,7 +152,29 @@ def main():
                 n_done += 1
                 obs = raw_value(out[e["D"]][1])
                 tag = "obs=%r" % obs
-                if kind == "dest":
+                if kind == "store":
+                    store_map[pred] = (out[e["D"]][0], out[e["D"]][1], obs)
+                    tag += "  REF stored"
+                elif kind == "word_eq":
+                    ref, skey = pred
+                    w = (out[e["D"]][0], out[e["D"]][1])
+                    if ref and ref in store_map:
+                        hit = w == store_map[ref][:2]
+                        n_match += hit
+                        tag += "  %s" % ("EQ" if hit else "NEQ")
+                    if skey:
+                        store_map[skey] = (w[0], w[1], obs)
+                elif kind == "npair":
+                    ref, deltas = pred
+                    if ref in store_map:
+                        d0 = store_map[ref][2]
+                        cands = [d0] + [d0 + d for d in (deltas or [])]
+                        hit = any(f3(obs) == f3(c) for c in cands)
+                        n_match += hit
+                        tag += "  pair=%s  %s" % (str(cands),
+                                                  "MATCH" if hit
+                                                  else "DIVERGE")
+                elif kind == "dest":
                     hit = f3(obs) == f3(pred)
                     n_match += hit
                     tag += "  pred=%r  %s" % (pred, "MATCH" if hit

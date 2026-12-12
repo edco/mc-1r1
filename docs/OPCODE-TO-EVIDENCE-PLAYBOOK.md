@@ -155,6 +155,14 @@ against stale registers).
 - kernel_stats counts CLASS floors; word-specific promotions (e.g.
   seg 1458's wc3r) don't propagate — the loop can't measure itself until
   a word-level floor hook exists (TODO, first-priority infra item).
+  **CLOSED 2026-12-13 (P6-MACPH5):** disasm now reports per-UNIT
+  statuses and `kernel_stats.json` (stats_ver 2) prints BOTH views —
+  instruction floors (64,406 exact / 39,146 measured / 12,468
+  inferred / 4,982 raw) and word level per decoded unit (235,223 /
+  56,096 / 10,088 / 35,771). Word-level promotions propagate in the
+  WORD view; the floor view clamps them to the weakest unit on a line.
+  Quote the view you mean; retire the old TODO, the new caveat is
+  "two views, name the one you cite".
 - `softop_cohort.json` is a snapshot — regenerate via `tools/softop_report.py`
   after every promotion (checked 2026-12-13: wc2r/wc3r show `measured` ✓ —
   regenerate AFTER each promotion and the caveat renews itself honestly).

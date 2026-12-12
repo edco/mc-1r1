@@ -25,6 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 RPR = os.path.join(ROOT, os.pardir, "roland-plugout-reveng")
 CACHE = os.path.join(ROOT, "docs", "kernels", "kernel_stats.json")
+STATS_VER = 2                 # v2: the word-level unit_statuses hook
 ARGS = {}                      # per-process config (set by initializer)
 
 
@@ -61,6 +62,7 @@ def _stats(seg):
     return {"seg": seg, "words": len(words), "insns": len(ins),
             "ops": n_ops,
             "statuses": dict(collections.Counter(rep.get("statuses", []))),
+            "unit_statuses": dict(rep.get("unit_statuses", {})),
             "raw_lines": n_raw, "tail_words": n_words_tail}
 
 
@@ -78,7 +80,10 @@ def main():
     cached = {}
     if not a.no_cache and os.path.exists(a.json):
         d = json.load(open(a.json))
-        if d.get("isa_sha") == isa_hash:
+        # the cache is versioned by the isa hash AND the stats schema: a
+        # schema change (e.g. the word-level unit_statuses hook) must
+        # not reuse rows that predate it
+        if d.get("isa_sha") == isa_hash and d.get("stats_ver") == STATS_VER:
             cached = {r["seg"]: r for r in d["segments"]}
     segs = [p["id"] for p in
             json.load(open(os.path.join(ROOT, "dsp-model", "kernels",
@@ -93,21 +98,29 @@ def main():
                 rows.append(r)
     rows.sort(key=lambda r: r["seg"])
     total = collections.Counter()
+    wtotal = collections.Counter()
     for r in rows:
         total.update(r["statuses"])
+        wtotal.update(r.get("unit_statuses", {}))
         total["ops"] += r["ops"]
         total["words"] += r["words"]
         total["insns"] += r["insns"]
         total["tail_words"] += r["tail_words"]
     doc = {"isa_sha": isa_hash, "quarantine": a.quarantine,
+           "stats_ver": STATS_VER,
            "n_segments": len(rows), "totals": dict(total),
+           "totals_words": dict(wtotal),
            "segments": rows}
     json.dump(doc, open(a.json, "w"), indent=1)
     print("segments:", len(rows), "(%d decoded, %d cached) | ops total: %d"
           % (len(todo), len(rows) - len(todo), total["ops"]))
-    print("statuses:", {k: total[k] for k in
-                        ("exact", "measured", "inferred", "raw") if k in total},
+    print("statuses (INSTRUCTION floors):",
+          {k: total[k] for k in
+           ("exact", "measured", "inferred", "raw") if k in total},
           "| tail words:", total["tail_words"])
+    print("statuses (WORD level, per decoded unit; promotions propagate "
+          "here):", {k: wtotal[k] for k in
+                     ("exact", "measured", "inferred", "raw") if k in wtotal})
     print("->", a.json)
     # quick readable head
     print("seg  words insns  ops  exact meas infer raw  tail")

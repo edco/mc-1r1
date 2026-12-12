@@ -231,3 +231,53 @@ c2 = 8-point unity-sum blend (bound carrier form, A=7, B=300):
 affine law (Y=0 -> 307, Y=1 -> 7 = the unity promise), LSB grid at
 Y = 1 +/- 2^-23 (exact 7.0000360 vs f32chain 7.0000305 separates
 datapaths), sign at Y=2 (expect -293), scale C=4 (expect 328).
+
+## 2026-12-13 - mac_p1p2c0y / mac_p1p2c2r: the plane is LIVE STATE (P6-MACPH5)
+
+The p1p2 operand plane of these two variants is NOT a rendered
+operand and NOT register-stageable. Evidence (P6-MACPH5,
+p6_macph5_verdict.json + p6_macph5_nibbledecode.json, 488 probes):
+
+- the entire constructed N-word space (Vc 24/6 values) renders ONE co
+  set per variant: `ld r6, [0012]@2` (c0y) and
+  `mov r7, #0.0003357@12:24 | st r0, [0011]@1 | ld r6, [0012]@2` (c2r):
+  the plane rides a LIVE BANK CELL, and no constructed word stages a
+  store into that cell;
+- NO co-unit-invariant coefficient nibble on either variant decodes a
+  4th-operand select (the wp2c3r Phase-C trait is variant-specific,
+  not a family trait);
+- on-device (264 c1 points, repeat control): dest word identical to
+  the reference at 262/264 points, 23/24 families deterministic; the
+  one non-deterministic family is c2r at an N-adjacent position - the
+  contamination law signature (the probe reads live state);
+- c3 unity grid: the dest is linear in Y and INDEPENDENT of C at Y=0
+  (-3.0039 at (0,1), (0,0.5), (0,4)) - the staged C term is absent,
+  the plane carries it.
+
+GATE STATUS: c0y/c2r measured gate FAILS (measured_alive = 0 over 144 /
+260 cells) - RECORDED, NOT promoted, exactly as pre-registered. The
+promotion route is a plane-injection design (a co-unit store into the
+`ld` cell staged by a SECOND word, i.e. the contamination design
+INVERTED into a probe) or the register-C decoded pair, not this
+template class.
+
+## 2026-12-13 - `r`-suffix: coefficient SOURCE at the dest, round axis UNRESOLVED (matrix row-2)
+
+The measured pair c2 (coefreg=0, co set EMPTY = clean) vs c2r
+(coefreg=1, carries the ld plane), coefficient-MATCHED (the c2r source
+cell preloaded at the staged imm value) with a c2r repeat control:
+27/27 DETERMINISTIC points DIVERGE at the dest - at identical staging
+and identical coefficient VALUE the dest words differ. So the
+r-suffix MOVES THE COEFFICIENT SOURCE at the dest (the documented
+reading survives at the dest); this pair cannot separate ROUND from
+SOURCE (matching the source still requires the round to be equal),
+and one point shows ieee-identical / RAW-divergent repeat writeback -
+the representation axis (contamination-void, formally (d)).
+
+OPEN: is `r` also ROUND? Test on a CLEAN pair with the coefficient
+source decoded - the macnull wc3r design's `mac_dual` law
+(dest = rX*Y + rK*C, measured 12/12 incl. the LSB grid) plus the
+mac_p1p2wp2c3 (non-r) vs c3r pair, dest-WORD comparison. Lattice
+joint bridge (`tools/joint_bridge.py`, 313 vectors, two opcodes):
+rounded_mode still 6-valued, round_flag_scope 2-valued - the round
+axis is UNEXERCISED across both families, an explicit probe target.
