@@ -547,5 +547,13 @@
  ],
  "measured_gate_family": false,
  "exact_gate_family": false,
- "gate_note": "intersection form (nonempty intersection over all stage evidence = one prediction); inert+accumulate refuted = no surviving shape uses seedD; field points carried under register binding (hidden-plane identification); ALL-ONES (a4 K15) probes recorded carve-outs, never gated; degenerate partition (no stageable imm selector on constructed words) recorded, gate not asserted"
+ "gate_note": "intersection form (nonempty intersection over all stage evidence = one prediction); inert+accumulate refuted = no surviving shape uses seedD; field points carried under register binding (hidden-plane identification); ALL-ONES (a4 K15) probes recorded carve-outs, never gated; degenerate partition (no stageable imm selector on constructed words) recorded, gate not asserted",
+ "next": [
+  "BENCH (1 window, agenda p6_macphc_probes.json via run_agenda_bench.py; c1/c2 rows done, ids auto-skip): c3 unity grid on the canonical word (PRE-REGISTERED: per-point EXACT vs left-assoc f32-chain, LSB points Y=1+/-2^-23 discriminate) + c4 LSB-leakage transfer (hypothesis: leak ~ C, invariant under operand-cell LSB steps at the f32 grid)",
+  "LATTICE (free): add named axes for the measured behaviors - 1-Y repack quantizes at the EXP-1 grid (solver cut omy 7->5 corroborates); adder-path LSB leakage proportional to C (c2 form, k*2^-14); mod-512 wrap already lives in the Vol. II profile point - re-scan 60-vector trace free",
+  "r-SUFFIX = ROUND hypothesis, still UNTESTED (the matrix row-2 target): pair probes with identical staging on the measured siblings c2 vs c2r (and wc2/wc3r from macnull): dest LSB comparison decides; pre-register before bench",
+  "multi-opcode bridge (ymacd, mac_p1 journal rows exist) -> joint solver run; matrix-row probes emitted as next_probes_joint2.csv -> solver_probes_to_agenda.py",
+  "degenerate-partition 2-selector constructed words (w = -r4*r2 + r0*r6, wc2 = -r0*r3 + r1*imm0: promote candidates; sweep the K space for instances with two stageable, non-colliding imm selectors)",
+  "K=7 special-mode decode (macnull, offline, recorded-only); structural zero-bench queue: imm-past-instruction (~629 lines), sdram1 descriptor, mac_p1wc1 clean template (851 ops)"
+ ]
 }

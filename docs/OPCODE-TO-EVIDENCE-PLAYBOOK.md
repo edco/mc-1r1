@@ -156,7 +156,8 @@ against stale registers).
   seg 1458's wc3r) don't propagate — the loop can't measure itself until
   a word-level floor hook exists (TODO, first-priority infra item).
 - `softop_cohort.json` is a snapshot — regenerate via `tools/softop_report.py`
-  after every promotion (it still shows wc2r/wc3r as inferred post-promotion).
+  after every promotion (checked 2026-12-13: wc2r/wc3r show `measured` ✓ —
+  regenerate AFTER each promotion and the caveat renews itself honestly).
   Post-P6-MACP2 soft-floor landscape (2026-12-12): mac family ~8.6k ops,
   dominated by the p1p2 forms (~9.2k fresh tally) awaiting the hidden-operand-plane
   probe; ymacd/tnop/T-corner/structural items next; f7 + slot-double-claim
@@ -227,7 +228,8 @@ ISA raw_value rule and against test constants, on ONE vector, first.
 | `dsp-model/src/bin/dsp-profile-solver.rs` | lattice CLI: joint multi-opcode profile sweep, axis convergence readout, probe recommendations with predicted bucket distributions (CSV-ready for the agenda builders) |
 | `tools/run_agenda_bench.py` | file-agenda bench driver: idempotent id-skip, journal-format rows, crash→recovery→continue-if-healed, LIVE verdicts against pre-registered predictions |
 | `tools/gen_probe_macph.py --phasec` + `docs/kernels/p6_macphc_probes.json` + `macph_c_results.json` | iteration-4 exemplar: construction-tier offline decode (selector + polarity nibble) -> pre-registered agenda -> confirmed 16/16; design-flaw recording (c2 form law fit offline) |
-| `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 |
+| `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 (live: NEXT-OP-2.md; p6_macph_verdict.json carries 6 `next` items) |
+| `tools/gen_crosslock_vectors.py` + `dsp-model/tests/data/word_vectors.txt` | gauge-law lock: Rust `DspWord` codec vs Python `isa.raw_encode/raw_decode`, 78 grid-exact vectors, in `make test` — convention drift fails a test, not a scan |
 | `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
 | `docs/kernels/PROBE-P6-MACP2*.md` / `p6_macp2_verdict.json` | iteration-2 exemplar: family-split promotion, co-unit contamination law, gate-shape refinement |
 | `tools/gen_probe_macnull.py` | generator template: layout selftest + stages + law grid + gates |

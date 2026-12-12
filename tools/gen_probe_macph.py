@@ -70,7 +70,24 @@ Phase C - hidden-plane probes (iteration-4 design, 2026-12-13):
       A=7.0 operand cell, B=300.0 hidden cell, staged (Y, C) grid:
       affine blend (Y=0 -> A+B, Y=1 -> A: the unity promise), LSB grid
       at Y = 1 +/- 2^-23, 1-Y sign at Y=2 (expect A-B), saturation
-      scale via C=4.
+      scale via C=4.  BENCHED 2026-12-13: the form's law is
+      dest = f32chain[r5*C] + f32chain[-r6*Y] (+r6 term select-routed
+      to r7=0), with LSB leakage k*2^-14 proportional to C; u5 shows
+      mod-512 wrap. Fitted, recorded.
+  c3  unity-sum grid on the CANONICAL word (the fixed c2: selector
+      stays r6, no structure change): the ORIGINAL unity promise test
+      of the measured law dest = r5*C + r6*(1-Y). PRE-REGISTERED
+      (2026-12-13, pre-bench): per point, device dest word equals the
+      EXACT grid value (single-round) or the left-associated RNE f32
+      chain of atoms (-r6*Y, r5*C, r6); anything else is a datapath
+      finding. LSB points Y = 1 +/- 2^-23 discriminate.
+  c4  LSB-leakage transfer map: canonical selector, Y=0, LSB-grid
+      preloads at the f32 poke grid (r6 = 300 +/- 2^-15, r5 = 7 +/-
+      2^-21, base pair) x C in {0.5, 1.0, 4.0}. PRE-REGISTERED
+      hypothesis (measured signature: leakage ~ C, Y-independent,
+      adder path): dest = r5*C + r6 + leak, leak proportional to C
+      and INVARIANT under operand-cell LSB steps. Record the transfer
+      deltas; do not gate.
 
 Fit (PRE-REGISTERED here, before any bench call):
   Atoms: signed rendered registers, rendered immediates, ALL EIGHT seed
@@ -752,6 +769,49 @@ def build_c(tpls, fails):
         e = _ent(t, stage, 0, w2, txt2)
         e["regs"] = list(pre2)
         agenda.append(e)
+    # c3: unity grid on the CANONICAL word (no tbits: selector r6)
+    for i, (y, c) in enumerate(grid):
+        stage = "c3/u%d" % i
+        imms = [y, c] + [IMM_W] * (len(t.imms) - 2)
+        w2 = t.words_with(imms)
+        try:
+            txt2 = t.check_point(stage, w2, want_regs=t.canon_regs)
+        except SystemExit as exc:
+            fails[v + "/" + stage] = str(exc)
+            continue
+        if not t.staged_ok(imms, w2):
+            fails[v + "/" + stage] = "staged renders zero"
+            continue
+        e = _ent(t, stage, 0, w2, txt2)
+        e["regs"] = list(pre2)
+        agenda.append(e)
+    # c4: LSB-leakage transfer map (Y=0, C=1; LSB steps at the f32 grid)
+    import struct as _st
+
+    def _f3(x):
+        return _st.unpack("<f", _st.pack("<f", x))[0]
+    c4_grid = [(7.0, 300.0 + 2 ** -15, 1.0), (7.0, 300.0 - 2 ** -15, 1.0),
+               (7.0, 300.0 + 2 ** -15, 4.0), (7.0, 300.0 - 2 ** -15, 4.0),
+               (7.0 + 2 ** -21, 300.0, 1.0), (7.0 - 2 ** -21, 300.0, 1.0),
+               (7.0, 300.0, 0.5), (7.0, 300.0, 1.0), (7.0, 300.0, 4.0)]
+    for i, (a, b, c) in enumerate(c4_grid):
+        stage = "c4/l%d" % i
+        imms = [0.0, c] + [IMM_W] * (len(t.imms) - 2)
+        w2 = t.words_with(imms)
+        try:
+            txt2 = t.check_point(stage, w2, want_regs=t.canon_regs)
+        except SystemExit as exc:
+            fails[v + "/" + stage] = str(exc)
+            continue
+        if not t.staged_ok(imms, w2):
+            fails[v + "/" + stage] = "staged renders zero"
+            continue
+        e = _ent(t, stage, 0, w2, txt2)
+        pre4 = [0.0] * 8
+        pre4[t.canon_regs[2][0]] = _f3(a)
+        pre4[t.canon_regs[1][0]] = _f3(b)
+        e["regs"] = pre4
+        agenda.append(e)
     return agenda
 
 
@@ -1181,6 +1241,37 @@ def report(journal, outpath):
                      "carve-outs, never gated; degenerate partition (no "
                      "stageable imm selector on constructed words) recorded, "
                      "gate not asserted",
+        "next": [
+            "BENCH (1 window, agenda p6_macphc_probes.json via "
+            "run_agenda_bench.py; c1/c2 rows done, ids auto-skip): "
+            "c3 unity grid on the canonical word (PRE-REGISTERED: "
+            "per-point EXACT vs left-assoc f32-chain, LSB points "
+            "Y=1+/-2^-23 discriminate) + c4 LSB-leakage transfer "
+            "(hypothesis: leak ~ C, invariant under operand-cell "
+            "LSB steps at the f32 grid)",
+            "LATTICE (free): add named axes for the measured "
+            "behaviors - 1-Y repack quantizes at the EXP-1 grid "
+            "(solver cut omy 7->5 corroborates); adder-path LSB "
+            "leakage proportional to C (c2 form, k*2^-14); mod-512 "
+            "wrap already lives in the Vol. II profile point - "
+            "re-scan 60-vector trace free",
+            "r-SUFFIX = ROUND hypothesis, still UNTESTED (the "
+            "matrix row-2 target): pair probes with identical "
+            "staging on the measured siblings c2 vs c2r (and "
+            "wc2/wc3r from macnull): dest LSB comparison decides; "
+            "pre-register before bench",
+            "multi-opcode bridge (ymacd, mac_p1 journal rows exist) "
+            "-> joint solver run; matrix-row probes emitted as "
+            "next_probes_joint2.csv -> solver_probes_to_agenda.py",
+            "degenerate-partition 2-selector constructed words "
+            "(w = -r4*r2 + r0*r6, wc2 = -r0*r3 + r1*imm0: promote "
+            "candidates; sweep the K space for instances with two "
+            "stageable, non-colliding imm selectors)",
+            "K=7 special-mode decode (macnull, offline, "
+            "recorded-only); structural zero-bench queue: "
+            "imm-past-instruction (~629 lines), sdram1 descriptor, "
+            "mac_p1wc1 clean template (851 ops)",
+        ],
     }
     json.dump(verdict, open(outpath, "w"), indent=1)
     for v in sorted(cells):
@@ -1402,6 +1493,17 @@ def main():
                 chain = f3(f3(f3(-b_ * y) + f3(a_ * c)) + b_)
                 print("  %-10s Y=%-12r C=%-6r exact=%-14r f32chain=%r"
                       % (e["stage"], y, c, exact, chain))
+            elif e["stage"].startswith("c3"):
+                a_, b_ = e["regs"][5], e["regs"][6]
+                exact = a_ * c + b_ * (1 - y)
+                chain = f3(f3(f3(-b_ * y) + f3(a_ * c)) + b_)
+                print("  %-10s Y=%-12r C=%-6r exact=%-14r f32chain=%r"
+                      % (e["stage"], y, c, exact, chain))
+            elif e["stage"].startswith("c4"):
+                a_, b_ = e["regs"][5], e["regs"][6]
+                print("  %-10s r5=%-12r r6=%-14r C=%-5r pred=%r "
+                      "+ leak transfer (record delta)"
+                      % (e["stage"], a_, b_, c, a_ * c + b_))
             elif e["stage"].startswith("c1"):
                 f = e["field"]
                 n, rendered = f["plane_nibble"], f["rendered"]

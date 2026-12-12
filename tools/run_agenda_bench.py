@@ -43,12 +43,28 @@ def predict(e):
     if st.startswith("c1/") and len(e["field"]["rendered"]) == 3:
         return ("pair", (6.0, 13.0))
     if st.startswith("c2"):
+        # fitted law for the bound-carrier form (measured 2026-12-13):
+        # dest = f32chain[r5*C] + f32chain[-r6*Y] (+r6 term select-routed)
         y, c = e["imms"][0], e["imms"][1]
         a = e["regs"][e["ops"][0]["reg"]]
         b = e["regs"][6]              # hidden-plane cell (canon_regs[1])
+        exact = a * c - b * y
+        chain = f3(f3(a * c) + f3(-b * y))
+        return ("blend", (exact, chain))
+    if st.startswith("c3"):
+        # canonical word, measured law: atoms (-r6*Y, r5*C, r6),
+        # left-associated RNE f32 chain vs single-round exact
+        y, c = e["imms"][0], e["imms"][1]
+        a = e["regs"][e["ops"][0]["reg"]]
+        b = e["regs"][6]
         exact = a * c + b * (1 - y)
         chain = f3(f3(f3(-b * y) + f3(a * c)) + b)
         return ("blend", (exact, chain))
+    if st.startswith("c4"):
+        y, c = e["imms"][0], e["imms"][1]
+        a = e["regs"][e["ops"][0]["reg"]]
+        b = e["regs"][6]
+        return ("leak", a * c + b * (1 - y))
     return (None, None)
 
 
@@ -133,6 +149,10 @@ def main():
                     tag += "  exact=%r chain=%r  %s" % (
                         ex, ch, "EXACT" if he else
                         ("CHAIN" if hc else "NEITHER"))
+                elif kind == "leak":
+                    delta = obs - pred
+                    tag += "  pred=%r  DELTA=%r (=%.2f of 300-cell LSB)" % (
+                        pred, delta, delta / 2 ** -15)
                 print("  %-56s %s" % (e["id"], tag))
             except (TimeoutError, RuntimeError) as exc:
                 json.dump({"id": e["id"], "status": "crash",

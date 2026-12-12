@@ -1118,3 +1118,38 @@ pub mod probe_matrix;
 
 #[cfg(feature = "std")]
 pub mod solver;
+
+#[cfg(all(test, feature = "std"))]
+mod crosslock_isa_codec {
+    use super::DspWord;
+
+    /// GAUGE-LAW LOCK: the numfmt word codec and the ISA number
+    /// format (roland-plugout-reveng/asm/isa.py) are ONE convention.
+    /// Vectors are grid-exact canonical words validated in Python
+    /// (decode/encode self-consistency); here Rust decode and encode
+    /// must reproduce them bit-for-bit. A convention drift (the
+    /// mirror artifact) fails THIS, not a scan interpretation.
+    #[test]
+    fn word_codec_matches_isa_vectors() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"),
+                           "/tests/data/word_vectors.txt");
+        let txt = std::fs::read_to_string(path)
+            .expect("missing vectors: run tools/gen_crosslock_vectors.py");
+        let mut n = 0;
+        for line in txt.lines() {
+            if line.starts_with('#') || line.trim().is_empty() {
+                continue;
+            }
+            let mut it = line.split_whitespace();
+            let w = u32::from_str_radix(it.next().unwrap(), 16).unwrap();
+            let bits = u64::from_str_radix(it.next().unwrap(), 16).unwrap();
+            let v = f64::from_bits(bits);
+            assert_eq!(DspWord::from_raw(w).to_f64().to_bits(), v.to_bits(),
+                       "decode lock, word {:#010x}", w);
+            assert_eq!(DspWord::from_f64_nearest(v).to_raw(), w,
+                       "encode lock, value {}", v);
+            n += 1;
+        }
+        assert!(n >= 40, "vector count {} too low", n);
+    }
+}
