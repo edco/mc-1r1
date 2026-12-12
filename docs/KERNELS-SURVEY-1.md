@@ -1199,3 +1199,31 @@ device consume an operand the text hides?); c2 = 8-point unity-sum
 blend (affine + LSB grid at Y=1 +/- 2^-23: exact 7.0000360 vs
 f32chain 7.0000305 + sign Y=2 -> -293 + scale C=4 -> 328). c1 joined
 FIELD_STAGES (binding readout machinery). ISA-GAPS entry recorded.
+
+## 25. Phase C window: selector confirmed 16/16; term-routing law; mod-512 wrap; first axis cut (2026-12-13)
+
+One window, 35 probes, zero crashes (macph_c_results.json):
+
+- **Selector CONFIRMED**: c1/p3lo 16/16 bit-exact - the offline-decoded
+  4th-operand select + polarity nibble is silicon law: dest =
+  6 + sign*(1 + n mod 8), every point.
+- **Term-routing law** (c1 structural + c2 forms): the SELECT-ROUTED
+  term follows the disasm text (select->r7=0 kills the +r6 term);
+  the HIDDEN-PLANE PRODUCT (-r6*Y) rides on regardless of text,
+  carrying LSB leakage k*2^-14 (proportional to C, Y-independent ->
+  enters via the adder). "Text does not pin device bits" - now
+  measured per term class.
+- **Mod-512 wrap CONFIRMED on a MAC dest**: pred -593 -> device
+  -81 - 3.5625 (wrap + leakage). Vol. II's arithmetic law, on
+  silicon, in the macph family.
+- **1-Y quantization + no clamp** (solver probes): obs 1 - 2^-28 at
+  Y=2^-29 (the product repacks at the EXP-1 grid); Y=1.5 -> -0.5
+  (exact negative, no clamp). Lattice re-scan (60 vectors):
+  706,440 -> 501,312 profiles; **one_minus_y 7 -> 5** - the first
+  device-driven axis cut.
+- Design flaw recorded: my c2 'bound carrier' was the a2 sweep point
+  (selector->r7, structure->1), not canonical - predictions were for
+  the canonical law; deviation fully explained offline. Unity-sum on
+  the canonical word = stage c3, queued.
+Verdict regen: wp2c3r meas=1 exact=0 (gates stable, no promotion);
+carrier_pts=1. Journal 3,061 -> 3,096, append-only law held.
