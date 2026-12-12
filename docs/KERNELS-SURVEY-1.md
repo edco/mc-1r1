@@ -1153,3 +1153,27 @@ probe_g9_5.raw_value before declaring device anomalies. The solver
 value-eq mode (word_eq, tested) stays as a representation-axis tool.
 Open: the 5 law-fail b4 rows (hidden-plane LSB leakage) - expression
 law AND lattice both miss them; plane-state probe design is next.
+
+## 23. Solver probes -> bench agenda: construction tier adjudicates (2026-12-13)
+
+`tools/solver_probes_to_agenda.py` closes the free loop from the 54-
+vector joint scan: solver-recommended datapath probes (numeric format
+words) become generator-form agenda entries (`docs/kernels/
+p6_macph_solver_probes.json`, 7/7 built) adjudicated by the standing
+construction machinery - staged imms render nonzero (staged_ok),
+co-unit text invariance + disasm round-trip (check_point). Three laws
+landed from wiring it:
+
+1. WORD DOMAIN (scan-pair evidence): poked cells are IEEE, and
+   raw_value(f32bits(v)) != v; canonical raw_encode(v) operands match
+   706,440 profiles while IEEE-bit-pattern operands match ZERO -> the
+   datapath sees the CANONICAL word of the poked value.
+2. PRELOAD MAPPING: for wp2c3r, ops[0].reg is canon_regs[2] (the
+   operand cell, = D: in-place accumulator - seeding D=7.0 would
+   silently overwrite the probe value), hidden-plane cell is
+   canon_regs[1] (r6). b4's (x,k)->(6,5) grid convention decoded.
+3. FIDELITY FLAGS (recorded, never silent): 3/7 probes stage+poke
+   exactly; 2 have Y/C imms quantized by the imm grid, 2 have
+   preload LSB values beyond f32 poke precision - the law-fit test
+   stays exact (evaluated on values ACTUALLY staged/poked), only the
+   solver's bucket predictions go stale for flagged probes.

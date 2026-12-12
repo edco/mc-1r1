@@ -159,6 +159,7 @@ ISA raw_value rule and against test constants, on ONE vector, first.
 |---|---|
 | `tools/kernel_stats.py` | per-segment decode tally, cached |
 | `tools/softop_report.py` + `docs/kernels/softop_cohort.json` | step-1 extraction: per-segment soft-op families, cohort report, per-family floor tallies |
+| `tools/solver_probes_to_agenda.py` + `docs/kernels/p6_macph_solver_probes.json` | solver probe CSV -> agenda: construction tier adjudicates stageability; per-probe fidelity flags (imm-grid, f32-poke precision) |
 | `dsp-model/src/numfmt/` + `tools/journal_to_vectors.py` + `traces/` | datapath hypothesis lattice (Q63.64-exact, VERIFY-ON-SILICON axes) + journal->solver bridge; sweeps are FREE offline (1.1M profiles ~1.5 s); LSB near-miss deltas name the missing axis |
 | `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 |
 | `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
