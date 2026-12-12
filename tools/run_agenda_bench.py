@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Agenda-file bench driver (macph Phase C / solver-probe windows).
+
+Consumes generator-form agenda JSON entries (the schema probe_g9_5
+knows: words / read_off / read_words / regs) and journals device
+rows in the EXACT probe_journal.jsonl format (id / status / seed /
+out[i] = [ieee, raw]) so the analysis bridge works untouched.
+
+Bench laws honored: journal is APPEND-ONLY and ids already done are
+SKIPPED (idempotent re-run); every entry preloads from e["regs"]
+(custom values, campaign seeds not consulted); on timeout/ERR the
+row is journaled `crash`, the recovery registry runs, and the window
+continues (healed) or stops (not healed) - never a silent continue.
+
+Pre-registered predictions (ISA-GAPS 2026-12-13) are compared live:
+c1/p3lo selector points (predicted dest = 6 + sign*(1+n)), the
+3-operand structural pair {6, 13}, and c2 unity-blend points (exact
+vs f32-chain). Results summary -> --out JSON.
+"""
+import argparse
+import json
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from probe_g9_5 import Mc101Probe, f32_to_u32, raw_value  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def f3(x):
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def predict(e):
+    """pre-registered prediction for this entry (None = observation
+    only). Returns (kind, payload)."""
+    st = e.get("stage", "")
+    if st.startswith("c1/") and st.split("/")[1] == "p3lo":
+        r, sg = e["field"]["rendered"][3]
+        return ("dest", 6.0 + sg * (1.0 + r))
+    if st.startswith("c1/") and len(e["field"]["rendered"]) == 3:
+        return ("pair", (6.0, 13.0))
+    if st.startswith("c2"):
+        y, c = e["imms"][0], e["imms"][1]
+        a = e["regs"][e["ops"][0]["reg"]]
+        b = e["regs"][6]              # hidden-plane cell (canon_regs[1])
+        exact = a * c + b * (1 - y)
+        chain = f3(f3(f3(-b * y) + f3(a * c)) + b)
+        return ("blend", (exact, chain))
+    return (None, None)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--agenda", nargs="+", required=True,
+                    help="agenda JSON file(s)")
+    ap.add_argument("--journal",
+                    default=os.path.join(ROOT, "docs", "kernels",
+                                         "probe_journal.jsonl"))
+    ap.add_argument("--out",
+                    default=os.path.join(ROOT, "docs", "kernels",
+                                         "macph_c_results.json"))
+    ap.add_argument("--port", default="/dev/ttyACM0")
+    ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--only", help="substring filter on ids")
+    a = ap.parse_args()
+
+    entries = []
+    for path in a.agenda:
+        entries += json.load(open(path))
+    done = set()
+    for line in open(a.journal):
+        rec = json.loads(line)
+        if rec.get("status") == "done":
+            done.add(rec["id"])
+
+    plan, results = [], []
+    for e in entries:
+        if not e["id"].startswith("macph/"):
+            continue
+        if a.only and a.only not in e["id"]:
+            continue
+        kind, pred = predict(e)
+        if e["id"] in done:
+            plan.append((e["id"], "SKIP (done)"))
+            continue
+        plan.append((e["id"], "RUN pred=%s" % (pred,)))
+        if a.dry:
+            continue
+        results.append((e, kind, pred))
+
+    for eid, what in plan:
+        print("  %-56s %s" % (eid, what))
+    if a.dry:
+        print("dry run: %d planned" % len(plan))
+        return 0
+
+    probe = Mc101Probe(a.port)
+    if not probe.recover():
+        print("PREFLIGHT: rig not healed by recovery registry - STOP")
+        return 1
+    n_done = n_crash = n_match = 0
+    with open(a.journal, "a") as jf:
+        for e, kind, pred in results:
+            try:
+                probe.set_regs(e["regs"])
+                out = probe.run_words(e["words"], e["read_off"],
+                                      e.get("read_words", 8))
+                rec = {"id": e["id"], "status": "done",
+                       "seed": list(e["regs"]),
+                       "out": [[i, r] for (i, r) in out]}
+                jf.write(json.dumps(rec) + "\n")
+                jf.flush()
+                n_done += 1
+                obs = raw_value(out[e["D"]][1])
+                tag = "obs=%r" % obs
+                if kind == "dest":
+                    hit = f3(obs) == f3(pred)
+                    n_match += hit
+                    tag += "  pred=%r  %s" % (pred, "MATCH" if hit
+                                              else "DIVERGE")
+                elif kind == "pair":
+                    hit = any(f3(obs) == f3(p) for p in pred)
+                    n_match += hit
+                    tag += "  pair=%s  %s" % (str(pred),
+                                              "MATCH" if hit else "DIVERGE")
+                elif kind == "blend":
+                    ex, ch = pred
+                    he, hc = f3(obs) == f3(ex), f3(obs) == f3(ch)
+                    n_match += he or hc
+                    tag += "  exact=%r chain=%r  %s" % (
+                        ex, ch, "EXACT" if he else
+                        ("CHAIN" if hc else "NEITHER"))
+                print("  %-56s %s" % (e["id"], tag))
+            except (TimeoutError, RuntimeError) as exc:
+                json.dump({"id": e["id"], "status": "crash",
+                           "err": str(exc)}, jf)
+                jf.write("\n")
+                jf.flush()
+                n_crash += 1
+                print("  %-56s CRASH %s -> recovery" % (e["id"], exc))
+                if not probe.recover():
+                    print("rig not healed - STOP")
+                    break
+    summary = {"entries_planned": len(plan), "done": n_done,
+               "crash": n_crash, "prediction_hits": n_match,
+               "journal": a.journal}
+    json.dump(summary, open(a.out, "w"), indent=1)
+    print("done=%d crash=%d prediction_hits=%d/%d -> %s"
+          % (n_done, n_crash, n_match, len(results), a.out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
