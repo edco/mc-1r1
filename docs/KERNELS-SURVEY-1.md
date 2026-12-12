@@ -1177,3 +1177,25 @@ landed from wiring it:
    preload LSB values beyond f32 poke precision - the law-fit test
    stays exact (evaluated on values ACTUALLY staged/poked), only the
    solver's bucket predictions go stale for flagged probes.
+
+## 24. Phase C: the hidden-plane selector decoded offline; agenda added (2026-12-13)
+
+The user question "what useful purpose does the hidden plane serve?"
+(answers: complementary-weight interpolation `A*C + B*(1-Y)` =
+fractional-delay blend / morph / wet-dry in ONE instruction;
+coefficient scheduling without rewriting code; operand bandwidth via
+a stolen nibble) drove the Phase C probe design - and building it
+decoded the plane WITHOUT bench: the wp2c3r T-word-3 LOW nibble is
+the 4th-operand register select with a polarity bit (0..7 -> +r_v,
+8..15 -> -r_{v-8}); the HIGH nibble controls structure (1..3 drop
+the 4th operand, >=4 = RAW-past-end). The plane rides the coefficient
+nibble, not the documented slot selectors.
+
+Agenda: gen_probe_macph.py --phasec -> p6_macphc_probes.json (28
+entries): c1 = 16 selector points with PRE-REGISTERED dest
+predictions (preload reg i = 1+i, C=1, Y=0: dest = 6 + sign*(1+n%8),
+unique 7..14 / 5..-2) + 4 structural points ({6, 13} = does the
+device consume an operand the text hides?); c2 = 8-point unity-sum
+blend (affine + LSB grid at Y=1 +/- 2^-23: exact 7.0000360 vs
+f32chain 7.0000305 + sign Y=2 -> -293 + scale C=4 -> 328). c1 joined
+FIELD_STAGES (binding readout machinery). ISA-GAPS entry recorded.

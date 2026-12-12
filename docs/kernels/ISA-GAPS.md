@@ -199,3 +199,35 @@ may be closed by declaring words inert.
   variant, never patched.
 - D-field dmap empty on all 11 constructible variants ⇒ D==X alias
   probe unavailable, recorded.
+
+
+## 2026-12-13 - mac_p1p2wp2c3r T-word-3 nibbles: 4th-operand selector +
+## operand-count control (offline decode, from the Phase C build)
+
+Sweeping the carrier nibbles through the construction tier's disasm
+asserts decoded, WITHOUT bench:
+
+- T-word position 3, LOW nibble (bits 3-0) = 4th operand register
+  select: value 0..7 renders operand +(r_v); value 8..15 renders
+  -(r_{v-8}) - register select PLUS a polarity bit rides one
+  coefficient nibble. The canonical wp2c3r word is value 6 (operand
+  r6, positive): the "hidden plane" rides the coefficient nibble, not
+  the documented slot-array selectors (isa.json documented-selector
+  claims: refutation targets).
+- T-word position 3, HIGH nibble (bits 7-4) = structure/length
+  control: 0 = canonical; 1..3 = 3-operand render (4th operand
+  vanishes); >=4 = renders RAW (immediate reads past the last word -
+  the known imm-past-instruction family, recorded).
+
+Phase C agenda (python3 tools/gen_probe_macph.py --phasec ->
+p6_macphc_probes.json, 28 entries) benches the DECODED selector:
+c1 = 16 selector points, preload reg i = 1+i, C=1, Y=0, PRE-REGISTERED
+predicted dest = 6 + sign*(1+n mod 8) (unique per point, 7..14 and
+5..-2): confirms the device obeys the disasm-decoded select +
+polarity; the 3-operand renders (c1/p3hi/1..3) carry the
+discriminating pair {6 = 4th-operand term GONE, 13 = term rides on
+despite vanishing from text} - "text does not pin device bits".
+c2 = 8-point unity-sum blend (bound carrier form, A=7, B=300):
+affine law (Y=0 -> 307, Y=1 -> 7 = the unity promise), LSB grid at
+Y = 1 +/- 2^-23 (exact 7.0000360 vs f32chain 7.0000305 separates
+datapaths), sign at Y=2 (expect -293), scale C=4 (expect 328).

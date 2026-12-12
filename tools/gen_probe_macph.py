@@ -50,6 +50,28 @@ Phase B - law tier (staged-imm grid INCLUDING carrier atoms):
   b4  m4: LSB rounding grid + (300,300) saturation, custom regs, reps.
   b7  alias K==X repoint, reps.
 
+Phase C - hidden-plane probes (iteration-4 design, 2026-12-13):
+  c1  selector confirmation sweep: the carrier T-word (pos 3) nibble
+      swept 0..15 TWICE - bits 3-0 (the 4th-operand selector) and
+      bits 7-4 (the operand-count field; 1..3 = 3-operand renders,
+      >=4 = RAW-past-end, recorded not benched). OFFLINE DECODED
+      (2026-12-13, this generator's disasm asserts): nv 0..7 renders
+      operand +(r_nv), 8..15 renders -(r_{nv-8}) - a register-select
+      PLUS polarity bit rides the coefficient nibble. Preload
+      register i = 1.0 + i, C=1, Y=0: the measured law's PREDICTED
+      dest = 6 + sign*(1 + n mod 8), unique per point (7..14 and
+      5..-2): the bench confirms the device obeys the decoded
+      selector, polarity included. 3-operand renders carry the
+      discriminating pair {6 (no 4th-operand term), 13 (it rides on)}.
+      The plane rides the coefficient nibble (not the slot array);
+      "hidden" = beyond the documented slot selectors (isa.json
+      claims are refutation targets), the 4th operand IS in the text.
+  c2  unity-sum blend at the bound carrier form (tquiet|0x11):
+      A=7.0 operand cell, B=300.0 hidden cell, staged (Y, C) grid:
+      affine blend (Y=0 -> A+B, Y=1 -> A: the unity promise), LSB grid
+      at Y = 1 +/- 2^-23, 1-Y sign at Y=2 (expect A-B), saturation
+      scale via C=4.
+
 Fit (PRE-REGISTERED here, before any bench call):
   Atoms: signed rendered registers, rendered immediates, ALL EIGHT seed
   registers as hidden candidates (minus rendered/clobbered/dest), seed[D]
@@ -103,6 +125,8 @@ from gen_probe_macp2 import (f32, raw_encode, unit_regs,
 
 AGENDA_A = os.path.join(ROOT, "docs", "kernels", "p6_macph_probes.json")
 AGENDA_B = os.path.join(ROOT, "docs", "kernels", "p6_macphb_probes.json")
+AGENDA_C = os.path.join(ROOT, "docs", "kernels", "p6_macphc_probes.json")
+HIDDEN_CARRIER_VARIANT = "mac_p1p2wp2c3r"
 INSTANCES = os.path.join(ROOT, "docs", "kernels", "mac_variant_words.json")
 FIELDMAP = os.path.join(ROOT, "docs", "kernels", "p6_macph_fieldmap.json")
 VERDICT = os.path.join(ROOT, "docs", "kernels", "p6_macph_verdict.json")
@@ -124,7 +148,7 @@ A3_SEEDS = 4
 FIELD_SEEDS = 4        # encoding-tier stages: 4 seeds identify a field binding
 BASE_STAGES = ("a0", "b1", "b2", "b3")
 EXTRA_STAGES = ("b4",)
-FIELD_STAGES = ("a1", "a2", "a3", "a4", "b7")
+FIELD_STAGES = ("a1", "a2", "a3", "a4", "b7", "c1")
 
 
 def imm_pattern(t, kind):
@@ -669,6 +693,68 @@ def build(table, tpls, fails):
     return agenda
 
 
+
+def build_c(tpls, fails):
+    """Phase C agenda: hidden-plane binding map + unity-sum blend."""
+    agenda = []
+    v = HIDDEN_CARRIER_VARIANT
+    t = tpls.get(v)
+    if t is None:
+        fails[v + "/c"] = "no template"
+        return agenda
+    if 3 not in t.tquiet:
+        fails[v + "/c"] = "carrier position 3 not quiet"
+        return agenda
+    w0 = t.tquiet[3]
+    zims = [0.0, 1.0] + [IMM_W] * (len(t.imms) - 2)
+    pre = [1.0 + i for i in range(8)]      # register i = 1 + i
+    for nm, mask, sh in (("p3lo", 0x000F, 0), ("p3hi", 0x00F0, 4)):
+        for nv in range(16):
+            stage = "c1/%s/%d" % (nm, nv)
+            tb = {3: (w0 & ~mask) | (nv << sh)}
+            w2 = t.words_with(zims, tbits=tb)
+            try:
+                txt2 = t.check_point(stage, w2)
+            except SystemExit as exc:
+                fails[v + "/" + stage] = str(exc)      # RAW-past-end etc.
+                continue
+            if not t.staged_ok(zims, w2):
+                fails[v + "/" + stage] = "staged renders zero"
+                continue
+            regs2, _ = unit_regs(txt2)
+            e = _ent(t, stage, 0, w2, txt2,
+                     {"plane_nibble": nv, "pos": 3, "bits": nm,
+                      "rendered": [[r, sg] for r, sg in regs2]})
+            e["regs"] = list(pre)
+            agenda.append(e)
+    tb2 = {3: w0 | 0x11}                   # the bound carrier form
+    A, B = 7.0, 300.0
+    grid = [(0.0, 1.0), (1.0, 1.0), (1 - 2 ** -23, 1.0),
+            (1 + 2 ** -23, 1.0), (0.5, 1.0), (2.0, 1.0),
+            (0.0, 0.5), (0.0, 4.0)]
+    pre2 = [0.0] * 8
+    pre2[t.canon_regs[2][0]] = A           # operand cell (b4 mapping)
+    pre2[t.canon_regs[1][0]] = B           # hidden-plane cell
+    if pre2[t.D] == 0.0:
+        pre2[t.D] = 7.0
+    for i, (y, c) in enumerate(grid):
+        stage = "c2/u%d" % i
+        imms = [y, c] + [IMM_W] * (len(t.imms) - 2)
+        w2 = t.words_with(imms, tbits=tb2)
+        try:
+            txt2 = t.check_point(stage, w2)
+        except SystemExit as exc:
+            fails[v + "/" + stage] = str(exc)
+            continue
+        if not t.staged_ok(imms, w2):
+            fails[v + "/" + stage] = "staged renders zero"
+            continue
+        e = _ent(t, stage, 0, w2, txt2)
+        e["regs"] = list(pre2)
+        agenda.append(e)
+    return agenda
+
+
 # --------------------------------------------------------------------- fit
 def atoms_of(ops, imms, seed, D, clobbers):
     """law-grid atoms (PRE-REGISTERED). Returns (names, f32 values)."""
@@ -985,7 +1071,9 @@ def phasea(journal, outpath):
     binds a hidden register; both readings are recorded either way."""
     table = isa.Table.load(quarantine="off")
     tpls, fails = templates(table)
-    agenda = [e for e in json.load(open(AGENDA_A))
+    agenda = [e for e in (json.load(open(AGENDA_A))
+              + (json.load(open(AGENDA_C))
+                 if os.path.exists(AGENDA_C) else []))
               if e["id"].startswith("macph/")]
     rows = {}
     for line in open(journal):
@@ -1059,7 +1147,8 @@ def report(journal, outpath):
     targets_of = set(targets())
     table = isa.Table.load(quarantine="off")
     tpls, fails = templates(table)
-    agenda = json.load(open(AGENDA_A)) + json.load(open(AGENDA_B))
+    agenda = json.load(open(AGENDA_A)) + json.load(open(AGENDA_B)) + (
+        json.load(open(AGENDA_C)) if os.path.exists(AGENDA_C) else [])
     cells = variant_gate(journal, agenda, tpls)
     # family-split (playbook): a variant's gate is asserted only where
     # its CONSTRUCTED words carry nonzero-imm evidence (>=1 stageable
@@ -1285,10 +1374,48 @@ def main():
     ap.add_argument("--phasea", action="store_true",
                     help="Phase A read-out: device-move x fit-binding "
                          "per field point")
+    ap.add_argument("--phasec", action="store_true",
+                    help="build the hidden-plane agenda (binding map + "
+                    "unity blend) -> p6_macphc_probes.json")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--journal", default=os.path.join(ROOT, "docs", "kernels",
                                                       "probe_journal.jsonl"))
     a = ap.parse_args()
+    if a.phasec:
+        table = isa.Table.load(quarantine="off")
+        tpls, fails = templates(table, want=[HIDDEN_CARRIER_VARIANT])
+        agenda = build_c(tpls, fails)
+        json.dump(agenda, open(AGENDA_C, "w"), indent=1)
+        t = tpls[HIDDEN_CARRIER_VARIANT]
+        print("Phase C agenda: %d entries -> %s (fails recorded: %s)"
+              % (len(agenda), AGENDA_C, fails if fails else "none"))
+        import struct as _st
+
+        def f3(x):
+            return _st.unpack("<f", _st.pack("<f", x))[0]
+        r_op, r_hid = t.canon_regs[2][0], t.canon_regs[1][0]
+        for e in agenda:
+            y, c = e["imms"][0], e["imms"][1]
+            if e["stage"].startswith("c2"):
+                a_, b_ = e["regs"][r_op], e["regs"][r_hid]
+                exact = a_ * c + b_ * (1 - y)
+                chain = f3(f3(f3(-b_ * y) + f3(a_ * c)) + b_)
+                print("  %-10s Y=%-12r C=%-6r exact=%-14r f32chain=%r"
+                      % (e["stage"], y, c, exact, chain))
+            elif e["stage"].startswith("c1"):
+                f = e["field"]
+                n, rendered = f["plane_nibble"], f["rendered"]
+                if f["bits"] == "p3lo" and len(rendered) == 4:
+                    r, sg = rendered[3]
+                    pred = 6.0 + sg * (1.0 + r)
+                    print("  %-10s operand %s -> predicted dest %r"
+                          % (e["stage"], [r, sg], pred))
+                else:
+                    print("  %-10s renders %s -> candidates %s"
+                          % (e["stage"], rendered,
+                             "[6 (no 4th term), 13 (4th rides on)]"
+                             if len(rendered) == 3 else "[see field]"))
+        return 0
     if a.selftest:
         sys.exit(selftest())
     if a.phasea:
