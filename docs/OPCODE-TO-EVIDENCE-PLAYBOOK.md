@@ -248,3 +248,24 @@ ISA raw_value rule and against test constants, on ONE vector, first.
 | `docs/BENCH.md` (tail addendum) | bench laws, recovery consolidation |
 | `docs/KERNELS-SURVEY-1.md` §16–18 | the loop executed, end to end |
 | `fix-one-opcode-retro.md` | the waste catalog this playbook encodes |
+
+## Addendum (2026-12-13): bench is NOT a rationed commodity
+
+Operator policy update, supersedes step 5's "bench time is user-owned
+and is the scarce resource" clause. With the recovery registry
+(`0a02 ff70`) curing stuck silicon, hard lockups are exceedingly rare
+(macp5 window: 488 probes, zero crashes; Phase C: 35, zero), and the
+operator's only mandatory presence is a power-cycle IF recovery fails.
+
+Consequences for every future iteration:
+- Size agendas by INFORMATION VALUE, not by window budget: grid
+  density, solver entropy gain, control/repeat rows — include them.
+  "Budget ~N probes" framing is retired; state expected information
+  gain instead.
+- Run bench windows as often as the work is ready; do not queue
+  probes waiting for a consolidated mega-window. One window per
+  iteration-ready design is fine.
+- UNCHANGED (these were never about scarcity): mandatory preflight;
+  crash -> journal `crash` -> recovery -> continue only if healed;
+  pre-registration of predictions BEFORE any bench call; append-only
+  journal; ALL-ONES carve-outs; validation slice first.
