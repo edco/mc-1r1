@@ -143,6 +143,16 @@ against stale registers).
   numbers (the inherited "segs 522–535 share 1 inferred op" claim was
   REFUTED in iteration 2).
 
+## Standing lesson (2026-12-13, from the mirror artifact)
+Convention checks precede anomaly declarations. A consistent global
+flip of an encoding convention (decode+product+pack together) is a
+GAUGE SYMMETRY: fit counts are invariant, so scan numbers survive it -
+but RELATIVE mismatches (operands in one domain, decoder in another)
+fabricate clean-looking device anomalies (a full 'refutation' of a
+1.1M-profile space was an artifact of exactly this). Before claiming
+any word-level device quirk: verify the word convention against the
+ISA raw_value rule and against test constants, on ONE vector, first.
+
 ## Asset map
 
 | asset | role |

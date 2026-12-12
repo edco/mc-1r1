@@ -8,12 +8,13 @@ use std::time::Instant;
 
 use mc1r1_dsp_model::numfmt::{AccumulatorModel, MultiplierPorts, RoundingMode};
 use mc1r1_dsp_model::numfmt::solver::{
-    Opcode, ProbeRecommendation, SearchSpace, load_csv_file, solve_with_probe_filter,
+    Opcode, ProbeRecommendation, SearchSpace, load_csv_file, solve_mode,
 };
 
 struct CliArgs {
     trace_csv: PathBuf,
     exhaustive: bool,
+    value_eq: bool,
     max_probes: usize,
     probes_out: Option<PathBuf>,
     only_opcodes: Option<Vec<Opcode>>,
@@ -50,17 +51,19 @@ fn main() -> ExitCode {
     };
 
     let start = Instant::now();
-    let report = solve_with_probe_filter(
+    let report = solve_mode(
         &vectors,
         &space,
         args.max_probes,
         args.only_opcodes.as_deref(),
+        !args.value_eq,
     );
     let elapsed = start.elapsed();
 
     println!("{report}");
     eprintln!(
-        "[sweep={} vectors={} profiles={} matches={} elapsed={:.2?}]",
+        "[mode={} sweep={} vectors={} profiles={} matches={} elapsed={:.2?}]",
+        if args.value_eq { "value_eq" } else { "bit_exact" },
         if args.exhaustive { "exhaustive" } else { "standard" },
         report.vector_count,
         report.tested_profiles,
@@ -98,6 +101,7 @@ fn main() -> ExitCode {
 fn parse_args() -> Result<Option<CliArgs>, String> {
     let mut trace_csv: Option<PathBuf> = None;
     let mut exhaustive = false;
+    let mut value_eq = false;
     let mut max_probes: usize = 8;
     let mut probes_out: Option<PathBuf> = None;
     let mut only_opcodes: Option<Vec<Opcode>> = None;
@@ -111,6 +115,7 @@ fn parse_args() -> Result<Option<CliArgs>, String> {
             }
             "--standard" => exhaustive = false,
             "--exhaustive" => exhaustive = true,
+            "--value-eq" => value_eq = true,
             "-o" | "--probes-out" => {
                 let val = it.next().ok_or("missing path after --probes-out")?;
                 probes_out = Some(PathBuf::from(val));
@@ -152,6 +157,7 @@ fn parse_args() -> Result<Option<CliArgs>, String> {
     Ok(Some(CliArgs {
         trace_csv,
         exhaustive,
+        value_eq,
         max_probes,
         probes_out,
         only_opcodes,
@@ -165,6 +171,8 @@ Usage: dsp-profile-solver <trace.csv> [OPTIONS]
 
 Options:
   --standard                 Use the standard SiliconProfile search space (default)
+  --value-eq                 Match on decoded VALUE+sign (ignores the writeback
+                             representation axis: canonical vs exp-floor words)
   --exhaustive               Expand sweep to finer port widths and accumulator frac_bits
   -o, --probes-out <PATH>    Write recommended next probes as a runnable CSV file
   -n, --max-probes <N>       Maximum probes to select (default: 8)

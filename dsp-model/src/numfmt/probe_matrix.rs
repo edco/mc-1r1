@@ -997,6 +997,44 @@ pub fn build_probe_bank(include_unrounded: bool) -> Vec<ProbeCandidate> {
 // =============================================================================
 // 6. End-to-End Closed-Loop Verification Test
 // =============================================================================
+/// Compare computed vs observed output words.
+///
+/// `BitExact` is the promotion-grade standard (every bit explained).
+/// `ValueEq` requires identical decoded value AND sign bit: it ignores
+/// only the writeback REPRESENTATION axis (canonical vs exponent-floor
+/// retention - device-observed on non-canonical output words), so the
+/// datapath axes (ports/alignment/rounding) stay under test.
+pub fn word_eq(actual: DspWord, expected: DspWord, bit_exact: bool) -> bool {
+    if bit_exact {
+        actual.0 == expected.0
+    } else {
+        actual.to_q64() == expected.to_q64() && actual.sign() == expected.sign()
+    }
+}
+
+
+#[cfg(test)]
+mod word_eq_tests {
+    use super::*;
+
+    /// ISA spec 2 (value = m * 2^(4e-32)): 0.5 canonical = exp1
+    /// (m = 2^27; exp0 needs m = 2^31 > mask). The SAME value retained
+    /// at exp2 (m = 2^23) is the device's observed writeback
+    /// exponent-floor form - e.g. dest 0x4AD0_0000-style words.
+    #[test]
+    fn value_eq_ignores_representation_retains_sign() {
+        let canon = DspWord::from_parts(false, 1, 1 << 27); // 0.5 canonical
+        let floor = DspWord::from_parts(false, 2, 1 << 23); // 0.5 at exp2
+        assert_eq!(canon.to_q64(), floor.to_q64(), "test words must agree in value");
+        assert_ne!(canon.to_raw(), floor.to_raw());
+        assert!(word_eq(canon, floor, false), "value-eq must match");
+        assert!(!word_eq(canon, floor, true), "bit-exact must NOT match");
+        // -0.0 vs +0.0: value equal, sign differs -> value-eq must fail
+        let pz = DspWord::ZERO;
+        let nz = DspWord::NEG_ZERO;
+        assert!(!word_eq(pz, nz, false), "value-eq retains sign");
+    }
+}
 
 #[cfg(test)]
 mod tests {

@@ -4,6 +4,7 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader};
 use std::path::Path;
 
+use crate::numfmt::probe_matrix::word_eq;
 use crate::numfmt::{
     AccumulatorModel, DspAlu, DspWord, MANT_MASK, MultiplierPorts, OneMinusYMode,
     RoundFlagScope, RoundOverflowPolicy, RoundingMode, SiliconProfile, ZeroPolicy,
@@ -797,6 +798,18 @@ pub fn solve_csv_str(
     Ok(solve(&vectors, space, max_probes))
 }
 
+/// CSV entry with explicit comparison mode (bit_exact = promotion
+/// standard; value_eq ignores the writeback representation axis).
+pub fn solve_csv_str_mode(
+    csv: &str,
+    space: &SearchSpace,
+    max_probes: usize,
+    bit_exact: bool,
+) -> Result<SolveReport, CsvLoadError> {
+    let vectors = load_csv_str(csv)?;
+    Ok(solve_mode(&vectors, space, max_probes, None, bit_exact))
+}
+
 /// Jointly fit a single `SiliconProfile` across all vectors in `vectors`.
 ///
 /// Probe recommendations draw from the full multi-opcode bank (restricted to
@@ -810,6 +823,18 @@ pub fn solve_with_probe_filter(
     space: &SearchSpace,
     max_probes: usize,
     allowed_probe_opcodes: Option<&[Opcode]>,
+) -> SolveReport {
+    solve_mode(vectors, space, max_probes, allowed_probe_opcodes, true)
+}
+
+/// `bit_exact=false` selects VALUE-equality (value+sign; ignores the
+/// writeback representation axis - see probe_matrix::word_eq).
+pub fn solve_mode(
+    vectors: &[ObservedVector],
+    space: &SearchSpace,
+    max_probes: usize,
+    allowed_probe_opcodes: Option<&[Opcode]>,
+    bit_exact: bool,
 ) -> SolveReport {
     let axes = ExercisedAxes::from_vectors(vectors);
     let profiles = space.generate_profiles(axes);
@@ -837,7 +862,7 @@ pub fn solve_with_probe_filter(
     let mut exact_matches = Vec::new();
     for &profile in &profiles {
         let alu = DspAlu::new(profile);
-        if vectors.iter().all(|v| v.eval(&alu) == v.expected_dest) {
+        if vectors.iter().all(|v| word_eq(v.eval(&alu), v.expected_dest, bit_exact)) {
             exact_matches.push(profile);
         }
     }
@@ -849,7 +874,7 @@ pub fn solve_with_probe_filter(
             let mut standalone_count = 0usize;
             for &profile in &profiles {
                 let alu = DspAlu::new(profile);
-                if op_vecs.iter().all(|v| v.eval(&alu) == v.expected_dest) {
+                if op_vecs.iter().all(|v| word_eq(v.eval(&alu), v.expected_dest, bit_exact)) {
                     standalone_count += 1;
                 }
             }
@@ -868,7 +893,7 @@ pub fn solve_with_probe_filter(
 
                 for (idx, v) in vectors.iter().enumerate() {
                     let actual = v.eval(&alu);
-                    if actual != v.expected_dest {
+                    if !word_eq(actual, v.expected_dest, bit_exact) {
                         total_mismatches += 1;
                         *mismatches_by_opcode.entry(v.op_key()).or_insert(0) += 1;
                         let diff = (actual.to_q64() - v.expected_dest.to_q64()).unsigned_abs();

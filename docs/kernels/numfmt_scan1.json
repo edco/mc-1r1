@@ -26,5 +26,12 @@
   "extend lattice per near-miss signature (writeback exponent floor)",
   "run emitted next_probes.csv through gen_probe-style construction -> agenda (matrix rows 1-6 map 1:1)",
   "ymacd/mac_p1 vectors via opcode-extended bridge (multi-opcode solver ready)"
- ]
+ ],
+ "addendum_2026_12_13": {
+  "retraction": "the b4 'REFUTATION' and 'non-canonical writeback-floor words' findings in base_vectors/lsb_vectors were MIRROR ARTIFACTS: the core's decode/product/pack convention was flipped relative to ISA spec 2 while test constants stayed ISA-anchored. ISA: value = m * 2^(4e-32) (higher exp = larger quantum AND larger range); dest 0x4AD00000 = 10.8125 IS canonical (exp1 max ~2.0).",
+  "gauge_law": "a consistent global convention mirror preserves all scan match counts (observed: 706,440 identical under mirrored core + canonical operands); only RELATIVE operand/decode/device-domain mismatches fabricate refutations. Validate word conventions against probe_g9_5.raw_value (the ISA rule) before declaring device anomalies.",
+  "corrected_results": "consistent ISA core (11/11 tests) + bridge v4 (IEEE poke patterns as operand words): BASE 51 vectors bit-exact 706,440/1,110,120; b4 3 LSB-grid vectors bit-exact 706,440 (LSB grid reproduced BIT-EXACTLY - no lattice extension needed for these words); JOINT 54 vectors bit-exact 706,440 = every law-valid benched wp2c3r vector is explained bit-exactly by the equivalence class (63.6% of space survives). b4 adds no pruning over base (exact datapath passes LSB probes at every surviving profile). Axes: all remain AMBIGUOUS (accumulator 85, mul_ports 29, one_minus_y 7, ...); unrounded_mode UNEXERCISED.",
+  "kept_tooling": "solver value-eq mode (word_eq: value+sign, ignores writeback representation axis) kept + tested - the representation axis is a real question for OTHER data (poked-cell mirror), just not for these 3 dests.",
+  "open": "5 law-fail b4 rows (hidden-plane LSB leakage) remain unexplained by the expression-layer law AND the lattice: next attack = plane-state probe design; solver probe recommendations (8 emitted, bucket predictions) queue for the next bench window."
+ }
 }

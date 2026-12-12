@@ -135,6 +135,15 @@ def main():
             continue
         stats["unique" if len(cands) == 1 else "ambiguous"] += 1
         rh = cands[0]
+        # WORD DOMAIN (VERIFIED, 2026-12-13, after retracting a mirror
+        # artifact): preload cells are poked as IEEE bit patterns, which
+        # ARE valid format words (exp-3 field) decoding to the poked
+        # value under ISA spec 2 (raw_value(f32bits(v)) == v). Emit the
+        # poked pattern verbatim; canonical encodings are value-equal
+        # and scan-identical. The lattice core must decode with the
+        # same ISA rule (a consistent global mirror is gauge - match
+        # counts invariant; relative-domain mismatches fabricate
+        # refutations). Dest = device word verbatim.
         dev_word = rec["out"][D][1]      # device RAW word, verbatim
         rows.append("%s,0x%08X,0x%08X,0x%08X,0x%08X,0x%08X,%s" % (
             OP + ("r" if a.variant.endswith("r") else ""),

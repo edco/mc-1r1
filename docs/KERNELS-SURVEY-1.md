@@ -1122,3 +1122,34 @@ Verdict: docs/kernels/numfmt_scan1.json. Model note: Vol. II's
 "encode ONCE, truncate, wrap mod 512" is a named profile point the
 lattice generalizes; goldens' numeric core can now track measured
 profiles (honesty ladder: profile match = law fit, promotion via gates).
+
+## 22. Mirror artifact retracted; 54/54 benched vectors explained bit-exactly (2026-12-13)
+
+Addendum to sec. 21 (its scan COUNTS stand - gauge-invariant; its b4
+interpretation does not). A deliberate convention flip of the lattice
+core (decode/product/pack mirrored relative to ISA spec 2) produced
+the sec. 21 b4 'refutation' and 'non-canonical writeback-floor'
+readings. Reverting to the ISA-consistent core (value = m*2^(4e-32);
+to_q64 = m<<(32+4e); product <<4*nom; 11/11 tests) with bridge v4
+(IEEE poke patterns as operand words - they ARE valid exp-3 format
+words; raw_value(f32bits(v)) == v):
+
+- base 51 + b4 3 LSB-grid vectors: bit-exact 706,440/1,110,120 each,
+  JOINT 54 = 706,440. Every law-valid benched wp2c3r vector, LSB grid
+  included, is explained BIT-EXACTLY by the equivalence class.
+  Dest 0x4AD00000 = 10.8125 IS canonical (exp1 max ~2.0) - no
+  writeback-floor quirk needed for these words.
+- b4 LSB probes add no pruning over base: the LSB grid passes at
+  every surviving profile (exact datapath absorbs them).
+- All axes remain AMBIGUOUS (accumulator 85, mul_ports 29,
+  one_minus_y 7, modes 6, scopes/overflows/zero 2); unrounded_mode
+  UNEXERCISED. 8 CSV-ready probe recommendations with predicted
+  bucket distributions emitted (traces/next_probes_joint.csv).
+
+Laws recorded: GAUGE LAW - a consistent global convention mirror is a
+symmetry (match counts invariant); only relative domain mismatches
+fabricate refutations; validate word conventions against
+probe_g9_5.raw_value before declaring device anomalies. The solver
+value-eq mode (word_eq, tested) stays as a representation-axis tool.
+Open: the 5 law-fail b4 rows (hidden-plane LSB leakage) - expression
+law AND lattice both miss them; plane-state probe design is next.
