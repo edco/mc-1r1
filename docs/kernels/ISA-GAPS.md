@@ -173,3 +173,29 @@ may be closed by declaring words inert.
   pattern — zero corpus co-units), operand set taken from the decode.
 - `mac_p1wc1`: recorded contaminated (co-unit ld into the operand
   plane; coefficient nibble r0 = device constant, m5/K00 measured).
+
+## 2026-12-12 P6-MACPH disposition (p1p2 hidden operand plane)
+
+- p1p2 family (9,164 soft ops, 7 corpus + 9 word-variant targets):
+  852 fully-constructed probes (dataflow rule: scratch-address slot
+  array, N-swept, co units write only non-rendered registers).
+  Family gates measured FAIL / exact FAIL ⇒ family stays **inferred**.
+- `mac_p1p2wp2c3r`: MEASURED-gate PASS recorded —
+  `dest = r5*C + r6*(1 - Y)` (f32 RNE chain, base stages); the b4 LSB
+  grid REFUTES every ≤4-term shape ⇒ exact gate FAIL ⇒ not promoted
+  (promotion requires both). Hidden-plane carrier: T-word position 3
+  coefficient-2 nibble binds seed registers h0,h1,h2,h3,h4,h7.
+- Stageable siblings `mac_p1p2c0y/c2/c2r/c3`: no law of the
+  pre-registered grid fits the base stages on constructed words
+  (meas=0) — recorded.
+- Not constructible (every N renders co units writing the mac's own
+  registers ⇒ program-dependent dest): `mac_p1p2`, `mac_p1p2c3r`,
+  `mac_p1p2wp2`, `mac_p1p2wp2c0y`, `mac_p1p2wp2c1` — recorded.
+- Degenerate partition (no stageable imm selector on constructed
+  words): c0, c1, w, wc2, wp2c0, wp2c3 — recorded, gate not asserted;
+  w = '-r4*r2 + r0*r6', wc2 = '-r0*r3 + r1*imm0' (f64) noted.
+- seedD ALIAS law: accumulate signature indistinguishable when D ∈
+  operands (true for every constructible p1p2 variant) — recorded per
+  variant, never patched.
+- D-field dmap empty on all 11 constructible variants ⇒ D==X alias
+  probe unavailable, recorded.

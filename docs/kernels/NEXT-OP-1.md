@@ -181,3 +181,40 @@ Pre-registered gates: measured gate **FAIL** for the p2 family (0 of
 macnull `words13` pattern: zero corpus co-units, hand-scratched
 stores), carrier-word operand plane swept with the operand set taken
 from the decode.
+
+## P6-MACPH executed (2026-12-12): the p1p2 hidden plane, benched
+
+Ran the deferred fully-constructed-word probe (tools/gen_probe_macph.py,
+852 probes / 88 words, zero crashes, validation slice first per the
+playbook). Results (p6_macph_verdict.json, SURVEY-1 §20):
+
+- **Construction is a result**: 11/16 variants construct; 5 cannot
+  (co units write the mac's own operands for every N). On-silicon
+  validation: no input register moves, recorded clobbers land — the
+  dataflow rule is the contamination law, working.
+- **Hidden plane carrier found**: wp2c3r T-word pos-3 coefficient-2
+  nibble: dest moves 4/4 seeds, shapes bind h0,h1,h2,h3,h4,h7.
+- **wp2c3r law measured**: dest = r5*C + r6*(1 - Y) (f32 chain, base
+  stages). b4 LSB grid refutes every ≤4-term shape ⇒ exact FAIL ⇒
+  family stays inferred, NO promotion (family-split rule: gate-passers
+  promote; none passed both gates).
+- Fit honesty upgrades (tooling, committed): seedD ALIAS law
+  (accumulate refutation vacuous when D ∈ operands — all of this
+  family), f64 value-cancellation canonicalisation, 5-world smoke +
+  word-construction gate green.
+
+**Next**:
+1. b4 LSB law extension — the wp2c3r LSB grid kills every ≤4-term
+   shape: widen the pre-registered family (5-6 terms / explicit
+   accumulate-of-products chain with per-product f32 rounding) and
+   re-fit the SAME benched data (no new probes needed for the first
+   pass).
+2. The carrier nibble T/p3/c2 is NOT an imm selector (it IS the
+   plane): probe it as a staged VALUE (word-construct with the c2
+   nibble swept over all 16 values, plane operand read via the b4
+   custom-preload pattern) to bind h0..h7 to specific seed registers.
+3. Degenerate-partition shapes (w = -r4*r2 + r0*r6 pure-product,
+   wc2 = -r0*r3 + r1*imm0 f64): both pass their own evidence — promote
+   candidates need a stageable-imm agenda, i.e. a constructed word
+   whose imm selector does not collide with address/N words (search
+   the K sweep for 2-selector instances).
