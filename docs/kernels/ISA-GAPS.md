@@ -281,3 +281,39 @@ mac_p1p2wp2c3 (non-r) vs c3r pair, dest-WORD comparison. Lattice
 joint bridge (`tools/joint_bridge.py`, 313 vectors, two opcodes):
 rounded_mode still 6-valued, round_flag_scope 2-valued - the round
 axis is UNEXERCISED across both families, an explicit probe target.
+
+## 2026-12-13 (late): coefficient-bank hypothesis — offline kernel scan (zero bench)
+
+P6-MACPH5 recorded c0y/c2r as plane-carriers (gate-fail as
+pre-registered). The follow-up HYPOTHESIS (plane = DSP data-bank
+coefficient cell, fed by the `ld r6,[AAAA]@B` co-unit; probe rig has
+no bank-write channel) was tested against the captured corpus with
+tools/scan_bank_feeds.py -> docs/kernels/bank_feeds.json:
+
+- CONFIRMED (documented + device): the r-suffix = coefficient SOURCE
+  select maps to isa.json SPEC 5.2 (bits 11-10 coefficient mode
+  0=rC/2=imm24/3=imm32, bit 9 coefreg); the r-pair probes were built
+  c2 coefreg=0 (co EMPTY) vs c2r coefreg=1 (carries the ld), and the
+  device moved dest 27/27 at matched staging. Cell fixed by encoding:
+  construction tier renders ONE co set per variant (152x
+  ld r6,[0012]@2 in p6_macph5_nibbledecode.json).
+- CORROBORATED (kernel view): carriers store their fed cells —
+  c0y 114/345 segs store into the same cell their co-load reads
+  (19 store-before-use), c2r 228/709 (133 before-use), c3r 117/174.
+  Absence is NOT refutation (loader/automation also writes cells);
+  the join is seg-coarse. Coefficient = patchable program state is
+  corpus-consistent (and SURVEY-1 section 15's all-zero-parameter
+  problem is the same phenomenon, verified citation).
+- REFUTED (sharpened): "bank-load co-unit present = inferred floor"
+  does NOT hold — co bank loads are ubiquitous (mac_p1 EXACT: 16,493;
+  mac_p1wc2r MEASURED: 3,585). The discriminator is the coefreg/mode
+  field (which port feeds the coefficient), not load presence. The
+  hypothesis's own item-2 sharpening (source select, not cell index,
+  not load presence) is the surviving form.
+
+Decisive next step is the recorded one (NEXT-OP-3 item 4):
+construction-tier search for a class whose co set carries a
+store-then-load pair staging [0012]@2 (zero bench). If constructible
+-> ~10-probe plane-injection window; if empty, the two floors stay
+recorded permanently and the mass is the measured tier (cond/setflags/
+ph_clamp, 31.3k).
