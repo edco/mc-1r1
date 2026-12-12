@@ -126,10 +126,9 @@ def agenda():
                 "words": [0x0002, AB_PATTERN | (m << 4)],
                 "read_off": 0x10, "read_words": 8,
             })
-    # queued generated agendas (P6-MACNULL et al.): machine-emitted,
-    # layout self-verified by their generator; merged when present
-    extra = ROOT / "docs" / "kernels" / "p6_macnull_wc3r_probes.json"
-    if extra.exists():
+    # queued generated agendas (P6-MACNULL, P6-MACP2 et al.): machine-
+    # emitted, layout self-verified by their generator; merged when present
+    for extra in sorted((ROOT / "docs" / "kernels").glob("p6_*_probes.json")):
         probes.extend(json.load(open(extra)))
     return probes
 
