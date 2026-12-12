@@ -1030,3 +1030,58 @@ parsed from each probe's own decode.
 - Proven-imm harvest (harvest_imm_encodings.py → imm_encodings.json):
   device-observed immediate encodings per slot field from the corpus
   — staging material with zero invented semantics.
+
+## 20. P6-MACPH: fully-constructed words; the p1p2 hidden plane carrier found (2026-12-12)
+
+The §19 deferral, executed. Fresh soft-op tally FIRST (softop_cohort.json
+regenerated): the p1p2 family = 9,164 soft ops over 7 inferred variants
+(isa_sha 4de978dc, 1567 segments) — the "~8.1k" cohort claim corrected;
+mac inferred floor 10,088. Generator tools/gen_probe_macph.py, agendas
+p6_macph_probes.json (504) + p6_macphb_probes.json (348), 852 probes,
+88 distinct words, zero crashes.
+
+- **Construction law (dataflow rule — the §19 contamination law made
+  operational)**: the slot array is scrubbed to scratch-cell addresses
+  (0x0010+slot), the N word swept over all 64 K values; an N is admitted
+  only when it renders the target mac structure AND every co unit
+  (a) addresses only scratch cells and (b) writes NO register the mac
+  unit renders (dead writes recorded as clobbers). Construction is a
+  RESULT per variant: 11 of 16 p1p2 variants admit a fully constructed
+  word; 5 do not (mac_p1p2, c3r, wp2, wp2c0y, wp2c1 — every N renders
+  co units that write the mac's own operands ⇒ program-dependent dest
+  for every word). Validation slice (20 probes) proved the rule on
+  silicon: NO mac input register moved from its preload; every recorded
+  clobber register WAS written.
+- **Hidden-plane carrier identified**: mac_p1p2wp2c3r @ T-word position
+  3, coefficient-2 nibble (a2/p3/c2): the dest moves at 4/4 seeds AND
+  the surviving shapes bind seed registers h0,h1,h2,h3,h4,h7 — the p1p2
+  hidden operand plane rides a T-word coefficient nibble, not the slot
+  array. Every other moved point (N quiet bits, free-word nibbles)
+  binds NO seed register: decode-level carriers only. D-field dmap is
+  EMPTY on all 11 constructed variants (every single-bit flip moves ≥2
+  register slots, breaks structure, or moves co text) ⇒ the b7 D==X
+  alias probe is unavailable, recorded.
+- **Law fit (pre-registered grid: ≤4 signed atoms over rendered regs,
+  imms, hidden h0..h7 minus rendered/clobbered/D, products; rounding
+  (i) single-round f64, (ii) left-associated RNE f32 chain; MITM
+  pair-sum fitter)**: mac_p1p2wp2c3r MEASURED gate PASS —
+  **dest = r5*C + r6*(1−Y)** ('-r6*imm0 + r5*imm1 + r6' f32chain) over
+  the base stages: the p1p2 forms DO carry a measurable product law on
+  constructed words. Exact gate FAIL: the b4 LSB grid kills every
+  ≤4-term shape — the LSB behavior lives outside the pre-registered
+  family (next probe class). Stageable siblings c0y/c2/c2r/c3: NO shape
+  survives the base intersection (meas=0) — recorded. Family gates:
+  measured FAIL, exact FAIL ⇒ NO promotion; the p1p2 family stays
+  inferred. Degenerate partition (no stageable imm selector: c0, c1, w,
+  wc2, wp2c0, wp2c3): recorded, gate not asserted (no nonzero-imm
+  evidence exists on constructed words); w's recorded shape
+  '-r4*r2 + r0*r6' (pure reg×reg products) and wc2's '-r0*r3 + r1*imm0'
+  (f64) noted for the next agenda.
+- **seedD ALIAS law (VERIFIED by construction, fit-machinery smoke)**:
+  the D register's preload value IS the rD atom when D is rendered —
+  the accumulate signature (seedD) is indistinguishable from operand
+  use whenever D ∈ operands, which is EVERY constructible p1p2 variant:
+  the inert/accumulate refutation is VACUOUS for this family, recorded
+  per variant, asserted nowhere. Fit validated on 5 synthetic worlds
+  (word gate + true-law recovery on every stageable variant) BEFORE
+  the bench, per playbook.

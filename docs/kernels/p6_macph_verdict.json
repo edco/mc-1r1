@@ -1,0 +1,401 @@
+{
+ "construction_fails": {
+  "mac_p1p2": "mac_p1p2: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2)",
+  "mac_p1p2c3r": "mac_p1p2c3r: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2c3r r2, r0, #0.15338334@8:32, #0.076691672@4, r1, r2 | ld r0, [0325]@1 | ld r1, [0326]@2 | st r6, [033e]@3)",
+  "mac_p1p2wp2": "unparsed operand '2' in 'ldb5d r7, 2, 5 | st r6, [218a]@2 | mac_p1p2wp2 r14, r7, #-0.759887874@6:32, r0, r1, r2 | ld r0, [8030]@4 | ld r2, [20c8]@5 | ld r4, [20cf]@6 | ld r3, [c079]@7'",
+  "mac_p1p2wp2c0y": "mac_p1p2wp2c0y: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2wp2c0y r1, r3, #1@0:16, r3, r0, r0 | mac_p1p2wp2c0y r13, r0, #0@2:16, r0, r0, r0 | sum8 r5, r3, #0@1:16, r7 | ymsubd r0, r2, r0 | setflags 1, 2 | ld r2, [4017]@2 | ld r4, [4016]@3)",
+  "mac_p1p2wp2c1": "mac_p1p2wp2c1: NO N word renders the target structure with a fully constructed co set (corpus co text: mac_p1p2wp2c1 r3, r3, #0.0113220215@2:16, #0.0113220215@4, r4, r3 | mov r0, r6 | cond !15, 2, 0 | ld r4, [c23e]@3)"
+ },
+ "cells": {
+  "mac_p1p2c0": {
+   "probes": 40,
+   "cells": 6,
+   "stages": {
+    "a0": 1,
+    "a1": 4,
+    "b1": 1
+   },
+   "measured_alive": 1,
+   "measured_shapes": [
+    "r4 + r5 + r6*h7 [f64]"
+   ],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 1,
+   "exact_shapes": [
+    "r4 + r5 + r6*h7 [f64]"
+   ],
+   "exact_gate": true,
+   "field_binding": {
+    "a1/n1": [
+     7
+    ],
+    "a1/n2": [
+     7
+    ],
+    "a1/n4": [
+     7
+    ],
+    "a1/n7": [
+     7
+    ]
+   },
+   "field_explained": true
+  },
+  "mac_p1p2c0y": {
+   "probes": 72,
+   "cells": 10,
+   "stages": {
+    "a0": 1,
+    "a1": 6,
+    "b1": 1,
+    "b2": 2
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a1/n8": [],
+    "a1/n16": [],
+    "a1/n32": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2c1": {
+   "probes": 92,
+   "cells": 19,
+   "stages": {
+    "a0": 1,
+    "a1": 9,
+    "a3": 8,
+    "b1": 1
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a1/n8": [],
+    "a1/n16": [],
+    "a1/n32": [],
+    "a1/n64": [],
+    "a1/n128": [],
+    "a1/n256": [],
+    "a3/w2/n0": [],
+    "a3/w2/n1": [],
+    "a3/w2/n2": [],
+    "a3/w2/n3": [],
+    "a3/w2/n4": [],
+    "a3/w2/n5": [],
+    "a3/w2/n6": [],
+    "a3/w2/n7": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2c2": {
+   "probes": 112,
+   "cells": 24,
+   "stages": {
+    "a0": 1,
+    "a1": 3,
+    "a2": 8,
+    "b1": 1,
+    "b2": 2,
+    "b3": 1,
+    "b4": 8
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a2/p2/c1": [],
+    "a2/p2/c2": [],
+    "a2/p3/c1": [],
+    "a2/p3/c2": [],
+    "a2/p4/c1": [],
+    "a2/p4/c2": [],
+    "a2/p5/c1": [],
+    "a2/p5/c2": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2c2r": {
+   "probes": 116,
+   "cells": 16,
+   "stages": {
+    "a0": 1,
+    "a1": 3,
+    "a3": 8,
+    "b1": 1,
+    "b2": 3
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a3/w7/n0": [],
+    "a3/w7/n1": [],
+    "a3/w7/n2": [],
+    "a3/w7/n3": [],
+    "a3/w7/n4": [],
+    "a3/w7/n5": [],
+    "a3/w7/n6": [],
+    "a3/w7/n7": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2c3": {
+   "probes": 108,
+   "cells": 25,
+   "stages": {
+    "a0": 1,
+    "a1": 3,
+    "a2": 10,
+    "b1": 1,
+    "b2": 2,
+    "b4": 8
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a2/p2/c1": [],
+    "a2/p2/c2": [],
+    "a2/p3/c1": [],
+    "a2/p3/c2": [],
+    "a2/p4/c1": [],
+    "a2/p4/c2": [],
+    "a2/p5/c1": [],
+    "a2/p5/c2": [],
+    "a2/p6/c1": [],
+    "a2/p6/c2": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2w": {
+   "probes": 44,
+   "cells": 7,
+   "stages": {
+    "a0": 1,
+    "a1": 5,
+    "b1": 1
+   },
+   "measured_alive": 2,
+   "measured_shapes": [
+    "-r4*r2 + r0*r6 [f32chain]",
+    "-r4*r2 + r0*r6 [f64]"
+   ],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 2,
+   "exact_shapes": [
+    "-r4*r2 + r0*r6 [f32chain]",
+    "-r4*r2 + r0*r6 [f64]"
+   ],
+   "exact_gate": true,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a1/n8": [],
+    "a1/n15": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2wc2": {
+   "probes": 52,
+   "cells": 9,
+   "stages": {
+    "a0": 1,
+    "a1": 7,
+    "b1": 1
+   },
+   "measured_alive": 1,
+   "measured_shapes": [
+    "-r0*r3 + r1*imm0 [f64]"
+   ],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 1,
+   "exact_shapes": [
+    "-r0*r3 + r1*imm0 [f64]"
+   ],
+   "exact_gate": true,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": [],
+    "a1/n8": [],
+    "a1/n16": [],
+    "a1/n32": [],
+    "a1/n63": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2wp2c0": {
+   "probes": 32,
+   "cells": 3,
+   "stages": {
+    "a0": 1,
+    "a1": 1,
+    "b1": 1
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2wp2c3": {
+   "probes": 48,
+   "cells": 6,
+   "stages": {
+    "a0": 1,
+    "a1": 3,
+    "b1": 1,
+    "b3": 1
+   },
+   "measured_alive": 0,
+   "measured_shapes": [],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": false,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a1/n1": [],
+    "a1/n2": [],
+    "a1/n4": []
+   },
+   "field_explained": false
+  },
+  "mac_p1p2wp2c3r": {
+   "probes": 136,
+   "cells": 27,
+   "stages": {
+    "a0": 1,
+    "a2": 14,
+    "b1": 1,
+    "b2": 3,
+    "b4": 8
+   },
+   "measured_alive": 1,
+   "measured_shapes": [
+    "-r6*imm0 + r5*imm1 + r6 [f32chain]"
+   ],
+   "inert_accumulate_refuted": false,
+   "accumulate_refutation": "vacuous: D is a rendered operand (seedD alias)",
+   "measured_gate": true,
+   "exact_alive": 0,
+   "exact_shapes": [],
+   "exact_gate": false,
+   "field_binding": {
+    "a2/p2/c1": [],
+    "a2/p2/c2": [],
+    "a2/p3/c1": [],
+    "a2/p3/c2": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     7
+    ],
+    "a2/p4/c1": [],
+    "a2/p4/c2": [],
+    "a2/p5/c1": [],
+    "a2/p5/c2": [],
+    "a2/p6/c1": [],
+    "a2/p6/c2": [],
+    "a2/p7/c1": [],
+    "a2/p7/c2": [],
+    "a2/p8/c1": [],
+    "a2/p8/c2": []
+   },
+   "field_explained": false
+  }
+ },
+ "phasea_carriers": {
+  "mac_p1p2c0": [],
+  "mac_p1p2c0y": [],
+  "mac_p1p2c1": [],
+  "mac_p1p2c2": [],
+  "mac_p1p2c2r": [],
+  "mac_p1p2c3": [],
+  "mac_p1p2w": [],
+  "mac_p1p2wc2": [],
+  "mac_p1p2wp2c0": [],
+  "mac_p1p2wp2c3": [],
+  "mac_p1p2wp2c3r": [
+   "a2/p3/c2"
+  ]
+ },
+ "gated_variants": [
+  "mac_p1p2c0y",
+  "mac_p1p2c2",
+  "mac_p1p2c2r",
+  "mac_p1p2c3",
+  "mac_p1p2wp2c3r"
+ ],
+ "degenerate_variants": [
+  "mac_p1p2c0",
+  "mac_p1p2c1",
+  "mac_p1p2w",
+  "mac_p1p2wc2",
+  "mac_p1p2wp2c0",
+  "mac_p1p2wp2c3"
+ ],
+ "measured_gate_family": false,
+ "exact_gate_family": false,
+ "gate_note": "intersection form (nonempty intersection over all stage evidence = one prediction); inert+accumulate refuted = no surviving shape uses seedD; field points carried under register binding (hidden-plane identification); ALL-ONES (a4 K15) probes recorded carve-outs, never gated; degenerate partition (no stageable imm selector on constructed words) recorded, gate not asserted"
+}
