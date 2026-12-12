@@ -1,0 +1,377 @@
+{
+ "mac_p1p2c0": {
+  "D": 4,
+  "N": "0x5004",
+  "addr_slots": [
+   1
+  ],
+  "alias": false,
+  "clobbers": [
+   0
+  ],
+  "co": [
+   "f6 r0, r1",
+   "st r0, [0011]@1"
+  ],
+  "free_words": [],
+  "quietN_bits": [
+   6,
+   7,
+   8
+  ],
+  "selectors": [],
+  "tquiet": [
+   3,
+   5
+  ]
+ },
+ "mac_p1p2c0y": {
+  "D": 0,
+  "N": "0xa010",
+  "addr_slots": [
+   2
+  ],
+  "alias": false,
+  "clobbers": [
+   6
+  ],
+  "co": [
+   "ld r6, [0012]@2"
+  ],
+  "free_words": [],
+  "quietN_bits": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "selectors": [
+   [
+    6,
+    24,
+    true
+   ],
+   [
+    0,
+    16,
+    false
+   ]
+  ],
+  "tquiet": [
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ "mac_p1p2c1": {
+  "D": 5,
+  "N": "0xe410",
+  "addr_slots": [
+   3,
+   4
+  ],
+  "alias": false,
+  "clobbers": [],
+  "co": [
+   "st r7, [0013]@3",
+   "st r3, [0014]@4"
+  ],
+  "free_words": [
+   2
+  ],
+  "quietN_bits": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "selectors": [
+   [
+    0,
+    16,
+    false
+   ],
+   [
+    0,
+    16,
+    false
+   ]
+  ],
+  "tquiet": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "mac_p1p2c2": {
+  "D": 0,
+  "N": "0x2800",
+  "addr_slots": [],
+  "alias": false,
+  "clobbers": [],
+  "co": [],
+  "free_words": [],
+  "quietN_bits": [
+   6,
+   7,
+   8
+  ],
+  "selectors": [
+   [
+    2,
+    24,
+    true
+   ],
+   [
+    0,
+    24,
+    false
+   ]
+  ],
+  "tquiet": [
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "mac_p1p2c2r": {
+  "D": 0,
+  "N": "0x3a02",
+  "addr_slots": [
+   1,
+   2
+  ],
+  "alias": false,
+  "clobbers": [
+   6,
+   7
+  ],
+  "co": [
+   "mov r7, #0.0003357@12:24",
+   "st r0, [0011]@1",
+   "ld r6, [0012]@2"
+  ],
+  "free_words": [
+   7
+  ],
+  "quietN_bits": [
+   6,
+   7,
+   8
+  ],
+  "selectors": [
+   [
+    6,
+    24,
+    true
+   ],
+   [
+    8,
+    24,
+    true
+   ]
+  ],
+  "tquiet": [
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12
+  ]
+ },
+ "mac_p1p2c3": {
+  "D": 2,
+  "N": "0x1c02",
+  "addr_slots": [],
+  "alias": false,
+  "clobbers": [],
+  "co": [],
+  "free_words": [],
+  "quietN_bits": [
+   6,
+   7,
+   8
+  ],
+  "selectors": [
+   [
+    2,
+    32,
+    true
+   ],
+   [
+    0,
+    32,
+    false
+   ]
+  ],
+  "tquiet": [
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "mac_p1p2w": {
+  "D": 0,
+  "N": "0x380",
+  "addr_slots": [
+   1
+  ],
+  "alias": false,
+  "clobbers": [
+   1
+  ],
+  "co": [
+   "ld r1, [0011]@1"
+  ],
+  "free_words": [],
+  "quietN_bits": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "selectors": [],
+  "tquiet": [
+   2,
+   4
+  ]
+ },
+ "mac_p1p2wc2": {
+  "D": 2,
+  "N": "0x1800",
+  "addr_slots": [],
+  "alias": false,
+  "clobbers": [],
+  "co": [],
+  "free_words": [],
+  "quietN_bits": [
+   0,
+   1,
+   2,
+   3,
+   6,
+   7
+  ],
+  "selectors": [
+   [
+    0,
+    24,
+    false
+   ]
+  ],
+  "tquiet": [
+   3,
+   4
+  ]
+ },
+ "mac_p1p2wp2c0": {
+  "D": 1,
+  "N": "0x1000",
+  "addr_slots": [],
+  "alias": false,
+  "clobbers": [
+   3,
+   5
+  ],
+  "co": [
+   "mac_p1p2wp2c0 r5, r5, r0, #0@1:16",
+   "f6 r3, r4"
+  ],
+  "free_words": [
+   1
+  ],
+  "quietN_bits": [
+   8
+  ],
+  "selectors": [],
+  "tquiet": [
+   5
+  ]
+ },
+ "mac_p1p2wp2c3": {
+  "D": 0,
+  "N": "0xbc07",
+  "addr_slots": [
+   1
+  ],
+  "alias": false,
+  "clobbers": [
+   1
+  ],
+  "co": [
+   "ld r1, [0011]@1"
+  ],
+  "free_words": [],
+  "quietN_bits": [
+   6,
+   7,
+   8
+  ],
+  "selectors": [
+   [
+    0,
+    32,
+    false
+   ]
+  ],
+  "tquiet": [
+   2,
+   4,
+   5,
+   6
+  ]
+ },
+ "mac_p1p2wp2c3r": {
+  "D": 5,
+  "N": "0x5e06",
+  "addr_slots": [
+   1
+  ],
+  "alias": false,
+  "clobbers": [],
+  "co": [
+   "st r3, [0011]@1"
+  ],
+  "free_words": [],
+  "quietN_bits": [],
+  "selectors": [
+   [
+    4,
+    32,
+    true
+   ],
+   [
+    8,
+    32,
+    true
+   ]
+  ],
+  "tquiet": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ]
+ }
+}

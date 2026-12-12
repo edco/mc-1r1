@@ -20,6 +20,9 @@ Design laws of this harness:
     python3 tools/probe_campaign.py --build            # agenda -> stdout
     python3 tools/probe_campaign.py --run --port /dev/ttyACM0
     python3 tools/probe_campaign.py --report           # journal -> report json
+    python3 tools/probe_campaign.py --run --stages a --limit 20
+        validation slice: preflight, then the first <=20 probes of the
+        seed-major queue (journal resume, crash-pause laws unchanged)
     python3 tools/probe_campaign.py --selftest         # offline, no device
 """
 import argparse
@@ -225,45 +228,60 @@ def preflight(pk):
     return 4
 
 
-def run(pk, journal_path):
+def run(pk, journal_path, limit=0, stages=()):
+    """seed-major sweep over the merged agenda. `limit` (validation
+    slice, playbook: <= 20 probes before the full campaign) truncates
+    the seed-major queue. `stages` restricts the sweep to stage
+    prefixes (a = encoding tier, b = law tier) so Phase A runs and is
+    analysed before Phase B; journal resume, crash-pause and the
+    preflight law are unchanged."""
     if preflight(pk) != 0:
         return 4
     done = journal_done(journal_path)
     probes = [p for p in agenda() if p["id"] not in done]
+    if stages:
+        probes = [p for p in probes
+                  if p["stage"].split("/")[0].startswith(tuple(stages))]
     jf = open(journal_path, "a")
     by_seed = {}
     for p in probes:
         by_seed.setdefault(p["seed"], []).append(p)
+    queue = [p for si in sorted(by_seed) for p in by_seed[si]]
+    if limit:
+        queue = queue[:limit]
+        print(f"--limit {limit}: validation slice = {len(queue)} probes "
+              f"of {len(probes)} pending", flush=True)
     all_seeds = seeds()
-    ran = 0
-    for si in sorted(by_seed):
-        pk.set_regs(all_seeds[si])
-        for p in by_seed[si]:
+    ran, cur = 0, None
+    for p in queue:
+        si = p["seed"]
+        if si != cur:                      # one preload per seed group
+            pk.set_regs(all_seeds[si])
+            cur = si
+        try:
             if p.get("regs") and p["regs"] != all_seeds[si]:
-                pk.set_regs(p["regs"])       # probe-specific preload
-            try:
-                out = pk.run_words(p["words"], p["read_off"], p["read_words"])
-                if p["kind"] == "sanity":
-                    v = _f32(out[3][0])
-                    if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
-                        raise RuntimeError(f"sanity probe mismatch: r3={v}")
-                if p.get("regs") and p["regs"] != all_seeds[si]:
-                    pk.set_regs(all_seeds[si])   # restore group preload
-            except Exception as exc:  # crash-pause: record and stop
-                jf.write(json.dumps({"id": p["id"], "status": "crash",
-                                     "err": str(exc), "ts": time.time()}) + "\n")
-                jf.flush()
-                print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
-                return 3
-            jf.write(json.dumps({"id": p["id"], "status": "done",
-                                 "seed": all_seeds[si],
-                                 "out": [[b_i, b_r] for b_i, b_r in out],
-                                 "ts": time.time()}) + "\n")
-            ran += 1
+                pk.set_regs(p["regs"])     # probe-specific preload
+            out = pk.run_words(p["words"], p["read_off"], p["read_words"])
+            if p["kind"] == "sanity":
+                v = _f32(out[3][0])
+                if abs(v - (all_seeds[si][0] + all_seeds[si][1])) > 1e-9:
+                    raise RuntimeError(f"sanity probe mismatch: r3={v}")
+            if p.get("regs") and p["regs"] != all_seeds[si]:
+                pk.set_regs(all_seeds[si])   # restore group preload
+        except Exception as exc:  # crash-pause: record and stop
+            jf.write(json.dumps({"id": p["id"], "status": "crash",
+                                 "err": str(exc), "ts": time.time()}) + "\n")
+            jf.flush()
+            print(f"CRASH-PAUSED at probe {p['id']}: {exc}", file=sys.stderr)
+            return 3
+        jf.write(json.dumps({"id": p["id"], "status": "done",
+                             "seed": all_seeds[si],
+                             "out": [[b_i, b_r] for b_i, b_r in out],
+                             "ts": time.time()}) + "\n")
+        ran += 1
         jf.flush()
-        done = journal_done(journal_path)
-        print(f"seed {si}: {ran} probes recorded "
-              f"({len(done)} total done)", flush=True)
+    done = journal_done(journal_path)
+    print(f"{ran} probes recorded ({len(done)} total done)", flush=True)
     return 0
 
 
@@ -5085,6 +5103,11 @@ def main():
     ap.add_argument("--out3", type=Path, default=REPORT3)
     ap.add_argument("--out4", type=Path, default=REPORT4)
     ap.add_argument("--out5", type=Path, default=REPORT5)
+    ap.add_argument("--limit", type=int, default=0,
+                    help="v1 --run: seed-major slice (<=20 validation probes)")
+    ap.add_argument("--stages", default="",
+                    help="v1 --run: stage prefixes, e.g. a (encoding tier) "
+                         "or b (law tier)")
     ap.add_argument("--only", default="", help="battery filter, e.g. B1,B2 or 1,10")
     ap.add_argument("--skip", default="", help="quarantined probe ids")
     args = ap.parse_args()
@@ -5148,7 +5171,9 @@ def main():
                       only=args.only, skip=tuple(args.skip.split(","))))
     if args.run:
         from probe_g9_5 import Mc101Probe
-        sys.exit(run(Mc101Probe(args.port), args.journal))
+        sys.exit(run(Mc101Probe(args.port), args.journal,
+                     limit=args.limit,
+                     stages=tuple(s for s in args.stages.split(",") if s)))
     if args.run2:
         from probe_g9_5 import Mc101Probe
         sys.exit(run2(Mc101Probe(args.port), args.journal2,

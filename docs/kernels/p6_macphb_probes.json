@@ -1,0 +1,15670 @@
+[
+ {
+  "id": "macph/mac_p1p2c0/b1/seed0",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed1",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed2",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed3",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed4",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed5",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed6",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed7",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed8",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed9",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed10",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0/b1/seed11",
+  "kind": "macph",
+  "words": [
+   10246,
+   19855,
+   36705,
+   36834,
+   20484,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c0",
+  "D": 4,
+  "ops": [
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed0",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed1",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed2",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed4",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed5",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed6",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed7",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed8",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed9",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed10",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b1/seed11",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed0",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed1",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed2",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed4",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed5",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed6",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed7",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed8",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed9",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed10",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/y0/seed11",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c0y/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   42496,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": -1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   9.540468454360962e-06
+  ],
+  "clobbers": [
+   6
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed0",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed1",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed2",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed3",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed4",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed5",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed6",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed7",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed8",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed9",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed10",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c1/b1/seed11",
+  "kind": "macph",
+  "words": [
+   11017,
+   24014,
+   65510,
+   49128,
+   58384,
+   17,
+   18,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": -1
+   }
+  ],
+  "imms": [
+   -65.0,
+   -65.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed1",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed2",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed3",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed4",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed5",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed6",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed7",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed8",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed9",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed10",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b1/seed11",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   0,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed1",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed2",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed3",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed4",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed5",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed6",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed7",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed8",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed9",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed10",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/y0/seed11",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed0",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed3",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed4",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed5",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed6",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed7",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed8",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed9",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed10",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b1/seed11",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed0",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed3",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed4",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed5",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed6",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed7",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed8",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed9",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed10",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y0/seed11",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed0",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed3",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed4",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed5",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed6",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed7",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed8",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed9",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed10",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/y1/seed11",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   3.1e-06,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2r/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   42496,
+   13312,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.37505,
+   1.25
+  ],
+  "clobbers": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed1",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed2",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed3",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed4",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed5",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed6",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed7",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed8",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed9",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed10",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b1/seed11",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   0,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.1094055176
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed1",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed2",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed3",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed4",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed5",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed6",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed7",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed8",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed9",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed10",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/y0/seed11",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c3/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed0",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed1",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed2",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed3",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed4",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed5",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed6",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed7",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed8",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed9",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed10",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2w/b1/seed11",
+  "kind": "macph",
+  "words": [
+   5125,
+   2826,
+   8162,
+   896,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2w",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed0",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed1",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed2",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed3",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed4",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed5",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed6",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed7",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed8",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed9",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed10",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wc2/b1/seed11",
+  "kind": "macph",
+  "words": [
+   2053,
+   10763,
+   6144,
+   17,
+   18
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2wc2",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.09375
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed0",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed1",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed2",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed3",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed4",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed5",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed6",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed7",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed8",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed9",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed10",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c0/b1/seed11",
+  "kind": "macph",
+  "words": [
+   8198,
+   7755,
+   24395,
+   48996,
+   4096,
+   17
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c0",
+  "D": 1,
+  "ops": [
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [],
+  "clobbers": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed0",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed1",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed2",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed3",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed4",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed5",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed6",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed7",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed8",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed9",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed10",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b1/seed11",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed1",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed2",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed3",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed4",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed5",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed6",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed7",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed8",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed9",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed10",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b1/seed11",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed1",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed2",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed3",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed4",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed5",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed6",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed7",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed8",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed9",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed10",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y0/seed11",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.0
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed1",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed2",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed3",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed4",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed5",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed6",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed7",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed8",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed9",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed10",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/y1/seed11",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/y1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed1",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed2",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed3",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed4",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed5",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed6",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed7",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed8",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed9",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed10",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b2/f/seed11",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b2/f",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed1",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed2",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed3",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed4",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed5",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed6",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed7",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed8",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed9",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed10",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2c2/b3/6/seed11",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b3/6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": []
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed0",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed1",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed2",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed3",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed4",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed5",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed6",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 6,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed7",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 7,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed8",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 8,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed9",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 9,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed10",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 10,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3/b3/7/seed11",
+  "kind": "macph",
+  "words": [
+   5127,
+   3598,
+   8162,
+   48135,
+   17,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 11,
+  "stage": "b3/7",
+  "variant": "mac_p1p2wp2c3",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": -1
+   },
+   {
+    "reg": 7,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -1.751709048
+  ],
+  "clobbers": [
+   1
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r0/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r0",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   1.0000001192092896,
+   1.0000001192092896,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r1/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r1",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   1.0000001192092896,
+   3.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r2/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r2",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   0.5000001192092896,
+   2.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r3/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r3",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   1.5,
+   1.0000001192092896,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r4/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r4",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   -1.0000001192092896,
+   1.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r5/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r5",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   -1.0000001192092896,
+   -1.0000001192092896,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r6/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r6",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   300.0,
+   300.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c2/b4/r7/seed0",
+  "kind": "macph",
+  "words": [
+   2054,
+   3170,
+   10240,
+   42496,
+   18,
+   19
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r7",
+  "variant": "mac_p1p2c2",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.50015831
+  ],
+  "clobbers": [],
+  "regs": [
+   7.0,
+   300.0,
+   -300.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r0/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r0",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   1.0000001192092896,
+   1.0000001192092896,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r1/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r1",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   1.0000001192092896,
+   3.0,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r2/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r2",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   0.5000001192092896,
+   2.0,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r3/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r3",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   1.5,
+   1.0000001192092896,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r4/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r4",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   -1.0000001192092896,
+   1.5,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r5/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r5",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   -1.0000001192092896,
+   -1.0000001192092896,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r6/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r6",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   300.0,
+   300.0,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2c3/b4/r7/seed0",
+  "kind": "macph",
+  "words": [
+   2055,
+   11314,
+   7170,
+   42496,
+   0,
+   19,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r7",
+  "variant": "mac_p1p2c3",
+  "D": 2,
+  "ops": [
+   {
+    "reg": 2,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 1,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   0.109415412
+  ],
+  "clobbers": [],
+  "regs": [
+   300.0,
+   -300.0,
+   7.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r0/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r0",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   1.0000001192092896,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r1/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   1.0000001192092896,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r2/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r2",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   0.5000001192092896,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r3/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r3",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   1.5,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r4/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r4",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   -1.0000001192092896,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r5/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r5",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   -1.0000001192092896,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r6/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r6",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   300.0,
+   0.0
+  ]
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/b4/r7/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   42496,
+   0,
+   13312,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "b4/r7",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.375,
+   1.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   300.0,
+   0.0
+  ]
+ }
+]

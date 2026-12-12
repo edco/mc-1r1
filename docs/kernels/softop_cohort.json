@@ -1,5 +1,5 @@
 {
- "isa_sha": "7a5c8798446ea70c",
+ "isa_sha": "4de978dcbc245dba",
  "quarantine": "off",
  "n_segments": 1567,
  "totals": {
@@ -111,10 +111,10 @@
   },
   "mac_p1wc2r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 2771
+    "measured": 2771
    },
    "soft": 2771,
    "ops": 2771,
@@ -298,10 +298,10 @@
   },
   "mac_p1wc3r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 480
+    "measured": 480
    },
    "soft": 480,
    "ops": 480,
@@ -1035,7 +1035,9 @@
     "mac_p1w2c3",
     "mac_p1wc0",
     "mac_p1wc2",
-    "mac_p1wc3"
+    "mac_p1wc2r",
+    "mac_p1wc3",
+    "mac_p1wc3r"
    ]
   },
   "transfer": {
