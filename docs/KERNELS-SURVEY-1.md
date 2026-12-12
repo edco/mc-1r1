@@ -993,3 +993,40 @@ re-poke + re-sanity (post-cure seed-integrity caveat honored by the
 re-poke) -> campaign proceeds; power-cycle is demanded only if the
 remote cure fails. No new device facts needed: this is ledger
 hygiene - the cure law already existed, VERIFIED, at writing time.
+
+## 19. P6-MACP2: the r-suffix MAC family measured; co-unit contamination law (2026-12-12)
+
+Soft-op-driven selection (softop_cohort.json: 66,184 soft ops; the 11
+inferred mac p2/c-mode variants carry 13,323 = the top family).
+784-probe agenda (gen_probe_macp2.py, every word disasm round-trip
+asserted at build), clean bench run, fit in the RAW domain over atoms
+parsed from each probe's own decode.
+
+- **Promoted**: `mac_p1wc2r` + `mac_p1wc3r` inferred→MEASURED,
+  `dest = rX*Y + rZ*C` (432 staged-imm probes per variant, 12/12;
+  inert/accumulate refuted; isa.json 2b38de7) — the P6-MACNULL family
+  law confirmed on new independent evidence; the documented `imm*Z`
+  coefficient reading is REFUTED (coefficient = Z register × C cell).
+  Full protocol green (census 1,561/1,561, partition exit 0,
+  collisions, asm 95, make test 1,575).
+- **Co-unit contamination law (VERIFIED, device)**: slot-array data
+  words double as co-unit unit/address words. Staging an immediate
+  (or keeping corpus words) whose bits render a co-unit makes the
+  probe PROGRAM-DEPENDENT: co-unit `ld` from a bank cell returns live
+  DSP state into the operand plane (measured: 5/36 m2 probes deviate
+  by a seed-uncorrelated audio residual). This is the mechanism
+  behind macnull's hand-built clean words (`words13`: scratch stores
+  only) — now a general law, enforced in the generator (staged
+  decode's co-unit text must equal the base decode's).
+- **Operand planes beyond the rendered decode**: the p1p2 forms fit
+  NO ≤3-term law over rendered operands (12 seeds, clean templates):
+  hidden_reg carrier words complete the operand set. p1p2 promotion
+  deferred to a fully-constructed-word probe (macnull pattern).
+- Fit gate refinement: "exactly 1 law shape" → nonempty intersection
+  over all evidence (alias shapes over repeated registers predict
+  identically); the fit machinery was validated on 4 synthetic
+  device worlds (true law recovered 12/12, alternatives refuted)
+  before the bench.
+- Proven-imm harvest (harvest_imm_encodings.py → imm_encodings.json):
+  device-observed immediate encodings per slot field from the corpus
+  — staging material with zero invented semantics.
