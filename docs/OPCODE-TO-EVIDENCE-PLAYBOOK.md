@@ -59,9 +59,15 @@ means one probe campaign retires 11 segments.
      point, or build fully-constructed words with zero corpus co-units
      (the macnull pattern). m5 sweeps that move mode words are
      contaminated by construction (macp2 lost its exact gate this way).
-5. **Queue, don't run.** Merge the agenda into `probe_campaign` (it merges
-   `docs/kernels/p6_*_probes.json` patterns); batch N families per bench
-   window — bench time is user-owned and is the scarce resource.
+5. **Queue, don't run.** Two bench paths, both append to the one journal:
+   numbered campaigns merge into `probe_campaign` (it merges
+   `docs/kernels/p6_*_probes.json` patterns); FILE-form agendas run via
+   `tools/run_agenda_bench.py --agenda <json...>` — idempotent (ids
+   already `done` are skipped), crash → journal `crash` → recovery
+   registry → continue only if healed, and it computes the
+   **pre-registered predictions live** (MATCH/DIVERGE per point). Batch
+   N families per bench window — bench time is user-owned and is the
+   scarce resource.
 6. **Preflight before the first live probe** (mandatory): the
    `probe_campaign` preflight canary runs `tools/silicon_recovery.py`
    (poison cure `0a02 ff70` → reboot → registry; power-cycle only if the
@@ -86,6 +92,24 @@ laws died. Mine raw readbacks: law-fit over ALL (source, coefficient)
 register pairs reveals which registers the device *actually used* (this
 confirmed field encodings and exposed harness artifacts by matching
 against stale registers).
+
+8. **Datapath tier — scan, prune, repeat (free until the last step).**
+   Once a family has a measured expression law, the arithmetic questions
+   (ports, alignment, accumulator grid, rounding modes) move to the
+   hypothesis lattice (`dsp-model/src/numfmt`): journal rows →
+   `tools/journal_to_vectors.py` (RAW-word vectors, hidden operands
+   recovered by solving the measured law) → `dsp-profile-solver` → an
+   equivalence class of surviving profiles. Base probes constrain the
+   expression, NOT the datapath — axis cuts come from targeted probes
+   (first: `one_minus_y` 7→5 at the exp-1 quantization probe;
+   706,440 → 501,312 of 1,110,120). Sweep is ~1.5 s/1.1M profiles;
+   the solver emits CSV-ready probes with predicted bucket
+   distributions; construction tier turns them into agenda entries
+   (`tools/solver_probes_to_agenda.py`, fidelity-flagged). A bit-exact
+   0-match that is 1-LSB-clean under `--value-eq` locates a
+   REPRESENTATION question, not a datapath one — the axes are separable,
+   keep them so. Lattice profile match = law-fit, never understanding:
+   promotion protocol (step 7) applies unchanged.
 
 ## Standing rules (from the retro, non-negotiable)
 
@@ -134,10 +158,17 @@ against stale registers).
 - `softop_cohort.json` is a snapshot — regenerate via `tools/softop_report.py`
   after every promotion (it still shows wc2r/wc3r as inferred post-promotion).
   Post-P6-MACP2 soft-floor landscape (2026-12-12): mac family ~8.6k ops,
-  dominated by the p1p2 forms (~7.1k) awaiting the hidden-operand-plane
+  dominated by the p1p2 forms (~9.2k fresh tally) awaiting the hidden-operand-plane
   probe; ymacd/tnop/T-corner/structural items next; f7 + slot-double-claim
   last. Verified 522–535 cohort claim: REFUTED (they carry 23 measured-
   floor ops × 8 families × 14 segs — verify cohort claims, don't inherit them).
+  **Refresh (2026-12-13, per the verify rule):** the p1p2 "hidden-plane
+  probe" gap is substantially RESOLVED offline + on silicon — the plane is
+  the 4th-operand select + polarity on T-word-3's coefficient nibble
+  (decoded offline, confirmed 16/16), with the term-routing law and
+  mod-512 wrap measured. The p1p2 floor is NOT promotable on this alone:
+  the exact gate dies at the LSB/rounding datapath — that is now lattice
+  territory (step 8), not expression-law territory.
 - Expect diminishing returns at the scheduler/state tier (~last 10%);
   bank the cheap cohorts first — but VERIFY cohort claims from fresh
   numbers (the inherited "segs 522–535 share 1 inferred op" claim was
@@ -153,6 +184,38 @@ fabricate clean-looking device anomalies (a full 'refutation' of a
 any word-level device quirk: verify the word convention against the
 ISA raw_value rule and against test constants, on ONE vector, first.
 
+## Standing lessons (2026-12-13, iteration 4: lattice + Phase C)
+
+- **WORD DOMAIN (scan-pair evidence):** poked cells are IEEE bit
+  patterns, `raw_value(f32bits(v)) != v`, and the datapath sees the
+  CANONICAL format word of the poked value — canonical `raw_encode(v)`
+  operands match 706,440 profiles, IEEE-bit-pattern operands match
+  ZERO. Feed solvers/bridges format words, never IEEE bits.
+- **PRELOAD MAPPING is per-template, decode it from b-stage evidence:**
+  for wp2c3r the operand cell is ops[0].reg = canon_regs[2] and it IS
+  D (in-place accumulator) — the b4 convention's `D = 7.0` seeding
+  silently OVERWROTE probe operand values in the first build. Custom
+  regs: decode the cell roles, guard the D collision.
+- **FIDELITY FLAGS, never silent:** staged imms quantize to the imm
+  grid (`staged_ok` adjudicates nonzero renders); register preloads
+  quantize to f32 poke precision (29-bit LSB values don't survive).
+  Record rendered/poked values per entry, evaluate the law on values
+  ACTUALLY staged/poked; predictions on requested values go stale —
+  say so on the entry.
+- **The construction tier is an OFFLINE PROBE:** its disasm asserts
+  (check_point: mnemonic + co-unit invariance + operand drift) decode
+  device-only fields with zero bench — the wp2c3r 4th-operand
+  selector (register + polarity nibble) was fully decoded offline and
+  then confirmed 16/16 on silicon. Sweep through the asserts BEFORE
+  queueing: the bench then confirms decoded law, it does not shop for it.
+- **Pre-register the prediction INTO the agenda and let the driver
+  judge:** predicted dests/shape pairs in the entry, live
+  MATCH/DIVERGE/EXACT/CHAIN verdicts at the window. A prediction
+  mismatch discovered mid-window (the c2 'bound carrier' form was
+  the a2 sweep point, not canonical) is recorded as a design flaw,
+  fit offline from the journal — the 8 rows became a new fitted law
+  (`dest = r5·C − r6·Y`, term-routing), not a patched expectation.
+
 ## Asset map
 
 | asset | role |
@@ -160,7 +223,10 @@ ISA raw_value rule and against test constants, on ONE vector, first.
 | `tools/kernel_stats.py` | per-segment decode tally, cached |
 | `tools/softop_report.py` + `docs/kernels/softop_cohort.json` | step-1 extraction: per-segment soft-op families, cohort report, per-family floor tallies |
 | `tools/solver_probes_to_agenda.py` + `docs/kernels/p6_macph_solver_probes.json` | solver probe CSV -> agenda: construction tier adjudicates stageability; per-probe fidelity flags (imm-grid, f32-poke precision) |
-| `dsp-model/src/numfmt/` + `tools/journal_to_vectors.py` + `traces/` | datapath hypothesis lattice (Q63.64-exact, VERIFY-ON-SILICON axes) + journal->solver bridge; sweeps are FREE offline (1.1M profiles ~1.5 s); LSB near-miss deltas name the missing axis |
+| `dsp-model/src/numfmt/` + `tools/journal_to_vectors.py` + `traces/` | datapath hypothesis lattice (Q63.64-exact, VERIFY-ON-SILICON axes) + journal->solver bridge; sweeps are FREE offline (1.1M profiles ~1.5 s); LSB near-miss deltas name the missing axis; `--value-eq` separates datapath from writeback-representation questions; solver exit code 2 = zero matches (machine-detectable unmodeled quirk) |
+| `dsp-model/src/bin/dsp-profile-solver.rs` | lattice CLI: joint multi-opcode profile sweep, axis convergence readout, probe recommendations with predicted bucket distributions (CSV-ready for the agenda builders) |
+| `tools/run_agenda_bench.py` | file-agenda bench driver: idempotent id-skip, journal-format rows, crash→recovery→continue-if-healed, LIVE verdicts against pre-registered predictions |
+| `tools/gen_probe_macph.py --phasec` + `docs/kernels/p6_macphc_probes.json` + `macph_c_results.json` | iteration-4 exemplar: construction-tier offline decode (selector + polarity nibble) -> pre-registered agenda -> confirmed 16/16; design-flaw recording (c2 form law fit offline) |
 | `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 |
 | `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
 | `docs/kernels/PROBE-P6-MACP2*.md` / `p6_macp2_verdict.json` | iteration-2 exemplar: family-split promotion, co-unit contamination law, gate-shape refinement |
