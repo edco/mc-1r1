@@ -122,3 +122,57 @@ space of this template class — the design needs a DIFFERENT class
 a construction-tier search over classes whose co set can carry a
 store+load pair, zero bench. If that search is empty, the two floors
 stay recorded permanently, and item 1 is where the mass is.
+
+## Addendum (2026-12-13, post-triage): iteration 6 = DEDICATED RUN,
+## the plane-injection thread (item 4 is the pick, not the deferral)
+
+Policy basis: bench addendum (playbook, commit 985531d) — probe count
+is sized by information value, windows run when designs are ready.
+Triage basis: ISA-GAPS 2026-12-13 (late) — hypothesis corroborated
+(kernels store their fed cells: c0y 114/345, c2r 228/709), sharpened
+(discriminator = coefreg select, NOT bank-load presence: mac_p1
+EXACT carries 16,493 bank loads). Item 1 (cond exact) is a SEPARATE
+follow-up run: its predictions must be pinned from the joint-bridge
+profile class in clean headspace (the c2 bound-carrier lesson).
+
+Run order, in scope:
+
+1. GATE, zero bench: construction-tier search over classes whose co
+   set can render a store into [0012]@2 (extend
+   `gen_probe_macph5.plane_staging_search` beyond the target class:
+   enumerate candidate classes, adjudicate with the disasm asserts —
+   the construction tier IS an offline probe). Record the full
+   search JSON (docs/kernels/p6_macp6_stagesearch.json), pre-registered:
+   "constructible = at least one fully constructed word sequence
+   (<=32 words) renders co `st rV,[0012]@2` ahead of the mac word
+   with the mac word's decode INVARIANT (co set, operand drift)".
+2. FORK A (constructible): `gen_probe_macph6` IMPORTING macph5
+   machinery. Docstring pre-registration BEFORE any bench:
+   - injection law prediction: dest tracks rV of the staged store
+     (plane = the cell; contamination INVERTS to a preload channel);
+   - law grid over the STAGED cell (unity + LSB + sign grids as
+     c3/c4 did, now drivable);
+   - r-suffix ROUND, clean pair: macnull wc3 (measured two_product
+     law) vs wc3r, coefficient-matched staging, dest-WORD compare —
+     (a) identical => r not round at dest, (b) LSB-grid divergence =>
+     round CONFIRMED (lattice rounded_mode 6->1), (c) representation
+     only => writeback-form axis, recorded;
+   - ALL-ONES carve-outs, repeat controls, fidelity flags per law.
+3. FORK B (empty search): record c0y/c2r as PERMANENTLY recorded
+   (law not identifiable, no injection channel); pivot to the
+   zero-bench structural queue (item 3): mac_p1wc1 clean template
+   (851 ops), imm-past-instruction, K=7 decode, joint-bridge growth.
+4. Bench ONE session, agenda sized by information gain (grid
+   density, solver rows from traces/next_probes_joint3.csv via
+   solver_probes_to_agenda.py, controls included). Validation slice
+   first, preflight tools/recover.py, crash->recovery->continue-if-healed.
+5. Fit RAW-domain -> verdict (with `next`) -> ISA-GAPS ->
+   softop_report refresh (cohort after promotion) -> NEXT-OP-4.
+   Promotion ONLY via the full protocol (census 1,561 byte-identical,
+   partition selftest, collisions, asm suite, make test, golden
+   zero-diff quarantine-off).
+
+At stake: c0y+c2r = 7,292 soft ops become identifiable (plus likely
+c3r 773, c1 450, wp2c0y 552 = ~9.1k district); the r-suffix round
+question finally separable on a clean pair; the rig gains a named
+missing instrument (data-bank poke) if the design lands.
