@@ -158,3 +158,18 @@ may be closed by declaring words inert.
 - 1 — decode: body word 7 (T) has no mnemonic
 - 1 — decode: class 0x1e0 cannot hold 6 body words
 - 1 — assemble-error: no class in the table holds these units (AACTT)
+
+## 2026-12-12 P6-MACP2 disposition (mac family)
+
+- `mac_p1wc2r`, `mac_p1wc3r`: **promoted inferred→MEASURED**
+  (isa.json law `rD <- rX*Y + rZ*C`; verdict p6_macp2_verdict.json;
+  the documented imm*Z coefficient reading refuted on device).
+- `mac_p1p2c1`, `mac_p1p2wp2c3r` (+ p1p2c0y/c2r/c3r, wp2c0y/c1):
+  probe-run, RECORDED — the p1p2 forms fit NO ≤3-term law over the
+  RENDERED operand set (12 seeds, clean templates); slot-array words
+  carry operand/co-unit planes beyond the rendered decode (hidden_reg
+  carriers + co-unit contamination, VERIFIED law, SURVEY-1 §19).
+  Next probe class: fully constructed words (macnull `words13`
+  pattern — zero corpus co-units), operand set taken from the decode.
+- `mac_p1wc1`: recorded contaminated (co-unit ld into the operand
+  plane; coefficient nibble r0 = device constant, m5/K00 measured).

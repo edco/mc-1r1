@@ -1,7 +1,8 @@
 // K1458 — SEMANTIC model (not a generated port kernel).
 //
-// seg 1458: 1316 words / 148 insns / 612 ops; 147 of 148 lines
-// exact|measured (the one inferred line is the null MAC, P6-pending).
+// seg 1458: 1316 words / 148 insns / 612 ops; all 148 lines
+// exact|measured (the null MAC mac_p1wc3r: MEASURED, P6-MACNULL +
+// P6-MACP2 2026-12-12, isa.json 2b38de7).
 // meta: chan 5, sig {delay: 86, param: 130}.
 //
 // Topology read from the listing (slot evidence, unit mix):
@@ -49,6 +50,11 @@
 //      field) is a silicon SPECIAL MODE: the coefficient is r7's
 //      POST-WRITE value (observable r7 self-write, state-dependent)
 //      — recorded, not promoted (verdict p6_macnull_verdict.json).
+//      CONFIRMED P6-MACP2 (docs/kernels/NEXT-OP-1.md RESULTS):
+//      mac_p1wc3r + mac_p1wc2r promoted inferred->MEASURED, law
+//      rD = rX*Y + rZ*C (Z = the rendered r-suffix register), 12/12
+//      on 432 staged-imm probes per variant; documented imm*Z
+//      coefficient reading REFUTED (verdict p6_macp2_verdict.json).
 // Bit-exact replay stays on the program::Op machine; validation:
 // golden seg1458 (64 samples) via the Op kernel's parameters.
 
