@@ -106,6 +106,7 @@ AGENDA_B = os.path.join(ROOT, "docs", "kernels", "p6_macphb_probes.json")
 INSTANCES = os.path.join(ROOT, "docs", "kernels", "mac_variant_words.json")
 FIELDMAP = os.path.join(ROOT, "docs", "kernels", "p6_macph_fieldmap.json")
 VERDICT = os.path.join(ROOT, "docs", "kernels", "p6_macph_verdict.json")
+PHASEA_OUT = os.path.join(ROOT, "docs", "kernels", "p6_macph_phasea.json")
 
 # the p1p2 family, from the corpus word census. Which variants admit a
 # FULLY CONSTRUCTED word (see Construct) is a RESULT, recorded per
@@ -701,7 +702,14 @@ def atoms_of(ops, imms, seed, D, clobbers):
             continue
         add("h%d" % h, seed[h])
         hidden.append(h)
-    add("seedD", seed[D & 7])
+    # seedD (the D register's preload value) is an ALIAS of the rendered
+    # operand rD when D is itself rendered - an accumulate-SIGNATURE atom
+    # is only meaningful where rD is NOT rendered (macnull's accumulate
+    # hypothesis).  Renaming the duplicate away keeps the intersection
+    # and the refutation test honest: a shape may not fake accumulate
+    # dependence through a register the decode already renders.
+    if ("r%d" % (D & 7)) not in names:
+        add("seedD", seed[D & 7])
     def val_of_name(nm):
         if nm in regv:
             return regv[nm]
@@ -914,8 +922,16 @@ def variant_gate(journal, agenda, tpls):
         if extras:
             exact = meas & set.intersection(
                 *[cell_alive[c] for c in extras])
-        inert_alive = {k for k in meas
-                       if any(nm == "seedD" for (_s, nm) in k[0])}
+        inert_alive = {k for k in meas if uses_seedd(k)}
+        # Is the inert/accumulate refutation MEANINGFUL for this
+        # variant?  The accumulate signature atom is seedD; with D
+        # itself a rendered operand the alias rename leaves NO seedD
+        # atom at all, so "refuted" is vacuous: the device cannot
+        # distinguish accumulate from operand use.  Recorded per
+        # variant, not asserted.
+        D = tpls[variant].D if variant in tpls else None
+        d_ops = D is not None and any(
+            (o["reg"] & 7) == D for m, _r in probes for o in m["ops"])
         bind = {}
         field_ok = True
         for cid in fields:
@@ -932,7 +948,11 @@ def variant_gate(journal, agenda, tpls):
             "stages": collections.Counter(st[c] for c in cells),
             "measured_alive": len(meas),
             "measured_shapes": sorted(shape_str(k) for k in meas)[:4],
-            "inert_accumulate_refuted": not inert_alive,
+            "inert_accumulate_refuted": (not inert_alive) and not d_ops,
+            "accumulate_refutation": ("vacuous: D is a rendered operand "
+                                      "(seedD alias)" if d_ops else
+                                      ("refuted" if not inert_alive
+                                       else "NOT refuted: seedD survives")),
             "measured_gate": bool(meas) and not inert_alive,
             "exact_alive": len(exact),
             "exact_shapes": sorted(shape_str(k) for k in exact)[:4],
@@ -949,29 +969,141 @@ def variant_gate(journal, agenda, tpls):
     return out
 
 
+def phasea(journal, outpath):
+    """Phase A read-out (encoding tier). Two independent readings of
+    every field point, then their conjunction:
+
+    (1) DEVICE: the dest's f32 bits at the field point vs the canonical
+        a0 point at the SAME seed. Bits move = the bit renders an
+        operand (a carrier of the hidden plane); bits identical over all
+        seeds = the bit renders nothing (inert).
+    (2) FIT: the surviving law shapes of the point's cell, and the
+        hidden registers (h0..h7) they use = the register BINDING of
+        that bit - which seed register the plane's operand comes from.
+
+    A field point is a carrier only if the device moved AND the fit
+    binds a hidden register; both readings are recorded either way."""
+    table = isa.Table.load(quarantine="off")
+    tpls, fails = templates(table)
+    agenda = [e for e in json.load(open(AGENDA_A))
+              if e["id"].startswith("macph/")]
+    rows = {}
+    for line in open(journal):
+        rec = json.loads(line)
+        if rec.get("status") == "done" and rec.get("id", "").startswith("macph/"):
+            rows[rec["id"]] = rec
+    ag = {e["id"]: e for e in agenda}
+    fitters = {}
+    out = {"journal": str(journal), "probes_done": len(rows), "variants": {},
+           "construction_fails": fails,
+           "note": "carrier = the dest's bits move at this point (device) "
+                   "AND the surviving shapes bind a hidden seed register "
+                   "(fit); inert = the point renders nothing (bits "
+                   "identical over every seed). Both readings recorded "
+                   "either way."}
+    for v in sorted(tpls):
+        t = tpls[v]
+        vs = [e for e in agenda if e["variant"] == v]
+        if not vs:
+            continue
+        base = {"macph/%s/a0/seed%d" % (v, si) for si in range(NSEED)}
+        pts = collections.defaultdict(lambda: {"seeds": 0, "moves": 0,
+                                               "binding": set()})
+        cells = collections.defaultdict(list)
+        for e in vs:
+            rec = rows.get(e["id"])
+            if not rec:
+                continue
+            cells[e["id"].rsplit("/seed", 1)[0]].append((e, rec))
+            if e["stage"].split("/")[0] == "a0":
+                continue
+            b = rows.get("macph/%s/a0/seed%d" % (v, e["seed"]))
+            p = pts[e["stage"]]
+            p["seeds"] += 1
+            if b and b["out"][e["D"]][0] != rec["out"][e["D"]][0]:
+                p["moves"] += 1
+        for cid, prs in cells.items():
+            if cid.split("/", 2)[-1].split("/")[0] == "a0":
+                continue
+            alive = None
+            for m, rec in prs:
+                ks = probe_alive(m, rec, fitters)
+                alive = ks if alive is None else (alive & ks)
+            if not alive:
+                continue
+            st = prs[0][0]["stage"]
+            pts[st]["binding"] |= binding_of(alive)
+        carr = sorted(k for k, p in pts.items()
+                      if p["moves"] and p["binding"])
+        inert = sorted(k for k, p in pts.items() if p["seeds"] and not p["moves"])
+        out["variants"][v] = {
+            "D": t.D, "quietN_bits": t.quiet, "tquiet_positions": sorted(t.tquiet),
+            "free_words": t.free_words, "selectors": t.sel,
+            "clobbers": sorted(t.clobbers), "co": t.co_text,
+            "field_points": {k: {"seeds": p["seeds"], "moves": p["moves"],
+                                 "binding": sorted(p["binding"])}
+                             for k, p in sorted(pts.items())},
+            "carriers": carr, "inert_points": inert,
+            "a0_probes": sum(1 for e in vs if e["stage"] == "a0"
+                             and e["id"] in rows),
+        }
+        print("%-16s D=r%d a0=%2d field_points=%d carriers=%s inert=%d"
+              % (v, t.D, out["variants"][v]["a0_probes"], len(pts),
+                 carr, len(inert)))
+    json.dump(out, open(outpath, "w"), indent=1)
+    print("->", outpath)
+    return 0
+
+
 def report(journal, outpath):
-    targets_of = targets
+    targets_of = set(targets())
     table = isa.Table.load(quarantine="off")
     tpls, fails = templates(table)
     agenda = json.load(open(AGENDA_A)) + json.load(open(AGENDA_B))
     cells = variant_gate(journal, agenda, tpls)
-    targets = {v: d for v, d in cells.items() if v in targets_of()}
+    # family-split (playbook): a variant's gate is asserted only where
+    # its CONSTRUCTED words carry nonzero-imm evidence (>=1 stageable
+    # immediate selector); the no-stageable-selector variants are the
+    # degenerate partition - recorded, gate not asserted there because
+    # no imm evidence exists on fully constructed words.
+    stageable = {v for v in tpls
+                 if any(stg for (_s, _w, stg) in tpls[v].sel)}
+    gated = {v: cells[v] for v in cells if v in targets_of and v in stageable}
+    deg = {v: cells[v] for v in cells if v in targets_of and v not in stageable}
+    phasea = {}
+    if os.path.exists(PHASEA_OUT):
+        pa = json.load(open(PHASEA_OUT))
+        phasea = {v: d["carriers"] for v, d in pa["variants"].items()}
     verdict = {
         "construction_fails": fails,
         "cells": cells,
-        "measured_gate_family": bool(targets) and all(
-            d["measured_gate"] for d in targets.values()),
-        "exact_gate_family": bool(targets) and all(
-            d["exact_gate"] for d in targets.values()),
+        "phasea_carriers": phasea,
+        "gated_variants": sorted(gated),
+        "degenerate_variants": sorted(deg),
+        "measured_gate_family": bool(gated) and all(
+            d["measured_gate"] for d in gated.values()),
+        "exact_gate_family": bool(gated) and all(
+            d["exact_gate"] for d in gated.values()),
         "gate_note": "intersection form (nonempty intersection over all "
                      "stage evidence = one prediction); inert+accumulate "
-                     "refuted = no surviving shape uses seedD; field points"
-                     " carried under register binding (hidden-plane "
+                     "refuted = no surviving shape uses seedD; field points "
+                     "carried under register binding (hidden-plane "
                      "identification); ALL-ONES (a4 K15) probes recorded "
-                     "carve-outs, never gated",
+                     "carve-outs, never gated; degenerate partition (no "
+                     "stageable imm selector on constructed words) recorded, "
+                     "gate not asserted",
     }
     json.dump(verdict, open(outpath, "w"), indent=1)
+    for v in sorted(cells):
+        d = cells[v]
+        role = "GATED" if v in gated else "recorded"
+        print("%-16s %s meas=%d exact=%d carrier_pts=%d"
+              % (v, role, d["measured_alive"], d["exact_alive"],
+                 len(phasea.get(v, []))))
+    print("measured_gate_family:", verdict["measured_gate_family"],
+          "exact_gate_family:", verdict["exact_gate_family"])
     print("->", outpath)
+    return 0
 
 
 # ------------------------------------------------------------------ smoke
@@ -1054,10 +1186,12 @@ def selftest():
         return f32(f32(rv(e, seed, 0) * y) + f32(hv * c))
 
     def law_three(ops, imms, seed, D, e):
+        # left-associated 3-term RNE f32 chain: the pre-registered
+        # rounding model (ii), matching the fitter's chain family
         y = imms[0] if imms else 0.0
         w = imms[2] if len(imms) > 2 else (imms[1] if len(imms) > 1 else 0.0)
         p2 = rv(e, seed, 2) if len(ops) > 2 else 0.0
-        return f32(f32(rv(e, seed, 0) * y) + f32(f32(w) + p2))
+        return f32(f32(f32(rv(e, seed, 0) * y) + w) + p2)
 
     def law_inert(ops, imms, seed, D, e):
         return seed[D & 7]
@@ -1105,15 +1239,29 @@ def selftest():
     assert all(hc[v]["measured_gate"] for v in st_targets), hc
     tt = res["three_term"]
     assert all(tt[v]["measured_gate"] for v in st_targets), tt
+    # inert/accumulate REFUTATION is only identifiable where seedD is a
+    # real accumulate-SIGNATURE atom, i.e. D is NOT a rendered operand:
+    # when D is rendered, seedD aliases rD and the device law cannot
+    # distinguish "accumulate" from "operand use" - recorded, not
+    # asserted (the refutation would be vacuous).
+    refutable = []
+    for v in st_targets:
+        D = tpls[v].D
+        if not any((o["reg"] & 7) == D for e in agenda
+                   if e["variant"] == v for o in e["ops"]):
+            refutable.append(v)
+    vacuous = [v for v in st_targets if v not in refutable]
     inert_w = res["inert"]
     assert inert_w and not any(inert_w[v]["measured_gate"]
-                               for v in st_targets), inert_w
+                               for v in refutable), inert_w
     acc_w = res["accumulate"]
     assert acc_w and not any(acc_w[v]["measured_gate"]
-                             for v in st_targets), acc_w
+                             for v in refutable), acc_w
     print("  partition: stageable-imms variants %s (gates certified: "
-          "two_product/hidden_carrier/three_term PASS, inert/accumulate "
-          "REFUTED)" % sorted(st_targets))
+          "two_product/hidden_carrier/three_term PASS; inert/accumulate "
+          "REFUTED on %s; vacuous on %s - D is a rendered operand, "
+          "seedD aliases rD, accumulate indistinguishable by design)"
+          % (sorted(st_targets), sorted(refutable), sorted(vacuous)))
     print("  partition: no stageable imms %s (degenerate on constructed "
           "words: recorded, gate NOT asserted - no nonzero-imm evidence "
           "exists for them)" % sorted(dg_targets))
@@ -1134,21 +1282,26 @@ def split_and_dump(agenda):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--phasea", action="store_true",
+                    help="Phase A read-out: device-move x fit-binding "
+                         "per field point")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--journal", default=os.path.join(ROOT, "docs", "kernels",
                                                       "probe_journal.jsonl"))
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest())
+    if a.phasea:
+        sys.exit(phasea(a.journal, PHASEA_OUT))
     if a.report:
-        return report(a.journal, VERDICT)
+        sys.exit(report(a.journal, VERDICT))
     table = isa.Table.load(quarantine="off")
     tpls, fails = templates(table)
     agenda = build(table, tpls, fails)
     pa, pb = split_and_dump(agenda)
     per = collections.Counter(e["stage"].split("/")[0] for e in agenda)
     print("agenda:", dict(per), "-> %d Phase A + %d Phase B entries"
-          % (len(pa) * 0 + len(pa), len(pb)))
+          % (len(pa), len(pb)))
     print("phase A rows:", len(pa), "phase B rows:", len(pb))
     print("construction fails:", fails if fails else "none")
     fm = {v: {"quietN_bits": t.quiet, "N": hex(t.N),
