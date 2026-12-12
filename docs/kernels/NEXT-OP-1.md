@@ -133,3 +133,51 @@ stream (build-time screen); no MMIO stores; no boot/flash territory.
 - T-corner / imm-past-instruction: 64 K disasm sweeps (ISA-GAPS §2/§3
   counts as targets); run in parallel with the bench window, offline.
 - slot-double-claim / f7: scheduler tier — last; design only.
+
+## RESULTS (executed 2026-12-12, verdict p6_macp2_verdict.json)
+
+Bench: **784/784 probes, zero crashes**, preflight canary exact, no
+cure needed; journal 2,209 rows. Fit domain: RAW lane (`raw_value`),
+atoms parsed from each probe word's DECODE (never template claims).
+
+**Measured 12/12, promoted (full protocol green):**
+- `mac_p1wc2r`, `mac_p1wc3r`: **dest = rX*Y + rZ*C** — 432 staged-imm
+  probes per variant (m2 y/c/f × 12 seeds) + base anchors; the 4-law
+  intersection is ONE law (f32/f64 rounding × register-alias shapes
+  predict identically); inert and accumulate refuted. isa.json
+  inferred→MEASURED; the documented `imm24/32*Z` reading is REFUTED —
+  the device multiplies the C operand CELL by the Z register.
+  K7/K15 coefficient nibbles recorded special mode, excluded.
+- Gate note: pre-registered "exactly 1 law shape" measured as
+  NONEMPTY intersection over all stage evidence (alias shapes over
+  repeated registers are evidence-equivalent; the fit was validated
+  against 4 synthetic device worlds — two_product/inert/accumulate/
+  product1 — recovering the true law 12/12 and refuting the rest).
+
+**RECORDED (not gated, not patched):**
+- **Co-unit contamination law (VERIFIED)**: slot-array words double as
+  co-unit unit/address words; a staged immediate that changes the
+  staged decode's CO-UNIT TEXT makes the probe program-dependent (the
+  co-unit reads live bank-cell state: 5/36 m2 probes of `mac_p1wc1`
+  deviated by a seed-uncorrelated residual = audio). Templates whose
+  decode renders such co-units (wc1, p1p2c0y, p1p2c2r, p1p2c3r,
+  p1p2wp2c0y, p1p2wp2c1) are recorded: law NOT identifiable from
+  corpus-word templates.
+- **imm-field-word (zonly)**: p1c2, p1c2r — the immediate data word
+  doubles as a mode/selector word (staging moves the decode).
+- **No-3-term-law (gate-eligible, clean template)**: p1p2c1,
+  p1p2wp2c3r — no law of ≤3 signed terms over the rendered operand set
+  fits 12 seeds: the p1p2 forms carry an operand plane BEYOND the
+  rendered decode (hidden_reg carriers). Promotion deferred.
+- m5 nibble sweeps move slot-0 mode words = co-unit text moves =
+  contaminated by the law above; recorded as field-map exploration.
+
+Pre-registered gates: measured gate **FAIL** for the p2 family (0 of
+2 eligible targets fit any law; 9 targets recorded), exact gate FAIL
+(m5). The family law's two r-suffix members promoted on their own
+12/12 evidence.
+
+**Next**: p1p2 hidden-operand probe — fully constructed words (the
+macnull `words13` pattern: zero corpus co-units, hand-scratched
+stores), carrier-word operand plane swept with the operand set taken
+from the decode.
