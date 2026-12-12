@@ -202,7 +202,8 @@ probe** (all registers zero; `0902 3c01` → r3 = 0 forever). Console
 of the DSP silicon. A full **power-cycle** (user, 2026-12-10) restores
 the path fully: 12/12 consecutive probes bit-exact (r3 = +0.75).
 
-Law: **rig validity requires a power-cycle, not a console reboot**,
+Law: **rig validity requires a power-cycle, not a console reboot**
+  **CURE (VERIFIED x3+x3, 2026-12-10; consolidated 2026-12-12):** `0a02 ff70` re-arms the slot scheduler remotely (BENCH.md probe3-cure, tools/bench3_cure.py); power-cycle works via the same re-arm, heavier. Auto-applied by `tools/recover.py` / Mc101Probe.recover(); preflight runs it before ever asking for power-cycle. SURVEY-1 18.,
 after long probe sessions; the first probe of a fresh boot is still
 the one-shot `cold_boot_init` (absorb + re-poke as before).
 
@@ -233,6 +234,7 @@ boot**: every later probe reads zero registers (the ARM-side `poke`
 still lands and reads back). Identical death point in two fresh
 boots (probe2 + probe2b journals, both at `unitB_ff71/s0`); console
 `reboot` does not restore; a full power-cycle fully restores (6/6
+  **CURE (VERIFIED x3+x3, 2026-12-10; consolidated 2026-12-12):** `0a02 ff70` re-arms the slot scheduler remotely (BENCH.md probe3-cure, tools/bench3_cure.py); power-cycle works via the same re-arm, heavier. Auto-applied by `tools/recover.py` / Mc101Probe.recover(); preflight runs it before ever asking for power-cycle. SURVEY-1 18.
 bit-exact sanity 2026-12-10). The word is therefore NOT "no visible
 effect" — it behaves as the OS program-start form touching the
 sample/preload latch (program-start forms are the family's own
@@ -1298,3 +1300,19 @@ Next serial step: probes-v6 (named list in `docs/kernels/probes_v5_design.md`
 amendment): Thru goldens + s1cc raw encoder for `0a02 8e93` (rung 3c),
 window-domain read transport for the tail-law tests, 0x6020 armed-state
 census expansion.
+
+
+## Recovery consolidation (2026-12-12, append-only)
+
+The scattered power-cycle recovery laws (ff71 poison, probe2/2b/3
+deaths, §'rig validity requires a power-cycle') ONE entry point:
+**`python3 tools/recover.py`** (registry: `tools/silicon_recovery.py`;
+Mc101Probe.recover()/reboot(); probe_campaign preflight runs it
+automatically). Registry contents: unitB-slot-poison -> `0a02 ff70`
+remote cure (VERIFIED x3+x3, bench3_cure.py - supersedes "power-cycle
+required" as the first resort); console reboot -> soft-reset states
+(never heals the poison class); wave-bus-latch -> DETECT-ONLY,
+power-cycle is genuinely the only path there (AUDIO_AND_DSP 126).
+Power-cycle remains: Wave-Bus latches, and any state the registry
+fails to heal. New sticky states + cures: append a registry step with
+a ledger citation - agents need remember ONE command, not each cure.

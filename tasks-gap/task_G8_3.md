@@ -321,7 +321,8 @@ reports committed; two rig-poisoned journals kept verbatim as evidence).
 - **Rig law (VERIFIED, twice):** `0a02 ff71` (unit-B "no visible
   effect" rep) **poisons the DPC4 preload path for the boot** —
   post-probe observations read zero registers; power-cycle restores;
-  console reboot does not. The `ff71` "no visible effect" semantics
+  console reboot does not. The `ff71` "no visible effect" semantics.
+  **CURE (VERIFIED x3+x3, 2026-12-10; consolidated 2026-12-12):** `0a02 ff70` re-arms the slot scheduler remotely (BENCH.md probe3-cure, tools/bench3_cure.py); power-cycle works via the same re-arm, heavier. Auto-applied by `tools/recover.py` / Mc101Probe.recover(); preflight runs it before ever asking for power-cycle. SURVEY-1 18. The `ff71` "no visible effect" semantics
   reading is REFUTED on silicon — evidence for the fit session's
   refusal-census families (measured census: 4,045 refused of 121,002
   catalog insns; handoff's 6,298 = reconciliation item).

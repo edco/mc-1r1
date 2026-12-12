@@ -212,37 +212,17 @@ def journal_done(path):
 
 
 def preflight(pk):
-    """DPC4 preload canary (2026-12-12, after the macnull taint).
-    The rig law (task_G8_3, VERIFIED x2): `0a02 ff71` poisons the
-    DPC4 preload path FOR THE BOOT; console reboot does not restore;
-    a campaign run on a poisoned boot records zero-register garbage.
-    This canary is NEVER journal-skipped: it runs before any agenda
-    work and aborts (exit 4) on a poisoned boot."""
-    sd = seeds()[0]
-
-    def sanity():
-        pk.set_regs(sd)
-        return abs(_f32(pk.run_words([0x0902, 0x3C01], 0x10, 8)[3][0])
-                   - (sd[0] + sd[1])) < 1e-9
-
-    if sanity():
-        print("preflight: DPC4 preload live (sanity r3 exact)")
+    """DPC4 canary + recovery (registry: tools/silicon_recovery.py).
+    The rig law (VERIFIED): `0a02 ff71`/8f60 latch the slot scheduler
+    off for the boot (poison class); `0a02 ff70` re-arms it remotely
+    (BENCH.md probe3-cure, x3+x3); console reboot does NOT heal it;
+    power-cycle heals via the same re-arm, heavier.  The canary is
+    NEVER journal-skipped: it aborts (exit 4) only when the full
+    remote-recovery registry fails."""
+    import silicon_recovery
+    if silicon_recovery.recover(pk):
         return 0
-    # Remote cure (VERIFIED rig law, BENCH.md probe3-cure: x3 classes,
-    # x3 supervisor cures): 0a02 ff70 (SYSTEM-8 end shape) re-arms the
-    # slot scheduler that ff71/8f60 (SYSTEM-1 start shape) latched off.
-    # Power-cycle cures for the same reason; console reboot does not
-    # (boot soft reset does not cover the poison domain).
-    try:
-        pk.run_words([0x0A02, 0xFF70], 0x10, 8)
-    except Exception:
-        pass                      # the cure word itself must not crash-pause
-    if sanity():                  # re-poke: post-cure seed-integrity caveat
-        print("preflight: DPC4 preload poisoned -> remote-cured (0a02 ff70)")
-        return 0
-    print("PREFLIGHT FAIL: DPC4 preload dead and 0a02 ff70 did NOT cure.\n"
-          "Power-cycle required (outside remote reach). Campaign NOT started.",
-          file=sys.stderr)
+    print("Campaign NOT started.", file=sys.stderr)
     return 4
 
 
@@ -351,6 +331,16 @@ class FakeProbe:
     def set_regs(self, regs):
         self.regs = list(regs)
 
+    def console(self, line, timeout=1.5):
+        import struct
+        parts = line.split()
+        if parts and parts[0] == "poke" and len(parts) == 3:
+            addr, val = int(parts[1], 16), int(parts[2], 16)
+            if 0x41124000 <= addr <= 0x4112401C:
+                self.regs[(addr - 0x41124000) // 4] = \
+                    struct.unpack("<f", struct.pack("<I", val))[0]
+        return ["OK"]
+
     def run_words(self, words, read_off=0x10, read_words=8):
         import struct
         def w(v):
@@ -372,6 +362,7 @@ class CrashingProbe(FakeProbe):
     def __init__(self, after):
         self.n = 0
         self.after = after
+        self.regs = [0.0] * 8
 
     def run_words(self, words, read_off=0x10, read_words=8):
         self.n += 1

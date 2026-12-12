@@ -110,6 +110,24 @@ class Mc101Probe:
                 break
         return lines
 
+    def recover(self) -> bool:
+        """Stuck-silicon recovery sweep (tools/silicon_recovery registry):
+        sanity canary -> 0a02 ff70 poison cure -> console reboot -> ...
+        THE entry point when the rig behaves dead.  True = healthy."""
+        import silicon_recovery
+        return silicon_recovery.recover(self)
+
+    def reboot(self) -> bool:
+        """Console reboot + recovery sweep: reboot alone does NOT heal
+        the unitB-slot poison class (boot soft reset misses the poison
+        domain, VERIFIED), so reboot() always runs the cure registry
+        afterwards.  True = rig live after."""
+        self.console("reboot")
+        import time
+        time.sleep(3.0)
+        import silicon_recovery
+        return silicon_recovery.recover(self)
+
     def tone(self, on: bool, freq_hz: int = 440) -> list[str]:
         """Phase hook: start/stop the resident poly4-saw engine
         (`tone <hz>` / `tone off`)."""
