@@ -50,6 +50,15 @@ means one probe campaign retires 11 segments.
      mode surfaced).
    - Candidate-law grid computed offline; fit on device bits; include
      inert + accumulate so they can be refuted explicitly.
+   - **Co-unit/layout invariance across ALL generated variants, incl.
+     the field sweeps** (P6-MACP2 VERIFIED law): slot-array data words
+     double as co-unit unit/address words — a staged immediate that
+     changes the staged decode's co-unit text makes the probe program-
+     dependent (co-unit `ld` pulls live bank-cell state into the
+     operand plane). Assert co-unit text INVARIANT across every sweep
+     point, or build fully-constructed words with zero corpus co-units
+     (the macnull pattern). m5 sweeps that move mode words are
+     contaminated by construction (macp2 lost its exact gate this way).
 5. **Queue, don't run.** Merge the agenda into `probe_campaign` (it merges
    `docs/kernels/p6_*_probes.json` patterns); batch N families per bench
    window — bench time is user-owned and is the scarce resource.
@@ -65,6 +74,11 @@ means one probe campaign retires 11 segments.
    Promotion protocol: census 1,561 byte-identical, partition selftest,
    collisions, asm suite, `make test` green, golden zero-diff
    (quarantine-off). Update model gap + SURVEY-1 + verdict JSON.
+   Gate-shape refinement (macp2, pre-registration lesson): "exactly 1
+   law shape" over-constrains alias cases — repeated registers make
+   distinct shapes predict identically; register gates as "nonempty
+   intersection over all stage evidence" (the intersection IS one
+   prediction).
 
 **All-laws-0/12 is a discovery, not a failure** — that is how
 `dest = X·Y + K·C` (two-product) was found after all six pre-registered
@@ -89,6 +103,10 @@ against stale registers).
 - **Smoke-test fit machinery on synthetic journals** (simulate a
   device obeying each law; prove the grid discriminates and gates fire)
   before bench.
+  EQUAL WEIGHT: simulate WORD CONSTRUCTION across the whole agenda
+  (every stage, every sweep point) — disasm round-trip + co-unit
+  invariance. macp2 validated laws on 4 synthetic worlds and still
+  lost the m5 gate to a layout flaw the simulator never exercised.
 - Gates must be **global** (one law across all probes), not per-stage.
 - **Ledger hygiene:** before writing a mitigation for a rig law, grep
   for its supersessions (the ff71 "power-cycle required" law was
@@ -99,27 +117,46 @@ against stale registers).
 - Record honest splits: special modes (K=7 all-ones field = coefficient
   from post-write r7) are carved out and RECORDED, never patched into
   the family law.
+- **Family-split promotion is the rule, not the exception**: promote
+  the gate-passing members of a family on their own evidence, record
+  the rest (macp2: wc2r/wc3r promoted 12/12 while 9 contaminated
+  targets + 2 no-law targets were recorded — the family gate FAILED
+  and that is the honest outcome, report it as such). A pre-registered
+  gate's failure is a RESULT, not a license to redefine the gate;
+  documented isa.json claims are targets for device refutation (macp2
+  refuted the documented `imm*Z` coefficient reading).
 
 ## Known scoreboard caveats
 
 - kernel_stats counts CLASS floors; word-specific promotions (e.g.
   seg 1458's wc3r) don't propagate — the loop can't measure itself until
   a word-level floor hook exists (TODO, first-priority infra item).
+- `softop_cohort.json` is a snapshot — regenerate via `tools/softop_report.py`
+  after every promotion (it still shows wc2r/wc3r as inferred post-promotion).
+  Post-P6-MACP2 soft-floor landscape (2026-12-12): mac family ~8.6k ops,
+  dominated by the p1p2 forms (~7.1k) awaiting the hidden-operand-plane
+  probe; ymacd/tnop/T-corner/structural items next; f7 + slot-double-claim
+  last. Verified 522–535 cohort claim: REFUTED (they carry 23 measured-
+  floor ops × 8 families × 14 segs — verify cohort claims, don't inherit them).
 - Expect diminishing returns at the scheduler/state tier (~last 10%);
-  plan iterations to bank the cheap cohorts first (segs 522–535 share 1
-  inferred op: one campaign, 11 segments retired).
+  bank the cheap cohorts first — but VERIFY cohort claims from fresh
+  numbers (the inherited "segs 522–535 share 1 inferred op" claim was
+  REFUTED in iteration 2).
 
 ## Asset map
 
 | asset | role |
 |---|---|
 | `tools/kernel_stats.py` | per-segment decode tally, cached |
+| `tools/softop_report.py` + `docs/kernels/softop_cohort.json` | step-1 extraction: per-segment soft-op families, cohort report, per-family floor tallies |
+| `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 |
+| `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
+| `docs/kernels/PROBE-P6-MACP2*.md` / `p6_macp2_verdict.json` | iteration-2 exemplar: family-split promotion, co-unit contamination law, gate-shape refinement |
 | `tools/gen_probe_macnull.py` | generator template: layout selftest + stages + law grid + gates |
 | `tools/probe_campaign.py` | agenda merge, per-probe regs preload+restore, preflight canary, journal resume, `--selftest` |
 | `tools/silicon_recovery.py` / `tools/recover.py` | one command for stuck silicon (registry) |
 | `tools/probe_g9_5.py` | rig substrate (`Mc101Probe`, `raw_value` number-format decoder) |
 | `docs/kernels/ISA-GAPS.md` + `isa_gaps.json` | gap register of record |
-| `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
 | `docs/BENCH.md` (tail addendum) | bench laws, recovery consolidation |
 | `docs/KERNELS-SURVEY-1.md` §16–18 | the loop executed, end to end |
 | `fix-one-opcode-retro.md` | the waste catalog this playbook encodes |
