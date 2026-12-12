@@ -14,7 +14,12 @@
 //! doubles stay exact and the vectors express the hardware law, not the
 //! emulator's rounding.
 
-#![no_std]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+/// Datapath hypothesis lattice (Q63.64-exact core + parameterized
+/// quantization stages + solver). All hardware assumptions are
+/// `VERIFY ON SILICON`-flagged; see module docs.
+pub mod numfmt;
 
 /// Exact intermediate: value = num / 2^e (signed numerator).
 pub type Frac = (i128, u32);

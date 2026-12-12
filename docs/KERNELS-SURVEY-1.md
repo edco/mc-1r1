@@ -1085,3 +1085,40 @@ p6_macph_probes.json (504) + p6_macphb_probes.json (348), 852 probes,
   per variant, asserted nowhere. Fit validated on 5 synthetic worlds
   (word gate + true-law recovery on every stageable variant) BEFORE
   the bench, per playbook.
+
+
+## 21. numfmt lattice lands: first lattice scan on benched data (2026-12-12)
+
+User-delivered Q63.64 hypothesis lattice (i128-exact grid: smallest
+product 2^-32*2^-32 = 2^-64 = grid LSB, sums < 2^61 in 63 int bits -
+exactness by construction; every hardware decision a named,
+VERIFY-ON-SILICON-flagged parameter) wired in as mc1r1-dsp-model
+`src/numfmt` (core + probe_matrix + solver + bin dsp-profile-solver;
+CLI + std/no_std wiring from solver-temp.md). Closed-loop self-tests
+green after injecting the true profile's accumulator axes (the sweep
+space omitted saturate/int_bits=12 - a test-harness bug, not a lattice bug).
+
+Bridge `tools/journal_to_vectors.py`: journal rows -> solver CSV.
+Mapping lessons (recorded the hard way): generator `imms = [Y, C]`;
+operands/dest must be RAW format words, not f32 bits; the hidden-plane
+operand is recovered per probe by solving the measured law over the 8
+preloads (43 unique / 8 ambiguous / 5 law-fail - the law-fails ARE the
+b4 LSB evidence, skipped from solver input).
+
+Scan results (zero bench, ~0.4 s sweeps):
+- 51 base vectors: 124,488/195,624 (standard) and 706,440/1,110,120
+  (exhaustive) profiles survive; NO axis locks (accumulator 37,
+  mul_ports 13, one_minus_y 7...). Base probes constrain the
+  expression, not the datapath - solver probe-recommendations with
+  predicted bucket distributions emitted (CSV-ready, maps 1:1 to the
+  matrix rows 1-6).
+- 3 law-valid b4 LSB vectors: REFUTATION - 0/1,110,120 profiles;
+  near-miss delta = 1 LSB at the DEVICE EXPONENT; device words are
+  NON-CANONICAL (0x4AD00000: exp1 with top mantissa nibble 6;
+  canonical is exp2) => the predicted writeback exponent-floor quirk
+  is live on device. The datapath is outside the current lattice:
+  extend (min_exp floor axis), re-scan free.
+Verdict: docs/kernels/numfmt_scan1.json. Model note: Vol. II's
+"encode ONCE, truncate, wrap mod 512" is a named profile point the
+lattice generalizes; goldens' numeric core can now track measured
+profiles (honesty ladder: profile match = law fit, promotion via gates).

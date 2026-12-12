@@ -1,0 +1,6 @@
+# mc-1r1 journal bridge: mac_p1p2wp2c3r stage(s) ('b4',) from probe_journal.jsonl
+# round column = r-suffix HYPOTHESIS (matrix row-2 test target)
+opcode,op0,op1,op2,op3,expected_dest,round
+mac_p1p2wp2c3r,0x40E00000,0x3FA00000,0x3FC00000,0xBEC00000,0x4AD00000,true
+mac_p1p2wp2c3r,0x40E00000,0x3FA00000,0x43960000,0xBEC00000,0x7A540000,true
+mac_p1p2wp2c3r,0x40E00000,0x3FA00000,0x43960000,0xBEC00000,0x7A540000,true

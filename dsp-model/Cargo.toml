@@ -4,4 +4,13 @@ version = "0.1.0"
 edition = "2021"
 license = "MPL-2.0"
 
+[features]
+default = ["std"]
+std = []
+
+[[bin]]
+name = "dsp-profile-solver"
+path = "src/bin/dsp-profile-solver.rs"
+required-features = ["std"]
+
 [dependencies]

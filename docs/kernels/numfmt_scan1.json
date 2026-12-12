@@ -1,0 +1,30 @@
+{
+ "iteration": "numfmt lattice, first offline scan (P6-MACPH data, zero bench)",
+ "crate": "mc1r1-dsp-model src/numfmt (lattice Q63.64-exact core, probe_matrix, solver) + bin dsp-profile-solver",
+ "bridge": "tools/journal_to_vectors.py: macph wp2c3r base+LSB rows -> solver CSV; hidden-plane operand recovered per probe by solving the measured law (43 unique, 8 coincident-value-ambiguous, 5 law-fail = the b4 LSB rounding evidence, skipped)",
+ "base_vectors": {
+  "n": 51,
+  "standard_sweep": "195624 profiles, 124488 survive",
+  "exhaustive_sweep": "1110120 profiles, 706440 survive",
+  "axis_state": "ALL axes remain ambiguous (accumulator 37, mul_ports 13, one_minus_y 7, rounding modes 6, scopes/overflows/zero 2); unrounded_mode unexercised",
+  "note": "base probes constrain the expression, not the datapath - as expected"
+ },
+ "lsb_vectors": {
+  "n": 3,
+  "kind": "law-valid b4 probes (f32-chain fit)",
+  "result": "REFUTATION: 0/1110120 profiles match; near-miss delta = 1 LSB AT THE DEVICE EXPONENT",
+  "device_words_are_noncanonical": "e.g. 0x4AD00000 (exp1, top mantissa nibble 6) - device retains a provisional writeback exponent (canonical form is exp2); the handoff's predicted `min_exp floor` writeback quirk is LIVE on device",
+  "meaning": "the quantization/rounding datapath is OUTSIDE the 1.1M-profile lattice: next step is a lattice EXTENSION (writeback exponent floor, asymmetric bias, hidden-plane second selector), then re-scan at zero bench cost"
+ },
+ "caveats": [
+  "round column = r-suffix round HYPOTHESIS, untested (matrix row 2 targets it)",
+  "hidden operand substituted per probe from the law (expression-layer assumption baked in)",
+  "saturation probes (|v|>=512) encoded clamped; the 5 skipped b4 rows are exactly the LSB divergence evidence",
+  "solver tests fixed pre-ship: closed-loop tests needed the true profile's accumulator axes injected (standard() omits saturate/int_bits=12) - self-consistency 10/10 green after fix"
+ ],
+ "next": [
+  "extend lattice per near-miss signature (writeback exponent floor)",
+  "run emitted next_probes.csv through gen_probe-style construction -> agenda (matrix rows 1-6 map 1:1)",
+  "ymacd/mac_p1 vectors via opcode-extended bridge (multi-opcode solver ready)"
+ ]
+}

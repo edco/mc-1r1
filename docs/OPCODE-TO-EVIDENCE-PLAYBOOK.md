@@ -149,6 +149,7 @@ against stale registers).
 |---|---|
 | `tools/kernel_stats.py` | per-segment decode tally, cached |
 | `tools/softop_report.py` + `docs/kernels/softop_cohort.json` | step-1 extraction: per-segment soft-op families, cohort report, per-family floor tallies |
+| `dsp-model/src/numfmt/` + `tools/journal_to_vectors.py` + `traces/` | datapath hypothesis lattice (Q63.64-exact, VERIFY-ON-SILICON axes) + journal->solver bridge; sweeps are FREE offline (1.1M profiles ~1.5 s); LSB near-miss deltas name the missing axis |
 | `docs/kernels/NEXT-OP-*.md` | iteration handoff: pick + rationale + pre-registered gates; its verdict's `next` field seeds iteration N+1 |
 | `docs/kernels/PROBE-P6-MACNULL-WC3R.md` | design+results exemplar |
 | `docs/kernels/PROBE-P6-MACP2*.md` / `p6_macp2_verdict.json` | iteration-2 exemplar: family-split promotion, co-unit contamination law, gate-shape refinement |
