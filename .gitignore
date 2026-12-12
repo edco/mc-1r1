@@ -4,3 +4,4 @@ xtask/target/
 **/*.rs.bk
 *.bin
 __pycache__/
+*.json.cache
