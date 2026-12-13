@@ -53,22 +53,9 @@ historical archive):
 git -C mc-1r1 status --short && git -C mc-1r1 log --oneline -n 10
 git -C roland-plugout-reveng status --short && git -C roland-plugout-reveng log --oneline -n 8
 
-# 2. Mechanical hygiene checks + live lattice check (<1 s)
+# 2. Mechanical hygiene checks + 4-layer progress & live lattice dashboard (<1 s)
 cd mc-1r1 && make lint && python3 tools/refresh_corpus.py --check && python3 tools/validate_journal.py
-./target/x86_64-unknown-linux-gnu/release/dsp-profile-solver traces/joint_iter8.csv | tail -n 12
-
-# 3. Live rung-separated scoreboard (recomputed from fresh JSON, never inherited)
-python3 -c '
-import json
-ks = json.load(open("docs/kernels/kernel_stats.json"))
-sc = json.load(open("docs/kernels/softop_cohort.json"))
-print("isa_sha:", ks["isa_sha"], "| quarantine:", ks["quarantine"])
-print("word-level:", ks["totals_words"])
-print("insn-floor:", {k: ks["totals"].get(k) for k in ("exact","measured","inferred","raw")})
-print("softop totals:", sc["totals"])
-inf = [(k,v["soft"],v["segments"]) for k,v in sc["families"].items() if v["status"]=="inferred" and not v["quarantined"] and v["soft"]>0]
-print("top inferred:", sorted(inf, key=lambda x:-x[1])[:6])
-'
+python3 tools/progress_report.py
 ```
 
 Then read:

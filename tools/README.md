@@ -6,6 +6,7 @@
 - `probe_lib/` — Shared framework: `numfmt.py` (cross-locked `raw_encode`, bit-width-aware `decode_raw_imm`, `extract_slot_imms`), `journal.py` (`seeds()`, `load_journal`, `check_unique_ids`, `make_entry`), `construct.py` (disk-cached 64K `Vc` sweep).
 - `kernel_stats.py` — Per-segment instruction-floor & word-level decode tallies (cached by `isa_sha` + `stats_ver` + `quarantine`).
 - `softop_report.py` — Per-segment soft-op extraction & cohort report (separates `inferred` / `fitted` / `measured`).
+- `progress_report.py` — 4-layer progress dashboard (`make progress`: decode/emit surface, rung-separated semantics + lattice bits, semantic Rust, compiled DSP kernels).
 - `scan_bank_feeds.py` — Offline corpus scan of co-unit bank loads vs stores.
 - `run_agenda_bench.py` — Unified live agenda bench driver (idempotent ID-skip, `--limit` validation slice, pre-populated `store_map`, duplicate-ID guard).
 - `run_window.py` — Two-phase window runner (`prepare` with SHA-256 pre-registration barrier -> `execute`).

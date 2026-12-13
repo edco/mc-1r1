@@ -1,6 +1,6 @@
 HOST_TARGET := $(shell rustc -vV | awk '/^host:/ { print $$2 }')
 
-.PHONY: all package validate-dist test lint refresh-census promote-gate clean
+.PHONY: all package validate-dist test lint refresh-census promote-gate progress clean
 
 all: package
 
@@ -27,6 +27,9 @@ refresh-census:
 
 promote-gate:
 	python3 tools/promote_gate.py
+
+progress:
+	python3 tools/progress_report.py
 
 clean:
 	cargo clean
