@@ -63,3 +63,13 @@ Two compact orthogonal probes targeting the top remaining buckets in `docs/kerne
 1. **`register-out-of-range r8..r15` (~512 lines):** Probe `D >= 8` on `alu_a`, `alu_b`, and `transfer` to measure the exact silicon law (analogous to `sum8` / `mac_*h` `/2`) and model verified forms in `isa.json`.
 2. **Non-zero high bits on `cond` / `jmp` (~150+ lines, `word-diff slots`):** Probe whether the upper bits seen in vendor `cond`/`jmp` words (e.g. `0xcd00` vs `0x0d00`, `0x4092` vs `0x0092`) are architecturally free (`.free` mask in `isa.json`) or carry a semantic modifier.
 3. **Final checkpoint:** run `promote_gate.py`, `make refresh-census`, `make progress`, seed `NEXT-OP-7.md` (~100 lines max), and commit both repos.
+
+---
+
+## Results — Track 2 (P6-MACP10, 2026-12-14)
+
+Full verdict: `docs/kernels/p6_track2_verdict.json` (+ `docs/kernels/p6_track2_fit.json`, `p6_macp10_verdict.json`). Offline re-fit then ONE discriminating grid per family (cap honored):
+
+- **Silicon-confirmed laws:** `mac_p1p2c3r` `rD <- rD + rX*Y + imm32*Z` (32/32 EXACT, G-DET 16/16) and `mac_p1p2wp2c1` `rD <- -rX*Y + W + imm16*Z` (32/32 EXACT, G-DET 16/16) — evidence entries in `isa.json`, **status stays `inferred`**: the promote-gate partition law requires per-`(class, body_len)` probe runs (773 + 57 lines span body_len 3..8; the constructed programs certify their own shape only). Promotion is the NEXT-OP-7 seed. Zero gate weakening: the family-wide flip (792 partition violations) was REVERTED.
+- **Forks recorded (cap):** `mac_p1wc1` 46/48 — 2 co-unit staging-contamination rows (dest = K*C, staged Y term gone, rows move run-to-run); `mac_p1p2c2r` canonical rows all exact, f32-grid-imm renderings carry the 1..10 LSB leak tier + 1 repeat dest-instability; `mac_p1p2c1` every family shape refuted (hidden-plane term); `mac_p1p2wp2c3r` plane-atom law fit deferred (48 ref rows, 21/24 det); `mac_p1p2wp2c0y` carrier construction refuses (zero rows); `mac_p1c2r` unbenchable (zero rows).
+- **Grid-1 VOID recorded:** slot-index register addressing defect in the generator predictions (non-canonical templates); journal rows kept, grid-2 re-keyed `macp10b` predicts through `e["ops"]` with per-seed store keys.

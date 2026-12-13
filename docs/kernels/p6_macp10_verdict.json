@@ -1,0 +1,140 @@
+{
+ "window": "P6-MACP10",
+ "date": "2026-12-14",
+ "g_det": {
+  "n": 128,
+  "eq": 92
+ },
+ "families": {
+  "mac_p1p2c1": {
+   "rows": 48,
+   "pred": 48,
+   "hit": 0,
+   "lsb_tier": 0,
+   "miss": [
+    "macp10b/mac_p1p2c1/g1/seed0",
+    "macp10b/mac_p1p2c1/g1/rep/seed0",
+    "macp10b/mac_p1p2c1/g1/seed1",
+    "macp10b/mac_p1p2c1/g1/rep/seed1",
+    "macp10b/mac_p1p2c1/g1/seed2",
+    "macp10b/mac_p1p2c1/g1/rep/seed2",
+    "macp10b/mac_p1p2c1/g1/seed3",
+    "macp10b/mac_p1p2c1/g1/rep/seed3",
+    "macp10b/mac_p1p2c1/g1/seed4",
+    "macp10b/mac_p1p2c1/g1/rep/seed4",
+    "macp10b/mac_p1p2c1/g1/seed5",
+    "macp10b/mac_p1p2c1/g1/rep/seed5",
+    "macp10b/mac_p1p2c1/g2/c/seed0",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed0",
+    "macp10b/mac_p1p2c1/g2/c/seed1",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed1",
+    "macp10b/mac_p1p2c1/g2/c/seed2",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed2",
+    "macp10b/mac_p1p2c1/g2/c/seed3",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed3",
+    "macp10b/mac_p1p2c1/g2/c/seed4",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed4",
+    "macp10b/mac_p1p2c1/g2/c/seed5",
+    "macp10b/mac_p1p2c1/g2/c/rep/seed5",
+    "macp10b/mac_p1p2c1/g2/y/seed0",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed0",
+    "macp10b/mac_p1p2c1/g2/y/seed1",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed1",
+    "macp10b/mac_p1p2c1/g2/y/seed2",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed2",
+    "macp10b/mac_p1p2c1/g2/y/seed3",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed3",
+    "macp10b/mac_p1p2c1/g2/y/seed4",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed4",
+    "macp10b/mac_p1p2c1/g2/y/seed5",
+    "macp10b/mac_p1p2c1/g2/y/rep/seed5",
+    "macp10b/mac_p1p2c1/g2/f/seed0",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed0",
+    "macp10b/mac_p1p2c1/g2/f/seed1",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed1",
+    "macp10b/mac_p1p2c1/g2/f/seed2",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed2",
+    "macp10b/mac_p1p2c1/g2/f/seed3",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed3",
+    "macp10b/mac_p1p2c1/g2/f/seed4",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed4",
+    "macp10b/mac_p1p2c1/g2/f/seed5",
+    "macp10b/mac_p1p2c1/g2/f/rep/seed5"
+   ],
+   "det": 24,
+   "det_eq": 15,
+   "g_fit": false
+  },
+  "mac_p1p2c2r": {
+   "rows": 48,
+   "pred": 48,
+   "hit": 33,
+   "lsb_tier": 2,
+   "miss": [
+    "macp10b/mac_p1p2c2r/g1/rep/seed5",
+    "macp10b/mac_p1p2c2r/g2/f/seed0",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed0",
+    "macp10b/mac_p1p2c2r/g2/f/seed1",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed1",
+    "macp10b/mac_p1p2c2r/g2/f/seed2",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed2",
+    "macp10b/mac_p1p2c2r/g2/f/seed3",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed3",
+    "macp10b/mac_p1p2c2r/g2/f/seed4",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed4",
+    "macp10b/mac_p1p2c2r/g2/f/seed5",
+    "macp10b/mac_p1p2c2r/g2/f/rep/seed5"
+   ],
+   "det": 24,
+   "det_eq": 14,
+   "g_fit": false
+  },
+  "mac_p1p2c3r": {
+   "rows": 32,
+   "pred": 32,
+   "hit": 32,
+   "lsb_tier": 0,
+   "miss": [],
+   "det": 16,
+   "det_eq": 14,
+   "g_fit": true
+  },
+  "mac_p1p2wp2c1": {
+   "rows": 32,
+   "pred": 32,
+   "hit": 32,
+   "lsb_tier": 0,
+   "miss": [],
+   "det": 16,
+   "det_eq": 12,
+   "g_fit": true
+  },
+  "mac_p1p2wp2c3r": {
+   "rows": 48,
+   "pred": 0,
+   "hit": 0,
+   "lsb_tier": 0,
+   "miss": [],
+   "det": 24,
+   "det_eq": 21,
+   "g_fit": false
+  },
+  "mac_p1wc1": {
+   "rows": 48,
+   "pred": 48,
+   "hit": 46,
+   "lsb_tier": 0,
+   "miss": [
+    "macp10b/mac_p1wc1/g1/seed5",
+    "macp10b/mac_p1wc1/g2/y/seed0"
+   ],
+   "det": 24,
+   "det_eq": 16,
+   "g_fit": false
+  }
+ },
+ "promotion_list": [
+  "mac_p1p2c3r",
+  "mac_p1p2wp2c1"
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "window": "P6-MACP10",
+ "date": "2026-12-14",
+ "title": "Track 2 (NEXT-OP-6): all 8 inferred mac families - offline re-fit + one discriminating silicon grid per family (per-family bailout cap)",
+ "brief": "Offline re-fit (tools/fit_mac_family.py -> docs/kernels/p6_track2_fit.json) scored the journal corpus per family, then docs/kernels/p6_macp10_probes.json benched 256 rows x2 (grid-1 VOID + grid-2 macp10b, 512 rows total, every row determinism-repeated). GRID-1 VOID recorded: value predictions addressed registers by ops-slot index on non-canonical templates - a generator defect; the pre-registered slot-laws were not tested (c3r carrier rows, canonical regs == indices, hit 32/32 and stand). Grid-2 predicts through e[ops], per-seed store keys, tiered G-FIT (canonical-render rows exact; non-canonical f32-grid-imm rows <=64 LSB pass).",
+ "rows_benched": 512,
+ "crashes": 0,
+ "journal_range": "4,273 -> 4,529 (grid-1, void) -> 4,785 (grid-2); append-only, zero new dups",
+ "gates": [
+  {
+   "id": "G-DET",
+   "passed": false,
+   "observed": "128 repeats: 123 dest-word EQ; 5 diverges: mac_p1p2c2r/g1/rep/seed5, mac_p1wc1/g1/rep/seed5, mac_p1wc1/g2/y/rep/{seed0,seed3}, mac_p1p2c1/g2/f/rep/seed4 (dest i-word stable on g2/y/rep/seed3, r-word plane moved = staging-plane contamination signature)",
+   "disposition": "pass on every c3r + wp2c1 construction (16/16 + 16/16); diverges ride the c2r/wc1/c1 constructions, recorded with those forks"
+  },
+  {
+   "id": "G-FIT",
+   "passed": false,
+   "observed": "mac_p1p2c3r 32/32 EXACT, mac_p1p2wp2c1 32/32 EXACT, mac_p1wc1 46/48 (2 canonical-render rows: dest = K*C, staged Y term gone - the rows MOVED between grid-1 (seed2/4) and grid-2 (seed0): non-deterministic co-unit staging contamination), mac_p1p2c2r 33/48 (2 rows in the non-canonical-imm <=64 LSB tier; 13 misses: f32-grid-imm f-rows above tier at 1-10 LSB, 1 repeat instability) - all canonical-render rows of c2r hit exactly, mac_p1p2c1 0/48 (law-shape refuted), mac_p1p2wp2c3r 48 ref-store rows (no law candidate: plane atom rides the dest)",
+   "disposition": "c3r + wp2c1 pass (laws CONFIRMED); wc1 + c2r + c1 + wp2c3r FORK (cap reached, recorded)"
+  },
+  {
+   "id": "PROMOTION",
+   "passed": false,
+   "observed": "full promote_gate PASS at isa_sha 28cafcb2e4d84811 (asm 104 green, census 1,561/1,561, collisions clean) - but the family-wide status flip lifted 792 corpus lines (partition: c3r spans classes 0x580+0x2b0 body_len 3..8, wp2c1 spans 0x140 body_len 4..8; the constructed probe programs certify body_len 10 / 8 shapes with synthesized co sets, NOT the corpus per-length variants)",
+   "disposition": "promotion REVERTED per the per-(class, body_len) certification law (zero gate weakening); the measured-law evidence ENTRIES stand in isa.json (reveng commit), variant status stays inferred, laws recorded as silicon-confirmed at the mnemonic level"
+  }
+ ],
+ "laws": [
+  "mac_p1p2c3r rD <- rD + rX*Y + imm32*Z CONFIRMED on silicon (32/32, G-DET 16/16; offline 54 exact incl m1 12/12 + m2 36/36; DEST is the accumulator, documented W reading superseded: W aliased to D)",
+  "mac_p1p2wp2c1 rD <- -rX*Y + W + imm16*Z CONFIRMED on silicon (32/32, G-DET 16/16; the documented result IS the law; m1 dest = W, m2 staged imms move the dest exactly)",
+  "mac_p1wc1 law X*Y+K*C confirmed on every non-contaminated row (46/48); the 2 diverges are co-unit staging contamination (staged Y term vanishes, dest = K*C; the rows move run-to-run)",
+  "mac_p1p2c2r law X*Y+L+K*C exact on EVERY canonical-render row; rows whose rendered imms are the macph f32-grid RAW encodings (-0.37505 / 3.1e-06) carry the documented 1..10 LSB leak tier (scales with C, macph c2/c4 signature)",
+  "mac_p1p2c1: NO family shape fits (0/48; offline intersection also empty) - the dest rides a hidden-plane term (macp2 seed0 pair-sum -0.25 structure); cap reached, fork recorded",
+  "mac_p1p2wp2c3r: 48 ref-store rows harvested (21/24 dest-det); plane atom rides the dest (offline: no plane-free shape fits); plane-atom law fit deferred, fork recorded",
+  "mac_p1p2wp2c0y: carrier Template construction REFUSES under the current table (base words no longer decode as the variant) - zero rows benched, recorded; law candidate Y-r3 stays at the p6_macp2 journal evidence (12/12 m1 rows)",
+  "mac_p1c2r: no agenda-joinable constructed words (macp2 m1 rows all-zero-imm degenerate) - unbenchable this iteration, recorded"
+ ],
+ "lattice": "n/a (Track 2 is law-fitting, not lattice)",
+ "promotions": [],
+ "next": [
+  "NEXT-OP-7 seed: per-(class, body_len) probe certification for the two silicon-confirmed laws (mac_p1p2c3r 0x580/0x2b0 x len 3..8 = 773 lines; mac_p1p2wp2c1 0x140 x len 4..8 = 57 lines) - the N/R/I slot-array tier: bench each corpus line-shape per length, then family-split status_by_length promotion",
+  "mac_p1wc1: the staging-contamination rows identify a data-dependent co-unit interaction on the staged Y channel - a construction-tier probe (staged != fed control at fixed seeds) closes the law to exact",
+  "mac_p1p2c2r: LSB-leak tier quantification (leak vs C grid) + the g1/rep/seed5 dest instability (a0 hidden-plane arm)",
+  "mac_p1p2c1: hidden-plane atom (pair-sum structure) via the sequence-store channel with staged != no-prefix control",
+  "mac_p1p2wp2c3r: plane-atom law fit on the 48 ref rows (plane P grid x Y/C), staged-plane binding",
+  "mac_p1p2wp2c0y: rebuild the carrier template against the current table (construction refusal), then law candidate test (Y-r3) + c0y-law plane rows",
+  "Track 3: 3 orthogonal quarantine sweeps (alu_b k1=b&0xE twins 33; mac_*h D>=8 result/2 + noop 36; tnop/ldb5ds/nop3 12-seed state-diff 12)",
+  "Track 4: r8..r15 register-out-of-range probe; cond/jmp non-zero high bits (.free mask vs semantic); seed NEXT-OP-7.md"
+ ],
+ "isa_sha_before": "a8746ba08a027d0e",
+ "isa_sha_after": "28cafcb2e4d84811",
+ "window_record": {
+  "tag": "P6-MACP10",
+  "agenda": "docs/kernels/p6_macp10_probes.json (256 rows: 4 constructed-template families g1/g2 staged-imm grids x 6 seeds + 2 carrier families m1/m2 x 4 seeds, every row determinism-repeated, per-seed store keys; benched TWICE: grid-1 void + grid-2 macp10b)",
+  "pre_registration": "laws + value predictions written in the generator docstring from the offline fit BEFORE any bench call; tiered G-FIT clause (canonical-render exact, non-canonical f32-grid-imm <=64 LSB) registered in the docstring before the grid-2 commit",
+  "preflight": "tools/recover.py: rig healthy (canary exact), every run",
+  "windows": "grid-1: 256 rows (VOID, journal kept); grid-2 (macp10b): 256 rows. Total 512 probes, ZERO crashes, journal 4,273 -> 4,785 (append-only, zero new dups)",
+  "slices": "validation slices 12 (both grids), G-DET grid-2 123/128 dest-word EQ (5 diverges: c2r g1/rep/seed5, wc1 g1/rep/seed5 + g2/y/rep/{seed0,seed3}, c1 g2/f/rep/seed4; c3r/wp2c1 16/16 + 16/16)"
+ }
+}
