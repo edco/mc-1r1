@@ -314,3 +314,24 @@ Consequences for every future iteration:
   `make promote-gate` (~25–30 s full protocol, zero weakening),
   `tools/run_window.py` (`prepare` pre-registration barrier -> `execute`),
   `tools/render_window_docs.py` (verdict JSON -> append-only doc addenda).
+
+## Standing lessons (2026-12-13, silicon class-ROM header law)
+
+- **Closed-form silicon class-ROM header law (`reveng 894b1c9`, verified
+  168/168 live classes on DSP4):** `bits 15..8` (`hi8 = cls >> 3`) enumerate
+  `{M, A, B, C, T}` multisets for `k = 1..5` in lexicographical order under
+  `(#M + #A) <= 2` or `(#M + #A == 3 and #C >= 1)` (with an 8-slot gap
+  `0x640..0x678` before `{B,C,T}^5` at `0x680`); `bits 7..6` append
+  `+0/+1/+2/+3` extra `T` units on `k = 5` (`cls >= 0x400`) and are ignored
+  below `0x400`; `bit 5` is ignored on silicon; `bits 4..0` are the 5-bit
+  instruction word length (`0x001F` = 1-word barrier).
+- **Probe construction no longer needs to hunt `isa.json` for host classes:**
+  `isa.synthesize_class(units)` / `isa.synthesize_layout(cls)` /
+  `asm.Assembler(synthesize=True)` synthesize any valid hardware ROM class
+  automatically (and `Assembler(synthesize_only=True)` bypasses
+  `isa.json["classes"]` completely).
+- **Class promotion scope:** all 260 live classes in `isa.json` already have
+  silicon-verified unit prefixes (`reveng 7a88547`); promoting an `inferred`
+  class to `measured` now only requires per-`body_length` `N`/`R`/`I`
+  slot-array verification. `promote_gate.py` enforces **0** partition
+  violations (re-baselined at `7a88547`).

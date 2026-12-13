@@ -82,7 +82,8 @@ approving the batch or seeding the next one:
      `tools/validate_journal.py`.
    - If the worker promoted any variant/class in `isa.json`, verify
      `python3 tools/promote_gate.py --dry-outputs` passes (~25 s: asm pytest,
-     `make test`, `roundtrip_census` 1,561/1,561, `partition`, `collisions`)
+     `make test`, `roundtrip_census` 1,561/1,561, `partition` with **0**
+     violations since the `7a88547` re-baseline, `collisions`)
      and golden zero-diff was checked at **64 samples** (not 256).
 3. **Pre-Registration vs. Adjudication (Anti-Goalpost-Moving):**
    - Read the pre-registered acceptance/fork criteria in the generator

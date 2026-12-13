@@ -22,8 +22,16 @@ sys.path.insert(0, os.path.join(RPR, "asm"))
   - `report_dict["statuses"]`: list of per-instruction floor statuses
   - `report_dict["unit_statuses"]`: dict of per-decoded-unit statuses (word-level view)
 - **`disasm.assembles_to(table, text, words, free, pin=None, slots=None)`** -> `bool`
-- **`asm.Assembler(table, allow_inferred=True, multiset=False).assemble(src)`** -> `Result(ok, words, errors, rejected)`
-- **`layout`**: `prefix_length(layout_str)`, `letters_for(layout_str, body_len)`, `array_positions(layout_str, body_len)`
+- **`asm.Assembler(table, allow_inferred=True, multiset=False, synthesize=True, synthesize_only=False).assemble(src)`** -> `Result(ok, words, errors, rejected)`
+  - `synthesize=True` (default): falls back to the silicon-verified hardware ROM when no `isa.json` class holds the requested units (including unseen classes like `0x4e6 MATTTTTT`, `0x726 TTTTTTTT`).
+  - `synthesize_only=True`: bypasses `isa.json["classes"]` and always emits canonical hardware ROM headers directly.
+- **Closed-form class-ROM synthesizer (`isa.py`, verified 168/168 on silicon):**
+  - `isa.class_allowed(units)` -> `bool` (`(#M+#A)<=2 or (#M+#A==3 and #C>=1)`)
+  - `isa.synthesize_class(units)` -> canonical `cls` int or `None`
+  - `isa.synthesize_layout(cls)` -> canonical unit prefix (`M/A/B/C/T`) or `None` (masks bit 5)
+  - `isa.synthesize_header(units, total_length)` -> 16-bit header word or `None`
+  - `isa.synthesized_class_def(cls)` -> synthesized `ClassDef` or `None`
+- **`layout`**: `prefix_length(layout_str)`, `letters_for(table, cls, body_len, class_def=None)`, `array_positions(letters, prefix)`
 - **`codec.decode(form, words)`** -> `(variant, fields)` or `(None, None)`
 
 ## Number Format & Immediate Convention (Non-Negotiable)
