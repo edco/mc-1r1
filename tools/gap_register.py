@@ -17,8 +17,10 @@ Output: docs/kernels/isa_gaps.json (machine) and docs/kernels/ISA-GAPS.md
 (the human ledger; regenerate, never hand-edit).
 """
 import collections
+import hashlib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +49,9 @@ PROBES = {
 
 
 def main():
-    isa_data = json.load(open(os.path.join(RPR, "asm", "isa.json")))
+    isa_raw = open(os.path.join(RPR, "asm", "isa.json"), "rb").read()
+    isa_sha = hashlib.sha256(isa_raw).hexdigest()[:16]
+    isa_data = json.loads(isa_raw)
     quar = collections.defaultdict(list)
     for f in isa_data["instructions"]:
         for v in f.get("variants", []):
@@ -88,7 +92,8 @@ def main():
                            for k, v in sorted(d["reasons"].items(),
                                               key=lambda kv: -kv[1]["count"])}}
 
-    reg = {"quarantined_variants": {k: v for k, v in quar.items()},
+    reg = {"isa_sha": isa_sha,
+           "quarantined_variants": {k: v for k, v in quar.items()},
            "unmodeled_word_space_evidence_grammar": gaps_words,
            "raw_tail_evidence_grammar": tail}
     json.dump(reg, open(OUT_JSON, "w"), indent=1)
@@ -116,7 +121,25 @@ def main():
     for k, n in tail.get("causes", {}).items():
         md.append("- %d — %s" % (n, k))
     md.append("")
-    open(OUT_MD, "w").write("\n".join(md))
+    # Preserve append-only dated dispositions/corrections in ISA-GAPS.md:
+    # split at explicit marker or first dated `## 202X-` section so
+    # regenerating the tables NEVER clobbers the append-only log.
+    marker = "<!-- APPEND-ONLY LOG BELOW (preserved by tools/gap_register.py) -->"
+    preserved = ""
+    if os.path.exists(OUT_MD):
+        existing = open(OUT_MD).read()
+        if marker in existing:
+            preserved = existing[existing.index(marker):]
+        else:
+            m = re.search(r"^## 202\d-", existing, re.M)
+            if m:
+                preserved = marker + "\n\n" + existing[m.start():]
+    header_md = "\n".join(md)
+    if preserved:
+        full_md = header_md.rstrip() + "\n\n" + preserved.lstrip()
+    else:
+        full_md = header_md.rstrip() + "\n\n" + marker + "\n"
+    open(OUT_MD, "w").write(full_md)
     print("quarantined:", sum(len(v) for v in quar.values()),
           "| word gaps:",
           {k: v["unmodeled_words"] for k, v in gaps_words.items()})

@@ -1346,3 +1346,44 @@ gates first, one bench window after).
   (1,575 golden replays), golden zero-diff at the canonical 64
   samples (the 256-sample regen diff is the canonical-parameter
   lesson: read the committed row count, never assume NSAMPLES).
+
+
+## 28. PROCESS-REVIEW-1 correction & toolset acceleration (2026-12-13)
+
+Append-only dated correction to §20 (`dmap`) and §27 (`mac_p1p2c0y`), plus
+process/toolset acceleration (`docs/PROCESS-REVIEW-1.md`, zero journal
+mutations, zero weakened gates):
+
+- **M1 correction (§27 `mac_p1p2c0y`):** The `measured` status **stands** on
+  stronger evidence, but the law wording and sequence-store attribution are
+  corrected. `tools/gen_probe_macp2.py:_imm_val` (and `fit_c0y_law.py:101`)
+  decoded `#raw.a010@0:16` without MSB-aligning by `<< (32 - width)`, yielding
+  `9.54e-6` instead of `raw_value(0xA010 << 16) = -2^-8 = -0.00390625`.
+  Decoding `(Y, W)` directly from each row's slot-array bytes at `disasm`'s
+  `@(offset:width)` selector fits **336 / 337** `mac_p1p2c0y` journal rows
+  across `a0/a1/a2/b1/b2/b4/c1/c3/j0-j4/k/q/x` to **`rD = rX*Y + Z + W`**
+  (`Z = -r2`, sole miss = non-reproducing `j1/p7` glitch), **including 24/24
+  `a1` `W`-sweep rows across 6 distinct `W` values** (`@0:16`, `@1:16`,
+  `@2:16`, `@0:32`, `@4:16`, `@8:16`). There is no `-2^-8` silicon offset
+  atom, and the sequence-store prefix (`st r3,[0012]@2`) did not feed `c0y`'s
+  dest (`j3/b` no-prefix == `j3/a` == `j1/p10` == `0xC7010000`).
+  `roland-plugout-reveng/asm/isa.json`, `ISA-GAPS.md`, `NEXT-OP-6.md`, and
+  `OPCODE-TO-EVIDENCE-PLAYBOOK.md` carry the dated correction.
+- **M2 correction (§20 `dmap`):** `tools/gen_probe_macph.py:379` had a 1-char
+  self-comparison typo (`regs[i][0] != regs[i][0]`), forcing `dmap = {}`. The
+  §20 claim ("D-field dmap is EMPTY on all 11 constructed variants => b7 D==X
+  alias unavailable") is retracted: with the typo fixed, `mac_p1p2wp2c3r`,
+  `mac_p1p2c0y`, `mac_p1p2c2`, and `mac_p1p2wp2c3` all have a complete 4-bit
+  D-field map `{0:(1,12), 1:(1,13), 2:(1,14), 3:(1,15)}`.
+- **Toolset acceleration (P1–P9):** Cached `program_insns()` (default
+  `NSAMPLES=64`), parallelized `roundtrip_census.py` (256.12 s -> 7.34 s),
+  worker-init `Table.load()` + git-backed baseline in partition/collisions,
+  full `tools/promote_gate.py` orchestrator (**24.87 s** vs ~362 s),
+  parallelized + vector-ordered `dsp-profile-solver` (standard 1.96 s ->
+  17.5 ms, exhaustive 11.47 s -> 59.3 ms), extracted `tools/probe_lib/`
+  (cross-locked `raw_encode`, fixed `decode_raw_imm` / `extract_slot_imms`,
+  cached 64K `Construct` sweep 11.33 s -> 0.14 s), fixed `kernel_stats.py`
+  `--quarantine` cache collision and `gap_register.py` append-only log
+  preservation, added `refresh_corpus.py`, `validate_journal.py`,
+  `render_window_docs.py`, `run_window.py`, `py_tool_lint.py`, and
+  `test_probe_lib.py` (`make lint` + `make test` green).

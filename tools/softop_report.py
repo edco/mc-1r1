@@ -175,6 +175,12 @@ def main():
            for mn, f in sorted(family.items(),
                                key=lambda kv: -kv[1]["soft"])}
 
+    inferred_ops = sum(f["soft"] for f in family.values()
+                       if not f["quarantined"] and f["status"] == "inferred")
+    fitted_ops = sum(f["soft"] for f in family.values()
+                     if not f["quarantined"] and f["status"] == "fitted")
+    measured_ops = sum(f["soft"] for f in family.values()
+                       if not f["quarantined"] and f["status"] == "measured")
     doc = {"isa_sha": isa_hash, "quarantine": a.quarantine,
            "n_segments": len(rows),
            "totals": {
@@ -183,6 +189,9 @@ def main():
                "soft_ops_targetable": sum(
                    f["soft"] for f in family.values()
                    if not f["quarantined"]),
+               "soft_ops_inferred": inferred_ops,
+               "soft_ops_fitted": fitted_ops,
+               "soft_ops_measured": measured_ops,
                "soft_ops_quarantined": sum(
                    f["soft"] for f in family.values() if f["quarantined"]),
                "raw_lines": sum(r["raw_lines"] for r in rows)},
@@ -192,8 +201,9 @@ def main():
     tot = doc["totals"]
     print("segments:", len(rows), "| units:", tot["ops"],
           "| soft ops:", tot["soft_ops"],
-          "(targetable", tot["soft_ops_targetable"],
-          "quarantined", tot["soft_ops_quarantined"], ")",
+          "(inferred %d / fitted %d / measured %d; quarantined %d)"
+          % (tot["soft_ops_inferred"], tot["soft_ops_fitted"],
+             tot["soft_ops_measured"], tot["soft_ops_quarantined"]),
           "| raw lines:", tot["raw_lines"])
     print("\nfamily                       form            floor      soft  segs  sole-cohort")
     seen_form = set()

@@ -137,6 +137,7 @@ import isa                                    # noqa: E402
 import disasm                                 # noqa: E402
 from layout import prefix_length, letters_for, array_positions   # noqa: E402
 from probe_g9_5 import raw_value              # noqa: E402
+from probe_lib.construct import cached_vc_sweep  # noqa: E402
 from gen_probe_macp2 import (f32, raw_encode, unit_regs,
                              _rendered_vals, screen, IMM_Y, IMM_C, NSEED)
 
@@ -267,15 +268,19 @@ class Construct:
         self.clobbers = set()
         for k in range(1, self.n - self.array0):
             self.base[self.array0 + k] = 0x0010 + k
-        Vc = []
-        for nv in range(0x10000):
-            if nv in (0x0A02, 0xFF71, 0x8F60):
-                continue
-            t = list(self.base)
-            t[self.array0] = nv
-            d = self._try(t)
-            if d is not None and self._constructed(d):
-                Vc.append(nv)
+        def _sweep_vc():
+            out = []
+            for nv in range(0x10000):
+                if nv in (0x0A02, 0xFF71, 0x8F60):
+                    continue
+                t = list(self.base)
+                t[self.array0] = nv
+                d = self._try(t)
+                if d is not None and self._constructed(d):
+                    out.append(nv)
+            return out
+
+        Vc = cached_vc_sweep(variant, self.base, self.array0, _sweep_vc)
         if not Vc:
             raise SystemExit(
                 "%s: NO N word renders the target structure with a fully "
@@ -376,7 +381,7 @@ class Construct:
                 if len(regs) != len(regs0):
                     continue
                 ch = [(i, regs0[i][0] ^ regs[i][0])
-                      for i in range(len(regs)) if regs[i][0] != regs[i][0]]
+                      for i in range(len(regs)) if regs0[i][0] != regs[i][0]]
                 if not (len(ch) == 1 and ch[0][0] == 0 and ch[0][1]
                         and ch[0][1] & (ch[0][1] - 1) == 0):
                     continue

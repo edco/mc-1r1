@@ -1,3 +1,5 @@
+> **STATUS: HISTORICAL / SUPERSEDED (2026-12-13).** Landed in `dsp-model/src/bin/dsp-profile-solver.rs` (commit `9f6d6cf`). Kept for historical reference only.
+
 This zero-dependency `src/main.rs` wraps the multi-opcode solver, supports `--standard` (default) and `--exhaustive` sweeps, filters recommended probes by opcode if needed, and writes the next batch of hardware probes to a CSV file ready for your test harness.
 
 ### `src/main.rs`

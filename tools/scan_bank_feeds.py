@@ -23,6 +23,7 @@ Usage: python3 tools/scan_bank_feeds.py [--jobs N]
 """
 import collections
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -84,13 +85,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--quarantine", choices=("on", "off"), default="off")
-    a = ap.parse_args()
+    args = ap.parse_args()
     progs = json.load(open(os.path.join(ROOT, "dsp-model", "kernels",
                                         "programs.json")))
     seg_ids = [p["id"] for p in progs]
     with concurrent.futures.ProcessPoolExecutor(
-            max_workers=max(1, a.jobs), initializer=_init,
-            initargs=(a.quarantine,)) as ex:
+            max_workers=max(1, args.jobs), initializer=_init,
+            initargs=(args.quarantine,)) as ex:
         all_events = list(ex.map(_scan, seg_ids))
 
     seg_of = {s: ev for s, ev in zip(seg_ids, all_events)}
@@ -125,7 +126,12 @@ def main():
     if os.path.exists(cpath):
         fam = json.load(open(cpath)).get("families", {})
 
-    out = {"note": "kernel-level test of the coefficient-bank "
+    isa_sha = hashlib.sha256(
+        open(os.path.join(RPR, "asm", "isa.json"), "rb").read()
+    ).hexdigest()[:16]
+    out = {"isa_sha": isa_sha,
+           "quarantine": args.quarantine,
+           "note": "kernel-level test of the coefficient-bank "
          "hypothesis (P1 store-to-cell; P2 feed/status correlation)",
            "feeds": {m: {"segs": len(v["segs"]),
                          "cells": sorted("%s@%d" % c for c in v["cells"]),

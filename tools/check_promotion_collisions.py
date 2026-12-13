@@ -35,16 +35,26 @@ sys.path.insert(0, HERE)
 import isa                                  # noqa: E402
 from layout import prefix_length            # noqa: E402
 from gen_prog_golden import program_insns   # noqa: E402
+from check_promotion_partition import ensure_baseline  # noqa: E402
 
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 BASELINE = "/tmp/opencode/g95/isa-baseline.json"
+_COLL_W = {}
+
+
+def _init_coll_worker(base_path):
+    import disasm
+    from check_promotion_partition import parse_listing
+    _COLL_W["t0"] = isa.Table.load(base_path)
+    _COLL_W["disasm"] = disasm
+    _COLL_W["parse_listing"] = parse_listing
 
 
 def collect_words(seg):
     """baseline decode: class -> list of full word lists (decoded insns)"""
-    t0 = isa.Table.load(BASELINE)
-    import disasm
-    from check_promotion_partition import parse_listing
+    t0 = _COLL_W["t0"]
+    disasm = _COLL_W["disasm"]
+    parse_listing = _COLL_W["parse_listing"]
     try:
         ins_list = program_insns(seg)
     except StopIteration:
@@ -65,7 +75,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 1))
     args = ap.parse_args()
 
-    t0 = isa.Table.load(BASELINE)
+    base_path = ensure_baseline(BASELINE)
+    t0 = isa.Table.load(base_path)
     t1 = isa.Table.load()
     promo = {c: d for c, d in t1.classes.items() if d.pattern is not None}
     base = {c: d for c, d in t0.classes.items()}
@@ -82,8 +93,9 @@ def main():
     print("candidate base classes with promoted multiset partners:", len(pairs))
 
     segs = [p["id"] for p in json.load(open(PROGRAMS))]
-    with mp.Pool(args.jobs) as pool:
-        per_seg = pool.map(collect_words, segs, chunksize=4)
+    with mp.Pool(args.jobs, initializer=_init_coll_worker,
+                 initargs=(base_path,)) as pool:
+        per_seg = pool.map(collect_words, segs, chunksize=8)
 
     counts = Counter()                     # (promoted, base) -> matching insns
     examples = {}

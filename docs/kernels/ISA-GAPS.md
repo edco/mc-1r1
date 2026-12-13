@@ -159,6 +159,8 @@ may be closed by declaring words inert.
 - 1 — decode: class 0x1e0 cannot hold 6 body words
 - 1 — assemble-error: no class in the table holds these units (AACTT)
 
+<!-- APPEND-ONLY LOG BELOW (preserved by tools/gap_register.py) -->
+
 ## 2026-12-12 P6-MACP2 disposition (mac family)
 
 - `mac_p1wc2r`, `mac_p1wc3r`: **promoted inferred→MEASURED**
@@ -500,3 +502,35 @@ becomes established by exhaustion, not by declaration.
   in pure products (adder bypass). Both probe banks now carry
   pure-product tie splitters (1.5 LSB odd / 2.5 LSB even, 2^-19 x
   3*2^18/2^32); the closed-loop identification tests pin them.
+
+
+## Addendum 2026-12-13 (PROCESS-REVIEW-1 correction) — `mac_p1p2c0y` `#raw.` shift bug (M1) + `dmap` self-comparison typo (M2)
+
+1. **`mac_p1p2c0y` law & sequence-store attribution corrected (M1):**
+   The P6-MACP8 `mac_p1p2c0y` `measured` status **stands** on stronger evidence
+   than before, but its law description and causal narrative are corrected:
+   - `tools/gen_probe_macp2.py:_imm_val` (and `tools/fit_c0y_law.py:101`) decoded
+     `#raw.a010@0:16` without MSB-aligning by `<< (32 - width)`, yielding
+     `9.54e-6` instead of `raw_value(0xA010 << 16) = -2^-8 = -0.00390625`.
+   - Decoding `(Y, W)` directly from each row's slot-array bytes at `disasm`'s
+     `@(offset:width)` selector fits **336 / 337** `mac_p1p2c0y` journal rows
+     across `a0/a1/a2/b1/b2/b4/c1/c3/j0-j4/k/q/x` to `dest = r1*Y - r2 + W`
+     (sole miss = non-reproducing `j1/p7` glitch row), **including 24/24 `a1`
+     `W`-sweep rows across 6 distinct `W` values** (`#0.06641@1:16`,
+     `#raw.a010@0:16`, `#0.00026@2:16`, `#raw.a0300011@0:32`,
+     `#0.000275@4:16`, `#0.00031@8:16`).
+   - There is NO additive `-2^-8` silicon offset atom (it is literally the `W`
+     immediate `#raw.a010@0:16`), `Z = -r2` is a rendered register (not a fed
+     writeback cell), and the sequence-store channel (`st r3,[0012]@2`) did NOT
+     feed `c0y`'s dest (`j3/b` no-prefix == `j3/a` == `j1/p10` == `0xC7010000`).
+     Sequence-store prefixing remains a verified bank-cell writer (`r6` echo
+     11/11), scoped only to families that demonstrably consume a fed cell.
+2. **`dmap` empty claim retracted (M2):**
+   `tools/gen_probe_macph.py:379` had a 1-character self-comparison typo
+   (`regs[i][0] != regs[i][0]` instead of `regs0[i][0] != regs[i][0]`), forcing
+   `dmap = {}` on all variants. The 2026-12-12 P6-MACPH note ("D-field dmap
+   empty on all 11 constructible variants => D==X alias probe unavailable") is
+   retracted: with the typo fixed, `mac_p1p2wp2c3r`, `mac_p1p2c0y`,
+   `mac_p1p2c2`, and `mac_p1p2wp2c3` all have a complete 4-bit D-field map
+   `{0:(1,12), 1:(1,13), 2:(1,14), 3:(1,15)}` (word 1 bits 12..15). Repointing
+   `D` off rendered operands can also break the `seedD` alias.

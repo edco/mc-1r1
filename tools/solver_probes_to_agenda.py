@@ -19,6 +19,7 @@ Agenda entries follow the b4 preload convention: canon_regs[1] <-
 op0 value, canon_regs[2] <- op2 value, D <- 7.0. Analysis reuses the
 bridge's law_two machinery unchanged.
 """
+import argparse
 import json
 import os
 import struct
@@ -28,7 +29,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_probe_macph as g
 import isa
 from probe_g9_5 import raw_value
+from probe_lib.journal import JOURNAL_PATH, load_agendas, load_journal
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VARIANT = "mac_p1p2wp2c3r"
 
 
@@ -49,10 +52,30 @@ def parse_solver_csv(path):
     return probes
 
 
+def _benched_signatures():
+    """Return set of (tuple(words), tuple(regs)) already benched in probe_journal.jsonl."""
+    done = load_journal(JOURNAL_PATH, status="done")
+    agendas = load_agendas([os.path.join(ROOT, "docs", "kernels", "p6_*_probes.json")])
+    sigs = set()
+    for rid, rec in done.items():
+        e = agendas.get(rid)
+        if not e or "words" not in e:
+            continue
+        regs = e.get("regs") or rec.get("seed")
+        if regs:
+            sigs.add((tuple(e["words"]), tuple(float(x) for x in regs)))
+    return sigs
+
+
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else "traces/next_probes_joint.csv"
-    out = (sys.argv[2] if len(sys.argv) > 2
-           else "docs/kernels/p6_macph_solver_probes.json")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src", nargs="?", default="traces/next_probes_joint.csv")
+    ap.add_argument("out", nargs="?", default="docs/kernels/p6_macph_solver_probes.json")
+    ap.add_argument("--include-done", action="store_true",
+                    help="do not skip probes whose (words, regs) are already benched")
+    a = ap.parse_args()
+    src, out = a.src, a.out
+    benched = set() if a.include_done else _benched_signatures()
     table = isa.Table.load(quarantine="off")
     tpls, fails = g.templates(table, want=[VARIANT])
     if VARIANT not in tpls:
@@ -100,6 +123,11 @@ def main():
         if e["D"] not in operand_regs:
             pre[e["D"]] = 7.0
         e["regs"] = pre
+        sig = (tuple(words), tuple(float(x) for x in pre))
+        if sig in benched:
+            report.append((name, "SKIPPED: (words, regs) already benched in journal"))
+            continue
+        benched.add(sig)
         rendered = (vY == e["imms"][0], vC == e["imms"][1])
         poked = (poke(v5) == v5, poke(vh) == vh)
         e["solver_probe"] = {"name": name, "why": why,

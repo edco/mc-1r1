@@ -33,6 +33,25 @@ PROGRAMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "dsp-model", "kernels", "programs.json")
 
 
+_SDRAM_SW = None
+_PROGS_BY_ID = None
+
+
+def _load_sdram_and_progs():
+    global _SDRAM_SW, _PROGS_BY_ID
+    if _SDRAM_SW is None:
+        raw = open(SDRAM, "rb").read()
+        IMG = 0x20
+        n4 = (len(raw) - IMG) & ~3
+        sw = array.array("H")
+        sw.frombytes(raw[IMG:IMG + n4])
+        sw[0::2], sw[1::2] = sw[1::2], sw[0::2]
+        _SDRAM_SW = sw
+    if _PROGS_BY_ID is None:
+        _PROGS_BY_ID = {p["id"]: p for p in json.load(open(PROGRAMS))}
+    return _SDRAM_SW, _PROGS_BY_ID
+
+
 def program_insns(seg_id):
     """the instruction stream of loader segment SEG_<seg_id> (ProgListEnt):
     header word & 0x1F = instruction length; stop at a length-0 header
@@ -41,19 +60,19 @@ def program_insns(seg_id):
     a segment's end into adjacent program RAM (span-walk) is probe-bound
     (G8.3). The retired 301-window KPROG_NNN numbering indexed this list
     by position and is superseded (2026-12-09 re-index)."""
-    raw = open(SDRAM, "rb").read()
-    IMG, VMA = 0x20, 0x61000000
-    n4 = (len(raw) - IMG) & ~3
-    sw = array.array("H", bytes(b for k in range(IMG, IMG+n4, 4) for b in (raw[k+2:k+4] + raw[k:k+2])))
-    progs = json.load(open(PROGRAMS))
-    p = next(p for p in progs if p["id"] == seg_id)
-    hw = list(sw[(p["start"]-VMA)//2 : (p["start"]-VMA)//2 + p["words"]])
+    VMA = 0x61000000
+    sw, progs = _load_sdram_and_progs()
+    p = progs.get(seg_id)
+    if p is None:
+        raise StopIteration(seg_id)
+    start_hw = (p["start"] - VMA) // 2
+    hw = sw[start_hw:start_hw + p["words"]].tolist()
     ins, i = [], 0
     while i < len(hw):
         n = hw[i] & 0x1F
         if n == 0 or i + n > len(hw):
             break
-        ins.append(hw[i:i+n])
+        ins.append(hw[i:i + n])
         i += n
     return ins
 
@@ -120,4 +139,6 @@ def main(seg, outdir, nsamp):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 256)
+    # Canonical committed goldens (dsp-model/golden/seg*.csv) use 64 samples
+    # (66 lines = header + seed row t=-1 + 64 sample rows t=0..63).
+    main(int(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 64)

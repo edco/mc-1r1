@@ -31,48 +31,18 @@ dest = the device RAW word verbatim.
 import argparse
 import json
 import os
-import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from probe_g9_5 import raw_value                      # noqa: E402
-from gen_probe_macp2 import f32                       # noqa: E402
-import isa                                            # noqa: E402
-
-ISA = isa.Table.load(quarantine="off")
+from probe_lib.numfmt import f32 as f3, raw_encode_clamped as raw  # noqa: E402
+from probe_lib.journal import load_agendas            # noqa: E402
 
 JOURNAL = os.path.join(ROOT, "docs", "kernels", "probe_journal.jsonl")
 AGENDAS = [os.path.join(ROOT, "docs", "kernels", "p6_macph*_probes.json"),
            os.path.join(ROOT, "docs", "kernels", "p6_macnull_*probes.json")]
-
-
-def raw(v):
-    """CANONICAL ISA number-format word for a value (the VERIFIED word
-    domain: the device sees the canonical word of a poked value; IEEE
-    bit patterns match ZERO profiles - journal_to_vectors' finding).
-    Saturating probes clamp into range (the word is saturated)."""
-    try:
-        return ISA.raw_encode(v)
-    except ValueError:
-        return ISA.raw_encode(min(abs(v), 511.999) * (1 if v >= 0 else -1))
-
-
-def load_agendas(patterns):
-    import glob
-    out = {}
-    for pat in patterns:
-        for path in glob.glob(pat):
-            d = json.load(open(path))
-            probes = d if isinstance(d, list) else list(d.values())
-            for p in probes:
-                out[p["id"]] = p
-    return out
-
-
-def f3(v):
-    return struct.unpack("<f", struct.pack("<f", float(v)))[0]
 
 
 def macph_row(m, rec):

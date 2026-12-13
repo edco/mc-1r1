@@ -1,4 +1,6 @@
 {
+ "isa_sha": "2594ac47e29f2612",
+ "quarantine": "off",
  "note": "kernel-level test of the coefficient-bank hypothesis (P1 store-to-cell; P2 feed/status correlation)",
  "feeds": {
   "absadd": {
@@ -15798,7 +15800,7 @@
    "store_to_cell_segs": 114,
    "store_before_use_segs": 19,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2c1": {
    "segs": 179,

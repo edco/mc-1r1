@@ -866,13 +866,73 @@ pub fn solve_mode(
         .collect();
 
     // Pass 1: Joint bit-exact filter across every vector of every opcode.
-    let mut exact_matches = Vec::new();
-    for &profile in &profiles {
-        let alu = DspAlu::new(profile);
-        if vectors.iter().all(|v| word_eq(v.eval(&alu), v.expected_dest, bit_exact)) {
-            exact_matches.push(profile);
+    // Reorder vectors by descending rejection rate on a small deterministic
+    // pilot sample (commutative under `all`, so survivors are identical) and
+    // shard across host threads via `std::thread::scope` (zero dependencies).
+    let ordered_vecs: Vec<ObservedVector> = if vectors.len() > 4 && profiles.len() >= 256 {
+        let step = (profiles.len() / 256).max(1);
+        let mut rejects = vec![0usize; vectors.len()];
+        for &p in profiles.iter().step_by(step).take(256) {
+            let alu = DspAlu::new(p);
+            for (i, v) in vectors.iter().enumerate() {
+                if !word_eq(v.eval(&alu), v.expected_dest, bit_exact) {
+                    rejects[i] += 1;
+                }
+            }
         }
-    }
+        let mut idx: Vec<usize> = (0..vectors.len()).collect();
+        idx.sort_by(|&a, &b| rejects[b].cmp(&rejects[a]).then(a.cmp(&b)));
+        idx.into_iter().map(|i| vectors[i]).collect()
+    } else {
+        vectors.to_vec()
+    };
+
+    let n_threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(profiles.len().max(1));
+
+    let exact_matches: Vec<SiliconProfile> = if n_threads <= 1 || profiles.len() < 4096 {
+        let mut matches = Vec::new();
+        for &profile in &profiles {
+            let alu = DspAlu::new(profile);
+            if ordered_vecs
+                .iter()
+                .all(|v| word_eq(v.eval(&alu), v.expected_dest, bit_exact))
+            {
+                matches.push(profile);
+            }
+        }
+        matches
+    } else {
+        let chunk_sz = profiles.len().div_ceil(n_threads);
+        std::thread::scope(|s| {
+            let handles: Vec<_> = profiles
+                .chunks(chunk_sz)
+                .map(|chunk| {
+                    let vecs = &ordered_vecs;
+                    s.spawn(move || {
+                        let mut local = Vec::new();
+                        for &profile in chunk {
+                            let alu = DspAlu::new(profile);
+                            if vecs
+                                .iter()
+                                .all(|v| word_eq(v.eval(&alu), v.expected_dest, bit_exact))
+                            {
+                                local.push(profile);
+                            }
+                        }
+                        local
+                    })
+                })
+                .collect();
+            let mut out = Vec::new();
+            for h in handles {
+                out.extend(h.join().unwrap());
+            }
+            out
+        })
+    };
 
     // Pass 2 (only on failure): Standalone per-opcode solvability + ranked near-misses.
     let mut near_misses = Vec::new();

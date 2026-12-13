@@ -131,3 +131,27 @@ Method, per family (the c0y pipeline is the template -
 - The 3,099 mac_p1wc2r/wc3r partition violations are the 2026-12-12
   class-floor lift, OUT OF SCOPE here — do not treat them as this
   campaign's regression.
+
+---
+
+## 6. Correction 2026-12-13 (append-only, from PROCESS-REVIEW-1 M1/M2 — READ BEFORE EXECUTING §4)
+
+- **§0(a) & §4 motivating clause corrected (M1):** `mac_p1p2c0y`'s `-2^-8`
+  term is NOT a silicon offset atom and was NOT unlocked by the sequence-store
+  channel — it is `raw_value(0xA010 << 16) = -2^-8`, the template's own 16-bit
+  `W` immediate (`#raw.a010@0:16`), which `gen_probe_macp2._imm_val` previously
+  decoded without `<< (32 - width)`. Decoding `(Y, W)` from slot-array bytes
+  fits **336/337** `c0y` journal rows (including **24/24 `a1` `W`-sweep rows**
+  across 6 distinct `W` values) to **`rD = rX*Y + Z + W`** (`Z = -r2`, no
+  bank-cell plane; `j3/b` no-prefix == `j3/a` == `0xC7010000`). The `measured`
+  status stands; `isa.json` and `ISA-GAPS.md` carry the dated correction.
+- **Revised §4 ordering:** Before staging sequence-store prefixes for
+  `c3r`/`c1`/`wp2c0y`, **re-fit existing journal rows OFFLINE** using
+  `tools/probe_lib/numfmt.py` (`decode_raw_imm` / `extract_slot_imms`). Only
+  invoke the class-`0x60` sequence-store channel for variants whose dest
+  demonstrably depends on a fed bank cell.
+- **New tooling live for iteration 9:** `tools/probe_lib/` (cross-locked
+  `raw_encode`, fixed `decode_raw_imm`, cached 64K `Construct` sweep, fixed
+  `dmap`), `tools/run_window.py` (`prepare` -> `execute`), `tools/promote_gate.py`
+  (~25–30 s full protocol), `tools/refresh_corpus.py`, `tools/validate_journal.py`,
+  `tools/render_window_docs.py`.

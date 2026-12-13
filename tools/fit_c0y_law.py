@@ -92,38 +92,22 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, os.pardir, "roland-plugout-reveng", "asm"))
 
 from probe_g9_5 import raw_value                                    # noqa: E402
+from probe_lib.numfmt import raw_encode                             # noqa: E402
 
 AGENDA = os.path.join(ROOT, "docs", "kernels", "p6_macp7_probes.json")
 JOURNAL = os.path.join(ROOT, "docs", "kernels", "probe_journal.jsonl")
 OUT = os.path.join(ROOT, "docs", "kernels", "p6_macp8_c0ylaw.json")
 TARGET = "mac_p1p2c0y"
 
-C0RAW = 0xA010 * 2.0 ** -32          # #raw.a010@0:16 rendered (9.5405e-06)
+# Note (2026-12-13 review M1): `#raw.a010@0:16` is MSB-aligned in the 32-bit
+# RAW format word: raw_value(0xA010 << 16) == -2^-8 == -0.00390625 exactly.
+C0RAW = raw_value(0xA010 << 16)      # -0.00390625 = -2^-8 (true 16-bit W imm)
 C0_15 = 0xA010 * 2.0 ** -15          # its 2^15-scale value (1.25048828125)
 C0 = 1.0 + 2.0 ** -8                 # the (2,-1)-slot coefficient (1.00390625)
 LSB8 = 2.0 ** -8
 
-
-# ---------------------------------------------------------------- RAW domain
-def raw_encode(v, mode="trunc"):
-    """Encode a value into the device RAW number-format word: sign,
-    scale s (smallest that fits the 29-bit mantissa), mantissa.
-    mode='trunc' = magnitude truncated at the scale LSB (the pinned
-    writeback rounding direction, journal lsb evidence)."""
-    import math
-    if v == 0.0:
-        return 0
-    sign = 1 if v < 0 else 0
-    a = abs(v)
-    for s in (0, 1, 2, 3):
-        lim = 1 << (29 + 4 * s)          # scale range limit, Q(32-4s) units
-        m = a * (2.0 ** (32 - 4 * s))
-        mi = math.floor(m) if mode == "trunc" else int(round(m))
-        if m < (1 << 29):
-            if mi >= (1 << 29):
-                continue
-            return (sign << 31) | (s << 29) | mi
-    raise ValueError("raw_encode: %r out of range" % v)
+# raw_encode imported from probe_lib.numfmt (default mode="nearest" cross-locked
+# with isa.Table.raw_encode; mode="trunc" supported for truncation checks).
 
 
 def f32_chain(terms):

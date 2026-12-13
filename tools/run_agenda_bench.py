@@ -22,17 +22,15 @@ must equal the pre-registered staged/poked value). Results summary
 import argparse
 import json
 import os
-import struct
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from probe_g9_5 import Mc101Probe, f32_to_u32, raw_value  # noqa: E402
+from probe_g9_5 import Mc101Probe, raw_value  # noqa: E402
+from probe_lib.numfmt import f32 as f3        # noqa: E402
+from probe_lib.journal import check_unique_ids  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def f3(x):
-    return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
 def predict(e):
@@ -91,6 +89,13 @@ def predict(e):
     return (None, None)
 
 
+def _default_out_path(agenda_paths):
+    stem = os.path.splitext(os.path.basename(agenda_paths[0]))[0]
+    if stem.endswith("_probes"):
+        stem = stem[:-7]
+    return os.path.join(ROOT, "docs", "kernels", f"{stem}_results.json")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--agenda", nargs="+", required=True,
@@ -98,42 +103,62 @@ def main():
     ap.add_argument("--journal",
                     default=os.path.join(ROOT, "docs", "kernels",
                                          "probe_journal.jsonl"))
-    ap.add_argument("--out",
-                    default=os.path.join(ROOT, "docs", "kernels",
-                                         "macph_c_results.json"))
+    ap.add_argument("--out", default=None,
+                    help="summary JSON path (default: docs/kernels/<agenda_stem>_results.json)")
     ap.add_argument("--port", default="/dev/ttyACM0")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--only", help="substring filter on ids")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="run at most N pending probes (validation slice)")
     a = ap.parse_args()
+    out_path = a.out or _default_out_path(a.agenda)
 
     entries = []
     for path in a.agenda:
         entries += json.load(open(path))
-    done = set()
-    for line in open(a.journal):
-        rec = json.loads(line)
-        if rec.get("status") == "done":
-            done.add(rec["id"])
+    check_unique_ids(entries, context=",".join(a.agenda))
+
+    done = {}
+    if os.path.exists(a.journal):
+        for line in open(a.journal):
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            if rec.get("status") == "done" and rec["id"] not in done:
+                done[rec["id"]] = rec
 
     plan, results = [], []
+    store_map = {}          # key -> (ieee, raw, value) live registry (pre-populated from done refs)
+    n_skip = 0
     for e in entries:
-        if not e["id"].startswith("macph/"):
-            continue
         if a.only and a.only not in e["id"]:
             continue
         kind, pred = predict(e)
         if e["id"] in done:
+            n_skip += 1
             plan.append((e["id"], "SKIP (done)"))
+            # Pre-populate store_map so resumed word_eq / npair rows can check against
+            # already-benched reference rows.
+            rec = done[e["id"]]
+            if "out" in rec and "D" in e and e["D"] < len(rec["out"]):
+                w_i, w_r = rec["out"][e["D"]]
+                obs = raw_value(w_r)
+                if kind == "store" and pred:
+                    store_map[pred] = (w_i, w_r, obs)
+                elif kind == "word_eq" and pred[1]:
+                    store_map[pred[1]] = (w_i, w_r, obs)
+            continue
+        if a.limit and len(results) >= a.limit:
             continue
         plan.append((e["id"], "RUN pred=%s" % (pred,)))
-        if a.dry:
-            continue
         results.append((e, kind, pred))
 
     for eid, what in plan:
         print("  %-56s %s" % (eid, what))
     if a.dry:
-        print("dry run: %d planned" % len(plan))
+        print("dry run: %d to_run, %d skipped (done) [total %d]"
+              % (len(results), n_skip, len(plan)))
         return 0
 
     probe = Mc101Probe(a.port)
@@ -141,18 +166,21 @@ def main():
         print("PREFLIGHT: rig not healed by recovery registry - STOP")
         return 1
     n_done = n_crash = n_match = 0
-    store_map = {}          # key -> (ieee, raw, value) live registry
     with open(a.journal, "a") as jf:
         for e, kind, pred in results:
+            if e["id"] in done:
+                continue
             try:
                 probe.set_regs(e["regs"])
                 out = probe.run_words(e["words"], e["read_off"],
                                       e.get("read_words", 8))
                 rec = {"id": e["id"], "status": "done",
                        "seed": list(e["regs"]),
-                       "out": [[i, r] for (i, r) in out]}
+                       "out": [[i, r] for (i, r) in out],
+                       "ts": time.time()}
                 jf.write(json.dumps(rec) + "\n")
                 jf.flush()
+                done[e["id"]] = rec
                 n_done += 1
                 obs = raw_value(out[e["D"]][1])
                 tag = "obs=%r" % obs
@@ -210,12 +238,13 @@ def main():
                 if not probe.recover():
                     print("rig not healed - STOP")
                     break
-    summary = {"entries_planned": len(plan), "done": n_done,
+    summary = {"entries_planned": len(plan), "to_run": len(results),
+               "skipped": n_skip, "done": n_done,
                "crash": n_crash, "prediction_hits": n_match,
                "journal": a.journal}
-    json.dump(summary, open(a.out, "w"), indent=1)
+    json.dump(summary, open(out_path, "w"), indent=1)
     print("done=%d crash=%d prediction_hits=%d/%d -> %s"
-          % (n_done, n_crash, n_match, len(results), a.out))
+          % (n_done, n_crash, n_match, len(results), out_path))
     return 0
 
 

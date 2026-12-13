@@ -291,3 +291,27 @@ Consequences for every future iteration:
   co `ld` from a scratch cell** - store-back dependence makes the
   operand history-dependent (the macp6 m9 flip: caught by the
   control, exactly as designed).
+
+## Standing lessons (2026-12-13, PROCESS-REVIEW-1 M1/M2)
+
+- **Decode immediates from slot-array bytes via `tools/probe_lib/numfmt.py`
+  (`extract_slot_imms` / `decode_raw_imm`), never hand-roll `_imm_val` or
+  `raw_encode`:** `#raw.<hex>@off:width` tokens are MSB-aligned (`<< (32 -
+  width)`). Missing that shift hid `mac_p1p2c0y`'s `W = -2^-8` immediate for
+  4+ iterations (336/337 journal rows, incl. 24/24 `a1` `W`-sweep rows, fit
+  `rX*Y + Z + W` once decoded properly). Test the ISA-documented equation
+  first before brute-forcing ad-hoc constant pools.
+- **Never let a weak proxy override an explicit control:** P6-MACP7 declared
+  channel confirmation on `len(set(dests)) == 2` from one non-reproducing
+  glitch row (`j1/p7`) while explaining away `j3/b` (no-prefix control) ==
+  `j3/a` (`0xC7010000`). Pre-registered channel gates must require explicit
+  control separation (`staged != no-prefix baseline`), not mere cardinality.
+- **Never narrate a causal explanation for an empty search unless the tool
+  logged the per-candidate rejection reasons:** a 1-char typo
+  (`regs[i][0] != regs[i][0]`) made `dmap` empty and generated a false
+  architectural explanation in `ISA-GAPS.md` / `SURVEY-1`. `make lint` now
+  runs `tools/py_tool_lint.py` and `make test` runs `tools/test_probe_lib.py`.
+- **Use the fast orchestrators:** `make refresh-census` (corpus freshness),
+  `make promote-gate` (~25–30 s full protocol, zero weakening),
+  `tools/run_window.py` (`prepare` pre-registration barrier -> `execute`),
+  `tools/render_window_docs.py` (verdict JSON -> append-only doc addenda).

@@ -37,10 +37,12 @@ the per-instruction decomposition of it, acceptance item 2 of task_G9_5).
 iff the law rejects the class-level promotion and accepts the per-length one.
 """
 import argparse
+import hashlib
 import json
 import multiprocessing as mp
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
@@ -58,8 +60,23 @@ from gen_prog_golden import program_insns  # noqa: E402
 
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 OUT = os.path.join(ROOT, "docs", "kernels", "promotion_partition.json")
+BASELINE_COMMIT = "71765c4aed1ff470b08248deda6bc2e711c9b5bd"
 BASELINE = "/tmp/opencode/g95/isa-baseline.json"
 ISA_JSON = os.path.join(RPR, "asm", "isa.json")
+
+
+def ensure_baseline(path=BASELINE):
+    """Materialize the pinned baseline isa.json from git if missing (e.g.
+    after /tmp cleanup on reboot)."""
+    if os.path.exists(path):
+        return path
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    blob = subprocess.check_output(
+        ["git", "-C", RPR, "show", f"{BASELINE_COMMIT}:asm/isa.json"]
+    )
+    with open(path, "wb") as f:
+        f.write(blob)
+    return path
 
 INSLINE = re.compile(r"^(?P<text>.*?)\s*;\s+\((?P<status>\w+)\)\s+(?P<words>(?:[0-9a-f]{4} )*[0-9a-f]{4})\s*$")
 PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
@@ -271,8 +288,10 @@ def source_of(rec):
     return "\n".join(lines)
 
 
-def check_segment(seg, base_path, current_path):
-    """returns (transitions Counter, by_len Counter, moved list, violations list)"""
+_WSTATE = {}
+
+
+def _init_worker(base_path, current_path):
     t0 = isa.Table.load(base_path)
     t1 = isa.Table.load(current_path)
     SWEPT_FORMS.clear()
@@ -283,8 +302,21 @@ def check_segment(seg, base_path, current_path):
     SOFT_MNEMONICS.update(soft_mnemonics(t1))
     ALL_MNEMONICS.clear()
     ALL_MNEMONICS.update(v.mnemonic for f in t1.forms for v in f.variants)
-    promo = {c for c, cd in t1.classes.items() if cd.pattern is not None}
-    per_len = per_length_map(t1)
+    _WSTATE["t0"] = t0
+    _WSTATE["t1"] = t1
+    _WSTATE["promo"] = {c for c, cd in t1.classes.items() if cd.pattern is not None}
+    _WSTATE["per_len"] = per_length_map(t1)
+    _WSTATE["assembler0"] = asm.Assembler(t0, allow_inferred=True, multiset=False)
+    _WSTATE["assembler"] = asm.Assembler(t1, allow_inferred=True, multiset=False)
+    _WSTATE["paths"] = (base_path, current_path)
+
+
+def check_segment(seg, base_path, current_path):
+    """returns (transitions Counter, by_len Counter, moved list, violations list)"""
+    if _WSTATE.get("paths") != (base_path, current_path):
+        _init_worker(base_path, current_path)
+    t0, t1 = _WSTATE["t0"], _WSTATE["t1"]
+    promo, per_len = _WSTATE["promo"], _WSTATE["per_len"]
     try:
         ins_list = program_insns(seg)
     except StopIteration:
@@ -299,8 +331,8 @@ def check_segment(seg, base_path, current_path):
     if len(recs0) != len(recs1):
         viol.append((seg, [], "listing length %d -> %d" % (len(recs0), len(recs1)), "?"))
         return trans, by_len, moved, viol
-    assembler0 = asm.Assembler(t0, allow_inferred=True, multiset=False)
-    assembler = asm.Assembler(t1, allow_inferred=True, multiset=False)
+    assembler0 = _WSTATE["assembler0"]
+    assembler = _WSTATE["assembler"]
     for r0, r1 in zip(recs0, recs1):
         cls = r0[5][0] >> 5
         body_len = (r0[5][0] & 0x1F) - 1
@@ -523,30 +555,41 @@ def main():
     ap.add_argument("--current", default=ISA_JSON)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 1))
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--compact", action="store_true",
+                    help="write summary counts without full moved/violations line lists")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    base_path = ensure_baseline(args.baseline)
+    isa_sha = hashlib.sha256(open(args.current, "rb").read()).hexdigest()[:16]
     segs = [p["id"] for p in json.load(open(PROGRAMS))]
-    with mp.Pool(args.jobs) as pool:
-        results = pool.map(_work, [(s, args.baseline, args.current) for s in segs],
-                           chunksize=4)
+    with mp.Pool(args.jobs, initializer=_init_worker,
+                 initargs=(base_path, args.current)) as pool:
+        results = pool.map(_work, [(s, base_path, args.current) for s in segs],
+                           chunksize=8)
     trans, by_len, moved, viol = Counter(), Counter(), [], []
     for t, b, m, v in results:
         trans.update(t)
         by_len.update(b)
         moved.extend(m)
         viol.extend(v)
-    json.dump({"transitions": dict(trans),
-               "transitions_by_class_len": dict(by_len),
-               "moved": moved,
-               "violations": viol},
-              open(OUT, "w"), indent=1)
+    doc = {"isa_sha": isa_sha,
+           "baseline_commit": BASELINE_COMMIT,
+           "transitions": dict(trans),
+           "transitions_by_class_len": dict(by_len),
+           "moved_count": len(moved),
+           "violations_count": len(viol)}
+    if not args.compact:
+        doc["moved"] = moved
+        doc["violations"] = viol
+    json.dump(doc, open(args.out, "w"), indent=1)
     print("listing transitions:", dict(trans))
     print("moved lines:", len(moved))
     print("violations:", len(viol))
     for v in viol[:20]:
         print("  ", v[0], " ".join(v[1][:4])[:48], v[2])
-    print("report ->", OUT)
+    print("report ->", args.out)
     return 1 if viol else 0
 
 

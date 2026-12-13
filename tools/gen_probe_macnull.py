@@ -56,6 +56,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, os.pardir, "roland-plugout-reveng", "asm"))
 import isa                                   # noqa: E402
 from probe_g9_5 import raw_value              # device number-format decoder
+from probe_lib.numfmt import f32, raw_encode  # noqa: E402
 import disasm                                # noqa: E402
 
 AGENDA = os.path.join(ROOT, "docs", "kernels", "p6_macnull_wc3r_probes.json")
@@ -65,25 +66,8 @@ WC3 = [0x0807, 0x0872]                        # lane-A twin (measured floor)
 IMM_Y, IMM_C = -0.375, 1.25                   # stage imm values (exact grid)
 
 
-def f32(x):
-    return struct.unpack("<f", struct.pack("<f", x))[0]
-
-
 def raw32(x):
     return struct.unpack("<I", struct.pack("<f", f32(x)))[0]
-
-
-def raw_encode(v):
-    """ISA spec-2 number format (isa.py raw_encode): sign|scale|mant."""
-    if v == 0:
-        return 0
-    neg, m = (v < 0), abs(v)
-    for s in (0, 1, 2, 3):
-        mant = int(round(m * 2 ** (32 - 4 * s)))
-        if mant < 2 ** 29:
-            w = ((1 << 31) if neg else 0) | (s << 29) | mant
-            return w
-    raise ValueError("out of range: %r" % v)
 
 
 def dspq(v):

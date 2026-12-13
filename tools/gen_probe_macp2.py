@@ -64,6 +64,7 @@ import isa                                    # noqa: E402
 import disasm                                 # noqa: E402
 import layout as layout_mod                   # noqa: E402
 from probe_g9_5 import raw_value              # noqa: E402
+from probe_lib.numfmt import (f32, raw_encode, decode_raw_imm as _imm_val)  # noqa: E402
 
 AGENDA = os.path.join(ROOT, "docs", "kernels", "p6_macp2_probes.json")
 INSTANCES = os.path.join(ROOT, "docs", "kernels", "mac_variant_words.json")
@@ -79,29 +80,8 @@ ANCHORS = {2: "mac_p1c2", 3: "mac_p1w2", 4: "mac_p1wc3", 5: "mac_p1p2wc2",
 M4_REPS = ["mac_p1wc2r", "mac_p1p2c2r", "mac_p1p2c1"]
 
 
-def f32(x):
-    return struct.unpack("<f", struct.pack("<f", x))[0]
-
-
-def raw_encode(v):
-    """ISA spec-2 number format (isa.py raw_encode): sign|scale|mant."""
-    if v == 0:
-        return 0
-    neg, m = (v < 0), abs(v)
-    for s in (0, 1, 2, 3):
-        mant = int(round(m * 2 ** (32 - 4 * s)))
-        if mant < 2 ** 29:
-            return ((1 << 31) if neg else 0) | (s << 29) | mant
-    raise ValueError("out of range: %r" % v)
-
-
-def _imm_val(tok):
-    """a rendered immediate token -> float: `#-0.375` decimal,
-    `#raw.2000` = RAW-format bits (raw_value decode)."""
-    mm = re.match(r"raw\.([0-9a-f]+)$", tok)
-    if mm:
-        return raw_value(int(mm.group(1), 16))
-    return float(tok)
+# f32, raw_encode, and _imm_val (with MSB-aligned bit-width shift fix for
+# #raw.<hex>@off:width) are imported from tools/probe_lib/numfmt.py.
 
 
 def unit_regs(text):

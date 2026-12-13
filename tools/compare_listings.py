@@ -37,6 +37,7 @@ sys.path.insert(0, %r)          # mc-1r1/tools (gen_prog_golden)
 import isa, disasm
 from gen_prog_golden import program_insns
 segs = [p["id"] for p in json.load(open(%r))]
+table = isa.Table.load(%r)
 out = []
 for seg in segs:
     try:
@@ -46,7 +47,6 @@ for seg in segs:
     words = [w for x in ins for w in x]
     if not words:
         continue
-    table = isa.Table.load(%r)
     text, _ = disasm.program(words, table, "SEG%%d" %% seg)
     out.append((seg, hashlib.sha256(text.encode()).hexdigest()))
 print(json.dumps(out))

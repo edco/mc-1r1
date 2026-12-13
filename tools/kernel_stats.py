@@ -80,10 +80,12 @@ def main():
     cached = {}
     if not a.no_cache and os.path.exists(a.json):
         d = json.load(open(a.json))
-        # the cache is versioned by the isa hash AND the stats schema: a
-        # schema change (e.g. the word-level unit_statuses hook) must
-        # not reuse rows that predate it
-        if d.get("isa_sha") == isa_hash and d.get("stats_ver") == STATS_VER:
+        # the cache is versioned by the isa hash, the stats schema, AND the
+        # quarantine mode: switching --quarantine on <-> off must never reuse
+        # cached rows from the opposite view.
+        if (d.get("isa_sha") == isa_hash
+                and d.get("stats_ver") == STATS_VER
+                and d.get("quarantine") == a.quarantine):
             cached = {r["seg"]: r for r in d["segments"]}
     segs = [p["id"] for p in
             json.load(open(os.path.join(ROOT, "dsp-model", "kernels",
