@@ -42,20 +42,38 @@ from probe_lib.journal import load_agendas            # noqa: E402
 
 JOURNAL = os.path.join(ROOT, "docs", "kernels", "probe_journal.jsonl")
 AGENDAS = [os.path.join(ROOT, "docs", "kernels", "p6_macph*_probes.json"),
+           os.path.join(ROOT, "docs", "kernels", "p6_macp*_probes.json"),
            os.path.join(ROOT, "docs", "kernels", "p6_macnull_*probes.json")]
 
 
 def macph_row(m, rec):
-    """mac_p1p2wp2c3[r]: dest = r5*C + rH*(1-Y), rH solved per probe."""
+    """mac_p1p2wp2c3[r]: dest = r5*C + rH*(1-Y), rH solved per probe.
+
+    SOLVER-PROBE PATH (iter 9): agenda entries carrying "solver_probe"
+    KNOW their hidden operand register (the construction tier poked it),
+    so the recovery loop is bypassed and the acceptance is a lattice-
+    LSB tolerance (16 * 2^-28: the finest grid LSB over the |dest|<=1
+    scale band, where the f32 chain law is blind). This is a data-prep
+    recovery filter, NOT a promotion gate: the promotion protocol
+    applies the standard gates unchanged."""
     regs = m["regs"] if "regs" in m else rec.get("seed")
     imms, ops = m.get("imms"), m.get("ops") or []
     if not regs or not imms or len(ops) < 2:
         return None
     r5, Y, C, D = ops[0]["reg"], imms[0], imms[1], m["D"]
     dest = raw_value(rec["out"][D][1])
-    cands = [r for r in range(8)
-             if abs(f3(f3(regs[r5] * C) + f3(regs[r] * (1 - Y))) - dest)
-             < 1e-9]
+    if "solver_probe" in m:
+        rH = m["solver_probe"].get("hidden_reg")
+        if rH is None or rH >= len(regs):
+            return None
+        tol = 16 * 2.0 ** -28
+        cands = ([rH] if abs(f3(f3(regs[r5] * C) + f3(regs[rH] * (1 - Y)))
+                              - dest) < tol else [])
+    else:
+        tol = 1e-9
+        cands = [r for r in range(8)
+                 if abs(f3(f3(regs[r5] * C) + f3(regs[r] * (1 - Y))) - dest)
+                 < tol]
     if not cands:
         return None
     v = m["variant"]
@@ -65,21 +83,41 @@ def macph_row(m, rec):
 
 
 def macnull_row(m, rec):
-    """mac_p1wc3r: dest = rX*Y + rK*C (the measured two_product law)."""
-    regs = rec.get("seed")
+    """mac_p1wc3r: dest = rX*Y + rK*C (the measured two_product law).
+    Custom-reg probes (m4, iter-9 tie rows) carry their preloads in the
+    agenda ("regs"); the lane-A twin (mac_p1wc3, word 0x0807) is the
+    round=FALSE arm - the first vectors to exercise unrounded_mode."""
+    regs = m.get("regs")
     if not isinstance(regs, list):
-        regs = m.get("seed") if isinstance(m.get("seed"), list) else None
+        regs = rec.get("seed")
+        if not isinstance(regs, list):
+            regs = m.get("seed") if isinstance(m.get("seed"), list) else None
     D, X, K, Y, C = m["D"], m["X"], m["K"], m["Y"], m["C"]
     if not regs:
         return None
     dest = raw_value(rec["out"][D][1])
+    twin = m.get("words", [None])[0] == 0x0807
     chain = f3(f3(regs[X] * Y) + f3(regs[K] * C))
     single = f3(regs[X] * Y + regs[K] * C)
     if not (abs(chain - dest) < 1e-9 or abs(single - dest) < 1e-9):
         return None                 # K=7 special mode / representation
-    return ("mac_dualr",
+    return ("mac_dual" if twin else "mac_dualr",
             [raw(regs[X]), raw(Y), raw(regs[K]), raw(C)],
-            rec["out"][D][1], True)
+            rec["out"][D][1], not twin)
+
+
+def aop_row(m, rec):
+    """iter-9 alu_a add/sub unrounded ties: dest = A (+/-) B on the
+    exact words. Lattice-LSB tolerance (the f32 chain is blind at the
+    2^-30 tail); data-prep filter, not a promotion gate."""
+    op, A, B, D = m.get("aop"), m.get("A"), m.get("B"), m["D"]
+    if op not in ("add", "sub") or A is None or B is None:
+        return None
+    dest = raw_value(rec["out"][D][1])
+    chain = f3(A + B) if op == "add" else f3(A - B)
+    if abs(chain - dest) >= 16 * 2.0 ** -28:
+        return None
+    return (op, [raw(A), raw(B), 0, 0], rec["out"][D][1], False)
 
 
 def main():
@@ -98,12 +136,15 @@ def main():
         rid = rec.get("id", "")
         if rid in agenda and rid not in done and "out" in rec:
             done[rid] = rec
-    rows, stats = [], {"macph": 0, "macnull": 0, "skipped_law_fail": 0}
+    rows, stats = [], {"macph": 0, "macnull": 0, "aop": 0,
+                       "skipped_law_fail": 0}
     for rid, rec in sorted(done.items()):
         m = agenda[rid]
         row = None
         if rid.startswith("macph/") and m.get("variant") == "mac_p1p2wp2c3r":
             row, fam = macph_row(m, rec), "macph"
+        elif m.get("aop"):
+            row, fam = aop_row(m, rec), "aop"
         elif rid.startswith("macnull/"):
             row, fam = macnull_row(m, rec), "macnull"
         else:

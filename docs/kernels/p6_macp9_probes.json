@@ -1,0 +1,4740 @@
+[
+ {
+  "id": "macnull/l9/mul_coeff_bit_0/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   1,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_0",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000000037252903,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_0"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_0",
+   "buckets": {
+    "30000000": 552,
+    "30000001": 1656,
+    "30000002": 552
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_1/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   2,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_1",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000000074505806,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_1"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_1",
+   "buckets": {
+    "30000002": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_4/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   16,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_4",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000000596046448,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_4"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_4",
+   "buckets": {
+    "30000010": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_5/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   32,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_5",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000001192092896,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_5"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_5",
+   "buckets": {
+    "30000020": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_8/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   256,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_8",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000009536743164,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_8"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_8",
+   "buckets": {
+    "30000100": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_9/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   512,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_9",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000019073486328,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_9"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_9",
+   "buckets": {
+    "30000200": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_10/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   1024,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_10",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000038146972656,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_10"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_10",
+   "buckets": {
+    "30000400": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_12/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   4096,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_12",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.0000152587890625,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_12"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_12",
+   "buckets": {
+    "30001000": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_coeff_bit_13/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12288,
+   8192,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_coeff_bit_13",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 1.000030517578125,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_coeff_bit_13"
+  },
+  "solver_probe": {
+   "name": "mul_coeff_bit_13",
+   "buckets": {
+    "30002000": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_neg_zero_exact/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   0,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_neg_zero_exact",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 0.0,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_neg_zero_exact"
+  },
+  "solver_probe": {
+   "name": "mul_neg_zero_exact",
+   "buckets": {
+    "00000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/mul_neg_underflow/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   9216,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mul_neg_underflow",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 0.25,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   -2.3283064365386963e-10,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:mul_neg_underflow"
+  },
+  "solver_probe": {
+   "name": "mul_neg_underflow",
+   "buckets": {
+    "00000000": 1470,
+    "80000001": 1290
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_odd_r/seed0",
+  "kind": "macnull",
+  "words": [
+   22541,
+   18808,
+   36834,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_odd_r",
+  "D": 4,
+  "X": 5,
+  "K": 1,
+  "Y": 0.00018310546875,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   1.9073486328125e-06,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_odd_r"
+  },
+  "solver_probe": {
+   "name": "pure_tie_odd_r",
+   "buckets": {
+    "00000001": 2700,
+    "00000002": 60
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_even_r/seed0",
+  "kind": "macnull",
+  "words": [
+   22541,
+   18808,
+   36834,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   20,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_even_r",
+  "D": 4,
+  "X": 5,
+  "K": 1,
+  "Y": 0.00030517578125,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   1.9073486328125e-06,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_even_r"
+  },
+  "solver_probe": {
+   "name": "pure_tie_even_r",
+   "buckets": {
+    "00000002": 2700,
+    "00000003": 60
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_odd_neg_r/seed0",
+  "kind": "macnull",
+  "words": [
+   22541,
+   18808,
+   36834,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_odd_neg_r",
+  "D": 4,
+  "X": 5,
+  "K": 1,
+  "Y": 0.00018310546875,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   -1.9073486328125e-06,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_odd_neg_r"
+  },
+  "solver_probe": {
+   "name": "pure_tie_odd_neg_r",
+   "buckets": {
+    "80000001": 2700,
+    "80000002": 60
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_odd_nr/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_odd_nr",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 0.00018310546875,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.9073486328125e-06,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_odd_nr"
+  },
+  "solver_probe": {
+   "name": "pure_tie_odd_nr",
+   "buckets": {
+    "00000001": 2640,
+    "00000002": 120
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_even_nr/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   20,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_even_nr",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 0.00030517578125,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   1.9073486328125e-06,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_even_nr"
+  },
+  "solver_probe": {
+   "name": "pure_tie_even_nr",
+   "buckets": {
+    "00000002": 2640,
+    "00000003": 120
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/pure_tie_odd_neg_nr/seed0",
+  "kind": "macnull",
+  "words": [
+   2055,
+   2162,
+   23936,
+   12,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/pure_tie_odd_neg_nr",
+  "D": 0,
+  "X": 1,
+  "K": 5,
+  "Y": 0.00018310546875,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   -1.9073486328125e-06,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:pure_tie_odd_neg_nr"
+  },
+  "solver_probe": {
+   "name": "pure_tie_odd_neg_nr",
+   "buckets": {
+    "80000001": 1350,
+    "80000002": 1410
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/wrap_600_split/seed0",
+  "kind": "macnull",
+  "words": [
+   22541,
+   18808,
+   36834,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/wrap_600_split",
+  "D": 4,
+  "X": 5,
+  "K": 1,
+  "Y": 2.0,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   300.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:wrap_600_split"
+  },
+  "solver_probe": {
+   "name": "wrap_600_split",
+   "buckets": {
+    "65800000": 920,
+    "7fffffff": 1840
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/wrap_512_zero_split/seed0",
+  "kind": "macnull",
+  "words": [
+   22541,
+   18808,
+   36834,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/wrap_512_zero_split",
+  "D": 4,
+  "X": 5,
+  "K": 1,
+  "Y": 2.0,
+  "C": 0.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   7.0,
+   256.0,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l1:wrap_512_zero_split"
+  },
+  "solver_probe": {
+   "name": "wrap_512_zero_split",
+   "buckets": {
+    "00000000": 920,
+    "7fffffff": 1840
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_pos_even_r/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_pos_even_r",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_tie_pos_even_r"
+  },
+  "solver_probe": {
+   "name": "mac_tie_pos_even_r",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "30000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_pos_even_r/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_pos_even_r/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_tie_pos_even_r"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_pos_odd_r/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_pos_odd_r",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_tie_pos_odd_r"
+  },
+  "solver_probe": {
+   "name": "mac_tie_pos_odd_r",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": false,
+   "buckets": {
+    "42000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_pos_odd_r/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_pos_odd_r/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_tie_pos_odd_r"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_neg_even_r/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_neg_even_r",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.862645149230957e-09,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_tie_neg_even_r"
+  },
+  "solver_probe": {
+   "name": "mac_tie_neg_even_r",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "b0000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_neg_even_r/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_neg_even_r/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.862645149230957e-09,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_tie_neg_even_r"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_neg_odd_r/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_neg_odd_r",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_tie_neg_odd_r"
+  },
+  "solver_probe": {
+   "name": "mac_tie_neg_odd_r",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": false,
+   "buckets": {
+    "c2000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_tie_neg_odd_r/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_tie_neg_odd_r/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_tie_neg_odd_r"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_nontie_neg_quarter_r/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_nontie_neg_quarter_r",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -9.313225746154785e-10,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_nontie_neg_quarter_r"
+  },
+  "solver_probe": {
+   "name": "mac_nontie_neg_quarter_r",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "b0000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_nontie_neg_quarter_r/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_nontie_neg_quarter_r/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -9.313225746154785e-10,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_nontie_neg_quarter_r"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_round_overflow_e0_to_e1/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   10240,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_round_overflow_e0_to_e1",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.3283064365386963e-10,
+   0.125,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_round_overflow_e0_to_e1"
+  },
+  "solver_probe": {
+   "name": "mac_round_overflow_e0_to_e1",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": false,
+   "buckets": {
+    "1fffffff": 2700,
+    "22000000": 60
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_round_overflow_e0_to_e1/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   10240,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_round_overflow_e0_to_e1/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.5
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.3283064365386963e-10,
+   0.125,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_round_overflow_e0_to_e1"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_round_overflow_e1_to_e2/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_round_overflow_e1_to_e2",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   2.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:mac_round_overflow_e1_to_e2"
+  },
+  "solver_probe": {
+   "name": "mac_round_overflow_e1_to_e2",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": false,
+   "buckets": {
+    "3fffffff": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/mac_round_overflow_e1_to_e2/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   0,
+   12288,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/mac_round_overflow_e1_to_e2/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   1.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   2.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:mac_round_overflow_e1_to_e2"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/neg_zero_mul_exact/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12288,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/neg_zero_mul_exact",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.0,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:neg_zero_mul_exact"
+  },
+  "solver_probe": {
+   "name": "neg_zero_mul_exact",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "00000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/neg_zero_mul_exact/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12288,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/neg_zero_mul_exact/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.0,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:neg_zero_mul_exact"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/neg_zero_underflow/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12288,
+   0,
+   9216,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/neg_zero_underflow",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.0,
+   0.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -2.3283064365386963e-10,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:neg_zero_underflow"
+  },
+  "solver_probe": {
+   "name": "neg_zero_underflow",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "00000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/neg_zero_underflow/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12288,
+   0,
+   9216,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/neg_zero_underflow/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.0,
+   0.25
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -2.3283064365386963e-10,
+   0.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:neg_zero_underflow"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m58/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m58",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9e-09
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m58"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m58",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m58/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m58/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9e-09
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.862645149230957e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m58"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_neg_tie_nudge_e1_2m46/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_neg_tie_nudge_e1_2m46",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -7.450580596923828e-09,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_neg_tie_nudge_e1_2m46"
+  },
+  "solver_probe": {
+   "name": "acc_neg_tie_nudge_e1_2m46",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "a8000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_neg_tie_nudge_e1_2m46/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_neg_tie_nudge_e1_2m46/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -7.450580596923828e-09,
+   -1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_neg_tie_nudge_e1_2m46"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m51/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m51",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.3283064365386963e-10,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m51"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m51",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m51/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m51/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.3283064365386963e-10,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m51"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m47/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m47",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.725290298461914e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m47"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m47",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m47/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m47/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.725290298461914e-09,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m47"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m43/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m43",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m43"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m43",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m43/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m43/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m43"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m39/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m39",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.5367431640625e-07,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m39"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m39",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m39/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m39/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.5367431640625e-07,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m39"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m35/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m35",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.52587890625e-05,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m35"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m35",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m35/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m35/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.52587890625e-05,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m35"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m33/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m33",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   6.103515625e-05,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e1_2m33"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e1_2m33",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e1_2m33/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e1_2m33/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   6.103515625e-05,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e1_2m33"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m47/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m47",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.725290298461914e-09,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m47"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m47",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m47/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m47/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   3.725290298461914e-09,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m47"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m43/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m43",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m43"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m43",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m43/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m43/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m43"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m39/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m39",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.5367431640625e-07,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m39"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m39",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m39/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m39/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   9.5367431640625e-07,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m39"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m35/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m35",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.52587890625e-05,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m35"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m35",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m35/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m35/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.52587890625e-05,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m35"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m31/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m31",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.000244140625,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m31"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m31",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m31/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m31/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.000244140625,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m31"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m27/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m27",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00390625,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_tie_nudge_e3_2m27"
+  },
+  "solver_probe": {
+   "name": "acc_tie_nudge_e3_2m27",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": false,
+   "buckets": {
+    "68000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_tie_nudge_e3_2m27/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   8192
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_tie_nudge_e3_2m27/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   1.9073e-06
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00390625,
+   256.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_tie_nudge_e3_2m27"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_per_product_quant_f36/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12160,
+   0,
+   2048,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_per_product_quant_f36",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.96875,
+   0.03125
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0954757928848267e-09,
+   2.0954757928848267e-09,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_per_product_quant_f36"
+  },
+  "solver_probe": {
+   "name": "acc_per_product_quant_f36",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "00000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_per_product_quant_f36/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12160,
+   0,
+   2048,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_per_product_quant_f36/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.96875,
+   0.03125
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0954757928848267e-09,
+   2.0954757928848267e-09,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_per_product_quant_f36"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_per_product_quant_f44/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12287,
+   32768,
+   8,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_per_product_quant_f44",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.99987793,
+   0.0001220703
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   4.770699888467789e-07,
+   4.770699888467789e-07,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:acc_per_product_quant_f44"
+  },
+  "solver_probe": {
+   "name": "acc_per_product_quant_f44",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": true,
+   "buckets": {
+    "00000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/acc_per_product_quant_f44/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   12287,
+   32768,
+   8,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/acc_per_product_quant_f44/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.99987793,
+   0.0001220703
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   4.770699888467789e-07,
+   4.770699888467789e-07,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:acc_per_product_quant_f44"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_exp0_half_nibble/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   8,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_exp0_half_nibble",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.9e-09,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:omy_exp0_half_nibble"
+  },
+  "solver_probe": {
+   "name": "omy_exp0_half_nibble",
+   "hidden_reg": 6,
+   "rendered_exact": false,
+   "poked_exact": true,
+   "buckets": {
+    "2fffffff": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_exp0_half_nibble/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   0,
+   8,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_exp0_half_nibble/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.9e-09,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:omy_exp0_half_nibble"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_non_canonical_half/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_non_canonical_half",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:omy_non_canonical_half"
+  },
+  "solver_probe": {
+   "name": "omy_non_canonical_half",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "28000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_non_canonical_half/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   10240,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_non_canonical_half/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.5,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:omy_non_canonical_half"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_negative_y/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   41984,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_negative_y",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.25,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:omy_negative_y"
+  },
+  "solver_probe": {
+   "name": "omy_negative_y",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "34000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_negative_y/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   41984,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_negative_y/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   -0.25,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:omy_negative_y"
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_y_gt_one/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   14336,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_y_gt_one",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.5,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:omy_y_gt_one"
+  },
+  "solver_probe": {
+   "name": "omy_y_gt_one",
+   "hidden_reg": 6,
+   "rendered_exact": true,
+   "poked_exact": true,
+   "buckets": {
+    "a8000000": 2760
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2wp2c3r/l9/omy_y_gt_one/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5129,
+   24500,
+   49122,
+   24070,
+   17,
+   14336,
+   0,
+   0,
+   0
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/omy_y_gt_one/rep",
+  "variant": "mac_p1p2wp2c3r",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 6,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   1.5,
+   0.0
+  ],
+  "clobbers": [],
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:omy_y_gt_one"
+  }
+ },
+ {
+  "id": "macnull/l9/add_neg_quarter_unrounded/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_neg_quarter_unrounded",
+  "D": 4,
+  "aop": "add",
+  "A": -1.0,
+  "B": -9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:add_neg_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "add_neg_quarter_unrounded",
+   "buckets": {
+    "b0000000": 1380,
+    "b0000001": 1380
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_neg_quarter_unrounded/rep/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_neg_quarter_unrounded",
+  "D": 4,
+  "aop": "add",
+  "A": -1.0,
+  "B": -9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   -9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:add_neg_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "add_neg_quarter_unrounded",
+   "buckets": {
+    "b0000000": 1380,
+    "b0000001": 1380
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/sub_neg_quarter_unrounded/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16837
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/sub_neg_quarter_unrounded",
+  "D": 4,
+  "aop": "sub",
+  "A": -1.0,
+  "B": 9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:sub_neg_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "sub_neg_quarter_unrounded",
+   "buckets": {
+    "b0000000": 1380,
+    "b0000001": 1380
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/sub_neg_quarter_unrounded/rep/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16837
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/sub_neg_quarter_unrounded",
+  "D": 4,
+  "aop": "sub",
+  "A": -1.0,
+  "B": 9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:sub_neg_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "sub_neg_quarter_unrounded",
+   "buckets": {
+    "b0000000": 1380,
+    "b0000001": 1380
+   }
+  }
+ },
+ {
+  "id": "macph/mac_p1p2c0y/p7r/ref/seed0",
+  "kind": "macp7",
+  "words": [
+   3077,
+   49124,
+   0,
+   0,
+   18,
+   1,
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "p7r/ref",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "regs": [
+   1.0,
+   2.0,
+   7.0,
+   1.0000001192092896,
+   5.0,
+   6.0,
+   7.0,
+   8.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "chan:p7r"
+  },
+  "plane": 1.0000001192092896,
+  "pred_law": "C7010000",
+  "pred_p7": "50000000"
+ },
+ {
+  "id": "macph/mac_p1p2c0y/p7r/rep1/seed0",
+  "kind": "macp7",
+  "words": [
+   3077,
+   49124,
+   0,
+   0,
+   18,
+   1,
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "p7r/rep1",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "regs": [
+   1.0,
+   2.0,
+   7.0,
+   1.0000001192092896,
+   5.0,
+   6.0,
+   7.0,
+   8.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "chan:p7r"
+  },
+  "grid": "p7r"
+ },
+ {
+  "id": "macph/mac_p1p2c0y/p7r/rep2/seed0",
+  "kind": "macp7",
+  "words": [
+   3077,
+   49124,
+   0,
+   0,
+   18,
+   1,
+   5128,
+   3174,
+   28644,
+   40976,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "p7r/rep2",
+  "variant": "mac_p1p2c0y",
+  "D": 0,
+  "regs": [
+   1.0,
+   2.0,
+   7.0,
+   1.0000001192092896,
+   5.0,
+   6.0,
+   7.0,
+   8.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "chan:p7r"
+  },
+  "grid": "p7r"
+ }
+]
