@@ -178,3 +178,69 @@ INTO the cell c0y's ld reads.
 - Promotion ONLY via the full protocol; family-split promotion is the
   rule; a pre-registered gate's failure is a RESULT.
 - Docs append-only with dated addenda (this file: execute-then-append).
+
+---
+
+## 5. RESULTS 2026-12-13 (executed; append-only addendum) — P6-MACP7 window
+
+Generator `tools/gen_probe_macp7.py` (all predictions pre-registered in
+its docstring before the first bench call). Files: search
+`p6_macp7_seqst_search.json`, agenda `p6_macp7_probes.json` (195 rows),
+verdict `p6_macp7_verdict.json`; solver gained `--probe-dests`
+(predicted dest buckets of the SURVIVING joint class — 18,018 profiles
+fresh-swept over `traces/joint_iter7.csv` 314 vectors — predictions
+pinned from the class, not shopped: `traces/k1_points_iter7.csv` ->
+`traces/next_probes_iter7.csv`). Bench: 195/195 rows, 0 crashes,
+0 duplicate ids (journal 3,935).
+
+**Track A (§2b) — c0y CHANNEL OPEN.** STEP 1 gate (zero bench): 11
+T-first classes x lengths x registers x alias modes enumerated; 88
+VALID hits (class `0x60` measured, len 5, `st rV, [0012]@2` at the fed
+cell's exact (addr,@slot) TUPLE, store-before-mac order, mac decode
+INVARIANT, program fully decoded, round-trip asserted) -> **FORK A**.
+STEP 2 (one window): j0 determinism EQ (repeat control passed);
+j1 staged-plane grid: dest MOVES with the staged plane -> pre-registered
+branch **(a) CHANNEL + PLANE CONFIRMED** (2 unique dest words over 11
+planes: the staged value quantizes through the slot's 24-bit path);
+j2 history grid: dest moves with r2 (4/4 unique) -> the store-back
+history term is live at the cell (coexistence with (a): staged-before-
+mac wins for staged rows); j3/c control (store at NON-fed (0013,@2)):
+dest == baseline (the store instruction itself is inert); j4 12-seed
+law-grid rows benched for the offline fit. **c0y (3,674 soft ops) is
+the first big family reached through a constructed sequence-store
+channel.** The 2-unique collapse + the history coexistence are fit
+tasks (journal rows), not gates.
+
+**Track B (§1) — cond family flag law EXACT at the pinned pins; the
+joint class is PRUNED (this is the designed information).**
+k0 cond-law controls **54/54** (conds 4g+b = !Z/!N/!V/(N|Z) over dest
+pins {+1,0,-1}, groups 1, constant conds 0..3 = 0111 / 24..31 = true,
+negation flips) — bit-exact. k2 group mapping **24/24** (X = g+8).
+k1 lattice-pinned rows: branch projection **54/56**, dest-in-class
+buckets **11/14** — the ONLY diverges are the saturation rows: the
+device wraps at writeback (300x2 -> -88, 256x2 -> 0.0: magnitude mod
+512, sign kept — the measured A-op wrap law, spec §8) while every
+surviving profile saturates; the sat_edge flags are device-consistent
+(512 -> Z TRUE). Folding the 14 observed k1 dest vectors into the joint
+bridge: 328 vectors, shared class **18,018 -> 0** (closest near-miss
+4/328, all mac_dualr: saturation + lsb_plus rounding direction).
+`cond_exact_candidate` = false BY THE PRE-REGISTERED GATE (k1 dest
+buckets not all in class) — recorded, never patched; the gate failure
+IS the axis-cut result: the lattice lacks a **WrapModulo512 writeback**
+accumulator arm.
+
+**Dispositions:** Track A: c0y promoted from bounded-opaque to
+channel-open; closure-by-exhaustion SUPERSEDED (FORK A). Track B: cond
+law evidence (flag table + group mapping) is EXACT tier (the family's
+measured->exact step is law-complete on the flag rung; the remaining
+floor is the datapath writeback, shared with the mac lattice). No
+ISA-table promotion this window (promotion requires the full protocol;
+the law evidence lives in this file + verdict JSONs).
+
+**Next (seeded to NEXT-OP-5.md):** c0y law fit from the benched j4
+grid + a plane-quantization grid (model the 2-unique collapse and the
+r2-history coexistence); solver WrapModulo512 accumulator axis +
+truncating-writeback direction from lsb_plus; re-pin cond predictions
+from the NEW surviving class and re-run the promotion gate; k3 latency
+rows (obs 2.0/2.0) recorded = distance-0 reads the OLD flags
+(rig-law consistent).

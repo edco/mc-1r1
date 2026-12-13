@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use mc1r1_dsp_model::numfmt::{AccumulatorModel, MultiplierPorts, RoundingMode};
+use mc1r1_dsp_model::numfmt::{AccumulatorModel, DspWord, MultiplierPorts, RoundingMode};
 use mc1r1_dsp_model::numfmt::solver::{
     Opcode, ProbeRecommendation, SearchSpace, load_csv_file, solve_mode,
+    survivor_probe_buckets,
 };
 
 struct CliArgs {
@@ -17,6 +18,7 @@ struct CliArgs {
     value_eq: bool,
     max_probes: usize,
     probes_out: Option<PathBuf>,
+    probe_dests: Option<PathBuf>,
     only_opcodes: Option<Vec<Opcode>>,
 }
 
@@ -90,6 +92,61 @@ fn main() -> ExitCode {
         }
     }
 
+    if let Some(path) = &args.probe_dests {
+        let probes = match load_probe_dests_file(path) {
+            Ok(p) => p,
+            Err(e) => {
+                eprintln!("error: {e}");
+                return ExitCode::from(1);
+            }
+        };
+        if report.exact_matches.is_empty() {
+            eprintln!(
+                "note: --probe-dests needs a surviving 100%-exact class \
+                 (exact_matches=0); nothing emitted"
+            );
+        } else {
+            let n = report.exact_matches.len();
+            let buckets = survivor_probe_buckets(&probes, &report.exact_matches);
+            println!(
+                "--- Surviving-class predicted dest buckets \
+                 ({} profiles, bit-exact) ---",
+                n
+            );
+            for (idx, (name, buck)) in buckets.iter().enumerate() {
+                println!("# Probe {}: {} | profiles={}", idx + 1, name, n);
+                println!("# Why: full surviving-class evaluation (no shopping)");
+                print!("# Predicted:");
+                for (b_idx, (raw, cnt)) in buck.iter().enumerate() {
+                    print!("{}0x{:08X} ({})", if b_idx > 0 { "," } else { "" }, raw, cnt);
+                    if b_idx >= 23 {
+                        print!(", ... ({} buckets)", buck.len());
+                        break;
+                    }
+                }
+                println!();
+                let (_, op, round, ops) = &probes[idx];
+                if op.arity() == 4 {
+                    println!(
+                        "{},0x{:08X},0x{:08X},0x{:08X},0x{:08X}",
+                        op.mnemonic(*round),
+                        ops[0].0,
+                        ops[1].0,
+                        ops[2].0,
+                        ops[3].0
+                    );
+                } else {
+                    println!(
+                        "{},0x{:08X},0x{:08X},,",
+                        op.mnemonic(*round),
+                        ops[0].0,
+                        ops[1].0
+                    );
+                }
+            }
+        }
+    }
+
     if report.exact_matches.is_empty() {
         // Non-zero exit lets automated loops detect an unmodeled silicon quirk.
         ExitCode::from(2)
@@ -98,12 +155,49 @@ fn main() -> ExitCode {
     }
 }
 
+/// Parse `--probe-dests` files: `name,opcode,op0,op1,op2,op3` (raw hex
+/// words; name has no commas; `#` comments and blank lines skipped).
+fn load_probe_dests_file(path: &Path) -> Result<Vec<(String, Opcode, bool, [DspWord; 4])>, String> {
+    use std::fs::File;
+    use std::io::{BufRead, BufReader};
+    let file = File::open(path).map_err(|e| format!("open '{}': {e}", path.display()))?;
+    let mut out = Vec::new();
+    for (i, line) in BufReader::new(file).lines().enumerate() {
+        let line = line.map_err(|e| format!("read '{}': {e}", path.display()))?;
+        let line = line.split('#').next().unwrap_or("").trim().to_string();
+        if line.is_empty() {
+            continue;
+        }
+        let cols: Vec<&str> = line.split(',').map(str::trim).collect();
+        if cols.len() < 3 {
+            return Err(format!("line {}: expected name,opcode,op0..", i + 1));
+        }
+        let (opcode, default_round) = Opcode::parse_mnemonic(cols[1])
+            .ok_or_else(|| format!("line {}: unknown opcode '{}'", i + 1, cols[1]))?;
+        let mut ops = [DspWord::ZERO; 4];
+        for (k, col) in cols[2..6].iter().enumerate().take(4) {
+            if col.is_empty() {
+                if opcode.arity() == 4 {
+                    return Err(format!("line {}: missing op{}", i + 1, k));
+                }
+                continue;
+            }
+            let v = u32::from_str_radix(col.trim_start_matches("0x").trim_start_matches("0X"), 16)
+                .map_err(|e| format!("line {}: bad word '{}': {e}", i + 1, col))?;
+            ops[k] = DspWord(v);
+        }
+        out.push((cols[0].to_string(), opcode, default_round, ops));
+    }
+    Ok(out)
+}
+
 fn parse_args() -> Result<Option<CliArgs>, String> {
     let mut trace_csv: Option<PathBuf> = None;
     let mut exhaustive = false;
     let mut value_eq = false;
     let mut max_probes: usize = 8;
     let mut probes_out: Option<PathBuf> = None;
+    let mut probe_dests: Option<PathBuf> = None;
     let mut only_opcodes: Option<Vec<Opcode>> = None;
 
     let mut it = env::args().skip(1);
@@ -119,6 +213,10 @@ fn parse_args() -> Result<Option<CliArgs>, String> {
             "-o" | "--probes-out" => {
                 let val = it.next().ok_or("missing path after --probes-out")?;
                 probes_out = Some(PathBuf::from(val));
+            }
+            "--probe-dests" => {
+                let val = it.next().ok_or("missing path after --probe-dests")?;
+                probe_dests = Some(PathBuf::from(val));
             }
             "-n" | "--max-probes" => {
                 let val = it.next().ok_or("missing count after --max-probes")?;
@@ -160,6 +258,7 @@ fn parse_args() -> Result<Option<CliArgs>, String> {
         value_eq,
         max_probes,
         probes_out,
+        probe_dests,
         only_opcodes,
     }))
 }
@@ -175,6 +274,8 @@ Options:
                              representation axis: canonical vs exp-floor words)
   --exhaustive               Expand sweep to finer port widths and accumulator frac_bits
   -o, --probes-out <PATH>    Write recommended next probes as a runnable CSV file
+  --probe-dests <PATH>       Evaluate `name,opcode,op0..op3` points on the surviving
+                             100%-exact class and emit predicted dest buckets
   -n, --max-probes <N>       Maximum probes to select (default: 8)
   --only-opcodes <LIST>      Restrict probe recommendations (e.g. mul,add,mac_p1p2wp2c3)
   -h, --help                 Show this help message

@@ -442,3 +442,34 @@ is NOT established and is withdrawn as my phrasing: the
 sequence-st route (NEXT-OP-4 s3, discriminator pre-registered)
 tests the one remaining channel design; if IT empties, permanence
 becomes established by exhaustion, not by declaration.
+
+## Addendum 2026-12-13 (P6-MACP7) — sequence stores, tuple rule operative, mac_dualr writeback WRAPS
+
+- **Sequence-store prefixes are constructible and live** (P6-MACP7
+  Track A, `p6_macp7_seqst_search.json`, 88 valid forms): a separate
+  transfer-first class word (class `0x60`, layout `T`, status
+  measured, length 5: `0c05 bfe4 0000 0000 0012` = `st r3, [0012]@2`)
+  placed AHEAD of a mac word in the probe program stages the fed cell
+  at the exact (addr,@slot) tuple; the fed-cell load then feeds the
+  datapath (mac_p1p2c0y dest moved with the staged plane — channel
+  OPEN, determinism EQ). Geometry rule confirmed: data words start at
+  prefix+1; slot k's reference word sits at prefix+1+k.
+- **The tuple acceptance rule is OPERATIVE** (the 2026-12-13
+  P6-MACP6 correction): adjudication on the rendered (addr,@slot)
+  tuple + program order produced FORK A on the FIRST window; the
+  j3/c non-fed-cell control (store at (0013,@2), tuple-mismatched by
+  design) left the dest at the baseline, confirming the tuple is the
+  law on the device side too.
+- **mac_dualr writeback WRAPS, it does not saturate** (measured
+  2026-12-13, k1 lattice-pinned rows): 300x2 -> -88, 256x2 -> 0.0
+  (magnitude mod 512, sign kept) — the spec §8 A-op wrap law extends
+  to the mac writeback path; all swept accumulator profiles
+  (saturate_accumulator: false + clamp-style writeback) fail these
+  rows: the joint class 18,018 -> 0. The flag semantics read the
+  WRAPPED result (sat_edge 512 -> Z TRUE, cond 0..3 constants and
+  groups confirmed 78/78 over k0+k2). Lattice follow-up: a
+  WrapModulo512 accumulator arm (NEXT-OP-5 §1).
+- Solver tooling fact (for reuse): `dsp-profile-solver
+  --probe-dests <file>` emits the surviving class's predicted dest
+  buckets per design point (predictions pinned from the class, not
+  shopped); host-target build `--target x86_64-unknown-linux-gnu`.

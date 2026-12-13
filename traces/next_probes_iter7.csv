@@ -1,0 +1,132 @@
+=== Joint Multi-Opcode SiliconProfile Sweep (314 vectors, 195624 profiles tested) ===
+Opcodes in trace: mac_p1p2wp2c3r(142) mac_dualr(172)
+100% bit-exact shared matches: 18018
+
+--- Parameter Convergence ---
+  [AMBIGUOUS]   accumulator        (37 options)
+                  - FixedGrid { frac_bits: 32, int_bits: 24, quantize_per_product: false, product_quant_mode: RoundHalfAwayFromZero, saturate_accumulator: false }
+                  - FixedGrid { frac_bits: 32, int_bits: 24, quantize_per_product: false, product_quant_mode: TruncateTowardZero, saturate_accumulator: false }
+                  - FixedGrid { frac_bits: 32, int_bits: 24, quantize_per_product: true, product_quant_mode: RoundHalfAwayFromZero, saturate_accumulator: false }
+                  - FixedGrid { frac_bits: 32, int_bits: 24, quantize_per_product: true, product_quant_mode: TruncateTowardZero, saturate_accumulator: false }
+                  - ... (+33 more)
+  [AMBIGUOUS]   mul_ports          (9 options)
+                  - MultiplierPorts { data_bits: 24, coeff_bits: 24, round_narrowed_port: false }
+                  - MultiplierPorts { data_bits: 24, coeff_bits: 24, round_narrowed_port: true }
+                  - MultiplierPorts { data_bits: 29, coeff_bits: 20, round_narrowed_port: false }
+                  - MultiplierPorts { data_bits: 29, coeff_bits: 20, round_narrowed_port: true }
+                  - ... (+5 more)
+  [AMBIGUOUS]   one_minus_y        (5 options)
+                  - ExactBeforeMul
+                  - MantissaComplementAtExp1 { honor_exponent: false, honor_sign: true, clamp_below_zero: false }
+                  - MantissaComplementAtExp1 { honor_exponent: true, honor_sign: true, clamp_below_zero: false }
+                  - RepackToDspWord { round: false }
+                  - ... (+1 more)
+  [AMBIGUOUS]   round_flag_scope   (2 options)
+                  - ProductsAndWriteback
+                  - WritebackOnly
+  [AMBIGUOUS]   round_overflow     (2 options)
+                  - ClampAtProvisionalExponent
+                  - PromoteExponent
+  [AMBIGUOUS]   rounded_mode       (6 options)
+                  - FloorTowardNegInf
+                  - RoundHalfAwayFromZero
+                  - RoundHalfToEven
+                  - RoundHalfToOdd
+                  - ... (+2 more)
+  [UNEXERCISED] unrounded_mode     (no trace vector exercises this axis)
+  [LOCKED]      zero_policy        = CanonicalPositiveZero
+
+--- Recommended Next Silicon Probes (CSV-ready, subsampled) ---
+  1. [mac_p1p2wp2c3r] omy_exp0_half_nibble (gain=1.78 bits, 6 outputs, worst_class=5044)
+     csv:  mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000008
+     why:  Y = 2^-29 (e=0, m=8): separates RepackToDspWord(round=true vs false)
+     pred: 0x2FFFFE00 (451), 0x2FFFFFE0 (1306), 0x2FFFFFF8 (513), 0x2FFFFFFE (289), 0x2FFFFFFF (589), 0x30000000 (5044)
+  2. [mac_p1p2wp2c3r] mac_round_overflow_e0_to_e1 (gain=1.39 bits, 4 outputs, worst_class=2269)
+     csv:  mac_p1p2wp2c3r,0x00000001,0x28000000,0x1FFFFFFF,0x00000000
+     why:  (e=0, 0x1FFF_FFFF) + 2^-33: PromoteExponent (e=1 0x0200_0000) vs Clamp (e=0 0x1FFF_FFFF)
+     pred: 0x1FFFFFE0 (1698), 0x1FFFFFFE (168), 0x1FFFFFFF (3498), 0x22000000 (2828)
+  3. [mulr] mul_coeff_bit_4 (gain=0.78 bits, 3 outputs, worst_class=1176)
+     csv:  mulr,0x30000000,0x20000010,,
+     why:  Pure mul 1.0 * (e=1, 1<<4): isolates coeff_bits <= 25 & port rounding without MAC/1-Y
+     pred: 0x00000000 (3915), 0x00000100 (2547), 0x00000200 (1730)
+  4. [mac_p1p2wp2c3r] mac_tie_neg_odd_r (gain=0.59 bits, 3 outputs, worst_class=881)
+     csv:  mac_p1p2wp2c3r,0xB0000001,0x30000000,0x80000008,0x00000000
+     why:  Separates HalfToEven vs HalfTowardPlusInf on -odd - 0.5 LSB
+     pred: 0xB0000000 (2747), 0xB0000001 (1551), 0xB0000002 (3894)
+  5. [mac_p1p2wp2c3r] acc_per_product_quant_f48 (gain=0.57 bits, 2 outputs, worst_class=477)
+     csv:  mac_p1p2wp2c3r,0x00008001,0x00008000,0x00008001,0x2FFFF800
+     why:  Separates quantize_per_product, product_quant_mode, and round_flag_scope at frac_bits=48
+     pred: 0x00000000 (6054), 0x00000001 (2138)
+  6. [mulr] mul_coeff_bit_0 (gain=0.40 bits, 3 outputs, worst_class=477)
+     csv:  mulr,0x30000000,0x20000001,,
+     why:  Pure mul 1.0 * (e=1, 1<<0): isolates coeff_bits <= 29 & port rounding without MAC/1-Y
+     pred: 0x00000000 (6494), 0x00000010 (849), 0x00000020 (849)
+  7. [mac_p1p2wp2c3r] omy_non_canonical_half (gain=0.37 bits, 2 outputs, worst_class=474)
+     csv:  mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x40800000
+     why:  Y = non-canonical 0.5 at e=2 (0x4080_0000): detects honor_exponent=false
+     pred: 0x28000000 (6653), 0x2F800000 (1539)
+  8. [mac_p1p2wp2c3r] acc_tie_nudge_e3_2m39 (gain=0.23 bits, 2 outputs, worst_class=471)
+     csv:  mac_p1p2wp2c3r,0x00001000,0x00002000,0x70000001,0x28000000
+     why:  Tie at e=3 nudged by +2^-39: separates FixedGrid vs RelativeBase16Align
+     pred: 0x68000000 (6908), 0x68000001 (1284)
+
+Residual largest tied class after recommended probes: 471 profiles
+
+[mode=bit_exact sweep=standard vectors=314 profiles=195624 matches=18018 elapsed=672.66ms]
+--- Surviving-class predicted dest buckets (18018 profiles, bit-exact) ---
+# Probe 1: lsb_plus | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (14670),0x30000001 (1650),0x30000002 (1698)
+mac_dualr,0x30000000,0x30000001,0x00000000,0x00000000
+# Probe 2: lsb_minus | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x2FFFFE00 (1368),0x2FFFFFE0 (5094),0x2FFFFFFE (1746),0x2FFFFFFF (1650),0x30000000 (8160)
+mac_dualr,0x30000000,0x2FFFFFFF,0x00000000,0x00000000
+# Probe 3: tie_even_mant | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (18018)
+mac_dualr,0x30000000,0x30000000,0x30000000,0x00000008
+# Probe 4: tie_odd_mant | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (7128),0x30000001 (9120),0x30000002 (1770)
+mac_dualr,0x30000001,0x30000000,0x30000000,0x00000008
+# Probe 5: tiny_product | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000080 (18018)
+mac_dualr,0x00000100,0x28000000,0x00000000,0x00000000
+# Probe 6: underflow | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000040 (18018)
+mac_dualr,0x00000100,0x24000000,0x00000000,0x00000000
+# Probe 7: sat_pos | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x7FFFFFFF (18018)
+mac_dualr,0x72C00000,0x42000000,0x00000000,0x00000000
+# Probe 8: sat_neg | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0xFFFFFFFF (18018)
+mac_dualr,0xF2C00000,0x42000000,0x00000000,0x00000000
+# Probe 9: sat_edge | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x7FFFFFFF (18018)
+mac_dualr,0x70000000,0x42000000,0x00000000,0x00000000
+# Probe 10: neg_zero | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (18018)
+mac_dualr,0xB0000000,0x00000000,0x00000000,0x00000000
+# Probe 11: plus_zero | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (18018)
+mac_dualr,0x30000000,0x00000000,0x00000000,0x00000000
+# Probe 12: acc_far | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (18018)
+mac_dualr,0x30000000,0x30000000,0x30000000,0x00000002
+# Probe 13: lsb_grid8 | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x42000000 (18018)
+mac_dualr,0x42000000,0x30000002,0x00000000,0x00000000
+# Probe 14: max_mant | profiles=18018
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x7FFFFC00 (18018)
+mac_dualr,0x7FFFFC00,0x30000000,0x00000000,0x00000000

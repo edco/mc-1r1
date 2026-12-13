@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-13",
+ "search": {
+  "fork": "A",
+  "n_hits": 88,
+  "n_classes": 11,
+  "file": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/p6_macp7_seqst_search.json"
+ },
+ "track_a": {
+  "deterministic": true,
+  "branch": "(a) CHANNEL + PLANE CONFIRMED: the dest moves with the staged plane value; c0y is OPEN",
+  "plane_rows": 11,
+  "plane_unique": 2,
+  "hist_rows": 4,
+  "hist_unique": 4,
+  "hist_moves": true,
+  "controls": {
+   "a": true,
+   "b": true,
+   "c": true
+  }
+ },
+ "track_b": {
+  "k0_cond_law": {
+   "n": 54,
+   "match": 54,
+   "pending": 0,
+   "misses": []
+  },
+  "k1_branch_projection": {
+   "n": 56,
+   "match": 54,
+   "pending": 0,
+   "misses": [
+    "macph/cond/k1/sat_edge/cc4/seed0",
+    "macph/cond/k1/sat_edge/cc7/seed0"
+   ]
+  },
+  "k1_dest_buckets": {
+   "n": 14,
+   "match": 11,
+   "pending": 0,
+   "misses": [
+    "macph/cond/k1/sat_pos/dest/seed0",
+    "macph/cond/k1/sat_neg/dest/seed0",
+    "macph/cond/k1/sat_edge/dest/seed0"
+   ]
+  },
+  "k2_group_mapping": {
+   "n": 24,
+   "match": 24,
+   "pending": 0,
+   "misses": []
+  }
+ },
+ "gates": {
+  "track_a_fork": "A",
+  "track_a_channel_open": true,
+  "track_a_closure_by_exhaustion": false,
+  "track_a_deterministic": true,
+  "cond_exact_candidate": false
+ },
+ "rows_benched": 195,
+ "fit": {
+  "joint_class_before": 18018,
+  "joint_class_after_k1_dest_vectors": 0,
+  "closest_joint_near_miss": "4/328 mismatches, all mac_dualr: the surviving-class saturation family cannot reproduce the device writeback at |x*y| > 511.999 (obs 300*2 -> -88, 256*2 -> 0.0 = magnitude mod 512, sign kept: the measured A-op wrap law, spec 8) nor the lsb_plus truncation",
+  "axis_cut_observed": [
+   "writeback WRAP (mod 512, sign kept) is LIVE on mac_dualr: the sweep space has no wrap accumulator -> class -> 0",
+   "k0 54/54 + k2 24/24: the cond flag law (Z/N/V, groups 1..3, X = g+8 mapping, constants 0111/1111, negation) is bit-exact on the lattice-pinned pins",
+   "k1 branch projection 54/56: the only diverges are the saturation rows (the flag law follows the device wrap: sat_edge 512 -> Z TRUE, device-consistent)",
+   "Track A: the staged store reaches the fed cell (plane moves the dest, 2 unique words over 11 planes = the staged-plane quantization through the 24-bit slot); the history term r2 is live (4/4 unique); the non-fed-cell control is inert (dest == baseline)"
+  ]
+ },
+ "next": [
+  "ITER8 Track A (c0y law floor, 3,674 ops): the channel is OPEN - stage the 12-seed law grid on the staged c0y template (j4 rows benched; fit the dest law offline from the journal: candidate atoms = staged (Y, C) + plane r6 + operand regs), and a plane-quantization grid over the staged cell value to model the 2-unique collapse",
+  "ITER8 Track B: extend the accumulator axis with WrapModulo512 (sign kept) + the truncating writeback at the LSB grid; re-sweep joint_iter8.csv; the cond family promotion gate then re-runs against the NEW surviving class (predictions re-pinned from it, never shopped)",
+  "cond family floor (7,126 ops): k0/k2 law evidence is EXACT; family promotion candidate once the writeback axis closes the saturation rows (law-fit = lattice match, not understanding)"
+ ]
+}

@@ -1134,6 +1134,28 @@ fn select_separating_probes(
 // 6. Multi-Opcode Discriminating Probe Bank
 // =============================================================================
 
+/// Predicted dest buckets of a SURVIVING profile class for caller-supplied
+/// design points (2026-12-13, P6-MACP7): every profile in `survivors` (the
+/// 100%-bit-exact shared class of a sweep) is evaluated on each probe; the
+/// outputs are bucketed by raw dest word with profile counts. Used to pin
+/// next-window predictions from the class WITHOUT shopping the fit.
+pub fn survivor_probe_buckets(
+    probes: &[(String, Opcode, bool, [DspWord; 4])],
+    survivors: &[SiliconProfile],
+) -> Vec<(String, BTreeMap<u32, usize>)> {
+    let alus: Vec<DspAlu> = survivors.iter().copied().map(DspAlu::new).collect();
+    probes
+        .iter()
+        .map(|(name, op, round, ops)| {
+            let mut buckets: BTreeMap<u32, usize> = BTreeMap::new();
+            for alu in &alus {
+                *buckets.entry(eval_op(alu, *op, *round, *ops).to_raw()).or_insert(0) += 1;
+            }
+            (name.clone(), buckets)
+        })
+        .collect()
+}
+
 /// Builds orthogonal silicon probes across `mul`, `add`, `sub`, `mac_p1p2wp2c3`,
 /// and `mac_p1p2wp2c3r`. Simpler 2-op probes cleanly isolate multiplier ports,
 /// rounding modes, and zero-sign behavior before 4-op MAC probes test `1 - Y`
