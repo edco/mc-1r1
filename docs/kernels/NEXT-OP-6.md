@@ -1,160 +1,65 @@
-# NEXT-OP-6 — iteration 9 handoff (seeded 2026-12-13 from P6-MACP8 + the fresh cohort)
+# NEXT-OP-6 — iteration 9 handoff (retargeted 2026-12-13, ~5× multi-track scope)
 
-Seeded at mc-1r1 HEAD 64f230c / reveng HEAD a6519a1 (clean trees).
+Retargeted at `mc-1r1` HEAD `4576b73` / `roland-plugout-reveng` HEAD `7a88547` (`isa_sha = 008502ace7972d8a`, clean trees, **0** partition violations).
 
-Loop: `docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md` (governing; the 2026-12-13
-bench addendum binding: agendas sized by INFORMATION VALUE, probe
-count NOT rationed, recovery registry cures). Data:
-`docs/kernels/softop_cohort.json` (verify fresh, never inherit),
-`docs/kernels/p6_macp8_verdict.json` (the 3-item `next`),
-`docs/kernels/p6_macp8_c0ylaw.json` (the fitted c0y law + prediction
-record), `traces/joint_iter8.csv` (354 vectors; joint class **8
-profiles**, 354/354 bit-exact), `docs/kernels/probe_journal.jsonl`
-(4,051 rows).
-
-## 0. State this window left behind (the two big results)
-
-(a) **mac_p1p2c0y is MEASURED** (3,674 ops promoted via the full
-protocol, 2026-12-13): dest law **dest = -(r2 + 2^-8) + r1*Y** (RAW
-domain, additive -2^-8 atom; G1 11/11 + G2 16/16 + 28/28 determinism,
-window record in the verdict JSON). The p7 plane-poke row (P =
-1+2^-23 -> dest +8.0 plane-echo rewrite) is the ONE recorded fork —
-never fitted, never reproduced on the 2026-12-13 grid.
-
-(b) **The lattice class is 8 profiles** (from 0 after iter-7):
-LOCKED accumulator RelativeBase16Align{29, no sticky},
-adder_bypass_single_product=true, mul 29x29, WritebackOnly,
-WrapMagnitudeMod512, CanonicalPositiveZero. RESIDUAL: rounded_mode
-2-way (RoundHalfToEven vs TruncateTowardZero), one_minus_y 4-way,
-unrounded_mode UNEXERCISED. The tie split lives ONLY in pure
-products: the aligning adder shaves 0.5-LSB tails on ADD-form ties
-(103/104 branch projection; sole diverge tie_pure_neg cc4).
-
-## 1. §1 — close the lattice residual (ONE small window)
-
-1. Re-pin from the 8-profile class:
-   `cd dsp-model && cargo build --release --target x86_64-unknown-linux-gnu`
-   then `./target/x86_64-unknown-linux-gnu/release/dsp-profile-solver
-   traces/joint_iter8.csv --probe-dests <points.csv>` — note (2026-12-13,
-   manager): the workspace target dir is `mc-1r1/target/`, so run the solver
-   binary from the `mc-1r1` root (verified live: 354/354, 8 profiles). The
-   banks
-   already carry pure-product tie splitters (`mul_pure_tie_odd/even/
-   odd_neg`: 2^-19 * 3*2^18/2^32 = 1.5 LSB odd, 5/2^18 -> 2.5 LSB
-   even, adder bypass) + wrap 600/512 + adder-bypass LSB splits.
-   1.5-LSB odd decides ToEven (-> 2.0) vs Truncate (-> 1.0): ONE
-   benched row closes rounded_mode.
-2. one_minus_y: pin the omy splitter rows (omy_* bank entries) from
-   the class; bench the discriminating subset.
-3. unrounded_mode: ONE `round=false` row (flag scope is
-   WritebackOnly; the unrounded datapath path is unexercised, not
-   exotic — pick the class's top `nr`-tagged recommendation).
-4. Pre-register (generator docstring, BEFORE the first bench call),
-   validation slice first, preflight `tools/recover.py`, determinism
-   repeats on every ld-carrying probe. ONE window.
-
-## 2. §2 — cond family promotion (7,126 ops) — runs AFTER §1
-
-k0 54/54 + k2 24/24 (iter-7) + k1 dest-in-class 26/26 + branch
-projection 103/104 (iter-8, vs the surviving class) is the promotion
-evidence. **Ordering law: the §1 window closes rounded_mode (2->1)
-and collapses the class; the sole projection diverge (tie_pure_neg
-cc4) sits exactly on the tie behavior that row adjudicates.
-RE-PIN and RE-RUN the k1 dest + branch projections against the
-FINAL closed class before the promotion protocol — promotion
-evidence must be against the final class, never the seed one.
-If the closed class projects 104/104, the diverge is RESOLVED, not
-recorded around.** Then: run the FULL protocol (roundtrip census
-byte-identical, partition selftest, collisions, asm suite, `make
-test`, golden zero-diff quarantine-off, canonical 64 samples - the
-macp8 lesson) and register the cond mnemonics in SANCTIONED_MNEMONICS
-with the dated probe tag. Record the tie_pure_neg cc4 history in the
-isa.json evidence note.
-
-## 3. §3 — p7 row adjudication (one idempotent repeat)
-
-Re-stage the exact p7 construction (P = 1+2^-23) and re-bench: the
-id-skip rule keeps the journal append-only (a re-run is a fresh
-unique id). Reproduces -> it is a term in the c0y law (refit
-required); does not -> recorded bench-noise fork, close it.
-
-## 4. §4 — district harvest via the sequence-store channel (the open door)
-
-The channel (class 0x60 len-5 prefix + NOP, tuple rule, mac decode
-invariant) took c0y from opaque to PROMOTED in one iteration. The
-remaining fed-cell families of the p1p2 district are the highest
-unexploited mass in the program (cohort-fresh counts, verify):
-**c3r 773, c1 450, wp2c0y 552** (+ per-variant `store_to_cell`
-counts from `docs/kernels/bank_feeds.json` for any other fed-cell
-variant the census shows).
-
-Method, per family (the c0y pipeline is the template -
-`tools/gen_probe_macp8.py` + `tools/fit_c0y_law.py`):
-1. ZERO-BENCH first: fed-cell + constructibility census for the
-   variant (does a class-0x60 sequence stage ITS fed cell at the
-   exact tuple? mac decode invariant?); non-constructible =
-   recorded, zero cost.
-2. Stage the plane + the j1-j4-style grids (law grid, plane grid,
-   history grid - the r2 store-back term is a CHANNEL property,
-   expect it on every fed-cell family); pre-register the c0y law
-   family as the prior shape (`-(cell + atom) + X*Y`) with
-   discriminating points, fit OFFLINE, then grids.
-3. Promotion per the full protocol on a bit-exact fit (family-split
-   rule; c3r is the r-suffix family - its law interacts with the
-   coefficient-SOURCE finding; keep the round question in the
-   lattice, do not re-open it at dest).
-
-## 5. Standing constraints (binding)
-
-- **Commit-per-window:** every campaign ends with a commit in EVERY
-  touched repo (mc-1r1 AND roland-plugout-reveng); a promoted
-  isa.json / dirty tree at session end is the retro-doc failure
-  mode (macp8 precedent: left uncommitted, claimed as convention —
-  the convention is the commit).
-
-- Journal `docs/kernels/probe_journal.jsonl` APPEND-ONLY (4,051 rows
-  post-macp8); probe ids unique, id-skip = idempotent re-run.
-- Pre-register every prediction (generator docstring / agenda `pred`)
-  BEFORE the first bench call; predictions for lattice-pinned rows
-  come from the SURVIVING CLASS (`--probe-dests`), never shopped
-  after the fact; mismatches recorded + fitted offline, never patched.
-- Lattice/fit match = law-fit, never understanding; silicon
-  assumptions carry VERIFY-ON-SILICON.
-- Cohort/census claims recomputed fresh, never quoted from a brief.
-- ALL-ONES probes: recorded, never gated. Determinism repeat controls
-  mandatory on ld-carrying constructions.
-- Acceptance/gate records adjudicate against the (addr,@slot) TUPLE
-  of the rendered store; tuple-miss = declared fork, never a re-read
-  acceptance.
-- Crashes: journal `crash` -> recovery -> continue only if healed;
-  preflight `tools/recover.py` before the first live probe.
-- Promotion ONLY via the full protocol; family-split promotion is the
-  rule; a pre-registered gate's failure is a RESULT.
-- Docs append-only with dated addenda (execute-then-append).
-- The 3,099 mac_p1wc2r/wc3r partition violations are the 2026-12-12
-  class-floor lift, OUT OF SCOPE here — do not treat them as this
-  campaign's regression.
+- **Governing playbook:** `docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md` (bench NOT rationed; size agendas by information value; recovery registry cures).
+- **Live tooling:** `tools/probe_lib/` (cross-locked `raw_encode`, fixed MSB-aligned `decode_raw_imm` / `extract_slot_imms`, cached `Construct`, fixed `dmap`), `tools/run_window.py` (`prepare` -> `execute`), `tools/promote_gate.py` (~25 s full protocol, **0** allowed partition violations), `tools/refresh_corpus.py`, `tools/validate_journal.py`, `tools/render_window_docs.py`, `make progress`, and `isa.synthesize_class` / `asm.Assembler(synthesize=True)` (no need to hunt `isa.json` for host classes).
+- **Live state (recompute fresh via `make progress`, never inherit):** `raw 5,056` (`quarantine=off`), `zero-raw 571/1567`, `roundtrip 1561/1561` (`mnemonic-only 512`), `quarantined 72`, `exact 238,166` / `measured 64,490` / `inferred 6,530` (**8** active `mac` families). Lattice (`traces/joint_iter8.csv`, 354 vectors): **8** surviving profiles (`rounded_mode` 2-way, `one_minus_y` 4-way, `unrounded_mode` unexercised). Journal: `docs/kernels/probe_journal.jsonl` (4,051 rows, append-only).
 
 ---
 
-## 6. Correction 2026-12-13 (append-only, from PROCESS-REVIEW-1 M1/M2 — READ BEFORE EXECUTING §4)
+## Execution Rules for This Multi-Track Batch (Binding)
 
-- **§0(a) & §4 motivating clause corrected (M1):** `mac_p1p2c0y`'s `-2^-8`
-  term is NOT a silicon offset atom and was NOT unlocked by the sequence-store
-  channel — it is `raw_value(0xA010 << 16) = -2^-8`, the template's own 16-bit
-  `W` immediate (`#raw.a010@0:16`), which `gen_probe_macp2._imm_val` previously
-  decoded without `<< (32 - width)`. Decoding `(Y, W)` from slot-array bytes
-  fits **336/337** `c0y` journal rows (including **24/24 `a1` `W`-sweep rows**
-  across 6 distinct `W` values) to **`rD = rX*Y + Z + W`** (`Z = -r2`, no
-  bank-cell plane; `j3/b` no-prefix == `j3/a` == `0xC7010000`). The `measured`
-  status stands; `isa.json` and `ISA-GAPS.md` carry the dated correction.
-- **Revised §4 ordering:** Before staging sequence-store prefixes for
-  `c3r`/`c1`/`wp2c0y`, **re-fit existing journal rows OFFLINE** using
-  `tools/probe_lib/numfmt.py` (`decode_raw_imm` / `extract_slot_imms`). Only
-  invoke the class-`0x60` sequence-store channel for variants whose dest
-  demonstrably depends on a fed bank cell.
-- **New tooling live for iteration 9:** `tools/probe_lib/` (cross-locked
-  `raw_encode`, fixed `decode_raw_imm`, cached 64K `Construct` sweep, fixed
-  `dmap`), `tools/run_window.py` (`prepare` -> `execute`), `tools/promote_gate.py`
-  (~25–30 s full protocol), `tools/refresh_corpus.py`, `tools/validate_journal.py`,
-  `tools/render_window_docs.py`.
+1. **Commit-per-track checkpointing:** Finish **every** Track below with `python3 tools/promote_gate.py --dry-outputs` (must PASS with **0** partition violations), `make refresh-census`, `tools/validate_journal.py`, structured verdict JSON + doc addenda (`tools/render_window_docs.py`), and a clean commit in **every** touched repo (`roland-plugout-reveng` first, then `mc-1r1`) **before** starting the next track.
+2. **Pre-registration before bench:** Every generator docstring / agenda `pred` is written and committed/frozen BEFORE the first live probe. Mismatches are recorded and fitted offline, never patched.
+3. **Per-family bailout cap (Track 2):** If any single `mac` family does not fit bit-exact after 1 offline re-fit + 1 discriminating silicon grid, record the fork in the verdict JSON and move immediately to the next family. Do not loop on one stubborn variant.
+4. **Honesty rules:** `quarantine="off"` for all ground-truth consumers; `ALL-ONES` probes recorded, never gated; determinism repeats mandatory on `ld`-carrying constructions; channel gates require explicit control separation (`staged != no-prefix baseline`); golden zero-diff checked at **64 samples** (canonical `NSAMPLES=64`).
+
+---
+
+## Track 1 — Close 8→1 Lattice Residual + Promote `cond` (9,423 ops) + `p7` Repeat
+
+1. **Close lattice (8 → 1 profile):**
+   - Run `./target/x86_64-unknown-linux-gnu/release/dsp-profile-solver traces/joint_iter8.csv --probe-dests <points.csv>` from `mc-1r1` root (workspace target dir is `mc-1r1/target/`).
+   - Bench the discriminating subset covering `rounded_mode` (`mul_pure_tie_odd/even/odd_neg`, 1.5-LSB odd splits ToEven vs Truncate), `one_minus_y` (`omy_*` splitters), and `unrounded_mode` (top `nr`-tagged `round=false` recommendation).
+   - Preflight `tools/recover.py`, determinism repeats on `ld`-carrying rows, append to `traces/joint_iter9.csv`, verify 1 surviving profile.
+2. **Promote `cond` (`9,423` word-ops, `measured -> exact`):**
+   - Re-pin and re-run `cond` k1 dest + branch projections (104 rows) against the **FINAL** closed 1-profile class (the sole iter-8 diverge `tie_pure_neg cc4` sits on `rounded_mode`).
+   - If 104/104 passes, promote `cond` via full `promote_gate.py`, register in `SANCTIONED_MNEMONICS` if required, record `tie_pure_neg cc4` resolution in `isa.json` evidence.
+3. **`p7` repeat adjudication:**
+   - Re-stage exact `p7` (`P = 1+2^-23`) under a fresh unique probe ID. Reproduces → record as `c0y` law fork; does not → close as recorded bench-noise fork.
+4. **Checkpoint:** run `promote_gate.py`, `make refresh-census`, commit both repos.
+
+---
+
+## Track 2 — Sweep All 8 Remaining Active `inferred` `mac` Families (6,530 ops)
+
+Target cohort (verify fresh via `docs/kernels/softop_cohort.json`):
+`mac_p1p2c2r` (3,656), `mac_p1wc1` (850), `mac_p1p2c3r` (773), `mac_p1p2wp2c0y` (647), `mac_p1p2c1` (450), `mac_p1p2wp2c1` (57), `mac_p1c2r` (57), `mac_p1p2wp2c3r` (40).
+
+Method per family (in descending op-count order):
+1. **Offline re-fit FIRST (zero bench):** Decode existing `probe_journal.jsonl` rows for the family using `tools/probe_lib/numfmt.py` (`extract_slot_imms` / `decode_raw_imm`, fixed `<< (32 - width)` MSB alignment) and test the ISA-documented equation first (M1 lesson: `mac_p1p2c0y` fit 336/337 rows to `rX*Y + Z + W` once immediates were decoded properly). Only invoke the class-`0x60` sequence-store channel if a family demonstrably consumes a fed bank cell (with explicit `staged != no-prefix` control).
+2. **Batched silicon verification:** Pre-register discriminating grids (register + imm + W/C sweeps, cross-class check using `asm.Assembler(synthesize=True)`, determinism repeats).
+3. **Promote** every family achieving bit-exact fit via full `promote_gate.py` (family-split promotion). Apply the **per-family bailout cap** if a family forks.
+4. **Checkpoint:** run `promote_gate.py`, `make refresh-census`, commit both repos.
+
+---
+
+## Track 3 — Batch-Adjudicate All 72 Quarantined Variants (−2,442 `raw` lines)
+
+Run 3 orthogonal bit-law sweeps (instead of 72 individual campaigns), pre-registered and determinism-checked:
+
+1. **`alu_b` (33 quarantined variants):** One batched sweep verifying the `k1 = b & 0xE` twin law, immediate-operand paths (`andi/ori/xori/xnori`, `absxi/absyi`), flag forms, and `bnoop2`/`bnoop3` (~60–80 probes). Un-quarantine & promote every verified group; retire or mark refuted any non-matching variant.
+2. **`mac` (36 quarantined variants):** One batched sweep verifying `D >= 8 -> result/2` (`mac_*h`) across already-`measured` MAC families + `mac_noop`/`mac_hnoop` (~70–90 probes). Only un-quarantine `mac_*h` whose base MAC variant is already `measured`/`exact`.
+3. **`transfer` + `alu_a` (3 quarantined variants):** 12-seed state-diff sweep covering `tnop` (17 corpus mode bytes — **prioritize content-like `0x04`, `0x20`, `0x70`** from `tnop_context.py` + `0xa8` 952×), `ldb5ds` (store-side direction), and `alu_a` `nop3` (op-0 sub-code 3 inert).
+4. **Checkpoint:** run `promote_gate.py`, `make refresh-census`, commit both repos.
+
+---
+
+## Track 4 — High-Yield `raw` Tail Harvest (~660 `raw` lines)
+
+Two compact orthogonal probes targeting the top remaining buckets in `docs/kernels/isa_gaps.json`:
+
+1. **`register-out-of-range r8..r15` (~512 lines):** Probe `D >= 8` on `alu_a`, `alu_b`, and `transfer` to measure the exact silicon law (analogous to `sum8` / `mac_*h` `/2`) and model verified forms in `isa.json`.
+2. **Non-zero high bits on `cond` / `jmp` (~150+ lines, `word-diff slots`):** Probe whether the upper bits seen in vendor `cond`/`jmp` words (e.g. `0xcd00` vs `0x0d00`, `0x4092` vs `0x0092`) are architecturally free (`.free` mask in `isa.json`) or carry a semantic modifier.
+3. **Final checkpoint:** run `promote_gate.py`, `make refresh-census`, `make progress`, seed `NEXT-OP-7.md` (~100 lines max), and commit both repos.
