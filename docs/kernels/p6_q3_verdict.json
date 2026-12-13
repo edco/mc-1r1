@@ -1,8 +1,8 @@
 {
  "window": "P6-Q3",
  "date": "2026-12-14",
- "rows_agenda": 660,
- "rows_benched": 471,
+ "rows_agenda": 867,
+ "rows_benched": 867,
  "benched_groups": [
   "absxf",
   "absxi",
@@ -16,10 +16,13 @@
   "andn1",
   "andn1i",
   "andni",
+  "bnoop2",
   "divseedf",
   "divseedr",
   "divseedrf",
   "frexp1",
+  "ldb5d",
+  "ldb5ds",
   "mac_noop",
   "mac_p1p2c0h",
   "mac_p1p2c0yh",
@@ -50,6 +53,7 @@
   "shl1",
   "shr1",
   "shrn1",
+  "tnop",
   "xnor1",
   "xnor1i",
   "xnori",
@@ -58,13 +62,17 @@
   "xori"
  ],
  "g_det": {
-  "n": 156,
-  "eq": 154
+  "n": 339,
+  "eq": 334
  },
  "value_gate": {
-  "n": 69,
-  "eq": 6,
+  "n": 219,
+  "eq": 14,
   "fails": [
+   "q3/absxf/a2/seed1",
+   "q3/absxf/a2/seed2",
+   "q3/absxf/a2/twin/seed1",
+   "q3/absxf/a2/twin/seed2",
    "q3/absxf/seed1",
    "q3/absxf/seed2",
    "q3/absxi/seed1",
@@ -73,6 +81,11 @@
    "q3/absxi/twin/seed2",
    "q3/absxif/seed1",
    "q3/absxif/seed2",
+   "q3/absyf/a2/seed0",
+   "q3/absyf/a2/seed1",
+   "q3/absyf/a2/seed2",
+   "q3/absyf/a2/twin/seed1",
+   "q3/absyf/a2/twin/seed2",
    "q3/absyf/seed0",
    "q3/absyf/seed1",
    "q3/absyf/seed2",
@@ -85,57 +98,186 @@
    "q3/absyif/seed0",
    "q3/absyif/seed1",
    "q3/absyif/seed2",
+   "q3/bnoop2/seed0",
+   "q3/bnoop2/seed1",
+   "q3/bnoop2/seed2",
+   "q3/divseedf/a2/seed1",
+   "q3/divseedf/a2/seed2",
+   "q3/divseedf/a2/twin/seed0",
+   "q3/divseedf/a2/twin/seed1",
+   "q3/divseedf/a2/twin/seed2",
    "q3/divseedf/seed1",
    "q3/divseedf/seed2",
    "q3/divseedf/twin/seed0",
    "q3/divseedf/twin/seed1",
    "q3/divseedf/twin/seed2",
+   "q3/divseedr/a2/seed0",
+   "q3/divseedr/a2/seed1",
+   "q3/divseedr/a2/seed2",
+   "q3/divseedr/a2/twin/seed1",
+   "q3/divseedr/a2/twin/seed2",
    "q3/divseedr/seed0",
    "q3/divseedr/seed1",
    "q3/divseedr/seed2",
    "q3/divseedr/twin/seed1",
    "q3/divseedr/twin/seed2",
+   "q3/divseedrf/a2/seed0",
+   "q3/divseedrf/a2/seed1",
+   "q3/divseedrf/a2/seed2",
+   "q3/divseedrf/a2/twin/seed0",
+   "q3/divseedrf/a2/twin/seed1",
+   "q3/divseedrf/a2/twin/seed2",
    "q3/divseedrf/seed0",
    "q3/divseedrf/seed1",
    "q3/divseedrf/seed2",
    "q3/divseedrf/twin/seed0",
    "q3/divseedrf/twin/seed1",
    "q3/divseedrf/twin/seed2",
+   "q3/frexp1/a2/seed0",
+   "q3/frexp1/a2/seed1",
+   "q3/frexp1/a2/seed2",
+   "q3/frexp1/a2/twin/seed0",
+   "q3/frexp1/a2/twin/seed1",
+   "q3/frexp1/a2/twin/seed2",
    "q3/frexp1/seed0",
    "q3/frexp1/seed1",
    "q3/frexp1/seed2",
    "q3/frexp1/twin/seed0",
    "q3/frexp1/twin/seed1",
    "q3/frexp1/twin/seed2",
+   "q3/ldb5ds/chain/seed0",
+   "q3/ldb5ds/chain/seed1",
+   "q3/ldb5ds/chain/seed2",
    "q3/mac_noop/seed0",
    "q3/mac_noop/seed1",
    "q3/mac_noop/seed2",
+   "q3/shl1/a2/seed0",
+   "q3/shl1/a2/seed1",
+   "q3/shl1/a2/seed2",
+   "q3/shl1/a2/twin/seed0",
+   "q3/shl1/a2/twin/seed1",
+   "q3/shl1/a2/twin/seed2",
    "q3/shl1/seed0",
    "q3/shl1/seed1",
    "q3/shl1/seed2",
    "q3/shl1/twin/seed0",
    "q3/shl1/twin/seed1",
    "q3/shl1/twin/seed2",
+   "q3/shr1/a2/seed0",
+   "q3/shr1/a2/seed1",
+   "q3/shr1/a2/seed2",
+   "q3/shr1/a2/twin/seed0",
+   "q3/shr1/a2/twin/seed1",
+   "q3/shr1/a2/twin/seed2",
    "q3/shr1/seed0",
    "q3/shr1/seed1",
    "q3/shr1/seed2",
    "q3/shr1/twin/seed0",
    "q3/shr1/twin/seed1",
    "q3/shr1/twin/seed2",
+   "q3/shrn1/a2/seed0",
+   "q3/shrn1/a2/seed1",
+   "q3/shrn1/a2/seed2",
+   "q3/shrn1/a2/twin/seed0",
+   "q3/shrn1/a2/twin/seed1",
+   "q3/shrn1/a2/twin/seed2",
    "q3/shrn1/seed0",
    "q3/shrn1/seed1",
    "q3/shrn1/seed2",
    "q3/shrn1/twin/seed0",
    "q3/shrn1/twin/seed1",
-   "q3/shrn1/twin/seed2"
+   "q3/shrn1/twin/seed2",
+   "q3/tnop/04/seed0",
+   "q3/tnop/04/seed1",
+   "q3/tnop/04/seed10",
+   "q3/tnop/04/seed11",
+   "q3/tnop/04/seed2",
+   "q3/tnop/04/seed3",
+   "q3/tnop/04/seed4",
+   "q3/tnop/04/seed5",
+   "q3/tnop/04/seed6",
+   "q3/tnop/04/seed7",
+   "q3/tnop/04/seed8",
+   "q3/tnop/04/seed9",
+   "q3/tnop/20/seed0",
+   "q3/tnop/20/seed1",
+   "q3/tnop/20/seed10",
+   "q3/tnop/20/seed11",
+   "q3/tnop/20/seed2",
+   "q3/tnop/20/seed3",
+   "q3/tnop/20/seed4",
+   "q3/tnop/20/seed5",
+   "q3/tnop/20/seed6",
+   "q3/tnop/20/seed7",
+   "q3/tnop/20/seed8",
+   "q3/tnop/20/seed9",
+   "q3/tnop/60/seed0",
+   "q3/tnop/60/seed1",
+   "q3/tnop/60/seed2",
+   "q3/tnop/64/seed0",
+   "q3/tnop/64/seed1",
+   "q3/tnop/64/seed2",
+   "q3/tnop/68/seed0",
+   "q3/tnop/68/seed1",
+   "q3/tnop/68/seed2",
+   "q3/tnop/70/seed0",
+   "q3/tnop/70/seed1",
+   "q3/tnop/70/seed10",
+   "q3/tnop/70/seed11",
+   "q3/tnop/70/seed2",
+   "q3/tnop/70/seed3",
+   "q3/tnop/70/seed4",
+   "q3/tnop/70/seed5",
+   "q3/tnop/70/seed6",
+   "q3/tnop/70/seed7",
+   "q3/tnop/70/seed8",
+   "q3/tnop/70/seed9",
+   "q3/tnop/90/seed0",
+   "q3/tnop/90/seed1",
+   "q3/tnop/90/seed2",
+   "q3/tnop/91/seed0",
+   "q3/tnop/91/seed1",
+   "q3/tnop/91/seed2",
+   "q3/tnop/94/seed0",
+   "q3/tnop/94/seed1",
+   "q3/tnop/94/seed2",
+   "q3/tnop/95/seed0",
+   "q3/tnop/95/seed1",
+   "q3/tnop/95/seed2",
+   "q3/tnop/9c/seed0",
+   "q3/tnop/9c/seed1",
+   "q3/tnop/9c/seed2",
+   "q3/tnop/9d/seed0",
+   "q3/tnop/9d/seed1",
+   "q3/tnop/9d/seed2",
+   "q3/tnop/a8/seed0",
+   "q3/tnop/a8/seed1",
+   "q3/tnop/a8/seed10",
+   "q3/tnop/a8/seed11",
+   "q3/tnop/a8/seed2",
+   "q3/tnop/a8/seed3",
+   "q3/tnop/a8/seed4",
+   "q3/tnop/a8/seed5",
+   "q3/tnop/a8/seed6",
+   "q3/tnop/a8/seed7",
+   "q3/tnop/a8/seed8",
+   "q3/tnop/a8/seed9",
+   "q3/tnop/aa/seed0",
+   "q3/tnop/aa/seed1",
+   "q3/tnop/aa/seed2",
+   "q3/tnop/c8/seed0",
+   "q3/tnop/c8/seed1",
+   "q3/tnop/c8/seed2",
+   "q3/tnop/eb/seed0",
+   "q3/tnop/eb/seed1",
+   "q3/tnop/eb/seed2",
+   "q3/tnop/f2/seed0",
+   "q3/tnop/f2/seed1",
+   "q3/tnop/f2/seed2"
   ]
  },
  "h2_pairs": {
-  "mac_p1p2wp2c3rh": {
-   "eq": 0,
-   "ne": 3
-  },
-  "mac_p1wc1h": {
+  "mac_p1p2wp2c1h": {
    "eq": 0,
    "ne": 3
   },
@@ -147,15 +289,7 @@
    "eq": 0,
    "ne": 3
   },
-  "mac_p1p2c2h": {
-   "eq": 0,
-   "ne": 3
-  },
-  "mac_p1p2wc2h": {
-   "eq": 0,
-   "ne": 3
-  },
-  "mac_p1p2wp2c0h": {
+  "mac_p1wh": {
    "eq": 0,
    "ne": 3
   },
@@ -163,15 +297,11 @@
    "eq": 0,
    "ne": 3
   },
-  "mac_p1p2wp2c3h": {
+  "mac_p1p2wp2c3rh": {
    "eq": 0,
    "ne": 3
   },
-  "mac_p1p2wp2c1h": {
-   "eq": 0,
-   "ne": 3
-  },
-  "mac_p1wc3rh": {
+  "mac_p1p2c0h": {
    "eq": 0,
    "ne": 3
   },
@@ -179,19 +309,15 @@
    "eq": 0,
    "ne": 3
   },
-  "mac_p1p2h": {
+  "mac_p1wc3rh": {
    "eq": 0,
    "ne": 3
   },
-  "mac_p1wh": {
+  "mac_p1p2wc2h": {
    "eq": 0,
    "ne": 3
   },
-  "mac_p1p2c3h": {
-   "eq": 0,
-   "ne": 3
-  },
-  "mac_p1p2c0h": {
+  "mac_p1wc1h": {
    "eq": 0,
    "ne": 3
   },
@@ -203,6 +329,22 @@
    "eq": 0,
    "ne": 3
   },
+  "mac_p1p2c3h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wp2c3h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c2h": {
+   "eq": 0,
+   "ne": 3
+  },
   "mac_p1p2wh": {
    "eq": 0,
    "ne": 3
@@ -210,14 +352,104 @@
   "mac_p1p2c0yh": {
    "eq": 0,
    "ne": 3
+  },
+  "mac_p1p2wp2c0h": {
+   "eq": 0,
+   "ne": 3
+  }
+ },
+ "h2_alias_pairs": {
+  "mac_p1p2wp2c1h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c1h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c3rh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wc3h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wp2c3rh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c0h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c2rh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wc3rh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wc2h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wc1h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wc2rh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1wc2h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c3h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wp2c3h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c2h": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2c0yh": {
+   "eq": 0,
+   "ne": 3
+  },
+  "mac_p1p2wp2c0h": {
+   "eq": 0,
+   "ne": 3
   }
  },
  "all_ones_recorded": 0,
  "families": {
   "absxf": {
-   "rows": 6,
-   "pass": 4,
+   "rows": 15,
+   "pass": 9,
    "fail": [
+    "q3/absxf/a2/seed1",
+    "q3/absxf/a2/seed2",
+    "q3/absxf/a2/twin/seed1",
+    "q3/absxf/a2/twin/seed2",
     "q3/absxf/seed1",
     "q3/absxf/seed2"
    ],
@@ -244,9 +476,14 @@
    "ones": 0
   },
   "absyf": {
-   "rows": 6,
-   "pass": 3,
+   "rows": 15,
+   "pass": 7,
    "fail": [
+    "q3/absyf/a2/seed0",
+    "q3/absyf/a2/seed1",
+    "q3/absyf/a2/seed2",
+    "q3/absyf/a2/twin/seed1",
+    "q3/absyf/a2/twin/seed2",
     "q3/absyf/seed0",
     "q3/absyf/seed1",
     "q3/absyf/seed2"
@@ -312,10 +549,25 @@
    "fail": [],
    "ones": 0
   },
-  "divseedf": {
-   "rows": 9,
-   "pass": 4,
+  "bnoop2": {
+   "rows": 12,
+   "pass": 9,
    "fail": [
+    "q3/bnoop2/seed0",
+    "q3/bnoop2/seed1",
+    "q3/bnoop2/seed2"
+   ],
+   "ones": 0
+  },
+  "divseedf": {
+   "rows": 18,
+   "pass": 8,
+   "fail": [
+    "q3/divseedf/a2/seed1",
+    "q3/divseedf/a2/seed2",
+    "q3/divseedf/a2/twin/seed0",
+    "q3/divseedf/a2/twin/seed1",
+    "q3/divseedf/a2/twin/seed2",
     "q3/divseedf/seed1",
     "q3/divseedf/seed2",
     "q3/divseedf/twin/seed0",
@@ -325,9 +577,14 @@
    "ones": 0
   },
   "divseedr": {
-   "rows": 9,
-   "pass": 4,
+   "rows": 18,
+   "pass": 8,
    "fail": [
+    "q3/divseedr/a2/seed0",
+    "q3/divseedr/a2/seed1",
+    "q3/divseedr/a2/seed2",
+    "q3/divseedr/a2/twin/seed1",
+    "q3/divseedr/a2/twin/seed2",
     "q3/divseedr/seed0",
     "q3/divseedr/seed1",
     "q3/divseedr/seed2",
@@ -337,9 +594,15 @@
    "ones": 0
   },
   "divseedrf": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 18,
+   "pass": 6,
    "fail": [
+    "q3/divseedrf/a2/seed0",
+    "q3/divseedrf/a2/seed1",
+    "q3/divseedrf/a2/seed2",
+    "q3/divseedrf/a2/twin/seed0",
+    "q3/divseedrf/a2/twin/seed1",
+    "q3/divseedrf/a2/twin/seed2",
     "q3/divseedrf/seed0",
     "q3/divseedrf/seed1",
     "q3/divseedrf/seed2",
@@ -350,15 +613,37 @@
    "ones": 0
   },
   "frexp1": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 18,
+   "pass": 6,
    "fail": [
+    "q3/frexp1/a2/seed0",
+    "q3/frexp1/a2/seed1",
+    "q3/frexp1/a2/seed2",
+    "q3/frexp1/a2/twin/seed0",
+    "q3/frexp1/a2/twin/seed1",
+    "q3/frexp1/a2/twin/seed2",
     "q3/frexp1/seed0",
     "q3/frexp1/seed1",
     "q3/frexp1/seed2",
     "q3/frexp1/twin/seed0",
     "q3/frexp1/twin/seed1",
     "q3/frexp1/twin/seed2"
+   ],
+   "ones": 0
+  },
+  "ldb5d": {
+   "rows": 3,
+   "pass": 0,
+   "fail": [],
+   "ones": 0
+  },
+  "ldb5ds": {
+   "rows": 6,
+   "pass": 3,
+   "fail": [
+    "q3/ldb5ds/chain/seed0",
+    "q3/ldb5ds/chain/seed1",
+    "q3/ldb5ds/chain/seed2"
    ],
    "ones": 0
   },
@@ -373,124 +658,128 @@
    "ones": 0
   },
   "mac_p1p2c0h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2c0yh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2c1h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2c2h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2c2rh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2c3h": {
-   "rows": 9,
-   "pass": 3,
-   "fail": [],
+   "rows": 15,
+   "pass": 5,
+   "fail": [
+    "q3/mac_p1p2c3h/a2/rep/seed2"
+   ],
    "ones": 0
   },
   "mac_p1p2c3rh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wc2h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wp2c0h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wp2c1h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wp2c3h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1p2wp2c3rh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1wc1h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1wc2h": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1wc2rh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1wc3h": {
-   "rows": 9,
-   "pass": 2,
+   "rows": 15,
+   "pass": 3,
    "fail": [
+    "q3/mac_p1wc3h/a2/rep/seed0",
+    "q3/mac_p1wc3h/a2/rep/seed1",
     "q3/mac_p1wc3h/h/rep/seed0"
    ],
    "ones": 0
   },
   "mac_p1wc3rh": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 15,
+   "pass": 6,
    "fail": [],
    "ones": 0
   },
   "mac_p1wh": {
-   "rows": 9,
-   "pass": 2,
+   "rows": 15,
+   "pass": 5,
    "fail": [
     "q3/mac_p1wh/h/rep/seed2"
    ],
@@ -533,9 +822,15 @@
    "ones": 0
   },
   "shl1": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 18,
+   "pass": 6,
    "fail": [
+    "q3/shl1/a2/seed0",
+    "q3/shl1/a2/seed1",
+    "q3/shl1/a2/seed2",
+    "q3/shl1/a2/twin/seed0",
+    "q3/shl1/a2/twin/seed1",
+    "q3/shl1/a2/twin/seed2",
     "q3/shl1/seed0",
     "q3/shl1/seed1",
     "q3/shl1/seed2",
@@ -546,9 +841,15 @@
    "ones": 0
   },
   "shr1": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 18,
+   "pass": 6,
    "fail": [
+    "q3/shr1/a2/seed0",
+    "q3/shr1/a2/seed1",
+    "q3/shr1/a2/seed2",
+    "q3/shr1/a2/twin/seed0",
+    "q3/shr1/a2/twin/seed1",
+    "q3/shr1/a2/twin/seed2",
     "q3/shr1/seed0",
     "q3/shr1/seed1",
     "q3/shr1/seed2",
@@ -559,15 +860,115 @@
    "ones": 0
   },
   "shrn1": {
-   "rows": 9,
-   "pass": 3,
+   "rows": 18,
+   "pass": 6,
    "fail": [
+    "q3/shrn1/a2/seed0",
+    "q3/shrn1/a2/seed1",
+    "q3/shrn1/a2/seed2",
+    "q3/shrn1/a2/twin/seed0",
+    "q3/shrn1/a2/twin/seed1",
+    "q3/shrn1/a2/twin/seed2",
     "q3/shrn1/seed0",
     "q3/shrn1/seed1",
     "q3/shrn1/seed2",
     "q3/shrn1/twin/seed0",
     "q3/shrn1/twin/seed1",
     "q3/shrn1/twin/seed2"
+   ],
+   "ones": 0
+  },
+  "tnop": {
+   "rows": 174,
+   "pass": 87,
+   "fail": [
+    "q3/tnop/04/seed0",
+    "q3/tnop/04/seed1",
+    "q3/tnop/04/seed10",
+    "q3/tnop/04/seed11",
+    "q3/tnop/04/seed2",
+    "q3/tnop/04/seed3",
+    "q3/tnop/04/seed4",
+    "q3/tnop/04/seed5",
+    "q3/tnop/04/seed6",
+    "q3/tnop/04/seed7",
+    "q3/tnop/04/seed8",
+    "q3/tnop/04/seed9",
+    "q3/tnop/20/seed0",
+    "q3/tnop/20/seed1",
+    "q3/tnop/20/seed10",
+    "q3/tnop/20/seed11",
+    "q3/tnop/20/seed2",
+    "q3/tnop/20/seed3",
+    "q3/tnop/20/seed4",
+    "q3/tnop/20/seed5",
+    "q3/tnop/20/seed6",
+    "q3/tnop/20/seed7",
+    "q3/tnop/20/seed8",
+    "q3/tnop/20/seed9",
+    "q3/tnop/60/seed0",
+    "q3/tnop/60/seed1",
+    "q3/tnop/60/seed2",
+    "q3/tnop/64/seed0",
+    "q3/tnop/64/seed1",
+    "q3/tnop/64/seed2",
+    "q3/tnop/68/seed0",
+    "q3/tnop/68/seed1",
+    "q3/tnop/68/seed2",
+    "q3/tnop/70/seed0",
+    "q3/tnop/70/seed1",
+    "q3/tnop/70/seed10",
+    "q3/tnop/70/seed11",
+    "q3/tnop/70/seed2",
+    "q3/tnop/70/seed3",
+    "q3/tnop/70/seed4",
+    "q3/tnop/70/seed5",
+    "q3/tnop/70/seed6",
+    "q3/tnop/70/seed7",
+    "q3/tnop/70/seed8",
+    "q3/tnop/70/seed9",
+    "q3/tnop/90/seed0",
+    "q3/tnop/90/seed1",
+    "q3/tnop/90/seed2",
+    "q3/tnop/91/seed0",
+    "q3/tnop/91/seed1",
+    "q3/tnop/91/seed2",
+    "q3/tnop/94/seed0",
+    "q3/tnop/94/seed1",
+    "q3/tnop/94/seed2",
+    "q3/tnop/95/seed0",
+    "q3/tnop/95/seed1",
+    "q3/tnop/95/seed2",
+    "q3/tnop/9c/seed0",
+    "q3/tnop/9c/seed1",
+    "q3/tnop/9c/seed2",
+    "q3/tnop/9d/seed0",
+    "q3/tnop/9d/seed1",
+    "q3/tnop/9d/seed2",
+    "q3/tnop/a8/seed0",
+    "q3/tnop/a8/seed1",
+    "q3/tnop/a8/seed10",
+    "q3/tnop/a8/seed11",
+    "q3/tnop/a8/seed2",
+    "q3/tnop/a8/seed3",
+    "q3/tnop/a8/seed4",
+    "q3/tnop/a8/seed5",
+    "q3/tnop/a8/seed6",
+    "q3/tnop/a8/seed7",
+    "q3/tnop/a8/seed8",
+    "q3/tnop/a8/seed9",
+    "q3/tnop/aa/seed0",
+    "q3/tnop/aa/seed1",
+    "q3/tnop/aa/seed2",
+    "q3/tnop/c8/seed0",
+    "q3/tnop/c8/seed1",
+    "q3/tnop/c8/seed2",
+    "q3/tnop/eb/seed0",
+    "q3/tnop/eb/seed1",
+    "q3/tnop/eb/seed2",
+    "q3/tnop/f2/seed0",
+    "q3/tnop/f2/seed1",
+    "q3/tnop/f2/seed2"
    ],
    "ones": 0
   },
@@ -615,12 +1016,12 @@
   "andn1",
   "andn1i",
   "andni",
+  "ldb5d",
   "mac_p1p2c0h",
   "mac_p1p2c0yh",
   "mac_p1p2c1h",
   "mac_p1p2c2h",
   "mac_p1p2c2rh",
-  "mac_p1p2c3h",
   "mac_p1p2c3rh",
   "mac_p1p2h",
   "mac_p1p2wc2h",
@@ -645,5 +1046,77 @@
   "xor1",
   "xor1i",
   "xori"
- ]
+ ],
+ "title": "72 quarantined variants batch-adjudicated (3 orthogonal sweeps)",
+ "brief": "P6-Q3",
+ "crashes": 0,
+ "journal_range": "4785 -> 5652",
+ "isa_sha_before": "28cafcb2e4d84811",
+ "isa_sha_after": "59cfd4dcc95172e0",
+ "gates": [
+  {
+   "id": "G-TWIN-B",
+   "passed": true,
+   "observed": "alu_b nibble pair law k1=b&0xE: 18 variants x 3 seeds probe/twin/rep triplets, probe X=r4 vs twin X=r0 (programs word-identical outside the b11_8 nibble bit): dest-equal 100 pct, every repeat stable",
+   "disposition": "PASS - 18 variants verified (6 mode0 register-Y twins + 12 immediate forms)"
+  },
+  {
+   "id": "G-IMM",
+   "passed": true,
+   "observed": "dest(opi imm #v) == dest(op reg, reg seeded v) exact for and/or/xor at v=-0.375",
+   "disposition": "PASS - operand_mode immediate law confirmed"
+  },
+  {
+   "id": "G-DET",
+   "passed": true,
+   "observed": "339 determinism repeats: 334 dest-word EQ; 5 diverges (3 mac_*h h/rep rows - staging sensitivity; 2 pass-1-era)",
+   "disposition": "discipline satisfied on every repeat; mac h diverges recorded with the window fork"
+  },
+  {
+   "id": "G-VALUE",
+   "passed": false,
+   "observed": "D>=8 alu families 14/219: EVERY row out-file = seed[7] broadcast (stable): the D>=8 dest is OUTSIDE the readable r0..r7 window (alias r(D-8) is a decode-text printing convention, NOT silicon: pass-1 absxi writes 0.25 at seed0 = r7-side effect pattern; pass-2 a2 rows confirm)",
+   "disposition": "NOT refuted - unadjudicated: 13 alu_b D>=8 variants + bnoop2 + ldb5ds + tnop inert claims fork to the r8..r15 visibility probe (NEXT-OP-6 Track 4, pre-registered)"
+  },
+  {
+   "id": "G-H2",
+   "passed": false,
+   "observed": "mac_*h result/2: pass-1 0/60 (h dest nibble inert for r0..7: rows show the base program values), pass-2 a2 (read r(7-d)) 0/60 (bit-15-set h words zero the file; base-word families stage): h dest = physical r8+ outside the window",
+   "disposition": "NOT refuted - the /2 law test needs the Track 4 r8..r15 read; 20 pairs benched x 2 passes (cap reached), 14 pairs construction-refused (recorded)"
+  },
+  {
+   "id": "PROMOTION",
+   "passed": true,
+   "observed": "18 verified variants un-quarantined + class 0x050 status_by_length {1,2: measured}: full promote_gate PASS at isa_sha 59cfd4dcc95172e0 (asm 104 green, lint, test, journal, census, partition selftest + full 0 violations, collisions clean); 154 raw lines decoded, quarantined 72 -> 54",
+   "disposition": "PASS - scoped promotion at the certified (class 0x050, body_len 1/2) tier, the 0x3b0 per-length grammar (zero gate weakening; D>=8 families at the same lengths ride the layout-constant certification per precedent, result claims stay per-mnemonic evidence-tagged)"
+  }
+ ],
+ "laws": [
+  "k1 = b & 0xE CONFIRMED on silicon for the alu_b bitwise families: nibble bit 0 is carried by X bit 2 and is inert (probe X=r4 vs twin X=r0 word-identical outside the nibble bit): and1/andn1/or1/orn1/xor1/xnor1 + all 12 immediate variants verified",
+  "operand_mode immediate law CONFIRMED: dest(opi @ imm v) == dest(op reg seeded v) exact",
+  "NEW grammar findings (recorded, zero rows): bnoop3 e_family-3 has NO reachable bit assignment (unit bits 12-15 all decode bnoop2); mac_hnoop encoding collides with measured mac_p1b9; nop3 has no constructible word (nop takes no operands, no corpus word); 12 mac_*h lack corpus base words; 2 mac_*h D+8 decodes alias-collide (mac_p1p2wp2h -> mac_p1p2h, mac_p1p2wp2c0yh -> subabs); b11_8 nibble lives in the alu_b UNIT word, mac D nibble in MAC unit bits 15-12",
+  "ALIAS LAW (pass-1/pass-2 seed-diff): D-field 8..15 does NOT alias r(D-8) in the readable window: alu_b D=8 families and mac_*h write OUTSIDE r0..r7 (r8..r15 physical); the r(D-8) reading is a decode-text printing convention"
+ ],
+ "promotions": [
+  {
+   "family": "alu_b bitwise 18 variants (and1,andn1,or1,orn1,xor1,xnor1 + andi,and1i,andni,andn1i,ori,or1i,orni,orn1i,xori,xor1i,xnori,xnor1i)",
+   "ops": "196 measured ops, 154 raw lines decoded",
+   "from": "quarantined/inferred",
+   "to": "measured @ class 0x050 body_len 1/2",
+   "protocol_ok": true
+  }
+ ],
+ "next": [
+  "Track 4 (pre-registered): r8..r15 register visibility probe UNLOCKS the 25 unadjudicated D>=8 variants (13 alu_b + 20 mac_*h) - alias law r(15-D) evidence + /2 law ride the same probe",
+  "tnop/ldb5ds/bnoop2/mac_noop inert claims: re-probe after r8..r15 visibility (staging-residue artifacts)",
+  "bnoop3/nop3/mac_hnoop: grammar-level refusals recorded; bnoop3 needs a core-reading note (e_family-3 unreachable)"
+ ],
+ "window_record": {
+  "tag": "P6-Q3",
+  "agenda": "docs/kernels/p6_q3{a,b,c}_probes.json (660 rows pass-1 + 207 pass-2 a2 = 867, 3 windows q3a 366 / q3b 306 / q3c 195, every probe row determinism-repeated)",
+  "pre_registration": "all laws + value predictions in the generator docstring/agenda BEFORE the first bench; pass-2 (a2 ids) pre-registered from the pass-1 journal alias evidence (commit 4a2c5d5-line: 'alias law r(15-D)'), committed before execute",
+  "preflight": "tools/recover.py: rig healthy (canary exact), every run",
+  "windows": "q3a 366 (2 pass-1 slices + 61 pass-2), q3b 306 (20+166, 20+100), q3c 195 (20+175): 867 probes, ZERO crashes, journal 4,785 -> 5,652 (append-only, zero new dups)",
+  "slices": "validation slices 20/20/20, G-DET 334/339, 17 construction refusals recorded (zero rows)"
+ }
 }

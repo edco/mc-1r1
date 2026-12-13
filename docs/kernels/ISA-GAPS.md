@@ -9,27 +9,9 @@ may be closed by declaring words inert.
 ### family `alu_a` — 1 variants
 - `nop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-NOP3 (op-0 sub-code 3 inert)`
 
-### family `alu_b` — 33 variants
+### family `alu_b` — 15 variants
 - `bnoop2`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `bnoop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `and1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `andi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `and1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `andn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `andni`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `andn1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `or1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `ori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `or1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `orn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `orni`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `orn1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xor1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xor1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xnor1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xnori`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `xnor1i`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `absxi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `absxf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `absxif`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
@@ -91,7 +73,7 @@ may be closed by declaring words inert.
 | letter | words with no mnemonic | top clusters |
 |---|---|---|
 | A | 512 | 0x0:64, 0x2:64, 0x4:64, 0x6:64, 0x8:64 |
-| B | 33216 | 0x0:1792, 0x2:1792, 0x4:1792, 0x6:1792, 0x8:1792 |
+| B | 11712 | 0x11:1464, 0x13:1464, 0x15:1464, 0x17:1464, 0x19:1464 |
 | M | 16384 | 0x0:1024, 0x2:1024, 0x4:1024, 0x6:1024, 0x8:1024 |
 | T | 61824 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
 
@@ -629,3 +611,17 @@ becomes established by exhaustion, not by declaration.
 - **G-DET (FAIL [pass on every c3r + wp2c1 construction (16/16 + 16/16); diverges ride the c2r/wc1/c1 constructions, recorded with those forks]):** 128 repeats: 123 dest-word EQ; 5 diverges: mac_p1p2c2r/g1/rep/seed5, mac_p1wc1/g1/rep/seed5, mac_p1wc1/g2/y/rep/{seed0,seed3}, mac_p1p2c1/g2/f/rep/seed4 (dest i-word stable on g2/y/rep/seed3, r-word plane moved = staging-plane contamination signature)
 - **G-FIT (FAIL [c3r + wp2c1 pass (laws CONFIRMED); wc1 + c2r + c1 + wp2c3r FORK (cap reached, recorded)]):** mac_p1p2c3r 32/32 EXACT, mac_p1p2wp2c1 32/32 EXACT, mac_p1wc1 46/48 (2 canonical-render rows: dest = K*C, staged Y term gone - the rows MOVED between grid-1 (seed2/4) and grid-2 (seed0): non-deterministic co-unit staging contamination), mac_p1p2c2r 33/48 (2 rows in the non-canonical-imm <=64 LSB tier; 13 misses: f32-grid-imm f-rows above tier at 1-10 LSB, 1 repeat instability) - all canonical-render rows of c2r hit exactly, mac_p1p2c1 0/48 (law-shape refuted), mac_p1p2wp2c3r 48 ref-store rows (no law candidate: plane atom rides the dest)
 - **PROMOTION (FAIL [promotion REVERTED per the per-(class, body_len) certification law (zero gate weakening); the measured-law evidence ENTRIES stand in isa.json (reveng commit), variant status stays inferred, laws recorded as silicon-confirmed at the mnemonic level]):** full promote_gate PASS at isa_sha 28cafcb2e4d84811 (asm 104 green, census 1,561/1,561, collisions clean) - but the family-wide status flip lifted 792 corpus lines (partition: c3r spans classes 0x580+0x2b0 body_len 3..8, wp2c1 spans 0x140 body_len 4..8; the constructed probe programs certify body_len 10 / 8 shapes with synthesized co sets, NOT the corpus per-length variants)
+
+## Addendum 2026-12-14 (P6-Q3) — 72 quarantined variants batch-adjudicated (3 orthogonal sweeps)
+
+- k1 = b & 0xE CONFIRMED on silicon for the alu_b bitwise families: nibble bit 0 is carried by X bit 2 and is inert (probe X=r4 vs twin X=r0 word-identical outside the nibble bit): and1/andn1/or1/orn1/xor1/xnor1 + all 12 immediate variants verified
+- operand_mode immediate law CONFIRMED: dest(opi @ imm v) == dest(op reg seeded v) exact
+- NEW grammar findings (recorded, zero rows): bnoop3 e_family-3 has NO reachable bit assignment (unit bits 12-15 all decode bnoop2); mac_hnoop encoding collides with measured mac_p1b9; nop3 has no constructible word (nop takes no operands, no corpus word); 12 mac_*h lack corpus base words; 2 mac_*h D+8 decodes alias-collide (mac_p1p2wp2h -> mac_p1p2h, mac_p1p2wp2c0yh -> subabs); b11_8 nibble lives in the alu_b UNIT word, mac D nibble in MAC unit bits 15-12
+- ALIAS LAW (pass-1/pass-2 seed-diff): D-field 8..15 does NOT alias r(D-8) in the readable window: alu_b D=8 families and mac_*h write OUTSIDE r0..r7 (r8..r15 physical); the r(D-8) reading is a decode-text printing convention
+- **G-TWIN-B (PASS [PASS - 18 variants verified (6 mode0 register-Y twins + 12 immediate forms)]):** alu_b nibble pair law k1=b&0xE: 18 variants x 3 seeds probe/twin/rep triplets, probe X=r4 vs twin X=r0 (programs word-identical outside the b11_8 nibble bit): dest-equal 100 pct, every repeat stable
+- **G-IMM (PASS [PASS - operand_mode immediate law confirmed]):** dest(opi imm #v) == dest(op reg, reg seeded v) exact for and/or/xor at v=-0.375
+- **G-DET (PASS [discipline satisfied on every repeat; mac h diverges recorded with the window fork]):** 339 determinism repeats: 334 dest-word EQ; 5 diverges (3 mac_*h h/rep rows - staging sensitivity; 2 pass-1-era)
+- **G-VALUE (FAIL [NOT refuted - unadjudicated: 13 alu_b D>=8 variants + bnoop2 + ldb5ds + tnop inert claims fork to the r8..r15 visibility probe (NEXT-OP-6 Track 4, pre-registered)]):** D>=8 alu families 14/219: EVERY row out-file = seed[7] broadcast (stable): the D>=8 dest is OUTSIDE the readable r0..r7 window (alias r(D-8) is a decode-text printing convention, NOT silicon: pass-1 absxi writes 0.25 at seed0 = r7-side effect pattern; pass-2 a2 rows confirm)
+- **G-H2 (FAIL [NOT refuted - the /2 law test needs the Track 4 r8..r15 read; 20 pairs benched x 2 passes (cap reached), 14 pairs construction-refused (recorded)]):** mac_*h result/2: pass-1 0/60 (h dest nibble inert for r0..7: rows show the base program values), pass-2 a2 (read r(7-d)) 0/60 (bit-15-set h words zero the file; base-word families stage): h dest = physical r8+ outside the window
+- **PROMOTION (PASS [PASS - scoped promotion at the certified (class 0x050, body_len 1/2) tier, the 0x3b0 per-length grammar (zero gate weakening; D>=8 families at the same lengths ride the layout-constant certification per precedent, result claims stay per-mnemonic evidence-tagged)]):** 18 verified variants un-quarantined + class 0x050 status_by_length {1,2: measured}: full promote_gate PASS at isa_sha 59cfd4dcc95172e0 (asm 104 green, lint, test, journal, census, partition selftest + full 0 violations, collisions clean); 154 raw lines decoded, quarantined 72 -> 54
+- **Promoted:** `alu_b bitwise 18 variants (and1,andn1,or1,orn1,xor1,xnor1 + andi,and1i,andni,andn1i,ori,or1i,orni,orn1i,xori,xor1i,xnori,xnor1i)` (196 measured ops, 154 raw lines decoded ops) quarantined/inferred -> measured @ class 0x050 body_len 1/2.

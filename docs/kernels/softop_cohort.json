@@ -1,16 +1,16 @@
 {
- "isa_sha": "28cafcb2e4d84811",
+ "isa_sha": "59cfd4dcc95172e0",
  "quarantine": "off",
  "n_segments": 1567,
  "totals": {
-  "ops": 309186,
-  "soft_ops": 71020,
-  "soft_ops_targetable": 71020,
-  "soft_ops_inferred": 6530,
+  "ops": 309790,
+  "soft_ops": 71342,
+  "soft_ops_targetable": 71342,
+  "soft_ops_inferred": 6656,
   "soft_ops_fitted": 0,
-  "soft_ops_measured": 64490,
+  "soft_ops_measured": 64686,
   "soft_ops_quarantined": 0,
-  "raw_lines": 3789
+  "raw_lines": 3663
  },
  "families": {
   "cond": {
@@ -18,10 +18,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 9423
+    "measured": 9544
    },
-   "soft": 9423,
-   "ops": 9423,
+   "soft": 9544,
+   "ops": 9544,
    "segments": 1560
   },
   "setflags": {
@@ -29,10 +29,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 6226
+    "measured": 6275
    },
-   "soft": 6226,
-   "ops": 6226,
+   "soft": 6275,
+   "ops": 6275,
    "segments": 960
   },
   "cmp": {
@@ -128,10 +128,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 2655
+    "measured": 2665
    },
-   "soft": 2655,
-   "ops": 2655,
+   "soft": 2665,
+   "ops": 2665,
    "segments": 205
   },
   "mac_p1p2c0": {
@@ -315,10 +315,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 399
+    "measured": 415
    },
-   "soft": 399,
-   "ops": 399,
+   "soft": 415,
+   "ops": 415,
    "segments": 166
   },
   "sum8": {
@@ -475,6 +475,17 @@
    "ops": 77,
    "segments": 77
   },
+  "xor1": {
+   "form": "alu_b",
+   "status": "inferred",
+   "quarantined": false,
+   "by_floor": {
+    "inferred": 66
+   },
+   "soft": 66,
+   "ops": 66,
+   "segments": 2
+  },
   "mac_p1p2wp2c1": {
    "form": "mac",
    "status": "inferred",
@@ -529,6 +540,17 @@
    "soft": 51,
    "ops": 51,
    "segments": 10
+  },
+  "and1": {
+   "form": "alu_b",
+   "status": "inferred",
+   "quarantined": false,
+   "by_floor": {
+    "inferred": 48
+   },
+   "soft": 48,
+   "ops": 48,
+   "segments": 15
   },
   "mac_p1p2wp2c3r": {
    "form": "mac",
@@ -596,6 +618,28 @@
    "ops": 16,
    "segments": 1
   },
+  "or1": {
+   "form": "alu_b",
+   "status": "inferred",
+   "quarantined": false,
+   "by_floor": {
+    "inferred": 11
+   },
+   "soft": 11,
+   "ops": 11,
+   "segments": 11
+  },
+  "and1i": {
+   "form": "alu_b",
+   "status": "inferred",
+   "quarantined": false,
+   "by_floor": {
+    "inferred": 1
+   },
+   "soft": 1,
+   "ops": 1,
+   "segments": 1
+  },
   "mac_p1w2": {
    "form": "mac",
    "status": "exact",
@@ -612,10 +656,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 42324
+    "exact": 42339
    },
    "soft": 0,
-   "ops": 42324,
+   "ops": 42339,
    "segments": 0
   },
   "ldidx": {
@@ -656,10 +700,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 9449
+    "exact": 9479
    },
    "soft": 0,
-   "ops": 9449,
+   "ops": 9479,
    "segments": 0
   },
   "st": {
@@ -667,10 +711,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 54942
+    "exact": 55092
    },
    "soft": 0,
-   "ops": 54942,
+   "ops": 55092,
    "segments": 0
   },
   "min": {
@@ -678,10 +722,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 631
+    "exact": 647
    },
    "soft": 0,
-   "ops": 631,
+   "ops": 647,
    "segments": 0
   },
   "ld": {
@@ -689,10 +733,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 82245
+    "exact": 82316
    },
    "soft": 0,
-   "ops": 82245,
+   "ops": 82316,
    "segments": 0
   },
   "max": {
@@ -1237,15 +1281,16 @@
    "raw_lines": 0
   },
   "24": {
-   "soft_total": 11,
+   "soft_total": 13,
    "mnemonics": {
     "hset": 3,
+    "and1": 1,
+    "setflags": 4,
     "cond": 2,
     "f5": 1,
-    "cmp": 2,
-    "setflags": 3
+    "cmp": 2
    },
-   "raw_lines": 9
+   "raw_lines": 8
   },
   "25": {
    "soft_total": 133,
@@ -1275,15 +1320,16 @@
    "raw_lines": 0
   },
   "27": {
-   "soft_total": 11,
+   "soft_total": 13,
    "mnemonics": {
     "hset": 3,
+    "and1": 1,
+    "setflags": 4,
     "cond": 2,
     "f5": 1,
-    "cmp": 2,
-    "setflags": 3
+    "cmp": 2
    },
-   "raw_lines": 9
+   "raw_lines": 8
   },
   "28": {
    "soft_total": 127,
@@ -1389,34 +1435,37 @@
    "raw_lines": 0
   },
   "41": {
-   "soft_total": 11,
+   "soft_total": 13,
    "mnemonics": {
     "hset": 3,
+    "and1": 1,
+    "setflags": 4,
     "cond": 2,
     "f5": 1,
-    "cmp": 2,
-    "setflags": 3
+    "cmp": 2
    },
-   "raw_lines": 9
+   "raw_lines": 8
   },
   "42": {
-   "soft_total": 577,
+   "soft_total": 581,
    "mnemonics": {
     "f7": 2,
     "cond": 71,
+    "and1i": 1,
+    "setflags": 7,
     "hset": 25,
     "f6": 200,
     "bic": 22,
     "cmp": 3,
-    "setflags": 5,
     "mac_p1p2": 32,
     "mac_p1p2c0": 128,
     "mac_p1p2wp2c0": 68,
     "mac_p1wc1": 3,
     "shl": 2,
-    "sum8": 16
+    "sum8": 16,
+    "xor1": 1
    },
-   "raw_lines": 120
+   "raw_lines": 118
   },
   "43": {
    "soft_total": 1,
@@ -1454,26 +1503,29 @@
    "raw_lines": 0
   },
   "48": {
-   "soft_total": 11,
+   "soft_total": 13,
    "mnemonics": {
     "hset": 3,
+    "and1": 1,
+    "setflags": 4,
     "cond": 2,
     "f5": 1,
-    "cmp": 2,
-    "setflags": 3
+    "cmp": 2
    },
-   "raw_lines": 9
+   "raw_lines": 8
   },
   "49": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1488,18 +1540,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "50": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1514,18 +1568,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "51": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1540,18 +1596,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "52": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1566,18 +1624,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "53": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1592,18 +1652,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "54": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1618,18 +1680,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "55": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1644,18 +1708,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "56": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1670,18 +1736,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "57": {
-   "soft_total": 280,
+   "soft_total": 285,
    "mnemonics": {
-    "setflags": 48,
+    "setflags": 49,
     "shl": 6,
-    "cond": 107,
+    "cond": 108,
     "cmp": 30,
     "f4": 2,
-    "f6": 24,
+    "f6": 25,
+    "and1": 1,
     "shr": 10,
+    "or1": 1,
     "floor": 2,
     "ph_add": 14,
     "bic": 9,
@@ -1696,18 +1764,20 @@
     "mac_p1p2c0": 4,
     "mac_p1w": 4
    },
-   "raw_lines": 19
+   "raw_lines": 17
   },
   "58": {
-   "soft_total": 2811,
+   "soft_total": 2848,
    "mnemonics": {
-    "setflags": 496,
+    "setflags": 513,
     "shl": 50,
-    "cond": 1135,
+    "cond": 1136,
     "cmp": 282,
     "f4": 33,
-    "f6": 260,
+    "f6": 261,
+    "and1": 17,
     "shr": 83,
+    "or1": 1,
     "floor": 17,
     "ph_add": 114,
     "bic": 129,
@@ -1720,7 +1790,7 @@
     "mac_p1w": 32,
     "ceil": 16
    },
-   "raw_lines": 91
+   "raw_lines": 73
   },
   "59": {
    "soft_total": 27,
@@ -1835,18 +1905,21 @@
    "raw_lines": 6
   },
   "65": {
-   "soft_total": 762,
+   "soft_total": 990,
    "mnemonics": {
     "cmp": 66,
-    "setflags": 130,
+    "setflags": 147,
     "jmp": 2,
-    "cond": 420,
+    "cond": 531,
     "ph_abs": 48,
-    "shl": 80,
+    "shl": 96,
+    "xor1": 65,
+    "and1": 18,
     "shr": 1,
+    "or1": 1,
     "ph_mod2": 15
    },
-   "raw_lines": 185
+   "raw_lines": 101
   },
   "66": {
    "soft_total": 81,
