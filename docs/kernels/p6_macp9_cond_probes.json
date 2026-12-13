@@ -1,0 +1,8218 @@
+[
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_plus/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   1,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_plus/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_plus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   1.0000000037252903,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000000037252903,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_plus/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   1,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_plus/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_plus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   1.0000000037252903,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000000037252903,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_plus/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   1,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_plus/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_plus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   1.0000000037252903,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000000037252903,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_plus/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   1,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_plus/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "lsb_plus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   1.0000000037252903,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000000037252903,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_plus/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   1,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_plus/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:lsb_plus"
+  },
+  "solver_probe": "lsb_plus",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   1.0000000037252903,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000000037252903,
+  "buckets": {
+   "30000001": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_minus/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12287,
+   65535,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_minus/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_minus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   0.9999999962747097,
+   0.0,
+   0.0
+  ],
+  "exact": 0.9999999962747097,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "2fffffff": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_minus/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12287,
+   65535,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_minus/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_minus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   0.9999999962747097,
+   0.0,
+   0.0
+  ],
+  "exact": 0.9999999962747097,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "2fffffff": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_minus/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12287,
+   65535,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_minus/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_minus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   0.9999999962747097,
+   0.0,
+   0.0
+  ],
+  "exact": 0.9999999962747097,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "2fffffff": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_minus/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12287,
+   65535,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_minus/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "lsb_minus",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   0.9999999962747097,
+   0.0,
+   0.0
+  ],
+  "exact": 0.9999999962747097,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "2fffffff": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_minus/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12287,
+   65535,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_minus/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:lsb_minus"
+  },
+  "solver_probe": "lsb_minus",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   0.9999999962747097,
+   0.0,
+   0.0
+  ],
+  "exact": 0.9999999962747097,
+  "buckets": {
+   "2fffffff": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_mant/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_mant/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_mant/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_mant/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_mant/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_mant/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_mant/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_mant/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_even_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_mant/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_mant/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_even_mant"
+  },
+  "solver_probe": "tie_even_mant",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "buckets": {
+   "30000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_mant/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_mant/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_mant/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_mant/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_mant/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_mant/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_mant/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_mant/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_odd_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_mant/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_mant/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_odd_mant"
+  },
+  "solver_probe": "tie_odd_mant",
+  "dest_row": true,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "buckets": {
+   "30000001": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tiny_product/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   10240,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tiny_product/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tiny_product",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   5.960464477539063e-08,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "exact": 2.9802322387695312e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000080": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tiny_product/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   10240,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tiny_product/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tiny_product",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   5.960464477539063e-08,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "exact": 2.9802322387695312e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000080": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tiny_product/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   10240,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tiny_product/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tiny_product",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   5.960464477539063e-08,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "exact": 2.9802322387695312e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000080": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tiny_product/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   10240,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tiny_product/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tiny_product",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   5.960464477539063e-08,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "exact": 2.9802322387695312e-08,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000080": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tiny_product/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   10240,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tiny_product/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tiny_product"
+  },
+  "solver_probe": "tiny_product",
+  "dest_row": true,
+  "ops": [
+   5.960464477539063e-08,
+   0.5,
+   0.0,
+   0.0
+  ],
+  "exact": 2.9802322387695312e-08,
+  "buckets": {
+   "00000080": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/underflow/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   9216,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/underflow/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "underflow",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   5.960464477539063e-08,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "exact": 1.4901161193847656e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000040": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/underflow/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   9216,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/underflow/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "underflow",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   5.960464477539063e-08,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "exact": 1.4901161193847656e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000040": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/underflow/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   9216,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/underflow/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "underflow",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   5.960464477539063e-08,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "exact": 1.4901161193847656e-08,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000040": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/underflow/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   9216,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/underflow/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "underflow",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   5.960464477539063e-08,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "exact": 1.4901161193847656e-08,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000040": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/underflow/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   9216,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/underflow/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5.960464477539063e-08,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:underflow"
+  },
+  "solver_probe": "underflow",
+  "dest_row": true,
+  "ops": [
+   5.960464477539063e-08,
+   0.25,
+   0.0,
+   0.0
+  ],
+  "exact": 1.4901161193847656e-08,
+  "buckets": {
+   "00000040": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_pos/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_pos/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 600.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "65800000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_pos/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_pos/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 600.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "65800000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_pos/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_pos/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 600.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "65800000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_pos/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_pos/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 600.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "65800000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_pos/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_pos/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:sat_pos"
+  },
+  "solver_probe": "sat_pos",
+  "dest_row": true,
+  "ops": [
+   300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 600.0,
+  "buckets": {
+   "65800000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_neg/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_neg/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -600.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "e5800000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_neg/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_neg/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -600.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "e5800000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_neg/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_neg/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -600.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "e5800000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_neg/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_neg/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -600.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "e5800000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_neg/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_neg/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:sat_neg"
+  },
+  "solver_probe": "sat_neg",
+  "dest_row": true,
+  "ops": [
+   -300.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -600.0,
+  "buckets": {
+   "e5800000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_edge/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_edge/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_edge",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_edge/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_edge/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_edge",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_edge/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_edge/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "sat_edge",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_edge/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_edge/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "sat_edge",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/sat_edge/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/sat_edge/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:sat_edge"
+  },
+  "solver_probe": "sat_edge",
+  "dest_row": true,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/neg_zero/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/neg_zero/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "neg_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/neg_zero/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/neg_zero/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "neg_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/neg_zero/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/neg_zero/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "neg_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/neg_zero/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/neg_zero/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "neg_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/neg_zero/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/neg_zero/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:neg_zero"
+  },
+  "solver_probe": "neg_zero",
+  "dest_row": true,
+  "ops": [
+   -1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/plus_zero/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/plus_zero/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "plus_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/plus_zero/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/plus_zero/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "plus_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/plus_zero/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/plus_zero/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "plus_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/plus_zero/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/plus_zero/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "plus_zero",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/plus_zero/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/plus_zero/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:plus_zero"
+  },
+  "solver_probe": "plus_zero",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "exact": 0.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/acc_far/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   2,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/acc_far/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "acc_far",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   4.656612873077393e-10
+  ],
+  "exact": 1.0000000004656613,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/acc_far/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   2,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/acc_far/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "acc_far",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   4.656612873077393e-10
+  ],
+  "exact": 1.0000000004656613,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/acc_far/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   2,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/acc_far/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "acc_far",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   4.656612873077393e-10
+  ],
+  "exact": 1.0000000004656613,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/acc_far/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   2,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/acc_far/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "acc_far",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   4.656612873077393e-10
+  ],
+  "exact": 1.0000000004656613,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/acc_far/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   2,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/acc_far/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:acc_far"
+  },
+  "solver_probe": "acc_far",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   4.656612873077393e-10
+  ],
+  "exact": 1.0000000004656613,
+  "buckets": {
+   "30000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_grid8/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   2,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_grid8/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_grid8",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   2.0,
+   1.0000000074505806,
+   0.0,
+   0.0
+  ],
+  "exact": 2.000000014901161,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "42000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_grid8/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   2,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_grid8/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_grid8",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   2.0,
+   1.0000000074505806,
+   0.0,
+   0.0
+  ],
+  "exact": 2.000000014901161,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "42000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_grid8/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   2,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_grid8/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "lsb_grid8",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   2.0,
+   1.0000000074505806,
+   0.0,
+   0.0
+  ],
+  "exact": 2.000000014901161,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "42000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_grid8/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   2,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_grid8/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "lsb_grid8",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   2.0,
+   1.0000000074505806,
+   0.0,
+   0.0
+  ],
+  "exact": 2.000000014901161,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "42000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/lsb_grid8/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   2,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/lsb_grid8/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:lsb_grid8"
+  },
+  "solver_probe": "lsb_grid8",
+  "dest_row": true,
+  "ops": [
+   2.0,
+   1.0000000074505806,
+   0.0,
+   0.0
+  ],
+  "exact": 2.000000014901161,
+  "buckets": {
+   "42000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/max_mant/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/max_mant/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "max_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   511.9990234375,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "exact": 511.9990234375,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "7ffffc00": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/max_mant/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/max_mant/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "max_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   511.9990234375,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "exact": 511.9990234375,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "7ffffc00": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/max_mant/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/max_mant/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "max_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   511.9990234375,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "exact": 511.9990234375,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "7ffffc00": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/max_mant/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/max_mant/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "max_mant",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   511.9990234375,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "exact": 511.9990234375,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "7ffffc00": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/max_mant/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/max_mant/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:max_mant"
+  },
+  "solver_probe": "max_mant",
+  "dest_row": true,
+  "ops": [
+   511.9990234375,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "exact": 511.9990234375,
+  "buckets": {
+   "7ffffc00": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_pos/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_pos/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_pos/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_pos/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_pos/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_pos/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_pos/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_pos/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_even_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_pos/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_pos/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_even_pos"
+  },
+  "solver_probe": "tie_even_pos",
+  "dest_row": true,
+  "ops": [
+   1.0,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000018626451,
+  "buckets": {
+   "30000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_pos/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_pos/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_pos/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_pos/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_pos/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_pos/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_pos/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_pos/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_odd_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30000001": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_pos/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_pos/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_odd_pos"
+  },
+  "solver_probe": "tie_odd_pos",
+  "dest_row": true,
+  "ops": [
+   1.0000000037252903,
+   1.0,
+   1.0,
+   1.862645149230957e-09
+  ],
+  "exact": 1.0000000055879354,
+  "buckets": {
+   "30000001": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_neg/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_neg/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -1.0,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_neg/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_neg/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_even_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -1.0,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000018626451,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_neg/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_neg/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -1.0,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_neg/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_neg/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_even_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -1.0,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000018626451,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_even_neg/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_even_neg/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_even_neg"
+  },
+  "solver_probe": "tie_even_neg",
+  "dest_row": true,
+  "ops": [
+   -1.0,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000018626451,
+  "buckets": {
+   "b0000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_neg/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_neg/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -1.0000000037252903,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_neg/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_neg/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_odd_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -1.0000000037252903,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000055879354,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000001": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_neg/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_neg/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -1.0000000037252903,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_neg/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_neg/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_odd_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -1.0000000037252903,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000055879354,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0000001": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_odd_neg/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   0,
+   8,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_odd_neg/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   -1.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_odd_neg"
+  },
+  "solver_probe": "tie_odd_neg",
+  "dest_row": true,
+  "ops": [
+   -1.0000000037252903,
+   1.0,
+   -1.0,
+   1.862645149230957e-09
+  ],
+  "exact": -1.0000000055879354,
+  "buckets": {
+   "b0000001": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_low/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_low/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_low/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_low/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_low/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_low/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_low/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_low/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_low/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_low/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:wrap_low"
+  },
+  "solver_probe": "wrap_low",
+  "dest_row": true,
+  "ops": [
+   256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": 512.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_neg_low/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_neg_low/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_neg_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_neg_low/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_neg_low/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_neg_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_neg_low/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_neg_low/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_neg_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_neg_low/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_neg_low/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_neg_low",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_neg_low/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   16896,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_neg_low/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:wrap_neg_low"
+  },
+  "solver_probe": "wrap_neg_low",
+  "dest_row": true,
+  "ops": [
+   -256.0,
+   2.0,
+   0.0,
+   0.0
+  ],
+  "exact": -512.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_750/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   17024,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_750/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_750",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   300.0,
+   2.5,
+   0.0,
+   0.0
+  ],
+  "exact": 750.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "6ee00000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_750/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   17024,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_750/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_750",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   300.0,
+   2.5,
+   0.0,
+   0.0
+  ],
+  "exact": 750.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "6ee00000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_750/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   17024,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_750/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_750",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   300.0,
+   2.5,
+   0.0,
+   0.0
+  ],
+  "exact": 750.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "6ee00000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_750/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   17024,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_750/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_750",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   300.0,
+   2.5,
+   0.0,
+   0.0
+  ],
+  "exact": 750.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "6ee00000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_750/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   17024,
+   0,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_750/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   300.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:wrap_750"
+  },
+  "solver_probe": "wrap_750",
+  "dest_row": true,
+  "ops": [
+   300.0,
+   2.5,
+   0.0,
+   0.0
+  ],
+  "exact": 750.0,
+  "buckets": {
+   "6ee00000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_kc/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   26624,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_kc/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_kc",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   0.0,
+   0.0,
+   4.0,
+   128.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_kc/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   26624,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_kc/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_kc",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   0.0,
+   0.0,
+   4.0,
+   128.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_kc/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   26624,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_kc/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_kc",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   0.0,
+   0.0,
+   4.0,
+   128.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_kc/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   26624,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_kc/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_kc",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   0.0,
+   0.0,
+   4.0,
+   128.0
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_kc/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   0,
+   0,
+   26624,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_kc/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   4.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:wrap_kc"
+  },
+  "solver_probe": "wrap_kc",
+  "dest_row": true,
+  "ops": [
+   0.0,
+   0.0,
+   4.0,
+   128.0
+  ],
+  "exact": 512.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_round_carry/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   64,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_round_carry/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_round_carry",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   511.9990234375,
+   1.0,
+   1.0,
+   0.0009765625
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_round_carry/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   64,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_round_carry/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_round_carry",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   511.9990234375,
+   1.0,
+   1.0,
+   0.0009765625
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_round_carry/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   64,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_round_carry/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "wrap_round_carry",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   511.9990234375,
+   1.0,
+   1.0,
+   0.0009765625
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_round_carry/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   64,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_round_carry/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "wrap_round_carry",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   511.9990234375,
+   1.0,
+   1.0,
+   0.0009765625
+  ],
+  "exact": 512.0,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "00000000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/wrap_round_carry/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   0,
+   64,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/wrap_round_carry/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   1.0,
+   0.0,
+   0.0,
+   0.0,
+   511.9990234375,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:wrap_round_carry"
+  },
+  "solver_probe": "wrap_round_carry",
+  "dest_row": true,
+  "ops": [
+   511.9990234375,
+   1.0,
+   1.0,
+   0.0009765625
+  ],
+  "exact": 512.0,
+  "buckets": {
+   "00000000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_pos/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_pos/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_pos/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_pos/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_pos/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_pos/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_pos/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_pos/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_pure_pos",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_pos/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_pos/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_pure_pos"
+  },
+  "solver_probe": "tie_pure_pos",
+  "dest_row": true,
+  "ops": [
+   1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "buckets": {
+   "30006000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": -1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_pure_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": -1.0000915545970201,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0006000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": -1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": -1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "b0006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   12288,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_pure_neg"
+  },
+  "solver_probe": "tie_pure_neg",
+  "dest_row": true,
+  "ops": [
+   -1.000030517578125,
+   1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": -1.0000915545970201,
+  "buckets": {
+   "b0006000": 86
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg2/cc4/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   45056,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2066
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg2/cc4",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg2",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 4,
+  "ops": [
+   -1.000030517578125,
+   -1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg2/cc5/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   45056,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   2578
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg2/cc5",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg2",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 5,
+  "ops": [
+   -1.000030517578125,
+   -1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg2/cc6/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   45056,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3090
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg2/cc6",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 2.0
+  },
+  "solver_probe": "tie_pure_neg2",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 6,
+  "ops": [
+   -1.000030517578125,
+   -1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": true,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    true,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg2/cc7/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   45056,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   3602
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg2/cc7",
+  "variant": "cond",
+  "D": 6,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.0
+  },
+  "solver_probe": "tie_pure_neg2",
+  "why": "full surviving-class evaluation (no shopping)",
+  "cc": 7,
+  "ops": [
+   -1.000030517578125,
+   -1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "projection": {
+   "branch": false,
+   "majority": 1.0,
+   "minority": 0.0
+  },
+  "flag_detail": {
+   "30006000": [
+    false,
+    86
+   ]
+  }
+ },
+ {
+  "id": "macph/cond/cond9/k1/k1/tie_pure_neg2/dest/seed0",
+  "kind": "macp7",
+  "words": [
+   22541,
+   18808,
+   39345,
+   40932,
+   57318,
+   7936,
+   16,
+   17,
+   18,
+   45056,
+   16384,
+   0,
+   0,
+   1,
+   12292,
+   20548,
+   57799,
+   12306
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "cond9/k1/k1/tie_pure_neg2/dest",
+  "variant": "cond",
+  "D": 4,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -1.000030517578125,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "kdest:tie_pure_neg2"
+  },
+  "solver_probe": "tie_pure_neg2",
+  "dest_row": true,
+  "ops": [
+   -1.000030517578125,
+   -1.00006103515625,
+   0.0,
+   0.0
+  ],
+  "exact": 1.0000915545970201,
+  "buckets": {
+   "30006000": 86
+  }
+ }
+]
