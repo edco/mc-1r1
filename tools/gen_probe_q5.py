@@ -361,6 +361,7 @@ def build_t3(table, ag):
                     ent = JL.make_entry(eid, fam, "%s/%s" % (pk, stage),
                                         sw, dst, regs, seed=si, pred=pred)
                     ent["imms_rendered"] = rv
+                    ent["ops"] = e0["ops"]
                     ag.append(ent)
                     skey = "q5s:t3/%s/%s/%s/seed%d" % (fam, pk, stage, si)
                     if terms is not None:
@@ -541,14 +542,14 @@ def report(outpath=OUT_JSON):
     # ---- Track 1: D-nibble visibility + dest law
     t1 = {"control_rows": 0, "control_hits": 0, "alias_rows": 0,
           "alias_visible": 0, "alias_eqP": 0, "alias_eqPhalf": 0,
-          "alias_other": [], "det": 0, "det_eq": 0}
+          "alias_other": [], "det": 0, "det_eq": 0, "by_d": {}}
     for e in ag:
         if e.get("void") or not e["id"].startswith("q5/t1/"):
             continue
         f = facts.get(e["id"])
         if f is None:
             continue
-        d = int(e["stage"].split("/d")[1])
+        d = int(__import__("re").search(r"/d(\d+)", e["stage"]).group(1))
         kind = e["pred"]["kind"]
         if kind == "word_eq":
             t1["det"] += 1
@@ -564,11 +565,17 @@ def report(outpath=OUT_JSON):
             t1["control_hits"] += obs == p
         else:
             t1["alias_rows"] += 1
-            t1["alias_visible"] += obs is not None and obs != pre
+            vis = obs is not None and obs != pre
+            t1["alias_visible"] += vis
+            b = t1["by_d"].setdefault(d, [0, 0, 0, 0])   # rows, vis, eqP, half
+            b[0] += 1
+            b[1] += vis
             if obs == p:
                 t1["alias_eqP"] += 1
+                b[2] += 1
             elif obs is not None and f32(obs) == f32(p / 2.0):
                 t1["alias_eqPhalf"] += 1
+                b[3] += 1
             else:
                 t1["alias_other"].append([e["id"], obs, p])
     t1["G-VIS"] = t1["alias_visible"] >= 12
@@ -615,7 +622,8 @@ def report(outpath=OUT_JSON):
     for e in ag:
         if e.get("void") or not e["id"].startswith("q5/t3/"):
             continue
-        _, _, fam, pk, stage, seed = e["id"].split("/")
+        parts = e["id"].split("/")
+        fam, pk = parts[2], parts[3]
         key = "%s/%s" % (fam, pk)
         g = pairs.setdefault(key, {"rows": 0, "hits": 0, "lsb_tier": 0,
                                    "miss": [], "det": 0, "det_eq": 0,
