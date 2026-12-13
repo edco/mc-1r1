@@ -783,7 +783,7 @@ def report(outpath=OUT_JSON):
         if not e["id"].startswith(("q6/t2/", "q6/t3/")):
             continue
         seg = e["id"].split("/")
-        key = "%s/%s" % (seg[2], seg[3])
+        key = seg[2]
         g = pairs.setdefault(key, {"rows": 0, "hits": 0, "lsb_tier": 0,
                                    "miss": [], "det": 0, "det_eq": 0})
         f = facts.get(e["id"])
