@@ -21,3 +21,4 @@ entries.
   - Toolset P1–P9 landed (`promote_gate.py` 24.87 s, `dsp-profile-solver` 17.5 ms / 59.3 ms, `probe_lib/`, `py_tool_lint.py`, `test_probe_lib.py`, `validate_journal.py`, `refresh_corpus.py`, `render_window_docs.py`, `run_window.py`).
 - **Next live brief:** `docs/kernels/NEXT-OP-6.md` (§1 close 8->1 lattice residual -> §2 promote `cond` 7,126 ops `measured -> exact` -> §3 `p7` repeat -> §4 offline re-fit of remaining `inferred` MAC families with fixed immediate decoder).
 - **Standing program debt:** `DECONTAMINATION.md` D1 (human review of `check_promotion_partition.py` clauses + 3,099 standing `wc2r`/`wc3r` violations), D2 (`tnop` 0x04/0x20/0x70), D3, D5, D6/D7.
+- **Cold-start verification (2026-12-13, at `5810675`):** Independent cold-start pass confirmed bootstrap commands, scoreboard snippet, tool paths, and M1/M2 visibility (`336/337`, `a1 24/24`). Note: `fix-one-opcode.json` in `mc-1r1/` root is gitignored raw session metadata (ignore).

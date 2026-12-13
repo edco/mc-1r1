@@ -33,6 +33,12 @@ correct errors, steer multi-batch strategy, and produce a clean handoff brief
   - Promotions ONLY via the full protocol (`tools/promote_gate.py`, zero weakening).
   - `isa.Table.load(quarantine="off")` for all ground-truth consumers.
   - Commit-per-window in **both** touched repos (`mc-1r1` and `roland-plugout-reveng`).
+- **Operator bench policy (2026-12-13, binding):** Bench probes are **NOT**
+  rationed — size agendas by information value (grid density, entropy gain,
+  repeat controls), not probe count. The recovery registry (`0a02 ff70`) cures
+  stuck silicon; operator presence is only needed for a failed-recovery
+  power-cycle. Do not ask workers to ration probes under §3.8; flag *duplicate*
+  or *low-value* probes, not thorough grids.
 
 ---
 
@@ -162,8 +168,10 @@ approving the batch or seeding the next one:
 ## 5. Worker Handoff Prompt Template
 
 Once the current batch is adjudicated and `docs/kernels/NEXT-OP-<N>.md` is
-verified clean, emit a self-contained handoff prompt for the operator to pass
-to a **fresh** worker agent:
+verified clean (keep newly seeded briefs concise, ~100 lines: **cite**
+`p6_*_verdict.json` and `MANAGER-LOG.md` rather than re-embedding full prior
+window narratives), emit a self-contained handoff prompt for the operator to
+pass to a **fresh** worker agent:
 
 ```text
 Execute iteration <K> of the MC-101 kernel-reimplementation loop.
