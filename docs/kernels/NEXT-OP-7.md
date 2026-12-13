@@ -4,12 +4,9 @@ Anchors: mc-1r1 HEAD (this commit), roland-plugout-reveng isa_sha
 `59cfd4dcc95172e0`. Scoreboard: exact 238,448 | measured 64,686 |
 inferred 6,656 | raw 4,902 | quarantined 54.
 
-## Track 1 — Grammar harvest of the register-out-of-range raw bucket (~456 lines)
+## Track 1 — Grammar harvest of the register-out-of-range raw bucket (~456 lines) + `D >= 8` check
 
-P6-Q4R closed the semantic door: the dspprobe read window is 8 deep
-(read_off 0x18 wraps to the staging broadcast) — every D-field 8..15
-dest is structurally invisible, so the D>=8 silicon law is NOT
-measurable. The lines are harvestable at the DECODE surface only:
+**Manager audit correction (2026-12-14):** P6-Q4R's `read_off = 0x18` probe ran `LEGACY_POSTAMBLE` (`shared/src/dspprobe.rs:129-135`), which only stores `r0..r7` to `0x10..0x17` and reads unpopulated scratch RAM `0x18..0x1f`. Do **not** treat `D >= 8` as proven invisible from `read_off = 0x18`; verify `D >= 8` visibility only via explicit `st` or visible `r(D - 8)` reads before writing off the 52 `D >= 8` quarantined variants.
 
 1. `isa.json`: mask the unit-word D nibble (bits 15-12) in the class
    patterns that carry it (B-class 0x050-family units, M-class MAC
@@ -18,9 +15,9 @@ measurable. The lines are harvestable at the DECODE surface only:
    causes `register-out-of-range r8..r15` = 456 lines (114+87+76+69
    +55+38+17).
 2. Status: `status_by_length` per (class, body_len) ONLY where the
-   length constants are certified (0x3b0 grammar). Result claims for
-   the 52 D>=8 quarantined variants STAY quarantined with the q4r
-   unadjudicable note (do not un-quarantine on decode surface alone).
+   length constants are certified (0x3b0 grammar). Keep the 52 `D >= 8`
+   quarantined variants quarantined until their `r(D - 8)` / explicit-`st`
+   dest law is adjudicated (do not un-quarantine on decode surface alone).
 3. Gates: promote_gate full, collisions, roundtrip census delta,
    partition 0 violations.
 
