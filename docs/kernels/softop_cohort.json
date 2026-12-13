@@ -1,16 +1,16 @@
 {
- "isa_sha": "2594ac47e29f2612",
+ "isa_sha": "3dc535da1d8ad730",
  "quarantine": "off",
  "n_segments": 1567,
  "totals": {
-  "ops": 301407,
-  "soft_ops": 66184,
-  "soft_ops_targetable": 66184,
+  "ops": 301399,
+  "soft_ops": 66181,
+  "soft_ops_targetable": 66181,
   "soft_ops_inferred": 6414,
   "soft_ops_fitted": 0,
-  "soft_ops_measured": 59770,
+  "soft_ops_measured": 59767,
   "soft_ops_quarantined": 0,
-  "raw_lines": 4982
+  "raw_lines": 4983
  },
  "families": {
   "cond": {
@@ -18,10 +18,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 7126
+    "measured": 7124
    },
-   "soft": 7126,
-   "ops": 7126,
+   "soft": 7124,
+   "ops": 7124,
    "segments": 1559
   },
   "setflags": {
@@ -51,11 +51,11 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 3876
+    "measured": 3875
    },
-   "soft": 3876,
-   "ops": 3876,
-   "segments": 612
+   "soft": 3875,
+   "ops": 3875,
+   "segments": 611
   },
   "mac_p1p2c0y": {
    "form": "mac",
@@ -722,10 +722,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 42013
+    "exact": 42011
    },
    "soft": 0,
-   "ops": 42013,
+   "ops": 42011,
    "segments": 0
   },
   "ldidx": {
@@ -827,26 +827,15 @@
    "ops": 4548,
    "segments": 0
   },
-  "mad": {
-   "form": "alu_a",
-   "status": "exact",
-   "quarantined": false,
-   "by_floor": {
-    "exact": 774
-   },
-   "soft": 0,
-   "ops": 774,
-   "segments": 0
-  },
   "subxy": {
    "form": "alu_a",
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 1878
+    "exact": 1877
    },
    "soft": 0,
-   "ops": 1878,
+   "ops": 1877,
    "segments": 0
   },
   "and": {
@@ -880,6 +869,17 @@
    },
    "soft": 0,
    "ops": 123,
+   "segments": 0
+  },
+  "mad": {
+   "form": "alu_a",
+   "status": "exact",
+   "quarantined": false,
+   "by_floor": {
+    "exact": 772
+   },
+   "soft": 0,
+   "ops": 772,
    "segments": 0
   },
   "absy": {
@@ -1182,17 +1182,16 @@
    "raw_lines": 444
   },
   "2": {
-   "soft_total": 29,
+   "soft_total": 26,
    "mnemonics": {
     "f7": 1,
-    "sum8": 1,
-    "cond": 14,
+    "cond": 12,
     "hset": 6,
     "f5": 3,
     "f6": 3,
     "jmp": 1
    },
-   "raw_lines": 94
+   "raw_lines": 95
   },
   "3": {
    "soft_total": 1,

@@ -69,6 +69,12 @@ def program_insns(seg_id):
     hw = sw[start_hw:start_hw + p["words"]].tolist()
     ins, i = [], 0
     while i < len(hw):
+        if hw[i] == 0x001F:
+            # 0x001F is a 1-word barrier/special opcode, not a 31-word class-0
+            # instruction (walking it as len=31 desynchronizes seg0001..4/25/28/42).
+            ins.append([hw[i]])
+            i += 1
+            continue
         n = hw[i] & 0x1F
         if n == 0 or i + n > len(hw):
             break

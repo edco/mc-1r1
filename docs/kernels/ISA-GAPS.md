@@ -534,3 +534,33 @@ becomes established by exhaustion, not by declaration.
    `mac_p1p2c2`, and `mac_p1p2wp2c3` all have a complete 4-bit D-field map
    `{0:(1,12), 1:(1,13), 2:(1,14), 3:(1,15)}` (word 1 bits 12..15). Repointing
    `D` off rendered operands can also break the `seedD` alias.
+
+## 2026-12-13 — `0x001F` 1-word barrier walk fix & removal of desync classes `0x2ff`, `0x37f`
+
+1. **Header bit 5 (`class & 1`) is `0` on 100% of real MC-101 instructions.**
+   The only two odd-numbered classes in `roland-plugout-reveng/asm/isa.json`
+   (`0x2ff`, 1 instance, body_len 21; `0x37f`, 1 instance, body_len 15) were
+   **desynchronization artifacts** from `seg0002`, caused by `gen_prog_golden.py:program_insns()`
+   and `roland-plugout-reveng/asm/disasm.py:program()` walking the 1-word
+   barrier opcode `0x001F` as length `0x001F & 0x1F = 31` instead of length `1`.
+   Across the entire 1,567-segment corpus, exactly 7 segments contain `0x001F`
+   (`seg0001`, `seg0002`, `seg0003`, `seg0004`, `seg0025`, `seg0028`, `seg0042` —
+   the 7 deferred `0x001F` segments).
+2. **Fixes applied:**
+   - `roland-plugout-reveng/asm/disasm.py`: emit `0x001F` verbatim as `.words 001f`
+     and advance by 1 word instead of 31.
+   - `mc-1r1/tools/gen_prog_golden.py`: emit `[0x001F]` as a 1-word instruction
+     in `program_insns()`.
+   - `roland-plugout-reveng/asm/isa.json`: removed `"0x2ff"` and `"0x37f"`
+     (264 → 262 classes; all 262 have bit 5 = 0).
+   - `roland-plugout-reveng/asm/tests/test_regressions.py`: added
+     `test_001f_is_one_word_barrier_and_does_not_desync` and
+     `test_no_odd_class_ids_in_table`.
+3. **Verification (`isa_sha=3dc535da1d8ad730`):**
+   - All 7 `0x001F` segments now walk cleanly to their exact segment end with
+     0 odd-class hits (`seg0003` recovered from 2 to 4,813 instructions).
+   - `promote_gate.py`: PASS (`reveng asm pytest`, `make lint`, `make test`,
+     `validate_journal`, `roundtrip_census` 1,561/1,561 byte-identical,
+     `partition --selftest`, `partition full` +0 new violations, `collisions`).
+   - Corpus listing recovered +3,601 previously desynchronized/truncated
+     instructions (`exact` +1,926, `measured` +1,637, `inferred` +38).
