@@ -1,5 +1,7 @@
 # NEXT-OP-6 — iteration 9 handoff (seeded 2026-12-13 from P6-MACP8 + the fresh cohort)
 
+Seeded at mc-1r1 HEAD 64f230c / reveng HEAD a6519a1 (clean trees).
+
 Loop: `docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md` (governing; the 2026-12-13
 bench addendum binding: agendas sized by INFORMATION VALUE, probe
 count NOT rationed, recovery registry cures). Data:
@@ -48,15 +50,23 @@ products: the aligning adder shaves 0.5-LSB tails on ADD-form ties
    validation slice first, preflight `tools/recover.py`, determinism
    repeats on every ld-carrying probe. ONE window.
 
-## 2. §2 — cond family promotion (7,126 ops)
+## 2. §2 — cond family promotion (7,126 ops) — runs AFTER §1
 
 k0 54/54 + k2 24/24 (iter-7) + k1 dest-in-class 26/26 + branch
 projection 103/104 (iter-8, vs the surviving class) is the promotion
-evidence. Run the FULL protocol (roundtrip census byte-identical,
-partition selftest, collisions, asm suite, `make test`, golden
-zero-diff quarantine-off) and register the cond mnemonics in
-SANCTIONED_MNEMONICS with the dated probe tag. Record the
-tie_pure_neg cc4 diverge in the isa.json evidence note.
+evidence. **Ordering law: the §1 window closes rounded_mode (2->1)
+and collapses the class; the sole projection diverge (tie_pure_neg
+cc4) sits exactly on the tie behavior that row adjudicates.
+RE-PIN and RE-RUN the k1 dest + branch projections against the
+FINAL closed class before the promotion protocol — promotion
+evidence must be against the final class, never the seed one.
+If the closed class projects 104/104, the diverge is RESOLVED, not
+recorded around.** Then: run the FULL protocol (roundtrip census
+byte-identical, partition selftest, collisions, asm suite, `make
+test`, golden zero-diff quarantine-off, canonical 64 samples - the
+macp8 lesson) and register the cond mnemonics in SANCTIONED_MNEMONICS
+with the dated probe tag. Record the tie_pure_neg cc4 history in the
+isa.json evidence note.
 
 ## 3. §3 — p7 row adjudication (one idempotent repeat)
 
@@ -65,7 +75,39 @@ id-skip rule keeps the journal append-only (a re-run is a fresh
 unique id). Reproduces -> it is a term in the c0y law (refit
 required); does not -> recorded bench-noise fork, close it.
 
-## 4. Standing constraints (binding, unchanged)
+## 4. §4 — district harvest via the sequence-store channel (the open door)
+
+The channel (class 0x60 len-5 prefix + NOP, tuple rule, mac decode
+invariant) took c0y from opaque to PROMOTED in one iteration. The
+remaining fed-cell families of the p1p2 district are the highest
+unexploited mass in the program (cohort-fresh counts, verify):
+**c3r 773, c1 450, wp2c0y 552** (+ per-variant `store_to_cell`
+counts from `docs/kernels/bank_feeds.json` for any other fed-cell
+variant the census shows).
+
+Method, per family (the c0y pipeline is the template -
+`tools/gen_probe_macp8.py` + `tools/fit_c0y_law.py`):
+1. ZERO-BENCH first: fed-cell + constructibility census for the
+   variant (does a class-0x60 sequence stage ITS fed cell at the
+   exact tuple? mac decode invariant?); non-constructible =
+   recorded, zero cost.
+2. Stage the plane + the j1-j4-style grids (law grid, plane grid,
+   history grid - the r2 store-back term is a CHANNEL property,
+   expect it on every fed-cell family); pre-register the c0y law
+   family as the prior shape (`-(cell + atom) + X*Y`) with
+   discriminating points, fit OFFLINE, then grids.
+3. Promotion per the full protocol on a bit-exact fit (family-split
+   rule; c3r is the r-suffix family - its law interacts with the
+   coefficient-SOURCE finding; keep the round question in the
+   lattice, do not re-open it at dest).
+
+## 5. Standing constraints (binding)
+
+- **Commit-per-window:** every campaign ends with a commit in EVERY
+  touched repo (mc-1r1 AND roland-plugout-reveng); a promoted
+  isa.json / dirty tree at session end is the retro-doc failure
+  mode (macp8 precedent: left uncommitted, claimed as convention —
+  the convention is the commit).
 
 - Journal `docs/kernels/probe_journal.jsonl` APPEND-ONLY (4,051 rows
   post-macp8); probe ids unique, id-skip = idempotent re-run.
