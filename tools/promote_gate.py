@@ -47,9 +47,9 @@ def main():
                     help="write JSON gate report to PATH")
     ap.add_argument("--dry-outputs", action="store_true",
                     help="write census/partition/collisions JSONs to /tmp instead of docs/kernels/")
-    ap.add_argument("--expected-preexisting-violations", type=int, default=3099,
-                    help="known pre-existing partition violations (D1-pending mac_p1wc2r/wc3r); "
-                         "fail if actual violations exceed this count")
+    ap.add_argument("--expected-preexisting-violations", type=int, default=0,
+                    help="known pre-existing partition violations (0 since 2026-12-13 "
+                         "re-baseline at reveng 7a88547); fail if actual violations exceed this count")
     a = ap.parse_args()
 
     isa_path = os.path.join(RPR, "asm", "isa.json")

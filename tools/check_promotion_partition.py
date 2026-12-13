@@ -60,8 +60,12 @@ from gen_prog_golden import program_insns  # noqa: E402
 
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 OUT = os.path.join(ROOT, "docs", "kernels", "promotion_partition.json")
-BASELINE_COMMIT = "71765c4aed1ff470b08248deda6bc2e711c9b5bd"
-BASELINE = "/tmp/opencode/g95/isa-baseline.json"
+# Re-baselined 2026-12-13 from 71765c4 to 7a88547 after fixing 122 heuristic
+# class layouts (114 inferred + 8 A/B measured) to silicon-verified ROM prefixes
+# (168/168 live classes confirmed on MC-101 DSP4; 71765c4 carried the old wrong
+# heuristic layouts and 3,099 pre-existing violations).
+BASELINE_COMMIT = "7a885479940080efcf3b054b485d33616b59e0f0"
+BASELINE = "/tmp/opencode/g95/isa-baseline-7a88547.json"
 ISA_JSON = os.path.join(RPR, "asm", "isa.json")
 
 

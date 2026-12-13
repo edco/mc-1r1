@@ -578,3 +578,23 @@ becomes established by exhaustion, not by declaration.
    - Wired fallback synthesis (`synthesize=True`) and direct synthesis (`synthesize_only=True`) into `asm.Assembler`, with unit tests in `asm/tests/test_synthesizer.py`.
    - `isa.json["classes"]` retained for disassembler evidence-ladder metadata (`status`, `status_by_length`, `pattern`) and promotion-partition preservation.
    - Follow-up debt noted: 114 inferred + 8 measured `isa.json` class entries have heuristic `A`/`B` or `M`/`A` layout mismatches vs. the silicon-verified formula (e.g., `0x440=MMBBT`, `0x4c6=MABTTTTT`, `0x5a6=AABTTTTT`, `0x600=ABCCT`, `0x6e8=BCTTT`).
+
+## 2026-12-13 — `isa.json` 122-class silicon layout fix & partition re-baseline (`reveng 7a88547`)
+
+1. **Updated 122 mis-labeled class layouts in `roland-plugout-reveng/asm/isa.json`**
+   (114 `inferred` + 8 `A`/`B` `measured`: `0x4b4`, `0x4ba`, `0x566`, `0x584`,
+   `0x588`, `0x5a6`, `0x600`, `0x6e8`) to their silicon-verified unit prefixes
+   (`168/168` live classes confirmed on DSP4). Status of the 114 inferred classes
+   kept at `inferred` pending per-`body_length` `N`/`R`/`I` certification;
+   `disasm.py` updated so any non-`EMIT_DEFAULT` class floors its lines even
+   without a `pattern` mask. The 16 `measured` classes with trailing `C`s remain
+   untouched pending post-`T` `C`-word encoding analysis.
+2. **Corpus impact (`roundtrip_census` 1,561 / 1,561 byte-identical):**
+   - `raw` lines (quarantine=on): `3,893 → 2,614` (**−1,279**, −32.9%).
+   - `raw` lines (quarantine=off): `6,321 → 5,056` (**−1,265**, −20.0%).
+   - `no-syntax` segments: `1,231 → 1,049` (**+182** syntax-clean segments).
+3. **Partition checker re-baselined (`71765c4 → 7a88547`):**
+   `check_promotion_partition.py` re-baselined to `reveng 7a88547` (since
+   `71765c4` carried the 122 wrong heuristic layouts and 3,099 stale violations),
+   and `promote_gate.py`'s `--expected-preexisting-violations` tightened from
+   `3099 → 0`.
