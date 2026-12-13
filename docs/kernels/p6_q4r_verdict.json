@@ -1,0 +1,129 @@
+{
+ "window": "P6-Q4R",
+ "date": "2026-12-14",
+ "rows_agenda": 528,
+ "rows_benched": 528,
+ "g_det": {
+  "n": 264,
+  "eq": 0
+ },
+ "all_ones_recorded": 0,
+ "families": {
+  "absxi": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "absyi": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "divseed-base": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "divseedf": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "frexp1": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "mac_p1p2c2h": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [],
+   "ones": 0
+  },
+  "mac_p1p2c3rh": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [],
+   "ones": 0
+  },
+  "mac_p1wc1h": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [],
+   "ones": 0
+  },
+  "mac_p1wh": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [],
+   "ones": 0
+  },
+  "shl1": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  },
+  "shr1": {
+   "visible": false,
+   "dest_slots": [],
+   "seeds_seen": [
+    0,
+    1,
+    2
+   ],
+   "ones": 0
+  }
+ },
+ "h2_r8": {
+  "mac_p1wh": {
+   "eq": 0,
+   "ne": 0,
+   "slots": []
+  },
+  "mac_p1p2c2h": {
+   "eq": 0,
+   "ne": 0,
+   "slots": []
+  },
+  "mac_p1p2c3rh": {
+   "eq": 0,
+   "ne": 0,
+   "slots": []
+  },
+  "mac_p1wc1h": {
+   "eq": 0,
+   "ne": 0,
+   "slots": []
+  }
+ }
+}

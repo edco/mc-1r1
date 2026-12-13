@@ -208,7 +208,7 @@ def report(outpath=OUT_JSON):
             v["seeds"].setdefault(si, []).append(
                 (k, f32(p["v"]) == f32w(gi), gi))
         elif p["kind"] == "word_eq":
-            ref = done.get(p["ref"])
+            ref = done.get(p["ref"].replace("q4r:", "q4r/", 1))
             det["n"] += 1
             det["eq"] += bool(ref is not None and ref["out"][k] == rec["out"][k])
     # verdict per family: slot k where value matched on every seed
