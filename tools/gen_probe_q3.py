@@ -414,6 +414,119 @@ def build():
     ids = [e["id"] for e in B.ag]
     assert len(ids) == len(set(ids)), "probe id collision: %s" % (
         sorted({i for i in ids if ids.count(i) > 1})[:6])
+
+    # ---- pass 2 (a2 ids): alias law from the pass-1 journal ----
+    # D-field 8..15 aliases r(15 - D), NOT r(D-8): mac_p1wh (unit D
+    # nibble 9) wrote r6 = 15-9 (seed-diff); alu_b D=8 families wrote
+    # r7 = 15-8. Read the ALIAS index.
+    def pass2():
+        # D>=8 alu families (2-word programs: no slot array): dest =
+        # alias r(15-8) = r7; operands read their FIELDS (X=r4 -> X
+        # field 0 -> r0), so probe and twin must agree bit-for-bit in
+        # result: probe rows gate word_eq -> twin; twin rows carry the
+        # exact value model; rep = stability.
+        fam2 = [
+            ("shl1", "shl1 r0, r4, 3", "shl r0, r0, 3",
+             lambda s: f32(np.float32(seedv(s, 0)) * 8.0),
+             lambda s: f32(np.float32(seedv(s, 0)) * 8.0)),
+            ("shr1", "shr1 r0, r4, 3", "shr r0, r0, 3",
+             lambda s: f32(np.float32(seedv(s, 0)) * 0.125),
+             lambda s: f32(np.float32(seedv(s, 0)) * 0.125)),
+            ("shrn1", "shrn1 r0, r4, 3", "shrn r0, r0, 3",
+             lambda s: f32(np.float32(seedv(s, 0)) * np.float32(2.0 ** -19)),
+             lambda s: f32(np.float32(seedv(s, 0)) * np.float32(2.0 ** -19))),
+            ("frexp1", "frexp1 r0, r4, r2", "frexp r0, r0, r2",
+             lambda s: mant(seedv(s, 0)), lambda s: mant(seedv(s, 0))),
+            ("absxf", "absx r0, r0, r2", "absx r0, r0, r2",
+             lambda s: abs(seedv(s, 0)), lambda s: abs(seedv(s, 0))),
+            ("absyf", "absx r0, r0, r2", "absx r0, r0, r2",
+             lambda s: abs(seedv(s, 2)),   # X-inert claim: result |Y| (Y=r2)
+             lambda s: abs(seedv(s, 0))),  # base word reading: |X|
+        ]
+        for mn, ptx, ttx, vp, vt in fam2:
+            try:
+                tx = B.enc_rt("absx r0, r0, r2", "absx")
+                if mn == "absyf":
+                    pw = [tx[0], tx[1] | 2]
+                    tw = tx
+                elif mn == "absxf":
+                    pw = tx
+                    tw = tx
+                else:
+                    pw = B.enc_rt(ptx, mn)
+                    tw = B.enc_rt(ttx, ttx.split()[0])
+                B.rows(mn + "/a2", pw, SEEDS, 7,
+                       [{"kind": "value", "v": vp(s)} for s in SEEDS])
+                B.rows(mn + "/a2/twin", tw, SEEDS, 7,
+                       [{"kind": "value", "v": vt(s)} for s in SEEDS],
+                       stage="t")
+                B.rows(mn + "/a2/rep", pw, SEEDS, 7,
+                       [B.vrow("word_eq", ref=(mn + "/a2", si))
+                        for si in range(3)], stage="r")
+            except ConstructionRefused as e:
+                refused.append("pass2 %s: %s" % (mn, e))
+        # divseed trio pass-2 (dest alias r7; X field = r0)
+        def divseed2():
+            base = B.enc("divseed r0, r0, r2")
+            u = base[1]
+
+            def nval(s, n):
+                r = seedv(s, n)
+                return f32(np.float32(seedv(s, 0))
+                           * np.float32(math.copysign(1.0, r))
+                           * np.float32(2.0 ** -frexp_e(r)))
+            predN = lambda n: [{"kind": "value", "v": nval(s, n)}
+                               for s in SEEDS]
+            for pid, pw, tw, pn, tn in (
+                    ("divseedf", [base[0], u | 0x10], base, 4, 0),
+                    ("divseedrf", [base[0], u | 0x8], base, 2, 0),
+                    ("divseedr", [base[0], u | 0x18], [base[0], u | 0x10],
+                     2, 4)):
+                B.rows(pid + "/a2", pw, SEEDS, 7, predN(pn))
+                B.rows(pid + "/a2/twin", tw, SEEDS, 7, predN(tn), stage="t")
+                B.rows(pid + "/a2/rep", pw, SEEDS, 7,
+                       [B.vrow("word_eq", ref=(pid + "/a2", si))
+                        for si in range(3)], stage="r")
+        try_build("divseed*/a2", divseed2)
+        # bnoop2 pass-2: passthrough at alias r7
+        try:
+            base = B.enc("divseed r0, r0, r2")
+            b2 = [base[0], base[1] | 0x100]
+            B.rows("bnoop2/a2", b2, SEEDS, 7,
+                   [{"kind": "value", "v": seedv(s, 7)} for s in SEEDS])
+            B.rows("bnoop2/a2/rep", b2, SEEDS, 7,
+                   [B.vrow("word_eq", ref=("bnoop2/a2", si))
+                    for si in range(3)], stage="r")
+        except ConstructionRefused as e:
+            refused.append("pass2 bnoop2: %s" % e)
+        # mac_*h pass-2: read the true alias dest r(15-(d+8)) = r(7-d);
+        # rows ref-store the h dest, rep = stability; the G-H2 /2 test
+        # (h dest == base dest / 2) is computed report-side vs the
+        # pass-1 twin rows
+        for mn in sorted(h_list):
+            ent = base_by_mn.get(mn[:-1])
+            if ent is None:
+                continue
+            words = ent["words"]
+            d = (words[1] >> 12) & 0xF
+            if d > 7:
+                continue
+            pw = list(words)
+            pw[1] = (words[1] & 0x0FFF) | ((d + 8) << 12)
+            dec = disasm.disassemble_insn(table, pw)
+            if (dec.text or "").split()[0] != mn:
+                continue
+            Da = 7 - d
+            B.rows(mn + "/a2", pw, SEEDS, Da,
+                   [B.vrow("ref", ref=(mn + "/a2", si)) for si in range(3)])
+            B.rows(mn + "/a2/rep", pw, SEEDS, Da,
+                   [B.vrow("word_eq", ref=(mn + "/a2", si))
+                    for si in range(3)], stage="r")
+    pass2()
+
+    ids = [e["id"] for e in B.ag]
+    assert len(ids) == len(set(ids)), "probe id collision (pass2): %s" % (
+        sorted({i for i in ids if ids.count(i) > 1})[:6])
     for e in B.ag:
         assert len(e["words"]) <= 32, "stage cap %s" % e["id"]
     return B.ag, refused
@@ -463,7 +576,7 @@ def report(outpath=OUT_JSON):
                 value["fails"].append(rid)
         elif kind == "word_eq":
             m = re.match(r"q3:(.+)/seed(\d+)$", p.get("ref", ""))
-            r2 = done.get("%s/seed%s" % (m.group(1), m.group(2))) if m else None
+            r2 = done.get("q3/%s/seed%s" % (m.group(1), m.group(2))) if m else None
             ok = (r2 is not None
                   and r2["out"][e["D"]] == rec["out"][e["D"]])
             if "/rep" in rid:
@@ -479,11 +592,11 @@ def report(outpath=OUT_JSON):
         eq = ne = 0
         for si in range(len(SEEDS)):
             rh = done.get("q3/%s/h/seed%d" % (mn, si))
-            rb = done.get("q3/%s/twin/seed%d" % (mn, si))
+            rb = done.get("q3/%s/h/twin/seed%d" % (mn, si))
             if not (rh and rb):
                 continue
             eh = agb["q3/%s/h/seed%d" % (mn, si)]
-            eb = agb["q3/%s/twin/seed%d" % (mn, si)]
+            eb = agb["q3/%s/h/twin/seed%d" % (mn, si)]
             gh, gb = destw(rh, eh), destw(rb, eb)
             if gh == ALLONES or gb == ALLONES:
                 continue
@@ -492,12 +605,31 @@ def report(outpath=OUT_JSON):
             eq += (vh == f32(vb / 2.0))
             ne += (vh != f32(vb / 2.0))
         h2[mn] = {"eq": eq, "ne": ne}
+    # G-H2 pass-2: h dest at the TRUE alias r(7-d) == base dest / 2
+    h2b = {}
+    for mn in {rid.split("/")[1] for rid in agb
+               if rid.startswith("q3/mac_") and rid.endswith("/a2/seed0")}:
+        eq = ne = 0
+        for si in range(len(SEEDS)):
+            rh = done.get("q3/%s/a2/seed%d" % (mn, si))
+            rb = done.get("q3/%s/h/twin/seed%d" % (mn, si))
+            if not (rh and rb):
+                continue
+            gh = destw(rh, agb["q3/%s/a2/seed%d" % (mn, si)])
+            gb = destw(rb, agb["q3/%s/h/twin/seed%d" % (mn, si)])
+            if gh == ALLONES or gb == ALLONES:
+                continue
+            vh = struct.unpack("<f", struct.pack("<I", gh))[0]
+            vb = struct.unpack("<f", struct.pack("<I", gb))[0]
+            eq += (vh == f32(vb / 2.0))
+            ne += (vh != f32(vb / 2.0))
+        h2b[mn] = {"eq": eq, "ne": ne}
     benched = sorted({f for f in st})
     out = {"window": "P6-Q3", "date": "2026-12-14",
            "rows_agenda": len(ag), "rows_benched": len(done),
            "benched_groups": benched,
            "g_det": det, "value_gate": value,
-           "h2_pairs": h2, "all_ones_recorded": ones,
+           "h2_pairs": h2, "h2_alias_pairs": h2b, "all_ones_recorded": ones,
            "families": st,
            "verified": sorted(f for f, s in st.items()
                               if s["rows"] and not s["fail"])}
