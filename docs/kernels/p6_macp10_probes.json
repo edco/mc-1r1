@@ -1,6 +1,6 @@
 [
  {
-  "id": "macph/mac_p1p2c2r/g1/seed0",
+  "id": "macp10b/mac_p1p2c2r/g1/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -61,11 +61,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5
+   "v": 0.625
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed0",
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -126,11 +126,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5
+   "v": 0.625
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/seed1",
+  "id": "macp10b/mac_p1p2c2r/g1/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -188,6 +188,136 @@
    -0.125,
    -1.5,
    -0.375
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.625
+  }
+ },
+ {
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed1",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "g1/rep",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ],
+  "regs": [
+   1.5,
+   0.75,
+   0.625,
+   -0.625,
+   -0.75,
+   -0.125,
+   -1.5,
+   -0.375
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 0.625
+  }
+ },
+ {
+  "id": "macp10b/mac_p1p2c2r/g1/seed2",
+  "kind": "macph",
+  "words": [
+   19981,
+   3110,
+   28780,
+   36834,
+   28644,
+   14850,
+   17,
+   18,
+   0,
+   0,
+   21,
+   22,
+   23
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "g1",
+  "variant": "mac_p1p2c2r",
+  "D": 0,
+  "ops": [
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 0,
+    "sign": 1
+   },
+   {
+    "reg": 3,
+    "sign": 1
+   },
+   {
+    "reg": 2,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   0.0
+  ],
+  "clobbers": [
+   6,
+   7
+  ],
+  "regs": [
+   0.5,
+   -0.625,
+   -0.625,
+   1.5,
+   0.5,
+   -0.375,
+   -0.75,
+   -0.25
   ],
   "pred": {
    "kind": "value",
@@ -195,7 +325,7 @@
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed1",
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -214,7 +344,7 @@
   ],
   "read_off": 16,
   "read_words": 8,
-  "seed": 1,
+  "seed": 2,
   "stage": "g1/rep",
   "variant": "mac_p1p2c2r",
   "D": 0,
@@ -245,14 +375,14 @@
    7
   ],
   "regs": [
-   1.5,
-   0.75,
-   0.625,
+   0.5,
    -0.625,
+   -0.625,
+   1.5,
+   0.5,
+   -0.375,
    -0.75,
-   -0.125,
-   -1.5,
-   -0.375
+   -0.25
   ],
   "pred": {
    "kind": "value",
@@ -260,137 +390,7 @@
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/seed2",
-  "kind": "macph",
-  "words": [
-   19981,
-   3110,
-   28780,
-   36834,
-   28644,
-   14850,
-   17,
-   18,
-   0,
-   0,
-   21,
-   22,
-   23
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 2,
-  "stage": "g1",
-  "variant": "mac_p1p2c2r",
-  "D": 0,
-  "ops": [
-   {
-    "reg": 0,
-    "sign": 1
-   },
-   {
-    "reg": 0,
-    "sign": 1
-   },
-   {
-    "reg": 3,
-    "sign": 1
-   },
-   {
-    "reg": 2,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   0.0
-  ],
-  "clobbers": [
-   6,
-   7
-  ],
-  "regs": [
-   0.5,
-   -0.625,
-   -0.625,
-   1.5,
-   0.5,
-   -0.375,
-   -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 1.5
-  }
- },
- {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed2",
-  "kind": "macph",
-  "words": [
-   19981,
-   3110,
-   28780,
-   36834,
-   28644,
-   14850,
-   17,
-   18,
-   0,
-   0,
-   21,
-   22,
-   23
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 2,
-  "stage": "g1/rep",
-  "variant": "mac_p1p2c2r",
-  "D": 0,
-  "ops": [
-   {
-    "reg": 0,
-    "sign": 1
-   },
-   {
-    "reg": 0,
-    "sign": 1
-   },
-   {
-    "reg": 3,
-    "sign": 1
-   },
-   {
-    "reg": 2,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   0.0
-  ],
-  "clobbers": [
-   6,
-   7
-  ],
-  "regs": [
-   0.5,
-   -0.625,
-   -0.625,
-   1.5,
-   0.5,
-   -0.375,
-   -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 1.5
-  }
- },
- {
-  "id": "macph/mac_p1p2c2r/g1/seed3",
+  "id": "macp10b/mac_p1p2c2r/g1/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -451,11 +451,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.125
+   "v": 0.5
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed3",
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -516,11 +516,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.125
+   "v": 0.5
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/seed4",
+  "id": "macp10b/mac_p1p2c2r/g1/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -581,11 +581,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.125
+   "v": 0.25
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed4",
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -646,11 +646,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.125
+   "v": 0.25
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/seed5",
+  "id": "macp10b/mac_p1p2c2r/g1/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -711,11 +711,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.375
+   "v": -1.5
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g1/rep/seed5",
+  "id": "macp10b/mac_p1p2c2r/g1/rep/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -776,11 +776,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.375
+   "v": -1.5
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -841,11 +841,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.281247615814209
+   "v": 1.2499992847442627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -906,11 +906,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.281247615814209
+   "v": 1.2499992847442627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -971,11 +971,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.15625232458114624
+   "v": -0.15624535083770752
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -1036,11 +1036,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.15625232458114624
+   "v": -0.15624535083770752
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -1101,11 +1101,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.7187480926513672
+   "v": 1.2500015497207642
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -1166,11 +1166,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.7187480926513672
+   "v": 1.2500015497207642
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -1231,11 +1231,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4999992251396179
+   "v": 0.3437472879886627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -1296,11 +1296,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4999992251396179
+   "v": 0.3437472879886627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -1361,11 +1361,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4375027120113373
+   "v": 0.4062472879886627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -1426,11 +1426,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4375027120113373
+   "v": 0.4062472879886627
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/c/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -1491,11 +1491,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.2499988079071045
+   "v": -1.9687484502792358
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/c/rep/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/c/rep/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -1556,11 +1556,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.2499988079071045
+   "v": -1.9687484502792358
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -1621,11 +1621,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.78125
+   "v": 0.71875
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -1686,11 +1686,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.78125
+   "v": 0.71875
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -1751,11 +1751,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.90625
+   "v": 0.0625
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -1816,11 +1816,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.90625
+   "v": 0.0625
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -1881,11 +1881,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.734375
+   "v": -0.8125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -1946,11 +1946,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.734375
+   "v": -0.8125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -2011,11 +2011,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.03125
+   "v": 0.828125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -2076,11 +2076,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.03125
+   "v": 0.828125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -2141,11 +2141,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.203125
+   "v": 0.578125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -2206,11 +2206,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.203125
+   "v": 0.578125
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/y/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -2271,11 +2271,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.515625
+   "v": -1.6875
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/y/rep/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/y/rep/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -2336,11 +2336,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.515625
+   "v": -1.6875
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -2401,11 +2401,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.562537431716919
+   "v": 1.3437625169754028
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed0",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed0",
   "kind": "macph",
   "words": [
    19981,
@@ -2466,11 +2466,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.562537431716919
+   "v": 1.3437625169754028
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -2531,11 +2531,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.12503749132156372
+   "v": -0.7188249826431274
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed1",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed1",
   "kind": "macph",
   "words": [
    19981,
@@ -2596,11 +2596,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.12503749132156372
+   "v": -0.7188249826431274
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -2661,11 +2661,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.9531562328338623
+   "v": 1.0624749660491943
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed2",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed2",
   "kind": "macph",
   "words": [
    19981,
@@ -2726,11 +2726,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.9531562328338623
+   "v": 1.0624749660491943
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -2791,11 +2791,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5937625169754028
+   "v": 0.6719187498092651
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed3",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed3",
   "kind": "macph",
   "words": [
    19981,
@@ -2856,11 +2856,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5937625169754028
+   "v": 0.6719187498092651
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -2921,11 +2921,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.10933125019073486
+   "v": 0.7344187498092651
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed4",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed4",
   "kind": "macph",
   "words": [
    19981,
@@ -2986,11 +2986,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.10933125019073486
+   "v": 0.7344187498092651
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/f/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -3051,11 +3051,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.39064359664917
+   "v": -2.1562750339508057
   }
  },
  {
-  "id": "macph/mac_p1p2c2r/g2/f/rep/seed5",
+  "id": "macp10b/mac_p1p2c2r/g2/f/rep/seed5",
   "kind": "macph",
   "words": [
    19981,
@@ -3116,11 +3116,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.39064359664917
+   "v": -2.1562750339508057
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/seed0",
+  "id": "macp10b/mac_p1wc1/g1/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -3171,11 +3171,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.5
+   "v": -2.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/rep/seed0",
+  "id": "macp10b/mac_p1wc1/g1/rep/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -3226,11 +3226,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.5
+   "v": -2.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/seed1",
+  "id": "macp10b/mac_p1wc1/g1/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -3281,11 +3281,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.5
+   "v": -3.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/rep/seed1",
+  "id": "macp10b/mac_p1wc1/g1/rep/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -3336,11 +3336,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.5
+   "v": -3.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/seed2",
+  "id": "macp10b/mac_p1wc1/g1/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -3387,116 +3387,6 @@
    0.5,
    -0.375,
    -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g1/rep/seed2",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 2,
-  "stage": "g1/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   0.5,
-   -0.625,
-   -0.625,
-   1.5,
-   0.5,
-   -0.375,
-   -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g1/seed3",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 3,
-  "stage": "g1",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   -0.875,
-   -0.25,
-   0.5,
-   -0.125,
-   -0.375,
-   -0.125,
-   -0.625,
    -0.25
   ],
   "pred": {
@@ -3505,7 +3395,7 @@
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/rep/seed3",
+  "id": "macp10b/mac_p1wc1/g1/rep/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -3519,7 +3409,7 @@
   ],
   "read_off": 16,
   "read_words": 8,
-  "seed": 3,
+  "seed": 2,
   "stage": "g1/rep",
   "variant": "mac_p1wc1",
   "D": 5,
@@ -3545,13 +3435,13 @@
    6
   ],
   "regs": [
-   -0.875,
-   -0.25,
    0.5,
-   -0.125,
-   -0.375,
-   -0.125,
    -0.625,
+   -0.625,
+   1.5,
+   0.5,
+   -0.375,
+   -0.75,
    -0.25
   ],
   "pred": {
@@ -3560,557 +3450,7 @@
   }
  },
  {
-  "id": "macph/mac_p1wc1/g1/seed4",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 4,
-  "stage": "g1",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   -0.875,
-   0.875,
-   0.25,
-   0.125,
-   -0.875,
-   0.25,
-   0.5,
-   0.875
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 1.0
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g1/rep/seed4",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 4,
-  "stage": "g1/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   -0.875,
-   0.875,
-   0.25,
-   0.125,
-   -0.875,
-   0.25,
-   0.5,
-   0.875
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 1.0
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g1/seed5",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 5,
-  "stage": "g1",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   0.5,
-   0.375,
-   -1.5,
-   -0.375,
-   0.75,
-   0.25,
-   -0.75,
-   -0.875
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -6.0
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g1/rep/seed5",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 5,
-  "stage": "g1/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   0.5,
-   0.375,
-   -1.5,
-   -0.375,
-   0.75,
-   0.25,
-   -0.75,
-   -0.875
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -6.0
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/seed0",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 0,
-  "stage": "g2/c",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   -0.25,
-   -0.75,
-   0.625,
-   0.5,
-   -0.5,
-   1.5,
-   0.125,
-   0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed0",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 0,
-  "stage": "g2/c/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   -0.25,
-   -0.75,
-   0.625,
-   0.5,
-   -0.5,
-   1.5,
-   0.125,
-   0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/seed1",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 1,
-  "stage": "g2/c",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   1.5,
-   0.75,
-   0.625,
-   -0.625,
-   -0.75,
-   -0.125,
-   -1.5,
-   -0.375
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed1",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 1,
-  "stage": "g2/c/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   1.5,
-   0.75,
-   0.625,
-   -0.625,
-   -0.75,
-   -0.125,
-   -1.5,
-   -0.375
-  ],
-  "pred": {
-   "kind": "value",
-   "v": 2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/seed2",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 2,
-  "stage": "g2/c",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   0.5,
-   -0.625,
-   -0.625,
-   1.5,
-   0.5,
-   -0.375,
-   -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed2",
-  "kind": "macph",
-  "words": [
-   5128,
-   22886,
-   28644,
-   17408,
-   17,
-   18,
-   0,
-   20
-  ],
-  "read_off": 16,
-  "read_words": 8,
-  "seed": 2,
-  "stage": "g2/c/rep",
-  "variant": "mac_p1wc1",
-  "D": 5,
-  "ops": [
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 5,
-    "sign": 1
-   },
-   {
-    "reg": 4,
-    "sign": 1
-   }
-  ],
-  "imms": [
-   0.0,
-   4.0
-  ],
-  "clobbers": [
-   6
-  ],
-  "regs": [
-   0.5,
-   -0.625,
-   -0.625,
-   1.5,
-   0.5,
-   -0.375,
-   -0.75,
-   -0.25
-  ],
-  "pred": {
-   "kind": "value",
-   "v": -2.5
-  }
- },
- {
-  "id": "macph/mac_p1wc1/g2/c/seed3",
+  "id": "macp10b/mac_p1wc1/g1/seed3",
   "kind": "macph",
   "words": [
    5128,
@@ -4125,7 +3465,7 @@
   "read_off": 16,
   "read_words": 8,
   "seed": 3,
-  "stage": "g2/c",
+  "stage": "g1",
   "variant": "mac_p1wc1",
   "D": 5,
   "ops": [
@@ -4157,6 +3497,556 @@
    -0.375,
    -0.125,
    -0.625,
+   -0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -1.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g1/rep/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "g1/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.875,
+   -0.25,
+   0.5,
+   -0.125,
+   -0.375,
+   -0.125,
+   -0.625,
+   -0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -1.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g1/seed4",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "g1",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.875,
+   0.875,
+   0.25,
+   0.125,
+   -0.875,
+   0.25,
+   0.5,
+   0.875
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -3.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g1/rep/seed4",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 4,
+  "stage": "g1/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.875,
+   0.875,
+   0.25,
+   0.125,
+   -0.875,
+   0.25,
+   0.5,
+   0.875
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -3.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g1/seed5",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "g1",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   0.5,
+   0.375,
+   -1.5,
+   -0.375,
+   0.75,
+   0.25,
+   -0.75,
+   -0.875
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 3.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g1/rep/seed5",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 5,
+  "stage": "g1/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   0.5,
+   0.375,
+   -1.5,
+   -0.375,
+   0.75,
+   0.25,
+   -0.75,
+   -0.875
+  ],
+  "pred": {
+   "kind": "value",
+   "v": 3.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/seed0",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "g2/c",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.25,
+   -0.75,
+   0.625,
+   0.5,
+   -0.5,
+   1.5,
+   0.125,
+   0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -2.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed0",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "g2/c/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.25,
+   -0.75,
+   0.625,
+   0.5,
+   -0.5,
+   1.5,
+   0.125,
+   0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -2.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/seed1",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "g2/c",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   1.5,
+   0.75,
+   0.625,
+   -0.625,
+   -0.75,
+   -0.125,
+   -1.5,
+   -0.375
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -3.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed1",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 1,
+  "stage": "g2/c/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   1.5,
+   0.75,
+   0.625,
+   -0.625,
+   -0.75,
+   -0.125,
+   -1.5,
+   -0.375
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -3.0
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/seed2",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 2,
+  "stage": "g2/c",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   0.5,
+   -0.625,
+   -0.625,
+   1.5,
+   0.5,
+   -0.375,
+   -0.75,
    -0.25
   ],
   "pred": {
@@ -4165,7 +4055,7 @@
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed3",
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -4179,7 +4069,7 @@
   ],
   "read_off": 16,
   "read_words": 8,
-  "seed": 3,
+  "seed": 2,
   "stage": "g2/c/rep",
   "variant": "mac_p1wc1",
   "D": 5,
@@ -4205,13 +4095,13 @@
    6
   ],
   "regs": [
-   -0.875,
-   -0.25,
    0.5,
-   -0.125,
-   -0.375,
-   -0.125,
    -0.625,
+   -0.625,
+   1.5,
+   0.5,
+   -0.375,
+   -0.75,
    -0.25
   ],
   "pred": {
@@ -4220,7 +4110,117 @@
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/c/seed4",
+  "id": "macp10b/mac_p1wc1/g2/c/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "g2/c",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.875,
+   -0.25,
+   0.5,
+   -0.125,
+   -0.375,
+   -0.125,
+   -0.625,
+   -0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -1.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed3",
+  "kind": "macph",
+  "words": [
+   5128,
+   22886,
+   28644,
+   17408,
+   17,
+   18,
+   0,
+   20
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 3,
+  "stage": "g2/c/rep",
+  "variant": "mac_p1wc1",
+  "D": 5,
+  "ops": [
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 5,
+    "sign": 1
+   },
+   {
+    "reg": 4,
+    "sign": 1
+   }
+  ],
+  "imms": [
+   0.0,
+   4.0
+  ],
+  "clobbers": [
+   6
+  ],
+  "regs": [
+   -0.875,
+   -0.25,
+   0.5,
+   -0.125,
+   -0.375,
+   -0.125,
+   -0.625,
+   -0.25
+  ],
+  "pred": {
+   "kind": "value",
+   "v": -1.5
+  }
+ },
+ {
+  "id": "macp10b/mac_p1wc1/g2/c/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -4271,11 +4271,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.0
+   "v": -3.5
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed4",
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -4326,11 +4326,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.0
+   "v": -3.5
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/c/seed5",
+  "id": "macp10b/mac_p1wc1/g2/c/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -4381,11 +4381,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.0
+   "v": 3.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/c/rep/seed5",
+  "id": "macp10b/mac_p1wc1/g2/c/rep/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -4436,11 +4436,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.0
+   "v": 3.0
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed0",
+  "id": "macp10b/mac_p1wc1/g2/y/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -4491,11 +4491,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.78125
+   "v": -2.5625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed0",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -4546,11 +4546,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.78125
+   "v": -2.5625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed1",
+  "id": "macp10b/mac_p1wc1/g2/y/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -4601,11 +4601,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.21875
+   "v": -2.953125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed1",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -4656,11 +4656,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.21875
+   "v": -2.953125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed2",
+  "id": "macp10b/mac_p1wc1/g2/y/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -4711,11 +4711,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.265625
+   "v": 2.140625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed2",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -4766,11 +4766,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.265625
+   "v": 2.140625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed3",
+  "id": "macp10b/mac_p1wc1/g2/y/seed3",
   "kind": "macph",
   "words": [
    5128,
@@ -4821,11 +4821,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.09375
+   "v": -1.453125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed3",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed3",
   "kind": "macph",
   "words": [
    5128,
@@ -4876,11 +4876,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.09375
+   "v": -1.453125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed4",
+  "id": "macp10b/mac_p1wc1/g2/y/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -4931,11 +4931,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.671875
+   "v": -3.59375
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed4",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -4986,11 +4986,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.671875
+   "v": -3.59375
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/seed5",
+  "id": "macp10b/mac_p1wc1/g2/y/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -5041,11 +5041,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.140625
+   "v": 2.90625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/y/rep/seed5",
+  "id": "macp10b/mac_p1wc1/g2/y/rep/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -5096,11 +5096,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.140625
+   "v": 2.90625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed0",
+  "id": "macp10b/mac_p1wc1/g2/f/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -5151,11 +5151,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.78125
+   "v": -2.5625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed0",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed0",
   "kind": "macph",
   "words": [
    5128,
@@ -5206,11 +5206,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.78125
+   "v": -2.5625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed1",
+  "id": "macp10b/mac_p1wc1/g2/f/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -5261,11 +5261,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.21875
+   "v": -2.953125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed1",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed1",
   "kind": "macph",
   "words": [
    5128,
@@ -5316,11 +5316,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.21875
+   "v": -2.953125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed2",
+  "id": "macp10b/mac_p1wc1/g2/f/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -5371,11 +5371,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.265625
+   "v": 2.140625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed2",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed2",
   "kind": "macph",
   "words": [
    5128,
@@ -5426,11 +5426,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -2.265625
+   "v": 2.140625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed3",
+  "id": "macp10b/mac_p1wc1/g2/f/seed3",
   "kind": "macph",
   "words": [
    5128,
@@ -5481,11 +5481,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.09375
+   "v": -1.453125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed3",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed3",
   "kind": "macph",
   "words": [
    5128,
@@ -5536,11 +5536,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 2.09375
+   "v": -1.453125
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed4",
+  "id": "macp10b/mac_p1wc1/g2/f/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -5591,11 +5591,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.671875
+   "v": -3.59375
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed4",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed4",
   "kind": "macph",
   "words": [
    5128,
@@ -5646,11 +5646,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.671875
+   "v": -3.59375
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/seed5",
+  "id": "macp10b/mac_p1wc1/g2/f/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -5701,11 +5701,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.140625
+   "v": 2.90625
   }
  },
  {
-  "id": "macph/mac_p1wc1/g2/f/rep/seed5",
+  "id": "macp10b/mac_p1wc1/g2/f/rep/seed5",
   "kind": "macph",
   "words": [
    5128,
@@ -5756,11 +5756,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -6.140625
+   "v": 2.90625
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed0",
+  "id": "macp10b/mac_p1p2c1/g1/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -5814,11 +5814,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed0",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -5872,11 +5872,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed1",
+  "id": "macp10b/mac_p1p2c1/g1/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -5930,11 +5930,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed1",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -5988,11 +5988,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed2",
+  "id": "macp10b/mac_p1p2c1/g1/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -6046,11 +6046,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed2",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -6104,11 +6104,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed3",
+  "id": "macp10b/mac_p1p2c1/g1/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -6162,11 +6162,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed3",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -6220,11 +6220,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed4",
+  "id": "macp10b/mac_p1p2c1/g1/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -6278,11 +6278,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed4",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -6336,11 +6336,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/seed5",
+  "id": "macp10b/mac_p1p2c1/g1/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -6394,11 +6394,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g1/rep/seed5",
+  "id": "macp10b/mac_p1p2c1/g1/rep/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -6452,11 +6452,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -6510,11 +6510,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -6568,11 +6568,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -6626,11 +6626,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -6684,11 +6684,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -6742,11 +6742,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -6800,11 +6800,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -6858,11 +6858,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -6916,11 +6916,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -6974,11 +6974,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -7032,11 +7032,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/c/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -7090,11 +7090,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/c/rep/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/c/rep/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -7148,11 +7148,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -7206,11 +7206,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -7264,11 +7264,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -7322,11 +7322,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -7380,11 +7380,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -7438,11 +7438,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -7496,11 +7496,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -7554,11 +7554,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -7612,11 +7612,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -7670,11 +7670,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -7728,11 +7728,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/y/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -7786,11 +7786,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/y/rep/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/y/rep/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -7844,11 +7844,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -7902,11 +7902,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed0",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed0",
   "kind": "macph",
   "words": [
    11017,
@@ -7960,11 +7960,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 8.625
+   "v": -24.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -8018,11 +8018,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed1",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed1",
   "kind": "macph",
   "words": [
    11017,
@@ -8076,11 +8076,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -90.0
+   "v": 123.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -8134,11 +8134,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed2",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed2",
   "kind": "macph",
   "words": [
    11017,
@@ -8192,11 +8192,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 82.75
+   "v": 65.75
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -8250,11 +8250,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed3",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed3",
   "kind": "macph",
   "words": [
    11017,
@@ -8308,11 +8308,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -16.375
+   "v": 57.5
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -8366,11 +8366,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed4",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed4",
   "kind": "macph",
   "words": [
    11017,
@@ -8424,11 +8424,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -73.0
+   "v": -89.875
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/f/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -8482,11 +8482,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2c1/g2/f/rep/seed5",
+  "id": "macp10b/mac_p1p2c1/g2/f/rep/seed5",
   "kind": "macph",
   "words": [
    11017,
@@ -8540,11 +8540,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 72.75
+   "v": 106.375
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -8598,11 +8598,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -8656,11 +8656,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -8714,11 +8714,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -8772,11 +8772,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -8830,11 +8830,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -8888,11 +8888,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -8946,11 +8946,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -9004,11 +9004,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -9062,11 +9062,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -9120,11 +9120,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -9178,11 +9178,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g1"
+   "store": "m10:mac_p1p2wp2c3r/g1/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g1/rep/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g1/rep/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -9236,11 +9236,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g1"
+   "ref": "m10:mac_p1p2wp2c3r/g1/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -9294,11 +9294,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -9352,11 +9352,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -9410,11 +9410,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -9468,11 +9468,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -9526,11 +9526,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -9584,11 +9584,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -9642,11 +9642,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -9700,11 +9700,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -9758,11 +9758,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -9816,11 +9816,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -9874,11 +9874,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/c"
+   "store": "m10:mac_p1p2wp2c3r/g2/c/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/c/rep/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/c/rep/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -9932,11 +9932,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/c"
+   "ref": "m10:mac_p1p2wp2c3r/g2/c/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -9990,11 +9990,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -10048,11 +10048,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -10106,11 +10106,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -10164,11 +10164,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -10222,11 +10222,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -10280,11 +10280,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -10338,11 +10338,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -10396,11 +10396,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -10454,11 +10454,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -10512,11 +10512,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -10570,11 +10570,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/y"
+   "store": "m10:mac_p1p2wp2c3r/g2/y/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/y/rep/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/y/rep/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -10628,11 +10628,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/y"
+   "ref": "m10:mac_p1p2wp2c3r/g2/y/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -10686,11 +10686,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed0",
   "kind": "macph",
   "words": [
    5129,
@@ -10744,11 +10744,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed0"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -10802,11 +10802,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed1",
   "kind": "macph",
   "words": [
    5129,
@@ -10860,11 +10860,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed1"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -10918,11 +10918,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed2",
   "kind": "macph",
   "words": [
    5129,
@@ -10976,11 +10976,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed2"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -11034,11 +11034,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed3",
   "kind": "macph",
   "words": [
    5129,
@@ -11092,11 +11092,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed3"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -11150,11 +11150,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed4",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed4",
   "kind": "macph",
   "words": [
    5129,
@@ -11208,11 +11208,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed4"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -11266,11 +11266,11 @@
   ],
   "pred": {
    "kind": "ref",
-   "store": "m10:mac_p1p2wp2c3r/g2/f"
+   "store": "m10:mac_p1p2wp2c3r/g2/f/seed5"
   }
  },
  {
-  "id": "macph/mac_p1p2wp2c3r/g2/f/rep/seed5",
+  "id": "macp10b/mac_p1p2wp2c3r/g2/f/rep/seed5",
   "kind": "macph",
   "words": [
    5129,
@@ -11324,11 +11324,11 @@
   ],
   "pred": {
    "kind": "word_eq",
-   "ref": "m10:mac_p1p2wp2c3r/g2/f"
+   "ref": "m10:mac_p1p2wp2c3r/g2/f/seed5"
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/seed0",
+  "id": "macp10b/mac_p1p2c3r/m1/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -11388,7 +11388,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/rep/seed0",
+  "id": "macp10b/mac_p1p2c3r/m1/rep/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -11448,7 +11448,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/seed1",
+  "id": "macp10b/mac_p1p2c3r/m1/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -11508,7 +11508,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/rep/seed1",
+  "id": "macp10b/mac_p1p2c3r/m1/rep/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -11568,7 +11568,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/seed2",
+  "id": "macp10b/mac_p1p2c3r/m1/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -11628,7 +11628,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/rep/seed2",
+  "id": "macp10b/mac_p1p2c3r/m1/rep/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -11688,7 +11688,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/seed3",
+  "id": "macp10b/mac_p1p2c3r/m1/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -11748,7 +11748,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m1/rep/seed3",
+  "id": "macp10b/mac_p1p2c3r/m1/rep/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -11808,7 +11808,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/y/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -11868,7 +11868,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/rep/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/y/rep/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -11928,7 +11928,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/y/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -11988,7 +11988,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/rep/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/y/rep/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -12048,7 +12048,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/y/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -12108,7 +12108,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/rep/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/y/rep/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -12168,7 +12168,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/y/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -12228,7 +12228,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/y/rep/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/y/rep/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -12288,7 +12288,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/c/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -12348,7 +12348,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/rep/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/c/rep/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -12408,7 +12408,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/c/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -12468,7 +12468,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/rep/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/c/rep/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -12528,7 +12528,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/c/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -12588,7 +12588,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/rep/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/c/rep/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -12648,7 +12648,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/c/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -12708,7 +12708,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/c/rep/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/c/rep/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -12768,7 +12768,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/f/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -12828,7 +12828,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/rep/seed0",
+  "id": "macp10b/mac_p1p2c3r/m2/f/rep/seed0",
   "kind": "macp2",
   "words": [
    11019,
@@ -12888,7 +12888,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/f/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -12948,7 +12948,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/rep/seed1",
+  "id": "macp10b/mac_p1p2c3r/m2/f/rep/seed1",
   "kind": "macp2",
   "words": [
    11019,
@@ -13008,7 +13008,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/f/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -13068,7 +13068,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/rep/seed2",
+  "id": "macp10b/mac_p1p2c3r/m2/f/rep/seed2",
   "kind": "macp2",
   "words": [
    11019,
@@ -13128,7 +13128,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/f/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -13188,7 +13188,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2c3r/m2/f/rep/seed3",
+  "id": "macp10b/mac_p1p2c3r/m2/f/rep/seed3",
   "kind": "macp2",
   "words": [
    11019,
@@ -13248,7 +13248,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m1/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -13306,7 +13306,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m1/rep/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -13364,7 +13364,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m1/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -13422,7 +13422,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m1/rep/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -13480,7 +13480,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m1/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -13538,7 +13538,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m1/rep/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -13596,7 +13596,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m1/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -13654,7 +13654,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m1/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m1/rep/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -13712,7 +13712,7 @@
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -13766,11 +13766,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.21875
+   "v": 0.6875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/rep/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -13824,11 +13824,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.21875
+   "v": 0.6875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -13882,11 +13882,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.34375
+   "v": -0.859375
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/rep/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -13940,11 +13940,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.34375
+   "v": -0.859375
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -13998,11 +13998,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.265625
+   "v": 2.0625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/rep/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -14056,11 +14056,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.265625
+   "v": 2.0625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -14114,11 +14114,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.21875
+   "v": -0.171875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/y/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/y/rep/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -14172,11 +14172,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": -0.21875
+   "v": -0.171875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -14230,11 +14230,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.28125
+   "v": -0.125
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/rep/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -14288,11 +14288,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.28125
+   "v": -0.125
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -14346,11 +14346,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.15625
+   "v": -1.5625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/rep/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -14404,11 +14404,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.15625
+   "v": -1.5625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -14462,11 +14462,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.71875
+   "v": 2.125
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/rep/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -14520,11 +14520,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.71875
+   "v": 2.125
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -14578,11 +14578,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5
+   "v": -0.59375
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/c/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/c/rep/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -14636,11 +14636,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.5
+   "v": -0.59375
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -14694,11 +14694,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.0
+   "v": 0.0625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/rep/seed0",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/rep/seed0",
   "kind": "macp2",
   "words": [
    19721,
@@ -14752,11 +14752,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 1.0
+   "v": 0.0625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -14810,11 +14810,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4375
+   "v": -1.796875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/rep/seed1",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/rep/seed1",
   "kind": "macp2",
   "words": [
    19721,
@@ -14868,11 +14868,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.4375
+   "v": -1.796875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -14926,11 +14926,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.484375
+   "v": 2.6875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/rep/seed2",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/rep/seed2",
   "kind": "macp2",
   "words": [
    19721,
@@ -14984,11 +14984,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.484375
+   "v": 2.6875
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -15042,11 +15042,11 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.40625
+   "v": -0.640625
   }
  },
  {
-  "id": "macp10/mac_p1p2wp2c1/m2/f/rep/seed3",
+  "id": "macp10b/mac_p1p2wp2c1/m2/f/rep/seed3",
   "kind": "macp2",
   "words": [
    19721,
@@ -15100,7 +15100,7 @@
   ],
   "pred": {
    "kind": "value",
-   "v": 0.40625
+   "v": -0.640625
   }
  }
 ]
