@@ -418,3 +418,27 @@ format behavior outside the shape's language. Forward rule
 (NEXT-OP-4 s1): pre-registered predictions come from the surviving
 JOINT-BRIDGE PROFILE CLASS; the f32/f64 chain vocabulary is a legacy
 comparator only.
+
+## 2026-12-13 (c0y refit): bounded opacity statement replaces "permanent"
+
+Challenge to the p1p2 closure wording ("permanently recorded"): is
+c0y's opacity established, or assumed? Refit attempt, zero bench,
+against ALL 298 existing c0y journal rows (macp2+macph+macp5):
+
+- family-form transfer (the fitted c2r law shape over staged imms +
+  rendered registers): 0/298 value hits. REFUTED.
+- full term-map grid, f32-chain shapes, atoms = 8 register preloads
+  x sign x {staged imm sites, ALL rendered 16-bit half-sites decoded
+  from each row's words (raw_value)}: best 10/298 (3.4%) - all
+  vanish-term coincidences (the -r*Y+r*C cancellation with pred=r2).
+  Chance level.
+
+Conclusion (bounded, replaces the slogan): c0y's dest law contains
+at least one term the rig has NEVER observed (the cell value) - it
+is unidentifiable under the rig's current degrees of freedom
+(registers, staged/rendered imm sites, in-word co retargets: the
+last exhausted exhaustively by the 27-class census). "Permanent"
+is NOT established and is withdrawn as my phrasing: the
+sequence-st route (NEXT-OP-4 s3, discriminator pre-registered)
+tests the one remaining channel design; if IT empties, permanence
+becomes established by exhaustion, not by declaration.
