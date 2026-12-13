@@ -6,4 +6,3 @@ xtask/target/
 __pycache__/
 *.json.cache
 .cache/
-fix-one-opcode.json

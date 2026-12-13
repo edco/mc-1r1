@@ -1,10 +1,10 @@
 # Opcodes-to-Evidence Playbook — the repeatable promotion loop
 
 How to take non-`measured`/`exact` ops to measured/exact, one family per
-iteration. Distilled from the seg-1458 `mac_p1wc3r` session (full retro:
-`fix-one-opcode-retro.md`). Total for that op: one session, `inferred →
-measured`, with ~25 min of avoidable waste cataloged there — the rules
-below are that waste made impossible.
+iteration. Distilled from the seg-1458 `mac_p1wc3r` session. Total for that
+op: one session, `inferred →
+measured`, with ~25 min of avoidable waste — the rules below are that waste
+made impossible.
 
 **Unit of work = op family (class), not segment.** Promotions land
 class-wide (one law → every occurrence in all 1,567 segments). Segments
@@ -247,7 +247,6 @@ ISA raw_value rule and against test constants, on ONE vector, first.
 | `docs/kernels/ISA-GAPS.md` + `isa_gaps.json` | gap register of record |
 | `docs/BENCH.md` (tail addendum) | bench laws, recovery consolidation |
 | `docs/KERNELS-SURVEY-1.md` §16–18 | the loop executed, end to end |
-| `fix-one-opcode-retro.md` | the waste catalog this playbook encodes |
 
 ## Addendum (2026-12-13): bench is NOT a rationed commodity
 

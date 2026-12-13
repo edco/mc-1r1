@@ -1,6 +1,6 @@
 # `roland-plugout-reveng/asm` Quick API Cheat-Sheet
 
-Checked in per `fix-one-opcode-retro.md` takeaway #4 to end per-session API discovery churn.
+Quick reference to end per-session API discovery churn.
 
 ## Paths (from `mc-1r1/tools/*.py`)
 ```python
