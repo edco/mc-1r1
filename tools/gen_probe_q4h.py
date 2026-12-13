@@ -138,6 +138,7 @@ def report(outpath=OUT_JSON):
         for suf in ("/rep",):
             if core.endswith(suf):
                 core = core[:-len(suf)]
+        core = core.split("/b")[0]
         g = fam.setdefault(core, {"base": [0, 0], "high": {}, "ones": 0})
         gi = rec["out"][0][0]
         if gi == ALLONES:

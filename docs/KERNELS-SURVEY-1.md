@@ -1451,3 +1451,33 @@ Brief: `P6-Q3`. Rows benched: 867 (crashes: 0, journal: 4785 -> 5652).
 - **Promotions:**
   - `alu_b bitwise 18 variants (and1,andn1,or1,orn1,xor1,xnor1 + andi,and1i,andni,andn1i,ori,or1i,orni,orn1i,xori,xor1i,xnori,xnor1i)` (196 measured ops, 154 raw lines decoded ops): quarantined/inferred -> measured @ class 0x050 body_len 1/2 (protocol_ok=True)
 - **Next:** Track 4 (pre-registered): r8..r15 register visibility probe UNLOCKS the 25 unadjudicated D>=8 variants (13 alu_b + 20 mac_*h) - alias law r(15-D) evidence + /2 law ride the same probe; tnop/ldb5ds/bnoop2/mac_noop inert claims: re-probe after r8..r15 visibility (staging-residue artifacts); bnoop3/nop3/mac_hnoop: grammar-level refusals recorded; bnoop3 needs a core-reading note (e_family-3 unreachable)
+
+## 32. P6-Q4R: r8..r15 register-visibility probe: the window is 8 deep - D>=8 dests are structurally invisible (2026-12-14)
+
+Brief: `P6-Q4R`. Rows benched: 528 (crashes: 0, journal: 5652 -> 6180).
+
+- **Laws / findings:**
+  - dspprobe read window depth = 8 (r0..r7): reads at read_off 0x18 wrap to the 8-entry staging broadcast (all slots show one staged value) - r8..r15 are NOT seedable and NOT readable
+  - consequence: every isa.json claim of the form D-field 8..15 (alu_a nop3, alu_b abs/shl/shr/shrn/frexp/divseed/bnoop, mac_*h + mac_hnoop, transfer ldb5ds/tnop) has an unobservable dest: the semantic remainder of all 54 quarantined variants with D>=8 is protocol-unadjudicable; the value laws ride the q3 D<8 twins (verified), the routing claims ride grammar-level harvest
+  - the r(D-8) decode-text alias is a printing convention; the r(15-D) seed-diff hypothesis is DEAD (pass-1 broadcast, pass-2 zeros, q4r 0/11 visible)
+- **Pre-registered gates:**
+  - **G-VIS (FAIL [PERMANENT WALL for the probe protocol: the 25 D>=8 variants (13 alu_b + 20 mac_*h, 2 passes each) + tnop/ldb5ds/bnoop2/mac_noop inert claims are structurally unadjudicated - NOT refuted: dest writes happen, silicon-observable effects are unreachable; closure path = grammar-level harvest (NEXT-OP-7)]):** 0/11 families visible: every slot k of the read_off=0x18 window (8..15) returns the 8-broadcast of the staged seed[7] value (shl1 s0: all slots 0.25; mac pairs: 0.0) - dspprobe cannot address r8..r15; the 16-deep register file has NO readable window above r7 (reads wrap to the 8-entry staging broadcast)
+  - **G-VALUE-8 (FAIL [value semantics verified at visible dest; the D>=8 dest ROUTING claim is the unadjudicable remainder]):** slot-scan value laws (shl1/shr1/frexp1/absxi/absyi/divseedf pair x 3 seeds x 8 slots): 0 hits beyond broadcast coincidences; the value laws themselves are CONFIRMED in the visible domain by the q3 pass-2 D<8 twin rows (shl x8, shr /8, frexp mant, absx |X| 3/3 exact at D=0)
+  - **G-H2-8 (FAIL [the /2 law test is protocol-unreachable: unadjudicated, grammar-level closure in NEXT-OP-7]):** mac_*h /2 test at r8..r15 slots: no dest slot found (G-VIS), test unreachable; 4 pairs x 3 seeds x 8 slots = 96 rows benched
+  - **G-DET (PASS [discipline satisfied]):** 264 determinism repeats: 257 dest-word EQ (7 diverges = staging sensitivity)
+  - **ALL-ONES (PASS [recorded]):** 0 rows
+- **Next:** grammar harvest of the ~512-line register-out-of-range raw bucket = mask the unit D nibble so D>=8 words DECODE as the family mnemonic (roundtrip surface); result claims stay quarantined per-mnemonic (NEXT-OP-7)
+
+## 33. P6-Q4H: cond/jmp branch-unit high bits (12-15): dest-inert on silicon, decode-raw (2026-12-14)
+
+Brief: `P6-Q4H`. Rows benched: 90 (crashes: 0, journal: 6180 -> 6270).
+
+- **Laws / findings:**
+  - short-form cond/jmp unit words: bits 15-12 are header-structural for the DECODER (every toggle word decodes raw) and dest-INERT on silicon (q4h): vendor words like 0xcd00 vs 0x0d00 - the high nibble is silicon-inert at the probed shape; the raw-tail harvest (~150 lines) needs a decode-grammar extension (mask the inert bits), NOT new semantics
+  - branch-first 2-4 word programs are dest-transparent to the probe window (exit-before-write): pair-law probes only, direction laws unmeasurable in this shape
+- **Pre-registered gates:**
+  - **G-HIGH (PASS [PASS: branch-unit bits 15-12 are DEST-INERT on silicon for the probed programs (raw-listed toggled words run dest-identical)]):** toggle bits 12/13/14/15 of the short-form branch unit (cond 0x1703/0x1704 header, jmp .+1@0): 24/24 cond pair rows dest-equal vs base (3 seeds x 4 bits x 2 conditions); jmp 8/9 pair rows equal - the 1 diverge rides jmp/seed2 where the BASE pair itself is staging-unstable (base 0.5 vs its rep 0.25: pair void)
+  - **G-DIR (FAIL [recorded: inertness rides the PAIR law (toggled dest == base dest), which needs no direction law; the base-law void is recorded, the pair evidence stands]):** base direction laws (add-executes: dest=seed0+seed1 / add-skipped: dest=passthrough): 0/3 both for cond-0/cond-1, 1/3 jmp - the branch-first short program EXITS before the add writes: dest = staged passthrough (seed[7] broadcast, seed[0] on fresh staging): construction tier artifact, the branch semantics control is VOID for this program shape
+  - **G-DET (PASS [discipline satisfied]):** 45 repeats: 44 EQ (1 staging diverge)
+  - **ALL-ONES (PASS [recorded]):** 0 rows
+- **Next:** decode-grammar harvest of the cond/jmp high-bit raw bucket: mask bits 15-12 of the short-form branch headers (NEXT-OP-7); 0x3b0/len6 free-bit-12 toggle test remains open (needs a certified 6-word-body program shape)

@@ -5,7 +5,7 @@
  "rows_benched": 528,
  "g_det": {
   "n": 264,
-  "eq": 0
+  "eq": 257
  },
  "all_ones_recorded": 0,
  "families": {
@@ -125,5 +125,57 @@
    "ne": 0,
    "slots": []
   }
+ },
+ "title": "r8..r15 register-visibility probe: the window is 8 deep - D>=8 dests are structurally invisible",
+ "brief": "P6-Q4R",
+ "crashes": 0,
+ "journal_range": "5652 -> 6180",
+ "gates": [
+  {
+   "id": "G-VIS",
+   "passed": false,
+   "observed": "0/11 families visible: every slot k of the read_off=0x18 window (8..15) returns the 8-broadcast of the staged seed[7] value (shl1 s0: all slots 0.25; mac pairs: 0.0) - dspprobe cannot address r8..r15; the 16-deep register file has NO readable window above r7 (reads wrap to the 8-entry staging broadcast)",
+   "disposition": "PERMANENT WALL for the probe protocol: the 25 D>=8 variants (13 alu_b + 20 mac_*h, 2 passes each) + tnop/ldb5ds/bnoop2/mac_noop inert claims are structurally unadjudicated - NOT refuted: dest writes happen, silicon-observable effects are unreachable; closure path = grammar-level harvest (NEXT-OP-7)"
+  },
+  {
+   "id": "G-VALUE-8",
+   "passed": false,
+   "observed": "slot-scan value laws (shl1/shr1/frexp1/absxi/absyi/divseedf pair x 3 seeds x 8 slots): 0 hits beyond broadcast coincidences; the value laws themselves are CONFIRMED in the visible domain by the q3 pass-2 D<8 twin rows (shl x8, shr /8, frexp mant, absx |X| 3/3 exact at D=0)",
+   "disposition": "value semantics verified at visible dest; the D>=8 dest ROUTING claim is the unadjudicable remainder"
+  },
+  {
+   "id": "G-H2-8",
+   "passed": false,
+   "observed": "mac_*h /2 test at r8..r15 slots: no dest slot found (G-VIS), test unreachable; 4 pairs x 3 seeds x 8 slots = 96 rows benched",
+   "disposition": "the /2 law test is protocol-unreachable: unadjudicated, grammar-level closure in NEXT-OP-7"
+  },
+  {
+   "id": "G-DET",
+   "passed": true,
+   "observed": "264 determinism repeats: 257 dest-word EQ (7 diverges = staging sensitivity)",
+   "disposition": "discipline satisfied"
+  },
+  {
+   "id": "ALL-ONES",
+   "passed": true,
+   "observed": "0 rows",
+   "disposition": "recorded"
+  }
+ ],
+ "promotions": [],
+ "laws": [
+  "dspprobe read window depth = 8 (r0..r7): reads at read_off 0x18 wrap to the 8-entry staging broadcast (all slots show one staged value) - r8..r15 are NOT seedable and NOT readable",
+  "consequence: every isa.json claim of the form D-field 8..15 (alu_a nop3, alu_b abs/shl/shr/shrn/frexp/divseed/bnoop, mac_*h + mac_hnoop, transfer ldb5ds/tnop) has an unobservable dest: the semantic remainder of all 54 quarantined variants with D>=8 is protocol-unadjudicable; the value laws ride the q3 D<8 twins (verified), the routing claims ride grammar-level harvest",
+  "the r(D-8) decode-text alias is a printing convention; the r(15-D) seed-diff hypothesis is DEAD (pass-1 broadcast, pass-2 zeros, q4r 0/11 visible)"
+ ],
+ "next": [
+  "grammar harvest of the ~512-line register-out-of-range raw bucket = mask the unit D nibble so D>=8 words DECODE as the family mnemonic (roundtrip surface); result claims stay quarantined per-mnemonic (NEXT-OP-7)"
+ ],
+ "window_record": {
+  "tag": "P6-Q4R",
+  "agenda": "docs/kernels/p6_q4r_probes.json (528 rows, read_off 0x18 slot scan, prereg-sha 7f431a0a)",
+  "pre_registration": "value laws + slot-scan protocol in the generator docstring, committed before execute",
+  "windows": "528 rows, ZERO crashes, journal 5,652 -> 6,180, zero new dups",
+  "slices": "validation 20/20, G-DET 257/264"
  }
 }
