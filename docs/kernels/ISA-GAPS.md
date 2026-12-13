@@ -401,3 +401,20 @@ Binding for future channel designs: acceptance tests are on the
 store-back cells; a gate record must adjudicate the pre-registered
 acceptance against the hit (tuple, order) - a near-miss hit is
 FORK B under the recorded fork rule, recorded as such.
+
+## 2026-12-13 (reading note): f32() in law shapes = fit vocabulary, not datapath
+
+`f32(x)` in fitted laws (`gen_probe_macph*.py` f3/f32chain shapes,
+`run_agenda_bench.py`) is the RNE-float32 rounding STEP of the
+expression tier's SHAPE vocabulary: candidate term maps evaluated
+with per-op f32 rounding, compared against NATIVE observations
+(dest words decoded via probe_g9_5.raw_value; WORD-exactness counts
+native ieee+raw). It is not a claim that the datapath is IEEE f32 -
+the native arithmetic model is the numfmt lattice (Q63.64 profiles).
+Evidence of the vocabulary's limits is in the record itself: the
+c2r f32chain shape identifies terms (45/46 value fit) yet is word-
+inexact (26/46) with C-proportional LSB-leak residuals = native-
+format behavior outside the shape's language. Forward rule
+(NEXT-OP-4 s1): pre-registered predictions come from the surviving
+JOINT-BRIDGE PROFILE CLASS; the f32/f64 chain vocabulary is a legacy
+comparator only.
