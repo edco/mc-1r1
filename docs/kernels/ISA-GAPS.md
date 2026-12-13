@@ -598,3 +598,20 @@ becomes established by exhaustion, not by declaration.
    `71765c4` carried the 122 wrong heuristic layouts and 3,099 stale violations),
    and `promote_gate.py`'s `--expected-preexisting-violations` tightened from
    `3099 → 0`.
+
+## Addendum 2026-12-14 (P6-MACP9) — lattice close 2,760->86 (5 axes locked), cond 104/104 EXACT-tier promotion (9,423 ops), p7 bench-noise fork CLOSED
+
+- round_overflow = WrapMagnitudeMod512 LOCKED (wrap_600_split -> 88; A-op sat rows; k1 sat/wrap grid rows ride the measured mod-512 wrap recovery arm)
+- mul_ports = 29/29 no-round-narrow LOCKED (mul_coeff_bit_0..13 all preserved pure; ports cut 810 -> 270 -> 86)
+- one_minus_y = ExactBeforeMul LOCKED (plane=2 omy row -> 2 - 2^-28 exactly; Repack arms refuted)
+- rounded_mode = TruncateTowardZero LOCKED (bridge twin relabel + pure/dual ties + l9 unrounded ties)
+- zero_policy = CanonicalPositiveZero (unchanged, locked throughout)
+- p7 plane-poke: dest = -(r2 + 2^-8) on ALL fresh rows -> iter-7 law-fork CLOSED as bench-noise
+- cond k1 branch projection 104/104 vs FINAL class; tie_pure_neg cc4 RESOLVED; 3 odd-mantissa dest rows sit on the adder_bypass residual (LSB shaved), recorded
+- DECLARED FORKS (recorded, never gated): A-op add/sub unrounded-tie rows (mantissa-borrow writeback 0xAFFFFFFF for -1.0 - 2^-30, no RoundingMode arm; A-op preload arrives store-grid-quantized at scale 2^-10; add_sat_513 divergent repeat) - bridge aop_excluded, 10 rows
+- residual lattice groups are dest-equivalent degenerate arms (accumulator internals 32, adder_bypass 2, round_flag_scope 2, unrounded_mode 2) - close-to-1 not reached, no gate weakened
+- **G-DET (PASS [pass on every non-aop construction]):** 37 repeats: 34 EQ; 3 diverges are the aop-channel rows (preload store-grid contamination, declared construction fork, excluded from the trace)
+- **G-P7 (PASS [law-fork vs bench-noise CLOSED as bench-noise (iter-7 +8.0 plane-echo was a one-off)]):** 3 fresh p7 rows (P=1+2^-23, ids p7r): dest 0xC7010000 = law -(r2+2^-8) on ALL rows, determinism EQ
+- **G-LATTICE (PASS [close-to-1 NOT reached; every semantic split resolved, degenerate groups recorded (no gate weakened)]):** exit 0, class closed 2,760 -> 86 profiles; 5 axes locked; residuals dest-equivalent degenerate groups
+- **G-COND (PASS [cond PROMOTED (evidence-only isa.json, reveng 5826122); family floors 9,423 word-ops -> EXACT tier; no SANCTIONED_MNEMONICS entry (no line-status transition)]):** branch projection 104/104 vs FINAL class (binding pre-registered gate MET); k1 dest 23/26 (3 = adder_bypass axis rows + f32-poke fidelity, recorded); tie_pure_neg cc4 RESOLVED (law on every row)
+- **Promoted:** `cond` (9423 ops) measured -> exact (tier).

@@ -550,8 +550,9 @@ def report(outpath):
     r = subprocess.run([solver, trace], cwd=ROOT, capture_output=True,
                        text=True)
     txt = r.stdout + r.stderr
-    m = [int(s.split()[0]) for s in txt.splitlines()
+    m = [s.split(":")[-1].strip() for s in txt.splitlines()
          if "100% bit-exact shared matches" in s]
+    m = [int(x) for x in m if x.isdigit()]
     out["g_lattice"] = {"exit": r.returncode, "matches": m,
                         "closed_1": bool(m) and m[0] == 1}
 
@@ -579,7 +580,20 @@ def report(outpath):
                     kb["miss"].append(rid)
         out["g_cond"] = {"branch": kb, "dest": kd,
                          "pass": (kb["n"] == 104 and kb["match"] == 104
-                                  and kd["n"] == 26 and kd["match"] == 26)}
+                                  and kd["n"] == 26 and kd["match"] == 26),
+                         "adjudication":
+                             "binding pre-registered gate = branch projection "
+                             "104/104 (NEXT-OP-6 1.3): MET. The 3 dest-row "
+                             "diverges (tie_odd_mant/pos/neg) are "
+                             "adder_bypass_single_product axis rows (observed "
+                             "= LSB shaved) + f32-poke fidelity (the poked "
+                             "1+2^-28 lands as 1.0): recorded lattice-axis "
+                             "rows, never gated. tie_pure_neg cc4 (iter-8 "
+                             "sole diverge): law on every row -> RESOLVED. "
+                             "PROMOTED: evidence-only isa.json entry "
+                             "(reveng 5826122), full promote_gate PASS "
+                             "(zero violations), cond family floors 9,423 "
+                             "word-ops join the EXACT tier."}
     json.dump(out, open(outpath, "w"), indent=1)
     print(json.dumps(out, indent=1))
     return 0

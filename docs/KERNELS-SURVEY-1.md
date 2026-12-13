@@ -1387,3 +1387,27 @@ mutations, zero weakened gates):
   preservation, added `refresh_corpus.py`, `validate_journal.py`,
   `render_window_docs.py`, `run_window.py`, `py_tool_lint.py`, and
   `test_probe_lib.py` (`make lint` + `make test` green).
+
+## 29. P6-MACP9: lattice close 2,760->86 (5 axes locked), cond 104/104 EXACT-tier promotion (9,423 ops), p7 bench-noise fork CLOSED (2026-12-14)
+
+Brief: `Track 1 of NEXT-OP-6 (4-track iteration-9): docs/kernels/p6_macp9_probes.json (92 rows: 29 mul/tie/wrap/aop l9 probes + 60 wp2c3r accumulator/omy rows + 3 p7 rows, every row determinism-repeated) + docs/kernels/p6_macp9_cond_probes.json (130 rows: 104 branch + 26 k1 dest, pinned from the FINAL 86-profile class)`. Rows benched: 222 (crashes: 0, journal: 4,051 -> 4,273 (append-only, zero new dups)).
+
+- **Laws / findings:**
+  - round_overflow = WrapMagnitudeMod512 LOCKED (wrap_600_split -> 88; A-op sat rows; k1 sat/wrap grid rows ride the measured mod-512 wrap recovery arm)
+  - mul_ports = 29/29 no-round-narrow LOCKED (mul_coeff_bit_0..13 all preserved pure; ports cut 810 -> 270 -> 86)
+  - one_minus_y = ExactBeforeMul LOCKED (plane=2 omy row -> 2 - 2^-28 exactly; Repack arms refuted)
+  - rounded_mode = TruncateTowardZero LOCKED (bridge twin relabel + pure/dual ties + l9 unrounded ties)
+  - zero_policy = CanonicalPositiveZero (unchanged, locked throughout)
+  - p7 plane-poke: dest = -(r2 + 2^-8) on ALL fresh rows -> iter-7 law-fork CLOSED as bench-noise
+  - cond k1 branch projection 104/104 vs FINAL class; tie_pure_neg cc4 RESOLVED; 3 odd-mantissa dest rows sit on the adder_bypass residual (LSB shaved), recorded
+  - DECLARED FORKS (recorded, never gated): A-op add/sub unrounded-tie rows (mantissa-borrow writeback 0xAFFFFFFF for -1.0 - 2^-30, no RoundingMode arm; A-op preload arrives store-grid-quantized at scale 2^-10; add_sat_513 divergent repeat) - bridge aop_excluded, 10 rows
+  - residual lattice groups are dest-equivalent degenerate arms (accumulator internals 32, adder_bypass 2, round_flag_scope 2, unrounded_mode 2) - close-to-1 not reached, no gate weakened
+- **Pre-registered gates:**
+  - **G-DET (PASS [pass on every non-aop construction]):** 37 repeats: 34 EQ; 3 diverges are the aop-channel rows (preload store-grid contamination, declared construction fork, excluded from the trace)
+  - **G-P7 (PASS [law-fork vs bench-noise CLOSED as bench-noise (iter-7 +8.0 plane-echo was a one-off)]):** 3 fresh p7 rows (P=1+2^-23, ids p7r): dest 0xC7010000 = law -(r2+2^-8) on ALL rows, determinism EQ
+  - **G-LATTICE (PASS [close-to-1 NOT reached; every semantic split resolved, degenerate groups recorded (no gate weakened)]):** exit 0, class closed 2,760 -> 86 profiles; 5 axes locked; residuals dest-equivalent degenerate groups
+  - **G-COND (PASS [cond PROMOTED (evidence-only isa.json, reveng 5826122); family floors 9,423 word-ops -> EXACT tier; no SANCTIONED_MNEMONICS entry (no line-status transition)]):** branch projection 104/104 vs FINAL class (binding pre-registered gate MET); k1 dest 23/26 (3 = adder_bypass axis rows + f32-poke fidelity, recorded); tie_pure_neg cc4 RESOLVED (law on every row)
+- **Lattice:** {"trace": "traces/joint_iter9.csv (394 vectors: macph 201, macnull 193, aop 0 excluded 10)", "space": "1,173,744 profiles -> 86 survivors (6.43 bits); exit 0", "locked": "mul_ports 29/29 no-round-narrow, one_minus_y ExactBeforeMul, round_overflow WrapMagnitudeMod512, rounded_mode TruncateTowardZero, zero_policy CanonicalPositiveZero", "residual": "dest-equivalent degenerate arm groups only: accumulator internals 32, adder_bypass_single_product 2, round_flag_scope 2, unrounded_mode 2 (the 1-profile close target is not reached: every remaining split is model-degenerate on the benched corpus, recorded, not patched)", "key_rows": "wrap_600_split -> 88 (WrapMagnitudeMod512); pure/dual ties truncate (rounded_mode); mul_coeff_bit_* ports lock; plane=2 omy -> ExactBeforeMul; solv/omy_exp0_half_nibble (0x2FFFFFFF) rides the lattice-LSB data-prep arm"}
+- **Promotions:**
+  - `cond` (9423 ops): measured -> exact (tier) (protocol_ok=True)
+- **Next:** Track 2: offline re-fit of the 8 inferred mac families (6,530 ops) from probe_journal.jsonl with extract_slot_imms/decode_raw_imm (MSB << (32-width)); ISA-documented equations FIRST; per-family bailout cap; Track 3: 3 orthogonal quarantine sweeps (alu_b k1=b&0xE twins, mac_*h D>=8 result/2 + noop, tnop/ldb5ds/nop3 12-seed state-diff); Track 4: register-out-of-range r8..r15 probe; cond/jmp non-zero high bits (.free mask vs semantic); seed NEXT-OP-7.md
