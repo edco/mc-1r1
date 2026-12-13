@@ -473,3 +473,30 @@ becomes established by exhaustion, not by declaration.
   --probe-dests <file>` emits the surviving class's predicted dest
   buckets per design point (predictions pinned from the class, not
   shopped); host-target build `--target x86_64-unknown-linux-gnu`.
+
+## Addendum 2026-12-13 (P6-MACP8) — c0y law FITTED + promoted; the wrap + adder-bypass arms live in the lattice
+
+- **c0y is FITTED and MEASURED** (window 2026-12-13, `p6_macp8_
+  verdict.json`, full protocol green): the dest law in the device RAW
+  domain is **dest = -(r2 + 2^-8) + r1*Y** — the fed writeback cell r2
+  returns NEGATED with an additive -2^-8 offset atom (all 33
+  family-floor rows: dest + r2 = -2^-8 exactly, r2=0 -> 0x81000000),
+  plus the staged-plane term r1*Y. G1 11/11 dest invariant on the
+  plane grid (the p7 plane-poke row did NOT reproduce: recorded fork,
+  one idempotent repeat queued NEXT-OP-6 §3), G2 16/16 cross rows
+  RAW-exact, determinism 28/28 EQ. The 2-unique-word plane collapse
+  IS the slot-path quantization; the r6 echo carries the poked value
+  at FULL fidelity (the 21-bit echo quantization model is superseded
+  by the 11-echo readout). isa.json: mac_p1p2c0y inferred -> measured
+  (dated window tag); partition: 2,819 lines sanctioned; census 1,561
+  byte-identical; golden zero-diff.
+- **The writeback wrap + adder-bypass arms are lattice-confirmed**
+  (the 18,018 -> 0 class of iter-7 is now 24 -> **8 profiles**,
+  354/354 bit-exact): RoundOverflowPolicy::WrapMagnitudeMod512 +
+  SiliconProfile::adder_bypass_single_product LOCKED. Residual axes:
+  rounded_mode 2-way, one_minus_y 4-way, unrounded_mode unexercised.
+- **Tie-split law (device, free):** the RelativeBase16Align adder
+  SHAVES 0.5-LSB tie tails on the ADD form — rounded_mode splits ONLY
+  in pure products (adder bypass). Both probe banks now carry
+  pure-product tie splitters (1.5 LSB odd / 2.5 LSB even, 2^-19 x
+  3*2^18/2^32); the closed-loop identification tests pin them.

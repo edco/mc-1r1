@@ -181,6 +181,7 @@ impl SearchSpace {
             round_overflows: vec![
                 RoundOverflowPolicy::PromoteExponent,
                 RoundOverflowPolicy::ClampAtProvisionalExponent,
+                RoundOverflowPolicy::WrapMagnitudeMod512,
             ],
             zero_policies: vec![
                 ZeroPolicy::CanonicalPositiveZero,
@@ -281,6 +282,7 @@ impl SearchSpace {
                                             round_overflow,
                                             zero_policy,
                                             canonicalize_writeback: true,
+                                        adder_bypass_single_product: false,
                                         });
                                     }
                                 }
@@ -820,7 +822,74 @@ pub fn build_probe_bank(include_unrounded: bool) -> Vec<ProbeCandidate> {
                 round: rnd,
             });
         }
+        // Pure-product tie splitters (r6 = 0 -> p2 = 0 -> adder bypass,
+        // measured k1 2026-12-13: the add form's 0.5-LSB tail is shaved
+        // by the alignment adder, so rounded_mode splits ONLY in pure
+        // products). 2^-14 * 3/2^16 = 1.5 LSB (odd int);
+        // 2^-14 * 5/2^16 = 2.5 LSB (even int); sign flip for the
+        // negative ties. Together these split all six RoundingMode arms.
+        let tie_x = DspWord::from_parts(false, 0, 0x0000_2000); // 2^-19
+        let tie_y_odd = DspWord::from_parts(false, 0, 0x000C_0000); // product 1.5 LSB (odd int)
+        let tie_y_even = DspWord::from_parts(false, 0, 0x0014_0000); // product 2.5 LSB (even int)
+        probes.push(ProbeCandidate {
+            name: format!("pure_tie_odd_{tag}"),
+            rationale: "Pure product 2^-14 * 3/2^16 = 1.5 LSB, odd int (adder bypass): ToEven/Away/ToOdd/PlusInf up vs Trunc/Floor keep".into(),
+            r5: tie_x,
+            c: tie_y_odd,
+            r6: zero,
+            y: zero,
+            round: rnd,
+        });
+        probes.push(ProbeCandidate {
+            name: format!("pure_tie_even_{tag}"),
+            rationale: "Pure product 2^-14 * 5/2^16 = 2.5 LSB, even int (adder bypass): Away/ToOdd/PlusInf up vs ToEven/Trunc/Floor keep".into(),
+            r5: tie_x,
+            c: tie_y_even,
+            r6: zero,
+            y: zero,
+            round: rnd,
+        });
+        probes.push(ProbeCandidate {
+            name: format!("pure_tie_odd_neg_{tag}"),
+            rationale: "Pure product -(2^-14) * 3/2^16 = -1.5 LSB (adder bypass): Trunc/PlusInf/ToOdd keep vs ToEven/Floor/Away up".into(),
+            r5: tie_x.negate(),
+            c: tie_y_odd,
+            r6: zero,
+            y: zero,
+            round: rnd,
+        });
     }
+
+    // --- B2. Lattice-arm splitters (added with the 2026-12-13 k1 arms) ---
+    // adder_bypass_single_product: pure product (r6 = 0 -> p2 = 0) with
+    // the LSB below the RelativeBase16Align adder grid.
+    probes.push(ProbeCandidate {
+        name: "adder_bypass_lsb_split".into(),
+        rationale: "(e=1, 0x1000_0001) * 1.0 pure product: bypass keeps the LSB, the alignment adder shaves it (k1 lsb_plus/acc_far, 2026-12-13)".into(),
+        r5: DspWord::from_parts(false, 1, 0x1000_0001),
+        c: one,
+        r6: zero,
+        y: zero,
+        round: true,
+    });
+    probes.push(ProbeCandidate {
+        name: "wrap_600_split".into(),
+        rationale: "300 * 2 = 600: WrapMagnitudeMod512 (88) vs saturate (k1 sat_pos, 2026-12-13)".into(),
+        r5: DspWord::from_parts(false, 3, 0x12C0_0000),
+        c: DspWord::from_parts(false, 2, 0x0200_0000),
+        r6: zero,
+        y: zero,
+        round: true,
+    });
+    probes.push(ProbeCandidate {
+        name: "wrap_512_zero_split".into(),
+        rationale: "256 * 2 = 512: wrap to +0 (k1 sat_edge, 2026-12-13)".into(),
+        r5: DspWord::from_parts(false, 3, 0x1000_0000),
+        c: DspWord::from_parts(false, 2, 0x0200_0000),
+        r6: zero,
+        y: zero,
+        round: true,
+    });
 
     // --- C. `1 - Y` datapath semantics ---
     probes.push(ProbeCandidate {
@@ -1073,8 +1142,11 @@ mod tests {
         ];
 
         // Iteratively execute the solver's top recommended probes on the mystery DSP.
-        for _round in 0..4 {
-            let report = solve(&observed, &space, 5);
+        // Budget raised 4x5 -> 6x8: the 2026-12-13 lattice arms (wrap,
+        // adder bypass, pure-product ties) enlarge the bank and the
+        // tied-class set the closed loop must cut.
+        for _round in 0..6 {
+            let report = solve(&observed, &space, 8);
             assert!(
                 report
                     .exact_matches
@@ -1095,7 +1167,7 @@ mod tests {
             }
         }
 
-        let final_report = solve(&observed, &space, 5);
+        let final_report = solve(&observed, &space, 8);
         assert!(final_report
             .exact_matches
             .contains(&SiliconProfile::CLASSIC_AUDIO_DSP_HYPOTHESIS));

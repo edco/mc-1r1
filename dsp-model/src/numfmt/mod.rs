@@ -339,6 +339,18 @@ pub enum RoundOverflowPolicy {
     /// Happens in hardware when exponent selection happens in parallel with
     /// rounding and lacks a post-round carry path back to the exponent mux.
     ClampAtProvisionalExponent,
+
+    /// WRAP, not saturate, at the 512.0 range limit (exp=3 ceiling): the
+    /// accumulator MAGNITUDE is taken modulo 512.0 at store time, the sign
+    /// bit is kept, and an exact multiple of 512 stores canonical `+0`.
+    /// Journal-pinned (k1 dest rows, never re-fit per family):
+    ///   `sat_pos`  300.0*2.0 = 600   ->  88.0   (600 mod 512, sign +)
+    ///   `sat_neg` -300.0*2.0 = -600  -> -88.0   (sign kept, magnitude wraps)
+    ///   `sat_edge` 256.0*2.0 = 512   ->   0.0   (512 mod 512 = 0, +0)
+    ///   `max_mant` 511.9990234375    -> unchanged (below the limit)
+    /// The overflow flags/latches follow the POST-wrap value (k1 branch
+    /// projection evidence).
+    WrapMagnitudeMod512,
 }
 
 /// VERIFY ON SILICON: Sign and exponent of exact/underflowed zero results.
@@ -377,6 +389,17 @@ pub struct SiliconProfile {
     /// VERIFY ON SILICON: Does writeback always pick the smallest valid exponent
     /// (`canonical`), or does it keep a floor exponent (not modeled here unless needed)?
     pub canonicalize_writeback: bool,
+    /// VERIFY ON SILICON: In the dual-product MAC, when one product is exactly
+    /// zero, the nonzero product BYPASSES the alignment adder and reaches
+    /// writeback through the single-product quantize path, so its LSB is never
+    /// shaved by nominal-exponent alignment.
+    /// Journal-pinned (k1 dest rows, pure-product probes):
+    ///   `lsb_plus`  1.0*(1+2^-28) -> 0x3000_0001  (product LSB survives,
+    ///                                             truncation, no RNE bump)
+    ///   `lsb_minus` 1.0*(1-2^-28) -> 0x2FFF_FFFF
+    /// while `acc_far` (1+2^-28)*1.0 + 1.0*2^-29 -> 0x3000_0000: with an
+    /// addend present the 2^-28 product LSB IS lost to the adder path.
+    pub adder_bypass_single_product: bool,
 }
 
 impl SiliconProfile {
@@ -403,6 +426,7 @@ impl SiliconProfile {
         round_overflow: RoundOverflowPolicy::PromoteExponent,
         zero_policy: ZeroPolicy::CanonicalPositiveZero,
         canonicalize_writeback: true,
+        adder_bypass_single_product: false,
     };
 
     /// Plausible classic audio DSP silicon hypothesis:
@@ -428,6 +452,7 @@ impl SiliconProfile {
         round_overflow: RoundOverflowPolicy::PromoteExponent,
         zero_policy: ZeroPolicy::CanonicalPositiveZero,
         canonicalize_writeback: true,
+        adder_bypass_single_product: false,
     };
 }
 
@@ -486,6 +511,15 @@ impl DspAlu {
     ) -> DspWord {
         let p1 = self.mul_ports_to_product(a, b);
         let p2 = self.mul_ports_to_product(c, d);
+        if self.profile.adder_bypass_single_product
+            && (p1.val_q64 == 0 || p2.val_q64 == 0)
+        {
+            // Journal-pinned k1 `lsb_plus`/`lsb_minus`: a pure product is
+            // not shaved by the alignment adder.
+            let p = if p1.val_q64 == 0 { p2 } else { p1 };
+            let q = self.quantize_single_product(p, round);
+            return self.normalize_and_pack(q, p.sign_hint, round);
+        }
         self.sum_products_and_pack(p1, p2, round)
     }
 
@@ -761,6 +795,22 @@ impl DspAlu {
 
         // Hard overflow above exp=3 max (2^(32 + 12 + 29) = 2^73 = 512.0).
         const EXP3_LIMIT: u128 = 1u128 << (BASE_Q64_SHIFT + 4 * (MAX_EXP as u32) + MANT_BITS);
+        let mag = if self.profile.round_overflow == RoundOverflowPolicy::WrapMagnitudeMod512
+            && mag >= EXP3_LIMIT
+        {
+            // Journal-pinned k1 family: the magnitude wraps modulo 512.0 at
+            // store time (600 -> 88, -600 -> -88, 512 -> +0); sign kept.
+            mag % EXP3_LIMIT
+        } else {
+            mag
+        };
+        if mag == 0 {
+            let sign = match self.profile.zero_policy {
+                ZeroPolicy::CanonicalPositiveZero => false,
+                ZeroPolicy::PreserveSignExpZero => is_neg,
+            };
+            return DspWord::from_parts(sign, 0, 0);
+        }
         if mag >= EXP3_LIMIT {
             return DspWord::from_parts(is_neg, MAX_EXP, MANT_MASK);
         }
@@ -794,7 +844,8 @@ impl DspAlu {
         if mant > (MANT_MASK as u128) {
             if exp < MAX_EXP {
                 match self.profile.round_overflow {
-                    RoundOverflowPolicy::PromoteExponent => {
+                    RoundOverflowPolicy::PromoteExponent
+                    | RoundOverflowPolicy::WrapMagnitudeMod512 => {
                         exp += 1;
                         // 0x2000_0000 >> 4 == 0x0200_0000 (exact).
                         mant >>= 4;
@@ -803,6 +854,12 @@ impl DspAlu {
                         mant = MANT_MASK as u128;
                     }
                 }
+            } else if self.profile.round_overflow
+                == RoundOverflowPolicy::WrapMagnitudeMod512
+            {
+                // Rounding pushed the value to exactly 512.0: the wrap arm
+                // takes 512 mod 512 = 0 (canonical zero, k1 sat_edge law).
+                return DspWord::from_parts(false, 0, 0);
             } else {
                 // Overflowed exp=3: saturate to max magnitude.
                 mant = MANT_MASK as u128;

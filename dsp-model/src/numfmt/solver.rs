@@ -390,6 +390,8 @@ pub struct SearchSpace {
     pub rounded_modes: Vec<RoundingMode>,
     pub round_overflows: Vec<RoundOverflowPolicy>,
     pub zero_policies: Vec<ZeroPolicy>,
+    /// Sweep the single-product adder-bypass arm (k1 lsb_plus/acc_far split).
+    pub bypass_arms: Vec<bool>,
     pub allow_products_and_writeback_scope: bool,
     pub max_near_misses: usize,
     pub probe_scoring_sample_cap: usize,
@@ -482,11 +484,13 @@ impl SearchSpace {
             round_overflows: vec![
                 RoundOverflowPolicy::PromoteExponent,
                 RoundOverflowPolicy::ClampAtProvisionalExponent,
+                RoundOverflowPolicy::WrapMagnitudeMod512,
             ],
             zero_policies: vec![
                 ZeroPolicy::CanonicalPositiveZero,
                 ZeroPolicy::PreserveSignExpZero,
             ],
+            bypass_arms: vec![false, true],
             allow_products_and_writeback_scope: true,
             max_near_misses: 5,
             probe_scoring_sample_cap: 8_192,
@@ -553,17 +557,20 @@ impl SearchSpace {
                             for &round_flag_scope in scopes {
                                 for &round_overflow in &self.round_overflows {
                                     for &zero_policy in &self.zero_policies {
-                                        out.push(SiliconProfile {
-                                            mul_ports,
-                                            one_minus_y,
-                                            accumulator,
-                                            unrounded_mode,
-                                            rounded_mode,
-                                            round_flag_scope,
-                                            round_overflow,
-                                            zero_policy,
-                                            canonicalize_writeback: true,
-                                        });
+                                        for &bypass in &self.bypass_arms {
+                                            out.push(SiliconProfile {
+                                                mul_ports,
+                                                one_minus_y,
+                                                accumulator,
+                                                unrounded_mode,
+                                                rounded_mode,
+                                                round_flag_scope,
+                                                round_overflow,
+                                                zero_policy,
+                                                canonicalize_writeback: true,
+                                                adder_bypass_single_product: bypass,
+                                            });
+                                        }
                                     }
                                 }
                             }
@@ -992,6 +999,9 @@ fn summarize_fields(profiles: &[SiliconProfile]) -> BTreeMap<&'static str, BTree
         map.entry("round_flag_scope")
             .or_default()
             .insert(format!("{:?}", p.round_flag_scope));
+        map.entry("adder_bypass_single_product")
+            .or_default()
+            .insert(format!("{}", p.adder_bypass_single_product));
         map.entry("round_overflow")
             .or_default()
             .insert(format!("{:?}", p.round_overflow));
@@ -1295,9 +1305,80 @@ pub fn build_multi_opcode_probe_bank(
                 ops: [a, one, b, zero],
             });
         }
+        // Pure-product tie splitters (`mul`, k = c = 0): the ADD-form ties
+        // above route through the alignment adder, which shaves the 0.5-LSB
+        // tail (measured k1 2026-12-13: tie rows predict identically for
+        // every mode once RelativeBase16Align is in the class). A pure
+        // product bypasses the adder (adder_bypass_single_product) and
+        // lands EXACTLY on 1.5 / 2.5 LSB at e=0, so writeback rounding
+        // decides. Together these split all six RoundingMode arms:
+        //   odd_pos:  up {ToEven,Away,ToOdd,PlusInf} vs keep {Trunc,Floor}
+        //   even_pos: up {Away,ToOdd,PlusInf}        vs keep {ToEven,Trunc,Floor}
+        //   odd_neg:  up {ToEven,Floor,Away}         vs keep {Trunc,PlusInf,ToOdd}
+        let tie_x = DspWord::from_parts(false, 0, 0x0000_2000); // 2^-19
+        let tie_y_odd = DspWord::from_parts(false, 0, 0x000C_0000); // product 1.5 LSB, odd int
+        let tie_y_even = DspWord::from_parts(false, 0, 0x0014_0000); // product 2.5 LSB, even int
+        probes.push(ProbeCandidate {
+            name: format!("mul_pure_tie_odd_{tag}"),
+            rationale: "Pure product 2^-14 * 3/2^16 = 1.5 LSB (odd int, adder bypass): splits ToEven/Away/ToOdd/PlusInf from Trunc/Floor".into(),
+            opcode: Opcode::Mul,
+            round: rnd,
+            ops: [tie_x, tie_y_odd, zero, zero],
+        });
+        probes.push(ProbeCandidate {
+            name: format!("mul_pure_tie_even_{tag}"),
+            rationale: "Pure product 2^-14 * 5/2^16 = 2.5 LSB (even int, adder bypass): splits Away/ToOdd/PlusInf from ToEven/Trunc/Floor".into(),
+            opcode: Opcode::Mul,
+            round: rnd,
+            ops: [tie_x, tie_y_even, zero, zero],
+        });
+        probes.push(ProbeCandidate {
+            name: format!("mul_pure_tie_odd_neg_{tag}"),
+            rationale: "Pure product -(2^-14) * 3/2^16 = -1.5 LSB (adder bypass): splits Trunc/PlusInf/ToOdd (keep) from ToEven/Floor/Away (up)".into(),
+            opcode: Opcode::Mul,
+            round: rnd,
+            ops: [tie_x.negate(), tie_y_odd, zero, zero],
+        });
     }
 
     if include_rounded {
+        // --- Lattice-arm splitters (added with the 2026-12-13 k1 arms) ---
+        // (i) adder_bypass_single_product: a product pair with a SMALL
+        // nominal exponent whose LSB sits below the RelativeBase16Align
+        // adder grid: 1.00000000372529 * 1.0 (adder off = LSB kept,
+        // adder on at adder_bits 29-48 = LSB shaved).
+        probes.push(ProbeCandidate {
+            name: "adder_bypass_lsb_split".into(),
+            rationale: "(e=1, 0x1000_0001) * 1.0 pure dual product: bypass keeps the product LSB, RelativeBase16Align adder shaves it (k1 lsb_plus/acc_far law, 2026-12-13)".into(),
+            opcode: Opcode::MacDual,
+            round: true,
+            ops: [DspWord::from_parts(false, 1, 0x1000_0001), one, zero, zero],
+        });
+        // (ii) WrapMagnitudeMod512 vs saturation/clamp arms.
+        probes.push(ProbeCandidate {
+            name: "wrap_600_split".into(),
+            rationale: "300 * 2 = 600: WrapMagnitudeMod512 (88) vs saturate (511.999...) (k1 sat_pos, 2026-12-13)".into(),
+            opcode: Opcode::MacDual,
+            round: true,
+            ops: [
+                DspWord::from_parts(false, 3, 0x12C0_0000),
+                DspWord::from_parts(false, 2, 0x0200_0000),
+                zero,
+                zero,
+            ],
+        });
+        probes.push(ProbeCandidate {
+            name: "wrap_512_zero_split".into(),
+            rationale: "256 * 2 = 512: wrap to +0 (k1 sat_edge, 2026-12-13)".into(),
+            opcode: Opcode::MacDual,
+            round: true,
+            ops: [
+                DspWord::from_parts(false, 3, 0x1000_0000),
+                DspWord::from_parts(false, 2, 0x0200_0000),
+                zero,
+                zero,
+            ],
+        });
         probes.push(ProbeCandidate {
             name: "mac_round_overflow_e0_to_e1".into(),
             rationale: "(e=0, 0x1FFF_FFFF) + 2^-33: PromoteExponent (e=1 0x0200_0000) vs Clamp (e=0 0x1FFF_FFFF)".into(),
@@ -1488,8 +1569,10 @@ mod tests {
         csv.push('\n');
 
         // Iteratively append the solver's recommended probes back into the CSV.
-        for _ in 0..4 {
-            let report = solve_csv_str(&csv, &space, 6).expect("valid CSV");
+        // Budget raised 4x6 -> 6x8: the 2026-12-13 lattice arms (wrap,
+        // adder bypass, pure-product ties) enlarge the bank.
+        for _ in 0..6 {
+            let report = solve_csv_str(&csv, &space, 8).expect("valid CSV");
             assert!(
                 report
                     .exact_matches
@@ -1511,7 +1594,7 @@ mod tests {
             }
         }
 
-        let final_report = solve_csv_str(&csv, &space, 5).expect("valid CSV");
+        let final_report = solve_csv_str(&csv, &space, 8).expect("valid CSV");
         assert!(final_report.unexercised_fields.is_empty());
         assert_eq!(final_report.field_summary["mul_ports"].len(), 1);
         assert_eq!(final_report.field_summary["rounded_mode"].len(), 1);

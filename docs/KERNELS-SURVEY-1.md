@@ -1295,3 +1295,54 @@ validation slice (8). Journal 3,096 -> 3,609, append-only law held.
   measured / 12,468 inferred / 4,982 raw vs WORD level (per decoded
   unit) 235,223 / 56,096 / 10,088 / 35,771. Word-level promotions now
   propagate into the census; `make test` green with the hook.
+
+## 27. P6-MACP8: c0y law FITTED (dest = -(r2 + 2^-8) + r1*Y) and PROMOTED; the lattice gains WRAP + adder-bypass arms (2026-12-13)
+
+Iteration 8 (NEXT-OP-5): close the cond datapath axis (wrap arm),
+re-pin + re-gate cond, fit the c0y dest law offline, ONE window,
+promotions via full protocol. Order executed as briefed (offline
+gates first, one bench window after).
+
+- **c0y dest law** (the channel iter-5 proved open, iter-7's plane
+  grid + history grid as data): `tools/fit_c0y_law.py` fits the RAW
+  domain **dest = -(r2 + 2^-8) + r1*Y** — the fed cell r2 returns
+  negated with an additive -2^-8 atom (family-floor rows: dest + r2 =
+  -2^-8 exactly; the multiplicative (1+2^-8)*r2 candidate is REFUTED
+  by the r2=0 row, dest = 0x81000000 = -2^-8). G1_core 32/33
+  RAW-exact (sole miss = the p7 plane-poke row, declared fork), G2
+  12/12. The 2-unique plane-word collapse IS the slot-path
+  quantization (zero-coupled at dest); the r6 echo passes the poked
+  value at FULL fidelity — the iter-7 "21-bit echo grid" model is
+  superseded by the window's 11-echo readout.
+- **Lattice** (`dsp-model`): accumulator axis + `WrapMagnitudeMod512`
+  (journal pins 300*2 -> 88, -300*2 -> -88, 512 -> 0: magnitude mod
+  512, sign kept, rounding carry to 512 -> +0) and a new
+  `adder_bypass_single_product` profile field (pure products keep the
+  product LSB — lsb_plus 0x30000001 — addends lose it through the
+  RelativeBase16Align adder — acc_far). Joint sweep: 328/328
+  bit-exact, class 0 -> 24 profiles; after the window's 26 measured
+  k1 dest rows: 354/354, class **8**. Rounded_mode 6 -> 2, omy 4,
+  unrounded_mode unexercised (NEXT-OP-6 §1).
+- **Device tie-split law (free):** ADD-form 0.5-LSB tie tails are
+  SHAVED by the aligning adder — writeback rounding splits ONLY on
+  pure products. The probe banks gained pure-product tie splitters
+  (1.5 LSB odd / 2.5 LSB even at 2^-19 x 3*2^18/2^32); closed-loop
+  identification tests green (budgets raised 4x5 -> 6x8, bank
+  splitters added, one probe-word scale bug caught by the python RAW
+  cross-check: from_parts is the RAW scale convention, 2.0 =
+  (e=2, m=0x0200_0000)).
+- **Window** (one sitting; preflight clean, validation slice 56/56
+  first, 0 crashes, determinism EQ on all repeats; journal 3,935 ->
+  4,051): gates as pre-registered — G1 11/11 dest invariant
+  0xC7010000 over the plane grid, G2 16/16 cross
+  dest == raw_encode(-(H + 2^-8)), G3 dest-in-class 26/26 + branch
+  projection 103/104 (sole diverge tie_pure_neg cc4, recorded).
+- **Promotion** (family-split rule): `mac_p1p2c0y` inferred ->
+  measured (isa.json dated tag; SANCTIONED_MNEMONICS += mac_p1p2c0y).
+  Protocol: roundtrip census 1,561 byte-identical, partition selftest
+  PASS + 2,819 lines sanctioned (zero NEW violations; the 3,099
+  mac_p1wc2r/wc3r lines are the 2026-12-12 class-floor lift, pre-
+  existing), collisions 41 clean, asm 95 passed, `make test` green
+  (1,575 golden replays), golden zero-diff at the canonical 64
+  samples (the 256-sample regen diff is the canonical-parameter
+  lesson: read the committed row count, never assume NSAMPLES).

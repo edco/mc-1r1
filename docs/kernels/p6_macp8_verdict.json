@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-13",
+ "brief": "docs/kernels/NEXT-OP-5.md",
+ "order": "gate items (c0y fit, lattice arm) OFFLINE first; ONE bench window after; promotions via full protocol",
+ "c0y_fit": {
+  "tool": "tools/fit_c0y_law.py",
+  "artifact": "docs/kernels/p6_macp8_c0ylaw.json",
+  "law_raw_domain": "dest = -(r2 + 2^-8) + r1*Y   (r2 = the fed writeback cell value, r1*Y = the staged-plane term; additive -2^-8 offset atom)",
+  "correction": "multiplicative (1+2^-8)*r2 REJECTED: all 33 family-floor rows have dest + r2 = -2^-8 exactly (r2=0 -> dest = 0x81000000 = -2^-8); the earlier 'leaks' were artifacts of the wrong constant",
+  "g1_core": "32/33 RAW-word-exact over the 33 family-floor rows (sole miss = the recorded p7 plane-poke row, P=1+2^-23 -> dest +8.0 plane-echo rewrite: declared fork, never fitted)",
+  "g2_family_rows": "12/12 f-rows RAW-exact (G2_f_exact 18/18, leaks_nonzero = [])",
+  "core_intersection_shapes": 484,
+  "slot_quantization": "plane slot zero-coupled at dest: the 2-unique-word dest collapse over 11 poked planes IS the law (slot-path quantization), never averaged away; r6 echo shows the staged value passes FULL fidelity (the 21-bit Q model from iter-7 notes is superseded by the window's 11-echo readout)",
+  "promotion_candidate": true
+ },
+ "lattice": {
+  "arms_added": [
+   "RoundOverflowPolicy::WrapMagnitudeMod512 (magnitude mod 512, sign kept, rounding carry to 512 -> +0; pins: 300*2 -> 88, -300*2 -> -88, 512 -> 0)",
+   "SiliconProfile::adder_bypass_single_product (a zero second product bypasses the aligning adder: pure-product rows keep the product LSB, addend rows lose it through RelativeBase16Align)"
+  ],
+  "resweep": "traces/joint_iter8.csv: 328 vectors -> 328/328 bit-exact, surviving class 24 profiles (iter-7: 0)",
+  "locked": ["accumulator RelativeBase16Align{adder_bits:29, sticky:false}", "adder_bypass_single_product=true", "mul 29x29", "round_flag_scope=WritebackOnly", "round_overflow=WrapMagnitudeMod512", "zero_policy=CanonicalPositiveZero"],
+  "ambiguous_after_window": {"rounded_mode": 2, "one_minus_y": 4},
+  "unexercised": ["unrounded_mode"],
+  "probe_bank_fix": "both probe banks gained pure-product tie splitters (2^-19 * 3*2^18/2^32 = 1.5 LSB odd / 2.5 LSB even, adder-bypass) + wrap 600/512 splits + adder-bypass LSB split; the closed-loop identification tests pass (the ADD-form ties are tail-shaved by the aligning adder and split NOTHING once RelativeBase16Align is in the class - the 2026-12-13 k1 tie rows proved this on-device)"
+ },
+ "window": {
+  "agenda": "docs/kernels/p6_macp8_probes.json (186 entries: 2 k-ref + 22 q plane rows + 32 x cross rows + 130 k1 rows, every row with a determinism repeat)",
+  "pre_registration": "all predictions in the generator docstring BEFORE the first bench call; lattice-pinned dest buckets from the surviving 24-profile class via --probe-dests (traces/k1_points_iter8.csv -> traces/next_probes_iter8.csv), never shopped after the fact",
+  "preflight": "tools/recover.py: rig healthy (canary exact), nothing to do",
+  "validation_slice": "56/56 c0y rows, 0 crashes, determinism EQ on every repeat",
+  "k1_slice": "60 run + 70 id-skip (iter-7 base rows), 0 crashes",
+  "journal": "3,935 -> 4,051 rows, append-only law held",
+  "rows_benched": 116
+ },
+ "gates": {
+  "G1_plane_grid": "dest == 0xC7010000 on 11/11 plane-quantization rows (the iter-7 p7 anomaly did NOT reproduce); r6 echo == poked value full fidelity 11/11",
+  "G2_cross": "dest == raw_encode(-(H + 2^-8)) 16/16 history/stage cross rows, RAW-word-exact",
+  "G3_k1_buckets": "dest-in-class 26/26 against the NEW 8-profile class (class narrowed 24 -> 8 by appending the 26 measured dest rows); branch projection 103/104 (sole diverge: tie_pure_neg cc4, recorded)",
+  "tuple_rule": "adjudication on the rendered (addr,@slot) tuple; no re-read acceptances",
+  "determinism": "all 28 c0y rep rows + every k1 rep row EQ"
+ },
+ "promotion": {
+  "family": "mac_p1p2c0y (3,674 soft ops / 517 segments)",
+  "isa_json": "variant status inferred -> measured, evidence tag 'mc-101 mc-1r1 p6_macp8 window 2026-12-13: dest law rD = -(W + 2^-8) + X*Y ...'",
+  "sanctioned": "tools/check_promotion_partition.py SANCTIONED_MNEMONICS += mac_p1p2c0y (2026-12-13 probe tag)",
+  "protocol": {
+   "census_roundtrip": "1,561 identical, byte-identical (value 0, length 0, rejected 0, decode-gap 0); listing status inferred 14,781 -> 11,962, measured 39,222 -> 42,041 (+2,819 lines)",
+   "partition_selftest": "PASS (rc 0); full run: 2,819 lines sanctioned probe-promotion, ZERO new violations (the 3,099 mac_p1wc2r/wc3r violations predate this session - the 2026-12-12 class-floor lift, out of scope)",
+   "collisions": "41 clean promoted variants (rc 0)",
+   "asm_suite": "95 passed, 4 skipped, 791 subtests",
+   "make_test": "green (19 + 114 + 12 + 3 + 1,575 golden-replay)",
+   "golden_zero_diff": "ops.csv/ph.csv zero-diff; 1,560 seg goldens regenerated at the canonical 64 samples and zero-diff (quarantine-off)"
+  }
+ },
+ "next": [
+  "ITER9 lattice closure (zero bench needed first): the pure-product tie splitters in both probe banks split rounded_mode 2 -> 1 (ToEven vs Truncate: a 1.5-LSB odd-int mul product decides) and one_minus_y 4 -> 1; unrounded_mode needs ONE round=false row (the flag law is WritebackOnly-scoped: the unrounded path is unexercised, not exotic). Generate, pin, bench in one window against the 8-profile class predictions",
+  "cond family (7,126 ops) promotion: iter-7 k0 54/54 + k2 24/24 + iter-8 k1 dest 26/26 + branch 103/104 against the surviving class is promotion evidence; run the full protocol for the cond family and record the tie_pure_neg cc4 diverge in the evidence note",
+  "p7 plane-poke row (P = 1+2^-23 -> dest +8.0 plane-echo rewrite): one targeted repeat of that exact staging (id-skip protects the journal; a re-run is an idempotent row) to decide anomaly vs law term; if it reproduces it is a term in the c0y law, if not it is bench noise recorded as a fork"
+ ]
+}

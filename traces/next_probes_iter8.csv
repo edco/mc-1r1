@@ -1,0 +1,134 @@
+=== Joint Multi-Opcode SiliconProfile Sweep (354 vectors, 586872 profiles tested) ===
+Opcodes in trace: mac_p1p2wp2c3r(142) mac_dualr(212)
+100% bit-exact shared matches: 8
+
+--- Parameter Convergence ---
+  [LOCKED]      accumulator        = RelativeBase16Align { adder_bits: 29, sticky_bit: false }
+  [LOCKED]      adder_bypass_single_product = true
+  [LOCKED]      mul_ports          = MultiplierPorts { data_bits: 29, coeff_bits: 29, round_narrowed_port: false }
+  [AMBIGUOUS]   one_minus_y        (4 options)
+                  - MantissaComplementAtExp1 { honor_exponent: false, honor_sign: true, clamp_below_zero: false }
+                  - MantissaComplementAtExp1 { honor_exponent: true, honor_sign: true, clamp_below_zero: false }
+                  - RepackToDspWord { round: false }
+                  - RepackToDspWord { round: true }
+  [LOCKED]      round_flag_scope   = WritebackOnly
+  [LOCKED]      round_overflow     = WrapMagnitudeMod512
+  [AMBIGUOUS]   rounded_mode       (2 options)
+                  - RoundHalfToEven
+                  - TruncateTowardZero
+  [UNEXERCISED] unrounded_mode     (no trace vector exercises this axis)
+  [LOCKED]      zero_policy        = CanonicalPositiveZero
+
+--- Recommended Next Silicon Probes (CSV-ready) ---
+  1. [mac_p1p2wp2c3r] omy_exp0_half_nibble (gain=1.56 bits, 3 outputs, worst_class=3)
+     csv:  mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000008
+     why:  Y = 2^-29 (e=0, m=8): separates RepackToDspWord(round=true vs false)
+     pred: 0x2FFFFFF8 (2), 0x2FFFFFFE (3), 0x30000000 (3)
+
+Residual largest tied class after recommended probes: 3 profiles
+
+--- Surviving-class predicted dest buckets (8 profiles, bit-exact) ---
+# Probe 1: lsb_plus | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000001 (8)
+mac_dualr,0x30000000,0x30000001,0x00000000,0x00000000
+# Probe 2: lsb_minus | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x2FFFFFFF (8)
+mac_dualr,0x30000000,0x2FFFFFFF,0x00000000,0x00000000
+# Probe 3: tie_even_mant | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (8)
+mac_dualr,0x30000000,0x30000000,0x30000000,0x00000008
+# Probe 4: tie_odd_mant | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (8)
+mac_dualr,0x30000001,0x30000000,0x30000000,0x00000008
+# Probe 5: tiny_product | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000080 (8)
+mac_dualr,0x00000100,0x28000000,0x00000000,0x00000000
+# Probe 6: underflow | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000040 (8)
+mac_dualr,0x00000100,0x24000000,0x00000000,0x00000000
+# Probe 7: sat_pos | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x65800000 (8)
+mac_dualr,0x72C00000,0x42000000,0x00000000,0x00000000
+# Probe 8: sat_neg | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0xE5800000 (8)
+mac_dualr,0xF2C00000,0x42000000,0x00000000,0x00000000
+# Probe 9: sat_edge | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0x70000000,0x42000000,0x00000000,0x00000000
+# Probe 10: neg_zero | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0xB0000000,0x00000000,0x00000000,0x00000000
+# Probe 11: plus_zero | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0x30000000,0x00000000,0x00000000,0x00000000
+# Probe 12: acc_far | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (8)
+mac_dualr,0x30000000,0x30000000,0x30000000,0x00000002
+# Probe 13: lsb_grid8 | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x42000000 (8)
+mac_dualr,0x42000000,0x30000002,0x00000000,0x00000000
+# Probe 14: max_mant | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x7FFFFC00 (8)
+mac_dualr,0x7FFFFC00,0x30000000,0x00000000,0x00000000
+# Probe 15: tie_even_pos | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (8)
+mac_dualr,0x30000000,0x30000000,0x30000000,0x00000008
+# Probe 16: tie_odd_pos | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30000000 (8)
+mac_dualr,0x30000001,0x30000000,0x30000000,0x00000008
+# Probe 17: tie_even_neg | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0xB0000000 (8)
+mac_dualr,0xB0000000,0x30000000,0xB0000000,0x00000008
+# Probe 18: tie_odd_neg | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0xB0000000 (8)
+mac_dualr,0xB0000001,0x30000000,0xB0000000,0x00000008
+# Probe 19: wrap_low | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0x70000000,0x42000000,0x00000000,0x00000000
+# Probe 20: wrap_neg_low | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0xF0000000,0x42000000,0x00000000,0x00000000
+# Probe 21: wrap_750 | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x6EE00000 (8)
+mac_dualr,0x72C00000,0x42800000,0x00000000,0x00000000
+# Probe 22: wrap_kc | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0x00000000,0x00000000,0x44000000,0x68000000
+# Probe 23: wrap_round_carry | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x00000000 (8)
+mac_dualr,0x7FFFFC00,0x30000000,0x30000000,0x00400000
+# Probe 24: tie_pure_pos | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30006000 (8)
+mac_dualr,0x30002000,0x30004000,0x00000000,0x00000000
+# Probe 25: tie_pure_neg | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0xB0006000 (8)
+mac_dualr,0xB0002000,0x30004000,0x00000000,0x00000000
+# Probe 26: tie_pure_neg2 | profiles=8
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x30006000 (8)
+mac_dualr,0xB0002000,0xB0004000,0x00000000,0x00000000

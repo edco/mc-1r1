@@ -119,3 +119,45 @@ class is EMPTY (18,018 -> 0). The flag law tracks the WRAPPED result
 - Promotion ONLY via the full protocol; family-split promotion is the
   rule; a pre-registered gate's failure is a RESULT.
 - Docs append-only with dated addenda (execute-then-append).
+
+## 5. Results of this window (2026-12-13, executed; full record p6_macp8_verdict.json)
+
+OFFLINE FIRST, as briefed. (1) c0y fit CLOSED: the dest law is
+**dest = -(r2 + 2^-8) + r1*Y** (RAW domain; additive -2^-8 offset atom,
+NOT multiplicative - the 33 family-floor rows have dest + r2 = -2^-8
+exactly, r2=0 -> dest 0x81000000). `tools/fit_c0y_law.py` ->
+`p6_macp8_c0ylaw.json`: G1_core 32/33 RAW-exact (sole miss = the
+recorded p7 plane-poke row, declared fork), G2 12/12 family-floor
+rows, 484-shape core intersection. The 2-unique plane collapse IS the
+slot-path quantization (plane slot zero-coupled at dest).
+(2) Lattice arms added: **WrapMagnitudeMod512** (300*2 -> 88,
+-300*2 -> -88, 512 -> 0 pins) + **adder_bypass_single_product**
+(pure products keep the product LSB, lsb_plus/lsb_minus law; addends
+lose it through the aligning adder, acc_far law). Re-sweep: 328/328
+bit-exact, joint class 0 -> **24 profiles**.
+
+ONE bench window (preflight clean, validation slice first 56/56, 0
+crashes, determinism EQ on all 28 c0y repeats): 116 rows benched,
+journal 3,935 -> 4,051 (70 k1 rows id-skipped from iter-7). Gates as
+pre-registered: **G1 11/11** dest invariant 0xC7010000 over the plane
+grid (iter-7 p7 did NOT reproduce; r6 echo carries the poked value
+FULL fidelity - the 21-bit Q model is superseded), **G2 16/16** cross
+dest == raw_encode(-(H + 2^-8)), **G3 dest-in-class 26/26** +
+branch projection 103/104 (sole diverge tie_pure_neg cc4, recorded).
+Appending the 26 measured dest rows narrowed the class 24 -> **8**
+(354/354 bit-exact); rounded_mode 6 -> 2, one_minus_y 4-way,
+unrounded_mode unexercised. The tie split lives ONLY in pure products
+(the aligning adder shaves 0.5-LSB tails) - both probe banks gained
+pure-product tie + wrap + adder-bypass splitters (closed-loop
+identification tests green).
+
+PROMOTION EXECUTED (family-split rule, mac_p1p2c0y 3,674 ops):
+isa.json inferred -> measured with the dated window tag;
+SANCTIONED_MNEMONICS += mac_p1p2c0y. Full protocol: roundtrip census
+**1,561 identical, byte-identical** (measured lines +2,819), partition
+**selftest PASS** (full run: 2,819 lines sanctioned, zero NEW
+violations; the 3,099 mac_p1wc2r/wc3r lines predate this session),
+collisions **41 clean**, asm suite **95 passed**, `make test`
+**green** (1,575 golden replays), golden **zero-diff** (ops/ph + 1,560
+seg goldens at the canonical 64 samples, quarantine-off).
+Cohort refreshed via tools/softop_report.py. Next: NEXT-OP-6.md.

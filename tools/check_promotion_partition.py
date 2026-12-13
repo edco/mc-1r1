@@ -68,7 +68,10 @@ PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
 # entries; fit session 2026-12-10): a line listing one of these mnemonics
 # may move to `measured` (probe consensus), and bic's promoted-class
 # floor lines move fitted -> inferred. Extend ONLY with a probe tag.
-SANCTIONED_MNEMONICS = {"bic", "mac_p1c1"}
+# mac_p1p2c0y added 2026-12-13 (mc-1r1 p6_macp8 window: dest law
+# dest = -(W + 2^-8) + X*Y, 11/11 plane + 16/16 cross + 28/28 determinism,
+# k1 dest-in-class 26/26, joint lattice 354/354 bit-exact).
+SANCTIONED_MNEMONICS = {"bic", "mac_p1c1", "mac_p1p2c0y"}
 
 # rig-swept FORMS: word syntax whose semantics carry a dated hardware sweep in
 # the isa.json evidence (a FORM, not a pattern fit). The tail-taxonomy
