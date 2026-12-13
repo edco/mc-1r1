@@ -20,15 +20,24 @@ here on).
 
 ## 0. What iteration 6 settled (read this first, it retires designs)
 
-- **The rig HAS a data-bank staging channel (VERIFIED, named):**
-  `mac_p1p2c2r` slot-1 retarget `st r0,[0012]@1 | ld r6,[0012]@2`
-  renders fully constructed, executes in slot order, deterministic
-  (i0 ref/rep dest WORD identical). Cell = preload(source reg) at the
-  ld. No other census class (27) stages its ld cell (the store-before-
-  load candidates wc2r/wc3r render st AFTER the ld: order-rejected).
-- **The hidden-plane hypothesis is DEAD for the p1p2 targets.**
-  Staging the plane cell moves the c2r dest ZERO (20 grid points:
-  plane 0,1,1±2^-23,0.5,2,-1,-1.5,LSB, C-sweeps). c2r law FITTED
+- **The data-bank staging instrument is NOT built** (record
+  corrected, ISA-GAPS 2026-12-13 P6-MACP6 correction): the sole
+  census channel `mac_p1p2c2r` slot-1 retarget
+  `st r0,[0012]@1 | ld r6,[0012]@2` is BANK-MISMATCHED to its own
+  load (cell identity = (addr,bank)) and its store target is a
+  harness store-back cell. VERIFIED: renders fully constructed,
+  executes in slot order, dest deterministic (i0 ref/rep). NOT
+  verified: staging any value into the loaded cell. The strict
+  pre-registered gate answer was FORK B (no acceptance-conforming
+  hit); no census class (27) stages the cell its own ld reads (the
+  wc2r/wc3r store-before-load candidates render st AFTER the ld:
+  order-rejected).
+- **The hidden-plane hypothesis is DEAD for the p1p2 targets** - on
+  the FIT, not on the staging attempt (the staged cell was bank-
+  mismatched; zero-surface at i3 discriminates nothing). The
+  load-bearing argument: iteration 5 measured the c2r cell value
+  VARYING with probe history (repeat flips), and the dest law fits
+  ACROSS those varying rows with zero cell term. c2r law FITTED
   (45/46 rows): `dest = f32(f32(r0*Yr) + f32(r3*C)) + r2` — X, K, and
   the 4th operand are ALL rendered registers (K = r3 = the r-suffix
   coefficient-source register; 4th = r2); the co ld/st pair is a
@@ -102,6 +111,13 @@ carrier lesson).
 
 ## 3. Free offline (filler for any session)
 
+- **Staged-vs-render imm-site census** (zero-bench): per imm-bearing
+  template class, decode the STAGE site vs the RENDER site
+  (construction tier) and tabulate disjoint sites. The c2r/wc3r
+  Y@6 staging-inertness is a construction-tier trait, not a device
+  quirk - it likely governs `mac_p1wc1` (851 ops) and the
+  imm-past-instruction queue; decode RENDER sites BEFORE staging
+  any immediate in a generator.
 - Structural zero-bench queue: imm-past-instruction family (~629
   lines), sdram1 descriptor, `mac_p1wc1` clean template (851 ops,
   518 segs).

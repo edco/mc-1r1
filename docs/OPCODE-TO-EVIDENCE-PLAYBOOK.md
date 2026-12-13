@@ -269,3 +269,25 @@ Consequences for every future iteration:
   crash -> journal `crash` -> recovery -> continue only if healed;
   pre-registration of predictions BEFORE any bench call; append-only
   journal; ALL-ONES carve-outs; validation slice first.
+
+## Standing lessons (2026-12-13, iteration 6: channel gate, staging inertness)
+
+- **CELL IDENTITY = (addr, bank).** Co-addressed cells are keyed by
+  the pair ([AAAA]@B): `st [0012]@1` never stages `ld [0012]@2`.
+  Channel/staging acceptance tests must match the TUPLE, and the
+  staging target must be OUTSIDE the harness store-back cells
+  (0x0010-0x0017 = DT40 readback, DT40[0x10+i] = r_i).
+- **A gate record must ADJUDICATE the pre-registered acceptance
+  against the hit** (tuple, slot order). A near-miss hit is FORK B
+  under the recorded fork rule, recorded as such - not FORK A on a
+  re-read acceptance.
+- **STAGED and RENDERED imm byte sites can be DISJOINT:** c2r/wc3r
+  stage Y@6 INERT (dest ignores it) while the C@coefreg site stages
+  live. Decode the RENDER site (construction tier, zero bench)
+  before staging any immediate. Zero-surface in a staging probe is
+  not a device refutation: first verify the staged value CAN reach
+  the datapath (site/bank identity), then attribute.
+- **Repeat controls are mandatory on any construction carrying a
+  co `ld` from a scratch cell** - store-back dependence makes the
+  operand history-dependent (the macp6 m9 flip: caught by the
+  control, exactly as designed).

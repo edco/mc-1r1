@@ -363,3 +363,41 @@ Injection result (129 probes, 0 crashes, agenda `p6_macph6_probes.json`):
   harness store-back cells (DT40[0x10+i] = r_i): any probe with an `ld`
   from a scratch cell reads harness state — determinism repeat controls
   are MANDATORY on ld-carrying constructions.
+
+## 2026-12-13 (P6-MACP6 correction): gate adjudication + instrument claim downgraded
+
+Post-window record review. The DISPOSITIONS STAND (c2r RECORDED with
+its fitted rendered-register law; c0y permanently recorded; the p1p2
+district CLOSED as a target); two record lines are corrected:
+
+1. **The gate acceptance was not met by the accepted hit.** The
+   pre-registered acceptance stages `st rV,[0012]@2` - cell identity
+   is (addr,bank), and @2 is the cell the mac's `ld r6,[0012]@2`
+   reads. The accepted c2r hit renders `st r0,[0012]@1`: BANK 1, a
+   different cell. By the recorded fork rule ("no target hit ->
+   FORK B"), the strict gate answer against the pre-registered
+   acceptance is **FORK B**; FORK A was taken on a bank-mismatched
+   pair (the verdict cites the acceptance text without adjudicating
+   it against the hit).
+2. **"The rig has a data-bank staging instrument (VERIFIED)" is
+   downgraded.** Verified on silicon: the co st/ld pair renders fully
+   constructed, executes in slot order, dest deterministic (i0
+   ref/rep). NOT verified: any staging of the staged VALUE - the
+   store target (0012,bank1) is bank-mismatched to the load AND
+   inside the harness store-back range (0x0010-0x0017,
+   DT40[0x10+i] = r_i). The named missing instrument remains
+   UNBUILT. The zero-surface of i3 does not discriminate
+   plane-not-operand from staged-wrong-cell.
+   The plane disposition for c2r rests on the BANK-INDEPENDENT
+   argument: iteration 5 showed the c2r cell value VARIES with probe
+   history (c2r/p2/hi repeat flips), and iteration 6 fits a
+   rendered-register law (45/46 rows, 26/46 WORD-exact) ACROSS those
+   varying rows with zero cell term => no cell value rides the c2r
+   dest. The hidden-plane hypothesis stays dead for c2r on the FIT,
+   not on the staging attempt.
+
+Binding for future channel designs: acceptance tests are on the
+(addr,bank) TUPLE; staging targets must be OUTSIDE harness
+store-back cells; a gate record must adjudicate the pre-registered
+acceptance against the hit (tuple, order) - a near-miss hit is
+FORK B under the recorded fork rule, recorded as such.
