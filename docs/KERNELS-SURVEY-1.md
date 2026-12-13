@@ -1527,3 +1527,8 @@ Brief: `docs/kernels/NEXT-OP-8.md`. Rows benched: 1234 (crashes: 0, journal: 756
 - **Promotions:**
   - `class 0x2C0 / (0x2c0,11)` (0 ops): class inferred-per-length -> measured at length 11 (by name, grammar-cert tier) (protocol_ok=True)
 - **Next:** docs/kernels/NEXT-OP-9.md
+
+
+## Correction 2026-12-14 (manager audit) — §35 P6-Q6
+
+d13 alias claim retracted (never benched); G-LAW2 wc1 pre-registered = FAIL at d8 (PASS withdrawn; halved-write finding stands at d9/d15, d14 sentinel caveat); determinism records corrected (258 repeats, 5 ext-only, 7 value diverges; c2r 71/72; "deterministic in every mac pair" false). Full detail: ISA-GAPS.md Correction 2026-12-14.

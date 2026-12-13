@@ -99,3 +99,31 @@ family. Window runner: prepare → commit pre-registration → execute.
   operator (kernel compile path) per MANAGER-LOG; mac-family probes
   freeze at the recorded evidence.
 - Any promote-gate violation → revert the isa.json change, record, stop.
+
+## Dated corrections + manager rulings (2026-12-14 audit of P6-Q6) — READ FIRST
+
+1. **Item 0 (offline, before any bench):** fix the report layer. `gen_probe_q6.py --report`
+   overstates: wc1 G-LAW2 must adjudicate EVERY d>=8 point as pre-registered (d8 = 0/24
+   -> FAIL); t4b value-level must reproduce 71/72 from the journal (base-row comparison:
+   every repeat vs its value row — never rep-chain, never store-key overwrite by repeats);
+   evidence strings in ISA-GAPS/SURVEY/isa.json tags must cite ONLY points present in the
+   machine-computed verdict tables (the d13 phantom came from prose, not tables — add a
+   self-check that every `dNN`/`N/M` token in a disposition exists in the computed dict).
+2. **Benched alias nibbles at (0x2a0,9) = d9, d14, d15** (no d13 anywhere). Track 1:
+   pre-register d13 explicitly if the grid needs it; carry the d14 sentinel caveat
+   (halving claim at d14 rides unmoved dests).
+3. **Value-level G-DET proposal: APPROVED PROSPECTIVELY** (base-row semantics, pair view
+   recorded, every value-NEQ attributed, NEVER retroactive: (0x90,4) stays pair-open,
+   q5 certs unchanged). Premise corrected: 258 q6 repeats, 5 ext-only, 7 value diverges;
+   c2r 71/72; wc1 cert pair value-level 22/24.
+4. **Stagnation trigger is ACTIVE (3 windows, 0 rung promotions + 0 lattice cuts; the
+   (0x2c0,11) cert is a grammar admission, not a lattice cut).** Q7 = NEXT-OP-9 is the
+   LAST mac-family window under its own stop condition: Q7 closing with 0 promotions
+   AND 0 lattice cuts => PIVOT to the kernel-compile path, mac probes freeze.
+5. **Track 0 (mandatory, licenses already earned):** ship the **alu_b D>=8 un-quarantine
+   proposal** — G-LAW2 alu PASS (shl1/shr1/shrn1, alias 24/24 + controls >=23/24 +
+   sentinels 12/12, NO-ld) pre-registered exactly this license on 2026-12-14. Quarantine
+   54 -> 41 with the measured dest law (alias tier d=8 geometry per the q6 geometry
+   finding); partition full + promote_gate must stay 0; golden zero-diff at 64 samples.
+6. Evidence goes in variant `evidence` arrays ONLY — no `$`-prefixed ad-hoc keys
+   (0x558 q5, 0x2C0 q6: second offense; prefer the pattern in the P6-Q6 CORRECTION entry).
