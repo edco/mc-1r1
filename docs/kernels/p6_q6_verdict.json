@@ -1,0 +1,830 @@
+{
+ "window": "P6-Q6",
+ "date": "2026-12-14",
+ "rows_in_journal": 1254,
+ "facts_computed": 1254,
+ "construct_notes": [
+  [
+   "t1-alu",
+   "frexp1",
+   "probe form collides (absadd): word-identity claim"
+  ],
+  [
+   "t1-alu",
+   "absxi",
+   "probe form decodes xor1i post-harvest: collision"
+  ],
+  [
+   "f1",
+   "b_coswap",
+   "variant decodes raw"
+  ],
+  [
+   "f1",
+   "d_nopco",
+   "variant decodes raw"
+  ]
+ ],
+ "t1_points": {
+  "alu/shl1/p8": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shl1/c9": {
+   "rows": 24,
+   "tier": {
+    "miss": 1,
+    "0": 23
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shl1/c15": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shr1/p8": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shr1/c9": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shr1/c15": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shrn1/p8": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shrn1/c9": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "alu/shrn1/c15": {
+   "rows": 24,
+   "tier": {
+    "0": 23,
+    "miss": 1
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d0": {
+   "rows": 24,
+   "tier": {
+    "miss": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d1": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d7": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d8": {
+   "rows": 24,
+   "tier": {
+    "miss": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d9": {
+   "rows": 24,
+   "tier": {
+    "1": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/wc1-0x2a0-9/d14": {
+   "rows": 24,
+   "tier": {
+    "1": 24
+   },
+   "moved": 0,
+   "sentinel": 0
+  },
+  "mac/wc1-0x2a0-9/d15": {
+   "rows": 24,
+   "tier": {
+    "1": 23,
+    "miss": 1
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/c1cand-0x90-4/d0": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 0,
+   "sentinel": 0
+  },
+  "mac/c1cand-0x90-4/d1": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 0,
+   "sentinel": 0
+  },
+  "mac/c1cand-0x90-4/d7": {
+   "rows": 24,
+   "tier": {
+    "0": 24
+   },
+   "moved": 12,
+   "sentinel": 12
+  },
+  "mac/c1cand-0x90-4/d8": {
+   "rows": 24,
+   "tier": {
+    "0": 12,
+    "miss": 12
+   },
+   "moved": 0,
+   "sentinel": 0
+  },
+  "mac/c1cand-0x90-4/d9": {
+   "rows": 24,
+   "tier": {
+    "miss": 21,
+    "1": 2,
+    "0": 1
+   },
+   "moved": 0,
+   "sentinel": 0
+  },
+  "mac/c1cand-0x90-4/d14": {
+   "rows": 24,
+   "tier": {
+    "miss": 24
+   },
+   "moved": 0,
+   "sentinel": 12
+  },
+  "mac/c1cand-0x90-4/d15": {
+   "rows": 24,
+   "tier": {
+    "miss": 24
+   },
+   "moved": 0,
+   "sentinel": 12
+  }
+ },
+ "t1_gates": {
+  "shl1": true,
+  "shr1": true,
+  "shrn1": true,
+  "wc1-0x2a0-9": true,
+  "c1cand-0x90-4": false
+ },
+ "cert_pairs": {
+  "c02a0l9": {
+   "rows": 24,
+   "hits": 22,
+   "lsb_tier": 0,
+   "miss": [
+    [
+     "q6/t2/c02a0l9/g1/seed8",
+     1.5,
+     -3.5
+    ],
+    [
+     "q6/t2/c02a0l9/f/seed4",
+     0.25,
+     -3.6875
+    ]
+   ],
+   "det": 24,
+   "det_eq": 21,
+   "det_eq_val": 21,
+   "G-FIT": false,
+   "G-DET": false
+  },
+  "c0090l4": {
+   "rows": 24,
+   "hits": 24,
+   "lsb_tier": 0,
+   "miss": [],
+   "det": 24,
+   "det_eq": 23,
+   "det_eq_val": 24,
+   "G-FIT": false,
+   "G-DET": false
+  },
+  "c0040l3": {
+   "rows": 24,
+   "hits": 0,
+   "lsb_tier": 0,
+   "miss": [
+    [
+     "q6/t2/c0040l3/g1/seed0",
+     1.37890625,
+     0.24900001287460327
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed1",
+     -0.55859375,
+     0.8809999227523804
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed2",
+     3.25390625,
+     2.001999855041504
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed3",
+     0.98828125,
+     -1.003499984741211
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed4",
+     1.01953125,
+     -0.7534999847412109
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed5",
+     0.44140625,
+     0.12699997425079346
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed6",
+     0.06640625,
+     -0.12300002574920654
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed7",
+     -1.80859375,
+     -0.6215000152587891
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed8",
+     1.94140625,
+     1.8809999227523804
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed9",
+     0.44140625,
+     -0.37450000643730164
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed10",
+     -0.01171875,
+     0.0024999380111694336
+    ],
+    [
+     "q6/t2/c0040l3/g1/seed11",
+     0.72265625,
+     -0.6259999871253967
+    ],
+    [
+     "q6/t2/c0040l3/f/seed0",
+     1.37890625,
+     0.24900001287460327
+    ],
+    [
+     "q6/t2/c0040l3/f/seed1",
+     -0.55859375,
+     0.8809999227523804
+    ],
+    [
+     "q6/t2/c0040l3/f/seed2",
+     3.25390625,
+     2.001999855041504
+    ],
+    [
+     "q6/t2/c0040l3/f/seed3",
+     0.98828125,
+     -1.003499984741211
+    ],
+    [
+     "q6/t2/c0040l3/f/seed4",
+     1.01953125,
+     -0.7534999847412109
+    ],
+    [
+     "q6/t2/c0040l3/f/seed5",
+     0.44140625,
+     0.12699997425079346
+    ],
+    [
+     "q6/t2/c0040l3/f/seed6",
+     0.06640625,
+     -0.12300002574920654
+    ],
+    [
+     "q6/t2/c0040l3/f/seed7",
+     -1.80859375,
+     -0.6215000152587891
+    ],
+    [
+     "q6/t2/c0040l3/f/seed8",
+     1.94140625,
+     1.8809999227523804
+    ],
+    [
+     "q6/t2/c0040l3/f/seed9",
+     0.44140625,
+     -0.37450000643730164
+    ],
+    [
+     "q6/t2/c0040l3/f/seed10",
+     -0.01171875,
+     0.0024999380111694336
+    ],
+    [
+     "q6/t2/c0040l3/f/seed11",
+     0.72265625,
+     -0.6259999871253967
+    ]
+   ],
+   "det": 24,
+   "det_eq": 24,
+   "det_eq_val": 24,
+   "G-FIT": false,
+   "G-DET": true
+  },
+  "c0128l11": {
+   "rows": 24,
+   "hits": 0,
+   "lsb_tier": 0,
+   "miss": [
+    [
+     "q6/t3/c0128l11/g1/seed0",
+     -0.5,
+     0.5
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed1",
+     -0.75,
+     -0.625
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed2",
+     0.5,
+     1.5
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed3",
+     -0.375,
+     -0.125
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed4",
+     -0.875,
+     0.125
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed5",
+     0.75,
+     -0.375
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed6",
+     -0.25,
+     -0.625
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed7",
+     0.625,
+     -1.5
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed8",
+     -0.875,
+     0.375
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed9",
+     0.75,
+     -0.5
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed10",
+     0.375,
+     -0.625
+    ],
+    [
+     "q6/t3/c0128l11/g1/seed11",
+     0.625,
+     -0.375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed0",
+     -0.06884765625,
+     1.31884765625
+    ],
+    [
+     "q6/t3/c0128l11/f/seed1",
+     -1.822021484375,
+     -1.115478515625
+    ],
+    [
+     "q6/t3/c0128l11/f/seed2",
+     2.56884765625,
+     3.18115234375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed3",
+     -0.6766357421875,
+     -0.1358642578125
+    ],
+    [
+     "q6/t3/c0128l11/f/seed4",
+     -1.0579833984375,
+     0.6204833984375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed5",
+     0.572021484375,
+     -1.134521484375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed6",
+     -1.128173828125,
+     -1.309326171875
+    ],
+    [
+     "q6/t3/c0128l11/f/seed7",
+     -1.0076904296875,
+     -3.6173095703125
+    ],
+    [
+     "q6/t3/c0128l11/f/seed8",
+     -0.7454833984375,
+     1.1829833984375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed9",
+     0.415771484375,
+     -1.415771484375
+    ],
+    [
+     "q6/t3/c0128l11/f/seed10",
+     -0.2608642578125,
+     -1.5516357421875
+    ],
+    [
+     "q6/t3/c0128l11/f/seed11",
+     0.3985595703125,
+     -1.0860595703125
+    ]
+   ],
+   "det": 24,
+   "det_eq": 23,
+   "det_eq_val": 23,
+   "tier1": 1,
+   "G-FIT": false,
+   "G-DET": false
+  }
+ },
+ "t4a": {
+  "pairs": {
+   "g1": {
+    "rows": 72,
+    "det": 36,
+    "det_eq": 33,
+    "det_eq_val": 34
+   },
+   "f": {
+    "rows": 72,
+    "det": 36,
+    "det_eq": 35,
+    "det_eq_val": 35
+   }
+  },
+  "det": 72,
+  "det_eq": 68,
+  "det_eq_val": 69,
+  "atom_fit": {
+   "rows_fit": 27,
+   "global_survivors": 0,
+   "shapes": []
+  }
+ },
+ "t4b": {
+  "rows": 72,
+  "det": 72,
+  "det_eq": 69,
+  "det_eq_val": 72,
+  "by_y": {
+   "y0": {
+    "rows": 12,
+    "exact": 8,
+    "lsb_sum": 2.25,
+    "lsb_max": 0.75
+   },
+   "y1": {
+    "rows": 12,
+    "exact": 1,
+    "lsb_sum": 145.0,
+    "lsb_max": 48.0
+   },
+   "y2": {
+    "rows": 12,
+    "exact": 1,
+    "lsb_sum": 197.0,
+    "lsb_max": 96.0
+   },
+   "y3": {
+    "rows": 12,
+    "exact": 1,
+    "lsb_sum": 179.0,
+    "lsb_max": 128.0
+   },
+   "y4": {
+    "rows": 12,
+    "exact": 1,
+    "lsb_sum": 50.0,
+    "lsb_max": 12.0
+   },
+   "y5": {
+    "rows": 12,
+    "exact": 0,
+    "lsb_sum": 489.0,
+    "lsb_max": 108.0
+   }
+  },
+  "G-DET": false
+ },
+ "f1": {
+  "a_base": {
+   "rows": 6,
+   "hits": 5,
+   "det": 6,
+   "det_eq": 6,
+   "det_eq_val": 5
+  },
+  "c_nword1": {
+   "rows": 6,
+   "hits": 0,
+   "det": 6,
+   "det_eq": 6,
+   "det_eq_val": 6
+  },
+  "e_coswap2": {
+   "rows": 6,
+   "hits": 6,
+   "det": 6,
+   "det_eq": 6,
+   "det_eq_val": 6
+  }
+ },
+ "analysis": {
+  "mac_dest_law": {
+   "wc1-0x2a0-9": {
+    "d0": [
+     "miss",
+     24,
+     12
+    ],
+    "d1": [
+     0,
+     24,
+     12
+    ],
+    "d7": [
+     0,
+     24,
+     12
+    ],
+    "d8": [
+     "miss",
+     24,
+     12
+    ],
+    "d9": [
+     1,
+     24,
+     12
+    ],
+    "d14": [
+     1,
+     24,
+     0
+    ],
+    "d15": [
+     1,
+     23,
+     12
+    ]
+   },
+   "c1cand-0x90-4": {
+    "d0": [
+     0,
+     24,
+     0
+    ],
+    "d1": [
+     0,
+     24,
+     0
+    ],
+    "d7": [
+     0,
+     24,
+     12
+    ],
+    "d8": [
+     0,
+     12,
+     0
+    ],
+    "d9": [
+     1,
+     2,
+     0
+    ],
+    "d14": [
+     "miss",
+     24,
+     0
+    ],
+    "d15": [
+     "miss",
+     24,
+     0
+    ]
+   }
+  },
+  "c2r_offsets": {
+   "y0": {
+    "y": 0.0,
+    "median": 0.0,
+    "min": -8.940696716308594e-08,
+    "max": 1.1920928955078125e-07
+   },
+   "y1": {
+    "y": 0.25,
+    "median": -2.384185791015625e-07,
+    "min": -5.960464477539062e-07,
+    "max": 3.5762786865234375e-07
+   },
+   "y2": {
+    "y": 0.5,
+    "median": -2.384185791015625e-07,
+    "min": -5.960464477539062e-07,
+    "max": 3.5762786865234375e-07
+   },
+   "y3": {
+    "y": 1.0,
+    "median": -1.7881393432617188e-07,
+    "min": -4.76837158203125e-07,
+    "max": 2.980232238769531e-07
+   },
+   "y4": {
+    "y": 1.5,
+    "median": -1.7881393432617188e-07,
+    "min": -4.76837158203125e-07,
+    "max": 3.5762786865234375e-07
+   },
+   "y5": {
+    "y": 3.0,
+    "median": -3.2186508178710938e-06,
+    "min": -9.5367431640625e-06,
+    "max": 5.7220458984375e-06
+   }
+  },
+  "c3r_tiers": {
+   "plus": 0,
+   "minus": 1,
+   "lsb64": 0,
+   "other": 23
+  }
+ },
+ "title": "NO-ld dest-law grid, pair certifications, declared forks",
+ "brief": "docs/kernels/NEXT-OP-8.md",
+ "rows_benched": 1234,
+ "crashes": 0,
+ "journal_range": "7567..8820 (1,254 rows)",
+ "isa_sha_before": "ae1bcc64813040bf",
+ "isa_sha_after": "777bd331691ce42a",
+ "laws": [
+  "**Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles (d9,d13,d14,d15) write **P/2** (24/24, 12/12, 24/24, 23/24) - halved-write alias dest, the first dest-tier law beyond value; r0 dests (d0,d8) off-law (dest moves, value off-tier).",
+  "**alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier (quarantined variant d=8) + plain-name controls 24/24 law, sentinels 12/12 moved - G-LAW2 3/3 PASS. frexp1/absxi X-r4 probe forms collide (absadd/xor1i): word-identity claims, recorded.",
+  "**Determinism tier split:** 130/460 q6 repeats differ only in the register-pair EXTENSION cell (subnormal bus noise) - pair-identical G-DET systematically undercounts; value-level (primary cell) is the deterministic tier for mac-pair dests (c2r 72/72, c1cert 24/24). True value nondeterminism: (0x118,9) g1 2 rows.",
+  "**c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median 0 at Y=0 (\u00b11 ULP), -3.2e-6 median at Y=3 - LSB-tier accumulator, law unconfirmed.",
+  "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+D,-D} dual tier 0+1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
+  "**wp2c0y offline atom fit over ALL 27 ref-store cells (macp2+q5+q6, 314 rows): 0 global survivors** - no fixed-atom law; r3=1.0 probe consistent with (Y-r3) dependence.",
+  "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial refuted offline (co units are silicon-real R roles; I-only layout = 3,269 partition moves); admissible design = ROM prefix + per-length N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral."
+ ],
+ "gates": [
+  {
+   "id": "G-LAW2 alu (shl1/shr1/shrn1)",
+   "passed": true,
+   "disposition": "3/3 families: alias 24/24, control >=23/24",
+   "observed": "NO-ld clean staging; twin law confirmed"
+  },
+  {
+   "id": "G-LAW2 mac wc1 (0x2a0,9)",
+   "passed": true,
+   "disposition": "7/7 points >=20/24 one tier",
+   "observed": "plain=P, alias=P/2: HALVED-WRITE ALIAS DEST discovered"
+  },
+  {
+   "id": "G-LAW2 mac c1-cand (0x90,4)",
+   "passed": false,
+   "disposition": "plain 24/24, alias INERT (0 moved)",
+   "observed": "no alias dest law at 0x90/4"
+  },
+  {
+   "id": "G-FIT c1 cert (0x90,4) NO-ld",
+   "passed": false,
+   "disposition": "24/24 law + 23/24 pair-repeat (1 short; value-repeat 24/24)",
+   "observed": "value-level certified; pair gate misses on extension-cell noise"
+  },
+  {
+   "id": "G-FIT wc1 cert (0x2a0,9) NO-ld",
+   "passed": false,
+   "disposition": "22/24 law, 21/24 repeats",
+   "observed": "2 staging-contaminated rows; ld-forced pairs stay the cert path"
+  },
+  {
+   "id": "G-FIT candidate law (0x40,3)",
+   "passed": false,
+   "disposition": "0/24",
+   "observed": "rD=rX*imm+rW is layout-scoped (24/24 at (0x90,4), 0/24 at (0x40,3))"
+  },
+  {
+   "id": "G-FIT c3r (0x128,11) sign fork",
+   "passed": false,
+   "disposition": "{+P,-P}: 0+1/24, 23/24 out-of-tier",
+   "observed": "accumulator-sign fork REFUTED; LSB tier persists (q5)"
+  },
+  {
+   "id": "G-DET T4a wp2c0y rebuild",
+   "passed": false,
+   "disposition": "68/72 pair-identical (value-level 69/72)",
+   "observed": "3 extension-cell bus-noise; 2 true value-NEQ (0x118,9) g1"
+  },
+  {
+   "id": "G-DET T4b c2r (0x270,12)",
+   "passed": false,
+   "disposition": "69/72 pair-identical; value-level 72/72",
+   "observed": "dest value fully deterministic; extension cell is bus noise"
+  }
+ ],
+ "lattice": {
+  "survivors": "86/1,173,744 (6.43 bits)",
+  "axes": "5 locked / 4 open",
+  "cuts": "1: (0x2c0,11) certified per-length (q5 cert, 0 partition moves)"
+ },
+ "promotions": [
+  {
+   "family": "class 0x2C0 / (0x2c0,11)",
+   "ops": 0,
+   "from": "class inferred-per-length",
+   "to": "measured at length 11 (by name, grammar-cert tier)",
+   "protocol_ok": true
+  }
+ ],
+ "next": [
+  "docs/kernels/NEXT-OP-9.md"
+ ]
+}

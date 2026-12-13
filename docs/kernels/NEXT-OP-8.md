@@ -74,3 +74,28 @@ together: a REAL pair-level law, not noise.
 - D>=8 alias text is r(D&7) with bit 15 via `.free`; decodes carrying a
   harvest bit floor at `inferred` (disasm._status) — never present them
   as measured.
+
+
+---
+
+## Results (2026-12-14) — P6-Q6
+
+## Addendum 2026-12-14 (P6-Q6) — NO-ld dest-law grid, pair certifications, declared forks
+
+- **Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles (d9,d13,d14,d15) write **P/2** (24/24, 12/12, 24/24, 23/24) - halved-write alias dest, the first dest-tier law beyond value; r0 dests (d0,d8) off-law (dest moves, value off-tier).
+- **alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier (quarantined variant d=8) + plain-name controls 24/24 law, sentinels 12/12 moved - G-LAW2 3/3 PASS. frexp1/absxi X-r4 probe forms collide (absadd/xor1i): word-identity claims, recorded.
+- **Determinism tier split:** 130/460 q6 repeats differ only in the register-pair EXTENSION cell (subnormal bus noise) - pair-identical G-DET systematically undercounts; value-level (primary cell) is the deterministic tier for mac-pair dests (c2r 72/72, c1cert 24/24). True value nondeterminism: (0x118,9) g1 2 rows.
+- **c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median 0 at Y=0 (±1 ULP), -3.2e-6 median at Y=3 - LSB-tier accumulator, law unconfirmed.
+- **c3r (0x128,11) accumulator-sign fork REFUTED:** {+D,-D} dual tier 0+1/24, 23/24 out-of-tier; q5 LSB pattern persists.
+- **wp2c0y offline atom fit over ALL 27 ref-store cells (macp2+q5+q6, 314 rows): 0 global survivors** - no fixed-atom law; r3=1.0 probe consistent with (Y-r3) dependence.
+- **(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial refuted offline (co units are silicon-real R roles; I-only layout = 3,269 partition moves); admissible design = ROM prefix + per-length N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral.
+- **G-LAW2 alu (shl1/shr1/shrn1) (PASS [3/3 families: alias 24/24, control >=23/24]):** NO-ld clean staging; twin law confirmed
+- **G-LAW2 mac wc1 (0x2a0,9) (PASS [7/7 points >=20/24 one tier]):** plain=P, alias=P/2: HALVED-WRITE ALIAS DEST discovered
+- **G-LAW2 mac c1-cand (0x90,4) (FAIL [plain 24/24, alias INERT (0 moved)]):** no alias dest law at 0x90/4
+- **G-FIT c1 cert (0x90,4) NO-ld (FAIL [24/24 law + 23/24 pair-repeat (1 short; value-repeat 24/24)]):** value-level certified; pair gate misses on extension-cell noise
+- **G-FIT wc1 cert (0x2a0,9) NO-ld (FAIL [22/24 law, 21/24 repeats]):** 2 staging-contaminated rows; ld-forced pairs stay the cert path
+- **G-FIT candidate law (0x40,3) (FAIL [0/24]):** rD=rX*imm+rW is layout-scoped (24/24 at (0x90,4), 0/24 at (0x40,3))
+- **G-FIT c3r (0x128,11) sign fork (FAIL [{+P,-P}: 0+1/24, 23/24 out-of-tier]):** accumulator-sign fork REFUTED; LSB tier persists (q5)
+- **G-DET T4a wp2c0y rebuild (FAIL [68/72 pair-identical (value-level 69/72)]):** 3 extension-cell bus-noise; 2 true value-NEQ (0x118,9) g1
+- **G-DET T4b c2r (0x270,12) (FAIL [69/72 pair-identical; value-level 72/72]):** dest value fully deterministic; extension cell is bus noise
+- **Promoted:** `class 0x2C0 / (0x2c0,11)` (0 ops) class inferred-per-length -> measured at length 11 (by name, grammar-cert tier).

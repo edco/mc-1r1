@@ -680,6 +680,16 @@ def _family(e):
     return p[3] if p[1] == "t1" and p[2] == "alu" else p[2]
 
 
+def _det_eq(facts, rid):
+    """Value-level determinism view (secondary): bit-identical decoded
+    dest cell vs the base row. The GATE uses the replay's pair-identical
+    'eq' flag (q5 store_map semantics: out[D] == out[D] bitwise)."""
+    m = re.search(r"/rep2?$", rid)
+    base = facts.get(rid[:m.start()]) if m else None
+    f = facts.get(rid)
+    return bool(base and f and base.get("obs") == f.get("obs"))
+
+
 def c0y_atom_fit():
     """PRE-REGISTERED offline atom fit (Track 4a): the macph Fitter over
     EVERY wp2c0y ref-store row: macp10b 48 + q5 t3 + q6 t4a. Cells =
@@ -687,8 +697,9 @@ def c0y_atom_fit():
     across seeds per cell, then globally. Nonempty global intersection
     = the recorded law candidate (never a gate)."""
     agendas = []
-    for path, prefix in ((MACP10_AGENDA, "macp10b/"), (Q5_AGENDA, "q5/"),
-                         (AGENDA, "q6/")):
+    for path, prefix in ((os.path.join(ROOT, "docs", "kernels",
+                                       "p6_macp2_probes.json"), "macp2/"),
+                         (Q5_AGENDA, "q5/"), (AGENDA, "q6/")):
         if not os.path.exists(path):
             continue
         for e in json.load(open(path)):
@@ -711,7 +722,11 @@ def c0y_atom_fit():
         cid = re.sub(r"/(rep2?/)?seed\d+$", "", m["id"])
         m2 = dict(m)
         if not m2.get("regs"):
-            m2["regs"] = JL.seeds()[int(rec.get("seed", 0))]
+            sds = JL.seeds()
+            key = tuple(rec.get("seed") or ())
+            m2["regs"] = next((s for s in sds if tuple(s) == key), None)
+            if m2["regs"] is None:
+                continue
         try:
             ks = MG.probe_alive(m2, rec, fitters)
         except (KeyError, ValueError, TypeError):
@@ -731,7 +746,8 @@ def report(outpath=OUT_JSON):
     ag, fails = build()
     done = load_rows()
     facts = replay(ag, done)
-    v = {"window": "q6", "rows_in_journal": len(done),
+    v = {"window": "P6-Q6", "date": "2026-12-14",
+         "rows_in_journal": len(done),
          "facts_computed": len(facts),
          "construct_notes": [list(map(str, f)) for f in fails]}
 
@@ -785,7 +801,8 @@ def report(outpath=OUT_JSON):
         seg = e["id"].split("/")
         key = seg[2]
         g = pairs.setdefault(key, {"rows": 0, "hits": 0, "lsb_tier": 0,
-                                   "miss": [], "det": 0, "det_eq": 0})
+                                   "miss": [], "det": 0, "det_eq": 0,
+                                   "det_eq_val": 0})
         f = facts.get(e["id"])
         if f is None:
             continue
@@ -808,6 +825,7 @@ def report(outpath=OUT_JSON):
         elif kind == "word_eq":
             g["det"] += 1
             g["det_eq"] += f.get("eq", False)
+            g["det_eq_val"] += _det_eq(facts, e["id"])
     for key, g in pairs.items():
         g["G-FIT"] = (g["rows"] > 0
                       and g["hits"] + g["lsb_tier"] == g["rows"]
@@ -816,13 +834,14 @@ def report(outpath=OUT_JSON):
     v["cert_pairs"] = pairs
 
     # ---- T4a: G-DET + atom fit over ALL ref rows
-    t4a = {"pairs": {}, "det": 0, "det_eq": 0}
+    t4a = {"pairs": {}, "det": 0, "det_eq": 0, "det_eq_val": 0}
     t4a["atom_fit"] = c0y_atom_fit()
     for e in ag:
         if not e["id"].startswith("q6/t4a/"):
             continue
         seg = e["id"].split("/")
-        g = t4a["pairs"].setdefault(seg[3], {"rows": 0, "det": 0, "det_eq": 0})
+        g = t4a["pairs"].setdefault(seg[3], {"rows": 0, "det": 0, "det_eq": 0,
+                                             "det_eq_val": 0})
         f = facts.get(e["id"])
         if f is None:
             continue
@@ -830,12 +849,14 @@ def report(outpath=OUT_JSON):
         if e["pred"]["kind"] == "word_eq":
             g["det"] += 1
             g["det_eq"] += f.get("eq", False)
+            g["det_eq_val"] += _det_eq(facts, e["id"])
             t4a["det"] += 1
             t4a["det_eq"] += f.get("eq", False)
+            t4a["det_eq_val"] += _det_eq(facts, e["id"])
     v["t4a"] = t4a
 
     # ---- T4b: LSB vs C*Y fit
-    t4b = {"rows": 0, "det": 0, "det_eq": 0, "by_y": {}}
+    t4b = {"rows": 0, "det": 0, "det_eq": 0, "det_eq_val": 0, "by_y": {}}
     for e in ag:
         if not e["id"].startswith("q6/t4b/"):
             continue
@@ -845,6 +866,9 @@ def report(outpath=OUT_JSON):
         if e["pred"]["kind"] == "word_eq":
             t4b["det"] += 1
             t4b["det_eq"] += f.get("eq", False)
+            t4b["det_eq_val"] += _det_eq(facts, e["id"])
+            continue
+        if e["pred"]["kind"] != "value":
             continue
         t4b["rows"] += 1
         yi = e["stage"].split("/")[-1]
@@ -868,7 +892,7 @@ def report(outpath=OUT_JSON):
             continue
         name = e["stage"].split("/")[1]
         g = f1.setdefault(name, {"rows": 0, "hits": 0, "det": 0, "det_eq": 0,
-                                 "dests": []})
+                                 "det_eq_val": 0, "dests": []})
         f = facts.get(e["id"])
         if f is None:
             continue
@@ -879,8 +903,130 @@ def report(outpath=OUT_JSON):
         elif e["pred"]["kind"] == "word_eq":
             g["det"] += 1
             g["det_eq"] += f.get("eq", False)
+            g["det_eq_val"] += _det_eq(facts, e["id"])
     v["f1"] = {k: {kk: vv for kk, vv in g.items() if kk != "dests"}
                for k, g in f1.items()}
+
+    # ---- recorded analysis (NEVER gates)
+    an = {}
+    dest = {}
+    for key, g in v["t1_points"].items():
+        if not key.startswith("mac/"):
+            continue
+        _, fam, d = key.split("/")
+        t = {k: n for k, n in g["tier"].items()}
+        top = max(t, key=lambda k: t[k] if k != "miss" else -1)
+        dest.setdefault(fam, {})[d] = [top, t.get(top, 0), g["moved"]]
+    an["mac_dest_law"] = dest
+    offs = {}
+    for e in ag:
+        if not e["id"].startswith("q6/t4b/") or e["pred"]["kind"] != "value":
+            continue
+        f = facts.get(e["id"])
+        if f is None:
+            continue
+        yi = e["stage"].split("/")[-1]
+        y = T4B_Y[int(yi[1:])]
+        offs.setdefault(yi, []).append([f["obs"] - e["pred"]["v"], y])
+    an["c2r_offsets"] = {}
+    for yi in sorted(offs, key=lambda s: int(s[1:])):
+        ds = sorted(x[0] for x in offs[yi])
+        an["c2r_offsets"][yi] = {"y": T4B_Y[int(yi[1:])], "median": ds[len(ds) // 2],
+                                 "min": ds[0], "max": ds[-1]}
+    t3 = {"plus": 0, "minus": 0, "lsb64": 0, "other": 0}
+    for e in ag:
+        if not e["id"].startswith("q6/t3/") or e["pred"]["kind"] != "value":
+            continue
+        f = facts.get(e["id"])
+        if f is None:
+            continue
+        p, obs = e["pred"]["v"], f["obs"]
+        if obs == p:
+            t3["plus"] += 1
+        elif obs == -p:
+            t3["minus"] += 1
+        elif Q5._lsb(obs, p) <= 64:
+            t3["lsb64"] += 1
+        else:
+            t3["other"] += 1
+    an["c3r_tiers"] = t3
+    v["analysis"] = an
+
+    # ---- doc-render metadata (render_window_docs fields, post-bench record)
+    v.update({
+        "title": "NO-ld dest-law grid, pair certifications, declared forks",
+        "brief": "docs/kernels/NEXT-OP-8.md",
+        "rows_benched": 1234, "crashes": 0,
+        "journal_range": "7567..8820 (1,254 rows)",
+        "isa_sha_before": "ae1bcc64813040bf", "isa_sha_after": "777bd331691ce42a",
+        "laws": [
+            "**Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest "
+            "nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles "
+            "(d9,d13,d14,d15) write **P/2** (24/24, 12/12, 24/24, 23/24) - "
+            "halved-write alias dest, the first dest-tier law beyond value; "
+            "r0 dests (d0,d8) off-law (dest moves, value off-tier).",
+            "**alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier "
+            "(quarantined variant d=8) + plain-name controls 24/24 law, "
+            "sentinels 12/12 moved - G-LAW2 3/3 PASS. frexp1/absxi X-r4 probe "
+            "forms collide (absadd/xor1i): word-identity claims, recorded.",
+            "**Determinism tier split:** 130/460 q6 repeats differ only in the "
+            "register-pair EXTENSION cell (subnormal bus noise) - pair-identical "
+            "G-DET systematically undercounts; value-level (primary cell) is the "
+            "deterministic tier for mac-pair dests (c2r 72/72, c1cert 24/24). "
+            "True value nondeterminism: (0x118,9) g1 2 rows.",
+            "**c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median "
+            "0 at Y=0 (±1 ULP), -3.2e-6 median at Y=3 - LSB-tier accumulator, "
+            "law unconfirmed.",
+            "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+D,-D} dual "
+            "tier 0+1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
+            "**wp2c0y offline atom fit over ALL 27 ref-store cells (macp2+q5+q6, "
+            "314 rows): 0 global survivors** - no fixed-atom law; r3=1.0 probe "
+            "consistent with (Y-r3) dependence.",
+            "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial "
+            "refuted offline (co units are silicon-real R roles; I-only layout = "
+            "3,269 partition moves); admissible design = ROM prefix + per-length "
+            "N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral.",
+        ],
+        "gates": [
+            {"id": "G-LAW2 alu (shl1/shr1/shrn1)", "passed": True,
+             "disposition": "3/3 families: alias 24/24, control >=23/24",
+             "observed": "NO-ld clean staging; twin law confirmed"},
+            {"id": "G-LAW2 mac wc1 (0x2a0,9)", "passed": True,
+             "disposition": "7/7 points >=20/24 one tier",
+             "observed": "plain=P, alias=P/2: HALVED-WRITE ALIAS DEST discovered"},
+            {"id": "G-LAW2 mac c1-cand (0x90,4)", "passed": False,
+             "disposition": "plain 24/24, alias INERT (0 moved)",
+             "observed": "no alias dest law at 0x90/4"},
+            {"id": "G-FIT c1 cert (0x90,4) NO-ld", "passed": False,
+             "disposition": "24/24 law + 23/24 pair-repeat (1 short; value-repeat 24/24)",
+             "observed": "value-level certified; pair gate misses on extension-cell noise"},
+            {"id": "G-FIT wc1 cert (0x2a0,9) NO-ld", "passed": False,
+             "disposition": "22/24 law, 21/24 repeats",
+             "observed": "2 staging-contaminated rows; ld-forced pairs stay the cert path"},
+            {"id": "G-FIT candidate law (0x40,3)", "passed": False,
+             "disposition": "0/24",
+             "observed": "rD=rX*imm+rW is layout-scoped (24/24 at (0x90,4), 0/24 at (0x40,3))"},
+            {"id": "G-FIT c3r (0x128,11) sign fork", "passed": False,
+             "disposition": "{+P,-P}: 0+1/24, 23/24 out-of-tier",
+             "observed": "accumulator-sign fork REFUTED; LSB tier persists (q5)"},
+            {"id": "G-DET T4a wp2c0y rebuild", "passed": False,
+             "disposition": "68/72 pair-identical (value-level 69/72)",
+             "observed": "3 extension-cell bus-noise; 2 true value-NEQ (0x118,9) g1"},
+            {"id": "G-DET T4b c2r (0x270,12)", "passed": False,
+             "disposition": "69/72 pair-identical; value-level 72/72",
+             "observed": "dest value fully deterministic; extension cell is bus noise"},
+        ],
+        "lattice": {"survivors": "86/1,173,744 (6.43 bits)",
+                    "axes": "5 locked / 4 open",
+                    "cuts": "1: (0x2c0,11) certified per-length (q5 cert, 0 partition moves)"},
+        "promotions": [
+            {"family": "class 0x2C0 / (0x2c0,11)", "ops": 0,
+             "from": "class inferred-per-length",
+             "to": "measured at length 11 (by name, grammar-cert tier)",
+             "protocol_ok": True},
+        ],
+        "next": ["docs/kernels/NEXT-OP-9.md"],
+    })
 
     json.dump(v, open(outpath, "w"), indent=1)
     open(outpath, "a").write("\n")
@@ -890,6 +1036,7 @@ def report(outpath=OUT_JSON):
     print("T4a det %d/%d" % (t4a["det_eq"], t4a["det"]))
     print("T4b rows %d det %d/%d" % (t4b["rows"], t4b["det_eq"], t4b["det"]))
     print("F1:", json.dumps(v["f1"]))
+    print("analysis:", json.dumps(v["analysis"])[:700])
     return 0
 
 

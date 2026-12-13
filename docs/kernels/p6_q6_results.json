@@ -1,0 +1,9 @@
+{
+ "entries_planned": 1254,
+ "to_run": 1234,
+ "skipped": 20,
+ "done": 1234,
+ "crash": 0,
+ "prediction_hits": 644,
+ "journal": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/probe_journal.jsonl"
+}
