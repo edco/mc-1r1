@@ -100,7 +100,14 @@ def macnull_row(m, rec):
     tol = 16 * 2.0 ** -28 if "solver_probe" in m else 1e-9
     chain = f3(f3(regs[X] * Y) + f3(regs[K] * C))
     single = f3(regs[X] * Y + regs[K] * C)
-    if not (abs(chain - dest) < tol or abs(single - dest) < tol):
+    # the MEASURED A-op wrap arm (mod 512, sign kept; iter-8 verdict,
+    # spec 8): saturation rows land on the wrapped value, invisible to
+    # the raw chain (this is data-prep recovery of the hidden operands,
+    # not a promotion gate).
+    amag = abs(chain) % 512.0
+    wrapped = f3(amag if chain > 0 else -amag)
+    if not (abs(chain - dest) < tol or abs(single - dest) < tol
+            or abs(wrapped - dest) < tol):
         return None                 # K=7 special mode / representation
     return ("mac_dual" if twin else "mac_dualr",
             [raw(regs[X]), raw(Y), raw(regs[K]), raw(C)],

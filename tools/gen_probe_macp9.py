@@ -210,7 +210,11 @@ OMY_PTS = [("omy_tiny_exp0_lsb", 0x00000001, False),   # below imm grid
            ("omy_exp0_half_nibble", 0x00000008, True),
            ("omy_non_canonical_half", 0x40800000, True),
            ("omy_negative_y", 0xA4000000, True),
-           ("omy_y_gt_one", 0x38000000, True)]
+           ("omy_y_gt_one", 0x38000000, True),
+           # window 1c: plane=2.0 pins ExactBeforeMul (dest 2-2^-28)
+           # vs RepackToDspWord{round:false} (dest 2-2^-27): the
+           # plane=1.0 rows cannot separate them (trunc writeback).
+           ("omy_exp0_half_nibble_p2", 0x00000008, True)]
 UNBUILDABLE = {
     "mul_data_bit_0": "data operand rides a register POKE: 1+2^-28 is "
                       "below f32 poke precision (fidelity law, zero bench)",
@@ -239,8 +243,9 @@ def lattice_points():
         rows.append("%s,%s,%s,," % (name, op, ",".join(
             "0x%08X" % w for w in ops[:2])))
     for name, yw, buildable in OMY_PTS:
+        plane = 0x42000000 if name.endswith("_p2") else 0x30000000
         rows.append("%s,mac_p1p2wp2c3r,0x00000000,0x00000000,"
-                    "0x30000000,0x%08X" % (name, yw))
+                    "0x%08X,0x%08X" % (name, plane, yw))
     return "\n".join(rows)
 
 
@@ -344,7 +349,8 @@ def wp2_agenda(buck, table):
     for name, yw, buildable in OMY_PTS:
         if not buildable:
             continue
-        entry(name, 0.0, 0.0, 1.0, wv(yw))
+        plane = 2.0 if name.endswith("_p2") else 1.0
+        entry(name, 0.0, 0.0, plane, wv(yw))
     return ag
 
 

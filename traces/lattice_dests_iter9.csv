@@ -1,6 +1,6 @@
-=== Joint Multi-Opcode SiliconProfile Sweep (391 vectors, 1173744 profiles tested) ===
-Opcodes in trace: mac_p1p2wp2c3r(200) mac_dual(37) mac_dualr(154)
-100% bit-exact shared matches: 810
+=== Joint Multi-Opcode SiliconProfile Sweep (393 vectors, 1173744 profiles tested) ===
+Opcodes in trace: mac_p1p2wp2c3r(200) mac_dual(37) mac_dualr(156)
+100% bit-exact shared matches: 270
 
 --- Parameter Convergence ---
   [AMBIGUOUS]   accumulator        (34 options)
@@ -20,10 +20,7 @@ Opcodes in trace: mac_p1p2wp2c3r(200) mac_dual(37) mac_dualr(154)
   [AMBIGUOUS]   round_flag_scope   (2 options)
                   - ProductsAndWriteback
                   - WritebackOnly
-  [AMBIGUOUS]   round_overflow     (3 options)
-                  - ClampAtProvisionalExponent
-                  - PromoteExponent
-                  - WrapMagnitudeMod512
+  [LOCKED]      round_overflow     = WrapMagnitudeMod512
   [LOCKED]      rounded_mode       = TruncateTowardZero
   [AMBIGUOUS]   unrounded_mode     (2 options)
                   - FloorTowardNegInf
@@ -31,236 +28,236 @@ Opcodes in trace: mac_p1p2wp2c3r(200) mac_dual(37) mac_dualr(154)
   [LOCKED]      zero_policy        = CanonicalPositiveZero
 
 --- Recommended Next Silicon Probes (CSV-ready) ---
-  1. [mac_dualr] wrap_600_split (gain=0.92 bits, 2 outputs, worst_class=540)
-     csv:  mac_dualr,0x72C00000,0x42000000,0x00000000,0x00000000
-     why:  300 * 2 = 600: WrapMagnitudeMod512 (88) vs saturate (511.999...) (k1 sat_pos, 2026-12-13)
-     pred: 0x65800000 (270), 0x7FFFFFFF (540)
-  2. [add] add_neg_quarter_unrounded (gain=0.21 bits, 2 outputs, worst_class=522)
+  1. [add] add_neg_quarter_unrounded (gain=0.21 bits, 2 outputs, worst_class=261)
      csv:  add,0xB0000000,0x80000004,,
      why:  Pure add (-1.0) + (-2^-30): separates FloorTowardNegInf vs TruncateTowardZero
-     pred: 0xB0000000 (783), 0xB0000001 (27)
-  3. [mul] mul_neg_underflow (gain=0.03 bits, 2 outputs, worst_class=522)
+     pred: 0xB0000000 (261), 0xB0000001 (9)
+  2. [mul] mul_neg_underflow (gain=0.03 bits, 2 outputs, worst_class=261)
      csv:  mul,0x80000001,0x24000000,,
      why:  Pure mul (-2^-32) * 0.25: isolates ZeroPolicy on magnitude underflow
-     pred: 0x00000000 (801), 0x80000001 (9)
+     pred: 0x00000000 (267), 0x80000001 (3)
 
-Residual largest tied class after recommended probes: 522 profiles
+Residual largest tied class after recommended probes: 261 profiles
 
-[mode=bit_exact sweep=standard vectors=391 profiles=1173744 matches=810 elapsed=41.93ms]
---- Surviving-class predicted dest buckets (810 profiles, bit-exact) ---
-# Probe 1: mul_coeff_bit_0 | profiles=810
+[mode=bit_exact sweep=standard vectors=393 profiles=1173744 matches=270 elapsed=28.27ms]
+--- Surviving-class predicted dest buckets (270 profiles, bit-exact) ---
+# Probe 1: mul_coeff_bit_0 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000001 (810)
+# Predicted:0x30000001 (270)
 mul,0x30000000,0x30000001,,
-# Probe 2: mul_coeff_bit_1 | profiles=810
+# Probe 2: mul_coeff_bit_1 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000002 (810)
+# Predicted:0x30000002 (270)
 mul,0x30000000,0x30000002,,
-# Probe 3: mul_coeff_bit_4 | profiles=810
+# Probe 3: mul_coeff_bit_4 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000010 (810)
+# Predicted:0x30000010 (270)
 mul,0x30000000,0x30000010,,
-# Probe 4: mul_coeff_bit_5 | profiles=810
+# Probe 4: mul_coeff_bit_5 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000020 (810)
+# Predicted:0x30000020 (270)
 mul,0x30000000,0x30000020,,
-# Probe 5: mul_coeff_bit_8 | profiles=810
+# Probe 5: mul_coeff_bit_8 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000100 (810)
+# Predicted:0x30000100 (270)
 mul,0x30000000,0x30000100,,
-# Probe 6: mul_coeff_bit_9 | profiles=810
+# Probe 6: mul_coeff_bit_9 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000200 (810)
+# Predicted:0x30000200 (270)
 mul,0x30000000,0x30000200,,
-# Probe 7: mul_coeff_bit_10 | profiles=810
+# Probe 7: mul_coeff_bit_10 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000400 (810)
+# Predicted:0x30000400 (270)
 mul,0x30000000,0x30000400,,
-# Probe 8: mul_coeff_bit_12 | profiles=810
+# Probe 8: mul_coeff_bit_12 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30001000 (810)
+# Predicted:0x30001000 (270)
 mul,0x30000000,0x30001000,,
-# Probe 9: mul_coeff_bit_13 | profiles=810
+# Probe 9: mul_coeff_bit_13 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30002000 (810)
+# Predicted:0x30002000 (270)
 mul,0x30000000,0x30002000,,
-# Probe 10: mul_neg_zero_exact | profiles=810
+# Probe 10: mul_neg_zero_exact | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (810)
+# Predicted:0x00000000 (270)
 mul,0xB0000000,0x00000000,,
-# Probe 11: mul_neg_underflow | profiles=810
+# Probe 11: mul_neg_underflow | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (801),0x80000001 (9)
+# Predicted:0x00000000 (267),0x80000001 (3)
 mul,0x80000001,0x24000000,,
-# Probe 12: pure_tie_odd_r | profiles=810
+# Probe 12: pure_tie_odd_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000001 (810)
+# Predicted:0x00000001 (270)
 mulr,0x00002000,0x000C0000,,
-# Probe 13: pure_tie_even_r | profiles=810
+# Probe 13: pure_tie_even_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000002 (810)
+# Predicted:0x00000002 (270)
 mulr,0x00002000,0x00140000,,
-# Probe 14: pure_tie_odd_neg_r | profiles=810
+# Probe 14: pure_tie_odd_neg_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x80000001 (810)
+# Predicted:0x80000001 (270)
 mulr,0x80002000,0x000C0000,,
-# Probe 15: pure_tie_odd_nr | profiles=810
+# Probe 15: pure_tie_odd_nr | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000001 (810)
+# Predicted:0x00000001 (270)
 mul,0x00002000,0x000C0000,,
-# Probe 16: pure_tie_even_nr | profiles=810
+# Probe 16: pure_tie_even_nr | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000002 (810)
+# Predicted:0x00000002 (270)
 mul,0x00002000,0x00140000,,
-# Probe 17: pure_tie_odd_neg_nr | profiles=810
+# Probe 17: pure_tie_odd_neg_nr | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x80000001 (801),0x80000002 (9)
+# Predicted:0x80000001 (267),0x80000002 (3)
 mul,0x80002000,0x000C0000,,
-# Probe 18: wrap_600_split | profiles=810
+# Probe 18: wrap_600_split | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x65800000 (270),0x7FFFFFFF (540)
+# Predicted:0x65800000 (270)
 mulr,0x72C00000,0x42000000,,
-# Probe 19: wrap_512_zero_split | profiles=810
+# Probe 19: wrap_512_zero_split | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (270),0x7FFFFFFF (540)
+# Predicted:0x00000000 (270)
 mulr,0x70000000,0x42000000,,
-# Probe 20: mac_tie_pos_even_r | profiles=810
+# Probe 20: mac_tie_pos_even_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x30000000 (810)
+# Predicted:0x30000000 (270)
 mac_p1p2wp2c3r,0x30000000,0x30000000,0x00000008,0x00000000
-# Probe 21: mac_tie_pos_odd_r | profiles=810
+# Probe 21: mac_tie_pos_odd_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x42000000 (810)
+# Predicted:0x42000000 (270)
 mac_p1p2wp2c3r,0x30000000,0x30000000,0x30000001,0x00000000
-# Probe 22: mac_tie_neg_even_r | profiles=810
+# Probe 22: mac_tie_neg_even_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xB0000000 (810)
+# Predicted:0xB0000000 (270)
 mac_p1p2wp2c3r,0xB0000000,0x30000000,0x80000008,0x00000000
-# Probe 23: mac_tie_neg_odd_r | profiles=810
+# Probe 23: mac_tie_neg_odd_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xC2000000 (810)
+# Predicted:0xC2000000 (270)
 mac_p1p2wp2c3r,0xB0000000,0x30000000,0xB0000001,0x00000000
-# Probe 24: mac_nontie_neg_quarter_r | profiles=810
+# Probe 24: mac_nontie_neg_quarter_r | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xB0000000 (810)
+# Predicted:0xB0000000 (270)
 mac_p1p2wp2c3r,0xB0000000,0x30000000,0x80000004,0x00000000
-# Probe 25: mac_round_overflow_e0_to_e1 | profiles=810
+# Probe 25: mac_round_overflow_e0_to_e1 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x1FFFFFFF (810)
+# Predicted:0x1FFFFFFF (270)
 mac_p1p2wp2c3r,0x00000001,0x28000000,0x1FFFFFFF,0x00000000
-# Probe 26: mac_round_overflow_e1_to_e2 | profiles=810
+# Probe 26: mac_round_overflow_e1_to_e2 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x3FFFFFFF (810)
+# Predicted:0x3FFFFFFF (270)
 mac_p1p2wp2c3r,0x00000008,0x30000000,0x3FFFFFFF,0x00000000
-# Probe 27: neg_zero_mul_exact | profiles=810
+# Probe 27: neg_zero_mul_exact | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (810)
+# Predicted:0x00000000 (270)
 mac_p1p2wp2c3r,0xB0000000,0x00000000,0xB0000000,0x30000000
-# Probe 28: neg_zero_underflow | profiles=810
+# Probe 28: neg_zero_underflow | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (810)
+# Predicted:0x00000000 (270)
 mac_p1p2wp2c3r,0x80000001,0x24000000,0x00000000,0x30000000
-# Probe 29: acc_tie_nudge_e1_2m58 | profiles=810
+# Probe 29: acc_tie_nudge_e1_2m58 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00000008,0x00000008,0x30000001,0x28000000
-# Probe 30: acc_neg_tie_nudge_e1_2m46 | profiles=810
+# Probe 30: acc_neg_tie_nudge_e1_2m46 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xA8000000 (810)
+# Predicted:0xA8000000 (270)
 mac_p1p2wp2c3r,0x80000020,0x00002000,0xB0000001,0x28000000
-# Probe 31: acc_tie_nudge_e1_2m51 | profiles=810
+# Probe 31: acc_tie_nudge_e1_2m51 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00000001,0x00002000,0x30000001,0x28000000
-# Probe 32: acc_tie_nudge_e1_2m47 | profiles=810
+# Probe 32: acc_tie_nudge_e1_2m47 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00000010,0x00002000,0x30000001,0x28000000
-# Probe 33: acc_tie_nudge_e1_2m43 | profiles=810
+# Probe 33: acc_tie_nudge_e1_2m43 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00000100,0x00002000,0x30000001,0x28000000
-# Probe 34: acc_tie_nudge_e1_2m39 | profiles=810
+# Probe 34: acc_tie_nudge_e1_2m39 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00001000,0x00002000,0x30000001,0x28000000
-# Probe 35: acc_tie_nudge_e1_2m35 | profiles=810
+# Probe 35: acc_tie_nudge_e1_2m35 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00010000,0x00002000,0x30000001,0x28000000
-# Probe 36: acc_tie_nudge_e1_2m33 | profiles=810
+# Probe 36: acc_tie_nudge_e1_2m33 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00040000,0x00002000,0x30000001,0x28000000
-# Probe 37: acc_tie_nudge_e3_2m47 | profiles=810
+# Probe 37: acc_tie_nudge_e3_2m47 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x00000010,0x00002000,0x70000001,0x28000000
-# Probe 38: acc_tie_nudge_e3_2m43 | profiles=810
+# Probe 38: acc_tie_nudge_e3_2m43 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x00000100,0x00002000,0x70000001,0x28000000
-# Probe 39: acc_tie_nudge_e3_2m39 | profiles=810
+# Probe 39: acc_tie_nudge_e3_2m39 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x00001000,0x00002000,0x70000001,0x28000000
-# Probe 40: acc_tie_nudge_e3_2m35 | profiles=810
+# Probe 40: acc_tie_nudge_e3_2m35 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x00010000,0x00002000,0x70000001,0x28000000
-# Probe 41: acc_tie_nudge_e3_2m31 | profiles=810
+# Probe 41: acc_tie_nudge_e3_2m31 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x00100000,0x00002000,0x70000001,0x28000000
-# Probe 42: acc_tie_nudge_e3_2m27 | profiles=810
+# Probe 42: acc_tie_nudge_e3_2m27 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x68000000 (810)
+# Predicted:0x68000000 (270)
 mac_p1p2wp2c3r,0x01000000,0x00002000,0x70000001,0x28000000
-# Probe 43: acc_per_product_quant_f36 | profiles=810
+# Probe 43: acc_per_product_quant_f36 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (810)
+# Predicted:0x00000000 (270)
 mac_p1p2wp2c3r,0x00000009,0x08000000,0x00000009,0x2F800000
-# Probe 44: acc_per_product_quant_f44 | profiles=810
+# Probe 44: acc_per_product_quant_f44 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (810)
+# Predicted:0x00000000 (270)
 mac_p1p2wp2c3r,0x00000801,0x00080000,0x00000801,0x2FFF8000
-# Probe 45: add_neg_quarter_unrounded | profiles=810
+# Probe 45: add_neg_quarter_unrounded | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xB0000000 (783),0xB0000001 (27)
+# Predicted:0xB0000000 (261),0xB0000001 (9)
 add,0xB0000000,0x80000004,,
-# Probe 46: sub_neg_quarter_unrounded | profiles=810
+# Probe 46: sub_neg_quarter_unrounded | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xB0000000 (783),0xB0000001 (27)
+# Predicted:0xB0000000 (261),0xB0000001 (9)
 sub,0xB0000000,0x00000004,,
-# Probe 47: add_pos_quarter_unrounded | profiles=810
+# Probe 47: add_pos_quarter_unrounded | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x2FFFFFFF (810)
+# Predicted:0x2FFFFFFF (270)
 add,0x30000000,0x80000004,,
-# Probe 48: add_sat_512 | profiles=810
+# Probe 48: add_sat_512 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x00000000 (270),0x7FFFFFFF (540)
+# Predicted:0x00000000 (270)
 add,0x70000000,0x70000000,,
-# Probe 49: add_sat_513 | profiles=810
+# Probe 49: add_sat_513 | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x71010000 (810)
+# Predicted:0x71010000 (270)
 add,0x50100000,0x70000000,,
-# Probe 50: omy_tiny_exp0_lsb | profiles=810
+# Probe 50: omy_tiny_exp0_lsb | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x2FFFFFFF (810)
+# Predicted:0x2FFFFFFF (270)
 mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000001
-# Probe 51: omy_exp0_half_nibble | profiles=810
+# Probe 51: omy_exp0_half_nibble | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x2FFFFFFF (810)
+# Predicted:0x2FFFFFFF (270)
 mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000008
-# Probe 52: omy_non_canonical_half | profiles=810
+# Probe 52: omy_non_canonical_half | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x28000000 (810)
+# Predicted:0x28000000 (270)
 mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x40800000
-# Probe 53: omy_negative_y | profiles=810
+# Probe 53: omy_negative_y | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0x34000000 (810)
+# Predicted:0x34000000 (270)
 mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0xA4000000
-# Probe 54: omy_y_gt_one | profiles=810
+# Probe 54: omy_y_gt_one | profiles=270
 # Why: full surviving-class evaluation (no shopping)
-# Predicted:0xA8000000 (810)
+# Predicted:0xA8000000 (270)
 mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x38000000
+# Probe 55: omy_exp0_half_nibble_p2 | profiles=270
+# Why: full surviving-class evaluation (no shopping)
+# Predicted:0x3FFFFFFC (6),0x3FFFFFFE (178),0x3FFFFFFF (86)
+mac_p1p2wp2c3r,0x00000000,0x00000000,0x42000000,0x00000008
