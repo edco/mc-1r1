@@ -564,3 +564,17 @@ becomes established by exhaustion, not by declaration.
      `partition --selftest`, `partition full` +0 new violations, `collisions`).
    - Corpus listing recovered +3,601 previously desynchronized/truncated
      instructions (`exact` +1,926, `measured` +1,637, `inferred` +38).
+
+## 2026-12-13 — Closed-form silicon class-ROM header law verified (168/168) & wired into `asm`
+
+1. **Silicon header law verified across all 168 live target classes (144 inferred + 24 mismatched measured) + 92 already-matching measured = 260/260 live classes (100.0%):**
+   - `bits 15..8` (`hi8 = cls >> 3`): lexicographical `{M, A, B, C, T}` multiset index for `k = 1..5`, filtered by `(#M + #A) <= 2` or `(#M + #A == 3 and #C >= 1)`, with an 8-slot alignment jump (`0x640..0x678`) before `{B, C, T}^5` at `0x680` (`hi8 = 0xD0`).
+   - `bits 7..6` (`cls & 6`): when `cls >= 0x400` (`k = 5`), appends `+0/+1/+2/+3` extra `T` units (`6..8`-unit bundles, verified on unseen `0x4e6 MATTTTTT` and `0x724/0x726 TTTTTTT/TTTTTTTT`); when `cls < 0x400` (`k = 1..4`), ignored on silicon (aliases `+0`).
+   - `bit 5` (`cls & 1`): ignored on silicon (verified across all unit types, `jmp`, `st`/`ld`, `setflags`, and pipeline hazards).
+   - `bits 4..0` (`w0 & 0x1F`): 5-bit instruction word length (`0x001F` = 1-word barrier).
+2. **Dead class `0x014` removed:** `0x014` (`hi8 = 2`, in the empty `0x008..0x038` gap) probed completely inert on silicon and has `0` occurrences in `sdram1.bin` after the `0x001F` fix; removed from `roland-plugout-reveng/asm/isa.json` (262 → 261 classes).
+3. **Assembler integration (`roland-plugout-reveng/asm/{isa,layout,asm}.py`):**
+   - Added `isa.synthesize_class`, `isa.synthesize_layout`, `isa.synthesize_header`, `isa.synthesized_class_def`.
+   - Wired fallback synthesis (`synthesize=True`) and direct synthesis (`synthesize_only=True`) into `asm.Assembler`, with unit tests in `asm/tests/test_synthesizer.py`.
+   - `isa.json["classes"]` retained for disassembler evidence-ladder metadata (`status`, `status_by_length`, `pattern`) and promotion-partition preservation.
+   - Follow-up debt noted: 114 inferred + 8 measured `isa.json` class entries have heuristic `A`/`B` or `M`/`A` layout mismatches vs. the silicon-verified formula (e.g., `0x440=MMBBT`, `0x4c6=MABTTTTT`, `0x5a6=AABTTTTT`, `0x600=ABCCT`, `0x6e8=BCTTT`).

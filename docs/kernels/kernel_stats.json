@@ -1,22 +1,22 @@
 {
- "isa_sha": "3dc535da1d8ad730",
+ "isa_sha": "f3db9c97ef00098e",
  "quarantine": "off",
  "stats_ver": 2,
  "n_segments": 1567,
  "totals": {
   "measured": 43602,
   "exact": 66332,
-  "raw": 6331,
-  "inferred": 9648,
-  "ops": 307756,
+  "raw": 6321,
+  "inferred": 9658,
+  "ops": 307794,
   "words": 830712,
   "insns": 125927,
   "tail_words": 14
  },
  "totals_words": {
-  "measured": 61959,
-  "raw": 39766,
-  "exact": 239381,
+  "measured": 61977,
+  "raw": 39698,
+  "exact": 239401,
   "inferred": 6416
  },
  "segments": [
@@ -61,20 +61,20 @@
    "seg": 3,
    "words": 19523,
    "insns": 4813,
-   "ops": 6311,
+   "ops": 6349,
    "statuses": {
     "measured": 1620,
     "exact": 1893,
-    "raw": 1297,
-    "inferred": 2
+    "raw": 1287,
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 2172,
-    "raw": 3942,
-    "exact": 4137,
+    "measured": 2190,
+    "raw": 3874,
+    "exact": 4157,
     "inferred": 2
    },
-   "raw_lines": 1722,
+   "raw_lines": 1712,
    "tail_words": 1
   },
   {

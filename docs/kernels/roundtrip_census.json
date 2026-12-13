@@ -1,5 +1,5 @@
 {
- "isa_sha": "3dc535da1d8ad730",
+ "isa_sha": "f3db9c97ef00098e",
  "total": 2792,
  "counts": {
   "identical": 1561,
@@ -11,15 +11,15 @@
  },
  "status_instructions": {
   "exact": 66332,
-  "inferred": 12000,
+  "inferred": 12010,
   "measured": 43678,
-  "raw": 3903
+  "raw": 3893
  },
  "status_instructions_quarantine_off": {
   "exact": 66332,
-  "inferred": 9648,
+  "inferred": 9658,
   "measured": 43602,
-  "raw": 6331
+  "raw": 6321
  },
  "status_by_class_len": {
   "0000/0": {
@@ -488,8 +488,7 @@
    "measured": 66
   },
   "0150/6": {
-   "raw": 2,
-   "inferred": 29
+   "inferred": 31
   },
   "0150/7": {
    "inferred": 19
@@ -1302,8 +1301,8 @@
    "raw": 30
   },
   "03b0/7": {
-   "raw": 19,
-   "inferred": 2
+   "inferred": 10,
+   "raw": 11
   },
   "03b8/4": {
    "raw": 1
@@ -5487,6 +5486,7 @@
   "0x64": 159,
   "0x94": 159,
   "0x6f3": 156,
+  "0x14": 155,
   "0x29e": 155,
   "0x24a": 155,
   "0x36d": 155,
