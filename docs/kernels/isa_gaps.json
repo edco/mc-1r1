@@ -1,5 +1,5 @@
 {
- "isa_sha": "59cfd4dcc95172e0",
+ "isa_sha": "6a043bf070f2063b",
  "quarantined_variants": {
   "alu_a": [
    {
@@ -257,14 +257,14 @@
     "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
    },
    {
-    "mnemonic": "mac_noop",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-MAC-NOOP (op1 0/1 guard)"
-   },
-   {
     "mnemonic": "mac_hnoop",
     "evidence": "model-consistency / template extension; no rig probe of this claim",
     "probe": "P6-MAC-NOOP (op1 2/3, D >= 8 guard)"
+   },
+   {
+    "mnemonic": "mac_noop",
+    "evidence": "model-consistency / template extension; no rig probe of this claim",
+    "probe": "P6-MAC-NOOP (op1 0/1 guard)"
    }
   ],
   "transfer": [
@@ -319,39 +319,39 @@
    ]
   },
   "B": {
-   "unmodeled_words": 11712,
+   "unmodeled_words": 2560,
    "clusters": [
     [
      17,
-     1464
+     320
     ],
     [
      19,
-     1464
+     320
     ],
     [
      21,
-     1464
+     320
     ],
     [
      23,
-     1464
+     320
     ],
     [
      25,
-     1464
+     320
     ],
     [
      27,
-     1464
+     320
     ],
     [
      29,
-     1464
+     320
     ],
     [
      31,
-     1464
+     320
     ]
    ]
   },
@@ -431,70 +431,47 @@
   }
  },
  "raw_tail_evidence_grammar": {
-  "probed_raw_insns": 4982,
+  "probed_raw_insns": 4902,
   "grammar": "quarantine-off",
   "causes": {
-   "decode: body word 3 (T) has no mnemonic": 797,
-   "decode: an immediate reads past the last word of the instruction": 629,
-   "decode: body word 2 (B) has no mnemonic": 439,
-   "decode: body word 1 (B) has no mnemonic": 419,
-   "decode: body word 2 (T) has no mnemonic": 305,
-   "decode: body word 4 (T) has no mnemonic": 249,
-   "decode: body word 1 (T) has no mnemonic": 192,
-   "decode: slot 0 is claimed twice": 138,
-   "decode: body word 5 (T) has no mnemonic": 120,
-   "assemble-error: register-out-of-range r9": 114,
-   "decode: body word 3 (B) has no mnemonic": 102,
-   "decode: body word 1 (M) has no mnemonic": 102,
-   "assemble-error: no class in the table holds these units (MMAC)": 95,
-   "decode: body word 2 (M) has no mnemonic": 94,
-   "assemble-error: register-out-of-range r8": 87,
-   "word-diff slots [1, 2]": 77,
-   "assemble-error: register-out-of-range r12": 76,
-   "decode: body word 2 (A) has no mnemonic": 71,
-   "assemble-error: register-out-of-range r14": 69,
-   "decode: slot 1 is claimed twice": 59,
-   "word-diff slots [2]": 58,
-   "assemble-error: register-out-of-range r15": 55,
+   "decode: body word 3 (T) has no mnemonic": 858,
+   "decode: body word 2 (T) has no mnemonic": 670,
+   "decode: body word 1 (T) has no mnemonic": 593,
+   "decode: body word 2 (B) has no mnemonic": 444,
+   "decode: body word 1 (B) has no mnemonic": 364,
+   "decode: body word 4 (T) has no mnemonic": 355,
+   "decode: body word 3 (B) has no mnemonic": 273,
+   "word-diff slots [1]": 223,
+   "decode: body word 4 (B) has no mnemonic": 146,
+   "decode: body word 5 (T) has no mnemonic": 126,
+   "word-diff slots [2]": 106,
+   "assemble-error: slot 1 is claimed twice": 95,
+   "decode: an immediate reads past the last word of the instruction": 82,
+   "word-diff slots [1, 2]": 79,
+   "word-diff slots [3]": 69,
+   "word-diff slots [4]": 46,
    "decode: class 0x178 cannot hold 3 body words": 40,
    "decode: class 0x1e0 cannot hold 4 body words": 40,
    "decode: class 0x4a8 cannot hold 11 body words": 39,
-   "assemble-error: no class in the table holds these units (AACCTTT)": 38,
-   "assemble-error: register-out-of-range r11": 38,
-   "word-diff slots [4]": 32,
-   "word-diff slots [1]": 31,
-   "decode: body word 5 (A) has no mnemonic": 31,
-   "decode: body word 6 (T) has no mnemonic": 25,
-   "word-diff slots [3]": 24,
-   "assemble-error: slot 4 is outside the array (4 words)": 23,
+   "decode: body word 5 (B) has no mnemonic": 38,
+   "assemble-error: register-out-of-range r8": 38,
+   "assemble-error: register-out-of-range r12": 38,
+   "decode: body word 6 (T) has no mnemonic": 26,
+   "decode: class 0x178 cannot hold 4 body words": 20,
    "word-diff slots [5]": 20,
-   "decode: body word 4 (A) has no mnemonic": 20,
-   "decode: body word 1 (A) has no mnemonic": 20,
-   "decode: transfer 1fe6 addresses slot 3, the array has 3": 19,
-   "decode: body word 4 (B) has no mnemonic": 19,
-   "decode: body word 5 (M) has no mnemonic": 19,
-   "assemble-error: no class in the table holds these units (AAAACT)": 19,
    "decode: class 0x4a8 cannot hold 13 body words": 19,
-   "decode: class 0x178 cannot hold 4 body words": 18,
-   "assemble-error: register-out-of-range r13": 17,
-   "decode: body word 3 (A) has no mnemonic": 14,
-   "assemble-error: no class in the table holds these units (AACTTTTT)": 13,
-   "word-diff slots []": 10,
+   "decode: class 0x1e0 cannot hold 5 body words": 12,
    "decode: class 0x178 cannot hold 5 body words": 10,
-   "assemble-error: no class in the table holds these units (MMCTTTT)": 8,
-   "word-diff slots [3, 4]": 7,
+   "decode: body word 7 (T) has no mnemonic": 9,
+   "word-diff slots [3, 4]": 6,
    "word-diff slots [2, 3]": 4,
+   "decode: class 0x1d8 cannot hold 3 body words": 4,
    "decode: class 0x6d4 cannot hold 8 body words": 4,
-   "assemble-error: an immediate runs past the slot array (2 words)": 2,
-   "decode: jump 0090 names slot 0, the array has 0": 2,
    "decode: class 0x1e0 cannot hold 3 body words": 2,
-   "decode: slot 2 is claimed twice": 2,
-   "decode: transfer 9fe4 addresses slot 2, the array has 0": 1,
-   "assemble-error: no class in the table holds these units (AAAAACCCT)": 1,
-   "assemble-error: no class in the table holds these units (AAAATT)": 1,
-   "decode: body word 7 (T) has no mnemonic": 1,
-   "decode: class 0x1e0 cannot hold 6 body words": 1,
-   "assemble-error: no class in the table holds these units (AACTT)": 1
+   "decode: jump 0090 names slot 0, the array has 0": 1,
+   "decode: class 0x4a8 cannot hold 9 body words": 1,
+   "decode: body word 1 (M) has no mnemonic": 1,
+   "decode: class 0x1e0 cannot hold 6 body words": 1
   }
  }
 }
