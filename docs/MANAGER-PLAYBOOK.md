@@ -53,8 +53,9 @@ historical archive):
 git -C mc-1r1 status --short && git -C mc-1r1 log --oneline -n 10
 git -C roland-plugout-reveng status --short && git -C roland-plugout-reveng log --oneline -n 8
 
-# 2. Mechanical hygiene checks (<1 s)
+# 2. Mechanical hygiene checks + live lattice check (<1 s)
 cd mc-1r1 && make lint && python3 tools/refresh_corpus.py --check && python3 tools/validate_journal.py
+./target/x86_64-unknown-linux-gnu/release/dsp-profile-solver traces/joint_iter8.csv | tail -n 12
 
 # 3. Live rung-separated scoreboard (recomputed from fresh JSON, never inherited)
 python3 -c '
@@ -220,9 +221,11 @@ FINAL SUMMARY FORMAT (required for manager audit):
 
 ## 6. Manager Anti-Compaction Rule
 
-Do **not** try to keep a manager session alive forever. After every 2–3
-batches (or at the first sign of context bloat), append your latest entry to
-`docs/kernels/MANAGER-LOG.md` and tell the operator: *"Manager log updated —
-safe to start a fresh manager session from `docs/MANAGER-PLAYBOOK.md`."*
-Stateless fresh managers reading `MANAGER-LOG.md` outperform compacted
-long-running managers on both accuracy and token cost.
+Do **not** try to keep a manager session alive forever. Append to
+`docs/kernels/MANAGER-LOG.md` after auditing a completed batch (or when
+modifying a brief/record; skip on pure read-only prep). After every 2–3
+batches (or at the first sign of context bloat), tell the operator: *"Manager
+log updated — safe to start a fresh manager session from
+`docs/MANAGER-PLAYBOOK.md`."* Stateless fresh managers reading
+`MANAGER-LOG.md` outperform compacted long-running managers on both accuracy
+and token cost.
