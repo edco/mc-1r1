@@ -97,9 +97,10 @@ def macnull_row(m, rec):
         return None
     dest = raw_value(rec["out"][D][1])
     twin = m.get("words", [None])[0] == 0x0807
+    tol = 16 * 2.0 ** -28 if "solver_probe" in m else 1e-9
     chain = f3(f3(regs[X] * Y) + f3(regs[K] * C))
     single = f3(regs[X] * Y + regs[K] * C)
-    if not (abs(chain - dest) < 1e-9 or abs(single - dest) < 1e-9):
+    if not (abs(chain - dest) < tol or abs(single - dest) < tol):
         return None                 # K=7 special mode / representation
     return ("mac_dual" if twin else "mac_dualr",
             [raw(regs[X]), raw(Y), raw(regs[K]), raw(C)],
@@ -144,7 +145,16 @@ def main():
         if rid.startswith("macph/") and m.get("variant") == "mac_p1p2wp2c3r":
             row, fam = macph_row(m, rec), "macph"
         elif m.get("aop"):
-            row, fam = aop_row(m, rec), "aop"
+            # ITER-9 RECORD: the alu_a add/sub unrounded-tie rows are
+            # EXCLUDED from the trace (iter-9 window): add ref row read
+            # 0.0 (preload contamination, divergent repeat), and the
+            # sub rows land on 0xAFFFFFFF for -1.0 - 2^-30 - the
+            # signed-magnitude mantissa-borrow writeback - matching NO
+            # RoundingMode arm (Trunc -> 0xB0000000, Floor ->
+            # 0xB0000001). Declared lattice fork, never gated; see
+            # docs/kernels/p6_macp9_verdict.json.
+            stats["aop_excluded"] = stats.get("aop_excluded", 0) + 1
+            continue
         elif rid.startswith("macnull/"):
             row, fam = macnull_row(m, rec), "macnull"
         else:

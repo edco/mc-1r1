@@ -44,6 +44,9 @@ acc_per_product_quant_f36,mac_p1p2wp2c3r,0x00000009,0x08000000,0x00000009,0x2F80
 acc_per_product_quant_f44,mac_p1p2wp2c3r,0x00000801,0x00080000,0x00000801,0x2FFF8000
 add_neg_quarter_unrounded,add,0xB0000000,0x80000004,,
 sub_neg_quarter_unrounded,sub,0xB0000000,0x00000004,,
+add_pos_quarter_unrounded,add,0x30000000,0x80000004,,
+add_sat_512,add,0x70000000,0x70000000,,
+add_sat_513,add,0x50100000,0x70000000,,
 omy_tiny_exp0_lsb,mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000001
 omy_exp0_half_nibble,mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x00000008
 omy_non_canonical_half,mac_p1p2wp2c3r,0x00000000,0x00000000,0x30000000,0x40800000

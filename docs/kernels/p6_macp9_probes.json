@@ -37,9 +37,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_0",
    "buckets": {
-    "30000000": 552,
-    "30000001": 1656,
-    "30000002": 552
+    "30000001": 810
    }
   }
  },
@@ -81,7 +79,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_1",
    "buckets": {
-    "30000002": 2760
+    "30000002": 810
    }
   }
  },
@@ -123,7 +121,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_4",
    "buckets": {
-    "30000010": 2760
+    "30000010": 810
    }
   }
  },
@@ -165,7 +163,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_5",
    "buckets": {
-    "30000020": 2760
+    "30000020": 810
    }
   }
  },
@@ -207,7 +205,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_8",
    "buckets": {
-    "30000100": 2760
+    "30000100": 810
    }
   }
  },
@@ -249,7 +247,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_9",
    "buckets": {
-    "30000200": 2760
+    "30000200": 810
    }
   }
  },
@@ -291,7 +289,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_10",
    "buckets": {
-    "30000400": 2760
+    "30000400": 810
    }
   }
  },
@@ -333,7 +331,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_12",
    "buckets": {
-    "30001000": 2760
+    "30001000": 810
    }
   }
  },
@@ -375,7 +373,7 @@
   "solver_probe": {
    "name": "mul_coeff_bit_13",
    "buckets": {
-    "30002000": 2760
+    "30002000": 810
    }
   }
  },
@@ -417,7 +415,7 @@
   "solver_probe": {
    "name": "mul_neg_zero_exact",
    "buckets": {
-    "00000000": 2760
+    "00000000": 810
    }
   }
  },
@@ -459,8 +457,8 @@
   "solver_probe": {
    "name": "mul_neg_underflow",
    "buckets": {
-    "00000000": 1470,
-    "80000001": 1290
+    "00000000": 801,
+    "80000001": 9
    }
   }
  },
@@ -508,8 +506,7 @@
   "solver_probe": {
    "name": "pure_tie_odd_r",
    "buckets": {
-    "00000001": 2700,
-    "00000002": 60
+    "00000001": 810
    }
   }
  },
@@ -557,8 +554,7 @@
   "solver_probe": {
    "name": "pure_tie_even_r",
    "buckets": {
-    "00000002": 2700,
-    "00000003": 60
+    "00000002": 810
    }
   }
  },
@@ -606,8 +602,7 @@
   "solver_probe": {
    "name": "pure_tie_odd_neg_r",
    "buckets": {
-    "80000001": 2700,
-    "80000002": 60
+    "80000001": 810
    }
   }
  },
@@ -649,8 +644,7 @@
   "solver_probe": {
    "name": "pure_tie_odd_nr",
    "buckets": {
-    "00000001": 2640,
-    "00000002": 120
+    "00000001": 810
    }
   }
  },
@@ -692,8 +686,7 @@
   "solver_probe": {
    "name": "pure_tie_even_nr",
    "buckets": {
-    "00000002": 2640,
-    "00000003": 120
+    "00000002": 810
    }
   }
  },
@@ -735,8 +728,8 @@
   "solver_probe": {
    "name": "pure_tie_odd_neg_nr",
    "buckets": {
-    "80000001": 1350,
-    "80000002": 1410
+    "80000001": 801,
+    "80000002": 9
    }
   }
  },
@@ -784,8 +777,8 @@
   "solver_probe": {
    "name": "wrap_600_split",
    "buckets": {
-    "65800000": 920,
-    "7fffffff": 1840
+    "65800000": 270,
+    "7fffffff": 540
    }
   }
  },
@@ -833,8 +826,8 @@
   "solver_probe": {
    "name": "wrap_512_zero_split",
    "buckets": {
-    "00000000": 920,
-    "7fffffff": 1840
+    "00000000": 270,
+    "7fffffff": 540
    }
   }
  },
@@ -901,7 +894,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "30000000": 2760
+    "30000000": 810
    }
   }
  },
@@ -1026,7 +1019,7 @@
    "rendered_exact": true,
    "poked_exact": false,
    "buckets": {
-    "42000000": 2760
+    "42000000": 810
    }
   }
  },
@@ -1151,7 +1144,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "b0000000": 2760
+    "b0000000": 810
    }
   }
  },
@@ -1276,7 +1269,7 @@
    "rendered_exact": true,
    "poked_exact": false,
    "buckets": {
-    "c2000000": 2760
+    "c2000000": 810
    }
   }
  },
@@ -1401,7 +1394,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "b0000000": 2760
+    "b0000000": 810
    }
   }
  },
@@ -1526,8 +1519,7 @@
    "rendered_exact": true,
    "poked_exact": false,
    "buckets": {
-    "1fffffff": 2700,
-    "22000000": 60
+    "1fffffff": 810
    }
   }
  },
@@ -1652,7 +1644,7 @@
    "rendered_exact": true,
    "poked_exact": false,
    "buckets": {
-    "3fffffff": 2760
+    "3fffffff": 810
    }
   }
  },
@@ -1777,7 +1769,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "00000000": 2760
+    "00000000": 810
    }
   }
  },
@@ -1902,7 +1894,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "00000000": 2760
+    "00000000": 810
    }
   }
  },
@@ -2027,7 +2019,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2152,7 +2144,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "a8000000": 2760
+    "a8000000": 810
    }
   }
  },
@@ -2277,7 +2269,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2402,7 +2394,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2527,7 +2519,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2652,7 +2644,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2777,7 +2769,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -2902,7 +2894,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -3027,7 +3019,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3152,7 +3144,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3277,7 +3269,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3402,7 +3394,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3527,7 +3519,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3652,7 +3644,7 @@
    "rendered_exact": false,
    "poked_exact": false,
    "buckets": {
-    "68000000": 2760
+    "68000000": 810
    }
   }
  },
@@ -3777,7 +3769,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "00000000": 2760
+    "00000000": 810
    }
   }
  },
@@ -3902,7 +3894,7 @@
    "rendered_exact": false,
    "poked_exact": true,
    "buckets": {
-    "00000000": 2760
+    "00000000": 810
    }
   }
  },
@@ -4027,7 +4019,7 @@
    "rendered_exact": false,
    "poked_exact": true,
    "buckets": {
-    "2fffffff": 2760
+    "2fffffff": 810
    }
   }
  },
@@ -4152,7 +4144,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "28000000": 2760
+    "28000000": 810
    }
   }
  },
@@ -4277,7 +4269,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "34000000": 2760
+    "34000000": 810
    }
   }
  },
@@ -4402,7 +4394,7 @@
    "rendered_exact": true,
    "poked_exact": true,
    "buckets": {
-    "a8000000": 2760
+    "a8000000": 810
    }
   }
  },
@@ -4496,8 +4488,8 @@
   "solver_probe": {
    "name": "add_neg_quarter_unrounded",
    "buckets": {
-    "b0000000": 1380,
-    "b0000001": 1380
+    "b0000000": 783,
+    "b0000001": 27
    }
   }
  },
@@ -4533,8 +4525,8 @@
   "solver_probe": {
    "name": "add_neg_quarter_unrounded",
    "buckets": {
-    "b0000000": 1380,
-    "b0000001": 1380
+    "b0000000": 783,
+    "b0000001": 27
    }
   }
  },
@@ -4570,8 +4562,8 @@
   "solver_probe": {
    "name": "sub_neg_quarter_unrounded",
    "buckets": {
-    "b0000000": 1380,
-    "b0000001": 1380
+    "b0000000": 783,
+    "b0000001": 27
    }
   }
  },
@@ -4607,8 +4599,226 @@
   "solver_probe": {
    "name": "sub_neg_quarter_unrounded",
    "buckets": {
-    "b0000000": 1380,
-    "b0000001": 1380
+    "b0000000": 783,
+    "b0000001": 27
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_pos_quarter_unrounded/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_pos_quarter_unrounded",
+  "D": 4,
+  "aop": "add",
+  "A": 1.0,
+  "B": -9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   -9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:add_pos_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "add_pos_quarter_unrounded",
+   "buckets": {
+    "2fffffff": 810
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_pos_quarter_unrounded/rep/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_pos_quarter_unrounded",
+  "D": 4,
+  "aop": "add",
+  "A": 1.0,
+  "B": -9.313225746154785e-10,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   -9.313225746154785e-10,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:add_pos_quarter_unrounded"
+  },
+  "solver_probe": {
+   "name": "add_pos_quarter_unrounded",
+   "buckets": {
+    "2fffffff": 810
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_sat_512/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_sat_512",
+  "D": 4,
+  "aop": "add",
+  "A": 256.0,
+  "B": 256.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:add_sat_512"
+  },
+  "solver_probe": {
+   "name": "add_sat_512",
+   "buckets": {
+    "00000000": 270,
+    "7fffffff": 540
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_sat_512/rep/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_sat_512",
+  "D": 4,
+  "aop": "add",
+  "A": 256.0,
+  "B": 256.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   256.0,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:add_sat_512"
+  },
+  "solver_probe": {
+   "name": "add_sat_512",
+   "buckets": {
+    "00000000": 270,
+    "7fffffff": 540
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_sat_513/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_sat_513",
+  "D": 4,
+  "aop": "add",
+  "A": 16.0625,
+  "B": 256.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   16.0625,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "ref",
+   "store": "l9:add_sat_513"
+  },
+  "solver_probe": {
+   "name": "add_sat_513",
+   "buckets": {
+    "71010000": 810
+   }
+  }
+ },
+ {
+  "id": "macnull/l9/add_sat_513/rep/seed0",
+  "kind": "aop9",
+  "words": [
+   2306,
+   16773
+  ],
+  "read_off": 16,
+  "read_words": 8,
+  "seed": 0,
+  "stage": "l9/add_sat_513",
+  "D": 4,
+  "aop": "add",
+  "A": 16.0625,
+  "B": 256.0,
+  "regs": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   16.0625,
+   256.0,
+   0.0,
+   2.0
+  ],
+  "pred": {
+   "kind": "word_eq",
+   "ref": "l9:add_sat_513"
+  },
+  "solver_probe": {
+   "name": "add_sat_513",
+   "buckets": {
+    "71010000": 810
    }
   }
  },

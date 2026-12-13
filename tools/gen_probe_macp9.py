@@ -159,7 +159,18 @@ MAC_TIES = [
 AOP_PTS = [("add_neg_quarter_unrounded", "add", [ONE | (1 << 31),
                                                  W(1, 0, 4), 0, 0]),
            ("sub_neg_quarter_unrounded", "sub", [ONE | (1 << 31),
-                                                 W(0, 0, 4), 0, 0])]
+                                                 W(0, 0, 4), 0, 0]),
+           # window 1b (recorded after iter-9 window 1): the negative
+           # add/sub ties land on the mantissa-borrow writeback quirk
+           # (excluded, declared fork); these POSITIVE-domain add rows
+           # cut unrounded_mode (trunc 0x30000000 vs floor 0x2FFFFFFF)
+           # and the A-op round_overflow arms at the 512 wrap boundary.
+           ("add_pos_quarter_unrounded", "add", [ONE,
+                                                 W(1, 0, 4), 0, 0]),
+           ("add_sat_512", "add", [W(0, 3, 0x10000000),
+                                   W(0, 3, 0x10000000), 0, 0]),
+           ("add_sat_513", "add", [W(0, 2, 0x10100000),
+                                   W(0, 3, 0x10000000), 0, 0])]
 # pure-product mac_dualr lattice-arm splitters (wc3r construction, K=0):
 DUAL_PTS = [("wrap_600_split", "mulr",
              [W(0, 3, 0x12C00000), W(0, 2, 0x02000000), 0, 0]),
