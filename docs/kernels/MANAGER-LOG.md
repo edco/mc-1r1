@@ -22,3 +22,25 @@ entries.
 - **Next live brief:** `docs/kernels/NEXT-OP-6.md` (§1 close 8->1 lattice residual -> §2 promote `cond` 7,126 ops `measured -> exact` -> §3 `p7` repeat -> §4 offline re-fit of remaining `inferred` MAC families with fixed immediate decoder).
 - **Standing program debt:** `DECONTAMINATION.md` D1 (human review of `check_promotion_partition.py` clauses + 3,099 standing `wc2r`/`wc3r` violations), D2 (`tnop` 0x04/0x20/0x70), D3, D5, D6/D7.
 - **Cold-start verification (2026-12-13, at `5810675`):** Independent cold-start pass confirmed bootstrap commands, scoreboard snippet, tool paths, and M1/M2 visibility (`336/337`, `a1 24/24`). Note: `fix-one-opcode.json` in `mc-1r1/` root is gitignored raw session metadata (ignore).
+
+## 2026-12-13 — Manager bootstrap & iteration-9 prep (pre-batch, at mc-1r1 `b64bb48`)
+
+- **Cold-start verification (2nd pass, at `b64bb48`):** both repos clean;
+  `make lint`, `refresh_corpus.py --check` (isa_sha `2594ac47e29f2612`),
+  `validate_journal.py` (4,051 rows, 0 new dups) all green.
+- **Scoreboard recomputed fresh — matches Baseline Seed entry exactly**
+  (word: 235,223 / 59,770 / 6,414 / 35,771; floor: 64,406 / 41,965 /
+  9,649 / 4,982; top-inferred 5 confirmed, `mac_p1p2c2r` 3,618 leads).
+- **Lattice re-pin verified live:** solver rebuilt, `traces/joint_iter8.csv`
+  354/354 bit-exact, 8 surviving profiles (rounded_mode 2, one_minus_y 4,
+  unrounded unexercised); top `--probe-dests` recommendation is
+  `omy_exp0_half_nibble` then `mul_pure_tie_odd_r`.
+- **Mechanical gates for the M1/M2 corrections verified present:**
+  `test_probe_lib.py::test_decode_raw_imm_msb_alignment` (M1) and
+  `py_tool_lint.py` self-cmp rule (M2) — correction-rate trigger satisfied
+  (fixes are gated), cleared for the next bench window.
+- **Doc tightening:** `NEXT-OP-6.md` §1 solver-path note added (workspace
+  target is `mc-1r1/target/`, not `dsp-model/target/`).
+- **Iteration-9 handoff prompt emitted** (§1 lattice close -> §2 cond
+  promotion 7,126 ops re-pinned to final class -> §3 p7 repeat -> §4
+  offline re-fit of c3r/c1/wp2c0y with fixed decoder before any channel use).

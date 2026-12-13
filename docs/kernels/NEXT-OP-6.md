@@ -35,7 +35,10 @@ products: the aligning adder shaves 0.5-LSB tails on ADD-form ties
 1. Re-pin from the 8-profile class:
    `cd dsp-model && cargo build --release --target x86_64-unknown-linux-gnu`
    then `./target/x86_64-unknown-linux-gnu/release/dsp-profile-solver
-   traces/joint_iter8.csv --probe-dests <points.csv>` — the banks
+   traces/joint_iter8.csv --probe-dests <points.csv>` — note (2026-12-13,
+   manager): the workspace target dir is `mc-1r1/target/`, so run the solver
+   binary from the `mc-1r1` root (verified live: 354/354, 8 profiles). The
+   banks
    already carry pure-product tie splitters (`mul_pure_tie_odd/even/
    odd_neg`: 2^-19 * 3*2^18/2^32 = 1.5 LSB odd, 5/2^18 -> 2.5 LSB
    even, adder bypass) + wrap 600/512 + adder-bypass LSB splits.
