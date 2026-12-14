@@ -110,6 +110,7 @@ entries.
 ## 2026-12-14 — Instruction framing unified & `0x1e0`/`0x4a8`/`0x6d4` promoted (`reveng 185f11c`)
 
 - **Changes (`reveng 185f11c`):** wired `disasm.program(..., synthesize=False)` ROM fallback to `isa.synthesized_class_def(cls)`, promoted `0x1e0`/`0x4a8`/`0x6d4` to `measured`, re-baselined `check_promotion_partition.py` to `185f11c` (**0** violations), and updated `OPCODE-TO-EVIDENCE-PLAYBOOK.md` & `REVENG-API.md` so instruction framing is documented as completely measured and rule-driven.
+- **Orthogonal Items A–D silicon sweep:** `tnop` (`0x00a8`/`0x0048`/`0x0208`/`0x0708`/`0x40a8`) writes `rD` (NOT inert — keep quarantined until load law fitted); `nop3` (`0x3000`) confirmed inert; `divseedr` writes `rD` + `r(D+1)` (`+1.98438`); `mac_p1p2h` halves (`0.4375 -> 0.21875`) while `mac_p1wh` leaves `r3` unchanged; only 2 unit words in all 1,567 segs are truly absent from `isa.json` (`T` mode `0xdb` × 16 in `da..df`, `M` `0x598c` × 1 = missing `mac_p1wb9` sibling).
 
 ## 2026-12-14 — Iteration 10 (P6-Q5): grammar harvest — 356 lines raw->inferred (9,152 unit-words newly decodable, 0 lost, 0 flips) + D>=8 alias VISIBILITY proven + first per-(class,body_len) certifications: mac_p1wc1 (0x2c0,11) + (0x558,12) PASS 24/24
 

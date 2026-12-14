@@ -620,6 +620,22 @@ becomes established by exhaustion, not by declaration.
 2. **`isa.json` (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** Set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{"6": "measured"}` per its audit fixture), and added `0x1e0`, `0x4a8`, `0x6d4` at `status: "inferred"`.
 3. **Gates & corpus impact:** `promote_gate.py` **PASS in 24.90 s** (`0` partition violations); `raw` `4,902 -> 4,579` (−323), `zero-raw segs` `571 -> 590/1,567`, `true mnemonic-only roundtrip` `512 -> 569/1,561`, `100% measured+exact segs` `160 -> 180/1,567`.
 
+## 2026-12-14 — Orthogonal silicon sweep (Items A–D: `tnop`, `divseed*`, `D>=8`, `0xdb`, `0x598c`)
+
+1. **Item A (`tnop` 3,051 corpus ops + `0xdb` 16 ops + `ldb5ds`):**
+   - **`tnop` (`0x00a8`, `0x0048`, `0x0208`, `0x0708`, `0x40a8`) is NOT inert on silicon:** every tested mode wrote `rD` (`0x00a8` -> `r0=0x90000000`, `0x40a8` -> `r4=0x90000000`, `0x0708` -> `r0=0xaa000000`), and in `0x0f0` (`TT`), `ld_r4 + tnop_a8` did not suppress `ld_r4`. `tnop` must stay quarantined until its indexed/indirect load law is fitted.
+   - **`T` mode `0xdb` (`0x4db0`, 16 corpus uses — the ONLY unmodeled `T` mode in `sdram1.bin`):** sits inside the `da..df` (`ldidx`) band and wrote `r4 = 0x28000000` (`REGS[0]`).
+   - **`ldb5ds` (`0x02a0`):** wrote `r0 = 0x90000000` on silicon.
+2. **Item B (`divseed*`, `D>=8`, `nop3`):**
+   - **`nop3` (`0x0902 0x3000`, `alu_a`):** confirmed inert (`[]` on silicon).
+   - **`divseedr` (`0xbe81`):** writes `rD` (`+1.0`/`+0.5`) AND `r(D+1)` (`0x3fc00000` = `+1.98438`, Newton seed); **`divseedf` / `divseedrf` (`0xbe01`/`0xbe40`, 303 corpus ops)** write `rD` (`+0.5`) and flags.
+   - **`D >= 8` (`mac_*h`):** `mac_p1p2h` (`0xbc01`) halved exact (`0.4375 -> 0.21875 = 0x23800000`), whereas `mac_p1wh` (`0xb601`) left `r3` unchanged — proving `mac_*h` cannot be bulk-un-quarantined by symmetry without per-`op1` checks.
+3. **Item C (Orthogonal `mac` bit-field offsets):**
+   - Confirmed clean structural deltas on silicon: `p1p2` (`2.8945312`) vs `p1w` (`2.3945312`) differs by `X` (`0.5`); `wp2` (`op1=7`, `2.6445312`) vs `p1p2` (`op1=6`, `2.8945312`) differs by `0.25`. Use `codec.encode` (not manual shifts) for `mac` probe generation.
+4. **Item D (`0x598c` — the ONLY unmodeled `M` word in `sdram1.bin`):**
+   - `seg0003` insn 3421 (`0x598c` + `N=0xf2c0`) decodes to **`op1=4 (p1w), op2=0, coefreg=1`** — the missing `mac_p1wb9` sibling of `mac_p1b9` (`op1=2`) and `mac_p1w2b9` (`op1=3`).
+   - Together with `T` mode `0xdb` (16×), `0x598c` (1×) accounts for **100%** of unit words absent from `isa.json` (`quarantine=on`) across all 1,567 vendor segments.
+
 ## Addendum 2026-12-14 (P6-Q4H) — cond/jmp branch-unit high bits (12-15): dest-inert on silicon, decode-raw
 
 - short-form cond/jmp unit words: bits 15-12 are header-structural for the DECODER (every toggle word decodes raw) and dest-INERT on silicon (q4h): vendor words like 0xcd00 vs 0x0d00 - the high nibble is silicon-inert at the probed shape; the raw-tail harvest (~150 lines) needs a decode-grammar extension (mask the inert bits), NOT new semantics
@@ -634,6 +650,22 @@ becomes established by exhaustion, not by declaration.
 1. **Silicon sweep:** All **268/268** remaining corpus `(class, body_len)` pairs (260 `inferred` across 140 classes + 8 unmapped across `0x1e0 CCT`, `0x4a8 MABBTNN`, `0x6d4 BCCCCTT`; 7,202 instructions total) passed `M->N`, `T->R`, and exact PC-advance verification on MC-101 DSP4 with **0 failures** (Note: `0x00a8` `tnop` in later `T` slots suppresses earlier `T` slots; `0xffe0` `st r7` does not).
 2. **`isa.json` (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** Set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{"6": "measured"}` per its audit fixture), and added `0x1e0`, `0x4a8`, `0x6d4` at `status: "inferred"`.
 3. **Gates & corpus impact:** `promote_gate.py` **PASS in 24.90 s** (`0` partition violations); `raw` `4,902 -> 4,579` (−323), `zero-raw segs` `571 -> 590/1,567`, `true mnemonic-only roundtrip` `512 -> 569/1,561`, `100% measured+exact segs` `160 -> 180/1,567`.
+
+## 2026-12-14 — Orthogonal silicon sweep (Items A–D: `tnop`, `divseed*`, `D>=8`, `0xdb`, `0x598c`)
+
+1. **Item A (`tnop` 3,051 corpus ops + `0xdb` 16 ops + `ldb5ds`):**
+   - **`tnop` (`0x00a8`, `0x0048`, `0x0208`, `0x0708`, `0x40a8`) is NOT inert on silicon:** every tested mode wrote `rD` (`0x00a8` -> `r0=0x90000000`, `0x40a8` -> `r4=0x90000000`, `0x0708` -> `r0=0xaa000000`), and in `0x0f0` (`TT`), `ld_r4 + tnop_a8` did not suppress `ld_r4`. `tnop` must stay quarantined until its indexed/indirect load law is fitted.
+   - **`T` mode `0xdb` (`0x4db0`, 16 corpus uses — the ONLY unmodeled `T` mode in `sdram1.bin`):** sits inside the `da..df` (`ldidx`) band and wrote `r4 = 0x28000000` (`REGS[0]`).
+   - **`ldb5ds` (`0x02a0`):** wrote `r0 = 0x90000000` on silicon.
+2. **Item B (`divseed*`, `D>=8`, `nop3`):**
+   - **`nop3` (`0x0902 0x3000`, `alu_a`):** confirmed inert (`[]` on silicon).
+   - **`divseedr` (`0xbe81`):** writes `rD` (`+1.0`/`+0.5`) AND `r(D+1)` (`0x3fc00000` = `+1.98438`, Newton seed); **`divseedf` / `divseedrf` (`0xbe01`/`0xbe40`, 303 corpus ops)** write `rD` (`+0.5`) and flags.
+   - **`D >= 8` (`mac_*h`):** `mac_p1p2h` (`0xbc01`) halved exact (`0.4375 -> 0.21875 = 0x23800000`), whereas `mac_p1wh` (`0xb601`) left `r3` unchanged — proving `mac_*h` cannot be bulk-un-quarantined by symmetry without per-`op1` checks.
+3. **Item C (Orthogonal `mac` bit-field offsets):**
+   - Confirmed clean structural deltas on silicon: `p1p2` (`2.8945312`) vs `p1w` (`2.3945312`) differs by `X` (`0.5`); `wp2` (`op1=7`, `2.6445312`) vs `p1p2` (`op1=6`, `2.8945312`) differs by `0.25`. Use `codec.encode` (not manual shifts) for `mac` probe generation.
+4. **Item D (`0x598c` — the ONLY unmodeled `M` word in `sdram1.bin`):**
+   - `seg0003` insn 3421 (`0x598c` + `N=0xf2c0`) decodes to **`op1=4 (p1w), op2=0, coefreg=1`** — the missing `mac_p1wb9` sibling of `mac_p1b9` (`op1=2`) and `mac_p1w2b9` (`op1=3`).
+   - Together with `T` mode `0xdb` (16×), `0x598c` (1×) accounts for **100%** of unit words absent from `isa.json` (`quarantine=on`) across all 1,567 vendor segments.
 
 ## Addendum 2026-12-14 (P6-Q5) — grammar harvest (D-nibble/branch masks, 356 lines raw->inferred) + D>=8 alias VISIBILITY + per-(class,body_len) mac certification: 2 wc1 pairs PASS, c1 candidate law hits at (0x90,4)
 
