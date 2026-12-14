@@ -454,6 +454,34 @@ impl SiliconProfile {
         canonicalize_writeback: true,
         adder_bypass_single_product: false,
     };
+
+    /// Silicon-verified MC-101 DSP datapath profile (P8-LT2, 2026-12-14):
+    /// uniquely identified across all 1,173,744 standard / 6,660,720 exhaustive
+    /// profiles against `traces/joint_iter12.csv` (8/9 axes locked; the 9th axis
+    /// `adder_bypass_single_product` is mathematically invariant on
+    /// `FixedGrid { frac_bits: 44, quantize_per_product: true, TruncateTowardZero }`).
+    pub const MC101_SILICON: Self = Self {
+        mul_ports: MultiplierPorts {
+            data_bits: 29,
+            coeff_bits: 29,
+            round_narrowed_port: false,
+        },
+        one_minus_y: OneMinusYMode::ExactBeforeMul,
+        accumulator: AccumulatorModel::FixedGrid {
+            frac_bits: 44,
+            int_bits: 24,
+            quantize_per_product: true,
+            product_quant_mode: RoundingMode::TruncateTowardZero,
+            saturate_accumulator: false,
+        },
+        unrounded_mode: RoundingMode::TruncateTowardZero,
+        rounded_mode: RoundingMode::TruncateTowardZero,
+        round_flag_scope: RoundFlagScope::WritebackOnly,
+        round_overflow: RoundOverflowPolicy::WrapMagnitudeMod512,
+        zero_policy: ZeroPolicy::CanonicalPositiveZero,
+        canonicalize_writeback: true,
+        adder_bypass_single_product: false,
+    };
 }
 
 // =============================================================================

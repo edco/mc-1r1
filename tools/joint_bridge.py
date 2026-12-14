@@ -43,7 +43,8 @@ from probe_lib.journal import load_agendas            # noqa: E402
 JOURNAL = os.path.join(ROOT, "docs", "kernels", "probe_journal.jsonl")
 AGENDAS = [os.path.join(ROOT, "docs", "kernels", "p6_macph*_probes.json"),
            os.path.join(ROOT, "docs", "kernels", "p6_macp*_probes.json"),
-           os.path.join(ROOT, "docs", "kernels", "p6_macnull_*probes.json")]
+           os.path.join(ROOT, "docs", "kernels", "p6_macnull_*probes.json"),
+           os.path.join(ROOT, "docs", "kernels", "p8_lt2_probes.json")]
 
 
 def macph_row(m, rec):
@@ -110,7 +111,7 @@ def macnull_row(m, rec):
             or abs(wrapped - dest) < tol):
         return None                 # K=7 special mode / representation
     return ("mac_dual" if twin else "mac_dualr",
-            [raw(regs[X]), raw(Y), raw(regs[K]), raw(C)],
+            [raw(regs[X]), m.get("Y_raw", raw(Y)), raw(regs[K]), m.get("C_raw", raw(C))],
             rec["out"][D][1], not twin)
 
 
