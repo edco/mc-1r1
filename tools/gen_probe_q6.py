@@ -10,6 +10,12 @@ grid NEVER toggles bits that are zero-inert in the fixture word without
 a generation-time teeth assertion; determinism repeats ride every
 ld-carrying construction (NO-ld grids carry none, recorded).
 
+REPORT LAYER (post-window, 2026-12-14 manager audit, Item 0): the
+--report lineage is BASE-ROW repeat comparison, G-LAW2 adjudicates
+EVERY pre-registered point, and the self-check rejects phantom
+dNN/N-over-M tokens in dispositions. Agenda + pre-registration are
+UNCHANGED (byte-identical build).
+
 OFFLINE CONSTRUCTION FACTS (computed before this agenda, recorded):
   NO-ld feasibility (Vc sweep + co-text audit, zero bench):
     mac_p1wc1 (0x2a0,9)  NO-ld (co = shl r0, r0, 0 / st r5 / setflags)
@@ -640,6 +646,15 @@ def selftest():
 
 
 # ---------------------------------------------------------------- report
+# REPORT-LINEAGE CORRECTION (2026-12-14 manager audit of P6-Q6, Item 0):
+#   * repeat comparison is BASE-ROW: every /rep and /rep2 compares to its
+#     own value row (id with the rep suffix stripped) - never a rep-chain,
+#     never a store-key that a repeat overwrites;
+#   * G-LAW2 adjudicates EVERY pre-registered point (the point set is
+#     enumerated from the agenda, zero-row points are explicit failures);
+#   * the --report self-check rejects dNN / N-over-M tokens in any
+#     disposition or law string that is absent from the machine-computed
+#     verdict tables (the d13 phantom class).
 def load_rows(prefix="q6/"):
     done = {}
     for line in open(JOURNAL):
@@ -650,7 +665,7 @@ def load_rows(prefix="q6/"):
 
 
 def replay(ag, done):
-    store_map = {}
+    """facts[id] = obs/word/out/e (dest cell + full read window + entry)."""
     facts = {}
     for e in ag:
         r = done.get(e["id"])
@@ -659,35 +674,76 @@ def replay(ag, done):
         D = e["D"]
         if D >= len(r["out"]):
             continue
-        w = tuple(r["out"][D])
-        obs = raw_value(r["out"][D][1])
-        kind = e.get("pred", {}).get("kind")
-        f = {"obs": obs, "word": w}
-        if kind == "ref":
-            store_map[e["pred"]["store"]] = w
-        elif kind == "word_eq":
-            ref, skey = e["pred"]["ref"], e["pred"].get("store")
-            if ref in store_map:
-                f["eq"] = store_map[ref] == w
-            if skey:
-                store_map[skey] = w
-        facts[e["id"]] = f
+        facts[e["id"]] = {"obs": raw_value(r["out"][D][1]),
+                          "word": tuple(r["out"][D]),
+                          "out": tuple(tuple(c) for c in r["out"]),
+                          "e": e}
     return facts
 
 
-def _family(e):
-    p = e["id"].split("/")
-    return p[3] if p[1] == "t1" and p[2] == "alu" else p[2]
-
-
-def _det_eq(facts, rid):
-    """Value-level determinism view (secondary): bit-identical decoded
-    dest cell vs the base row. The GATE uses the replay's pair-identical
-    'eq' flag (q5 store_map semantics: out[D] == out[D] bitwise)."""
+def base_of(rid):
+    """the base (value) row of a repeat id; None if rid is not a repeat."""
     m = re.search(r"/rep2?$", rid)
-    base = facts.get(rid[:m.start()]) if m else None
-    f = facts.get(rid)
-    return bool(base and f and base.get("obs") == f.get("obs"))
+    return rid[:m.start()] if m else None
+
+
+def base_det(facts, prefix):
+    """Per-BASE-ROW determinism over every repeat row under `prefix`:
+    a base row is value-deterministic iff EVERY repeat row (rep and rep2)
+    has dest obs == the base obs; pair-deterministic iff every repeat's
+    dest WORD is bit-identical to the base word (strict side view)."""
+    bases = {}
+    for eid, f in facts.items():
+        if not eid.startswith(prefix):
+            continue
+        b = base_of(eid)
+        if b is None:
+            continue
+        bf = facts.get(b)
+        if bf is None:
+            continue
+        g = bases.setdefault(b, {"reps": 0, "val": True, "pair": True})
+        g["reps"] += 1
+        if f["obs"] != bf["obs"]:
+            g["val"] = False
+        if f["word"] != bf["word"]:
+            g["pair"] = False
+    out = {"bases": len(bases), "reps": sum(g["reps"] for g in bases.values()),
+           "val_det": sum(1 for g in bases.values() if g["val"]),
+           "pair_det": sum(1 for g in bases.values() if g["pair"])}
+    out["val_neq_rows"] = [
+        [b, facts[b]["obs"], facts[e]["obs"]]
+        for b in sorted(bases) if not bases[b]["val"]
+        for e in sorted(facts) if base_of(e) == b and facts[e]["obs"] != facts[b]["obs"]]
+    return out
+
+
+def repeat_census(facts):
+    """Global q6 repeat census, base-row semantics: tier split of every
+    repeat row vs its own base row (full-window identical / dest-cell
+    equal with extension cells moved / dest value differs), with the
+    value-NEQ rows individually attributed (protocol ruling condition)."""
+    cen = {"rows": 0, "window_eq": 0, "cell_eq_ext_neq": 0, "value_neq": 0,
+           "value_neq_base_rows": 0}
+    neq = []
+    for eid in sorted(facts):
+        b = base_of(eid)
+        if b is None:
+            continue
+        bf = facts.get(b)
+        if bf is None:
+            continue
+        cen["rows"] += 1
+        if facts[eid]["out"] == bf["out"]:
+            cen["window_eq"] += 1
+        elif facts[eid]["obs"] == bf["obs"]:
+            cen["cell_eq_ext_neq"] += 1
+        else:
+            cen["value_neq"] += 1
+            neq.append([eid, bf["obs"], facts[eid]["obs"]])
+    cen["value_neq_base_rows"] = len({base_of(r[0]) for r in neq})
+    cen["value_neq_attributed"] = neq
+    return cen
 
 
 def c0y_atom_fit():
@@ -742,138 +798,222 @@ def c0y_atom_fit():
     return out
 
 
+def _point_role(pt):
+    """t1 point role: ctl = plain-dest control, alias = D>=8 alias tier."""
+    if pt.startswith("c") or pt.startswith("p"):
+        return "ctl" if pt.startswith("c") else "alias"
+    return "ctl" if int(pt[1:]) < 8 else "alias"
+
+
+def t1_adjudicate(ag, facts):
+    """G-LAW2 over EVERY pre-registered point (agenda-enumerated, so a
+    zero-row point is an explicit adjudicated failure, never silent).
+    Point hit = rows whose dest obs equals ONE prediction tier exactly;
+    gate: every point (alias AND control) hits one tier >= 20/24."""
+    pts = {}
+    for e in ag:
+        if not e["id"].startswith("q6/t1/"):
+            continue
+        seg = e["id"].split("/")
+        key = "/".join(seg[2:4]) + "/" + seg[4][:-1]     # drop stage letter
+        g = pts.setdefault(key, {"rows": 0, "tier": {}, "benched": 0,
+                                 "moved": 0, "sentinel": 0})
+        g["rows"] += 1
+        f = facts.get(e["id"])
+        if f is None:
+            continue
+        g["benched"] += 1
+        tiers = e["pred"].get("tiers", [e["pred"]["v"]])
+        hit = next((ti for ti, tv in enumerate(tiers) if f["obs"] == tv), None)
+        k = str(hit) if hit is not None else "miss"
+        g["tier"][k] = g["tier"].get(k, 0) + 1
+        if e["stage"].endswith("b") and e["regs"][e["D"]] == SENTINEL:
+            g["sentinel"] += 1
+            g["moved"] += f["obs"] != SENTINEL
+    for key, g in pts.items():
+        # hits over NAMED prediction tiers ONLY: the 'miss' bucket must
+        # never count as a tier hit (the Q6 overstatement bug)
+        g["top_hits"] = max([n for k, n in g["tier"].items()
+                             if k != "miss"] + [0])
+        g["passes"] = g["benched"] > 0 and g["top_hits"] >= 20
+    fams = {}
+    for key, g in pts.items():
+        seg = key.split("/")
+        f2 = fams.setdefault(seg[1], {})
+        f2[key.split("/")[2]] = {"role": _point_role(key.split("/")[2]),
+                                 "passes": g["passes"],
+                                 "top_hits": g["top_hits"], "rows": g["rows"]}
+    for fam, d in fams.items():
+        d["G-LAW2"] = (len(d) > 0
+                       and all(p["passes"] for p in d.values()
+                               if isinstance(p, dict)))
+    return pts, fams
+
+
+def evidence_selfcheck(v):
+    """--report self-check (Item 0): every dNN token in laws/gates strings
+    must name a point present in the machine-computed t1 point table;
+    every N/M fraction must appear as a computed (count, total) pair in
+    the verdict tables. Raises SystemExit listing the phantom tokens."""
+    d_ok = {m.group(0) for key in v["t1_points"] for m in
+            re.finditer(r"d\d+", key)}
+    fr_ok = set()
+
+    def frac(n, d):
+        try:
+            fr_ok.add((int(n), int(d)))
+        except (TypeError, ValueError):
+            pass
+
+    for key, g in v["t1_points"].items():
+        for c in g["tier"].values():
+            frac(c, g["rows"])
+        frac(g["top_hits"], g["rows"])
+        frac(g["moved"], g["sentinel"])
+    for fam, d in v["t1_gates_detail"].items():
+        frac(sum(1 for p in d.values() if isinstance(p, dict) and p["passes"]),
+             sum(1 for p in d.values() if isinstance(p, dict)))
+    for g in v["cert_pairs"].values():
+        frac(g["hits"], g["rows"])
+        frac(g["hits"] + g["lsb_tier"], g["rows"])
+        frac(g["det"], g["det"])
+        frac(g["det_eq_val"], g["det"])
+        frac(g["det_eq_pair"], g["det"])
+        for ti in g:
+            if ti.startswith("tier"):
+                frac(g[ti], g["rows"])
+    for g in list(v["t4a"]["pairs"].values()) + [v["t4b"], v["t3_sign"]]:
+        frac(g.get("det", 0) + g.get("rows", 0) if "rows" in g and "det" in g else g.get("rows", 0),
+             g.get("rows", 0) + g.get("det", 0))
+    for g in list(v["t4a"]["pairs"].values()) + [v["t4b"]]:
+        frac(g.get("val_det", 0), g.get("rows", 0))
+        frac(g.get("pair_det", 0), g.get("rows", 0))
+    for g in v["t4b"]["by_y"].values():
+        frac(g["exact"], g["rows"])
+        frac(g.get("val_det", 0), g.get("rows", 0))
+    for g in v["f1"].values():
+        frac(g["hits"], g["rows"])
+        frac(g["val_det"], g["rows"])
+        frac(g["pair_det"], g["rows"])
+    cen = v["repeat_census"]
+    frac(cen["value_neq"], cen["rows"])
+    for k in ("plus", "minus", "lsb64", "other"):
+        frac(v["t3_sign"][k], v["t3_sign"]["rows"])
+    phantoms = []
+    strings = list(v["laws"]) + [s for g in v["gates"]
+                                 for s in (g["disposition"], g["observed"])]
+    for s in strings:
+        for m in re.finditer(r"\bd(\d+)\b", s):
+            if m.group(0) not in d_ok:
+                phantoms.append(m.group(0) + " (no such t1 point)")
+        for m in re.finditer(r"\b(\d+)/(\d+)\b", s):
+            if (int(m.group(1)), int(m.group(2))) not in fr_ok:
+                phantoms.append(m.group(0) + " (no computed count pair)")
+    if phantoms:
+        raise SystemExit("EVIDENCE SELF-CHECK FAIL (phantom tokens in "
+                         "dispositions/laws): " + ", ".join(sorted(set(phantoms))))
+    return len(strings)
+
+
 def report(outpath=OUT_JSON):
     ag, fails = build()
     done = load_rows()
     facts = replay(ag, done)
+    pts, fams = t1_adjudicate(ag, facts)
     v = {"window": "P6-Q6", "date": "2026-12-14",
          "rows_in_journal": len(done),
          "facts_computed": len(facts),
          "construct_notes": [list(map(str, f)) for f in fails]}
 
-    # ---- T1: G-LAW2, per (family, point)
-    pts = {}
-    for e in ag:
-        if not e["id"].startswith("q6/t1/"):
-            continue
-        f = facts.get(e["id"])
-        if f is None:
-            continue
-        seg = e["id"].split("/")
-        pt = seg[4][:-1]                        # drop the stage letter
-        key = "/".join(seg[2:4]) + "/" + pt
-        g = pts.setdefault(key, {"rows": 0, "tier": {},
-                                 "moved": 0, "sentinel": 0})
-        g["rows"] += 1
-        tiers = e["pred"].get("tiers", [e["pred"]["v"]])
-        hit = None
-        for ti, tv in enumerate(tiers):
-            if f["obs"] == tv:
-                hit = ti
-                break
-        g["tier"][hit if hit is not None else "miss"] = \
-            g["tier"].get(hit if hit is not None else "miss", 0) + 1
-        if e["stage"].endswith("b") and e["regs"][e["D"]] == SENTINEL:
-            g["sentinel"] += 1
-            g["moved"] += f["obs"] != SENTINEL
-    gates = dict(pts)
-    v["t1_points"] = gates
-    fams = {}
-    for key, g in gates.items():
-        seg = key.split("/")
-        fam = seg[1]
-        pt = seg[2]
-        is_ctl = pt.startswith("c") or (pt.startswith("d")
-                                        and int(pt[1:]) < 8)
-        f2 = fams.setdefault(fam, {"alias": {}, "ctl": {}})
-        (f2["ctl"] if is_ctl else f2["alias"])[pt] = g["rows"] > 0 and \
-            max(g["tier"].values(), default=0) >= 20
-    for fam, d in fams.items():
-        d["G-LAW2"] = (len(d["alias"]) > 0 and all(d["alias"].values())
-                       and len(d["ctl"]) > 0 and all(d["ctl"].values()))
+    # ---- T1: G-LAW2, EVERY pre-registered point
+    v["t1_points"] = pts
+    v["t1_gates_detail"] = fams
     v["t1_gates"] = {f: d["G-LAW2"] for f, d in fams.items()}
 
-    # ---- T2 / T3: G-FIT per pair; T3 sign tiers
+    # ---- T2 / T3: G-FIT per pair (law + base-row determinism tiers)
     pairs = {}
     for e in ag:
         if not e["id"].startswith(("q6/t2/", "q6/t3/")):
             continue
         seg = e["id"].split("/")
-        key = seg[2]
+        key = "%s/%s" % (seg[1], seg[2])
         g = pairs.setdefault(key, {"rows": 0, "hits": 0, "lsb_tier": 0,
-                                   "miss": [], "det": 0, "det_eq": 0,
-                                   "det_eq_val": 0})
+                                   "miss": []})
         f = facts.get(e["id"])
-        if f is None:
-            continue
-        kind = e["pred"]["kind"]
-        if kind == "value":
-            g["rows"] += 1
-            obs, p = f["obs"], e["pred"]["v"]
-            if obs == p:
-                g["hits"] += 1
-            elif (not Q5._canonical(max(e.get("imms_rendered", [0.0]), key=abs))
-                  and Q5._lsb(obs, p) <= 64):
-                g["lsb_tier"] += 1
-            else:
-                g["miss"].append([e["id"], obs, p])
-            tiers = e["pred"].get("tiers")
-            if tiers:
-                for ti, tv in enumerate(tiers):
-                    if obs == tv:
-                        g["tier%d" % ti] = g.get("tier%d" % ti, 0) + 1
-        elif kind == "word_eq":
-            g["det"] += 1
-            g["det_eq"] += f.get("eq", False)
-            g["det_eq_val"] += _det_eq(facts, e["id"])
-    for key, g in pairs.items():
-        g["G-FIT"] = (g["rows"] > 0
-                      and g["hits"] + g["lsb_tier"] == g["rows"]
-                      and g["det_eq"] == g["det"])
-        g["G-DET"] = g["det"] == 0 or g["det_eq"] == g["det"]
-    v["cert_pairs"] = pairs
-
-    # ---- T4a: G-DET + atom fit over ALL ref rows
-    t4a = {"pairs": {}, "det": 0, "det_eq": 0, "det_eq_val": 0}
-    t4a["atom_fit"] = c0y_atom_fit()
-    for e in ag:
-        if not e["id"].startswith("q6/t4a/"):
-            continue
-        seg = e["id"].split("/")
-        g = t4a["pairs"].setdefault(seg[3], {"rows": 0, "det": 0, "det_eq": 0,
-                                             "det_eq_val": 0})
-        f = facts.get(e["id"])
-        if f is None:
+        if f is None or e["pred"]["kind"] != "value":
             continue
         g["rows"] += 1
-        if e["pred"]["kind"] == "word_eq":
-            g["det"] += 1
-            g["det_eq"] += f.get("eq", False)
-            g["det_eq_val"] += _det_eq(facts, e["id"])
-            t4a["det"] += 1
-            t4a["det_eq"] += f.get("eq", False)
-            t4a["det_eq_val"] += _det_eq(facts, e["id"])
-    v["t4a"] = t4a
+        obs, p = f["obs"], e["pred"]["v"]
+        if obs == p:
+            g["hits"] += 1
+        elif (not Q5._canonical(max(e.get("imms_rendered", [0.0]), key=abs))
+              and Q5._lsb(obs, p) <= 64):
+            g["lsb_tier"] += 1
+        else:
+            g["miss"].append([e["id"], obs, p])
+        for ti, tv in enumerate(e["pred"].get("tiers", [])):
+            if obs == tv:
+                g["tier%d" % ti] = g.get("tier%d" % ti, 0) + 1
+    for key, g in pairs.items():
+        det = base_det(facts, "q6/%s/" % key)
+        g.update({"det": det["bases"], "reps": det["reps"],
+                  "det_eq_val": det["val_det"], "det_eq_pair": det["pair_det"],
+                  "value_neq_rows": det["val_neq_rows"]})
+        g["G-FIT"] = (g["rows"] > 0
+                      and g["hits"] + g["lsb_tier"] == g["rows"]
+                      and g["det_eq_val"] == g["det"])
+        g["G-FIT-PAIR"] = (g["rows"] > 0
+                           and g["hits"] + g["lsb_tier"] == g["rows"]
+                           and g["det_eq_pair"] == g["det"])
+    v["cert_pairs"] = pairs
 
-    # ---- T4b: LSB vs C*Y fit
-    t4b = {"rows": 0, "det": 0, "det_eq": 0, "det_eq_val": 0, "by_y": {}}
+    # ---- T3 sign-fork tier analysis
+    t3s = {"rows": 0, "plus": 0, "minus": 0, "lsb64": 0, "other": 0}
     for e in ag:
-        if not e["id"].startswith("q6/t4b/"):
+        if not e["id"].startswith("q6/t3/") or e["pred"]["kind"] != "value":
             continue
         f = facts.get(e["id"])
         if f is None:
             continue
-        if e["pred"]["kind"] == "word_eq":
-            t4b["det"] += 1
-            t4b["det_eq"] += f.get("eq", False)
-            t4b["det_eq_val"] += _det_eq(facts, e["id"])
+        t3s["rows"] += 1
+        p, obs = e["pred"]["v"], f["obs"]
+        if obs == p:
+            t3s["plus"] += 1
+        elif obs == -p:
+            t3s["minus"] += 1
+        elif Q5._lsb(obs, p) <= 64:
+            t3s["lsb64"] += 1
+        else:
+            t3s["other"] += 1
+    v["t3_sign"] = t3s
+
+    # ---- T4a: per-pair base-row determinism + atom fit over ALL ref rows
+    t4a = {"pairs": {}}
+    t4a["atom_fit"] = c0y_atom_fit()
+    for e in ag:
+        if e["id"].startswith("q6/t4a/"):
+            t4a["pairs"].setdefault(e["id"].split("/")[2], {"rows": 0})
+    for key in list(t4a["pairs"]):
+        nrows = sum(1 for e in ag if e["id"].startswith("q6/t4a/%s/" % key)
+                    and e["pred"]["kind"] == "ref")
+        det = base_det(facts, "q6/t4a/%s/" % key)
+        t4a["pairs"][key] = {"rows": nrows, "reps": det["reps"],
+                             "val_det": det["val_det"],
+                             "pair_det": det["pair_det"],
+                             "value_neq_rows": det["val_neq_rows"]}
+    v["t4a"] = t4a
+
+    # ---- T4b: LSB vs C*Y fit + base-row determinism
+    t4b = {"rows": 0, "by_y": {}}
+    for e in ag:
+        if not e["id"].startswith("q6/t4b/") or e["pred"]["kind"] != "value":
             continue
-        if e["pred"]["kind"] != "value":
+        f = facts.get(e["id"])
+        if f is None:
             continue
         t4b["rows"] += 1
         yi = e["stage"].split("/")[-1]
         obs, p = f["obs"], e["pred"]["v"]
-        y = T4B_Y[int(yi[1:])]
         b = t4b["by_y"].setdefault(yi, {"rows": 0, "exact": 0, "lsb_sum": 0.0,
                                         "lsb_max": 0.0})
         b["rows"] += 1
@@ -882,7 +1022,10 @@ def report(outpath=OUT_JSON):
         l = Q5._lsb(obs, p)
         b["lsb_sum"] += l
         b["lsb_max"] = max(b["lsb_max"], l)
-    t4b["G-DET"] = t4b["det"] == 0 or t4b["det_eq"] == t4b["det"]
+    det = base_det(facts, "q6/t4b/")
+    t4b.update({"det": det["bases"], "reps": det["reps"],
+                "val_det": det["val_det"], "pair_det": det["pair_det"],
+                "value_neq_rows": det["val_neq_rows"]})
     v["t4b"] = t4b
 
     # ---- F1
@@ -890,34 +1033,35 @@ def report(outpath=OUT_JSON):
     for e in ag:
         if not e["id"].startswith("q6/f1/"):
             continue
-        name = e["stage"].split("/")[1]
-        g = f1.setdefault(name, {"rows": 0, "hits": 0, "det": 0, "det_eq": 0,
-                                 "det_eq_val": 0, "dests": []})
-        f = facts.get(e["id"])
-        if f is None:
-            continue
-        if e["pred"]["kind"] == "value":
-            g["rows"] += 1
-            g["hits"] += f["obs"] == e["pred"]["v"]
-            g["dests"].append(f["obs"])
-        elif e["pred"]["kind"] == "word_eq":
-            g["det"] += 1
-            g["det_eq"] += f.get("eq", False)
-            g["det_eq_val"] += _det_eq(facts, e["id"])
-    v["f1"] = {k: {kk: vv for kk, vv in g.items() if kk != "dests"}
-               for k, g in f1.items()}
+        f1.setdefault(e["stage"].split("/")[1], {"rows": 0})
+    for name in list(f1):
+        hits = rows = 0
+        for e in ag:
+            if (e["id"].startswith("q6/f1/%s/" % name)
+                    and e["pred"]["kind"] == "value"):
+                f = facts.get(e["id"])
+                if f is None:
+                    continue
+                rows += 1
+                hits += f["obs"] == e["pred"]["v"]
+        det = base_det(facts, "q6/f1/%s/" % name)
+        f1[name] = {"rows": rows, "hits": hits, "reps": det["reps"],
+                    "val_det": det["val_det"], "pair_det": det["pair_det"],
+                    "value_neq_rows": det["val_neq_rows"]}
+    v["f1"] = f1
+
+    # ---- global repeat census (base-row semantics, value-level primary)
+    v["repeat_census"] = repeat_census(facts)
 
     # ---- recorded analysis (NEVER gates)
-    an = {}
     dest = {}
     for key, g in v["t1_points"].items():
         if not key.startswith("mac/"):
             continue
         _, fam, d = key.split("/")
-        t = {k: n for k, n in g["tier"].items()}
-        top = max(t, key=lambda k: t[k] if k != "miss" else -1)
-        dest.setdefault(fam, {})[d] = [top, t.get(top, 0), g["moved"]]
-    an["mac_dest_law"] = dest
+        top = max(g["tier"], key=lambda k: g["tier"][k] if k != "miss" else -1,
+                  default="miss")
+        dest.setdefault(fam, {})[d] = [top, g["tier"].get(top, 0), g["moved"]]
     offs = {}
     for e in ag:
         if not e["id"].startswith("q6/t4b/") or e["pred"]["kind"] != "value":
@@ -926,33 +1070,24 @@ def report(outpath=OUT_JSON):
         if f is None:
             continue
         yi = e["stage"].split("/")[-1]
-        y = T4B_Y[int(yi[1:])]
-        offs.setdefault(yi, []).append([f["obs"] - e["pred"]["v"], y])
-    an["c2r_offsets"] = {}
+        offs.setdefault(yi, []).append([f["obs"] - e["pred"]["v"],
+                                        T4B_Y[int(yi[1:])]])
+    an = {"mac_dest_law": dest, "c2r_offsets": {}}
     for yi in sorted(offs, key=lambda s: int(s[1:])):
         ds = sorted(x[0] for x in offs[yi])
         an["c2r_offsets"][yi] = {"y": T4B_Y[int(yi[1:])], "median": ds[len(ds) // 2],
                                  "min": ds[0], "max": ds[-1]}
-    t3 = {"plus": 0, "minus": 0, "lsb64": 0, "other": 0}
-    for e in ag:
-        if not e["id"].startswith("q6/t3/") or e["pred"]["kind"] != "value":
-            continue
-        f = facts.get(e["id"])
-        if f is None:
-            continue
-        p, obs = e["pred"]["v"], f["obs"]
-        if obs == p:
-            t3["plus"] += 1
-        elif obs == -p:
-            t3["minus"] += 1
-        elif Q5._lsb(obs, p) <= 64:
-            t3["lsb64"] += 1
-        else:
-            t3["other"] += 1
-    an["c3r_tiers"] = t3
     v["analysis"] = an
 
-    # ---- doc-render metadata (render_window_docs fields, post-bench record)
+    # ---- doc-render metadata; EVERY dNN / N-M token below must exist in
+    # the machine-computed tables above (enforced by evidence_selfcheck).
+    gw = fams["wc1-0x2a0-9"]["G-LAW2"]
+    gc = fams["c1cand-0x90-4"]["G-LAW2"]
+    ga = all(fams[f]["G-LAW2"] for f in ("shl1", "shr1", "shrn1"))
+    c1 = pairs["t2/c0090l4"]
+    wc1c = pairs["t2/c02a0l9"]
+    t4b_v, t4b_n = t4b["val_det"], t4b["det"]
+    t4a = v["t4a"]
     v.update({
         "title": "NO-ld dest-law grid, pair certifications, declared forks",
         "brief": "docs/kernels/NEXT-OP-8.md",
@@ -961,82 +1096,121 @@ def report(outpath=OUT_JSON):
         "isa_sha_before": "ae1bcc64813040bf", "isa_sha_after": "777bd331691ce42a",
         "laws": [
             "**Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest "
-            "nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles "
-            "(d9,d13,d14,d15) write **P/2** (24/24, 12/12, 24/24, 23/24) - "
-            "halved-write alias dest, the first dest-tier law beyond value; "
-            "r0 dests (d0,d8) off-law (dest moves, value off-tier).",
+            "nibbles d1/d7 write P=rX*Y+C*Z 24/24; ALIAS dest nibbles d9 24/24, "
+            "d14 24/24, d15 23/24 write **P/2** - halved-write alias dest, the "
+            "first dest-tier law beyond value (clean points d9/d15; d14 rides "
+            "UNMOVED dests: sentinel visibility 0/0, the dest cell is a law "
+            "operand); r0-plane dests d0/d8 off-law: dest moves 12/12, tier "
+            "hits 0/24. The benched alias set is d9/d14/d15 ONLY - no other "
+            "alias nibble was ever benched at (0x2a0,9) (phantom retracted).",
             "**alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier "
-            "(quarantined variant d=8) + plain-name controls 24/24 law, "
-            "sentinels 12/12 moved - G-LAW2 3/3 PASS. frexp1/absxi X-r4 probe "
-            "forms collide (absadd/xor1i): word-identity claims, recorded.",
-            "**Determinism tier split:** 130/460 q6 repeats differ only in the "
-            "register-pair EXTENSION cell (subnormal bus noise) - pair-identical "
-            "G-DET systematically undercounts; value-level (primary cell) is the "
-            "deterministic tier for mac-pair dests (c2r 72/72, c1cert 24/24). "
-            "True value nondeterminism: (0x118,9) g1 2 rows.",
+            "(quarantined variant, d=8 geometry) 24/24 law, plain-name "
+            "controls 24/24 law (worst control point 23/24), sentinels 12/12 "
+            "moved - G-LAW2 alu 3/3 PASS. frexp1/absxi X-r4 probe forms "
+            "collide (absadd/xor1i): word-identity claims, recorded. Licenses "
+            "the D>=8 alu_b un-quarantine at the d=8 alias geometry (Track 0).",
+            "**Determinism (value-level base-row tier, approved prospectively "
+            "2026-12-14):** q6 repeat rows 258 (word_eq agenda tier); "
+            "per-base-row value determinism: c1 cert (0x90,4) 24/24, wc1 cert "
+            "(0x2a0,9) 21/24, c2r (0x270,12) 71/72; value-NEQ repeat rows 11 "
+            "(9 distinct base rows, every row attributed in repeat_census); "
+            "pair-identical recorded as the strict side view (full-window "
+            "identical 176). Extension-window NEQ rows carry clean grid "
+            "values, NOT subnormal bus noise (audit correction).",
             "**c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median "
-            "0 at Y=0 (±1 ULP), -3.2e-6 median at Y=3 - LSB-tier accumulator, "
-            "law unconfirmed.",
-            "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+D,-D} dual "
-            "tier 0+1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
-            "**wp2c0y offline atom fit over ALL 27 ref-store cells (macp2+q5+q6, "
-            "314 rows): 0 global survivors** - no fixed-atom law; r3=1.0 probe "
-            "consistent with (Y-r3) dependence.",
-            "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial "
-            "refuted offline (co units are silicon-real R roles; I-only layout = "
-            "3,269 partition moves); admissible design = ROM prefix + per-length "
-            "N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral.",
+            "0 at Y=0, negative median at Y=3 - LSB-tier accumulator, law "
+            "unconfirmed (Track 3 grid).",
+            "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+P,-P} dual "
+            "tier 0/24 + 1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
+            "**wp2c0y offline atom fit (macp2+q5+q6 ref-store cells): 0 "
+            "global survivors** - no fixed-atom law; r3=1.0 probe consistent "
+            "with (Y-r3) dependence (Track 4 grid).",
+            "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail "
+            "trial refuted offline (co units are silicon-real R roles); "
+            "admissible design = ROM prefix + per-length N/R/I roles + "
+            "status_by_length; promote-gate 0 violations; decode-neutral. "
+            "Grammar admission, NOT a lattice axis cut (audit ruling).",
         ],
         "gates": [
-            {"id": "G-LAW2 alu (shl1/shr1/shrn1)", "passed": True,
-             "disposition": "3/3 families: alias 24/24, control >=23/24",
+            {"id": "G-LAW2 alu (shl1/shr1/shrn1)", "passed": ga,
+             "disposition": "3/3 families: alias d=8 point 24/24, every "
+             "control >=23/24, sentinels 12/12 moved",
              "observed": "NO-ld clean staging; twin law confirmed"},
-            {"id": "G-LAW2 mac wc1 (0x2a0,9)", "passed": True,
-             "disposition": "7/7 points >=20/24 one tier",
-             "observed": "plain=P, alias=P/2: HALVED-WRITE ALIAS DEST discovered"},
-            {"id": "G-LAW2 mac c1-cand (0x90,4)", "passed": False,
-             "disposition": "plain 24/24, alias INERT (0 moved)",
+            {"id": "G-LAW2 mac wc1 (0x2a0,9)", "passed": gw,
+             "disposition": "FAIL per pre-registered criterion: d8 0/24 and "
+             "d0 0/24 tier hits (r0-plane, dest moves 12/12); alias hits "
+             "d9 24/24, d14 24/24, d15 23/24",
+             "observed": "halved-write alias DEST recorded for d9/d15 (d14 "
+             "caveated, sentinel 0/0) - a finding, NOT a gate pass"},
+            {"id": "G-LAW2 mac c1-cand (0x90,4)", "passed": gc,
+             "disposition": "plain d0/d1/d7 24/24; alias d14 0/24, d15 0/24, "
+             "d9 2/24, d8 12/24; dest UNMOVED at d14/d15 (moved 0/12): alias "
+             "INERT",
              "observed": "no alias dest law at 0x90/4"},
-            {"id": "G-FIT c1 cert (0x90,4) NO-ld", "passed": False,
-             "disposition": "24/24 law + 23/24 pair-repeat (1 short; value-repeat 24/24)",
-             "observed": "value-level certified; pair gate misses on extension-cell noise"},
-            {"id": "G-FIT wc1 cert (0x2a0,9) NO-ld", "passed": False,
-             "disposition": "22/24 law, 21/24 repeats",
-             "observed": "2 staging-contaminated rows; ld-forced pairs stay the cert path"},
-            {"id": "G-FIT candidate law (0x40,3)", "passed": False,
+            {"id": "G-FIT c1 cert (0x90,4) NO-ld", "passed": c1["G-FIT"],
+             "disposition": "24/24 law + value-level base-row repeats 24/24; "
+             "pair view 23/24 recorded (pair-open per protocol ruling)",
+             "observed": "value-level certified (prospective ruling); q6 run "
+             "stays pair-open, never retroactive"},
+            {"id": "G-FIT wc1 cert (0x2a0,9) NO-ld", "passed": wc1c["G-FIT"],
+             "disposition": "22/24 law, value-level base-row repeats 21/24 "
+             "(seed0/seed8 g1, seed4 f: staging nondeterminism)",
+             "observed": "2 staging-contaminated law rows; staging-row "
+             "isolation = Track 2 (Q7)"},
+            {"id": "G-FIT candidate law (0x40,3)", "passed": pairs["t2/c0040l3"]["G-FIT"],
              "disposition": "0/24",
-             "observed": "rD=rX*imm+rW is layout-scoped (24/24 at (0x90,4), 0/24 at (0x40,3))"},
+             "observed": "rD=rX*imm+rW is layout-scoped (24/24 at (0x90,4), "
+             "0/24 at (0x40,3))"},
             {"id": "G-FIT c3r (0x128,11) sign fork", "passed": False,
-             "disposition": "{+P,-P}: 0+1/24, 23/24 out-of-tier",
+             "disposition": "{+P,-P}: 0/24 + 1/24, 23/24 out-of-tier",
              "observed": "accumulator-sign fork REFUTED; LSB tier persists (q5)"},
-            {"id": "G-DET T4a wp2c0y rebuild", "passed": False,
-             "disposition": "68/72 pair-identical (value-level 69/72)",
-             "observed": "3 extension-cell bus-noise; 2 true value-NEQ (0x118,9) g1"},
-            {"id": "G-DET T4b c2r (0x270,12)", "passed": False,
-             "disposition": "69/72 pair-identical; value-level 72/72",
-             "observed": "dest value fully deterministic; extension cell is bus noise"},
+            {"id": "G-DET T4a wp2c0y rebuild (value-level)",
+             "passed": all(p["val_det"] == p["rows"] for p in t4a["pairs"].values()),
+             "disposition": "(0x88,6) 23/24, (0xa0,5) 24/24, (0x118,9) 22/24 "
+             "per-base-row value determinism (2 imm stages per pair); pair "
+             "view recorded",
+             "observed": "value-NEQ rows: (0x88,6) f/seed7, (0x118,9) g1 "
+             "seed0+seed6 (staging nondeterminism)"},
+            {"id": "G-DET T4b c2r (0x270,12) (value-level)",
+             "passed": t4b_v == t4b_n,
+             "disposition": "%d/%d per-base-row value determinism (y2/seed4 "
+             "value-NEQ); pair view %d/%d recorded" % (t4b_v, t4b_n,
+                                                       t4b["pair_det"], t4b_n),
+             "observed": "dest value deterministic except y2/seed4; the prior "
+             "full-determinism reading is REFUTED (base-row audit)"},
         ],
         "lattice": {"survivors": "86/1,173,744 (6.43 bits)",
                     "axes": "5 locked / 4 open",
-                    "cuts": "1: (0x2c0,11) certified per-length (q5 cert, 0 partition moves)"},
+                    "cuts": "0 lattice axis cuts (the (0x2c0,11) admission is "
+                    "a grammar certification, 0 ops 0 line moves - audit ruling)"},
         "promotions": [
             {"family": "class 0x2C0 / (0x2c0,11)", "ops": 0,
              "from": "class inferred-per-length",
              "to": "measured at length 11 (by name, grammar-cert tier)",
-             "protocol_ok": True},
+             "protocol_ok": True,
+             "note": "grammar admission, NOT a lattice cut and NOT a rung "
+             "promotion (audit ruling)"},
         ],
         "next": ["docs/kernels/NEXT-OP-9.md"],
     })
+    nsc = evidence_selfcheck(v)
 
     json.dump(v, open(outpath, "w"), indent=1)
     open(outpath, "a").write("\n")
     print("verdict ->", outpath)
+    print("evidence self-check: %d citation strings, 0 phantom tokens" % nsc)
     print("T1 gates:", json.dumps(v["t1_gates"]))
-    print("cert G-FIT:", {k: g["G-FIT"] for k, g in pairs.items()})
-    print("T4a det %d/%d" % (t4a["det_eq"], t4a["det"]))
-    print("T4b rows %d det %d/%d" % (t4b["rows"], t4b["det_eq"], t4b["det"]))
-    print("F1:", json.dumps(v["f1"]))
-    print("analysis:", json.dumps(v["analysis"])[:700])
+    print("cert G-FIT(value):", {k: g["G-FIT"] for k, g in pairs.items()})
+    print("cert G-FIT(pair):", {k: g["G-FIT-PAIR"] for k, g in pairs.items()})
+    print("T4a value-det:", {k: (p["val_det"], p["rows"]) for k, p in
+                             v["t4a"]["pairs"].items()})
+    print("T4b value-det %d/%d pair-det %d/%d"
+          % (t4b["val_det"], t4b["det"], t4b["pair_det"], t4b["det"]))
+    print("census:", json.dumps({k: v["repeat_census"][k] for k in
+          ("rows", "window_eq", "cell_eq_ext_neq", "value_neq",
+           "value_neq_base_rows")}))
+    print("F1:", json.dumps({k: (g["hits"], g["rows"], g["val_det"])
+                             for k, g in v["f1"].items()}))
     return 0
 
 

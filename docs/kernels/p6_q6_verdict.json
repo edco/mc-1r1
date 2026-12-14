@@ -31,8 +31,11 @@
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shl1/c9": {
    "rows": 24,
@@ -40,56 +43,77 @@
     "miss": 1,
     "0": 23
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 23,
+   "passes": true
   },
   "alu/shl1/c15": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shr1/p8": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shr1/c9": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shr1/c15": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shrn1/p8": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shrn1/c9": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "alu/shrn1/c15": {
    "rows": 24,
@@ -97,56 +121,77 @@
     "0": 23,
     "miss": 1
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 23,
+   "passes": true
   },
   "mac/wc1-0x2a0-9/d0": {
    "rows": 24,
    "tier": {
     "miss": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 0,
+   "passes": false
   },
   "mac/wc1-0x2a0-9/d1": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/wc1-0x2a0-9/d7": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/wc1-0x2a0-9/d8": {
    "rows": 24,
    "tier": {
     "miss": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 0,
+   "passes": false
   },
   "mac/wc1-0x2a0-9/d9": {
    "rows": 24,
    "tier": {
     "1": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/wc1-0x2a0-9/d14": {
    "rows": 24,
    "tier": {
     "1": 24
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 0
+   "sentinel": 0,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/wc1-0x2a0-9/d15": {
    "rows": 24,
@@ -154,32 +199,44 @@
     "1": 23,
     "miss": 1
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 23,
+   "passes": true
   },
   "mac/c1cand-0x90-4/d0": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 0
+   "sentinel": 0,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/c1cand-0x90-4/d1": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 0
+   "sentinel": 0,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/c1cand-0x90-4/d7": {
    "rows": 24,
    "tier": {
     "0": 24
    },
+   "benched": 24,
    "moved": 12,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 24,
+   "passes": true
   },
   "mac/c1cand-0x90-4/d8": {
    "rows": 24,
@@ -187,8 +244,11 @@
     "0": 12,
     "miss": 12
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 0
+   "sentinel": 0,
+   "top_hits": 12,
+   "passes": false
   },
   "mac/c1cand-0x90-4/d9": {
    "rows": 24,
@@ -197,35 +257,199 @@
     "1": 2,
     "0": 1
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 0
+   "sentinel": 0,
+   "top_hits": 2,
+   "passes": false
   },
   "mac/c1cand-0x90-4/d14": {
    "rows": 24,
    "tier": {
     "miss": 24
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 0,
+   "passes": false
   },
   "mac/c1cand-0x90-4/d15": {
    "rows": 24,
    "tier": {
     "miss": 24
    },
+   "benched": 24,
    "moved": 0,
-   "sentinel": 12
+   "sentinel": 12,
+   "top_hits": 0,
+   "passes": false
+  }
+ },
+ "t1_gates_detail": {
+  "shl1": {
+   "p8": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "c9": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 23,
+    "rows": 24
+   },
+   "c15": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "G-LAW2": true
+  },
+  "shr1": {
+   "p8": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "c9": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "c15": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "G-LAW2": true
+  },
+  "shrn1": {
+   "p8": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "c9": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "c15": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 23,
+    "rows": 24
+   },
+   "G-LAW2": true
+  },
+  "wc1-0x2a0-9": {
+   "d0": {
+    "role": "ctl",
+    "passes": false,
+    "top_hits": 0,
+    "rows": 24
+   },
+   "d1": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d7": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d8": {
+    "role": "alias",
+    "passes": false,
+    "top_hits": 0,
+    "rows": 24
+   },
+   "d9": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d14": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d15": {
+    "role": "alias",
+    "passes": true,
+    "top_hits": 23,
+    "rows": 24
+   },
+   "G-LAW2": false
+  },
+  "c1cand-0x90-4": {
+   "d0": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d1": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d7": {
+    "role": "ctl",
+    "passes": true,
+    "top_hits": 24,
+    "rows": 24
+   },
+   "d8": {
+    "role": "alias",
+    "passes": false,
+    "top_hits": 12,
+    "rows": 24
+   },
+   "d9": {
+    "role": "alias",
+    "passes": false,
+    "top_hits": 2,
+    "rows": 24
+   },
+   "d14": {
+    "role": "alias",
+    "passes": false,
+    "top_hits": 0,
+    "rows": 24
+   },
+   "d15": {
+    "role": "alias",
+    "passes": false,
+    "top_hits": 0,
+    "rows": 24
+   },
+   "G-LAW2": false
   }
  },
  "t1_gates": {
   "shl1": true,
   "shr1": true,
   "shrn1": true,
-  "wc1-0x2a0-9": true,
+  "wc1-0x2a0-9": false,
   "c1cand-0x90-4": false
  },
  "cert_pairs": {
-  "c02a0l9": {
+  "t2/c02a0l9": {
    "rows": 24,
    "hits": 22,
    "lsb_tier": 0,
@@ -242,23 +466,48 @@
     ]
    ],
    "det": 24,
-   "det_eq": 21,
+   "reps": 48,
    "det_eq_val": 21,
+   "det_eq_pair": 20,
+   "value_neq_rows": [
+    [
+     "q6/t2/c02a0l9/f/seed4",
+     0.25,
+     -3.6875
+    ],
+    [
+     "q6/t2/c02a0l9/f/seed4",
+     0.25,
+     -3.6875
+    ],
+    [
+     "q6/t2/c02a0l9/g1/seed0",
+     -2.0,
+     1.5
+    ],
+    [
+     "q6/t2/c02a0l9/g1/seed8",
+     1.5,
+     -3.5
+    ]
+   ],
    "G-FIT": false,
-   "G-DET": false
+   "G-FIT-PAIR": false
   },
-  "c0090l4": {
+  "t2/c0090l4": {
    "rows": 24,
    "hits": 24,
    "lsb_tier": 0,
    "miss": [],
    "det": 24,
-   "det_eq": 23,
+   "reps": 48,
    "det_eq_val": 24,
-   "G-FIT": false,
-   "G-DET": false
+   "det_eq_pair": 23,
+   "value_neq_rows": [],
+   "G-FIT": true,
+   "G-FIT-PAIR": false
   },
-  "c0040l3": {
+  "t2/c0040l3": {
    "rows": 24,
    "hits": 0,
    "lsb_tier": 0,
@@ -385,12 +634,14 @@
     ]
    ],
    "det": 24,
-   "det_eq": 24,
+   "reps": 48,
    "det_eq_val": 24,
+   "det_eq_pair": 23,
+   "value_neq_rows": [],
    "G-FIT": false,
-   "G-DET": true
+   "G-FIT-PAIR": false
   },
-  "c0128l11": {
+  "t3/c0128l11": {
    "rows": 24,
    "hits": 0,
    "lsb_tier": 0,
@@ -516,32 +767,70 @@
      -1.0860595703125
     ]
    ],
-   "det": 24,
-   "det_eq": 23,
-   "det_eq_val": 23,
    "tier1": 1,
+   "det": 24,
+   "reps": 48,
+   "det_eq_val": 23,
+   "det_eq_pair": 23,
+   "value_neq_rows": [
+    [
+     "q6/t3/c0128l11/g1/seed2",
+     0.5,
+     0.25
+    ]
+   ],
    "G-FIT": false,
-   "G-DET": false
+   "G-FIT-PAIR": false
   }
+ },
+ "t3_sign": {
+  "rows": 24,
+  "plus": 0,
+  "minus": 1,
+  "lsb64": 0,
+  "other": 23
  },
  "t4a": {
   "pairs": {
-   "g1": {
-    "rows": 72,
-    "det": 36,
-    "det_eq": 33,
-    "det_eq_val": 34
+   "c0088l6": {
+    "rows": 24,
+    "reps": 24,
+    "val_det": 23,
+    "pair_det": 22,
+    "value_neq_rows": [
+     [
+      "q6/t4a/c0088l6/f/seed7",
+      0.390625,
+      0.234619140625
+     ]
+    ]
    },
-   "f": {
-    "rows": 72,
-    "det": 36,
-    "det_eq": 35,
-    "det_eq_val": 35
+   "c00a0l5": {
+    "rows": 24,
+    "reps": 24,
+    "val_det": 24,
+    "pair_det": 24,
+    "value_neq_rows": []
+   },
+   "c0118l9": {
+    "rows": 24,
+    "reps": 24,
+    "val_det": 22,
+    "pair_det": 22,
+    "value_neq_rows": [
+     [
+      "q6/t4a/c0118l9/g1/seed0",
+      0.75,
+      -1.0
+     ],
+     [
+      "q6/t4a/c0118l9/g1/seed6",
+      0.75,
+      1.125
+     ]
+    ]
    }
   },
-  "det": 72,
-  "det_eq": 68,
-  "det_eq_val": 69,
   "atom_fit": {
    "rows_fit": 27,
    "global_survivors": 0,
@@ -550,9 +839,6 @@
  },
  "t4b": {
   "rows": 72,
-  "det": 72,
-  "det_eq": 69,
-  "det_eq_val": 72,
   "by_y": {
    "y0": {
     "rows": 12,
@@ -591,30 +877,118 @@
     "lsb_max": 108.0
    }
   },
-  "G-DET": false
+  "det": 72,
+  "reps": 144,
+  "val_det": 71,
+  "pair_det": 68,
+  "value_neq_rows": [
+   [
+    "q6/t4b/c0270l12/y2/seed4",
+    -0.031293392181396484,
+    0.000335693359375
+   ]
+  ]
  },
  "f1": {
   "a_base": {
    "rows": 6,
    "hits": 5,
-   "det": 6,
-   "det_eq": 6,
-   "det_eq_val": 5
+   "reps": 12,
+   "val_det": 5,
+   "pair_det": 5,
+   "value_neq_rows": [
+    [
+     "q6/f1/a_base/seed2",
+     0.5,
+     2.140625
+    ],
+    [
+     "q6/f1/a_base/seed2",
+     0.5,
+     2.140625
+    ]
+   ]
   },
   "c_nword1": {
    "rows": 6,
    "hits": 0,
-   "det": 6,
-   "det_eq": 6,
-   "det_eq_val": 6
+   "reps": 12,
+   "val_det": 6,
+   "pair_det": 6,
+   "value_neq_rows": []
   },
   "e_coswap2": {
    "rows": 6,
    "hits": 6,
-   "det": 6,
-   "det_eq": 6,
-   "det_eq_val": 6
+   "reps": 12,
+   "val_det": 6,
+   "pair_det": 6,
+   "value_neq_rows": []
   }
+ },
+ "repeat_census": {
+  "rows": 444,
+  "window_eq": 314,
+  "cell_eq_ext_neq": 119,
+  "value_neq": 11,
+  "value_neq_base_rows": 9,
+  "value_neq_attributed": [
+   [
+    "q6/f1/a_base/seed2/rep",
+    0.5,
+    2.140625
+   ],
+   [
+    "q6/f1/a_base/seed2/rep2",
+    0.5,
+    2.140625
+   ],
+   [
+    "q6/t2/c02a0l9/f/seed4/rep",
+    0.25,
+    -3.6875
+   ],
+   [
+    "q6/t2/c02a0l9/f/seed4/rep2",
+    0.25,
+    -3.6875
+   ],
+   [
+    "q6/t2/c02a0l9/g1/seed0/rep2",
+    -2.0,
+    1.5
+   ],
+   [
+    "q6/t2/c02a0l9/g1/seed8/rep2",
+    1.5,
+    -3.5
+   ],
+   [
+    "q6/t3/c0128l11/g1/seed2/rep2",
+    0.5,
+    0.25
+   ],
+   [
+    "q6/t4a/c0088l6/f/seed7/rep2",
+    0.390625,
+    0.234619140625
+   ],
+   [
+    "q6/t4a/c0118l9/g1/seed0/rep2",
+    0.75,
+    -1.0
+   ],
+   [
+    "q6/t4a/c0118l9/g1/seed6/rep2",
+    0.75,
+    1.125
+   ],
+   [
+    "q6/t4b/c0270l12/y2/seed4/rep",
+    -0.031293392181396484,
+    0.000335693359375
+   ]
+  ]
  },
  "analysis": {
   "mac_dest_law": {
@@ -625,12 +999,12 @@
      12
     ],
     "d1": [
-     0,
+     "0",
      24,
      12
     ],
     "d7": [
-     0,
+     "0",
      24,
      12
     ],
@@ -640,44 +1014,44 @@
      12
     ],
     "d9": [
-     1,
+     "1",
      24,
      12
     ],
     "d14": [
-     1,
+     "1",
      24,
      0
     ],
     "d15": [
-     1,
+     "1",
      23,
      12
     ]
    },
    "c1cand-0x90-4": {
     "d0": [
-     0,
+     "0",
      24,
      0
     ],
     "d1": [
-     0,
+     "0",
      24,
      0
     ],
     "d7": [
-     0,
+     "0",
      24,
      12
     ],
     "d8": [
-     0,
+     "0",
      12,
      0
     ],
     "d9": [
-     1,
+     "1",
      2,
      0
     ],
@@ -730,12 +1104,6 @@
     "min": -9.5367431640625e-06,
     "max": 5.7220458984375e-06
    }
-  },
-  "c3r_tiers": {
-   "plus": 0,
-   "minus": 1,
-   "lsb64": 0,
-   "other": 23
   }
  },
  "title": "NO-ld dest-law grid, pair certifications, declared forks",
@@ -746,44 +1114,44 @@
  "isa_sha_before": "ae1bcc64813040bf",
  "isa_sha_after": "777bd331691ce42a",
  "laws": [
-  "**Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest nibbles (d1,d7) write P=rX*Y+C*Z 24/24; ALIAS dest nibbles (d9,d13,d14,d15) write **P/2** (24/24, 12/12, 24/24, 23/24) - halved-write alias dest, the first dest-tier law beyond value; r0 dests (d0,d8) off-law (dest moves, value off-tier).",
-  "**alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier (quarantined variant d=8) + plain-name controls 24/24 law, sentinels 12/12 moved - G-LAW2 3/3 PASS. frexp1/absxi X-r4 probe forms collide (absadd/xor1i): word-identity claims, recorded.",
-  "**Determinism tier split:** 130/460 q6 repeats differ only in the register-pair EXTENSION cell (subnormal bus noise) - pair-identical G-DET systematically undercounts; value-level (primary cell) is the deterministic tier for mac-pair dests (c2r 72/72, c1cert 24/24). True value nondeterminism: (0x118,9) g1 2 rows.",
-  "**c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median 0 at Y=0 (\u00b11 ULP), -3.2e-6 median at Y=3 - LSB-tier accumulator, law unconfirmed.",
-  "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+D,-D} dual tier 0+1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
-  "**wp2c0y offline atom fit over ALL 27 ref-store cells (macp2+q5+q6, 314 rows): 0 global survivors** - no fixed-atom law; r3=1.0 probe consistent with (Y-r3) dependence.",
-  "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial refuted offline (co units are silicon-real R roles; I-only layout = 3,269 partition moves); admissible design = ROM prefix + per-length N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral."
+  "**Dest-nibble law (mac wc1 @(0x2a0,9), NO-ld grid):** plain dest nibbles d1/d7 write P=rX*Y+C*Z 24/24; ALIAS dest nibbles d9 24/24, d14 24/24, d15 23/24 write **P/2** - halved-write alias dest, the first dest-tier law beyond value (clean points d9/d15; d14 rides UNMOVED dests: sentinel visibility 0/0, the dest cell is a law operand); r0-plane dests d0/d8 off-law: dest moves 12/12, tier hits 0/24. The benched alias set is d9/d14/d15 ONLY - no other alias nibble was ever benched at (0x2a0,9) (phantom retracted).",
+  "**alu_b twin law on NO-ld staging:** shl1/shr1/shrn1 alias tier (quarantined variant, d=8 geometry) 24/24 law, plain-name controls 24/24 law (worst control point 23/24), sentinels 12/12 moved - G-LAW2 alu 3/3 PASS. frexp1/absxi X-r4 probe forms collide (absadd/xor1i): word-identity claims, recorded. Licenses the D>=8 alu_b un-quarantine at the d=8 alias geometry (Track 0).",
+  "**Determinism (value-level base-row tier, approved prospectively 2026-12-14):** q6 repeat rows 258 (word_eq agenda tier); per-base-row value determinism: c1 cert (0x90,4) 24/24, wc1 cert (0x2a0,9) 21/24, c2r (0x270,12) 71/72; value-NEQ repeat rows 11 (9 distinct base rows, every row attributed in repeat_census); pair-identical recorded as the strict side view (full-window identical 176). Extension-window NEQ rows carry clean grid values, NOT subnormal bus noise (audit correction).",
+  "**c2r (0x270,12) LSB offset grows with Y** (C=1.25 fixed): median 0 at Y=0, negative median at Y=3 - LSB-tier accumulator, law unconfirmed (Track 3 grid).",
+  "**c3r (0x128,11) accumulator-sign fork REFUTED:** {+P,-P} dual tier 0/24 + 1/24, 23/24 out-of-tier; q5 LSB pattern persists.",
+  "**wp2c0y offline atom fit (macp2+q5+q6 ref-store cells): 0 global survivors** - no fixed-atom law; r3=1.0 probe consistent with (Y-r3) dependence (Track 4 grid).",
+  "**(0x2c0,11) admission committed** (reveng 96e7d00): q5 I-tail trial refuted offline (co units are silicon-real R roles); admissible design = ROM prefix + per-length N/R/I roles + status_by_length; promote-gate 0 violations; decode-neutral. Grammar admission, NOT a lattice axis cut (audit ruling)."
  ],
  "gates": [
   {
    "id": "G-LAW2 alu (shl1/shr1/shrn1)",
    "passed": true,
-   "disposition": "3/3 families: alias 24/24, control >=23/24",
+   "disposition": "3/3 families: alias d=8 point 24/24, every control >=23/24, sentinels 12/12 moved",
    "observed": "NO-ld clean staging; twin law confirmed"
   },
   {
    "id": "G-LAW2 mac wc1 (0x2a0,9)",
-   "passed": true,
-   "disposition": "7/7 points >=20/24 one tier",
-   "observed": "plain=P, alias=P/2: HALVED-WRITE ALIAS DEST discovered"
+   "passed": false,
+   "disposition": "FAIL per pre-registered criterion: d8 0/24 and d0 0/24 tier hits (r0-plane, dest moves 12/12); alias hits d9 24/24, d14 24/24, d15 23/24",
+   "observed": "halved-write alias DEST recorded for d9/d15 (d14 caveated, sentinel 0/0) - a finding, NOT a gate pass"
   },
   {
    "id": "G-LAW2 mac c1-cand (0x90,4)",
    "passed": false,
-   "disposition": "plain 24/24, alias INERT (0 moved)",
+   "disposition": "plain d0/d1/d7 24/24; alias d14 0/24, d15 0/24, d9 2/24, d8 12/24; dest UNMOVED at d14/d15 (moved 0/12): alias INERT",
    "observed": "no alias dest law at 0x90/4"
   },
   {
    "id": "G-FIT c1 cert (0x90,4) NO-ld",
-   "passed": false,
-   "disposition": "24/24 law + 23/24 pair-repeat (1 short; value-repeat 24/24)",
-   "observed": "value-level certified; pair gate misses on extension-cell noise"
+   "passed": true,
+   "disposition": "24/24 law + value-level base-row repeats 24/24; pair view 23/24 recorded (pair-open per protocol ruling)",
+   "observed": "value-level certified (prospective ruling); q6 run stays pair-open, never retroactive"
   },
   {
    "id": "G-FIT wc1 cert (0x2a0,9) NO-ld",
    "passed": false,
-   "disposition": "22/24 law, 21/24 repeats",
-   "observed": "2 staging-contaminated rows; ld-forced pairs stay the cert path"
+   "disposition": "22/24 law, value-level base-row repeats 21/24 (seed0/seed8 g1, seed4 f: staging nondeterminism)",
+   "observed": "2 staging-contaminated law rows; staging-row isolation = Track 2 (Q7)"
   },
   {
    "id": "G-FIT candidate law (0x40,3)",
@@ -794,26 +1162,26 @@
   {
    "id": "G-FIT c3r (0x128,11) sign fork",
    "passed": false,
-   "disposition": "{+P,-P}: 0+1/24, 23/24 out-of-tier",
+   "disposition": "{+P,-P}: 0/24 + 1/24, 23/24 out-of-tier",
    "observed": "accumulator-sign fork REFUTED; LSB tier persists (q5)"
   },
   {
-   "id": "G-DET T4a wp2c0y rebuild",
+   "id": "G-DET T4a wp2c0y rebuild (value-level)",
    "passed": false,
-   "disposition": "68/72 pair-identical (value-level 69/72)",
-   "observed": "3 extension-cell bus-noise; 2 true value-NEQ (0x118,9) g1"
+   "disposition": "(0x88,6) 23/24, (0xa0,5) 24/24, (0x118,9) 22/24 per-base-row value determinism (2 imm stages per pair); pair view recorded",
+   "observed": "value-NEQ rows: (0x88,6) f/seed7, (0x118,9) g1 seed0+seed6 (staging nondeterminism)"
   },
   {
-   "id": "G-DET T4b c2r (0x270,12)",
+   "id": "G-DET T4b c2r (0x270,12) (value-level)",
    "passed": false,
-   "disposition": "69/72 pair-identical; value-level 72/72",
-   "observed": "dest value fully deterministic; extension cell is bus noise"
+   "disposition": "71/72 per-base-row value determinism (y2/seed4 value-NEQ); pair view 68/72 recorded",
+   "observed": "dest value deterministic except y2/seed4; the prior full-determinism reading is REFUTED (base-row audit)"
   }
  ],
  "lattice": {
   "survivors": "86/1,173,744 (6.43 bits)",
   "axes": "5 locked / 4 open",
-  "cuts": "1: (0x2c0,11) certified per-length (q5 cert, 0 partition moves)"
+  "cuts": "0 lattice axis cuts (the (0x2c0,11) admission is a grammar certification, 0 ops 0 line moves - audit ruling)"
  },
  "promotions": [
   {
@@ -821,7 +1189,8 @@
    "ops": 0,
    "from": "class inferred-per-length",
    "to": "measured at length 11 (by name, grammar-cert tier)",
-   "protocol_ok": true
+   "protocol_ok": true,
+   "note": "grammar admission, NOT a lattice cut and NOT a rung promotion (audit ruling)"
   }
  ],
  "next": [
