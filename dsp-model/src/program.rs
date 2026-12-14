@@ -219,6 +219,8 @@ pub enum Op {
     B { w: u16, imm: u32, unit: u8 },
     M { w1: u16, w2: u16, immy: u32, immc: u32, immw: u32, unit: u8 },
     Hid { slot: u8, reg: u8, imm_mode: bool, imm: u32 },
+    /// Wide hidden-register immediate (e.g. clearing-stub values >= 512.0 beyond DspWord).
+    HidF64 { slot: u8, val: f64 },
     Xflag { a: u8, b: u8 },
     Ld { reg: u8, addr: u16 },
     St { reg: u8, addr: u16 },
@@ -374,6 +376,9 @@ impl Core {
                 Op::Hid { slot, reg, imm_mode, imm } => {
                     self.hidden[*slot as usize] =
                         if *imm_mode { raw_f64(*imm) } else { pymod(regs[*reg as usize], 512.0) };
+                }
+                Op::HidF64 { slot, val } => {
+                    self.hidden[*slot as usize] = *val;
                 }
                 Op::Xflag { a, b } => {
                     if *a != 0 && *b < 64 && done >> *b & 1 == 1 {

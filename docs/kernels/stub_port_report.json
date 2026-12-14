@@ -9,15 +9,13 @@
   "seg": 1,
   "stub": 1,
   "name": "seg0001_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 1,
   "stub": 2,
   "name": "seg0001_s2",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 2,
@@ -29,15 +27,13 @@
   "seg": 2,
   "stub": 1,
   "name": "seg0002_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 2,
   "stub": 2,
   "name": "seg0002_s2",
-  "probe": "probe_clean",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 3,
@@ -49,22 +45,20 @@
   "seg": 3,
   "stub": 1,
   "name": "seg0003_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 4,
   "stub": 0,
   "name": "seg0004",
   "probe": "probe_pending",
-  "status": "untranscribable: (768.0, 2147483647, 511.9999990463257)"
+  "status": "ported"
  },
  {
   "seg": 4,
   "stub": 1,
   "name": "seg0004_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 25,
@@ -76,35 +70,31 @@
   "seg": 25,
   "stub": 1,
   "name": "seg0025_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 28,
   "stub": 0,
   "name": "seg0028",
-  "probe": "probe_pending",
-  "status": "untranscribable: (640.0, 2147483647, 511.9999990463257)"
+  "status": "already-ported"
  },
  {
   "seg": 28,
   "stub": 1,
   "name": "seg0028_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  },
  {
   "seg": 42,
   "stub": 0,
   "name": "seg0042",
   "probe": "probe_pending",
-  "status": "untranscribable: (768.0, 2147483647, 511.9999990463257)"
+  "status": "ported"
  },
  {
   "seg": 42,
   "stub": 1,
   "name": "seg0042_s1",
-  "probe": "probe_pending",
-  "status": "ported"
+  "status": "already-ported"
  }
 ]

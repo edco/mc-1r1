@@ -1,5 +1,5 @@
 {
- "isa_sha": "190de9265fe8512e",
+ "isa_sha": "e743cb95762f5c76",
  "quarantine": "off",
  "note": "kernel-level test of the coefficient-bank hypothesis (P1 store-to-cell; P2 feed/status correlation)",
  "feeds": {
@@ -120,7 +120,7 @@
    "cohort_status": "exact"
   },
   "addxy": {
-   "segs": 609,
+   "segs": 610,
    "cells": [
     "0001@0",
     "0001@3",
@@ -1259,6 +1259,7 @@
     "2158@1",
     "2159@0",
     "215a@1",
+    "2303@0",
     "23c1@2",
     "23c2@2",
     "23c3@2",
@@ -1289,6 +1290,7 @@
     "23dd@3",
     "23de@3",
     "23df@3",
+    "2403@1",
     "2408@0",
     "2409@1",
     "240a@1",
@@ -2617,7 +2619,7 @@
     "e06e@0",
     "e06e@1"
    ],
-   "n_loads": 3377,
+   "n_loads": 3381,
    "store_to_cell_segs": 127,
    "store_before_use_segs": 70,
    "store_same_insn_segs": 0,
@@ -11504,6 +11506,8 @@
     "8270@2",
     "82a0@2",
     "8481@1",
+    "8482@2",
+    "8483@2",
     "8676@3",
     "a02a@7",
     "a02b@7",
@@ -12733,9 +12737,9 @@
     "e06c@1",
     "e06d@1"
    ],
-   "n_loads": 16750,
-   "store_to_cell_segs": 575,
-   "store_before_use_segs": 157,
+   "n_loads": 16754,
+   "store_to_cell_segs": 576,
+   "store_before_use_segs": 158,
    "store_same_insn_segs": 0,
    "cohort_status": "exact"
   },
@@ -30352,7 +30356,7 @@
    "cohort_status": "exact"
   },
   "mov": {
-   "segs": 916,
+   "segs": 917,
    "cells": [
     "0003@0",
     "0003@1",
@@ -32601,6 +32605,7 @@
     "2123@2",
     "213d@2",
     "213e@4",
+    "2403@1",
     "2582@1",
     "2583@2",
     "25ff@0",
@@ -33382,14 +33387,14 @@
     "e06e@2",
     "e06e@3"
    ],
-   "n_loads": 4493,
+   "n_loads": 4501,
    "store_to_cell_segs": 375,
    "store_before_use_segs": 270,
    "store_same_insn_segs": 0,
    "cohort_status": "exact"
   },
   "mul": {
-   "segs": 1500,
+   "segs": 1502,
    "cells": [
     "0000@1",
     "0001@1",
@@ -37179,6 +37184,7 @@
     "22eb@5",
     "22f7@5",
     "2303@5",
+    "2304@0",
     "230f@5",
     "231b@5",
     "2327@5",
@@ -39273,7 +39279,7 @@
     "f000@0",
     "f000@2"
    ],
-   "n_loads": 16005,
+   "n_loads": 16009,
    "store_to_cell_segs": 1009,
    "store_before_use_segs": 396,
    "store_same_insn_segs": 0,

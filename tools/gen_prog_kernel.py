@@ -69,8 +69,11 @@ def transcribe(ins, name):
                     raise SystemExit(f"insn {k}: K_J target is no instruction start (C: program error)")
                 units.append(f'Op::Jump {{ target: {o["a"]} }}')
             elif kind == 5:                                     # HID
-                units.append(f'Op::Hid {{ slot: {o["a"]}, reg: {o["c"] & 7}, '
-                             f'imm_mode: {str(bool(o["b"])).lower()}, imm: 0x{raw(o["imm"][0]):08x} }}')
+                if o["b"] and abs(o["imm"][0]) >= 512.0:
+                    units.append(f'Op::HidF64 {{ slot: {o["a"]}, val: {float(o["imm"][0])!r} }}')
+                else:
+                    units.append(f'Op::Hid {{ slot: {o["a"]}, reg: {o["c"] & 7}, '
+                                 f'imm_mode: {str(bool(o["b"])).lower()}, imm: 0x{raw(o["imm"][0]):08x} }}')
             elif kind == 6:                                     # X28 indexed transfer
                 units.append(f'Op::X28 {{ a: {o["a"]}, b: {o["b"]} }}')
             elif kind == 7:                                     # XB5 indexed transfer

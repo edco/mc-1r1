@@ -6535,3 +6535,15 @@ pub mod seg0028_s1 {
 pub mod seg0042_s1 {
     include!("../kernels/seg0042_s1.rs");
 }
+
+pub mod seg0028 {
+    include!("../kernels/seg0028.rs");
+}
+
+pub mod seg0004 {
+    include!("../kernels/seg0004.rs");
+}
+
+pub mod seg0042 {
+    include!("../kernels/seg0042.rs");
+}

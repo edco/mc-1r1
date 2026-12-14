@@ -9846,3 +9846,21 @@ fn golden_seg0028_s1() {
 fn golden_seg0042_s1() {
     replay(include_str!("../golden/seg0042_s1.csv"), &mc1r1_dsp_model::seg0042_s1::SEG_0042_S1);
 }
+
+#[test]
+// probe_pending stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0028() {
+    replay(include_str!("../golden/seg0028.csv"), &mc1r1_dsp_model::seg0028::SEG_0028);
+}
+
+#[test]
+// probe_pending stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0004() {
+    replay(include_str!("../golden/seg0004.csv"), &mc1r1_dsp_model::seg0004::SEG_0004);
+}
+
+#[test]
+// probe_pending stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0042() {
+    replay(include_str!("../golden/seg0042.csv"), &mc1r1_dsp_model::seg0042::SEG_0042);
+}

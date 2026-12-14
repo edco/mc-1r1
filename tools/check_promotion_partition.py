@@ -60,10 +60,11 @@ from gen_prog_golden import program_insns  # noqa: E402
 
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 OUT = os.path.join(ROOT, "docs", "kernels", "promotion_partition.json")
-# Re-baselined 2026-12-14 from a53de19 to 70c4fd1 after un-quarantining and
-# promoting ldb5ds (bank5[N*16+Y] <- r(R-8)) to measured (verified on silicon).
-BASELINE_COMMIT = "70c4fd172b1e2eac4f6f6e475eeb7cccbf6fc52d"
-BASELINE = "/tmp/opencode/g95/isa-baseline-70c4fd1.json"
+# Re-baselined 2026-12-14 from 70c4fd1 to eca8989 after P8-INF1 (15 inferred
+# families -> measured) and P8-T3 (0x178 ABBCCC->ABB fix + Bank-4/5/6 h4/h5/h7
+# silicon-verified indexed transfer modes).
+BASELINE_COMMIT = "eca8989e9aa8940dd4c6171893fbe1439c432290"
+BASELINE = "/tmp/opencode/g95/isa-baseline-eca8989.json"
 ISA_JSON = os.path.join(RPR, "asm", "isa.json")
 
 
