@@ -1,14 +1,14 @@
 {
- "isa_sha": "a624f33b5c42d382",
+ "isa_sha": "190de9265fe8512e",
  "quarantine": "off",
  "n_segments": 1567,
  "totals": {
   "ops": 319105,
   "soft_ops": 76073,
   "soft_ops_targetable": 76073,
-  "soft_ops_inferred": 7586,
+  "soft_ops_inferred": 0,
   "soft_ops_fitted": 0,
-  "soft_ops_measured": 68487,
+  "soft_ops_measured": 76073,
   "soft_ops_quarantined": 0,
   "raw_lines": 1371
  },
@@ -70,10 +70,10 @@
   },
   "mac_p1p2c2r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 3676
+    "measured": 3676
    },
    "soft": 3676,
    "ops": 3676,
@@ -257,10 +257,10 @@
   },
   "mac_p1wc1": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 888
+    "measured": 888
    },
    "soft": 888,
    "ops": 888,
@@ -279,10 +279,10 @@
   },
   "mac_p1p2c3r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 773
+    "measured": 773
    },
    "soft": 773,
    "ops": 773,
@@ -290,10 +290,10 @@
   },
   "mac_p1p2wp2c0y": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 667
+    "measured": 667
    },
    "soft": 667,
    "ops": 667,
@@ -312,10 +312,10 @@
   },
   "shl1": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 481
+    "measured": 481
    },
    "soft": 481,
    "ops": 481,
@@ -323,10 +323,10 @@
   },
   "mac_p1p2c1": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 450
+    "measured": 450
    },
    "soft": 450,
    "ops": 450,
@@ -378,10 +378,10 @@
   },
   "shr1": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 300
+    "measured": 300
    },
    "soft": 300,
    "ops": 300,
@@ -521,10 +521,10 @@
   },
   "and1": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 81
+    "measured": 81
    },
    "soft": 81,
    "ops": 81,
@@ -554,10 +554,10 @@
   },
   "xor1": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 66
+    "measured": 66
    },
    "soft": 66,
    "ops": 66,
@@ -565,10 +565,10 @@
   },
   "mac_p1p2wp2c1": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 57
+    "measured": 57
    },
    "soft": 57,
    "ops": 57,
@@ -576,10 +576,10 @@
   },
   "mac_p1c2r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 57
+    "measured": 57
    },
    "soft": 57,
    "ops": 57,
@@ -620,10 +620,10 @@
   },
   "mac_p1p2wp2c3r": {
    "form": "mac",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 40
+    "measured": 40
    },
    "soft": 40,
    "ops": 40,
@@ -631,10 +631,10 @@
   },
   "absyi": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 38
+    "measured": 38
    },
    "soft": 38,
    "ops": 38,
@@ -774,10 +774,10 @@
   },
   "or1": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 11
+    "measured": 11
    },
    "soft": 11,
    "ops": 11,
@@ -785,10 +785,10 @@
   },
   "and1i": {
    "form": "alu_b",
-   "status": "inferred",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 1
+    "measured": 1
    },
    "soft": 1,
    "ops": 1,
@@ -1060,18 +1060,26 @@
    "measured_or_exact_siblings": [
     "mac_p1",
     "mac_p1c2",
+    "mac_p1c2r",
     "mac_p1p2",
     "mac_p1p2c0",
     "mac_p1p2c0y",
+    "mac_p1p2c1",
     "mac_p1p2c2",
+    "mac_p1p2c2r",
     "mac_p1p2c3",
+    "mac_p1p2c3r",
     "mac_p1p2w",
     "mac_p1p2wc2",
     "mac_p1p2wp2",
     "mac_p1p2wp2c0",
+    "mac_p1p2wp2c0y",
+    "mac_p1p2wp2c1",
     "mac_p1p2wp2c3",
+    "mac_p1p2wp2c3r",
     "mac_p1w",
     "mac_p1w2",
+    "mac_p1wc1",
     "mac_p1wc2",
     "mac_p1wc2r",
     "mac_p1wc3",
@@ -1215,12 +1223,16 @@
    "measured_or_exact_siblings": [
     "absadd",
     "absy",
+    "absyi",
     "and",
+    "and1",
+    "and1i",
     "bic",
     "cmp",
     "frexp",
     "max",
     "min",
+    "or1",
     "ph_abs",
     "ph_add",
     "ph_clamp",
@@ -1229,9 +1241,12 @@
     "ph_tri",
     "ph_wrap",
     "shl",
+    "shl1",
     "shr",
+    "shr1",
     "subabs",
-    "xor"
+    "xor",
+    "xor1"
    ]
   },
   "jmp": {

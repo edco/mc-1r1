@@ -1,5 +1,5 @@
 {
- "isa_sha": "a624f33b5c42d382",
+ "isa_sha": "190de9265fe8512e",
  "quarantine": "off",
  "note": "kernel-level test of the coefficient-bank hypothesis (P1 store-to-cell; P2 feed/status correlation)",
  "feeds": {
@@ -2677,7 +2677,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "cmp": {
    "segs": 89,
@@ -17539,7 +17539,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2c2": {
    "segs": 344,
@@ -21349,7 +21349,7 @@
    "store_to_cell_segs": 228,
    "store_before_use_segs": 133,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2c3": {
    "segs": 19,
@@ -22186,7 +22186,7 @@
    "store_to_cell_segs": 117,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2w": {
    "segs": 19,
@@ -24126,7 +24126,7 @@
    "store_to_cell_segs": 19,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2wp2c1": {
    "segs": 38,
@@ -24174,7 +24174,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1p2wp2c3": {
    "segs": 19,
@@ -24309,7 +24309,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1w": {
    "segs": 604,
@@ -26564,7 +26564,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "mac_p1wc2": {
    "segs": 229,
@@ -39591,7 +39591,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "ph_abs": {
    "segs": 175,
@@ -40816,7 +40816,7 @@
    "store_to_cell_segs": 0,
    "store_before_use_segs": 0,
    "store_same_insn_segs": 0,
-   "cohort_status": "inferred"
+   "cohort_status": "measured"
   },
   "st": {
    "segs": 496,

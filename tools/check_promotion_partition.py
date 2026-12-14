@@ -90,7 +90,15 @@ PINCOMMENT = re.compile(r";\s*@(?P<cls>0x[0-9a-f]{4})\s*$")
 # mac_p1p2c0y added 2026-12-13 (mc-1r1 p6_macp8 window: dest law
 # dest = -(W + 2^-8) + X*Y, 11/11 plane + 16/16 cross + 28/28 determinism,
 # k1 dest-in-class 26/26, joint lattice 354/354 bit-exact).
-SANCTIONED_MNEMONICS = {"bic", "mac_p1c1", "mac_p1p2c0y"}
+# P8-INF1 added 2026-12-14 (mc-1r1 p8_inf1_probes.json: 15/15 corpus-used
+# inferred families verified on silicon via NO-ld synthesized programs,
+# 35/35 probes exact + 35/35 word_eq repeats, 0 crashes).
+SANCTIONED_MNEMONICS = {
+    "bic", "mac_p1c1", "mac_p1p2c0y",
+    "mac_p1p2c2r", "mac_p1wc1", "mac_p1p2c3r", "mac_p1p2wp2c0y",
+    "mac_p1p2c1", "mac_p1p2wp2c1", "mac_p1c2r", "mac_p1p2wp2c3r",
+    "shl1", "shr1", "and1", "xor1", "or1", "and1i", "absyi",
+}
 
 # rig-swept FORMS: word syntax whose semantics carry a dated hardware sweep in
 # the isa.json evidence (a FORM, not a pattern fit). The tail-taxonomy
@@ -516,10 +524,10 @@ def selftest():
     SOFT_MNEMONICS.update(soft_mnemonics(live))
     ALL_MNEMONICS.clear()
     ALL_MNEMONICS.update(v.mnemonic for f in live.forms for v in f.variants)
-    if not {"shl1", "tnop", "mac_noop", "nop3"} <= MODEL_FORMS:
+    if not {"tnop", "mac_noop", "nop3", "frexp1"} <= MODEL_FORMS:
         print("  FAIL: model_forms() misses a generator form in the table")
         ok = False
-    if not {"shl1", "mac_p1wc1", "frexp1"} <= SOFT_MNEMONICS:
+    if not {"mac_noop", "nop3", "frexp1"} <= SOFT_MNEMONICS:
         print("  FAIL: soft_mnemonics() misses an all-inferred mnemonic")
         ok = False
     if "mov" in SOFT_MNEMONICS:
@@ -533,7 +541,7 @@ def selftest():
         ok = False
     keys, why = classify(0x398, 5, "raw", "inferred", "raw 7308 71d0 efe2",
                          promo, {}, "raw",
-                         new_text="shl1 r7, r7, 2")
+                         new_text="frexp1 r7, r7, r2")
     if why or not keys or keys[0] != "model-form(self-tested): raw->inferred":
         print("  FAIL: soft model-form line not accepted (%r %r)" % (keys, why))
         ok = False
