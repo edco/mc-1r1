@@ -1,16 +1,16 @@
 {
- "isa_sha": "243742ad0e342cda",
+ "isa_sha": "ff672047d1eb0bbd",
  "quarantine": "off",
  "n_segments": 1567,
  "totals": {
-  "ops": 323071,
-  "soft_ops": 78448,
-  "soft_ops_targetable": 78448,
-  "soft_ops_inferred": 1,
+  "ops": 323261,
+  "soft_ops": 78595,
+  "soft_ops_targetable": 78595,
+  "soft_ops_inferred": 0,
   "soft_ops_fitted": 0,
-  "soft_ops_measured": 78447,
+  "soft_ops_measured": 78595,
   "soft_ops_quarantined": 0,
-  "raw_lines": 70
+  "raw_lines": 17
  },
  "families": {
   "cond": {
@@ -18,10 +18,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 10448
+    "measured": 10458
    },
-   "soft": 10448,
-   "ops": 10448,
+   "soft": 10458,
+   "ops": 10458,
    "segments": 1560
   },
   "setflags": {
@@ -172,11 +172,22 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 1865
+    "measured": 1866
    },
-   "soft": 1865,
-   "ops": 1865,
+   "soft": 1866,
+   "ops": 1866,
    "segments": 611
+  },
+  "hset": {
+   "form": "hreg",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 1699
+   },
+   "soft": 1699,
+   "ops": 1699,
+   "segments": 500
   },
   "ph_abs": {
    "form": "alu_b",
@@ -199,17 +210,6 @@
    "soft": 1676,
    "ops": 1676,
    "segments": 276
-  },
-  "hset": {
-   "form": "hreg",
-   "status": "measured",
-   "quarantined": false,
-   "by_floor": {
-    "measured": 1662
-   },
-   "soft": 1662,
-   "ops": 1662,
-   "segments": 500
   },
   "mac_p1p2wp2": {
    "form": "mac",
@@ -398,6 +398,17 @@
    "ops": 292,
    "segments": 91
   },
+  "frexp": {
+   "form": "alu_b",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 252
+   },
+   "soft": 252,
+   "ops": 252,
+   "segments": 39
+  },
   "tapreq": {
    "form": "transfer",
    "status": "measured",
@@ -408,17 +419,6 @@
    "soft": 249,
    "ops": 249,
    "segments": 211
-  },
-  "frexp": {
-   "form": "alu_b",
-   "status": "measured",
-   "quarantined": false,
-   "by_floor": {
-    "measured": 248
-   },
-   "soft": 248,
-   "ops": 248,
-   "segments": 39
   },
   "expsplit": {
    "form": "sfu",
@@ -431,6 +431,17 @@
    "ops": 241,
    "segments": 122
   },
+  "ldf": {
+   "form": "transfer",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 213
+   },
+   "soft": 213,
+   "ops": 213,
+   "segments": 14
+  },
   "divseedr": {
    "form": "alu_b",
    "status": "measured",
@@ -441,17 +452,6 @@
    "soft": 209,
    "ops": 209,
    "segments": 114
-  },
-  "ldf": {
-   "form": "transfer",
-   "status": "measured",
-   "quarantined": false,
-   "by_floor": {
-    "measured": 203
-   },
-   "soft": 203,
-   "ops": 203,
-   "segments": 14
   },
   "log2split": {
    "form": "sfu",
@@ -480,10 +480,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 192
+    "measured": 196
    },
-   "soft": 192,
-   "ops": 192,
+   "soft": 196,
+   "ops": 196,
    "segments": 3
   },
   "ldb1idx_h6": {
@@ -491,10 +491,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 177
+    "measured": 179
    },
-   "soft": 177,
-   "ops": 177,
+   "soft": 179,
+   "ops": 179,
    "segments": 4
   },
   "frexp1": {
@@ -513,10 +513,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 146
+    "measured": 148
    },
-   "soft": 146,
-   "ops": 146,
+   "soft": 148,
+   "ops": 148,
    "segments": 8
   },
   "mac_p1p2wc2": {
@@ -568,10 +568,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 105
+    "measured": 111
    },
-   "soft": 105,
-   "ops": 105,
+   "soft": 111,
+   "ops": 111,
    "segments": 2
   },
   "sign": {
@@ -678,10 +678,10 @@
    "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "measured": 42
+    "measured": 47
    },
-   "soft": 42,
-   "ops": 42,
+   "soft": 47,
+   "ops": 47,
    "segments": 2
   },
   "mac_p1p2wp2c3r": {
@@ -750,6 +750,28 @@
    "ops": 34,
    "segments": 6
   },
+  "streg_b4": {
+   "form": "transfer",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 32
+   },
+   "soft": 32,
+   "ops": 32,
+   "segments": 2
+  },
+  "stb4idx_h4": {
+   "form": "transfer",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 30
+   },
+   "soft": 30,
+   "ops": 30,
+   "segments": 2
+  },
   "stb1idx_h4": {
    "form": "transfer",
    "status": "measured",
@@ -794,17 +816,6 @@
    "ops": 28,
    "segments": 4
   },
-  "stb4idx_h4": {
-   "form": "transfer",
-   "status": "measured",
-   "quarantined": false,
-   "by_floor": {
-    "measured": 22
-   },
-   "soft": 22,
-   "ops": 22,
-   "segments": 2
-  },
   "pow2_lo": {
    "form": "transfer",
    "status": "measured",
@@ -817,6 +828,17 @@
    "segments": 19
   },
   "ldb5h5": {
+   "form": "transfer",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 18
+   },
+   "soft": 18,
+   "ops": 18,
+   "segments": 2
+  },
+  "ldreg_b4": {
    "form": "transfer",
    "status": "measured",
    "quarantined": false,
@@ -915,6 +937,17 @@
    "ops": 8,
    "segments": 1
   },
+  "ldreg_b6": {
+   "form": "transfer",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 7
+   },
+   "soft": 7,
+   "ops": 7,
+   "segments": 1
+  },
   "ldb4idx_h7": {
    "form": "transfer",
    "status": "measured",
@@ -948,12 +981,23 @@
    "ops": 2,
    "segments": 2
   },
-  "mac_p1p2c1r": {
-   "form": "mac",
-   "status": "inferred",
+  "streg_b6": {
+   "form": "transfer",
+   "status": "measured",
    "quarantined": false,
    "by_floor": {
-    "inferred": 1
+    "measured": 1
+   },
+   "soft": 1,
+   "ops": 1,
+   "segments": 1
+  },
+  "mac_p1p2c1r": {
+   "form": "mac",
+   "status": "measured",
+   "quarantined": false,
+   "by_floor": {
+    "measured": 1
    },
    "soft": 1,
    "ops": 1,
@@ -964,10 +1008,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 9936
+    "exact": 9947
    },
    "soft": 0,
-   "ops": 9936,
+   "ops": 9947,
    "segments": 0
   },
   "ldidx": {
@@ -975,10 +1019,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 178
+    "exact": 184
    },
    "soft": 0,
-   "ops": 178,
+   "ops": 184,
    "segments": 0
   },
   "stidx": {
@@ -997,10 +1041,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 26475
+    "exact": 26479
    },
    "soft": 0,
-   "ops": 26475,
+   "ops": 26479,
    "segments": 0
   },
   "st": {
@@ -1019,10 +1063,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 9329
+    "exact": 9337
    },
    "soft": 0,
-   "ops": 9329,
+   "ops": 9337,
    "segments": 0
   },
   "ld": {
@@ -1030,10 +1074,10 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 85215
+    "exact": 85217
    },
    "soft": 0,
-   "ops": 85215,
+   "ops": 85217,
    "segments": 0
   },
   "mul": {
@@ -1041,10 +1085,21 @@
    "status": "exact",
    "quarantined": false,
    "by_floor": {
-    "exact": 42927
+    "exact": 42935
    },
    "soft": 0,
-   "ops": 42927,
+   "ops": 42935,
+   "segments": 0
+  },
+  "addh4": {
+   "form": "alu_a",
+   "status": "exact",
+   "quarantined": false,
+   "by_floor": {
+    "exact": 4
+   },
+   "soft": 0,
+   "ops": 4,
    "segments": 0
   },
   "mad": {
@@ -1246,6 +1301,7 @@
    "single_soft_op_segments": [],
    "measured_or_exact_siblings": [
     "add3",
+    "addh4",
     "addxy",
     "mad",
     "mov",
@@ -1274,6 +1330,8 @@
     "ldb6idx_h7",
     "ldf",
     "ldidx",
+    "ldreg_b4",
+    "ldreg_b6",
     "pow2",
     "pow2_lo",
     "setflags",
@@ -1289,6 +1347,8 @@
     "stf",
     "stidx",
     "stidx_h4",
+    "streg_b4",
+    "streg_b6",
     "tapreq",
     "tapreq_h4",
     "tapreq_h6"
@@ -1375,6 +1435,14 @@
     "cond"
    ]
   },
+  "hreg": {
+   "sole_carrier_segments": [],
+   "sole_carrier_n": 0,
+   "single_soft_op_segments": [],
+   "measured_or_exact_siblings": [
+    "hset"
+   ]
+  },
   "mac": {
    "sole_carrier_segments": [],
    "sole_carrier_n": 0,
@@ -1385,6 +1453,7 @@
     "mac_p1p2c0",
     "mac_p1p2c0y",
     "mac_p1p2c1",
+    "mac_p1p2c1r",
     "mac_p1p2c2",
     "mac_p1p2c2r",
     "mac_p1p2c3",
@@ -1444,14 +1513,6 @@
     "xor1"
    ]
   },
-  "hreg": {
-   "sole_carrier_segments": [],
-   "sole_carrier_n": 0,
-   "single_soft_op_segments": [],
-   "measured_or_exact_siblings": [
-    "hset"
-   ]
-  },
   "jmp": {
    "sole_carrier_segments": [],
    "sole_carrier_n": 0,
@@ -1477,54 +1538,60 @@
  },
  "segments": {
   "1": {
-   "soft_total": 938,
+   "soft_total": 1060,
    "mnemonics": {
     "f7": 1,
-    "ldf": 92,
-    "ldb1idx_h6": 146,
-    "cond": 62,
-    "ldb6idx_h7": 92,
+    "ldf": 100,
+    "ldb1idx_h6": 148,
+    "cond": 72,
+    "ldb6idx_h7": 96,
     "ldb5h5": 12,
     "stb1idx_h6": 102,
-    "stb4idx_h4": 14,
+    "hset": 68,
+    "streg_b4": 26,
+    "stb4idx_h4": 22,
     "mac_p1p2": 64,
     "f5": 27,
     "shl": 2,
-    "hset": 33,
     "f6": 14,
     "jmp": 67,
-    "ldb4idx_h4": 35,
+    "ldb4idx_h4": 39,
     "bic": 24,
-    "frexp": 20,
+    "frexp": 24,
     "ph_clamp": 20,
     "shl1": 8,
+    "ldreg_b4": 16,
     "ph_mod2": 4,
     "mac_p1w": 56,
     "sign": 8,
     "ph_add": 8,
-    "stf": 4,
+    "stf": 8,
     "ldb6idx_h4": 8,
     "expsplit": 4,
-    "stb6idx_h4": 11
+    "stb6idx_h4": 11,
+    "streg_b6": 1
    },
-   "raw_lines": 41
+   "raw_lines": 2
   },
   "2": {
-   "soft_total": 159,
+   "soft_total": 184,
    "mnemonics": {
     "f7": 1,
-    "ldf": 21,
+    "ldf": 23,
     "ldb1idx_h6": 17,
-    "stb1idx_h6": 14,
-    "bic": 3,
-    "ldb6idx_h7": 13,
+    "stb1idx_h6": 16,
+    "bic": 4,
+    "ldb6idx_h7": 15,
     "mac_p1p2": 4,
-    "ldb4idx_h4": 7,
+    "ldreg_b6": 7,
+    "hset": 11,
+    "ldreg_b4": 2,
+    "ldb4idx_h4": 8,
     "stb4idx_h4": 8,
     "f6": 6,
     "shr1": 2,
+    "streg_b4": 6,
     "ldb5h5": 6,
-    "hset": 9,
     "cmp": 3,
     "ldb4idx_h7": 6,
     "setflags": 3,
@@ -1533,7 +1600,7 @@
     "f5": 3,
     "jmp": 1
    },
-   "raw_lines": 24
+   "raw_lines": 10
   },
   "3": {
    "soft_total": 1,

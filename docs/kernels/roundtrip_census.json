@@ -1,5 +1,5 @@
 {
- "isa_sha": "243742ad0e342cda",
+ "isa_sha": "ff672047d1eb0bbd",
  "total": 2343,
  "counts": {
   "identical": 1561,
@@ -11,15 +11,15 @@
  },
  "status_instructions": {
   "exact": 66072,
-  "inferred": 381,
-  "measured": 58528,
-  "raw": 932
+  "inferred": 380,
+  "measured": 59223,
+  "raw": 238
  },
  "status_instructions_quarantine_off": {
   "exact": 66072,
-  "inferred": 381,
-  "measured": 58528,
-  "raw": 932
+  "inferred": 380,
+  "measured": 59223,
+  "raw": 238
  },
  "status_by_class_len": {
   "0000/0": {
@@ -83,8 +83,8 @@
    "measured": 17
   },
   "0060/1": {
-   "measured": 92,
-   "raw": 278
+   "measured": 188,
+   "raw": 182
   },
   "0060/2": {
    "measured": 26,
@@ -164,9 +164,8 @@
    "measured": 2
   },
   "00a0/3": {
-   "measured": 5,
-   "exact": 16,
-   "raw": 1
+   "measured": 6,
+   "exact": 16
   },
   "00a0/4": {
    "measured": 1091,
@@ -234,17 +233,15 @@
   },
   "00c0/2": {
    "exact": 8,
-   "measured": 108,
-   "raw": 18
+   "measured": 126
   },
   "00c0/3": {
    "exact": 1253,
-   "raw": 195,
-   "measured": 94
+   "measured": 289
   },
   "00c0/4": {
    "exact": 206,
-   "raw": 2
+   "measured": 2
   },
   "00c0/5": {
    "exact": 981
@@ -267,12 +264,10 @@
    "inferred": 1
   },
   "00d8/2": {
-   "raw": 7,
-   "measured": 208
+   "measured": 215
   },
   "00d8/3": {
-   "measured": 1877,
-   "raw": 12,
+   "measured": 1889,
    "exact": 204
   },
   "00d8/4": {
@@ -289,14 +284,13 @@
    "measured": 212
   },
   "00e8/2": {
-   "measured": 7,
-   "raw": 28,
+   "measured": 35,
    "inferred": 4
   },
   "00e8/3": {
    "inferred": 14,
-   "measured": 253,
-   "raw": 45
+   "measured": 266,
+   "raw": 32
   },
   "00e8/4": {
    "measured": 37,
@@ -308,13 +302,13 @@
    "measured": 7
   },
   "00f0/2": {
-   "measured": 11,
+   "measured": 19,
    "exact": 4,
-   "raw": 17
+   "raw": 9
   },
   "00f0/3": {
-   "measured": 57,
-   "raw": 60
+   "measured": 106,
+   "raw": 11
   },
   "00f0/4": {
    "exact": 4152,
@@ -333,8 +327,7 @@
    "measured": 20
   },
   "0108/11": {
-   "inferred": 1,
-   "measured": 19
+   "measured": 20
   },
   "0108/6": {
    "measured": 10
@@ -546,18 +539,15 @@
   },
   "0170/3": {
    "exact": 4,
-   "measured": 1,
-   "raw": 1
+   "measured": 2
   },
   "0170/4": {
-   "measured": 3,
-   "raw": 1,
+   "measured": 4,
    "exact": 1257
   },
   "0170/5": {
-   "measured": 7,
-   "exact": 192,
-   "raw": 14
+   "measured": 21,
+   "exact": 192
   },
   "0170/6": {
    "measured": 2,
@@ -588,12 +578,10 @@
    "measured": 9
   },
   "0188/3": {
-   "measured": 187,
-   "raw": 1
+   "measured": 188
   },
   "0188/4": {
-   "measured": 485,
-   "raw": 1
+   "measured": 486
   },
   "0188/5": {
    "measured": 253
@@ -619,13 +607,11 @@
    "measured": 1
   },
   "0198/4": {
-   "raw": 34,
-   "inferred": 2,
-   "measured": 137
+   "measured": 171,
+   "inferred": 2
   },
   "0198/5": {
-   "measured": 140,
-   "raw": 12,
+   "measured": 152,
    "inferred": 2
   },
   "0198/6": {
@@ -635,17 +621,15 @@
    "measured": 77
   },
   "01a0/3": {
-   "raw": 3
+   "measured": 3
   },
   "01a0/4": {
-   "measured": 4,
-   "exact": 4,
-   "raw": 1
+   "measured": 5,
+   "exact": 4
   },
   "01a0/5": {
    "exact": 1164,
-   "raw": 3,
-   "measured": 57
+   "measured": 60
   },
   "01a0/6": {
    "exact": 346,
@@ -676,8 +660,7 @@
    "measured": 5
   },
   "01c8/3": {
-   "raw": 9,
-   "measured": 16
+   "measured": 25
   },
   "01c8/4": {
    "inferred": 4,
@@ -694,8 +677,7 @@
    "measured": 12
   },
   "01d0/4": {
-   "measured": 79,
-   "raw": 3
+   "measured": 82
   },
   "01d0/5": {
    "measured": 479,
@@ -712,7 +694,7 @@
    "measured": 6
   },
   "01e0/3": {
-   "raw": 2
+   "measured": 2
   },
   "01e0/4": {
    "measured": 40
@@ -724,17 +706,16 @@
    "measured": 1
   },
   "01e8/3": {
-   "raw": 3
+   "measured": 3
   },
   "01e8/4": {
-   "measured": 45,
-   "inferred": 2,
-   "raw": 5
+   "measured": 50,
+   "inferred": 2
   },
   "01e8/5": {
-   "measured": 618,
+   "measured": 619,
    "inferred": 8,
-   "raw": 3
+   "raw": 2
   },
   "01e8/6": {
    "measured": 81,
@@ -744,17 +725,14 @@
    "measured": 24
   },
   "01f0/3": {
-   "measured": 6,
-   "raw": 14
+   "measured": 20
   },
   "01f0/4": {
-   "measured": 10,
-   "raw": 29
+   "measured": 39
   },
   "01f0/5": {
-   "raw": 8,
-   "exact": 1,
-   "measured": 380
+   "measured": 388,
+   "exact": 1
   },
   "01f0/6": {
    "exact": 1610,
@@ -1015,8 +993,7 @@
    "exact": 19
   },
   "02e0/7": {
-   "measured": 145,
-   "raw": 11,
+   "measured": 156,
    "exact": 19
   },
   "02e0/8": {
@@ -1042,15 +1019,13 @@
    "measured": 19
   },
   "02f0/4": {
-   "measured": 5,
-   "raw": 1
+   "measured": 6
   },
   "02f0/5": {
    "measured": 140
   },
   "02f0/6": {
-   "raw": 2,
-   "measured": 45
+   "measured": 47
   },
   "02f0/7": {
    "measured": 20
@@ -1062,8 +1037,7 @@
    "exact": 207
   },
   "02f8/4": {
-   "measured": 20,
-   "raw": 1
+   "measured": 21
   },
   "02f8/5": {
    "measured": 2
@@ -1073,9 +1047,8 @@
    "exact": 1378
   },
   "02f8/7": {
-   "raw": 1,
-   "exact": 105,
-   "measured": 19
+   "measured": 20,
+   "exact": 105
   },
   "02f8/8": {
    "exact": 427
@@ -1108,8 +1081,7 @@
    "measured": 19
   },
   "0320/5": {
-   "raw": 1,
-   "measured": 64
+   "measured": 65
   },
   "0320/6": {
    "measured": 26
@@ -1124,12 +1096,10 @@
    "measured": 125
   },
   "0328/6": {
-   "raw": 1,
-   "measured": 336
+   "measured": 337
   },
   "0328/7": {
-   "measured": 124,
-   "raw": 1,
+   "measured": 125,
    "exact": 16
   },
   "0328/8": {
@@ -1139,8 +1109,7 @@
    "measured": 16
   },
   "0338/6": {
-   "raw": 2,
-   "measured": 1
+   "measured": 3
   },
   "0338/7": {
    "measured": 20
@@ -1152,8 +1121,7 @@
    "measured": 19
   },
   "0340/6": {
-   "raw": 1,
-   "measured": 30
+   "measured": 31
   },
   "0340/7": {
    "measured": 20
@@ -1204,14 +1172,13 @@
    "measured": 16
   },
   "0390/5": {
-   "raw": 4,
-   "measured": 19
+   "measured": 23
   },
   "0390/6": {
    "measured": 20
   },
   "0398/4": {
-   "raw": 2
+   "measured": 2
   },
   "0398/6": {
    "measured": 65
@@ -1242,12 +1209,10 @@
    "measured": 1
   },
   "03b8/5": {
-   "measured": 8,
-   "raw": 2
+   "measured": 10
   },
   "03b8/6": {
-   "raw": 11,
-   "measured": 11
+   "measured": 22
   },
   "03b8/7": {
    "measured": 85
@@ -1265,8 +1230,7 @@
    "measured": 2
   },
   "03c0/6": {
-   "raw": 46,
-   "measured": 12
+   "measured": 58
   },
   "03c0/8": {
    "exact": 947
@@ -1386,8 +1350,7 @@
    "exact": 76
   },
   "0478/8": {
-   "measured": 4,
-   "raw": 2
+   "measured": 6
   },
   "047a/10": {
    "measured": 2
@@ -1945,8 +1908,7 @@
    "measured": 2
   },
   "05a0/7": {
-   "raw": 1,
-   "measured": 110
+   "measured": 111
   },
   "05a0/8": {
    "measured": 9
@@ -2014,8 +1976,7 @@
    "measured": 19
   },
   "05b2/8": {
-   "raw": 4,
-   "measured": 16
+   "measured": 20
   },
   "05b2/9": {
    "measured": 18
@@ -2039,7 +2000,7 @@
    "measured": 78
   },
   "05b8/5": {
-   "raw": 1
+   "measured": 1
   },
   "05b8/7": {
    "measured": 48
@@ -2072,8 +2033,7 @@
    "measured": 10
   },
   "05c0/6": {
-   "measured": 20,
-   "raw": 1
+   "measured": 21
   },
   "05c0/8": {
    "exact": 1077,
@@ -2233,8 +2193,7 @@
    "measured": 10
   },
   "0628/6": {
-   "raw": 4,
-   "measured": 30
+   "measured": 34
   },
   "0628/7": {
    "inferred": 2,
@@ -2259,8 +2218,7 @@
    "measured": 5
   },
   "0630/7": {
-   "measured": 18,
-   "raw": 2
+   "measured": 20
   },
   "0630/8": {
    "measured": 32
@@ -2287,7 +2245,7 @@
    "exact": 17
   },
   "0638/8": {
-   "raw": 3
+   "measured": 3
   },
   "0638/9": {
    "exact": 120
@@ -2380,16 +2338,15 @@
    "measured": 1
   },
   "0718/5": {
-   "raw": 4,
+   "measured": 4,
    "inferred": 4
   },
   "0718/7": {
-   "raw": 9,
+   "measured": 9,
    "inferred": 4
   },
   "0718/8": {
-   "raw": 1,
-   "measured": 15
+   "measured": 16
   },
   "0718/9": {
    "measured": 33
@@ -2407,7 +2364,7 @@
    "exact": 136
   },
   "0720/9": {
-   "raw": 1
+   "measured": 1
   },
   "0722/10": {
    "measured": 1

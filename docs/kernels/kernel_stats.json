@@ -1,83 +1,79 @@
 {
- "isa_sha": "243742ad0e342cda",
+ "isa_sha": "ff672047d1eb0bbd",
  "quarantine": "off",
  "stats_ver": 2,
  "n_segments": 1567,
  "totals": {
-  "measured": 58528,
+  "measured": 59223,
   "exact": 66072,
-  "inferred": 381,
-  "raw": 932,
-  "ops": 330502,
+  "inferred": 380,
+  "ops": 332216,
   "words": 830712,
   "insns": 125927,
-  "tail_words": 14
+  "tail_words": 14,
+  "raw": 238
  },
  "totals_words": {
-  "measured": 81045,
-  "exact": 249201,
-  "inferred": 256,
-  "raw": 2716
+  "measured": 82139,
+  "exact": 249822,
+  "inferred": 255,
+  "raw": 347
  },
  "segments": [
   {
    "seg": 1,
    "words": 3494,
    "insns": 753,
-   "ops": 1786,
+   "ops": 1950,
    "statuses": {
-    "measured": 480,
+    "measured": 523,
     "exact": 177,
-    "inferred": 51,
-    "raw": 43
+    "inferred": 51
    },
    "unit_statuses": {
-    "measured": 923,
-    "exact": 812,
-    "inferred": 51,
-    "raw": 207
+    "measured": 1050,
+    "exact": 849,
+    "inferred": 51
    },
-   "raw_lines": 116,
+   "raw_lines": 73,
    "tail_words": 2
   },
   {
    "seg": 2,
    "words": 883,
    "insns": 192,
-   "ops": 411,
+   "ops": 472,
    "statuses": {
-    "measured": 114,
+    "measured": 132,
     "exact": 48,
-    "inferred": 10,
-    "raw": 18
+    "inferred": 10
    },
    "unit_statuses": {
-    "measured": 202,
-    "exact": 199,
-    "inferred": 10,
-    "raw": 82
+    "measured": 232,
+    "exact": 230,
+    "inferred": 10
    },
-   "raw_lines": 47,
+   "raw_lines": 29,
    "tail_words": 2
   },
   {
    "seg": 3,
    "words": 19523,
    "insns": 4813,
-   "ops": 7162,
+   "ops": 8651,
    "statuses": {
-    "measured": 1851,
+    "measured": 2484,
     "exact": 1908,
     "inferred": 182,
-    "raw": 871
+    "raw": 238
    },
    "unit_statuses": {
-    "measured": 2515,
-    "exact": 4473,
+    "measured": 3451,
+    "exact": 5026,
     "inferred": 174,
-    "raw": 2427
+    "raw": 347
    },
-   "raw_lines": 1296,
+   "raw_lines": 663,
    "tail_words": 1
   },
   {
@@ -1037,14 +1033,12 @@
    "insns": 69,
    "ops": 211,
    "statuses": {
-    "measured": 42,
-    "exact": 26,
-    "inferred": 1
+    "measured": 43,
+    "exact": 26
    },
    "unit_statuses": {
-    "measured": 70,
-    "exact": 140,
-    "inferred": 1
+    "measured": 71,
+    "exact": 140
    },
    "raw_lines": 0,
    "tail_words": 0
