@@ -56,6 +56,9 @@ Execute these 6 steps for **one segment at a time**. Do not start segment N+1
 until segment N is logged and committed.
 
 ### Step 1 — Inspect the Vendor Segment
+- Look up the segment's target DSP unit (`"chan"` in `0..6`, corresponding to
+  `DSP0..DSP5` and slot 6 = `DSPM` per `mc-1r1/shared/src/dsp_prog.rs`) in
+  `mc-1r1/dsp-model/kernels/programs.json`.
 - Extract the vendor instruction stream with `tools/gen_prog_golden.py`
   (`program_insns(seg)`) and inspect:
   - Its disassembly via `roland-plugout-reveng/asm/disasm.py`
@@ -93,14 +96,21 @@ until segment N is logged and committed.
   decompilation mistakes are caught at zero bench cost.
 
 ### Step 4 — Verify Bit-Identical I/O on Hardware
-- Run both the original vendor segment and the recompiled DSP binary on the
-  MC-101 hardware (`/dev/ttyACM0`, `tools/probe_g9_5.py` `Mc101Probe`).
+- **Test on the segment's own DSP unit (`chan` `0..6`):** Some segments access
+  resources (peripherals, memory windows, delay/ERAM/IOMD/bank-3/7 regions)
+  only available on the specific DSP unit (`DSP0..DSP5` or `DSPM`, slot `0..6`)
+  they come from. Run both the original vendor segment and the recompiled DSP
+  binary **on that segment's `chan` (`0..6`)** — never substitute `DSP4` for a
+  segment belonging to another unit.
 - If silicon hangs or enters a poisoned state, run `tools/silicon_recovery.py`
   (`0a02 ff70` recovery registry) before continuing.
-- Note on `dspprobe` size: `core1/src/main.rs` currently caps `DspProbe` at
-  `prog_words.min(32)` halfwords. For full segments exceeding 32 halfwords, use
-  (or cleanly add, if needed) the full-program hardware runner/loader path
-  rather than truncating the program.
+- Note on `dspprobe`: `core1/src/main.rs` currently runs `DspProbe` only on
+  `DSP4` and caps it at `prog_words.min(32)` halfwords. For segments on other
+  units (`0..6`) or exceeding 32 halfwords, use (or cleanly add, if needed) a
+  per-unit full-program hardware runner/loader path (cf. `DspDriver` in
+  `core1/src/dsp_runtime.rs` and `DSP_PROG_WIN_BASES` in
+  `shared/src/dsp_prog.rs`) rather than truncating or running on the wrong
+  unit.
 - Seed identical RAW-grid inputs and initial state cells (matching the
   segment's `i*` / `s*` windows), execute across multiple samples (at least
   the golden's 64-sample horizon or representative multi-sample vectors), and
@@ -150,7 +160,7 @@ When compilation fails or hardware I/O diverges:
    Required schema:
 
 ```json
-{"ts":"2026-12-15T01:30:00+11:00","seg":59,"status":"done","rust_path":"mc-1r1/dsp/seg0059.rs","vendor_words":124,"recompiled_words":138,"offline_replay":"pass","hw_io_check":"bit_exact","samples_tested":64,"compiler_fixes":[],"commits":{"roland_plugout_reveng":null,"mc_1r1":"<sha>"},"notes":"..."}
+{"ts":"2026-12-15T01:30:00+11:00","seg":59,"chan":4,"status":"done","rust_path":"mc-1r1/dsp/seg0059.rs","vendor_words":124,"recompiled_words":138,"offline_replay":"pass","hw_io_check":"bit_exact","samples_tested":64,"compiler_fixes":[],"commits":{"roland_plugout_reveng":null,"mc_1r1":"<sha>"},"notes":"..."}
 ```
 
    - Use `"status": "blocked"` only if a segment cannot proceed due to a
