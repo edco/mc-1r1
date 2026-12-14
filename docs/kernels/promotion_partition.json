@@ -1,6 +1,6 @@
 {
- "isa_sha": "415de12bffbf5022",
- "baseline_commit": "a53de19d1a1942283844f7c2603b265f805b3f17",
+ "isa_sha": "6c4fe0858693e49c",
+ "baseline_commit": "70c4fd172b1e2eac4f6f6e475eeb7cccbf6fc52d",
  "transitions": {
   "measured->measured": 49717,
   "words-tail: words->words": 14,

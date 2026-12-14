@@ -157,3 +157,8 @@ entries.
   - `reveng` pytest: 107 passed, 854 subtests; `promote_gate.py` PASS in 24.51s (partition re-baselined to `a53de19`, 0 violations; `roundtrip_census` 1561/1561); `refresh_corpus.py` done (`isa_sha=415de12bffbf5022`).
 - **Semantic Rust rewrites (`dsp-model/kernels/semantics/`):** rewrote `k845_comp.rs`, `k731_shaper.rs`, `k028_mixer.rs`, `k025_bus.rs`, and `k042_master.rs` to match their actual `.dspasm` listings (`make lint` & `make test` 1575/1575 PASS).
 - **Scoreboard (`make progress`, quarantine=off):** `exact` 22 fams / 241,246 ops (6 segs) | `measured` 56 fams / 67,335 ops (**237/1,567** segs 100% measured+exact) | `inferred` 12 fams / 6,656 ops | `raw` **3,230** (`zero-raw` **1,011/1,567**).
+
+### 2026-12-14 — Quick wins #1–#5 & `ldb5ds` promotion (`reveng` `70c4fd1`, `isa_sha` `6c4fe0858693e49c`)
+- **#1 (`seg0042` `0x00f0`/`0x01e8`):** diagnosed as `mode=0xff` vs `mode=0xfe` (`ld`/`st` mode-bit difference, not an assembler bug); kept verbatim to preserve 1,561/1,561 byte-identical round-trip.
+- **#2 (`ldb5ds`):** silicon-verified (`[a000]`, `[a013]`, `[a07f]` stored & read back `0x24000000`), un-quarantined and promoted to `measured` in `reveng` `70c4fd1` (`quarantined: 54 -> 53`). `promote_gate.py` PASS in 24.38s; `refresh_corpus.py` done (`isa_sha=6c4fe0858693e49c`).
+- **#3–#5 probe notes:** `0xd8..0xdf` Bank-5 addressing (`0xd8`/`0xde` returned `24000000`/`22000000`), `0xe8`/`0xeb` read live Bank-7/non-zero state (`0x25838000` / `0xa2000000`), and `0x90/0x91/0x94/0x95/0x9c/0x9d` (`R=9, Y=1`) cleared `cc4` identically to `0x9b` (`setflags 1, 1`) when `N=1, Z=0`.

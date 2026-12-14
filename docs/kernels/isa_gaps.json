@@ -1,5 +1,5 @@
 {
- "isa_sha": "415de12bffbf5022",
+ "isa_sha": "6c4fe0858693e49c",
  "quarantined_variants": {
   "alu_a": [
    {
@@ -269,11 +269,6 @@
   ],
   "transfer": [
    {
-    "mnemonic": "ldb5ds",
-    "evidence": "dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6)",
-    "probe": "P6-XB5-DIR (probes-v6 #6: store-side direction)"
-   },
-   {
     "mnemonic": "tnop",
     "evidence": "model-consistency / template extension; no rig probe of this claim",
     "probe": "P6-TNOP-MODES (17 modes in corpus use). Context evidence (tools/tnop_context.py, 2026-12-12): 0xa8 (952 uses) and 12 others show register-adjacency AT or BELOW chance and boundary clustering \u2014 inert-consistent; 0x04 (32: wr/rd adjacency 8x chance), 0x20 (12: rd 100%), 0x70 (4: wr 100%) are CONTENT-LIKE \u2014 inert reading refuted offline, probe FIRST (12 seeds, state diff)."
@@ -393,7 +388,7 @@
    ]
   },
   "T": {
-   "unmodeled_words": 59136,
+   "unmodeled_words": 58112,
    "clusters": [
     [
      0,

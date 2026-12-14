@@ -64,8 +64,7 @@ may be closed by declaring words inert.
 - `mac_hnoop`: model-consistency / template extension; no rig probe of this claim → probe `P6-MAC-NOOP (op1 2/3, D >= 8 guard)`
 - `mac_noop`: model-consistency / template extension; no rig probe of this claim → probe `P6-MAC-NOOP (op1 0/1 guard)`
 
-### family `transfer` — 2 variants
-- `ldb5ds`: dspcore.c K_XB5 direction reading (model-consistency); probe P6-XB5-DIR queued (probes-v6 #6) → probe `P6-XB5-DIR (probes-v6 #6: store-side direction)`
+### family `transfer` — 1 variants
 - `tnop`: model-consistency / template extension; no rig probe of this claim → probe `P6-TNOP-MODES (17 modes in corpus use). Context evidence (tools/tnop_context.py, 2026-12-12): 0xa8 (952 uses) and 12 others show register-adjacency AT or BELOW chance and boundary clustering — inert-consistent; 0x04 (32: wr/rd adjacency 8x chance), 0x20 (12: rd 100%), 0x70 (4: wr 100%) are CONTENT-LIKE — inert reading refuted offline, probe FIRST (12 seeds, state diff).`
 
 ## 2. Unmodeled word space (evidence-only grammar)
@@ -75,7 +74,7 @@ may be closed by declaring words inert.
 | A | 512 | 0x0:64, 0x2:64, 0x4:64, 0x6:64, 0x8:64 |
 | B | 2560 | 0x11:320, 0x13:320, 0x15:320, 0x17:320, 0x19:320 |
 | M | 16384 | 0x0:1024, 0x2:1024, 0x4:1024, 0x6:1024, 0x8:1024 |
-| T | 59136 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
+| T | 58112 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
 
 ## 3. Raw-tail causes (evidence grammar)
 
