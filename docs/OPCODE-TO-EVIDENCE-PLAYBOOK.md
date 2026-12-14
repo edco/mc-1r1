@@ -335,3 +335,7 @@ Consequences for every future iteration:
   class to `measured` now only requires per-`body_length` `N`/`R`/`I`
   slot-array verification. `promote_gate.py` enforces **0** partition
   violations (re-baselined at `7a88547`).
+- **Do NOT use `0x00a8` (`tnop`) as a `T`-slot filler in multi-transfer probes:**
+  silicon testing on `0x6f0` (`BTTTT`) and 109 multi-`T` `(class, body_len)`
+  pairs showed `0x00a8` in a later `T` slot suppresses earlier `T` slots
+  (whereas `0xffe0` `st r7, [filler]@0` leaves all sibling `T` slots active).

@@ -62,7 +62,11 @@ Cap: 2 grids/family; diverge rows -> recorded forks.
 
 ## Discipline (unchanged)
 
-prepare (commit prereg) -> execute; determinism repeat per probe row;
+- **Silicon note (2026-12-14):** `0x00a8` (`tnop`) in a later `T` slot
+  suppresses earlier `T` slots on silicon (`0x6f0` `BTTTT` + 109 multi-`T`
+  pairs); use `0xffe0` (`st r7` to a scratch filler cell) rather than `0x00a8`
+  when filling unused `T` slots in multi-transfer probes.
+- prepare (commit prereg) -> execute; determinism repeat per probe row;
 ALL-ONES recorded never gated; per checkpoint: promote-gate (0
 violations), refresh-census, lint, test, validate_journal, verdict
 JSON + render_window_docs --apply, MANAGER-LOG, commit reveng then
