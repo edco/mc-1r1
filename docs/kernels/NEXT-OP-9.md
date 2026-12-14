@@ -1,17 +1,17 @@
 # NEXT-OP-9 — iteration 12 seed (post P6-Q6)
 
-Anchors: mc-1r1 HEAD (this commit), roland-plugout-reveng HEAD
-(evidence batch after 96e7d00), isa_sha 777bd331691ce42a, journal 8,820
-rows. P6-Q6 closed: 1 lattice cut (0x2c0,11 per-length cert), 0 rung
-promotions, 3 G-LAW2 PASS, 1 new law (halved-write alias dest).
-Pivot condition NOT triggered (a cut landed).
+Anchors: mc-1r1 HEAD c7dc08f, roland-plugout-reveng HEAD 70c4fd1,
+isa_sha 6c4fe0858693e49c, journal 8,820 rows. P6-Q6 closed: 1 lattice
+cut (0x2c0,11 per-length cert), 0 rung promotions, 3 G-LAW2 PASS, 1 new
+law (halved-write alias dest). Pivot condition NOT triggered (a cut
+landed).
 
 ## Protocol notes (carried, with one PROPOSAL)
 
 - Promote-gate before/after every isa.json touch; partition full must
-  be 0 violations; never weaken promote_gate. 16 trailing-C classes
-  stay out of scope. No MANAGER-LOG appends. Evidence in variant
-  `evidence` arrays.
+  be 0 violations; never weaken promote_gate. Class/slot-array framing
+  is closed (268/268 silicon-certified, ROM synthesis live). No
+  MANAGER-LOG appends. Evidence in variant `evidence` arrays.
 - PROPOSAL (needs manager sign-off before use as a gate): determinism
   gates move to PRIMARY-CELL equality (value-level). Q6 evidence:
   130/460 repeats differ ONLY in the register-pair extension cell
@@ -123,7 +123,7 @@ family. Window runner: prepare → commit pre-registration → execute.
 5. **Track 0 (mandatory, licenses already earned):** ship the **alu_b D>=8 un-quarantine
    proposal** — G-LAW2 alu PASS (shl1/shr1/shrn1, alias 24/24 + controls >=23/24 +
    sentinels 12/12, NO-ld) pre-registered exactly this license on 2026-12-14. Quarantine
-   54 -> 41 with the measured dest law (alias tier d=8 geometry per the q6 geometry
+   53 -> 40 (post-ldb5ds) with the measured dest law (alias tier d=8 geometry per the q6 geometry
    finding); partition full + promote_gate must stay 0; golden zero-diff at 64 samples.
 6. Evidence goes in variant `evidence` arrays ONLY — no `$`-prefixed ad-hoc keys
    (0x558 q5, 0x2C0 q6: second offense; prefer the pattern in the P6-Q6 CORRECTION entry).
