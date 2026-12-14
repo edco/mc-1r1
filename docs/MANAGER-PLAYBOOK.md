@@ -83,7 +83,7 @@ approving the batch or seeding the next one:
    - If the worker promoted any variant/class in `isa.json`, verify
      `python3 tools/promote_gate.py --dry-outputs` passes (~25 s: asm pytest,
      `make test`, `roundtrip_census` 1,561/1,561, `partition` with **0**
-     violations since the `7a88547` re-baseline, `collisions`)
+     violations since the pinned baseline, `collisions`)
      and golden zero-diff was checked at **64 samples** (not 256).
 3. **Pre-Registration vs. Adjudication (Anti-Goalpost-Moving):**
    - Read the pre-registered acceptance/fork criteria in the generator
@@ -101,6 +101,10 @@ approving the batch or seeding the next one:
      ran the search (`probe_lib/numfmt.py` `extract_slot_imms` / `decode_raw_imm`,
      self-comparisons, bit-shifts). Two major multi-window errors (`PROCESS-REVIEW-1`
      M1 & M2) came from trusting tool output without reading those 10 lines.
+   - **Semantic Rust fidelity check:** any `dsp-model/kernels/semantics/kNNNN_*.rs`
+     model must translate the actual decoded ops and coefficients (`k579_eq.rs`
+     standard); reject placeholder DSP math or invented constants on `#0`
+     runtime-poked RAM slots.
 5. **Journal & Agenda Hygiene:**
    - Verify `validate_journal.py` passes (0 new duplicate `done` IDs).
    - Check agenda overlap (`to_run` vs `skipped`): flag if >25% of emitted

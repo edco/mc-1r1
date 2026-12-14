@@ -32,9 +32,11 @@ means one probe campaign retires 11 segments.
    - **scheduler/state gap** (f7, slot-double-claim) → hardest tier;
      expect *measured-behavior + recorded*, not `exact`.
 3. **Model.** Semantic Rust in `dsp-model/kernels/semantics/kNNNN_*.rs`
-   (pattern: k579_eq / k1458_fx). Trace dataflow: if every consumer of the
-   op's output is visible in the segment, the signal path constrains the
-   law (that refuted inertness for seg 1458). Declare gaps; never assume.
+   (pattern: `k579_eq.rs` / `k1458_fx.rs`). Trace dataflow: if every consumer of
+   the op's output is visible in the segment, the signal path constrains the
+   law (that refuted inertness for seg 1458). Translate the actual decoded ops
+   and coefficients faithfully — keep `#0` runtime-poked RAM slots as runtime
+   parameters rather than guessing constants. Declare gaps; never assume.
 4. **Design probes** (generator: pattern `tools/gen_probe_macnull.py`):
    - **Harvest ISA layout facts from disasm FIRST** (length nibble
      `w0 & 0x1f`, co-unit/variant dependencies, field maps via empirical
@@ -353,3 +355,11 @@ were desync artifacts from `0x001F` and have been removed):
   silicon testing on `0x6f0` (`BTTTT`) and 109 multi-`T` `(class, body_len)`
   pairs showed `0x00a8` in a later `T` slot suppresses earlier `T` slots
   (whereas `0xffe0` `st r7, [filler]@0` leaves all sibling `T` slots active).
+- **8-deep `DT40` register read window (`r0..r7` only):** `r8..r15` are
+  structurally unreadable via `DT40` (`D >= 8` value semantics are
+  protocol-unadjudicable on the rig; close via decode-grammar mask harvest,
+  not `r8..r15` value probes).
+- **`0x001F` is a sub-program delimiter, not EOF:** post-`0x001F` blocks
+  (e.g., Bank-0/Bank-1 ring clearers in `seg0001`/`seg0002`, or the 34-word
+  clearing stub in `seg0004`/`0025`/`0028`/`0042`) are separately dispatched
+  housekeeping microcode, not unreachable audio code.
