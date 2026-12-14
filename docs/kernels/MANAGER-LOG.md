@@ -107,6 +107,10 @@ entries.
 - **ISA & gates (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{6: "measured"}`), added `0x1e0`/`0x4a8`/`0x6d4`. `promote_gate.py` **PASS in 24.90 s** (0 partition violations).
 - **Fresh scoreboard (`quarantine=off`):** `raw 4,579` (−323), `zero-raw 590/1567` (37.7%, +19), `mnemonic-only 569/1561` (+57), `100% measured+exact segs 180/1567` (+20), `exact 238,753` / `measured 64,928` / `inferred 6,656`. Class-level `(class, body_len)` `N`/`R`/`I` debt is closed; `NEXT-OP-7` Track 3 is purely per-`(class, body_len)` `mac` opcode certification.
 
+## 2026-12-14 — Instruction framing unified & `0x1e0`/`0x4a8`/`0x6d4` promoted (`reveng 185f11c`)
+
+- **Changes (`reveng 185f11c`):** wired `disasm.program(..., synthesize=False)` ROM fallback to `isa.synthesized_class_def(cls)`, promoted `0x1e0`/`0x4a8`/`0x6d4` to `measured`, re-baselined `check_promotion_partition.py` to `185f11c` (**0** violations), and updated `OPCODE-TO-EVIDENCE-PLAYBOOK.md` & `REVENG-API.md` so instruction framing is documented as completely measured and rule-driven.
+
 ## 2026-12-14 — Iteration 10 (P6-Q5): grammar harvest — 356 lines raw->inferred (9,152 unit-words newly decodable, 0 lost, 0 flips) + D>=8 alias VISIBILITY proven + first per-(class,body_len) certifications: mac_p1wc1 (0x2c0,11) + (0x558,12) PASS 24/24
 
 - **HEADs:** reveng `fc9b288` (grammar) + evidence commit | mc-1r1 `8883825` (pre-reg) + this commit. Window P6-Q5: 1,296 rows pre-registered (prereg-sha 350821374958d749), **1,272 benched, ZERO crashes**, journal 6,270 -> 7,566, zero new dups.

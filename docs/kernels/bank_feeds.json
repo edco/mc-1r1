@@ -1,5 +1,5 @@
 {
- "isa_sha": "887b7acd7ddb816e",
+ "isa_sha": "96c7d543d412e0ba",
  "quarantine": "off",
  "note": "kernel-level test of the coefficient-bank hypothesis (P1 store-to-cell; P2 feed/status correlation)",
  "feeds": {

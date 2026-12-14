@@ -17,8 +17,9 @@ sys.path.insert(0, os.path.join(RPR, "asm"))
   - `table.mnemonics[name]` -> `Variant(mnemonic, form, status, when, fields, shows, coef_bits, quarantined, evidence)`
   - `table.forms_by_name["mac"|"alu_a"|"alu_b"|"transfer"]` -> `Form`
   - `table.raw_encode(v)` / `table.raw_decode(w)` -> canonical 32-bit MC-101 RAW format word (cross-locked with Rust `DspWord`).
-- **`disasm.disassemble_insn(table, words)`** -> `DecodedInsn(status, text, free, slots, reason)`
-- **`disasm.program(words, table, name)`** -> `(listing_text, report_dict)`
+- **`disasm.disassemble_insn(table, words, synthesize=False)`** -> `DecodedInsn(status, text, free, slots, reason)`
+- **`disasm.program(words, table, name, synthesize=False)`** -> `(listing_text, report_dict)`
+  - `synthesize=True` falls back to `isa.synthesized_class_def(cls)` for any valid hardware ROM class absent from `isa.json`.
   - `report_dict["statuses"]`: list of per-instruction floor statuses
   - `report_dict["unit_statuses"]`: dict of per-decoded-unit statuses (word-level view)
 - **`disasm.assembles_to(table, text, words, free, pin=None, slots=None)`** -> `bool`

@@ -1,13 +1,13 @@
 {
- "isa_sha": "887b7acd7ddb816e",
+ "isa_sha": "96c7d543d412e0ba",
  "quarantine": "off",
  "stats_ver": 2,
  "n_segments": 1567,
  "totals": {
-  "measured": 48186,
+  "measured": 48278,
   "exact": 66029,
   "raw": 4579,
-  "inferred": 7119,
+  "inferred": 7027,
   "ops": 317310,
   "words": 830712,
   "insns": 125927,
@@ -66,9 +66,9 @@
    "insns": 4813,
    "ops": 6923,
    "statuses": {
-    "measured": 1690,
+    "measured": 1703,
     "exact": 1893,
-    "inferred": 225,
+    "inferred": 212,
     "raw": 1004
    },
    "unit_statuses": {
@@ -86,10 +86,10 @@
    "insns": 435,
    "ops": 1083,
    "statuses": {
-    "measured": 170,
+    "measured": 171,
     "exact": 121,
-    "inferred": 6,
-    "raw": 137
+    "raw": 137,
+    "inferred": 5
    },
    "unit_statuses": {
     "measured": 327,
@@ -466,9 +466,9 @@
    "insns": 184,
    "ops": 507,
    "statuses": {
-    "measured": 78,
+    "measured": 79,
     "exact": 90,
-    "inferred": 9,
+    "inferred": 8,
     "raw": 6
    },
    "unit_statuses": {
@@ -805,8 +805,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -825,8 +825,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -845,8 +845,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -865,8 +865,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -885,8 +885,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -905,8 +905,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -925,8 +925,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -945,8 +945,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -965,8 +965,8 @@
    "statuses": {
     "exact": 41,
     "raw": 12,
-    "measured": 134,
-    "inferred": 17
+    "measured": 138,
+    "inferred": 13
    },
    "unit_statuses": {
     "exact": 450,
@@ -985,8 +985,8 @@
    "statuses": {
     "exact": 348,
     "raw": 70,
-    "measured": 1356,
-    "inferred": 31
+    "measured": 1358,
+    "inferred": 29
    },
    "unit_statuses": {
     "exact": 4810,
@@ -1122,9 +1122,9 @@
    "ops": 2554,
    "statuses": {
     "exact": 362,
-    "measured": 297,
+    "measured": 298,
     "raw": 100,
-    "inferred": 85
+    "inferred": 84
    },
    "unit_statuses": {
     "exact": 1562,
@@ -10603,9 +10603,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10621,9 +10621,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10639,9 +10639,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10657,9 +10657,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10675,9 +10675,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10693,9 +10693,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10711,9 +10711,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10729,9 +10729,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10747,9 +10747,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10765,9 +10765,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10783,9 +10783,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10801,9 +10801,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10819,9 +10819,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10837,9 +10837,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10855,9 +10855,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10873,9 +10873,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10891,9 +10891,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10909,9 +10909,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -10927,9 +10927,9 @@
    "insns": 80,
    "ops": 324,
    "statuses": {
-    "measured": 58,
+    "measured": 59,
     "exact": 17,
-    "inferred": 5
+    "inferred": 4
    },
    "unit_statuses": {
     "measured": 94,
@@ -16759,10 +16759,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16779,10 +16779,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16799,10 +16799,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16819,10 +16819,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16839,10 +16839,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16859,10 +16859,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16879,10 +16879,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16899,10 +16899,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16919,10 +16919,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16939,10 +16939,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16959,10 +16959,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16979,10 +16979,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -16999,10 +16999,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17019,10 +17019,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17039,10 +17039,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17059,10 +17059,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17079,10 +17079,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17099,10 +17099,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,
@@ -17119,10 +17119,10 @@
    "insns": 80,
    "ops": 307,
    "statuses": {
-    "measured": 50,
+    "measured": 51,
     "exact": 12,
     "raw": 6,
-    "inferred": 12
+    "inferred": 11
    },
    "unit_statuses": {
     "measured": 96,

@@ -315,26 +315,40 @@ Consequences for every future iteration:
   `tools/run_window.py` (`prepare` pre-registration barrier -> `execute`),
   `tools/render_window_docs.py` (verdict JSON -> append-only doc addenda).
 
-## Standing lessons (2026-12-13, silicon class-ROM header law)
+## Standing lessons (2026-12-13/14, Instruction Framing — Solved & Measured)
 
-- **Closed-form silicon class-ROM header law (`reveng 894b1c9`, verified
-  168/168 live classes on DSP4):** `bits 15..8` (`hi8 = cls >> 3`) enumerate
-  `{M, A, B, C, T}` multisets for `k = 1..5` in lexicographical order under
-  `(#M + #A) <= 2` or `(#M + #A == 3 and #C >= 1)` (with an 8-slot gap
-  `0x640..0x678` before `{B,C,T}^5` at `0x680`); `bits 7..6` append
-  `+0/+1/+2/+3` extra `T` units on `k = 5` (`cls >= 0x400`) and are ignored
-  below `0x400`; `bit 5` is ignored on silicon; `bits 4..0` are the 5-bit
-  instruction word length (`0x001F` = 1-word barrier).
-- **Probe construction no longer needs to hunt `isa.json` for host classes:**
-  `isa.synthesize_class(units)` / `isa.synthesize_layout(cls)` /
-  `asm.Assembler(synthesize=True)` synthesize any valid hardware ROM class
-  automatically (and `Assembler(synthesize_only=True)` bypasses
-  `isa.json["classes"]` completely).
-- **Class promotion scope:** all 260 live classes in `isa.json` already have
-  silicon-verified unit prefixes (`reveng 7a88547`); promoting an `inferred`
-  class to `measured` now only requires per-`body_length` `N`/`R`/`I`
-  slot-array verification. `promote_gate.py` enforces **0** partition
-  violations (re-baselined at `7a88547`).
+Instruction framing (headers, class layouts, and `N`/`R`/`I` slot-array wiring)
+is **completely measured and governed by four uniform rules** — there are **no**
+ad-hoc class exceptions in silicon (`0x3b0` is regular; `0x2ff`/`0x37f`/`0x014`
+were desync artifacts from `0x001F` and have been removed):
+
+1. **16-bit header word (`reveng 894b1c9`, 168/168 live classes on DSP4):**
+   - `bits 15..8` (`cls >> 3`): lexicographical `{M, A, B, C, T}` multiset
+     index for `k = 1..5` under `(#M + #A) <= 2` or `(#M + #A == 3 and #C >= 1)`
+     (8-slot alignment jump `0x640..0x678` before `{B,C,T}^5` at `0x680`).
+   - `bits 7..6` (`cls & 6`): `+0/+1/+2/+3` extra `T` units on `k = 5`
+     (`cls >= 0x400`); ignored on `k = 1..4` (aliases `+0`).
+   - `bit 5` (`cls & 1`): ignored on silicon (10-bit class decode).
+   - `bits 4..0` (`w0 & 0x1F`): 5-bit instruction word length (`0x001F` =
+     1-word barrier, not 31 words).
+2. **Uniform `N`/`R`/`I` slot-array law (`reveng c817707`, 268/268 corpus pairs):**
+   For any instruction with unit prefix `pref` (`P = len(pref)`), `body[P:]`
+   is the slot array: `N` words occupy `array[0 .. #M-1]`; `R`/`jmp` words are
+   pointer-driven (`@k` encoded in bits `3..1` of `T`/`jmp`, any `k >= #M`);
+   and `I` is the MSB-first immediate stream over the slot array (sequential
+   reads step over `R` words).
+3. **Automatic synthesis in `asm` and `disasm` (`reveng 185f11c`):**
+   `isa.synthesize_class(units)` / `isa.synthesize_layout(cls)` /
+   `asm.Assembler(synthesize=True|synthesize_only=True)` /
+   `disasm.program(..., synthesize=True)` handle every valid hardware ROM
+   class directly — probe builders never need to hunt `isa.json` for host
+   classes.
+4. **Remaining work is purely per-unit opcode semantics:**
+   All 268 corpus `(class, body_len)` slot arrays are silicon-verified (`0`
+   failures; `0x1e0`/`0x4a8`/`0x6d4` promoted to `measured` in `185f11c`,
+   `0x3b0` kept at `{"6": "measured"}` only because its `len=5` fixture carries
+   an unverified `ldb5h7` combination). `promote_gate.py` enforces **0**
+   partition violations.
 - **Do NOT use `0x00a8` (`tnop`) as a `T`-slot filler in multi-transfer probes:**
   silicon testing on `0x6f0` (`BTTTT`) and 109 multi-`T` `(class, body_len)`
   pairs showed `0x00a8` in a later `T` slot suppresses earlier `T` slots
