@@ -9,12 +9,10 @@ may be closed by declaring words inert.
 ### family `alu_a` — 1 variants
 - `nop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-NOP3 (op-0 sub-code 3 inert)`
 
-### family `alu_b` — 2 variants
+### family `alu_b` — 1 variants
 - `absxi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `frexp1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 
-### family `mac` — 36 variants
-- `mac_p1wh`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+### family `mac` — 35 variants
 - `mac_p1wc0h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `mac_p1wc1h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `mac_p1wc2h`: documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
@@ -61,7 +59,7 @@ may be closed by declaring words inert.
 | A | 512 | 0x0:64, 0x2:64, 0x4:64, 0x6:64, 0x8:64 |
 | B | 1024 | 0x11:128, 0x13:128, 0x15:128, 0x17:128, 0x19:128 |
 | M | 16384 | 0x0:1024, 0x2:1024, 0x4:1024, 0x6:1024, 0x8:1024 |
-| T | 56576 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
+| T | 55808 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
 
 ## 3. Raw-tail causes (evidence grammar)
 

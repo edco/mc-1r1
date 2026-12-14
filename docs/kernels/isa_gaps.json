@@ -1,5 +1,5 @@
 {
- "isa_sha": "e743cb95762f5c76",
+ "isa_sha": "243742ad0e342cda",
  "quarantined_variants": {
   "alu_a": [
    {
@@ -13,19 +13,9 @@
     "mnemonic": "absxi",
     "evidence": "model-consistency / template extension; no rig probe of this claim",
     "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "frexp1",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
    }
   ],
   "mac": [
-   {
-    "mnemonic": "mac_p1wh",
-    "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
    {
     "mnemonic": "mac_p1wc0h",
     "evidence": "documented exact /2 sweep (2026-10-29) of the D >= 8 law; the variant itself unprobed",
@@ -323,7 +313,7 @@
    ]
   },
   "T": {
-   "unmodeled_words": 56576,
+   "unmodeled_words": 55808,
    "clusters": [
     [
      0,

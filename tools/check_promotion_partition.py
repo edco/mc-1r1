@@ -60,11 +60,11 @@ from gen_prog_golden import program_insns  # noqa: E402
 
 PROGRAMS = os.path.join(ROOT, "dsp-model", "kernels", "programs.json")
 OUT = os.path.join(ROOT, "docs", "kernels", "promotion_partition.json")
-# Re-baselined 2026-12-14 from 70c4fd1 to eca8989 after P8-INF1 (15 inferred
-# families -> measured) and P8-T3 (0x178 ABBCCC->ABB fix + Bank-4/5/6 h4/h5/h7
-# silicon-verified indexed transfer modes).
-BASELINE_COMMIT = "eca8989e9aa8940dd4c6171893fbe1439c432290"
-BASELINE = "/tmp/opencode/g95/isa-baseline-eca8989.json"
+# Re-baselined 2026-12-15 from eca8989 to 27be0ab after P8-S1/S2 round-trip
+# and decode fixes (0x208/108/120/098, stidx, divseed/divseedr, newton1,
+# ldf/stf, absadd D<8 / frexp1, mac_p1wh, mac_p1p2wc1, 0x70/8a/8c/db).
+BASELINE_COMMIT = "27be0abd85747d7aa71a2e289843b14fa71624a8"
+BASELINE = "/tmp/opencode/g95/isa-baseline-27be0ab.json"
 ISA_JSON = os.path.join(RPR, "asm", "isa.json")
 
 
@@ -525,10 +525,10 @@ def selftest():
     SOFT_MNEMONICS.update(soft_mnemonics(live))
     ALL_MNEMONICS.clear()
     ALL_MNEMONICS.update(v.mnemonic for f in live.forms for v in f.variants)
-    if not {"tnop", "mac_noop", "nop3", "frexp1"} <= MODEL_FORMS:
+    if not {"tnop", "mac_noop", "nop3", "bnoop2"} <= MODEL_FORMS:
         print("  FAIL: model_forms() misses a generator form in the table")
         ok = False
-    if not {"mac_noop", "nop3", "frexp1"} <= SOFT_MNEMONICS:
+    if not {"mac_noop", "nop3", "bnoop2"} <= SOFT_MNEMONICS:
         print("  FAIL: soft_mnemonics() misses an all-inferred mnemonic")
         ok = False
     if "mov" in SOFT_MNEMONICS:
@@ -536,13 +536,13 @@ def selftest():
         ok = False
     keys, why = classify(0x2d8, 4, "raw", "inferred", "raw 5b07 0404 1444 fdd2",
                          promo, {}, "measured",
-                         new_text="mac_p1wc1 r3, r0, #0.625@2:16 | frexp1 r4, r4, -r6")
+                         new_text="mac_p1wc1 r3, r0, #0.625@2:16 | bnoop2")
     if why or "unit-form(self-tested): raw->inferred" not in keys:
         print("  FAIL: unit-form floor move not accepted (%r %r)" % (keys, why))
         ok = False
     keys, why = classify(0x398, 5, "raw", "inferred", "raw 7308 71d0 efe2",
                          promo, {}, "raw",
-                         new_text="frexp1 r7, r7, r2")
+                         new_text="bnoop2")
     if why or not keys or keys[0] != "model-form(self-tested): raw->inferred":
         print("  FAIL: soft model-form line not accepted (%r %r)" % (keys, why))
         ok = False
