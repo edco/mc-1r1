@@ -1,5 +1,5 @@
 {
- "isa_sha": "96c7d543d412e0ba",
+ "isa_sha": "408017e31fcb60ee",
  "total": 2553,
  "counts": {
   "identical": 1561,
@@ -11,15 +11,15 @@
  },
  "status_instructions": {
   "exact": 66029,
-  "inferred": 9384,
-  "measured": 48354,
+  "inferred": 8358,
+  "measured": 49380,
   "raw": 2146
  },
  "status_instructions_quarantine_off": {
   "exact": 66029,
-  "inferred": 7027,
-  "measured": 48278,
-  "raw": 4579
+  "inferred": 7124,
+  "measured": 49304,
+  "raw": 3456
  },
  "status_by_class_len": {
   "0000/0": {
@@ -88,9 +88,9 @@
    "measured": 17
   },
   "0060/1": {
-   "inferred": 52,
+   "inferred": 33,
    "raw": 299,
-   "measured": 19
+   "measured": 38
   },
   "0060/2": {
    "raw": 26,
@@ -296,9 +296,8 @@
   },
   "00d8/3": {
    "raw": 19,
-   "measured": 1851,
-   "exact": 204,
-   "inferred": 19
+   "measured": 1870,
+   "exact": 204
   },
   "00d8/4": {
    "exact": 157,
@@ -318,8 +317,8 @@
    "inferred": 2
   },
   "00e8/3": {
-   "inferred": 33,
-   "measured": 233,
+   "inferred": 14,
+   "measured": 252,
    "raw": 46
   },
   "00e8/4": {
@@ -338,7 +337,8 @@
   },
   "00f0/3": {
    "raw": 79,
-   "inferred": 38
+   "inferred": 19,
+   "measured": 19
   },
   "00f0/4": {
    "exact": 4152,
@@ -456,8 +456,7 @@
   },
   "0128/7": {
    "exact": 732,
-   "measured": 114,
-   "inferred": 19
+   "measured": 133
   },
   "0128/8": {
    "exact": 1317,
@@ -514,7 +513,7 @@
    "raw": 8
   },
   "0158/5": {
-   "inferred": 137
+   "measured": 137
   },
   "0158/6": {
    "raw": 2,
@@ -656,8 +655,8 @@
   },
   "0198/4": {
    "raw": 34,
-   "inferred": 40,
-   "measured": 99
+   "inferred": 2,
+   "measured": 137
   },
   "0198/5": {
    "measured": 140,
@@ -798,8 +797,8 @@
   "01f0/5": {
    "raw": 8,
    "exact": 1,
-   "inferred": 361,
-   "measured": 19
+   "measured": 361,
+   "inferred": 19
   },
   "01f0/6": {
    "exact": 1610,
@@ -1002,8 +1001,8 @@
   },
   "02c0/10": {
    "raw": 1,
-   "inferred": 230,
-   "measured": 76,
+   "inferred": 173,
+   "measured": 133,
    "exact": 194
   },
   "02c0/11": {
@@ -1021,8 +1020,7 @@
   },
   "02c0/7": {
    "raw": 7,
-   "measured": 76,
-   "inferred": 38
+   "measured": 114
   },
   "02c0/8": {
    "measured": 564,
@@ -1182,15 +1180,13 @@
    "measured": 26
   },
   "0320/7": {
-   "measured": 54,
-   "inferred": 19
+   "measured": 73
   },
   "0328/4": {
    "raw": 4
   },
   "0328/5": {
-   "measured": 106,
-   "inferred": 19
+   "measured": 125
   },
   "0328/6": {
    "raw": 1,
@@ -1214,14 +1210,13 @@
    "measured": 1
   },
   "0338/7": {
-   "measured": 1,
-   "inferred": 19
+   "measured": 20
   },
   "0338/8": {
    "measured": 19
   },
   "0340/5": {
-   "inferred": 19
+   "measured": 19
   },
   "0340/6": {
    "raw": 1,
@@ -1241,7 +1236,7 @@
   },
   "0348/7": {
    "exact": 465,
-   "inferred": 27
+   "measured": 27
   },
   "0348/8": {
    "raw": 1,
@@ -1642,8 +1637,7 @@
    "inferred": 2
   },
   "04dc/14": {
-   "inferred": 20,
-   "measured": 28
+   "measured": 48
   },
   "04e0/10": {
    "measured": 57,
@@ -1675,7 +1669,7 @@
    "measured": 1
   },
   "04e2/12": {
-   "inferred": 19
+   "measured": 19
   },
   "04e2/13": {
    "inferred": 19
@@ -1756,13 +1750,13 @@
    "measured": 19
   },
   "054c/11": {
-   "inferred": 19
+   "measured": 19
   },
   "0550/10": {
    "inferred": 19
   },
   "0550/11": {
-   "inferred": 1
+   "measured": 1
   },
   "0550/13": {
    "raw": 1
@@ -1802,8 +1796,7 @@
    "inferred": 2
   },
   "0558/9": {
-   "inferred": 97,
-   "measured": 19
+   "measured": 116
   },
   "055a/11": {
    "measured": 39
@@ -2178,8 +2171,7 @@
   },
   "05c0/8": {
    "exact": 1077,
-   "inferred": 9,
-   "measured": 16
+   "measured": 25
   },
   "05c0/9": {
    "measured": 10,
@@ -2272,7 +2264,7 @@
    "measured": 28
   },
   "05f4/11": {
-   "inferred": 16
+   "measured": 16
   },
   "05f8/7": {
    "measured": 16
@@ -2316,8 +2308,7 @@
   },
   "0612/10": {
    "raw": 1,
-   "measured": 39,
-   "inferred": 16
+   "measured": 55
   },
   "0612/11": {
    "measured": 19
@@ -2363,8 +2354,7 @@
    "measured": 16
   },
   "0630/10": {
-   "measured": 39,
-   "inferred": 19
+   "measured": 58
   },
   "0630/11": {
    "measured": 5

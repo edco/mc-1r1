@@ -5,7 +5,7 @@
 // meta: chan 4, adrs 16416, sig { delay: 5, param: 10 }.
 //
 // Selected as the highest (other_ops : inert_tnop) segment in the firmware
-// (279 : 1; single `tnop r6, 0, 0xa8` at line 69, co-bundled with `ld r6, [00ab]`).
+// (279 : 1; single `0x6a80` at line 69, now promoted to `tapreq_h4 r6, 0`).
 //
 // Topology read from `disasm.program(seg0731)` (stereo dual-lane nonlinear
 // waveshaper / overdrive + tone filter):
@@ -23,8 +23,10 @@
 //          `ph_sub`, `shl`/`shr1`, `mul #1.414`, `mul #20.02475`
 //        * Polynomial shaper stage (`mac_p1p2wp2c0y` + `mac_p1p2c0y`, coef #3)
 //          at line 82 (and un-gated `raw` twin at line 73)
-//        * `tapreq r6, 0` (line 112) + delay/hardware taps `400a..4012`
-//        * `tnop r6, 0, 0xa8 | ld r6, [00ab]@0` at line 69
+//        * `tapreq_h4 r6, 0` (`0x6a80`, line 69, paired with `hset h4, 0x000d`
+//          at line 68) -> writes 3-word interpolated tap `[400d..400f]`;
+//          `tapreq r6, 0` (`0x6a90`, line 112, paired with `hset h5, 0x0010` at
+//          line 111) -> writes 3-word interpolated tap `[4010..4012]`.
 //     -> Output gating: `cond 0, 15, 8 | st r0, [2032]@0 | st r4, [2033]@1`
 //     -> Tail: `f7 r7, r0`
 //
@@ -32,8 +34,10 @@
 //   G1 Line 73 (`raw 1e14 1c18 706c 2312 2016 201a ...`): same `mac_p1p2wp2c0y`
 //      + `mac_p1p2c0y` polynomial core as line 82; kept raw due to class 0x208
 //      reassembly/unit-order mismatch.
-//   G2 Line 69 (`tnop r6, 0, 0xa8`): register/DT40-inert on silicon (2026-12-14
-//      probe), co-bundled with `ld r6, [00ab]@0`; treated as no-op in signal path.
+//   G2 Line 69 (`tapreq_h4 r6, 0`, `0x6a80`): silicon-verified (2026-12-14) to
+//      write `[s0, s1, frac]` to bank 2 `[400d..400f]` via `h4 = 0x000d` (lines
+//      115..119 load `[400d..4010]` and interpolate via `mac_p1p2wp2`); omitted
+//      in C-core-generated `seg0731.rs` (`dspref` does not model `0x6a80`).
 //   G3 14 inferred `mac_*` lines (`mac_p1wc1`, `mac_p1wc2r`, `mac_p1p2c2r`,
 //      `mac_p1p2c1`, `mac_p1p2wp2c0y`) + `shr1 r7, r7, 3`: signal path uses their
 //      documented forms; bit-exact replay stays on `program::Op` (`golden_seg0731`).

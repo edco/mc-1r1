@@ -1,5 +1,5 @@
 {
- "isa_sha": "96c7d543d412e0ba",
+ "isa_sha": "408017e31fcb60ee",
  "quarantined_variants": {
   "alu_a": [
    {
@@ -393,7 +393,7 @@
    ]
   },
   "T": {
-   "unmodeled_words": 61824,
+   "unmodeled_words": 60928,
    "clusters": [
     [
      0,
