@@ -1,0 +1,491 @@
+{
+ "isa_sha": "a624f33b5c42d382",
+ "n_quarantined": 40,
+ "class_a_word_identity": [
+  "absxi",
+  "frexp1"
+ ],
+ "class_b_dest_geometry": [],
+ "class_c_needs_bench": [
+  "nop3",
+  "mac_p1wh",
+  "mac_p1wc0h",
+  "mac_p1wc1h",
+  "mac_p1wc2h",
+  "mac_p1wc3h",
+  "mac_p1p2wh",
+  "mac_p1p2wc0h",
+  "mac_p1p2wc1h",
+  "mac_p1p2wc2h",
+  "mac_p1p2wc3h",
+  "mac_p1p2h",
+  "mac_p1p2c0h",
+  "mac_p1p2c0yh",
+  "mac_p1p2c1h",
+  "mac_p1p2c2h",
+  "mac_p1p2c3h",
+  "mac_p1p2wp2h",
+  "mac_p1p2wp2c0h",
+  "mac_p1p2wp2c0yh",
+  "mac_p1p2wp2c1h",
+  "mac_p1p2wp2c2h",
+  "mac_p1p2wp2c3h",
+  "mac_p1wc1rh",
+  "mac_p1wc2rh",
+  "mac_p1wc3rh",
+  "mac_p1p2wc1rh",
+  "mac_p1p2wc2rh",
+  "mac_p1p2wc3rh",
+  "mac_p1p2c1rh",
+  "mac_p1p2c2rh",
+  "mac_p1p2c3rh",
+  "mac_p1p2wp2c1rh",
+  "mac_p1p2wp2c2rh",
+  "mac_p1p2wp2c3rh",
+  "mac_hnoop",
+  "mac_noop",
+  "tnop"
+ ],
+ "counts": {
+  "a": 2,
+  "b": 0,
+  "c": 38
+ },
+ "promotions_shipped": 0,
+ "quarantine_after": 40,
+ "detail": {
+  "nop3": {
+   "form": "alu_a",
+   "status": "inferred",
+   "class": "c",
+   "why": "non-mac template extension (form=alu_a); no rig dest-geometry; needs a probe this iteration does not run",
+   "collides_with": [
+    "add3r"
+   ],
+   "dest_alias_twin": []
+  },
+  "absxi": {
+   "form": "alu_b",
+   "status": "inferred",
+   "class": "a",
+   "why": "word-identity collision on non-dest selector fields with promoted ['absx', 'absxf', 'xor', 'xor1', 'xor1i', 'xori'] - no clean dest-geometry probe form (frexp1/absxi class; permanently blocked, recorded)",
+   "collides_with": [
+    "absx",
+    "absxf",
+    "xor",
+    "xor1",
+    "xor1i",
+    "xori"
+   ],
+   "dest_alias_twin": [
+    "absxif"
+   ]
+  },
+  "frexp1": {
+   "form": "alu_b",
+   "status": "inferred",
+   "class": "a",
+   "why": "word-identity collision on non-dest selector fields with promoted ['absadd'] - no clean dest-geometry probe form (frexp1/absxi class; permanently blocked, recorded)",
+   "collides_with": [
+    "absadd"
+   ],
+   "dest_alias_twin": []
+  },
+  "mac_p1wh": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1w']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1w"
+   ]
+  },
+  "mac_p1wc0h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc0']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc0"
+   ]
+  },
+  "mac_p1wc1h": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc1']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc1"
+   ]
+  },
+  "mac_p1wc2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc2"
+   ]
+  },
+  "mac_p1wc3h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc3']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc3"
+   ]
+  },
+  "mac_p1p2wh": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2w']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2w"
+   ]
+  },
+  "mac_p1p2wc0h": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc0']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc0"
+   ]
+  },
+  "mac_p1p2wc1h": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc1']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc1"
+   ]
+  },
+  "mac_p1p2wc2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc2"
+   ]
+  },
+  "mac_p1p2wc3h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc3']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc3"
+   ]
+  },
+  "mac_p1p2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2"
+   ]
+  },
+  "mac_p1p2c0h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c0']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [
+    "mac_p1p2c0y"
+   ],
+   "dest_alias_twin": [
+    "mac_p1p2c0"
+   ]
+  },
+  "mac_p1p2c0yh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c0y']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [
+    "mac_p1p2c0"
+   ],
+   "dest_alias_twin": [
+    "mac_p1p2c0y"
+   ]
+  },
+  "mac_p1p2c1h": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c1']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c1"
+   ]
+  },
+  "mac_p1p2c2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c2"
+   ]
+  },
+  "mac_p1p2c3h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c3']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c3"
+   ]
+  },
+  "mac_p1p2wp2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2"
+   ]
+  },
+  "mac_p1p2wp2c0h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c0']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [
+    "mac_p1p2wp2c0y"
+   ],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c0"
+   ]
+  },
+  "mac_p1p2wp2c0yh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c0y']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [
+    "mac_p1p2wp2c0"
+   ],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c0y"
+   ]
+  },
+  "mac_p1p2wp2c1h": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c1']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c1"
+   ]
+  },
+  "mac_p1p2wp2c2h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c2']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c2"
+   ]
+  },
+  "mac_p1p2wp2c3h": {
+   "form": "mac",
+   "status": "measured",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c3']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c3"
+   ]
+  },
+  "mac_p1wc1rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc1r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc1r"
+   ]
+  },
+  "mac_p1wc2rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc2r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc2r"
+   ]
+  },
+  "mac_p1wc3rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1wc3r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1wc3r"
+   ]
+  },
+  "mac_p1p2wc1rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc1r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc1r"
+   ]
+  },
+  "mac_p1p2wc2rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc2r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc2r"
+   ]
+  },
+  "mac_p1p2wc3rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wc3r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wc3r"
+   ]
+  },
+  "mac_p1p2c1rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c1r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c1r"
+   ]
+  },
+  "mac_p1p2c2rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c2r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c2r"
+   ]
+  },
+  "mac_p1p2c3rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2c3r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2c3r"
+   ]
+  },
+  "mac_p1p2wp2c1rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c1r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c1r"
+   ]
+  },
+  "mac_p1p2wp2c2rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c2r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c2r"
+   ]
+  },
+  "mac_p1p2wp2c3rh": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1p2wp2c3r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": [
+    "mac_p1p2wp2c3r"
+   ]
+  },
+  "mac_hnoop": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['mac_p1', 'mac_p1b9', 'mac_p1c0', 'mac_p1c1', 'mac_p1c1r', 'mac_p1c2', 'mac_p1c2r', 'mac_p1c3', 'mac_p1c3r', 'mac_p1w2', 'mac_p1w2b9', 'mac_p1w2c0', 'mac_p1w2c1', 'mac_p1w2c1r', 'mac_p1w2c2', 'mac_p1w2c2r', 'mac_p1w2c3', 'mac_p1w2c3r']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [
+    "mac_p1",
+    "mac_p1b9",
+    "mac_p1c0",
+    "mac_p1c1",
+    "mac_p1c1r",
+    "mac_p1c2",
+    "mac_p1c2r",
+    "mac_p1c3",
+    "mac_p1c3r",
+    "mac_p1w2",
+    "mac_p1w2b9",
+    "mac_p1w2c0",
+    "mac_p1w2c1",
+    "mac_p1w2c1r",
+    "mac_p1w2c2",
+    "mac_p1w2c2r",
+    "mac_p1w2c3",
+    "mac_p1w2c3r"
+   ],
+   "dest_alias_twin": []
+  },
+  "mac_noop": {
+   "form": "mac",
+   "status": "inferred",
+   "class": "c",
+   "why": "mac D>=8 dest-alias twin of promoted ['<no-op>']; mac family FROZEN at recorded evidence - dest-geometry probeable in principle, offline triage only, NOT benched",
+   "collides_with": [],
+   "dest_alias_twin": []
+  },
+  "tnop": {
+   "form": "transfer",
+   "status": "inferred",
+   "class": "c",
+   "why": "non-mac template extension (form=transfer); no rig dest-geometry; needs a probe this iteration does not run",
+   "collides_with": [
+    "tapreq1_h4",
+    "tapreq1_h5",
+    "tapreq1_h6",
+    "tapreq1_h7"
+   ],
+   "dest_alias_twin": []
+  }
+ }
+}

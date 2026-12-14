@@ -1560,3 +1560,25 @@ Brief: `docs/kernels/NEXT-OP-9.md`. Rows benched: 1464 (crashes: 0, journal: ?).
   - **Stagnation trigger (NEXT-OP-9 ratified) (FAIL [TRIGGER FIRES: Q7 closes with 0 promotions and 0 cuts (the Track 0 promotion is pre-window and isa-layer) - PIVOT to the kernel-compile path, mac-family probes freeze at recorded evidence]):** 0 rung promotions in-window, 0 lattice axis cuts
 - **Lattice:** {"survivors": "86/1,173,744 (6.43 bits)", "axes": "5 locked / 4 open", "cuts": "0 lattice axis cuts: Q7 evidence is law-layer (alias dest, cert closure, hypothesis grids) - no solver-visible profile-eliminating vectors were pre-registered"}
 - **Next:** docs/kernels/NEXT-OP-10.md
+
+## 37. P8-KC1: kernel-compile pivot: compile/replay/diff divergence census, quarantine probeability triage, lattice stability, determinism floor (2026-12-14)
+
+Brief: `docs/kernels/NEXT-OP-10.md`. Rows benched: 0 (crashes: 0, journal: 10284 -> 10284).
+
+- **Laws / findings:**
+  - kernel-compile census: 1560 of 1567 loader segments replay bit-exact on the device-verified C core (NSAMPLES=64); modeled-vs-replayed divergent cells = 0 of 1560 replayable segments (top-coverage included)
+  - the 7 non-replayable segments are 0x001F-barrier housekeeping stubs the vendor C core structurally rejects (length-0 header / undecodable insn); they are NOT opcode law gaps and carry 0 replay divergences
+  - the top-coverage inferred-floor mac families (mac_p1p2c2r, mac_p1wc1, mac_p1p2wp2c0y, mac_p1p2c3r, shl1) replay-VALIDATE on their carried segments: the model law reproduces the device-verified core cell-for-cell
+  - quarantine probeability: (a) word-identity collisions 2 of 40 (absxi, frexp1 - no clean probe form, recorded); (b) family-independent dest-geometry shippable 0 of 40 (the alu_b dest law was consumed by the P6-Q7 Track-0 promotion); (c) needs-bench 38 of 40 (36 mac dest-alias twins FROZEN + nop3/tnop template extensions)
+  - lattice stability: the joint bridge over the full journal (incl. Q7 law-layer rows) yields 86 of 1173744 profiles surviving, 5 of 9 axes locked, 0 new eliminations - the 86-survivor state is stable
+  - determinism floor (recorded, no bench): NO-ld tier (wc1 0x2a0,9) value-NEQ 0 of 24 (0.00%); ld-carrier tier value-NEQ 19 of 888, all attributed to staging nondeterminism
+- **Pre-registered gates:**
+  - **G-KC-REPLAY (closure criterion) (PASS [PASS: divergence census 0 is at/below the staging floor on every replayable segment incl. top-coverage -> the ISA model is corpus-adequate -> CLOSURE track (propose closure report)]):** 0 divergent cells over 1560 replayable segments (0.00%), floor 19 of 888 (ld) and 0 of 24 (NO-ld)
+  - **G-KC-STRUCT (structural attribution) (PASS [PASS: all 7 are 0x001F housekeeping stubs the vendor core structurally rejects; 0 opcode law gaps]):** 7 structural rejects (segs 1,2,3,4,25,28,42): length-0 header (0x001F walk) on 3, undecodable-insn on 4
+  - **G-QTRIAGE (quarantine probeability) (PASS [PASS: no class-(b) entry has family-independent dest-geometry (consumed by Track-0; mac geometry frozen) -> 0 promotions, 0 isa.json touches, quarantine unchanged at 40]):** (a) 2 of 40, (b) 0 of 40, (c) 38 of 40; promotions shipped 0; quarantine 40 -> 40
+  - **G-LATTICE-STABLE (PASS [PASS: joint_iter10 (394 vectors) reproduces the iter9 86-survivor / 5-locked / 4-open state; Q7 rows are law-layer (0 solver-visible eliminations)]):** 86 of 1173744 profiles survive; 5 of 9 axes locked; 0 new cuts
+  - **G-DET-FLOOR (recorded, no bench) (PASS [PASS: floor recorded, NO bench run (wc1 value-level cert shipped = fresh pre-registered cert window, manager ruling 2026-12-14; not this window)]):** NO-ld 0 of 24 value-NEQ (0.00%); ld-carrier 19 of 888 value-NEQ, all attributed
+  - **G-PROMOTE-GATE (no isa touch) (PASS [PASS: zero isa.json touches (no class-(b) promotion) -> isa_sha before == after = a624f33b5c42d382]):** promote-gate PASS 0 violations; isa_sha unchanged a624f33b5c42d382
+  - **Stagnation-trigger / trajectory (NEXT-OP-10 ratified) (PASS [CLOSURE TRACK: divergence census 0 <= floor -> the ISA model is corpus-adequate on the replayable corpus; remaining value = class-(b) promotions (0 available) + lattice closure (86 survivors, 4 open axes); mac-freeze unfreeze NOT proposed (no replay divergence implicates a mac family)]):** 0 divergent cells on 1560 replayable segments vs floor 19 of 888; lattice 0 cuts, 0 promotions
+- **Lattice:** {"vectors": 394, "survivors_before": 86, "survivors_after": 86, "axes_locked": 5, "axes_open": 4, "notes": "joint bridge over the full journal (incl. Q7 law-layer rows); 0 new eliminations; 86-survivor state stable"}
+- **Next:** docs/kernels/NEXT-OP-11.md

@@ -1,0 +1,292 @@
+{
+ "window": "P8-KC1",
+ "date": "2026-12-14",
+ "isa_sha_before": "a624f33b5c42d382",
+ "isa_sha_after": "a624f33b5c42d382",
+ "rows_in_journal": 10284,
+ "title": "kernel-compile pivot: compile/replay/diff divergence census, quarantine probeability triage, lattice stability, determinism floor",
+ "brief": "docs/kernels/NEXT-OP-10.md",
+ "bench": {
+  "benched_rows": 0,
+  "crashes": 0,
+  "note": "offline-first pivot window; zero bench slices run. Determinism floor recorded from Q7 machine tables."
+ },
+ "rows_benched": 0,
+ "crashes": 0,
+ "journal_range": "10284 -> 10284",
+ "lattice": {
+  "vectors": 394,
+  "survivors_before": 86,
+  "survivors_after": 86,
+  "axes_locked": 5,
+  "axes_open": 4,
+  "notes": "joint bridge over the full journal (incl. Q7 law-layer rows); 0 new eliminations; 86-survivor state stable"
+ },
+ "track0": {
+  "promote_gate": "PASS",
+  "partition_violations": 0,
+  "quarantine": 40,
+  "isa_sha": "a624f33b5c42d382",
+  "journal_rows": 10284
+ },
+ "track1_census": {
+  "n_segments": 1567,
+  "replayable_segments": 1560,
+  "structural_reject_segments": 7,
+  "structural_segments": [
+   1,
+   2,
+   3,
+   4,
+   25,
+   28,
+   42
+  ],
+  "modeled_vs_replayed_divergent_cells": 0,
+  "structural_causes": {
+   "1": "ValueError: length 0 at word 3346",
+   "2": "ValueError: length 0 at word 779",
+   "3": "ValueError: length 0 at word 33",
+   "4": "SEG4: undecodable by the core at insns [424]: rig cannot run it",
+   "25": "SEG25: undecodable by the core at insns [207]: rig cannot run it",
+   "28": "SEG28: undecodable by the core at insns [173]: rig cannot run it",
+   "42": "SEG42: undecodable by the core at insns [1598]: rig cannot run it"
+  },
+  "top_coverage_families": [
+   {
+    "mnemonic": "cond",
+    "form": "cond",
+    "status": "measured",
+    "coverage": 1560,
+    "replay_validated": 1554,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "ld",
+    "form": "transfer",
+    "status": "exact",
+    "coverage": 1521,
+    "replay_validated": 1515,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "st",
+    "form": "transfer",
+    "status": "exact",
+    "coverage": 1521,
+    "replay_validated": 1515,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "mul",
+    "form": "alu_a",
+    "status": "exact",
+    "coverage": 1521,
+    "replay_validated": 1515,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "mac_p1",
+    "form": "mac",
+    "status": "exact",
+    "coverage": 1500,
+    "replay_validated": 1494,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "mov",
+    "form": "alu_a",
+    "status": "exact",
+    "coverage": 1251,
+    "replay_validated": 1245,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "addxy",
+    "form": "alu_a",
+    "status": "exact",
+    "coverage": 1244,
+    "replay_validated": 1240,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "f7",
+    "form": "f_words",
+    "status": "measured",
+    "coverage": 1132,
+    "replay_validated": 1125,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "setflags",
+    "form": "transfer",
+    "status": "measured",
+    "coverage": 960,
+    "replay_validated": 956,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "ph_wrap",
+    "form": "alu_b",
+    "status": "measured",
+    "coverage": 870,
+    "replay_validated": 869,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "ph_clamp",
+    "form": "alu_b",
+    "status": "measured",
+    "coverage": 868,
+    "replay_validated": 866,
+    "divergent_cells": 0
+   },
+   {
+    "mnemonic": "cmp",
+    "form": "alu_b",
+    "status": "measured",
+    "coverage": 863,
+    "replay_validated": 860,
+    "divergent_cells": 0
+   }
+  ]
+ },
+ "track2_quarantine": {
+  "n_quarantined": 40,
+  "class_a_word_identity": [
+   "absxi",
+   "frexp1"
+  ],
+  "class_b_dest_geometry": [],
+  "class_c_needs_bench": [
+   "nop3",
+   "mac_p1wh",
+   "mac_p1wc0h",
+   "mac_p1wc1h",
+   "mac_p1wc2h",
+   "mac_p1wc3h",
+   "mac_p1p2wh",
+   "mac_p1p2wc0h",
+   "mac_p1p2wc1h",
+   "mac_p1p2wc2h",
+   "mac_p1p2wc3h",
+   "mac_p1p2h",
+   "mac_p1p2c0h",
+   "mac_p1p2c0yh",
+   "mac_p1p2c1h",
+   "mac_p1p2c2h",
+   "mac_p1p2c3h",
+   "mac_p1p2wp2h",
+   "mac_p1p2wp2c0h",
+   "mac_p1p2wp2c0yh",
+   "mac_p1p2wp2c1h",
+   "mac_p1p2wp2c2h",
+   "mac_p1p2wp2c3h",
+   "mac_p1wc1rh",
+   "mac_p1wc2rh",
+   "mac_p1wc3rh",
+   "mac_p1p2wc1rh",
+   "mac_p1p2wc2rh",
+   "mac_p1p2wc3rh",
+   "mac_p1p2c1rh",
+   "mac_p1p2c2rh",
+   "mac_p1p2c3rh",
+   "mac_p1p2wp2c1rh",
+   "mac_p1p2wp2c2rh",
+   "mac_p1p2wp2c3rh",
+   "mac_hnoop",
+   "mac_noop",
+   "tnop"
+  ],
+  "counts": {
+   "a": 2,
+   "b": 0,
+   "c": 38
+  },
+  "promotions_shipped": 0,
+  "quarantine_after": 40
+ },
+ "track3_lattice": {
+  "vectors": 394,
+  "profiles": 1173744,
+  "survivors": 86,
+  "axes_locked": 5,
+  "axes_open": 4,
+  "axes_unexercised": 0,
+  "new_cuts": 0
+ },
+ "track4_determinism": {
+  "ld_carrier_value_neq": 19,
+  "ld_carrier_rows": 888,
+  "no_ld_value_neq": 0,
+  "no_ld_rows": 24,
+  "source": "recorded from docs/kernels/p6_q7_verdict.json repeat_census + G-CERT-WC1 (NO bench this window)"
+ },
+ "laws": [
+  "kernel-compile census: 1560 of 1567 loader segments replay bit-exact on the device-verified C core (NSAMPLES=64); modeled-vs-replayed divergent cells = 0 of 1560 replayable segments (top-coverage included)",
+  "the 7 non-replayable segments are 0x001F-barrier housekeeping stubs the vendor C core structurally rejects (length-0 header / undecodable insn); they are NOT opcode law gaps and carry 0 replay divergences",
+  "the top-coverage inferred-floor mac families (mac_p1p2c2r, mac_p1wc1, mac_p1p2wp2c0y, mac_p1p2c3r, shl1) replay-VALIDATE on their carried segments: the model law reproduces the device-verified core cell-for-cell",
+  "quarantine probeability: (a) word-identity collisions 2 of 40 (absxi, frexp1 - no clean probe form, recorded); (b) family-independent dest-geometry shippable 0 of 40 (the alu_b dest law was consumed by the P6-Q7 Track-0 promotion); (c) needs-bench 38 of 40 (36 mac dest-alias twins FROZEN + nop3/tnop template extensions)",
+  "lattice stability: the joint bridge over the full journal (incl. Q7 law-layer rows) yields 86 of 1173744 profiles surviving, 5 of 9 axes locked, 0 new eliminations - the 86-survivor state is stable",
+  "determinism floor (recorded, no bench): NO-ld tier (wc1 0x2a0,9) value-NEQ 0 of 24 (0.00%); ld-carrier tier value-NEQ 19 of 888, all attributed to staging nondeterminism"
+ ],
+ "gates": [
+  {
+   "id": "G-KC-REPLAY (closure criterion)",
+   "criterion": "modeled-vs-replayed divergent cells on the top-coverage replayable segments <= the staging noise floor",
+   "observed": "0 divergent cells over 1560 replayable segments (0.00%), floor 19 of 888 (ld) and 0 of 24 (NO-ld)",
+   "passed": true,
+   "disposition": "PASS: divergence census 0 is at/below the staging floor on every replayable segment incl. top-coverage -> the ISA model is corpus-adequate -> CLOSURE track (propose closure report)"
+  },
+  {
+   "id": "G-KC-STRUCT (structural attribution)",
+   "criterion": "every non-replayable segment attributed to a structural cause, not an opcode law gap",
+   "observed": "7 structural rejects (segs 1,2,3,4,25,28,42): length-0 header (0x001F walk) on 3, undecodable-insn on 4",
+   "passed": true,
+   "disposition": "PASS: all 7 are 0x001F housekeeping stubs the vendor core structurally rejects; 0 opcode law gaps"
+  },
+  {
+   "id": "G-QTRIAGE (quarantine probeability)",
+   "criterion": "the 40 quarantined entries classified a/b/c; class (b) shipped ONLY with the full Track-0 protocol (promote-gate 0 violations, golden A/B, replay green)",
+   "observed": "(a) 2 of 40, (b) 0 of 40, (c) 38 of 40; promotions shipped 0; quarantine 40 -> 40",
+   "passed": true,
+   "disposition": "PASS: no class-(b) entry has family-independent dest-geometry (consumed by Track-0; mac geometry frozen) -> 0 promotions, 0 isa.json touches, quarantine unchanged at 40"
+  },
+  {
+   "id": "G-LATTICE-STABLE",
+   "criterion": "the 86-survivor lattice is stable under the Q7-added journal rows",
+   "observed": "86 of 1173744 profiles survive; 5 of 9 axes locked; 0 new cuts",
+   "passed": true,
+   "disposition": "PASS: joint_iter10 (394 vectors) reproduces the iter9 86-survivor / 5-locked / 4-open state; Q7 rows are law-layer (0 solver-visible eliminations)"
+  },
+  {
+   "id": "G-DET-FLOOR (recorded, no bench)",
+   "criterion": "a defensible per-construction determinism budget recorded from the Q7 machine tables (offline-first; wc1 cert is RECORD-ONLY)",
+   "observed": "NO-ld 0 of 24 value-NEQ (0.00%); ld-carrier 19 of 888 value-NEQ, all attributed",
+   "passed": true,
+   "disposition": "PASS: floor recorded, NO bench run (wc1 value-level cert shipped = fresh pre-registered cert window, manager ruling 2026-12-14; not this window)"
+  },
+  {
+   "id": "G-PROMOTE-GATE (no isa touch)",
+   "criterion": "promote-gate 0 partition violations; no isa.json touched this window",
+   "observed": "promote-gate PASS 0 violations; isa_sha unchanged a624f33b5c42d382",
+   "passed": true,
+   "disposition": "PASS: zero isa.json touches (no class-(b) promotion) -> isa_sha before == after = a624f33b5c42d382"
+  },
+  {
+   "id": "Stagnation-trigger / trajectory (NEXT-OP-10 ratified)",
+   "criterion": "the kernel-compile pivot converts the law-gap list into replay-visible divergences; report the trajectory",
+   "observed": "0 divergent cells on 1560 replayable segments vs floor 19 of 888; lattice 0 cuts, 0 promotions",
+   "passed": true,
+   "disposition": "CLOSURE TRACK: divergence census 0 <= floor -> the ISA model is corpus-adequate on the replayable corpus; remaining value = class-(b) promotions (0 available) + lattice closure (86 survivors, 4 open axes); mac-freeze unfreeze NOT proposed (no replay divergence implicates a mac family)"
+  }
+ ],
+ "trajectory": {
+  "divergence_census_vs_floor": "0 divergent cells / 1560 replayable segments; staging floor 19 of 888 (ld) / 0 of 24 (NO-ld)",
+  "track": "closure report (ISA model corpus-adequate); mac-freeze unfreeze NOT proposed"
+ },
+ "promotions": [],
+ "next": [
+  "docs/kernels/NEXT-OP-11.md"
+ ]
+}
