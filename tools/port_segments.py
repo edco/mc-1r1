@@ -11,9 +11,12 @@ port by G9.5 probe coverage of the VLIW classes it uses:
   probe_pending  uses inferred classes with `?`-ambiguous or unprobed slots
 
 Existing ports are skipped (idempotent). The rig refuses segments whose
-streams it cannot transcribe (reason recorded). 0x001F streams are deferred
-(the golden walker splits them as 31-word headers; the interpreter mirrors
-the opcode, the split law is probe-bound).
+streams it cannot transcribe (reason recorded). 0x001F streams port as
+their AUDIO PROGRAM (stub 0, the insns before the first dispatch
+barrier; iter-14 Track 3 — the barrier's post-blocks are separately
+dispatched housekeeping, core-adjudicated + recorded in
+docs/kernels/structural_segs.json; the concatenated stream desyncs the
+core's dspdis walk, which is why they were deferred pre-iter-14).
 
 After a batch, `cargo test --test program` runs; segments whose replay is not
 bit-exact (or whose kernel does not compile) are rolled back (kernel, golden,
@@ -72,30 +75,38 @@ def port(seg, nsamp=64):
     except StopIteration:
         rec["status"] = "no-such-segment"
         return rec
-    if any(iw[0] == 0x001F for iw in ins):
-        rec["status"] = "deferred-0x001F"
-        return rec
+    stub0 = any(iw[0] == 0x001F for iw in ins)
+    if stub0:
+        # Iter-14 Track 3 (was deferred-0x001F): dispatch-delimited
+        # streams port as their audio program (stub 0: the insns before
+        # the first 0x001F barrier). The post-barrier housekeeping stubs
+        # are core-adjudicated + recorded with the dispatch boundary in
+        # docs/kernels/structural_segs.json (tools/structural_segs.py).
+        ins = gen_prog_golden.program_insns_stub0(seg)
+        rec["stub0"] = True
     st = probe_status(classes_of(ins))
     rec["probe"] = st
     buf = io.StringIO()
     try:
         with contextlib.redirect_stdout(buf):
-            gen_prog_kernel.main(seg)
-    except SystemExit as e:
+            gen_prog_kernel.main(seg, ins)
+    except (SystemExit, Exception) as e:
         rec["status"] = f"untranscribable: {e}"
         return rec
     open(kfile, "w").write(buf.getvalue())
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            gen_prog_golden.main(seg, GOLDEN, nsamp)
+            gen_prog_golden.main(seg, GOLDEN, nsamp, ins=ins)
     except Exception as e:
         os.remove(kfile)
         rec["status"] = f"golden-fail: {type(e).__name__}: {e}"
         return rec
     with open(LIB, "a") as f:
         f.write(f'\npub mod seg{seg:04d} {{\n    include!("../kernels/seg{seg:04d}.rs");\n}}\n')
+    tag = f"{st} stub0-dispatched (0x001F boundary, structural_segs.json)" \
+        if stub0 else st
     with open(TESTS, "a") as f:
-        f.write(f'\n#[test]\n// {st}\nfn golden_seg{seg:04d}() '
+        f.write(f'\n#[test]\n// {tag}\nfn golden_seg{seg:04d}() '
                 f'{{\n    replay(include_str!("../golden/seg{seg:04d}.csv"), '
                 f'&mc1r1_dsp_model::seg{seg:04d}::SEG_{seg:04d});\n}}\n')
     rec["status"] = "ported"

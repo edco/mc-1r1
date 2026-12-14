@@ -83,16 +83,36 @@ def program_insns(seg_id):
     return ins
 
 
-def main(seg, outdir, nsamp):
+def program_insns_stub0(seg):
+    """Audio program of segment SEG: the loader-walk insns UP TO the
+    first 0x001F dispatch barrier. Iter-14 Track 3: the 0x001F word is a
+    sub-program delimiter (loader law); the post-barrier blocks are
+    separately dispatched housekeeping microcode (structural_segs.json
+    records the dispatch boundary and adjudicates every stub on the
+    core). The core walk (dspdis) desyncs on the concatenated stream
+    (31-word header at the barrier), so dispatch-delimited segments are
+    ported as their audio program (stub 0) + recorded boundaries."""
     ins = program_insns(seg)
-    P = chain.Program([w for x in ins for w in x], f"SEG{seg}", strict=False)
+    out = []
+    for iw in ins:
+        if iw[0] == 0x001F:
+            break
+        out.append(iw)
+    return out
+
+
+def main(seg, outdir, nsamp, ins=None, csv_suffix=""):
+    if ins is None:
+        ins = program_insns(seg)
+    P = chain.Program([w for x in ins for w in x],
+                      f"SEG{seg}{csv_suffix}", strict=False)
     # the oracle is the C core's decoder (dspcomp): undecodable there = the
     # rig cannot run it; the asm table (disasm) is listing-only, and may
     # lack classes the core decodes (warning, not gate)
     pl = dspcomp.decode_program(P)
     und = [k for k, d in enumerate(pl) if d is None]
     if und:
-        raise SystemExit(f"SEG{seg}: undecodable by the core at insns {und}: rig cannot run it")
+        raise SystemExit(f"SEG{seg}{csv_suffix}: undecodable by the core at insns {und}: rig cannot run it")
     txt, rep = disasm.program([w for x in ins for w in x], TABLE, "k")
     if rep["raw"]:
         print(f"seg{seg:04d}: note: asm table lacks {rep['raw']} class(es) the core decodes", file=sys.stderr)
@@ -136,7 +156,7 @@ def main(seg, outdir, nsamp):
         m.run_program(pid)
         m.end_sample()
         rows.append(row(t))
-    with open(f"{outdir}/seg{seg:04d}.csv", "w") as f:
+    with open(f"{outdir}/seg{seg:04d}{csv_suffix}.csv", "w") as f:
         f.write(",".join(cols) + "\n")
         for rowv in rows:
             f.write(",".join([str(rowv[0])] + ["%.17g" % v for v in rowv[1:]]))

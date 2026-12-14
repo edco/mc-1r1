@@ -1,19 +1,21 @@
 [
  {
   "seg": 1,
-  "status": "deferred-0x001F"
+  "status": "already-ported"
  },
  {
   "seg": 2,
-  "status": "deferred-0x001F"
+  "status": "already-ported"
  },
  {
   "seg": 3,
-  "status": "deferred-0x001F"
+  "status": "already-ported"
  },
  {
   "seg": 4,
-  "status": "deferred-0x001F"
+  "stub0": true,
+  "probe": "probe_pending",
+  "status": "untranscribable: (768.0, 2147483647, 511.9999990463257)"
  },
  {
   "seg": 5,
@@ -115,7 +117,9 @@
  },
  {
   "seg": 25,
-  "status": "deferred-0x001F"
+  "stub0": true,
+  "probe": "probe_pending",
+  "status": "ported"
  },
  {
   "seg": 26,
@@ -128,7 +132,9 @@
  },
  {
   "seg": 28,
-  "status": "deferred-0x001F"
+  "stub0": true,
+  "probe": "probe_pending",
+  "status": "untranscribable: (640.0, 2147483647, 511.9999990463257)"
  },
  {
   "seg": 29,
@@ -194,7 +200,9 @@
  },
  {
   "seg": 42,
-  "status": "deferred-0x001F"
+  "stub0": true,
+  "probe": "probe_pending",
+  "status": "untranscribable: (768.0, 2147483647, 511.9999990463257)"
  },
  {
   "seg": 43,

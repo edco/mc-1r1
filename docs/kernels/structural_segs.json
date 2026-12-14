@@ -1,0 +1,217 @@
+{
+ "segs": [
+  1,
+  2,
+  3,
+  4,
+  25,
+  28,
+  42
+ ],
+ "n_segs": 7,
+ "n_stubs_total": 16,
+ "stub_replayable_segs": 7,
+ "report": {
+  "seg0001": {
+   "words": 3494,
+   "barriers": [
+    2,
+    3315
+   ],
+   "n_stubs": 3,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 2,
+     "insns": 1,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 3,
+     "words": 3312,
+     "insns": 727,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 3316,
+     "words": 178,
+     "insns": 23,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0002": {
+   "words": 883,
+   "barriers": [
+    2,
+    748
+   ],
+   "n_stubs": 3,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 2,
+     "insns": 1,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 3,
+     "words": 745,
+     "insns": 166,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 749,
+     "words": 134,
+     "insns": 23,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0003": {
+   "words": 19523,
+   "barriers": [
+    2
+   ],
+   "n_stubs": 2,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 2,
+     "insns": 1,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 3,
+     "words": 19520,
+     "insns": 4811,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0004": {
+   "words": 3767,
+   "barriers": [
+    3733
+   ],
+   "n_stubs": 2,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 3733,
+     "insns": 424,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 3734,
+     "words": 33,
+     "insns": 10,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0025": {
+   "words": 2270,
+   "barriers": [
+    2236
+   ],
+   "n_stubs": 2,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 2236,
+     "insns": 207,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 2237,
+     "words": 33,
+     "insns": 10,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0028": {
+   "words": 1166,
+   "barriers": [
+    1132
+   ],
+   "n_stubs": 2,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 1132,
+     "insns": 173,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 1133,
+     "words": 33,
+     "insns": 10,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  },
+  "seg0042": {
+   "words": 15683,
+   "barriers": [
+    15649
+   ],
+   "n_stubs": 2,
+   "stub_replayable": true,
+   "stubs": [
+    {
+     "start": 0,
+     "words": 15649,
+     "insns": 1598,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    },
+    {
+     "start": 15650,
+     "words": 33,
+     "insns": 10,
+     "decodable": true,
+     "runnable": true,
+     "reason": "ok"
+    }
+   ]
+  }
+ },
+ "note": "dispatch-boundary adjudication (loader 0x001F delimiter law vs core dspdis length walk); golden/kernel stub-sequence integration seeded to NEXT-OP-12"
+}

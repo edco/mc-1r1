@@ -99,8 +99,9 @@ def transcribe(ins, name):
     return "\n".join(out)
 
 
-def main(seg):
-    sys.stdout.write(transcribe(program_insns(seg), f"SEG_{seg:04d}"))
+def main(seg, ins=None):
+    sys.stdout.write(transcribe(program_insns(seg) if ins is None
+                                else ins, f"SEG_{seg:04d}"))
 
 
 if __name__ == "__main__":

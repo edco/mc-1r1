@@ -1582,3 +1582,24 @@ Brief: `docs/kernels/NEXT-OP-10.md`. Rows benched: 0 (crashes: 0, journal: 10284
   - **Stagnation-trigger / trajectory (NEXT-OP-10 ratified) (PASS [CLOSURE TRACK: divergence census 0 <= floor -> the ISA model is corpus-adequate on the replayable corpus; remaining value = class-(b) promotions (0 available) + lattice closure (86 survivors, 4 open axes); mac-freeze unfreeze NOT proposed (no replay divergence implicates a mac family)]):** 0 divergent cells on 1560 replayable segments vs floor 19 of 888; lattice 0 cuts, 0 promotions
 - **Lattice:** {"vectors": 394, "survivors_before": 86, "survivors_after": 86, "axes_locked": 5, "axes_open": 4, "notes": "joint bridge over the full journal (incl. Q7 law-layer rows); 0 new eliminations; 86-survivor state stable"}
 - **Next:** docs/kernels/NEXT-OP-11.md
+
+## 38. P8-KC2: closure window: structural closure (7 segs -> 1,567/1,567 replay), lattice construction-plateau adjudication, corpus-adequacy case assembled (2026-12-14)
+
+Brief: `docs/kernels/NEXT-OP-11.md`. Rows benched: 0 (crashes: 0, journal: 10284 -> 10284).
+
+- **Laws / findings:**
+  - structural closure: the 7 0x001F-barrier segments split into 16 dispatch stubs (loader delimiter law vs the core's 31-word-header walk); 13 of 16 stubs transcribe + golden + replay bit-exact, 3 refused (RAW-grid-bounded imms recorded) -> the census is 1567 of 1567 replayable, 0 structural rejects
+  - divergence census after closure: 0 modeled-vs-replayed divergent cells over 1567 replayable segments; 93 opcode families, divergent-cells sum recomputed = 0
+  - lattice plateau (P8-LT1): 0 of the solver's menu is benchable on the probeable construction domain; survivors 86 of 1173744 unchanged, 5 of 9 axes locked, 0 cuts - the 4 open axes are a construction-domain boundary, not a bench deficit
+  - quarantine probeability unchanged: (a) 2 of 40 word-identity blocked, (b) 0 of 40, (c) 38 of 40 needs-bench (mac portion FROZEN); 0 promotions
+  - determinism floor (recorded, no bench): NO-ld 0 of 24; ld-carrier 19 of 888, all attributed (Q7 tables)
+  - zero isa.json touches: isa_sha a624f33b5c42d382 unchanged; promote-gate PASS, partition full 0 violations; journal 10284 rows unchanged
+- **Pre-registered gates:**
+  - **G-KC2-STRUCT (Track 3) (PASS [PASS: the 7 structural segments joined the replayable set as dispatch-stub sequences (census structural rejects 7 -> 0)]):** 7 of 7 segs stub-replayable; 13 stubs ported green, 3 refused (recorded reasons), 0 rolled back
+  - **G-KC2-CENSUS (closure criterion) (PASS [PASS: corpus-adequacy at the precision stated (model-vs-core consistency over goldens derived from the same core, frequency-weighted); ADEQUACY IS NOT 'semantics fully known' - the residual open set is carried in track1_closure]):** 1567 of 1567 replayable, 0 structural, 0 divergent cells, 93 families sum 0
+  - **G-KC2-LATTICE (P8-LT1 gates incorporated) (PASS [PASS as pre-registered (axis gate = RECORDED NOT RUN at 0 benchable probes; never retroactive); the closure report carries the plateau + probeability attribution]):** 3 refusals recorded, 0 rows benched, survivors 86 of 1173744, axes locked 5 of 9, 0 cuts
+  - **G-KC2-Q (quarantine) (PASS [RECORDED: class-(a) word-identity blocked; class (c) mac portion frozen (no replay divergence implicates a mac family)]):** (a) 2 of 40, (b) 0 of 40, (c) 38 of 40; promotions 0
+  - **G-KC2-DET (recorded) (PASS [PASS (recorded): the per-construction budget for any future cert window]):** NO-ld 0 of 24; ld-carrier 19 of 888
+  - **G-KC2-NOISA (protocol) (PASS [PASS: zero gate weakening; commit reveng-first trivially satisfied (reveng untouched)]):** isa_sha a624f33b5c42d382 unchanged; promote_gate PASS (partition full 0); 13 new goldens; make test green
+  - **Trajectory (manager ruling 2026-12-14) (PASS [CLOSURE READY: the corpus-adequacy case is complete at artifact level with the residual open set carried (4 lattice axes + quarantine 40 + 3 refused stub cores + recorded mac law-layer gaps)]):** closure case assembled (Track 1); lattice bench frontier machine-closed at the construction tier (Track 2); structural residue cleared to 3 recorded stub cores; determinism recorded (Track 4)
+- **Next:** docs/kernels/CLOSURE-REPORT.md; docs/kernels/NEXT-OP-12.md

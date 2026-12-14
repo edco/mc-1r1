@@ -114,7 +114,7 @@ def replay_verdicts():
         cwd=ROOT, capture_output=True, text=True)
     out = tests.stdout + tests.stderr
     verdict = {}
-    for m in re.finditer(r"test golden_seg(\d+) \.\.\. (\w+)", out):
+    for m in re.finditer(r"test golden_seg(\d+)(?:_s\d+)? \.\.\. (\w+)", out):
         seg, st = int(m.group(1)), m.group(2)
         verdict[seg] = "green" if st == "ok" else "fail"
     return verdict

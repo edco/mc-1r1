@@ -9768,3 +9768,81 @@ fn golden_seg0255() {
 fn golden_seg0890() {
     replay(include_str!("../golden/seg0890.csv"), &mc1r1_dsp_model::seg0890::SEG_0890);
 }
+
+#[test]
+// trusted stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0001() {
+    replay(include_str!("../golden/seg0001.csv"), &mc1r1_dsp_model::seg0001::SEG_0001);
+}
+
+#[test]
+// trusted stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0002() {
+    replay(include_str!("../golden/seg0002.csv"), &mc1r1_dsp_model::seg0002::SEG_0002);
+}
+
+#[test]
+// trusted stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0003() {
+    replay(include_str!("../golden/seg0003.csv"), &mc1r1_dsp_model::seg0003::SEG_0003);
+}
+
+#[test]
+// probe_pending stub0-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0025() {
+    replay(include_str!("../golden/seg0025.csv"), &mc1r1_dsp_model::seg0025::SEG_0025);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0001_s1() {
+    replay(include_str!("../golden/seg0001_s1.csv"), &mc1r1_dsp_model::seg0001_s1::SEG_0001_S1);
+}
+
+#[test]
+// probe_pending stub2-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0001_s2() {
+    replay(include_str!("../golden/seg0001_s2.csv"), &mc1r1_dsp_model::seg0001_s2::SEG_0001_S2);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0002_s1() {
+    replay(include_str!("../golden/seg0002_s1.csv"), &mc1r1_dsp_model::seg0002_s1::SEG_0002_S1);
+}
+
+#[test]
+// probe_clean stub2-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0002_s2() {
+    replay(include_str!("../golden/seg0002_s2.csv"), &mc1r1_dsp_model::seg0002_s2::SEG_0002_S2);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0003_s1() {
+    replay(include_str!("../golden/seg0003_s1.csv"), &mc1r1_dsp_model::seg0003_s1::SEG_0003_S1);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0004_s1() {
+    replay(include_str!("../golden/seg0004_s1.csv"), &mc1r1_dsp_model::seg0004_s1::SEG_0004_S1);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0025_s1() {
+    replay(include_str!("../golden/seg0025_s1.csv"), &mc1r1_dsp_model::seg0025_s1::SEG_0025_S1);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0028_s1() {
+    replay(include_str!("../golden/seg0028_s1.csv"), &mc1r1_dsp_model::seg0028_s1::SEG_0028_S1);
+}
+
+#[test]
+// probe_pending stub1-dispatched (0x001F boundary, structural_segs.json)
+fn golden_seg0042_s1() {
+    replay(include_str!("../golden/seg0042_s1.csv"), &mc1r1_dsp_model::seg0042_s1::SEG_0042_S1);
+}

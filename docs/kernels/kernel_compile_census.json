@@ -3,26 +3,10 @@
  "quarantine": "off",
  "n_segments": 1567,
  "replay": {
-  "replayable_segments": 1560,
-  "structural_reject_segments": 7,
-  "structural_segments": [
-   1,
-   2,
-   3,
-   4,
-   25,
-   28,
-   42
-  ],
-  "structural_causes": {
-   "1": "ValueError: length 0 at word 3346",
-   "2": "ValueError: length 0 at word 779",
-   "3": "ValueError: length 0 at word 33",
-   "4": "SEG4: undecodable by the core at insns [424]: rig cannot run it",
-   "25": "SEG25: undecodable by the core at insns [207]: rig cannot run it",
-   "28": "SEG28: undecodable by the core at insns [173]: rig cannot run it",
-   "42": "SEG42: undecodable by the core at insns [1598]: rig cannot run it"
-  },
+  "replayable_segments": 1567,
+  "structural_reject_segments": 0,
+  "structural_segments": [],
+  "structural_causes": {},
   "modeled_vs_replayed_divergent_cells": 0
  },
  "top_coverage_segments": [
@@ -36,7 +20,7 @@
    "seg": 42,
    "units": 7825,
    "soft_units": 679,
-   "replay": "structural"
+   "replay": "green"
   },
   {
    "seg": 65,
@@ -48,13 +32,13 @@
    "seg": 4,
    "units": 1164,
    "soft_units": 381,
-   "replay": "structural"
+   "replay": "green"
   },
   {
    "seg": 25,
    "units": 1061,
    "soft_units": 133,
-   "replay": "structural"
+   "replay": "green"
   },
   {
    "seg": 49,
@@ -114,7 +98,7 @@
    "seg": 1,
    "units": 702,
    "soft_units": 361,
-   "replay": "structural"
+   "replay": "green"
   },
   {
    "seg": 1458,
@@ -126,7 +110,7 @@
    "seg": 28,
    "units": 504,
    "soft_units": 129,
-   "replay": "structural"
+   "replay": "green"
   },
   {
    "seg": 313,
@@ -273,8 +257,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 1560,
-   "replay_validated": 1554,
-   "carried_nonreplay": 6,
+   "replay_validated": 1560,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 10059,
    "by_floor": {
@@ -286,8 +270,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1521,
-   "replay_validated": 1515,
-   "carried_nonreplay": 6,
+   "replay_validated": 1521,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 84831,
    "by_floor": {
@@ -299,8 +283,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1521,
-   "replay_validated": 1515,
-   "carried_nonreplay": 6,
+   "replay_validated": 1521,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 55556,
    "by_floor": {
@@ -312,8 +296,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1521,
-   "replay_validated": 1515,
-   "carried_nonreplay": 6,
+   "replay_validated": 1521,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 42740,
    "by_floor": {
@@ -325,8 +309,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1500,
-   "replay_validated": 1494,
-   "carried_nonreplay": 6,
+   "replay_validated": 1500,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 26227,
    "by_floor": {
@@ -338,8 +322,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1251,
-   "replay_validated": 1245,
-   "carried_nonreplay": 6,
+   "replay_validated": 1251,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 9822,
    "by_floor": {
@@ -351,8 +335,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1244,
-   "replay_validated": 1240,
-   "carried_nonreplay": 4,
+   "replay_validated": 1244,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 9274,
    "by_floor": {
@@ -364,8 +348,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 1132,
-   "replay_validated": 1125,
-   "carried_nonreplay": 7,
+   "replay_validated": 1132,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2261,
    "by_floor": {
@@ -377,8 +361,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 960,
-   "replay_validated": 956,
-   "carried_nonreplay": 4,
+   "replay_validated": 960,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 6724,
    "by_floor": {
@@ -390,8 +374,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 870,
-   "replay_validated": 869,
-   "carried_nonreplay": 1,
+   "replay_validated": 870,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 3721,
    "by_floor": {
@@ -403,8 +387,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 868,
-   "replay_validated": 866,
-   "carried_nonreplay": 2,
+   "replay_validated": 868,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 4251,
    "by_floor": {
@@ -416,8 +400,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 863,
-   "replay_validated": 860,
-   "carried_nonreplay": 3,
+   "replay_validated": 863,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 4339,
    "by_floor": {
@@ -429,8 +413,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 795,
-   "replay_validated": 793,
-   "carried_nonreplay": 2,
+   "replay_validated": 795,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2015,
    "by_floor": {
@@ -442,8 +426,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 786,
-   "replay_validated": 783,
-   "carried_nonreplay": 3,
+   "replay_validated": 786,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 4420,
    "by_floor": {
@@ -455,8 +439,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 776,
-   "replay_validated": 775,
-   "carried_nonreplay": 1,
+   "replay_validated": 776,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 1687,
    "by_floor": {
@@ -468,8 +452,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 751,
-   "replay_validated": 750,
-   "carried_nonreplay": 1,
+   "replay_validated": 751,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2847,
    "by_floor": {
@@ -520,8 +504,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 610,
-   "replay_validated": 605,
-   "carried_nonreplay": 5,
+   "replay_validated": 610,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 1841,
    "by_floor": {
@@ -533,8 +517,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 609,
-   "replay_validated": 606,
-   "carried_nonreplay": 3,
+   "replay_validated": 609,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 1696,
    "by_floor": {
@@ -546,8 +530,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 555,
-   "replay_validated": 554,
-   "carried_nonreplay": 1,
+   "replay_validated": 555,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 3674,
    "by_floor": {
@@ -559,8 +543,8 @@
    "status": "inferred",
    "quarantined": false,
    "coverage": 555,
-   "replay_validated": 551,
-   "carried_nonreplay": 4,
+   "replay_validated": 555,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 888,
    "by_floor": {
@@ -572,8 +556,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 555,
-   "replay_validated": 552,
-   "carried_nonreplay": 3,
+   "replay_validated": 555,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 800,
    "by_floor": {
@@ -637,8 +621,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 500,
-   "replay_validated": 496,
-   "carried_nonreplay": 4,
+   "replay_validated": 500,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2885,
    "by_floor": {
@@ -650,8 +634,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 500,
-   "replay_validated": 494,
-   "carried_nonreplay": 6,
+   "replay_validated": 500,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 1511,
    "by_floor": {
@@ -663,8 +647,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 495,
-   "replay_validated": 493,
-   "carried_nonreplay": 2,
+   "replay_validated": 495,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2572,
    "by_floor": {
@@ -715,8 +699,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 285,
-   "replay_validated": 283,
-   "carried_nonreplay": 2,
+   "replay_validated": 285,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 742,
    "by_floor": {
@@ -741,8 +725,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 255,
-   "replay_validated": 252,
-   "carried_nonreplay": 3,
+   "replay_validated": 255,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 895,
    "by_floor": {
@@ -780,8 +764,8 @@
    "status": "inferred",
    "quarantined": false,
    "coverage": 222,
-   "replay_validated": 220,
-   "carried_nonreplay": 2,
+   "replay_validated": 222,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 481,
    "by_floor": {
@@ -819,8 +803,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 205,
-   "replay_validated": 200,
-   "carried_nonreplay": 5,
+   "replay_validated": 205,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 2676,
    "by_floor": {
@@ -832,8 +816,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 175,
-   "replay_validated": 173,
-   "carried_nonreplay": 2,
+   "replay_validated": 175,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 693,
    "by_floor": {
@@ -845,8 +829,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 171,
-   "replay_validated": 170,
-   "carried_nonreplay": 1,
+   "replay_validated": 171,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 350,
    "by_floor": {
@@ -871,8 +855,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 166,
-   "replay_validated": 163,
-   "carried_nonreplay": 3,
+   "replay_validated": 166,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 415,
    "by_floor": {
@@ -884,8 +868,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 150,
-   "replay_validated": 148,
-   "carried_nonreplay": 2,
+   "replay_validated": 150,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 380,
    "by_floor": {
@@ -897,8 +881,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 141,
-   "replay_validated": 140,
-   "carried_nonreplay": 1,
+   "replay_validated": 141,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 181,
    "by_floor": {
@@ -910,8 +894,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 122,
-   "replay_validated": 121,
-   "carried_nonreplay": 1,
+   "replay_validated": 122,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 241,
    "by_floor": {
@@ -923,8 +907,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 121,
-   "replay_validated": 119,
-   "carried_nonreplay": 2,
+   "replay_validated": 121,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 330,
    "by_floor": {
@@ -936,8 +920,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 110,
-   "replay_validated": 109,
-   "carried_nonreplay": 1,
+   "replay_validated": 110,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 797,
    "by_floor": {
@@ -1053,8 +1037,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 39,
-   "replay_validated": 38,
-   "carried_nonreplay": 1,
+   "replay_validated": 39,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 244,
    "by_floor": {
@@ -1144,8 +1128,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 22,
-   "replay_validated": 21,
-   "carried_nonreplay": 1,
+   "replay_validated": 22,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 56,
    "by_floor": {
@@ -1235,8 +1219,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 11,
-   "replay_validated": 10,
-   "carried_nonreplay": 1,
+   "replay_validated": 11,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 163,
    "by_floor": {
@@ -1300,8 +1284,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 7,
-   "replay_validated": 5,
-   "carried_nonreplay": 2,
+   "replay_validated": 7,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 42,
    "by_floor": {
@@ -1313,8 +1297,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 6,
-   "replay_validated": 4,
-   "carried_nonreplay": 2,
+   "replay_validated": 6,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 30,
    "by_floor": {
@@ -1326,8 +1310,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 6,
-   "replay_validated": 4,
-   "carried_nonreplay": 2,
+   "replay_validated": 6,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 25,
    "by_floor": {
@@ -1339,8 +1323,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 4,
-   "replay_validated": 0,
-   "carried_nonreplay": 4,
+   "replay_validated": 4,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 76,
    "by_floor": {
@@ -1352,8 +1336,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 4,
-   "replay_validated": 0,
-   "carried_nonreplay": 4,
+   "replay_validated": 4,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 68,
    "by_floor": {
@@ -1378,8 +1362,8 @@
    "status": "inferred",
    "quarantined": false,
    "coverage": 2,
-   "replay_validated": 1,
-   "carried_nonreplay": 1,
+   "replay_validated": 2,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 66,
    "by_floor": {
@@ -1391,8 +1375,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 2,
-   "replay_validated": 0,
-   "carried_nonreplay": 2,
+   "replay_validated": 2,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 28,
    "by_floor": {
@@ -1404,8 +1388,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 2,
-   "replay_validated": 0,
-   "carried_nonreplay": 2,
+   "replay_validated": 2,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 27,
    "by_floor": {
@@ -1417,8 +1401,8 @@
    "status": "measured",
    "quarantined": false,
    "coverage": 2,
-   "replay_validated": 0,
-   "carried_nonreplay": 2,
+   "replay_validated": 2,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 13,
    "by_floor": {
@@ -1430,8 +1414,8 @@
    "status": "exact",
    "quarantined": false,
    "coverage": 1,
-   "replay_validated": 0,
-   "carried_nonreplay": 1,
+   "replay_validated": 1,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 96,
    "by_floor": {
@@ -1469,8 +1453,8 @@
    "status": "inferred",
    "quarantined": false,
    "coverage": 1,
-   "replay_validated": 0,
-   "carried_nonreplay": 1,
+   "replay_validated": 1,
+   "carried_nonreplay": 0,
    "divergent_cells": 0,
    "ops": 1,
    "by_floor": {

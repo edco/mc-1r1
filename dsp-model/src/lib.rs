@@ -6483,3 +6483,55 @@ pub mod seg0255 {
 pub mod seg0890 {
     include!("../kernels/seg0890.rs");
 }
+
+pub mod seg0001 {
+    include!("../kernels/seg0001.rs");
+}
+
+pub mod seg0002 {
+    include!("../kernels/seg0002.rs");
+}
+
+pub mod seg0003 {
+    include!("../kernels/seg0003.rs");
+}
+
+pub mod seg0025 {
+    include!("../kernels/seg0025.rs");
+}
+
+pub mod seg0001_s1 {
+    include!("../kernels/seg0001_s1.rs");
+}
+
+pub mod seg0001_s2 {
+    include!("../kernels/seg0001_s2.rs");
+}
+
+pub mod seg0002_s1 {
+    include!("../kernels/seg0002_s1.rs");
+}
+
+pub mod seg0002_s2 {
+    include!("../kernels/seg0002_s2.rs");
+}
+
+pub mod seg0003_s1 {
+    include!("../kernels/seg0003_s1.rs");
+}
+
+pub mod seg0004_s1 {
+    include!("../kernels/seg0004_s1.rs");
+}
+
+pub mod seg0025_s1 {
+    include!("../kernels/seg0025_s1.rs");
+}
+
+pub mod seg0028_s1 {
+    include!("../kernels/seg0028_s1.rs");
+}
+
+pub mod seg0042_s1 {
+    include!("../kernels/seg0042_s1.rs");
+}
