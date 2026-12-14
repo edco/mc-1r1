@@ -1,5 +1,5 @@
 {
- "isa_sha": "6c4fe0858693e49c",
+ "isa_sha": "a624f33b5c42d382",
  "total": 2553,
  "counts": {
   "identical": 1561,
@@ -17,9 +17,9 @@
  },
  "status_instructions_quarantine_off": {
   "exact": 66029,
-  "inferred": 7013,
+  "inferred": 7837,
   "measured": 49641,
-  "raw": 3230
+  "raw": 2406
  },
  "status_by_class_len": {
   "0000/0": {

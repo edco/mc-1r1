@@ -9,21 +9,8 @@ may be closed by declaring words inert.
 ### family `alu_a` — 1 variants
 - `nop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-NOP3 (op-0 sub-code 3 inert)`
 
-### family `alu_b` — 15 variants
-- `bnoop2`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `bnoop3`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
+### family `alu_b` — 2 variants
 - `absxi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `absxf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `absxif`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `absyi`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `absyf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `absyif`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `divseedr`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `divseedf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `divseedrf`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `shl1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `shr1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
-- `shrn1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 - `frexp1`: model-consistency / template extension; no rig probe of this claim → probe `P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)`
 
 ### family `mac` — 36 variants
@@ -72,7 +59,7 @@ may be closed by declaring words inert.
 | letter | words with no mnemonic | top clusters |
 |---|---|---|
 | A | 512 | 0x0:64, 0x2:64, 0x4:64, 0x6:64, 0x8:64 |
-| B | 2560 | 0x11:320, 0x13:320, 0x15:320, 0x17:320, 0x19:320 |
+| B | 1024 | 0x11:128, 0x13:128, 0x15:128, 0x17:128, 0x19:128 |
 | M | 16384 | 0x0:1024, 0x2:1024, 0x4:1024, 0x6:1024, 0x8:1024 |
 | T | 58112 | 0x0:256, 0x1:256, 0x2:256, 0x3:256, 0x4:256 |
 

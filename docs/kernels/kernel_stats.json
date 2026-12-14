@@ -1,43 +1,43 @@
 {
- "isa_sha": "6c4fe0858693e49c",
+ "isa_sha": "a624f33b5c42d382",
  "quarantine": "off",
  "stats_ver": 2,
  "n_segments": 1567,
  "totals": {
   "measured": 49641,
   "exact": 66029,
-  "raw": 3230,
-  "inferred": 7013,
-  "ops": 322249,
+  "raw": 2406,
+  "inferred": 7837,
+  "ops": 326136,
   "words": 830712,
   "insns": 125927,
   "tail_words": 14
  },
  "totals_words": {
-  "measured": 69698,
-  "raw": 16324,
-  "exact": 245658,
-  "inferred": 6893
+  "measured": 70859,
+  "raw": 9901,
+  "exact": 247445,
+  "inferred": 7832
  },
  "segments": [
   {
    "seg": 1,
    "words": 3494,
    "insns": 753,
-   "ops": 711,
+   "ops": 723,
    "statuses": {
     "measured": 208,
     "exact": 157,
-    "raw": 369,
-    "inferred": 17
+    "raw": 365,
+    "inferred": 21
    },
    "unit_statuses": {
     "measured": 351,
-    "raw": 1650,
-    "exact": 343,
-    "inferred": 17
+    "raw": 1626,
+    "exact": 351,
+    "inferred": 21
    },
-   "raw_lines": 442,
+   "raw_lines": 438,
    "tail_words": 2
   },
   {
@@ -64,40 +64,40 @@
    "seg": 3,
    "words": 19523,
    "insns": 4813,
-   "ops": 6929,
+   "ops": 6932,
    "statuses": {
     "measured": 1705,
     "exact": 1893,
-    "inferred": 212,
-    "raw": 1002
+    "inferred": 213,
+    "raw": 1001
    },
    "unit_statuses": {
-    "measured": 2345,
-    "exact": 4380,
-    "inferred": 204,
-    "raw": 2819
+    "measured": 2346,
+    "exact": 4381,
+    "inferred": 205,
+    "raw": 2815
    },
-   "raw_lines": 1427,
+   "raw_lines": 1426,
    "tail_words": 1
   },
   {
    "seg": 4,
    "words": 3767,
    "insns": 435,
-   "ops": 1174,
+   "ops": 1178,
    "statuses": {
     "measured": 200,
     "exact": 121,
-    "raw": 112,
-    "inferred": 1
+    "raw": 111,
+    "inferred": 2
    },
    "unit_statuses": {
-    "measured": 388,
+    "measured": 390,
     "exact": 785,
-    "raw": 1071,
-    "inferred": 1
+    "raw": 1067,
+    "inferred": 3
    },
-   "raw_lines": 114,
+   "raw_lines": 113,
    "tail_words": 1
   },
   {
@@ -389,40 +389,40 @@
    "seg": 24,
    "words": 99,
    "insns": 18,
-   "ops": 31,
+   "ops": 34,
    "statuses": {
     "measured": 6,
-    "inferred": 3,
+    "inferred": 4,
     "exact": 2,
-    "raw": 6
+    "raw": 5
    },
    "unit_statuses": {
     "exact": 8,
-    "measured": 20,
-    "inferred": 3,
-    "raw": 39
+    "measured": 22,
+    "inferred": 4,
+    "raw": 35
    },
-   "raw_lines": 8,
+   "raw_lines": 7,
    "tail_words": 1
   },
   {
    "seg": 25,
    "words": 2270,
    "insns": 218,
-   "ops": 1071,
+   "ops": 1075,
    "statuses": {
     "measured": 131,
     "exact": 80,
-    "inferred": 2,
-    "raw": 4
+    "inferred": 3,
+    "raw": 3
    },
    "unit_statuses": {
-    "measured": 139,
+    "measured": 141,
     "exact": 930,
-    "inferred": 2,
-    "raw": 11
+    "inferred": 4,
+    "raw": 7
    },
-   "raw_lines": 7,
+   "raw_lines": 6,
    "tail_words": 1
   },
   {
@@ -444,40 +444,40 @@
    "seg": 27,
    "words": 99,
    "insns": 18,
-   "ops": 31,
+   "ops": 34,
    "statuses": {
     "measured": 6,
-    "inferred": 3,
+    "inferred": 4,
     "exact": 2,
-    "raw": 6
+    "raw": 5
    },
    "unit_statuses": {
     "exact": 8,
-    "measured": 20,
-    "inferred": 3,
-    "raw": 39
+    "measured": 22,
+    "inferred": 4,
+    "raw": 35
    },
-   "raw_lines": 8,
+   "raw_lines": 7,
    "tail_words": 1
   },
   {
    "seg": 28,
    "words": 1166,
    "insns": 184,
-   "ops": 514,
+   "ops": 518,
    "statuses": {
     "measured": 81,
     "exact": 90,
-    "inferred": 8,
-    "raw": 4
+    "inferred": 9,
+    "raw": 3
    },
    "unit_statuses": {
-    "measured": 129,
+    "measured": 131,
     "exact": 377,
-    "inferred": 8,
-    "raw": 11
+    "inferred": 10,
+    "raw": 7
    },
-   "raw_lines": 6,
+   "raw_lines": 5,
    "tail_words": 1
   },
   {
@@ -666,40 +666,40 @@
    "seg": 41,
    "words": 99,
    "insns": 18,
-   "ops": 31,
+   "ops": 34,
    "statuses": {
     "measured": 6,
-    "inferred": 3,
+    "inferred": 4,
     "exact": 2,
-    "raw": 6
+    "raw": 5
    },
    "unit_statuses": {
     "exact": 8,
-    "measured": 20,
-    "inferred": 3,
-    "raw": 39
+    "measured": 22,
+    "inferred": 4,
+    "raw": 35
    },
-   "raw_lines": 8,
+   "raw_lines": 7,
    "tail_words": 1
   },
   {
    "seg": 42,
    "words": 15683,
    "insns": 1609,
-   "ops": 7817,
+   "ops": 7839,
    "statuses": {
     "measured": 548,
-    "inferred": 7,
+    "inferred": 11,
     "exact": 973,
-    "raw": 80
+    "raw": 76
    },
    "unit_statuses": {
-    "measured": 674,
-    "exact": 7138,
-    "inferred": 5,
-    "raw": 337
+    "measured": 681,
+    "exact": 7148,
+    "inferred": 10,
+    "raw": 300
    },
-   "raw_lines": 83,
+   "raw_lines": 79,
    "tail_words": 1
   },
   {
@@ -781,220 +781,220 @@
    "seg": 48,
    "words": 99,
    "insns": 18,
-   "ops": 31,
+   "ops": 34,
    "statuses": {
     "measured": 6,
-    "inferred": 3,
+    "inferred": 4,
     "exact": 2,
-    "raw": 6
+    "raw": 5
    },
    "unit_statuses": {
     "exact": 8,
-    "measured": 20,
-    "inferred": 3,
-    "raw": 39
+    "measured": 22,
+    "inferred": 4,
+    "raw": 35
    },
-   "raw_lines": 8,
+   "raw_lines": 7,
    "tail_words": 1
   },
   {
    "seg": 49,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 50,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 51,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 52,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 53,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 54,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 55,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 56,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 57,
    "words": 1404,
    "insns": 204,
-   "ops": 762,
+   "ops": 776,
    "statuses": {
     "exact": 41,
-    "raw": 8,
+    "inferred": 16,
     "measured": 142,
-    "inferred": 13
+    "raw": 5
    },
    "unit_statuses": {
-    "exact": 463,
-    "raw": 46,
-    "measured": 297,
-    "inferred": 2
+    "exact": 468,
+    "measured": 303,
+    "inferred": 5,
+    "raw": 27
    },
-   "raw_lines": 9,
+   "raw_lines": 6,
    "tail_words": 0
   },
   {
    "seg": 58,
    "words": 14303,
    "insns": 1805,
-   "ops": 7872,
+   "ops": 8026,
    "statuses": {
     "exact": 348,
-    "raw": 38,
+    "inferred": 63,
     "measured": 1390,
-    "inferred": 29
+    "raw": 4
    },
    "unit_statuses": {
-    "exact": 4906,
-    "raw": 259,
-    "measured": 2948,
-    "inferred": 18
+    "exact": 5005,
+    "measured": 2969,
+    "inferred": 52,
+    "raw": 22
    },
-   "raw_lines": 39,
+   "raw_lines": 5,
    "tail_words": 0
   },
   {
@@ -1019,20 +1019,18 @@
    "seg": 60,
    "words": 156,
    "insns": 16,
-   "ops": 63,
+   "ops": 70,
    "statuses": {
     "measured": 13,
     "exact": 1,
-    "raw": 1,
-    "inferred": 1
+    "inferred": 2
    },
    "unit_statuses": {
-    "measured": 23,
-    "exact": 39,
-    "raw": 16,
-    "inferred": 1
+    "measured": 24,
+    "exact": 43,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -1093,40 +1091,40 @@
    "seg": 64,
    "words": 486,
    "insns": 69,
-   "ops": 202,
+   "ops": 207,
    "statuses": {
     "measured": 37,
     "exact": 26,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 5,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 61,
-    "exact": 137,
-    "inferred": 4,
-    "raw": 17
+    "measured": 62,
+    "exact": 139,
+    "inferred": 6,
+    "raw": 6
    },
-   "raw_lines": 2,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 65,
    "words": 5786,
    "insns": 845,
-   "ops": 2554,
+   "ops": 3162,
    "statuses": {
     "exact": 362,
     "measured": 298,
-    "raw": 100,
-    "inferred": 84
+    "inferred": 183,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 1562,
-    "measured": 908,
-    "raw": 789,
-    "inferred": 84
+    "exact": 1736,
+    "measured": 1210,
+    "inferred": 216,
+    "raw": 5
    },
-   "raw_lines": 106,
+   "raw_lines": 7,
    "tail_words": 1
   },
   {
@@ -5237,1520 +5235,1444 @@
    "seg": 294,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 295,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 296,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 297,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 298,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 299,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 300,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 301,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 302,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 303,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 304,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 305,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 306,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 307,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 308,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 309,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 310,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 311,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 312,
    "words": 819,
    "insns": 91,
-   "ops": 342,
+   "ops": 361,
    "statuses": {
     "measured": 61,
     "exact": 24,
-    "inferred": 3,
-    "raw": 3
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 241,
-    "measured": 98,
-    "inferred": 3,
-    "raw": 27
+    "exact": 251,
+    "measured": 104,
+    "inferred": 6
    },
-   "raw_lines": 4,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 313,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 314,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 315,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 316,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 317,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 318,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 319,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 320,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 321,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 322,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 323,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 324,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 325,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 326,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 327,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 328,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 329,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 330,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 331,
    "words": 891,
    "insns": 102,
-   "ops": 376,
+   "ops": 396,
    "statuses": {
     "measured": 64,
     "exact": 29,
-    "inferred": 4,
-    "raw": 5
+    "inferred": 8,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 267,
-    "measured": 105,
-    "inferred": 4,
-    "raw": 41
+    "exact": 276,
+    "measured": 112,
+    "inferred": 8,
+    "raw": 9
    },
-   "raw_lines": 5,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 332,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 333,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 334,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 335,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 336,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 337,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 338,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 339,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 340,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 341,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 342,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 343,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 344,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 345,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 346,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 347,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 348,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 349,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 350,
    "words": 675,
    "insns": 81,
-   "ops": 266,
+   "ops": 274,
    "statuses": {
     "measured": 51,
     "exact": 24,
-    "inferred": 4,
-    "raw": 2
+    "inferred": 6
    },
    "unit_statuses": {
-    "exact": 179,
-    "measured": 83,
-    "inferred": 4,
-    "raw": 11
+    "exact": 184,
+    "measured": 84,
+    "inferred": 6
    },
-   "raw_lines": 9,
+   "raw_lines": 7,
    "tail_words": 0
   },
   {
    "seg": 351,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 352,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 353,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 354,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 355,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 356,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 357,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 358,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 359,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 360,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 361,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 362,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 363,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 364,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 365,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 366,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 367,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 368,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 369,
    "words": 666,
    "insns": 81,
-   "ops": 263,
+   "ops": 268,
    "statuses": {
     "measured": 42,
     "exact": 34,
-    "inferred": 3,
-    "raw": 2
+    "inferred": 4,
+    "raw": 1
    },
    "unit_statuses": {
-    "exact": 199,
-    "measured": 61,
-    "inferred": 3,
-    "raw": 8
+    "exact": 202,
+    "measured": 62,
+    "inferred": 4,
+    "raw": 1
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
@@ -8505,380 +8427,342 @@
    "seg": 465,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 466,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 467,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 468,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 469,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 470,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 471,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 472,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 473,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 474,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 475,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 476,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 477,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 478,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 479,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 480,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 481,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 482,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
    "seg": 483,
    "words": 760,
    "insns": 80,
-   "ops": 268,
+   "ops": 277,
    "statuses": {
     "measured": 39,
     "exact": 23,
-    "raw": 2,
-    "inferred": 16
+    "inferred": 18
    },
    "unit_statuses": {
-    "measured": 48,
-    "exact": 204,
-    "raw": 18,
-    "inferred": 16
+    "measured": 51,
+    "exact": 208,
+    "inferred": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 1,
    "tail_words": 0
   },
   {
@@ -9227,380 +9111,342 @@
    "seg": 503,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 504,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 505,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 506,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 507,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 508,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 509,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 510,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 511,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 512,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 513,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 514,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 515,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 516,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 517,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 518,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 519,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 520,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 521,
    "words": 735,
    "insns": 80,
-   "ops": 255,
+   "ops": 260,
    "statuses": {
     "measured": 38,
     "exact": 24,
-    "inferred": 17,
-    "raw": 1
+    "inferred": 18
    },
    "unit_statuses": {
     "measured": 42,
-    "exact": 196,
-    "inferred": 17,
-    "raw": 9
+    "exact": 200,
+    "inferred": 18
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -12001,380 +11847,342 @@
    "seg": 655,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 656,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 657,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 658,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 659,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 660,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 661,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 662,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 663,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 664,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 665,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 666,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 667,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 668,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 669,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 670,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 671,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 672,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 673,
    "words": 513,
    "insns": 79,
-   "ops": 194,
+   "ops": 201,
    "statuses": {
     "exact": 30,
-    "raw": 2,
-    "measured": 45,
-    "inferred": 2
+    "inferred": 4,
+    "measured": 45
    },
    "unit_statuses": {
-    "exact": 115,
-    "raw": 13,
-    "measured": 77,
-    "inferred": 2
+    "exact": 120,
+    "inferred": 4,
+    "measured": 77
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -13407,380 +13215,380 @@
    "seg": 731,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 732,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 733,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 734,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 735,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 736,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 737,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 738,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 739,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 740,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 741,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 742,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 743,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 744,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 745,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 746,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 747,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 748,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
    "seg": 749,
    "words": 695,
    "insns": 95,
-   "ops": 263,
+   "ops": 276,
    "statuses": {
     "measured": 42,
     "exact": 39,
-    "inferred": 10,
-    "raw": 4
+    "inferred": 13,
+    "raw": 1
    },
    "unit_statuses": {
-    "measured": 75,
-    "exact": 178,
-    "inferred": 10,
-    "raw": 43
+    "measured": 81,
+    "exact": 182,
+    "inferred": 13,
+    "raw": 12
    },
-   "raw_lines": 19,
+   "raw_lines": 16,
    "tail_words": 0
   },
   {
@@ -16257,380 +16065,342 @@
    "seg": 883,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 884,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 885,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 886,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 887,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 888,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 889,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 890,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 891,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 892,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 893,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 894,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 895,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 896,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 897,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 898,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 899,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 900,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 901,
    "words": 811,
    "insns": 80,
-   "ops": 318,
+   "ops": 341,
    "statuses": {
     "measured": 54,
     "exact": 12,
-    "raw": 4,
-    "inferred": 10
+    "inferred": 14
    },
    "unit_statuses": {
-    "measured": 100,
-    "exact": 208,
-    "raw": 34,
-    "inferred": 10
+    "measured": 109,
+    "exact": 218,
+    "inferred": 14
    },
-   "raw_lines": 4,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -19373,380 +19143,342 @@
    "seg": 1054,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1055,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1056,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1057,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1058,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1059,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1060,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1061,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1062,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1063,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1064,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1065,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1066,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1067,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1068,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1069,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1070,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1071,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1072,
    "words": 626,
    "insns": 80,
-   "ops": 304,
+   "ops": 308,
    "statuses": {
     "measured": 42,
     "exact": 35,
-    "raw": 1,
-    "inferred": 2
+    "inferred": 3
    },
    "unit_statuses": {
-    "measured": 92,
-    "exact": 210,
-    "raw": 5,
-    "inferred": 2
+    "measured": 93,
+    "exact": 212,
+    "inferred": 3
    },
-   "raw_lines": 1,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -20703,380 +20435,342 @@
    "seg": 1130,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1131,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1132,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1133,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1134,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1135,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1136,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1137,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1138,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1139,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1140,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1141,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1142,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1143,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1144,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1145,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1146,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1147,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
    "seg": 1148,
    "words": 490,
    "insns": 71,
-   "ops": 226,
+   "ops": 237,
    "statuses": {
     "measured": 29,
     "exact": 38,
-    "raw": 2,
-    "inferred": 2
+    "inferred": 4
    },
    "unit_statuses": {
-    "measured": 51,
-    "exact": 173,
-    "raw": 16,
-    "inferred": 2
+    "measured": 52,
+    "exact": 181,
+    "inferred": 4
    },
-   "raw_lines": 2,
+   "raw_lines": 0,
    "tail_words": 0
   },
   {
@@ -24465,1520 +24159,1444 @@
    "seg": 1339,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1340,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1341,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1342,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1343,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1344,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1345,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1346,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1347,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1348,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1349,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1350,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1351,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1352,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1353,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1354,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1355,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1356,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1357,
    "words": 465,
    "insns": 79,
-   "ops": 147,
+   "ops": 150,
    "statuses": {
     "measured": 27,
     "exact": 48,
-    "raw": 3,
-    "inferred": 1
+    "inferred": 2,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 29,
-    "exact": 117,
-    "raw": 25,
-    "inferred": 1
+    "exact": 118,
+    "inferred": 3,
+    "raw": 18
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1358,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1359,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1360,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1361,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1362,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1363,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1364,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1365,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1366,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1367,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1368,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1369,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1370,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1371,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1372,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1373,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1374,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1375,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1376,
    "words": 530,
    "insns": 80,
-   "ops": 174,
+   "ops": 177,
    "statuses": {
     "measured": 32,
     "exact": 43,
-    "raw": 3,
-    "inferred": 2
+    "inferred": 3,
+    "raw": 2
    },
    "unit_statuses": {
     "measured": 34,
-    "exact": 138,
-    "raw": 27,
-    "inferred": 2
+    "exact": 139,
+    "inferred": 4,
+    "raw": 20
    },
-   "raw_lines": 3,
+   "raw_lines": 2,
    "tail_words": 0
   },
   {
    "seg": 1377,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1378,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1379,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1380,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1381,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1382,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1383,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1384,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1385,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1386,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1387,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1388,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1389,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1390,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1391,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1392,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1393,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1394,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1395,
    "words": 722,
    "insns": 95,
-   "ops": 267,
+   "ops": 277,
    "statuses": {
     "measured": 40,
     "exact": 43,
-    "inferred": 9,
-    "raw": 3
+    "inferred": 12
    },
    "unit_statuses": {
-    "measured": 64,
-    "exact": 194,
-    "inferred": 9,
-    "raw": 21
+    "measured": 68,
+    "exact": 196,
+    "inferred": 13
    },
-   "raw_lines": 18,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1396,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1397,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1398,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1399,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1400,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1401,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1402,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1403,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1404,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1405,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1406,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1407,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1408,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1409,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1410,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1411,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1412,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1413,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {
    "seg": 1414,
    "words": 760,
    "insns": 95,
-   "ops": 275,
+   "ops": 289,
    "statuses": {
     "measured": 36,
     "exact": 43,
-    "inferred": 12,
-    "raw": 4
+    "inferred": 16
    },
    "unit_statuses": {
-    "measured": 58,
-    "exact": 205,
-    "inferred": 12,
-    "raw": 31
+    "measured": 59,
+    "exact": 213,
+    "inferred": 17
    },
-   "raw_lines": 19,
+   "raw_lines": 15,
    "tail_words": 0
   },
   {

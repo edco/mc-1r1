@@ -1,5 +1,5 @@
 {
- "isa_sha": "6c4fe0858693e49c",
+ "isa_sha": "a624f33b5c42d382",
  "quarantined_variants": {
   "alu_a": [
    {
@@ -10,72 +10,7 @@
   ],
   "alu_b": [
    {
-    "mnemonic": "bnoop2",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "bnoop3",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
     "mnemonic": "absxi",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "absxf",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "absxif",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "absyi",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "absyf",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "absyif",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "divseedr",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "divseedf",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "divseedrf",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "shl1",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "shr1",
-    "evidence": "model-consistency / template extension; no rig probe of this claim",
-    "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
-   },
-   {
-    "mnemonic": "shrn1",
     "evidence": "model-consistency / template extension; no rig probe of this claim",
     "probe": "P6-GEN-CLAIMS (B-family twins/imm/inert-operand: one batched probe per law)"
    },
@@ -314,39 +249,39 @@
    ]
   },
   "B": {
-   "unmodeled_words": 2560,
+   "unmodeled_words": 1024,
    "clusters": [
     [
      17,
-     320
+     128
     ],
     [
      19,
-     320
+     128
     ],
     [
      21,
-     320
+     128
     ],
     [
      23,
-     320
+     128
     ],
     [
      25,
-     320
+     128
     ],
     [
      27,
-     320
+     128
     ],
     [
      29,
-     320
+     128
     ],
     [
      31,
-     320
+     128
     ]
    ]
   },
