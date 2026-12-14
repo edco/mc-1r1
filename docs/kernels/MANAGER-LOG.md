@@ -149,3 +149,11 @@ entries.
   - `0x9c..0x9f` (`R<8`): 1-word delay-tap requests writing `[s0]` to bank 2 `[4000+h(4..7)]` (`tapreq1_h4..h7`; `R>=8` is a separate non-bank-2 form with `R=8+group` / `Y=3..5` — 840 corpus uses stay in `tnop`).
 - **Promoted in `reveng` `273de23` (`isa.json`, `test_regressions.py`):** 105 pytest + 812 subtests PASS; `promote_gate.py` PASS in 24.63s (partition re-baselined to `273de23`, 0 violations; `roundtrip_census` 1561/1561 byte-identical); `refresh_corpus.py` done (`isa_sha=408017e31fcb60ee`); `k731_shaper.rs` updated (`G2` now `tapreq_h4 r6, 0`).
 - **Scoreboard (`make progress`, quarantine=off):** `exact` 22 fams / 240,942 ops (6 segs) | `measured` 47 fams / 66,904 ops (180/1567 segs 100% measured+exact) | `inferred` 12 fams / 6,656 ops | `raw` 3,456 | `quarantined` 54.
+
+### 2026-12-14 — `0x1D8`/hset-vs-jmp fixes, `pow2` + Bank-0/1 indexed promotion, & semantic Rust rewrites (`reveng` `a53de19`, `isa_sha` `415de12bffbf5022`)
+- **`isa.json` bugfixes & promotions (`reveng` `a53de19`):**
+  - Fixed `0x1D8` layout `CCCCC -> CCC` and `units.C` ordering (`['hreg', 'jmp', 'cond']`) so `0x4094` decodes as `hset h6` rather than `jmp .+272@2`.
+  - Silicon-verified and promoted to `measured`: `pow2_lo` (`0xf1`, `2^(Y-17)`), `pow2` (`0xf2`, `2^(Y-1)`), Bank-0 indexed `ldidx_h4/5/7` & `stidx_h4/5/7` (`0x20/0x24/0x2c`), and Bank-1 indexed `ldb1idx_h4/5/6` & `stb1idx_h4/5/6` (`0x60/0x64/0x68`).
+  - `reveng` pytest: 107 passed, 854 subtests; `promote_gate.py` PASS in 24.51s (partition re-baselined to `a53de19`, 0 violations; `roundtrip_census` 1561/1561); `refresh_corpus.py` done (`isa_sha=415de12bffbf5022`).
+- **Semantic Rust rewrites (`dsp-model/kernels/semantics/`):** rewrote `k845_comp.rs`, `k731_shaper.rs`, `k028_mixer.rs`, `k025_bus.rs`, and `k042_master.rs` to match their actual `.dspasm` listings (`make lint` & `make test` 1575/1575 PASS).
+- **Scoreboard (`make progress`, quarantine=off):** `exact` 22 fams / 241,246 ops (6 segs) | `measured` 56 fams / 67,335 ops (**237/1,567** segs 100% measured+exact) | `inferred` 12 fams / 6,656 ops | `raw` **3,230** (`zero-raw` **1,011/1,567**).
