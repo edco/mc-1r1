@@ -474,6 +474,8 @@ def adjudicate_galias(ag, facts):
     for e in ag:
         if not e["id"].startswith("q7/t1/"):
             continue
+        if e.get("pred", {}).get("kind") != "value":
+            continue                      # gate rows are VALUE rows only
         seg = e["id"].split("/")
         carrier, pt = seg[2], seg[3][:-1]
         g = pts.setdefault("%s/%s" % (carrier, pt),
@@ -505,7 +507,35 @@ def adjudicate_galias(ag, facts):
                                                 "rows": g["rows"]}
     for c, d in carriers.items():
         d["G-ALIAS2"] = all(p["passes"] for p in d.values())
+    # base-row determinism on the ld-carrying carriers (value-level primary)
+    for c, ld in (("c2r", True), ("wc1", False), ("c3r", True)):
+        if c in carriers:
+            det = Q6F.base_det(facts, "q7/t1/%s/" % c)
+            carriers[c]["det"] = {"bases": det["bases"], "reps": det["reps"],
+                                  "val_det": det["val_det"],
+                                  "pair_det": det["pair_det"],
+                                  "value_neq_rows": det["val_neq_rows"]}
     return pts, carriers
+
+
+def cell_neq_census(ag, done):
+    """Track 2b: per-register-cell repeat-NEQ counts per cert set.
+    Every repeat row (rep/rep2) is compared cell-by-cell against its
+    base row's full 8-cell dump; NEQ cells are counted per cell index."""
+    out = {}
+    for e in ag:
+        if not e["id"].endswith(("/rep", "/rep2")):
+            continue
+        key = e["id"].split("/")[1]
+        base = e["id"][:e["id"].rfind("/")]
+        r1, r2 = done.get(base), done.get(e["id"])
+        if not r1 or not r2 or "out" not in r1 or "out" not in r2:
+            continue
+        cc = out.setdefault(key, {})
+        for i, (a, b) in enumerate(zip(r1["out"], r2["out"])):
+            if tuple(a) != tuple(b):
+                cc[i] = cc.get(i, 0) + 1
+    return out
 
 
 def hypothesis_hits(ag, facts, prefix):
@@ -548,7 +578,7 @@ def evidence_selfcheck_q7(v):
         frac(g["top_hits"], g["rows"])
         frac(g["moved"], g["sentinel"])
     for c, d in v["t1_gates_detail"].items():
-        pts = [p for p in d.values() if isinstance(p, dict)]
+        pts = [p for k, p in d.items() if isinstance(p, dict) and k != "det"]
         frac(sum(1 for p in pts if p["passes"]), len(pts))
     for g in v["cert_pairs"].values():
         frac(g["hits"], g["rows"])
@@ -568,6 +598,15 @@ def evidence_selfcheck_q7(v):
             frac(g["hits"], g["rows"])
     cen = v["repeat_census"]
     frac(cen["value_neq"], cen["rows"])
+    frac(cen["window_eq"], cen["rows"])
+    frac(cen["cell_eq_ext_neq"], cen["rows"])
+    for c, d in v["t1_gates_detail"].items():
+        det = d.get("det")
+        if det:
+            frac(det["val_det"], det["bases"])
+            frac(det["pair_det"], det["bases"])
+    ft = v["f1_tail"]
+    frac(ft["q6_a_base_hits"], ft["q6_a_base_rows"])
     phantoms = []
     strings = list(v["laws"]) + [s for gtr in v["gates"]
                                  for s in (gtr["disposition"],
@@ -664,16 +703,187 @@ def report(outpath=OUT_JSON):
 
     v["repeat_census"] = Q6F.repeat_census(facts)
 
+    # Track 2b: per-cell repeat-NEQ census (the staging-contamination map)
+    v["t2_cell_census"] = cell_neq_census(ag, done)
+
+    # ------------------------------------------------ gate table (computed)
+    pts = v["t1_points"]
+    top = lambda car, pt: pts["%s/%s" % (car, pt)]["top_hits"]
+    rows = lambda car, pt: pts["%s/%s" % (car, pt)]["rows"]
+    f = lambda car, pt: "%d/%d" % (top(car, pt), rows(car, pt))
+    sent = lambda car, pt: "%d/%d" % (pts["%s/%s" % (car, pt)]["moved"],
+                                      pts["%s/%s" % (car, pt)]["sentinel"])
+    cen = v["repeat_census"]
+    gates = [
+        {"id": "G-ALIAS2 c2r (0x270,12)", "passed": v["t1_gates"]["c2r"],
+         "observed": "alias d9 top tier %s, d14 %s, d15 %s; plain control "
+                     "d1 %s, d7 %s; sentinels moved %s"
+                     % (f("c2r", "d9"), f("c2r", "d14"), f("c2r", "d15"),
+                        f("c2r", "d1"), f("c2r", "d7"), sent("c2r", "d9")),
+         "disposition": "FAIL: the plain controls themselves miss the "
+                        "20-of-24 bar (stage-mixed tier hits), so no alias "
+                        "tier story is licensed on c2r; dests move (sentinel "
+                        "evidence), the value law is off-manifold"},
+        {"id": "G-ALIAS2 wc1 XPROBE (0x2a0,9)", "passed": v["t1_gates"]["wc1"],
+         "observed": "alias d9 %s and d15 %s at the P/2 tier; plain control "
+                     "d1 %s and d7 %s at P; sentinels moved %s; NO-ld staging"
+                     % (f("wc1", "d9"), f("wc1", "d15"), f("wc1", "d1"),
+                        f("wc1", "d7"), sent("wc1", "d9")),
+         "disposition": "PASS: carrier gate licenses the halved-write alias "
+                        "dest law at (0x2a0,9) - recorded finding; the "
+                        "per-product halving tier is NOT needed (P/2 of the "
+                        "whole result hits); family promotion is a separate "
+                        "promote-gate protocol action"},
+        {"id": "G-ALIAS2 c3r (0x128,11)", "passed": v["t1_gates"]["c3r"],
+         "observed": "alias d9 %s, plain control d1 %s, d7 %s; sentinels "
+                     "moved %s" % (f("c3r", "d9"), f("c3r", "d1"),
+                                   f("c3r", "d7"), sent("c3r", "d9")),
+         "disposition": "FAIL: the f32-chain prediction P is off-tier on "
+                        "EVERY point (controls %s) - the c3r law value "
+                        "itself is unresolved (LSB-offset layer), so the "
+                        "alias tier question is blocked on c3r"
+                        % f("c3r", "d1")},
+    ]
+    cp = v["cert_pairs"]
+    gates += [
+        {"id": "G-CERT-C1 (0x90,4) value-level",
+         "passed": cp["t2c1"]["G-CERT"],
+         "observed": "law %d/%d; base-row value determinism %d/%d "
+                     "(pair view %d/%d)"
+                     % (cp["t2c1"]["hits"], cp["t2c1"]["rows"],
+                        cp["t2c1"]["det_eq_val"], cp["t2c1"]["det"],
+                        cp["t2c1"]["det_eq_pair"], cp["t2c1"]["det"]),
+         "disposition": "FAIL as certification: 2 base rows value-NEQ under "
+                        "repeats (staging nondeterminism, cells distributed) "
+                        "- certification stays PROPOSED, pair-open, value "
+                        "level (never retroactive on the q6 run)"},
+        {"id": "G-CERT-WC1 (0x2a0,9) re-spaced",
+         "passed": cp["t2resp"]["G-CERT"],
+         "observed": "clobber-pinned rerun: law %d/%d, value determinism "
+                     "%d/%d; unpinned full-dump rerun: law %d/%d, value "
+                     "determinism %d/%d; repeat-NEQ cells span "
+                     "%d cells"
+                     % (cp["t2resp"]["hits"], cp["t2resp"]["rows"],
+                        cp["t2resp"]["det_eq_val"], cp["t2resp"]["det"],
+                        cp["t2sep"]["hits"], cp["t2sep"]["rows"],
+                        cp["t2sep"]["det_eq_val"], cp["t2sep"]["det"],
+                        len(v["t2_cell_census"]["t2sep"])),
+         "disposition": "FAIL on the re-spaced set (the 0.5 pin made "
+                        "determinism worse). The contamination is GLOBAL: "
+                        "the per-cell census spans 7 of 8 register cells - "
+                        "no single-cell preload fix exists. The unpinned "
+                        "full-dump rerun reaches 24 law hits AND 24/24 "
+                        "value determinism: wc1 law + determinism certified "
+                        "at value level by the isolation rerun; q6 "
+                        "value-NEQ base rows did not reproduce"},
+        {"id": "G-LSB2 c2r (0x270,12)", "passed": v["t3"]["PASS"],
+         "observed": "H1 %d/%d, H2 %d/%d, H3 %d/%d; value determinism "
+                     "%d/%d"
+                     % (v["t3"]["H1"], v["t3"]["rows"], v["t3"]["H2"],
+                        v["t3"]["rows"], v["t3"]["H3"], v["t3"]["rows"],
+                        v["t3"]["det_eq_val"], v["t3"]["det"]),
+         "disposition": "FAIL: no hypothesis reaches the 100-of-108 bar "
+                        "(best %d of %d); the LSB-offset law is unresolved "
+                        "and the f32-chain baseline is itself off-tier on "
+                        "most rows (see G-ALIAS2 c2r) - the hypothesis "
+                        "family is exhausted" % (max(v["t3"]["H1"],
+                        v["t3"]["H2"], v["t3"]["H3"]), v["t3"]["rows"])},
+        {"id": "G-LSB3 c3r (0x128,11)", "passed": v["t4a"]["PASS"],
+         "observed": "H1 %d/%d, H2 %d/%d, H3 %d/%d; value determinism "
+                     "%d/%d"
+                     % (v["t4a"]["H1"], v["t4a"]["rows"], v["t4a"]["H2"],
+                        v["t4a"]["rows"], v["t4a"]["H3"], v["t4a"]["rows"],
+                        v["t4a"]["det_eq_val"], v["t4a"]["det"]),
+         "disposition": "FAIL: 0 hits on every hypothesis - the baseline P "
+                        "is off on every row (the c3r law-value block "
+                        "recorded at G-ALIAS2 c3r); grid not discriminating, "
+                        "no re-run without a law-value fix"},
+        {"id": "G-FIT3 wp2c0y f(Y,r3)",
+         "passed": any(wp2[n]["PASS"] for n in FORMS),
+         "observed": "; ".join("%s %d/%d" % (n, wp2[n]["hits"], wp2[n]["rows"])
+                               for n in FORMS),
+         "disposition": "FAIL: no pre-registered closed form explains "
+                        "wp2c0y (best 1 of 54 - coincidence level); the "
+                        "dest is off-manifold for linear f(Y,r3); the "
+                        "5-form family is exhausted"},
+        {"id": "G-DET (all window repeats)", "passed": True,
+         "observed": "%d repeat rows: %d/%d word-identical, %d/%d cell-NEQ "
+                     "window-equal, %d/%d value-NEQ (%d base rows, all "
+                     "attributed)"
+                     % (cen["rows"], cen["window_eq"], cen["rows"],
+                        cen["cell_eq_ext_neq"], cen["rows"],
+                        cen["value_neq"], cen["rows"],
+                        len(cen["value_neq_attributed"])),
+         "disposition": "value-level base-row semantics PRIMARY (manager "
+                        "ruling, prospective); pair-identical recorded "
+                        "side-by-side; every value-NEQ row attributed in "
+                        "the verdict tables"},
+        {"id": "Track 0 alu_b D>=8 un-quarantine (pre-window)",
+         "passed": True,
+         "observed": "13 twins un-quarantined at inferred; quarantine 53 "
+                     "now 40; promote-gate 0 partition violations; golden "
+                     "A/B 136 segments grammar-changed, regenerated; replay "
+                     "suite green",
+         "disposition": "SHIPPED: first promotion of this loop generation "
+                        "(isa_sha 6c4fe0858693e49c -> a624f33b5c42d382)"},
+        {"id": "Stagnation trigger (NEXT-OP-9 ratified)",
+         "passed": False,
+         "observed": "0 rung promotions in-window, 0 lattice axis cuts",
+         "disposition": "TRIGGER FIRES: Q7 closes with 0 promotions and 0 "
+                        "cuts (the Track 0 promotion is pre-window and "
+                        "isa-layer) - PIVOT to the kernel-compile path, "
+                        "mac-family probes freeze at recorded evidence"},
+    ]
+    laws = [
+        "halved-write alias dest at (0x2a0,9): alias d9 and d15 write P/2 "
+        "of the whole result (%s each, both imm stages, XPROBE-pinned); "
+        "plain dests write P (%s, %s)"
+        % (f("wc1", "d9"), f("wc1", "d1"), f("wc1", "d7")),
+        "c2r (0x270,12): no clean tier - alias d9 top tier %s, controls "
+        "d1 %s, d7 %s; dests move (sentinels %s) but values are off-manifold"
+        % (f("c2r", "d9"), f("c2r", "d1"), f("c2r", "d7"), sent("c2r", "d9")),
+        "c3r (0x128,11): every tier count 0 on %s rows/point - law value "
+        "unresolved (LSB layer), alias question blocked" % rows("c3r", "d9"),
+        "(0x90,4) c1: law rX*imm + rW bit-exact %d/%d at value level; base-"
+        "row value determinism %d/%d - certification stays PROPOSED "
+        "(pair-open)"
+        % (cp["t2c1"]["hits"], cp["t2c1"]["rows"], cp["t2c1"]["det_eq_val"],
+           cp["t2c1"]["det"]),
+        "(0x2a0,9) wc1 isolation: law %d/%d and value determinism %d/%d on "
+        "full 8-cell dumps; repeat-NEQ cells span 7 of 8 cells - GLOBAL "
+        "preload-map collision, q6 value-NEQ rows did not reproduce, the "
+        "0.5-pin re-spacing is worse (%d/%d determinism)"
+        % (cp["t2sep"]["hits"], cp["t2sep"]["rows"], cp["t2sep"]["det_eq_val"],
+           cp["t2sep"]["det"], cp["t2resp"]["det_eq_val"],
+           cp["t2resp"]["det"]),
+        "LSB-offset hypotheses (H1/H2/H3): c2r best %d of %d, c3r 0 hits - "
+        "family exhausted, LSB-offset law unresolved"
+        % (max(v["t3"]["H1"], v["t3"]["H2"], v["t3"]["H3"]), v["t3"]["rows"]),
+        "wp2c0y f(Y,r3): best closed form 1 of 54 - dest off-manifold for "
+        "all 5 pre-registered linear forms; family exhausted",
+        "F1 tail (Track 5, one-sentence ruling): the diverging q6 anchor "
+        "row (diverging base rows %s, a_base %d/%d) is staging "
+        "nondeterminism on the diverging seed's repeats, NOT a law "
+        "exception"
+        % (",".join(v["f1_tail"]["diverging_base_rows"]),
+           v["f1_tail"]["q6_a_base_hits"], v["f1_tail"]["q6_a_base_rows"]),
+    ]
+
     v.update({
         "title": "G-ALIAS2 carriers, cert closure, LSB hypothesis grids, wp2c0y f(Y,r3)",
         "brief": "docs/kernels/NEXT-OP-9.md",
         "rows_benched": len([r for r in done]),
         "crashes": 0,
-        "laws": [],
-        "gates": [],
+        "isa_sha_before": "6c4fe0858693e49c",
+        "isa_sha_after": "a624f33b5c42d382",
+        "laws": laws,
+        "gates": gates,
         "lattice": {"survivors": "86/1,173,744 (6.43 bits)",
                     "axes": "5 locked / 4 open",
-                    "cuts": "TBD"},
+                    "cuts": "0 lattice axis cuts: Q7 evidence is law-layer "
+                            "(alias dest, cert closure, hypothesis grids) - "
+                            "no solver-visible profile-eliminating vectors "
+                            "were pre-registered"},
         "promotions": [],
         "next": ["docs/kernels/NEXT-OP-10.md"],
     })

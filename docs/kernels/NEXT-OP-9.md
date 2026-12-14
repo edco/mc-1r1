@@ -127,3 +127,30 @@ family. Window runner: prepare → commit pre-registration → execute.
    finding); partition full + promote_gate must stay 0; golden zero-diff at 64 samples.
 6. Evidence goes in variant `evidence` arrays ONLY — no `$`-prefixed ad-hoc keys
    (0x558 q5, 0x2C0 q6: second offense; prefer the pattern in the P6-Q6 CORRECTION entry).
+
+
+---
+
+## Results (2026-12-14) — P6-Q7
+
+## Addendum 2026-12-14 (P6-Q7) — G-ALIAS2 carriers, cert closure, LSB hypothesis grids, wp2c0y f(Y,r3)
+
+- halved-write alias dest at (0x2a0,9): alias d9 and d15 write P/2 of the whole result (24/24 each, both imm stages, XPROBE-pinned); plain dests write P (24/24, 24/24)
+- c2r (0x270,12): no clean tier - alias d9 top tier 13/24, controls d1 13/24, d7 0/24; dests move (sentinels 12/12) but values are off-manifold
+- c3r (0x128,11): every tier count 0 on 24 rows/point - law value unresolved (LSB layer), alias question blocked
+- (0x90,4) c1: law rX*imm + rW bit-exact 24/24 at value level; base-row value determinism 22/24 - certification stays PROPOSED (pair-open)
+- (0x2a0,9) wc1 isolation: law 24/24 and value determinism 24/24 on full 8-cell dumps; repeat-NEQ cells span 7 of 8 cells - GLOBAL preload-map collision, q6 value-NEQ rows did not reproduce, the 0.5-pin re-spacing is worse (22/24 determinism)
+- LSB-offset hypotheses (H1/H2/H3): c2r best 25 of 108, c3r 0 hits - family exhausted, LSB-offset law unresolved
+- wp2c0y f(Y,r3): best closed form 1 of 54 - dest off-manifold for all 5 pre-registered linear forms; family exhausted
+- F1 tail (Track 5, one-sentence ruling): the diverging q6 anchor row (diverging base rows q6/f1/a_base/seed2, a_base 5/6) is staging nondeterminism on the diverging seed's repeats, NOT a law exception
+- **G-ALIAS2 c2r (0x270,12) (FAIL [FAIL: the plain controls themselves miss the 20-of-24 bar (stage-mixed tier hits), so no alias tier story is licensed on c2r; dests move (sentinel evidence), the value law is off-manifold]):** alias d9 top tier 13/24, d14 1/24, d15 0/24; plain control d1 13/24, d7 0/24; sentinels moved 12/12
+- **G-ALIAS2 wc1 XPROBE (0x2a0,9) (PASS [PASS: carrier gate licenses the halved-write alias dest law at (0x2a0,9) - recorded finding; the per-product halving tier is NOT needed (P/2 of the whole result hits); family promotion is a separate promote-gate protocol action]):** alias d9 24/24 and d15 24/24 at the P/2 tier; plain control d1 24/24 and d7 24/24 at P; sentinels moved 12/12; NO-ld staging
+- **G-ALIAS2 c3r (0x128,11) (FAIL [FAIL: the f32-chain prediction P is off-tier on EVERY point (controls 0/24) - the c3r law value itself is unresolved (LSB-offset layer), so the alias tier question is blocked on c3r]):** alias d9 0/24, plain control d1 0/24, d7 0/24; sentinels moved 12/12
+- **G-CERT-C1 (0x90,4) value-level (FAIL [FAIL as certification: 2 base rows value-NEQ under repeats (staging nondeterminism, cells distributed) - certification stays PROPOSED, pair-open, value level (never retroactive on the q6 run)]):** law 24/24; base-row value determinism 22/24 (pair view 22/24)
+- **G-CERT-WC1 (0x2a0,9) re-spaced (FAIL [FAIL on the re-spaced set (the 0.5 pin made determinism worse). The contamination is GLOBAL: the per-cell census spans 7 of 8 register cells - no single-cell preload fix exists. The unpinned full-dump rerun reaches 24 law hits AND 24/24 value determinism: wc1 law + determinism certified at value level by the isolation rerun; q6 value-NEQ base rows did not reproduce]):** clobber-pinned rerun: law 24/24, value determinism 22/24; unpinned full-dump rerun: law 24/24, value determinism 24/24; repeat-NEQ cells span 7 cells
+- **G-LSB2 c2r (0x270,12) (FAIL [FAIL: no hypothesis reaches the 100-of-108 bar (best 25 of 108); the LSB-offset law is unresolved and the f32-chain baseline is itself off-tier on most rows (see G-ALIAS2 c2r) - the hypothesis family is exhausted]):** H1 17/108, H2 17/108, H3 25/108; value determinism 103/108
+- **G-LSB3 c3r (0x128,11) (FAIL [FAIL: 0 hits on every hypothesis - the baseline P is off on every row (the c3r law-value block recorded at G-ALIAS2 c3r); grid not discriminating, no re-run without a law-value fix]):** H1 0/54, H2 0/54, H3 0/54; value determinism 52/54
+- **G-FIT3 wp2c0y f(Y,r3) (FAIL [FAIL: no pre-registered closed form explains wp2c0y (best 1 of 54 - coincidence level); the dest is off-manifold for linear f(Y,r3); the 5-form family is exhausted]):** F1_Y-r3 1/54; F2_Y 0/54; F3_Y+r3 0/54; F4_-r3 1/54; F5_Y-r3C 0/54
+- **G-DET (all window repeats) (PASS [value-level base-row semantics PRIMARY (manager ruling, prospective); pair-identical recorded side-by-side; every value-NEQ row attributed in the verdict tables]):** 888 repeat rows: 605/888 word-identical, 264/888 cell-NEQ window-equal, 19/888 value-NEQ (19 base rows, all attributed)
+- **Track 0 alu_b D>=8 un-quarantine (pre-window) (PASS [SHIPPED: first promotion of this loop generation (isa_sha 6c4fe0858693e49c -> a624f33b5c42d382)]):** 13 twins un-quarantined at inferred; quarantine 53 now 40; promote-gate 0 partition violations; golden A/B 136 segments grammar-changed, regenerated; replay suite green
+- **Stagnation trigger (NEXT-OP-9 ratified) (FAIL [TRIGGER FIRES: Q7 closes with 0 promotions and 0 cuts (the Track 0 promotion is pre-window and isa-layer) - PIVOT to the kernel-compile path, mac-family probes freeze at recorded evidence]):** 0 rung promotions in-window, 0 lattice axis cuts
