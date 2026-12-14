@@ -1,5 +1,5 @@
 {
- "isa_sha": "ff672047d1eb0bbd",
+ "isa_sha": "745d6cd039fdf7c4",
  "quarantine": "off",
  "note": "kernel-level test of the coefficient-bank hypothesis (P1 store-to-cell; P2 feed/status correlation)",
  "feeds": {
@@ -42857,6 +42857,17 @@
    "store_before_use_segs": 71,
    "store_same_insn_segs": 0,
    "cohort_status": "exact"
+  },
+  "st_dspm9c": {
+   "segs": 1,
+   "cells": [
+    "004f@0"
+   ],
+   "n_loads": 2,
+   "store_to_cell_segs": 1,
+   "store_before_use_segs": 1,
+   "store_same_insn_segs": 0,
+   "cohort_status": "n/a"
   },
   "stb1idx_h6": {
    "segs": 1,
