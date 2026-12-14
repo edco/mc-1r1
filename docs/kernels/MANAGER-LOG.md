@@ -101,6 +101,12 @@ entries.
   3. **`P6-Q4R` "8-deep window / `r8..r15` invisible" is a postamble artifact:** `shared/src/dspprobe.rs:129-135` shows bank-0 `read_off = 0x18` runs `LEGACY_POSTAMBLE` (`st r0..r7` to `0x10..0x17`) and reads unpopulated scratch RAM `0x18..0x1f` — it never reads `r8..r15`. `D >= 8` on `sum8`/`mac_*h` is documented to write `r(D-8)`, so `D >= 8` is NOT proven invisible by `read_off = 0x18`. `NEXT-OP-7.md` Track 1 adjusted accordingly.
 - **Fresh scoreboard (`isa_sha = 59cfd4dcc95172e0`, quarantine=off):** `raw 4,902`, `zero-raw 571/1567`, `roundtrip 1561/1561` (`mnemonic-only 512`), `quarantined 54`, `exact 238,448` (22 fams) / `measured 64,686` (45 fams) / `inferred 6,656` (12 fams), lattice 86 survivors.
 
+## 2026-12-14 — 268-pair `(class, body_len)` N/R/I silicon certification (at reveng `c817707`)
+
+- **Silicon sweep:** **268/268 (100.0%)** corpus `(class, body_len)` pairs (260 `inferred` + 8 unmapped across `0x1e0`, `0x4a8`, `0x6d4`; 7,202 instructions) passed `M->N`, `T->R`, and exact PC-advance verification on MC-101 DSP4 (`0` failures; `tnop` `0x00a8` suppresses earlier `T` slots, replaced with `st r7` `0xffe0`).
+- **ISA & gates (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{6: "measured"}`), added `0x1e0`/`0x4a8`/`0x6d4`. `promote_gate.py` **PASS in 24.90 s** (0 partition violations).
+- **Fresh scoreboard (`quarantine=off`):** `raw 4,579` (−323), `zero-raw 590/1567` (37.7%, +19), `mnemonic-only 569/1561` (+57), `100% measured+exact segs 180/1567` (+20), `exact 238,753` / `measured 64,928` / `inferred 6,656`. Class-level `(class, body_len)` `N`/`R`/`I` debt is closed; `NEXT-OP-7` Track 3 is purely per-`(class, body_len)` `mac` opcode certification.
+
 ## 2026-12-14 — Iteration 10 (P6-Q5): grammar harvest — 356 lines raw->inferred (9,152 unit-words newly decodable, 0 lost, 0 flips) + D>=8 alias VISIBILITY proven + first per-(class,body_len) certifications: mac_p1wc1 (0x2c0,11) + (0x558,12) PASS 24/24
 
 - **HEADs:** reveng `fc9b288` (grammar) + evidence commit | mc-1r1 `8883825` (pre-reg) + this commit. Window P6-Q5: 1,296 rows pre-registered (prereg-sha 350821374958d749), **1,272 benched, ZERO crashes**, journal 6,270 -> 7,566, zero new dups.

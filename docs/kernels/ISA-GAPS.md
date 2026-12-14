@@ -614,6 +614,12 @@ becomes established by exhaustion, not by declaration.
 - **G-DET (PASS [discipline satisfied]):** 264 determinism repeats: 257 dest-word EQ (7 diverges = staging sensitivity)
 - **ALL-ONES (PASS [recorded]):** 0 rows
 
+## 2026-12-14 — 268-pair `(class, body_len)` N/R/I slot-array silicon certification (`reveng c817707`)
+
+1. **Silicon sweep:** All **268/268** remaining corpus `(class, body_len)` pairs (260 `inferred` across 140 classes + 8 unmapped across `0x1e0 CCT`, `0x4a8 MABBTNN`, `0x6d4 BCCCCTT`; 7,202 instructions total) passed `M->N`, `T->R`, and exact PC-advance verification on MC-101 DSP4 with **0 failures** (Note: `0x00a8` `tnop` in later `T` slots suppresses earlier `T` slots; `0xffe0` `st r7` does not).
+2. **`isa.json` (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** Set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{"6": "measured"}` per its audit fixture), and added `0x1e0`, `0x4a8`, `0x6d4` at `status: "inferred"`.
+3. **Gates & corpus impact:** `promote_gate.py` **PASS in 24.90 s** (`0` partition violations); `raw` `4,902 -> 4,579` (−323), `zero-raw segs` `571 -> 590/1,567`, `true mnemonic-only roundtrip` `512 -> 569/1,561`, `100% measured+exact segs` `160 -> 180/1,567`.
+
 ## Addendum 2026-12-14 (P6-Q4H) — cond/jmp branch-unit high bits (12-15): dest-inert on silicon, decode-raw
 
 - short-form cond/jmp unit words: bits 15-12 are header-structural for the DECODER (every toggle word decodes raw) and dest-INERT on silicon (q4h): vendor words like 0xcd00 vs 0x0d00 - the high nibble is silicon-inert at the probed shape; the raw-tail harvest (~150 lines) needs a decode-grammar extension (mask the inert bits), NOT new semantics
@@ -622,6 +628,12 @@ becomes established by exhaustion, not by declaration.
 - **G-DIR (FAIL [recorded: inertness rides the PAIR law (toggled dest == base dest), which needs no direction law; the base-law void is recorded, the pair evidence stands]):** base direction laws (add-executes: dest=seed0+seed1 / add-skipped: dest=passthrough): 0/3 both for cond-0/cond-1, 1/3 jmp - the branch-first short program EXITS before the add writes: dest = staged passthrough (seed[7] broadcast, seed[0] on fresh staging): construction tier artifact, the branch semantics control is VOID for this program shape
 - **G-DET (PASS [discipline satisfied]):** 45 repeats: 44 EQ (1 staging diverge)
 - **ALL-ONES (PASS [recorded]):** 0 rows
+
+## 2026-12-14 — 268-pair `(class, body_len)` N/R/I slot-array silicon certification (`reveng c817707`)
+
+1. **Silicon sweep:** All **268/268** remaining corpus `(class, body_len)` pairs (260 `inferred` across 140 classes + 8 unmapped across `0x1e0 CCT`, `0x4a8 MABBTNN`, `0x6d4 BCCCCTT`; 7,202 instructions total) passed `M->N`, `T->R`, and exact PC-advance verification on MC-101 DSP4 with **0 failures** (Note: `0x00a8` `tnop` in later `T` slots suppresses earlier `T` slots; `0xffe0` `st r7` does not).
+2. **`isa.json` (`reveng c817707`, `isa_sha = 887b7acd7ddb816e`):** Set `status_by_length[bl] = "measured"` on 139 `inferred` classes (`0x3b0` kept at `{"6": "measured"}` per its audit fixture), and added `0x1e0`, `0x4a8`, `0x6d4` at `status: "inferred"`.
+3. **Gates & corpus impact:** `promote_gate.py` **PASS in 24.90 s** (`0` partition violations); `raw` `4,902 -> 4,579` (−323), `zero-raw segs` `571 -> 590/1,567`, `true mnemonic-only roundtrip` `512 -> 569/1,561`, `100% measured+exact segs` `160 -> 180/1,567`.
 
 ## Addendum 2026-12-14 (P6-Q5) — grammar harvest (D-nibble/branch masks, 356 lines raw->inferred) + D>=8 alias VISIBILITY + per-(class,body_len) mac certification: 2 wc1 pairs PASS, c1 candidate law hits at (0x90,4)
 
