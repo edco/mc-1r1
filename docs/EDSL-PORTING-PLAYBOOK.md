@@ -25,6 +25,7 @@ The Worker takes **one** assigned segment `stock:<id>` (on native DSP `chan`) pe
 1. Disassemble `stock:<id>` with `Table.load(quarantine="off")`:
    - Inspect exact constants (`#raw...`), Bank-0/1 state addresses, `DPC`/`ENV` (`c...`) parameters, `IOMD`/`MXM` I/O cells, and `#0` runtime-poked immediates (`poked32`).
 2. Write the semantic eDSL port inside **`mc-1r1/dsp/k<id>_<name>.rs`** (NOT in `roland-plugout-reveng/`), translating the actual decoded signal flow (preserving rounding `.round()`, saturation `.clamp_unit()`, operation order, and exact stock state addresses so intermediate cells can be compared 1:1).
+   - **Finished exemplars to copy the shape of:** `mc-1r1/dsp/k845_comp.rs` (stock seg 845, native DSP4 — 209 halfwords / 31 cycles vs 288 stock, bit-exact on live DSP4 **and** DSP6 silicon) and `mc-1r1/dsp/k1458_fx.rs` (stock seg 1458, native DSP5 — the largest 100%-certified audio segment, 1,217 halfwords / 134 cycles vs 1,316 / 148 stock). Mirror copies are kept as fixtures in `roland-plugout-reveng/sdk/bmc_edsl/examples/`.
 3. Compile it via `bmc_edsl` (`export_kernel_bundle` → `cpsat_sched.py` → `emit_asm.py`) to an `.asm.json` artifact under `mc-1r1/target/e2e/k<id>_<name>.asm.json`.
 
 ### Rung 1 — Clean Compilation & Static Checks

@@ -15,11 +15,15 @@ Tracking future engineering, ISA reverse-engineering, and compiler/toolchain wor
 - [ ] **Support memory-resident `C` cell operands on `coefreg = 1` MACs (`mac_p1wc{2,3}r`, `mac_p1p2c{1,2,3}r`):**
   - In `isa.json`, `coefreg = 1` reads `C` directly from a data memory cell (`C * rZ`) without spending a `ld` slot or register.
   - Extend `Op::Mac` / `MacTerm` in `roland-plugout-reveng/sdk/bmc_edsl/src/ir.rs` (and `sched_export.rs` / `emit_asm.py`) to optionally carry a `MemRef` on `C` and promote these variants from `lift_only` to `both`.
-- [ ] **Evaluate Bank-2 writes & alternate Bank-1/Bank-5 transfer modes (`stb2_8c`, `ldb1_70`/`stb1_70`, `stb5h7_db`):**
-  - Verify silicon semantics and expose in eDSL/IR if needed by delay-line-writing or Bank-1/5 kernels.
+- [ ] **Promote Bank-2 writes & alternate Bank-1/Bank-5 transfer modes into the eDSL (`stb2_8c`, `ldb1_70`/`stb1_70`, `stb5h7_db`):**
+  - DONE (2026-12-16): silicon semantics are certified — all three are non-quarantined `measured` variants in `roland-plugout-reveng/asm/isa.json` (`stb2_8c` `mode = 140, R >= 8`; `ldb1_70`/`stb1_70` `mode = 112`; `stb5h7_db` `mode = 219, R >= 8`).
+  - REMAINING: all three are still `policy = "lift_only"` (decode-only, not emittable) in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml`; promote to `both` (plus IR / `sched_export.rs` / `cpsat_sched.py` support) when a delay-line-writing or Bank-1/5 kernel needs them.
 
 ### 1.3 Missing ISA Symmetries & Unverified Encodings to Probe on Silicon
 Use `mc-1r1/tools/dsp_silicon_harness.py` (`dspcapture`) on live DSP4/DSP6 hardware to test whether these gaps in `roland-plugout-reveng/asm/isa.json` are valid hardware encodings:
+<!-- All modes listed below currently decode as quarantined `tnop` no-ops (only
+`mode = 218` is not: `ldb5` owns `R < 8` there and the `R >= 8` store slot is
+unmapped), so probing them also feeds the §1.4 quarantine cleanup. -->
 - [ ] **`transfer` indexed `h4..h7` gaps:**
   - Bank 1 indexed (`96, 100, 104, 108`): **`mode = 108`** (`ldb1idx_h7` / `stb1idx_h7`) is missing.
   - Bank 4 indexed (`200..203`): **`mode = 201, 202`** (`h5`, `h6`) are missing.
@@ -28,9 +32,9 @@ Use `mc-1r1/tools/dsp_silicon_harness.py` (`dspcapture`) on live DSP4/DSP6 hardw
 - [ ] **`transfer` `ldreg_bN` / `streg_bN` bank gaps (`144..151`):**
   - Banks `0, 1, 4, 5, 6` (`144, 145, 148, 149, 150`) exist; probe **Banks `2, 3, 7` (`mode = 146, 147, 151`)**.
 - [ ] **`alu_b` `inferred` shift variant:**
-  - Certify **`shrn1`** (`b11_8 = 12, mode = 3`), the missing `measured` counterpart to `frexp1` / `shl1` / `shr1`.
+  - Certify **`shrn1`** (`b11_8 = 13, mode = 3`), the missing `measured` counterpart to `frexp1` / `shl1` / `shr1`.
 - [ ] **`alu_a` `D >= 8` extended destination encodings (`op = 0, X = 1..7`):**
-  - Only `add3r` (`op=0, X=0`) and `sum8` are currently mapped for `D >= 8`; check whether `op = 0, X = 1..7` with `D >= 8` encode anything distinct.
+  - Only `sum8` is currently mapped for `D >= 8` (`add3r` is the `D < 8` form); check whether `op = 0, X = 1..7` with `D >= 8` encode anything distinct.
 
 ### 1.4 Uplift Quarantined & `inferred` Variants/Classes to Non-Quarantined `measured`/`exact`
 Current `roland-plugout-reveng/asm/isa.json` baseline: `178` certified non-quarantined variants (`40` `exact`, `138` `measured`), `38` quarantined (`14` `measured` + `24` `inferred`), `38` non-quarantined `inferred`, `1` `raw`; and `120` certified classes (`1` `exact`, `119` `measured`) vs `144` `inferred` classes.
@@ -48,3 +52,5 @@ Current `roland-plugout-reveng/asm/isa.json` baseline: `178` certified non-quara
 ## 2. Compiler & On-Silicon Verification Roadmap
 - [x] **Move `temp/` eDSL + CP-SAT scheduler + `emit_asm.py` into `roland-plugout-reveng/sdk/bmc_edsl/`** (completed 2026-12-16).
 - [ ] **Expand bit-exact silicon verification:** Reimplement and verify additional certified stock DSP segments across DSP0..DSP6 using `mc-1r1/tools/dsp_silicon_harness.py compare`.
+  - Verified / recorded so far: `k845_comp` (seg 845) bit-exact on live DSP4 **and** DSP6 (`AUDIO_AND_DSP.md` §7); harness `selftest` covers DSP0..DSP6 execution plus the 19,523-halfword Segment 3 load on DSP6 (`AUDIO_AND_DSP.md` §1). `k1458_fx` (seg 1458) compiles to 1,217 halfwords / 134 cycles vs stock 1,316 / 148, but no `compare` run on its native DSP5 is recorded in the docs.
+  - REMAINING: full `compare` evidence for segments on `DSP0..DSP3` and DSP5 (native-unit runs).

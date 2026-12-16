@@ -47,6 +47,12 @@ Then:
    `quarantine="off"` via `python3 tools/kernel_stats.py --quarantine off` if
    stale): all entries `s` in `segments` with `s["raw_lines"] == 0`, sorted by
    `s["seg"]`.
+3. Skim the tooling guides when you need an API or an existing tool:
+   `mc-1r1/tools/README.md` (index of active tools — includes the on-silicon
+   multi-DSP harness `tools/dsp_silicon_harness.py`, see Step 4) and
+   `mc-1r1/tools/REVENG-API.md` (`roland-plugout-reveng/asm` API cheat-sheet).
+   **Before building any new tool or hardware path, check that index — the
+   capability usually already exists.**
 
 ---
 
@@ -72,6 +78,16 @@ until segment N is logged and committed.
   and control/gating structure (`cmp`/`cond`/`setflags`).
 
 ### Step 2 — Decompile to Semantic Rust
+- **Worked examples of completed runs (read these before writing your own):**
+  `mc-1r1/dsp/k845_comp.rs` (stock seg 845, `chan 4` = DSP4 — dynamics segment;
+  209 halfwords / 31 cycles vs 288 stock, verified bit-exact on live DSP4 and
+  DSP6 silicon) and `mc-1r1/dsp/k1458_fx.rs` (stock seg 1458, `chan 5` = DSP5 —
+  the largest 100%-certified audio segment; 1,217 halfwords / 134 cycles vs
+  1,316 / 148 stock). These are the reference shape for a finished segment:
+  full signal-flow header comment, exact stock state addresses, runtime-poked
+  parameters named, no placeholder math. Mirror copies live in
+  `roland-plugout-reveng/sdk/bmc_edsl/examples/` (as `cargo test` fixtures) and
+  `mc-1r1/dsp-model/kernels/semantics/`.
 - Write clean, idiomatic semantic Rust in the `s1cc`-compilable `#![no_std]`
   subset (follow the patterns in `mc-1r1/dsp/*.rs`,
   `mc-1r1/dsp-model/kernels/semantics/k579_eq.rs`, and
@@ -91,6 +107,11 @@ until segment N is logged and committed.
   `rustc --edition 2021 -O --emit=llvm-ir` → `llvm-link` with `dpc_shim` →
   `s1cc prof` / `s1cc lower` → `dspsched.py` / `dspresched.py` → `asm.py`).
 - Check the per-channel program RAM capacity (`<= 0x4000` halfwords).
+- **Export the compiled program in a form Step 4's hardware harness loads
+  directly:** the scheduler artifact `mc-1r1/target/dsp/<name>/<name>.sched.s`
+  (BMC assembly, assembled by `asm.py`) works as-is; an
+  `<name>.asm.json` with `"words": [u16, ...]` (what `bmc_edsl`
+  `export_kernel_bundle` → `emit_asm.py` emits), `.bin`, or `.hex` also work.
 - **Offline pre-screen first:** Run `tools/lift_verify.py` (`replay_outputs`
   against `dsp-model/golden/segNNNN.csv`) before touching hardware so obvious
   decompilation mistakes are caught at zero bench cost.
@@ -102,21 +123,43 @@ until segment N is logged and committed.
   they come from. Run both the original vendor segment and the recompiled DSP
   binary **on that segment's `chan` (`0..6`)** — never substitute `DSP4` for a
   segment belonging to another unit.
+- **Use the existing tool — `tools/dsp_silicon_harness.py` (the multi-DSP
+  on-silicon harness).** This is the per-unit, full-program runner/loader this
+  step needs; it already exists, so **do not hand-roll a new hardware path.**
+  It deploys full-size microcode (up to 32,768 halfwords / 64 KiB — covers
+  Segment 3's 19,523 halfwords on DSP6) onto **any** of the 7 BMC DSP cores via
+  the USB-CDC `dspload` / `dsprun` / `dspcapture` console commands, steps exact
+  44.1 kHz sample counts, and compares two programs **bit-for-bit**. Program
+  sources are compiler-agnostic: `stock:<seg>` (vendor segment straight from
+  `sdram1.bin` + `dsp-model/kernels/programs.json`), `<path>.asm.json`,
+  `<path>.s` / `.asm`, `<path>.bin`, `<path>.hex`.
+  ```bash
+  # Bit-exact A/B on the segment's own unit: vendor segment vs recompiled binary
+  python3 mc-1r1/tools/dsp_silicon_harness.py compare \
+    --dsp <chan> --prog-a stock:<seg> --prog-b mc-1r1/target/dsp/<name>/<name>.sched.s \
+    --in-cells <hex,...> --out-cells <hex,...> --samples 64 --seed-bank6-auto
+  # Smoke-run one program / check all 7 cores + full-size load:
+  python3 mc-1r1/tools/dsp_silicon_harness.py run --dsp <chan> --prog stock:<seg> --samples 4
+  python3 mc-1r1/tools/dsp_silicon_harness.py selftest
+  ```
+- **Not** `dspprobe` (`DspProbe` in `core1/src/main.rs`): it runs only on `DSP4`
+  and caps at `prog_words.min(32)` halfwords, so it silently truncates and
+  pins the unit. Use `dsp_silicon_harness.py` for every per-unit full-program
+  verification (it implements the per-DSP page maps and the full program-RAM
+  window of `DSP_PROG_WIN_BASES` in `shared/src/dsp_prog.rs`); the full law set
+  is recorded in `mc-1r1/docs/AUDIO_AND_DSP.md` §"Silicon-Verified DSP
+  Programming & Test-Harness Laws".
 - If silicon hangs or enters a poisoned state, run `tools/silicon_recovery.py`
   (`0a02 ff70` recovery registry) before continuing.
-- Note on `dspprobe`: `core1/src/main.rs` currently runs `DspProbe` only on
-  `DSP4` and caps it at `prog_words.min(32)` halfwords. For segments on other
-  units (`0..6`) or exceeding 32 halfwords, use (or cleanly add, if needed) a
-  per-unit full-program hardware runner/loader path (cf. `DspDriver` in
-  `core1/src/dsp_runtime.rs` and `DSP_PROG_WIN_BASES` in
-  `shared/src/dsp_prog.rs`) rather than truncating or running on the wrong
-  unit.
 - Seed identical RAW-grid inputs and initial state cells (matching the
   segment's `i*` / `s*` windows), execute across multiple samples (at least
   the golden's 64-sample horizon or representative multi-sample vectors), and
   compare **every output and persistent state word** in the 32-bit device RAW
   domain (`raw_value` / raw u32).
-- Acceptance: **0 divergent output/state words** across all tested samples.
+- Acceptance: **0 divergent output/state words** across all tested samples, and
+  the run must be **non-vacuous** — a 0-mismatch `compare` where every captured
+  output word is `0x0000_0000` proves nothing. Seed non-zero inputs and use
+  `--seed-bank6-auto` (Bank-6 `C...` cells) so outputs are non-zero.
 
 ### Step 5 — Diagnose Failures (Anti-Fudging Rule)
 When compilation fails or hardware I/O diverges:
@@ -128,6 +171,10 @@ When compilation fails or hardware I/O diverges:
      bank/window address mappings.
    - Compare intermediate cell values offline against `dspref` / `dsp-model`
      (`segNNNN.csv`).
+   - Bisect on silicon with `tools/dsp_silicon_harness.py compare` by adding
+     intermediate state cells to `--out-cells` over 2–4 samples to find the
+     **first** sample and **first** cell where the recompiled program diverges
+     from `stock:<seg>`.
 
 2. **Compiler / Scheduler (`s1cc`, `dspsched.py`, `dspresched.py`, `asm.py`)
    Repair Gate — DO NOT TOUCH LIGHTLY:**
@@ -189,6 +236,15 @@ When compilation fails or hardware I/O diverges:
 - **Use shared helpers:** Import number-format and ISA helpers from
   `tools/probe_lib/numfmt.py` and `roland-plugout-reveng/asm/` (`isa.Table.load(quarantine="off")`).
   Never hand-roll `raw_encode` or `#raw.<hex>` parsing.
+- **Use the existing hardware harness:** `tools/dsp_silicon_harness.py`
+  (`run` / `compare` / `selftest`) is the on-silicon path for **every** DSP unit
+  (`chan 0..6`) at full program size. Never verify a segment through the
+  `DSP4`-only, 32-halfword-capped `DspProbe` path, and never add a parallel
+  ad-hoc hardware loader. Check `tools/README.md` for existing tools first.
+- **Ports live in `mc-1r1/dsp/`:** write each segment as
+  `mc-1r1/dsp/k<id>_<name>.rs` (mirrored semantic models in
+  `mc-1r1/dsp-model/kernels/semantics/`); keep `roland-plugout-reveng/` for
+  compiler / scheduler / ISA changes only.
 - **No silent approximations:** Bit-identical I/O means exact 32-bit RAW word
   equality. Never pass a segment on "close" float tolerances (`1e-5`, etc.).
 - **No dirty trees:** Never leave uncommitted changes across segments or

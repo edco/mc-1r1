@@ -105,6 +105,12 @@ approving the batch or seeding the next one:
      model must translate the actual decoded ops and coefficients (`k579_eq.rs`
      standard); reject placeholder DSP math or invented constants on `#0`
      runtime-poked RAM slots.
+   - **Finished-run exemplars (audit baseline):** `mc-1r1/dsp/k845_comp.rs`
+     (seg 845, native DSP4, bit-exact on live DSP4 + DSP6) and
+     `mc-1r1/dsp/k1458_fx.rs` (seg 1458, native DSP5) are complete
+     decompile → compile → silicon-verify runs; mirror copies sit in
+     `roland-plugout-reveng/sdk/bmc_edsl/examples/` (as `cargo test` fixtures)
+     and `mc-1r1/dsp-model/kernels/semantics/`.
 5. **Journal & Agenda Hygiene:**
    - Verify `validate_journal.py` passes (0 new duplicate `done` IDs).
    - Check agenda overlap (`to_run` vs `skipped`): flag if >25% of emitted
