@@ -15,7 +15,7 @@ Fails loudly on any construct the interpreter does not implement.
 import sys, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RPR = "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng"
+RPR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "roland-plugout-reveng")
 sys.path.insert(0, RPR + "/examples/from_scratch/emu")
 sys.path.insert(0, RPR + "/examples/from_scratch/re")
 sys.path.insert(0, RPR + "/asm")
@@ -50,7 +50,13 @@ def transcribe(ins, name):
         "#[allow(unused_imports)]\nuse crate::program::{Cond, Insn, Op};",
         "",
         f"pub const {name}: &[Insn] = &["]
-    for k, (ops, conds) in enumerate(pl):
+    for k, entry in enumerate(pl):
+        if entry is None:
+            # an empty bundle (the scheduler's padding): no ops, no conds, nothing to
+            # transcribe. Valid only for programs without jumps (K_J targets count
+            # instructions), which the strict decode below respects.
+            continue
+        ops, conds = entry
         units = []
         for o in ops:
             kind = o["kind"]

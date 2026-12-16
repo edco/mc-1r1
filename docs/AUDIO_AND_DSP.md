@@ -103,6 +103,34 @@ External DAC + Analog Output Stage
 - **DSP4 live parameter bank (`DPC4`):** `0x4112_4000` (IEEE-754 float view, ISA `A000..AFFF`), writable from Core 1 M4F while DSP4 is running.
 - **DSP4 data RAM (`DT40`):** `0x4180_0000` (ISA `0000..3FFF`).
 
+### Silicon-Verified DSP Programming & Test-Harness Laws (`DSP0..DSP6`)
+1. **Per-DSP page maps required for all 7 cores (`shared/src/dspprobe.rs::DSP_HW_MAPS`, `core1/src/audio_poc.rs::init_dsp_chan_maps`):**
+   - Every DSP core (`0x4110_4000..9000` for DSP0..5, `0x4110_2000` for DSP6/DSPM) must have `+0x20..+0x3C`, `+0x100..+0x140` (16 linear PRG pages = `0x10000` B = 32,768 halfwords), and `+0x200..+0x240` (12 IPG pages) initialized before loading/running PRG RAM (`ctl20_word0 = 0x8400_0005` for DSP0..5, `0x0400_0005` for DSP6). Verified live on all 7 DSPs (`DSP0..DSP6` canary + 19,523-halfword Segment 3 on DSP6).
+2. **ARM read/writeability law for DSP memory mirrors (live-verified on DSP4/DSP5):**
+   - **ARM-writable & persistent:** `DPC_IEEE` (`0x4111_4000..4112_8000`, DSP6 `0x4111_0000`; hardware auto-converts to RAW) and `ENVn` Bank-6 parameter RAM (`0x414A_0000 + chan * 0x10_0000` for DSP0..5).
+   - **ARM read-only mirrors:** `DTn0` / `DTn1` (both IEEE `0x41x0_0000`/`0x41x1_0000` and RAW `+0x4000`) and `DPC_RAW` (`DPC_IEEE + 0x2000`). Direct ARM `poke` writes echo from the bus write buffer on an immediate readback but do **not** commit to DSP RAM. To seed or zero `DTn0`/`DTn1` cells, write values into `DPC_IEEE` and copy them from inside the DSP.
+3. **Bank-6 (`ENVn`, ISA `C000..CFFF`) static write layout (live-verified on DSP4/DSP5):**
+   - `ENVn` uses a **16-byte stride** per cell (`ENV_BASE + (off & 0x3FF) * 16`): `+0x0` = current IEEE-754 float, `+0xC` = target IEEE-754 float, `+0x8` = ramp control. Writing `+0x8 = 0x0800_0000` triggers hardware envelope ramping (which mutates `+0x0` across samples); for static/deterministic test values, write `+0x8 = 0` first, then `+0xC` and `+0x0`. DSP clocks (`0x4110_0004 = 0x2700_7FFF` / `cold_boot_init()`) must be enabled before writing `ENVn`.
+4. **Hardware counters & run/halt behaviour (live-verified):**
+   - `0x4110_0030` (low 23 bits) is a **44.1 kHz down-counter** (`t0.wrapping_sub(now) & 0x7FFFFF` = elapsed samples; keeps ticking even while DSPs are frozen).
+   - `0x4010_B000` (`DSP_MICROS_CNT`) is a **~184.4 MHz** free-running up-counter (~184.4 ticks/µs, not 1 MHz).
+   - Writing `ctl_run = 0x2000_0000` or `0x0000_0000` (`+0x310`) does **not** halt DSP execution. Clearing bit `chan` of `0x4110_0004` (`0x2700_7FFF & !(1 << chan)`) halts/resets DSP `chan` and its `ENV` clock (requiring ~3 frames to settle on re-enable). For zero-reset, 0-pre-tick atomic loading in `dspcapture`, bracket PRG RAM with `0x0A02_FF71` at `prg_base[0]` and `0x0A02_FF70` at `prg_base[n_u32]` while copying `[1..n_u32]`, then arm/disarm `prg_base[0]` with 1 single `u32` write. Also keep `ctl20[4] = 0x0400_0000` (only `ctl20[0] = hw.ctl20_word0`) so each 44.1 kHz frame runs the program once instead of twice.
+5. **Vendor segment slot-scheduler bookends & Bank-0 delay-line shift:** Stock segments extracted from `sdram1.bin` begin with `0a02 ff71` (`f7 r7, r1`) and end with `0a02 ff70` (`f7 r7, r0`), often preceded by `0b02 00f8` (`cond 0, 15, 8`) + `0001` NOPs; strip all of these for standalone silicon comparison. Both `DTn0` (Bank 0, 2048 words) and `DTn1` (Bank 1) are hardware circular delay lines whose offsets auto-shift by +1 every 44.1 kHz tick even while gated, so `zero_dt_cells_on_dsp` clears all 2048 Bank-0 slots in a single 1024-cycle frame.
+6. **Multi-DSP segment harness (`tools/dsp_silicon_harness.py`):** Uses USB-CDC `dspload <dsp> <bytes> <crc> [zero|stage]`, `dsprun <dsp> <samples> [keep]`, and `dspcapture <dsp> <prog_words> <req_bytes> <crc>` (staged at `IPC_STAGING_BASE + 0x10000..0x3FFFF`, up to 64 KiB / 32,768 halfwords, 1,024 samples × 16 outputs) to deploy and test segments on any DSP `0..6`.
+7. **Pipeline latencies, multiplier sharing & per-bank transfer port limits (`tools/probe_timings.py` + `k845_comp` silicon verification on DSP4 & DSP6):**
+   - **Compute RAW (`min_delta = 1`):** `addxy`, `absy`, `mul`, `mac_p1`, `divseed`, `newton` all complete in 1 cycle (`delta = 1`, zero stall cycles).
+   - **Same-bundle (`delta = 0`) snapshot:** `addxy | st` and `ld | st` on the same register both store the **pre-instruction (old)** register snapshot; `delta = 1` stores the new value.
+   - **Load-to-use (`ld -> ALU`, `min_delta = 1`):** Bank 0 (`DT0`), Bank 1 (`DT1`), Bank 3 (`IOMD0`), Bank 5 (`DPC`), and Bank 6 (`ENV`) all satisfy `min_delta = 1` (no `LAT2` stall).
+   - **Store-to-load (`st [a] -> ld [a]`, `min_delta = 1`):** Bank 0 (`DT0`) and Bank 1 (`DT1`) both forward at `min_delta = 1`.
+   - **`jmp` delay slots:** **0 delay slots** (instructions immediately following an unconditional `jmp` do not execute).
+   - **DSP6 SFU (`recipseed`, `expsplit`, `sqrtsplit`, `log2split`):** Both `rD` and `rD+1` are ready at **`min_delta = 1`**, and back-to-back SFUs (`delta = 1`) are **fully pipelined** (1 SFU/cycle, zero structural hazard).
+   - **CRITICAL — Shared 2-multiplier budget across `M` and `A` (`sum(mul_units) <= 2` per bundle):**
+     - 2-product MACs (`mac_p1w*`, `mac_p1p2*`) consume **both** hardware multipliers (`mul_units = 2`). Co-issuing them with a 1-multiplier `A`-slot op (`mul`/`mad`/`ymacd`) silently drops the MAC result! Co-issuing them with 0-multiplier `A`-slot ops (`addxy`) or `B`/`T` ops works cleanly.
+   - **CRITICAL — Per-bank transfer port limits:**
+     - Banks 0/1/3/6 support `<= 2` reads and `<= 2` writes per bank per cycle (`3+` to the same bank silently drops transfers).
+     - Bank 5 (`DPC`) supports **`<= 1` read per cycle** (`2x` `DPC` reads in one bundle silently drop).
+   - **Opcode semantics verified on DSP4 silicon:** `ph_clamp rD, r3, -rY` computes `clamp(+rY, -1, 1)` (bit 3 / `-rY` is the opcode selector vs `ph_abs`, not negation); `absy rD, rX, rY` computes `max(|rX|, rY)` (use `ph_abs rD, r3, rY` for `|rY|`); `add rD, Y` (`op=0, X=6`) does not compute `rD + Y` (use `addxy`).
+
 ### Wave-ROM, Wave-RAM, and Delay Memory (IDM / EDM)
 1. **256 MiB External Wave ROM (hardware-verified live, `idm1 0x0113_0DD8`):**
    - Shared identically between MC-101 and MC-707 (16 × 16 MiB banks, `ITGR7 WRom00v100..WRom15v100`).

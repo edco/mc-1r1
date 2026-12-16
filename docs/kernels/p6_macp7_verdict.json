@@ -4,7 +4,7 @@
   "fork": "A",
   "n_hits": 88,
   "n_classes": 11,
-  "file": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/p6_macp7_seqst_search.json"
+  "file": "docs/kernels/p6_macp7_seqst_search.json"
  },
  "track_a": {
   "deterministic": true,

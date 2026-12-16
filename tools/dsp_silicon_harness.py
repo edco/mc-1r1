@@ -1,0 +1,688 @@
+#!/usr/bin/env python3
+"""Compiler-agnostic Multi-DSP On-Silicon Test Harness (DSP0..DSP6, up to 32,768 halfwords).
+
+Deploys full-size BMC DSP microcode binaries (up to 64 KiB = 32,768 halfwords,
+covering Segment 3's 19,523 halfwords on DSP6) onto ANY of the 7 BMC DSP cores
+(`chan 0..=6`: DSP0..DSP5 + DSP6/DSPM) via the `dspload` / `dsprun` USB-CDC
+console commands, steps exact 44.1 kHz sample counts, and compares outputs
+bit-for-bit on real MC-101 silicon.
+
+Accepted program sources (compiler-agnostic):
+  - `stock:<seg_id>`      Vendor segment from `sdram1.bin` + `programs.json`
+  - `<path>.asm.json`     JSON with `"words": [u16, ...]` (e.g. `emit_asm.py`)
+  - `<path>.s` / `.asm`   BMC assembly source (assembled via `asm.py`)
+  - `<path>.bin`          Raw big-endian 16-bit halfword binary
+  - `<path>.hex`          Whitespace-separated 16-bit hex halfwords
+
+Examples:
+  # Verify all 7 DSP cores (DSP0..DSP6) + full Segment 3 (19,523 hw) load on DSP6:
+  python3 tools/dsp_silicon_harness.py selftest
+
+  # Load and step stock Segment 3 on DSP6 for 4 samples:
+  python3 tools/dsp_silicon_harness.py run --dsp 6 --prog stock:3 --samples 4
+
+  # Bit-exact silicon A/B comparison on DSP5 (stock seg 1458 vs compiled binary):
+  python3 tools/dsp_silicon_harness.py compare --dsp 5 \\
+      --prog-a stock:1458 \\
+      --prog-b ../roland-plugout-reveng/sdk/bmc_edsl/target/e2e/k1458_fx.asm.json \\
+      --in-cells 2008,2009 --out-cells 200a,200b --samples 16
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+import time
+import zlib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import serial
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+REPO = ROOT.parent
+RPR_ASM = REPO / "roland-plugout-reveng" / "asm"
+PROGRAMS_JSON = ROOT / "dsp-model" / "kernels" / "programs.json"
+SDRAM1_BIN = (
+    REPO
+    / "mc-101-re"
+    / "vendor"
+    / "mc101_sys_v182"
+    / "extracts"
+    / "RPG69_C1A"
+    / "sdram1.bin"
+)
+
+FRAME_END = 0xFFFF_FFFF
+FRAME_MAX = 4096
+MAX_SEG_HALFWORDS = 0x8000  # 32,768 halfwords = 64 KiB
+
+
+@dataclass(frozen=True)
+class DspHwMap:
+    chan: int
+    ctl_base: int
+    ctl_run: int
+    prg_base: int
+    dt0_ieee: int
+    dt0_raw: int
+    dt1_ieee: int
+    dt1_raw: int
+    dpc_ieee: int
+    dpc_raw: int
+
+
+DSP_HW_MAPS: tuple[DspHwMap, ...] = (
+    DspHwMap(0, 0x4110_4000, 0x4110_4310, 0x4146_0000, 0x4140_0000, 0x4140_4000, 0x4141_0000, 0x4141_4000, 0x4111_4000, 0x4111_6000),
+    DspHwMap(1, 0x4110_5000, 0x4110_5310, 0x4156_0000, 0x4150_0000, 0x4150_4000, 0x4151_0000, 0x4151_4000, 0x4111_8000, 0x4111_A000),
+    DspHwMap(2, 0x4110_6000, 0x4110_6310, 0x4166_0000, 0x4160_0000, 0x4160_4000, 0x4161_0000, 0x4161_4000, 0x4111_C000, 0x4111_E000),
+    DspHwMap(3, 0x4110_7000, 0x4110_7310, 0x4176_0000, 0x4170_0000, 0x4170_4000, 0x4171_0000, 0x4171_4000, 0x4112_0000, 0x4112_2000),
+    DspHwMap(4, 0x4110_8000, 0x4110_8310, 0x4186_0000, 0x4180_0000, 0x4180_4000, 0x4181_0000, 0x4181_4000, 0x4112_4000, 0x4112_6000),
+    DspHwMap(5, 0x4110_9000, 0x4110_9310, 0x4196_0000, 0x4190_0000, 0x4190_4000, 0x4191_0000, 0x4191_4000, 0x4112_8000, 0x4112_A000),
+    DspHwMap(6, 0x4110_2000, 0x4110_2310, 0x4126_0000, 0x4120_0000, 0x4120_4000, 0x4121_0000, 0x4121_4000, 0x4111_0000, 0x4111_2000),
+)
+
+# Per-DSP Bank-6 ENV parameter RAM base (16-byte stride per cell: +0 cur IEEE, +8 ctl, +C target IEEE).
+ENV_BASES: dict[int, int] = {
+    0: 0x414A_0000,
+    1: 0x415A_0000,
+    2: 0x416A_0000,
+    3: 0x417A_0000,
+    4: 0x418A_0000,
+    5: 0x419A_0000,
+}
+
+
+def write_bank6_cell(h: Mc101Harness, chan: int, cell_ref: int, val_f32: float) -> None:
+    """Write a static (non-ramped) IEEE-754 value into Bank-6 (`C000..CFFF`) ENV RAM."""
+    if chan not in ENV_BASES:
+        raise ValueError(f"DSP{chan} has no Bank-6 ENV RAM base")
+    off = cell_ref & 0x3FF
+    base = ENV_BASES[chan] + off * 16
+    bits = f32_to_u32(val_f32)
+    # Halt any active hardware envelope ramp first (`+0x8 = 0`), then set cur/target static.
+    h.poke(base + 0x8, 0)
+    h.poke(base + 0xC, bits)
+    h.poke(base + 0x0, bits)
+
+
+def extract_bank6_cells(words: list[int]) -> list[int]:
+    """Disassemble `words` via `disasm.py` and return sorted unique Bank-6 (`C000..CFFF`) refs."""
+    import re
+
+    sys.path.insert(0, str(RPR_ASM))
+    import disasm
+    import isa as dsp_isa
+
+    table = dsp_isa.Table.load(quarantine="off")
+    listing, _ = disasm.program(words, table, "probe")
+    cells = {int(m.group(1), 16) for m in re.finditer(r"\[(c[0-9a-f]{3})\]", listing, re.I)}
+    return sorted(cells)
+
+
+def extract_dt_cells(words: list[int]) -> list[int]:
+    """Disassemble `words` and return sorted unique Bank-0/1 (`0000..3FFF`) refs for zeroing."""
+    import re
+
+    sys.path.insert(0, str(RPR_ASM))
+    import disasm
+    import isa as dsp_isa
+
+    table = dsp_isa.Table.load(quarantine="off")
+    listing, _ = disasm.program(words, table, "probe")
+    cells = {int(m.group(1), 16) for m in re.finditer(r"\[([0-3][0-9a-f]{3})\]", listing, re.I)}
+    return sorted(cells)
+
+
+def zero_dt_cells_on_dsp(h: Mc101Harness, chan: int, cells: list[int]) -> None:
+    """Zero `r0..r7`, all 2048 Bank-0 (`DT0`) ring-buffer slots, and referenced Bank-1 (`DT1`) cells.
+
+    Bank 0 (`DTn0`) is a hardware 2048-word circular delay line that shifts by 1 every 44.1 kHz
+    tick even while the DSP is halted; clearing all 2048 slots in a single 1024-cycle frame
+    guarantees `t = 0` always sees exact zeros regardless of inter-command tick latency.
+    """
+    hw = DSP_HW_MAPS[chan]
+    prog = [
+        0x0C03, 0x0FE0, 0xA000,
+        0x0C03, 0x1FE0, 0xA000,
+        0x0C03, 0x2FE0, 0xA000,
+        0x0C03, 0x3FE0, 0xA000,
+        0x0C03, 0x4FE0, 0xA000,
+        0x0C03, 0x5FE0, 0xA000,
+        0x0C03, 0x6FE0, 0xA000,
+        0x0C03, 0x7FE0, 0xA000,
+        0x0001, 0x0001,
+    ]
+    # 1024 bundles of `st r0, [2*i]@0 | st r1, [2*i+1]@1` (2 writes/bank/cycle = hardware limit).
+    for addr in range(0, 2048, 2):
+        prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
+    for cell in cells:
+        if (cell >> 13) == 1:
+            prog += [0x0C03, 0x8FE0, cell]
+    h.poke(hw.dpc_ieee + 0, 0)
+    h.dspload(chan, prog, zero_dt=False)
+    h.dsprun(chan, 2)
+
+
+def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: bool = True) -> list[int]:
+    """
+    Prepare a segment for standalone execution on silicon:
+    1. Strip `0a02 ff71` / `0a02 ff70` slot-scheduler bookends (which gate off standalone runs).
+    2. Prepend a tiny `DPC[0..k] -> in_cells[0..k]` copy preamble so the host can inject
+       per-sample inputs via ARM-writable `DPC` into `DT0`/`DT1` (which are ARM read-only).
+    """
+    body = list(words)
+    if strip_slot_gate:
+        if body[:2] == [0x0A02, 0xFF71]:
+            body = body[2:]
+        if body[-2:] == [0x0A02, 0xFF70]:
+            body = body[:-2]
+        if body[-2:] == [0x0B02, 0x00F8]:
+            body = body[:-2]
+        while body and body[-1] == 0x0001:
+            body.pop()
+    if not in_cells:
+        return body
+    if len(in_cells) > 8:
+        raise ValueError(f"at most 8 per-sample in_cells supported (got {len(in_cells)})")
+    pre: list[int] = []
+    for i in range(len(in_cells)):
+        pre += [0x0C03, (i << 12) | 0x0FE0, 0xA000 + i]
+    pre += [0x0001, 0x0001]
+    for i, cell in enumerate(in_cells):
+        pre += [0x0C03, ((8 + i) << 12) | 0x0FE0, cell]
+    pre += [0x0001, 0x0001]
+    return pre + body
+
+
+def cell_arm_addr(chan: int, cell_ref: int, raw_view: bool = True) -> int:
+    """Resolve a 16-bit DSP data cell reference (`bank<<13 | off`) to its ARM MMIO address."""
+    hw = DSP_HW_MAPS[chan]
+    bank = (cell_ref >> 13) & 7
+    off = cell_ref & 0x1FFF
+    if bank == 0:
+        base = hw.dt0_raw if raw_view else hw.dt0_ieee
+        return base + (off & 0x7FF) * 4
+    if bank == 1:
+        base = hw.dt1_raw if raw_view else hw.dt1_ieee
+        return base + (off & 0x7FF) * 4
+    if bank == 3:
+        # IOMD0..2 (IEEE at 0x4113_C000, SD31 at +0x1000, RAW at +0x2000)
+        base = 0x4113_E000 if raw_view else 0x4113_C000
+        return base + off * 4
+    if bank == 5:
+        base = hw.dpc_raw if raw_view else hw.dpc_ieee
+        return base + (off & 0x3FF) * 4
+    raise ValueError(
+        f"cell 0x{cell_ref:04X} (bank {bank}) has no direct ARM mirror in cell_arm_addr"
+    )
+
+
+def f32_to_u32(v: float) -> int:
+    return struct.unpack("<I", struct.pack("<f", v))[0]
+
+
+def u32_to_f32(w: int) -> float:
+    return struct.unpack("<f", struct.pack("<I", w))[0]
+
+
+def raw_to_float(w: int) -> float:
+    e = (w >> 29) & 3
+    m = w & 0x1FFF_FFFF
+    v = m * (2.0 ** (4 * e - 32))
+    return -v if (w >> 31) else v
+
+
+def load_stock_segment(seg_id: int) -> tuple[list[int], int]:
+    """Extract a stock vendor DSP segment's 16-bit halfwords and native DSP channel."""
+    progs = json.loads(PROGRAMS_JSON.read_text(encoding="utf-8"))
+    rec = next((p for p in progs if p["id"] == seg_id), None)
+    if rec is None:
+        raise KeyError(f"segment {seg_id} not found in {PROGRAMS_JSON}")
+    raw = SDRAM1_BIN.read_bytes()
+    # Same offset convention as gen_prog_golden.py: sdram1.bin starts at VMA 0x6100_0000 - 0x20.
+    img_hdr = 0x20
+    vma_base = 0x6100_0000
+    byte_off = img_hdr + (rec["start"] - vma_base)
+    n_hw = rec["words"]
+    n_u32 = (n_hw + 1) // 2
+    words: list[int] = []
+    for i in range(n_u32):
+        w32 = struct.unpack_from("<I", raw, byte_off + i * 4)[0]
+        words.append((w32 >> 16) & 0xFFFF)
+        if len(words) < n_hw:
+            words.append(w32 & 0xFFFF)
+    return words, int(rec["chan"])
+
+
+def load_program(spec: str) -> tuple[list[int], int | None]:
+    """Load halfwords from `stock:<id>`, `.asm.json`, `.s`/`.asm`, `.bin`, or `.hex`."""
+    if spec.startswith("stock:"):
+        seg_id = int(spec.split(":", 1)[1])
+        return load_stock_segment(seg_id)
+
+    p = Path(spec)
+    if not p.exists():
+        raise FileNotFoundError(f"program file not found: {p}")
+
+    if p.name.endswith(".json"):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        words = [int(w) & 0xFFFF for w in doc["words"]]
+        return words, doc.get("chan")
+
+    if p.suffix in (".s", ".asm"):
+        sys.path.insert(0, str(RPR_ASM))
+        import asm as dsp_asm
+        import isa as dsp_isa
+
+        table = dsp_isa.Table.load(quarantine="off")
+        res = dsp_asm.Assembler(table, allow_inferred=True).assemble(
+            p.read_text(encoding="utf-8")
+        )
+        if not res.ok:
+            raise RuntimeError(f"asm.py failed for {p}: {res.errors}")
+        return [int(w) & 0xFFFF for w in res.words], None
+
+    if p.suffix == ".bin":
+        data = p.read_bytes()
+        if len(data) & 1:
+            raise ValueError(f"{p}: odd byte length {len(data)}")
+        return list(struct.unpack(f">{len(data) // 2}H", data)), None
+
+    # Default: whitespace-separated hex halfwords
+    toks = p.read_text(encoding="utf-8").split()
+    return [int(t, 16) & 0xFFFF for t in toks], None
+
+
+def words_to_be_bytes(words: list[int]) -> bytes:
+    return struct.pack(f">{len(words)}H", *(w & 0xFFFF for w in words))
+
+
+class Mc101Harness:
+    """Host client for MC-1R1 USB-CDC console (`dspload`, `dsprun`, `peek`, `poke`, `send`)."""
+
+    def __init__(self, port: str = "/dev/ttyACM0", baud: int = 115200, timeout: float = 2.0):
+        self.ser = serial.Serial(port, baud, timeout=timeout)
+        self.ser.write(b"\r\n")
+        time.sleep(0.08)
+        self.ser.reset_input_buffer()
+
+    def close(self) -> None:
+        self.ser.close()
+
+    def _readline(self, deadline: float) -> str:
+        while time.time() < deadline:
+            raw = self.ser.readline()
+            if raw:
+                line = raw.decode(errors="replace").strip()
+                if line:
+                    return line
+        raise TimeoutError("serial readline timed out")
+
+    def cmd(self, line: str, expect_prefix: str | None = None, timeout: float = 2.0) -> str:
+        self.ser.reset_input_buffer()
+        self.ser.write((line + "\r\n").encode())
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            resp = self._readline(deadline)
+            if resp.startswith("ERR"):
+                raise RuntimeError(f"device error for `{line}`: {resp}")
+            if expect_prefix is None or resp.startswith(expect_prefix):
+                return resp
+        raise TimeoutError(f"timeout waiting for `{expect_prefix}` on `{line}`")
+
+    def ver(self) -> str:
+        return self.cmd("ver", "MC1R1")
+
+    def poke(self, addr: int, val: int) -> int:
+        resp = self.cmd(f"poke {addr:08x} {val:08x}", f"{addr:08X}<=")
+        # Format: `ADDR<=VAL read RB`
+        parts = resp.split()
+        return int(parts[-1], 16)
+
+    def peek(self, addr: int, words: int = 1) -> list[int]:
+        self.ser.reset_input_buffer()
+        self.ser.write(f"peek {addr:08x} {words}\r\n".encode())
+        out: list[int] = []
+        deadline = time.time() + max(2.0, words * 0.02)
+        while len(out) < words:
+            line = self._readline(deadline)
+            if line.startswith("ERR"):
+                raise RuntimeError(f"peek error: {line}")
+            if "=" in line:
+                _, val_s = line.split("=", 1)
+                out.append(int(val_s.strip(), 16))
+        return out
+
+    def _stream_frames(self, payload: bytes, timeout: float = 10.0) -> None:
+        """Stream `payload` using MC-1R1's 8-byte `(offset_le, len_le)` frame protocol."""
+        total = len(payload)
+        off = 0
+        while off < total:
+            chunk = payload[off : off + FRAME_MAX]
+            hdr = struct.pack("<II", off, len(chunk))
+            self.ser.write(hdr + chunk)
+            off += len(chunk)
+        self.ser.write(struct.pack("<II", 0, FRAME_END))
+        self.ser.flush()
+
+    def dspload(
+        self, chan: int, words: list[int], zero_dt: bool = True, stage_only: bool = False
+    ) -> dict[str, Any]:
+        if not (0 <= chan <= 6):
+            raise ValueError(f"invalid DSP chan {chan} (expected 0..6)")
+        if not (1 <= len(words) <= MAX_SEG_HALFWORDS):
+            raise ValueError(f"program length {len(words)} out of 1..{MAX_SEG_HALFWORDS}")
+        payload = words_to_be_bytes(words)
+        crc = zlib.crc32(payload) & 0xFFFF_FFFF
+        mode_tok = " stage" if stage_only else (" zero" if zero_dt else "")
+        cmd_str = f"dspload {chan} {len(payload)} {crc:08X}{mode_tok}"
+        self.ser.reset_input_buffer()
+        self.ser.write((cmd_str + "\r\n").encode())
+        deadline = time.time() + 5.0
+        ready = self._readline(deadline)
+        if not ready.startswith("DATA 0"):
+            raise RuntimeError(f"dspload handshake failed: {ready}")
+        t0 = time.time()
+        self._stream_frames(payload)
+        resp = self._readline(time.time() + 5.0)
+        if not resp.startswith("OK dspload"):
+            raise RuntimeError(f"dspload failed: {resp}")
+        return {"resp": resp, "words": len(words), "bytes": len(payload), "elapsed_s": time.time() - t0}
+
+    def dspcapture(
+        self,
+        chan: int,
+        prog_words: int,
+        out_addrs: list[int],
+        in_stream_ieee: list[list[int]],
+    ) -> list[list[int]]:
+        """Execute a continuous real-time 44.1 kHz multi-sample capture inside Core 1."""
+        samples = len(in_stream_ieee)
+        n_in = len(in_stream_ieee[0]) if samples > 0 else 0
+        n_out = len(out_addrs)
+        parts = [struct.pack("<IIII", samples, n_in, n_out, 0)]
+        parts.append(struct.pack(f"<{n_out}I", *out_addrs))
+        for row in in_stream_ieee:
+            if len(row) != n_in:
+                raise ValueError("inconsistent n_in across samples")
+            if n_in:
+                parts.append(struct.pack(f"<{n_in}I", *row))
+        req = b"".join(parts)
+        crc = zlib.crc32(req) & 0xFFFF_FFFF
+        cmd_str = f"dspcapture {chan} {prog_words} {len(req)} {crc:08X}"
+        self.ser.reset_input_buffer()
+        self.ser.write((cmd_str + "\r\n").encode())
+        ready = self._readline(time.time() + 5.0)
+        if not ready.startswith("DATA 0"):
+            raise RuntimeError(f"dspcapture handshake failed: {ready}")
+        self._stream_frames(req)
+
+        out: list[list[int]] = []
+        deadline = time.time() + max(5.0, samples * 0.02)
+        while True:
+            line = self._readline(deadline)
+            if line.startswith("ERR"):
+                raise RuntimeError(f"dspcapture failed: {line}")
+            if line.startswith("CAP "):
+                toks = line.split()[2:]
+                out.append([int(x, 16) for x in toks])
+            elif line.startswith("OK dspcapture"):
+                if "st=0" not in line:
+                    raise RuntimeError(f"dspcapture non-zero status: {line}")
+                break
+        if len(out) != samples:
+            raise RuntimeError(f"dspcapture expected {samples} rows, got {len(out)}")
+        return out
+
+    def dsprun(self, chan: int, samples: int, leave_running: bool = False) -> str:
+        keep_tok = " keep" if leave_running else ""
+        timeout = max(2.0, samples / 20_000.0 + 1.5)
+        return self.cmd(f"dsprun {chan} {samples}{keep_tok}", "OK dsprun", timeout=timeout)
+
+    def send_file(self, remote_path: str, local_path: Path) -> str:
+        data = local_path.read_bytes()
+        crc = zlib.crc32(data) & 0xFFFF_FFFF
+        self.ser.reset_input_buffer()
+        self.ser.write(f"send {remote_path} {len(data)} {crc:08X}\r\n".encode())
+        ready = self._readline(time.time() + 5.0)
+        if not ready.startswith("DATA 0"):
+            raise RuntimeError(f"send handshake failed for {remote_path}: {ready}")
+        self._stream_frames(data)
+        deadline = time.time() + 20.0
+        while True:
+            line = self._readline(deadline)
+            if line.startswith("ERR"):
+                raise RuntimeError(f"send failed for {remote_path}: {line}")
+            if line.startswith("OK send") or line.startswith("OK saved"):
+                return line
+
+
+def run_selftest(h: Mc101Harness) -> None:
+    print("Device:", h.ver())
+    # Tiny canary program (12 halfwords):
+    #   ld r0, [a000]; ld r1, [a001]; nop; nop; add r0, r0, r1; nop; nop; st r0, [0010]
+    # Uses DPC[0]=0.5, DPC[1]=0.25 -> DT0[0x10]=0.75 (IEEE 0x3F400000).
+    canary = [
+        0x0C03, 0x0FE0, 0xA000,
+        0x0C03, 0x1FE0, 0xA001,
+        0x0001, 0x0001,
+        0x0902, 0x0C01,  # add r0, r0, r1 (Wait: verify with 0902 3C01 -> r3 = r0 + r1)
+    ]
+    # Use the silicon-verified canary from silicon_recovery.py:
+    #   ld r0, [a000]; ld r1, [a001]; nop; nop; 0902 3C01 (r3 = r0 + r1); nop; nop; st r3, [0010]
+    canary = [
+        0x0C03, 0x0FE0, 0xA000,
+        0x0C03, 0x1FE0, 0xA001,
+        0x0001, 0x0001,
+        0x0902, 0x3C01,
+        0x0001, 0x0001,
+        0x0C03, 0xBFE0, 0x0010,
+    ]
+    want_ieee = f32_to_u32(0.75)
+    for chan in range(7):
+        hw = DSP_HW_MAPS[chan]
+        h.dspload(chan, canary, zero_dt=True)
+        h.poke(hw.dpc_ieee + 0, f32_to_u32(0.5))
+        h.poke(hw.dpc_ieee + 4, f32_to_u32(0.25))
+        h.dsprun(chan, 2)
+        got_ieee = h.peek(hw.dt0_ieee + 0x10 * 4, 1)[0]
+        got_raw = h.peek(hw.dt0_raw + 0x10 * 4, 1)[0]
+        ok = got_ieee == want_ieee
+        print(
+            f"  DSP{chan}: IEEE=0x{got_ieee:08X} ({u32_to_f32(got_ieee):g}) "
+            f"RAW=0x{got_raw:08X} ({raw_to_float(got_raw):g}) "
+            f"{'PASS' if ok else 'FAIL'}"
+        )
+        if not ok:
+            raise SystemExit(f"selftest failed on DSP{chan}")
+
+    # Full-scale capacity test: load Segment 3 (19,523 halfwords) onto DSP6 and step 4 samples.
+    if PROGRAMS_JSON.exists() and SDRAM1_BIN.exists():
+        seg3_words, seg3_chan = load_stock_segment(3)
+        res = h.dspload(seg3_chan, seg3_words, zero_dt=True)
+        run_resp = h.dsprun(seg3_chan, 4)
+        print(
+            f"  Segment 3 ({len(seg3_words)} hw = {res['bytes']} B) -> DSP{seg3_chan}: "
+            f"loaded in {res['elapsed_s']*1000:.1f} ms, {run_resp} PASS"
+        )
+
+
+def capture_run(
+    h: Mc101Harness,
+    chan: int,
+    words: list[int],
+    in_cells: list[int],
+    out_cells: list[int],
+    samples: int,
+    seed_cells: dict[int, int],
+    in_stream: list[list[int]],
+    dt_zero_cells: list[int] | None = None,
+    bank6_seeds: dict[int, float] | None = None,
+) -> list[list[int]]:
+    # 1. Zero r0..r7 + all 2048 DT0 ring-buffer slots + DT1 cells.
+    zero_dt_cells_on_dsp(h, chan, dt_zero_cells or [])
+    # 2. Seed Bank-6 ENV cells AFTER zero_dt (which may disturb ENV cur).
+    if bank6_seeds:
+        for cell, val in bank6_seeds.items():
+            write_bank6_cell(h, chan, cell, val)
+    # 3. Stage wrapped segment into SDRAM WITHOUT touching PRG RAM yet (0 pre-t=0 ticks!).
+    wrapped = wrap_for_standalone(words, in_cells, strip_slot_gate=True)
+    h.dspload(chan, wrapped, stage_only=True)
+    for cell, raw_val in seed_cells.items():
+        h.poke(cell_arm_addr(chan, cell, raw_view=False), f32_to_u32(raw_to_float(raw_val)))
+    # 3. Atomically load PRG RAM + capture `samples` consecutive 44.1 kHz frames inside Core 1.
+    out_addrs = [cell_arm_addr(chan, cell, raw_view=True) for cell in out_cells]
+    in_stream_ieee = [[f32_to_u32(raw_to_float(w)) for w in row] for row in in_stream]
+    return h.dspcapture(chan, len(wrapped), out_addrs, in_stream_ieee)
+
+
+def parse_hex_cells(spec: str) -> list[int]:
+    if not spec:
+        return []
+    return [int(tok.strip(), 16) for tok in spec.split(",") if tok.strip()]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="MC-101 Multi-DSP On-Silicon Test Harness (DSP0..DSP6)")
+    ap.add_argument("--port", default="/dev/ttyACM0", help="MC-1R1 USB-CDC serial port")
+    sub = ap.add_subparsers(dest="subcmd", required=True)
+
+    sub.add_parser("ver", help="Print connected MC-1R1 firmware version")
+    sub.add_parser("selftest", help="Verify DSP0..DSP6 execution + full Segment 3 load on DSP6")
+
+    p_flash = sub.add_parser("flash", help="Upload MC1R1.C0A + MC1R1.C1A to SD card via `send`")
+    p_flash.add_argument("--dist", default=str(ROOT / "target" / "dist"), help="Dist directory")
+    p_flash.add_argument("--reboot", action="store_true", help="Send `reboot` after flashing")
+
+    p_run = sub.add_parser("run", help="Load any segment onto any DSP and step N samples")
+    p_run.add_argument("--dsp", type=int, help="Target DSP 0..6 (defaults to stock segment chan)")
+    p_run.add_argument("--prog", required=True, help="Program spec: stock:<id>, .asm.json, .s, .bin, .hex")
+    p_run.add_argument("--samples", type=int, default=1, help="Exact 44.1 kHz samples to execute")
+    p_run.add_argument("--out-cells", default="", help="Comma-separated 16-bit hex cells to read back")
+    p_run.add_argument("--no-zero", action="store_true", help="Do not zero DT0/DT1 before loading")
+
+    p_cmp = sub.add_parser("compare", help="Bit-exact on-silicon A/B comparison of two programs")
+    p_cmp.add_argument("--dsp", type=int, help="Target DSP 0..6 (defaults to prog-a chan)")
+    p_cmp.add_argument("--prog-a", required=True, help="Reference program (e.g. stock:1458)")
+    p_cmp.add_argument("--prog-b", required=True, help="Candidate program (e.g. .asm.json)")
+    p_cmp.add_argument("--in-cells", default="", help="Comma-separated 16-bit hex input cells")
+    p_cmp.add_argument("--out-cells", required=True, help="Comma-separated 16-bit hex output cells")
+    p_cmp.add_argument("--samples", type=int, default=16, help="Number of samples to step & compare")
+    p_cmp.add_argument(
+        "--seed-bank6-auto",
+        action="store_true",
+        help="Auto-extract all Bank-6 (C000..CFFF) cells from prog-a and seed with deterministic non-zero floats",
+    )
+
+    args = ap.parse_args()
+    h = Mc101Harness(args.port)
+    try:
+        if args.subcmd == "ver":
+            print(h.ver())
+            return 0
+        if args.subcmd == "selftest":
+            run_selftest(h)
+            return 0
+        if args.subcmd == "flash":
+            dist = Path(args.dist)
+            for local_name, remote_path in (
+                ("MC1R1.C0A", "/firmware/mc1r1/MC1R1.C0A"),
+                ("MC1R1.C1A", "/firmware/mc1r1/MC1R1.C1A"),
+            ):
+                lp = dist / local_name
+                print(f"Uploading {lp} -> {remote_path} ...")
+                print(" ", h.send_file(remote_path, lp))
+            if args.reboot:
+                print("Rebooting into mc-101-boot...")
+                h.ser.write(b"reboot\r\n")
+                h.ser.flush()
+            else:
+                print("Done. Run `reboot` (or `poweroff`) to boot the new SD image.")
+            return 0
+        if args.subcmd == "run":
+            words, inferred_ch = load_program(args.prog)
+            chan = args.dsp if args.dsp is not None else inferred_ch
+            if chan is None:
+                raise SystemExit("specify --dsp 0..6")
+            res = h.dspload(chan, words, zero_dt=not args.no_zero)
+            run_resp = h.dsprun(chan, args.samples)
+            print(f"DSP{chan}: loaded {len(words)} hw in {res['elapsed_s']*1000:.1f} ms; {run_resp}")
+            for cell in parse_hex_cells(args.out_cells):
+                raw_w = h.peek(cell_arm_addr(chan, cell, raw_view=True), 1)[0]
+                ieee_w = h.peek(cell_arm_addr(chan, cell, raw_view=False), 1)[0]
+                print(
+                    f"  [0x{cell:04X}] RAW=0x{raw_w:08X} ({raw_to_float(raw_w):.8g})  "
+                    f"IEEE=0x{ieee_w:08X} ({u32_to_f32(ieee_w):.8g})"
+                )
+            return 0
+        if args.subcmd == "compare":
+            words_a, ch_a = load_program(args.prog_a)
+            words_b, ch_b = load_program(args.prog_b)
+            chan = args.dsp if args.dsp is not None else (ch_a if ch_a is not None else ch_b)
+            if chan is None:
+                raise SystemExit("specify --dsp 0..6")
+            in_cells = parse_hex_cells(args.in_cells)
+            out_cells = parse_hex_cells(args.out_cells)
+            # Deterministic impulse + decaying test stimulus on RAW grid (0.5, 0.25, -0.125, ...)
+            in_stream: list[list[int]] = []
+            for t in range(args.samples):
+                row = []
+                for idx in range(len(in_cells)):
+                    if t == 0:
+                        val = 0x2800_0000 if idx == 0 else 0x2400_0000  # 0.5 / 0.25 RAW
+                    elif t < 4:
+                        val = 0x2200_0000 if (t + idx) % 2 == 0 else 0xA200_0000  # ±0.125 RAW
+                    else:
+                        val = 0
+                    row.append(val)
+                in_stream.append(row)
+
+            bank6_seeds: dict[int, float] = {}
+            if args.seed_bank6_auto:
+                h.dsprun(chan, 0)  # ensure cold_boot_init() clocked ENV RAM before writing
+                b6_cells = extract_bank6_cells(words_a)
+                print(f"Seeding {len(b6_cells)} Bank-6 ENV cells on DSP{chan}...")
+                # Deterministic non-zero RAW-grid floats in [0.125, 0.5] (safe filter/gain range)
+                for idx, cell in enumerate(b6_cells):
+                    bank6_seeds[cell] = 0.125 + ((idx % 7) * 0.0625)
+
+            dt_zero = sorted(set(extract_dt_cells(words_a)) | set(extract_dt_cells(words_b)) | set(out_cells))
+            print(f"Running A ({args.prog_a}, {len(words_a)} hw) on DSP{chan}...")
+            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds)
+            print(f"Running B ({args.prog_b}, {len(words_b)} hw) on DSP{chan}...")
+            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds)
+
+            nonzero_a = sum(1 for row in trace_a for w in row if w != 0)
+            mismatches = 0
+            for t in range(args.samples):
+                for c_idx, cell in enumerate(out_cells):
+                    wa, wb = trace_a[t][c_idx], trace_b[t][c_idx]
+                    if wa != wb:
+                        mismatches += 1
+                        if mismatches <= 10:
+                            print(
+                                f"  MISMATCH sample={t} cell=0x{cell:04X}: "
+                                f"A=0x{wa:08X} ({raw_to_float(wa):.8g}) vs "
+                                f"B=0x{wb:08X} ({raw_to_float(wb):.8g})"
+                            )
+            if mismatches == 0:
+                print(
+                    f"BIT-EXACT MATCH on DSP{chan}: {args.samples} samples x "
+                    f"{len(out_cells)} output cells (0 mismatches, {nonzero_a} non-zero words)"
+                )
+                return 0
+            print(f"TOTAL MISMATCHES: {mismatches}")
+            return 1
+    finally:
+        h.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -16,7 +16,7 @@
    "seeds": "read-only addrs + audio windows, RAW-grid, RNG 20261208 (gen_prog_golden law)",
    "sources": {
     "model": "roland-plugout-reveng examples/from_scratch/emu/dspcore.{h,c} @ f47232b",
-    "catalog": "/home/ecoffey/dev/reverse-engineering/mc101/mc-101-re/vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin dsp-model/kernels/programs.json",
+    "catalog": "../mc-101-re/vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin dsp-model/kernels/programs.json",
     "labels": "docs/kernels/registry.json (the port-board MFX table)",
     "silicon": "docs/kernels/probe4_campaign_report.json + docs/BENCH.md trip-4 (overlay only)"
    }

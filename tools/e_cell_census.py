@@ -30,7 +30,7 @@ import sys, os, re, json, math, random, collections, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-RPR = "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng"
+RPR = os.path.join(os.path.dirname(ROOT), "roland-plugout-reveng")
 sys.path.insert(0, os.path.join(RPR, "examples/from_scratch/emu"))
 sys.path.insert(0, os.path.join(RPR, "examples/from_scratch/re"))
 sys.path.insert(0, os.path.join(RPR, "asm"))

@@ -337,6 +337,46 @@ impl Core {
         }
     }
 
+    /// THROWAWAY debug helper (removed before commit): human-readable law of
+    /// each op in `insn`, evaluated on `regs`.
+    pub fn law_probe(&self, insn: &Insn, regs: &[f64; 8]) -> Vec<String> {
+        let mut v = Vec::new();
+        for op in insn.ops {
+            let mut out = *regs;
+            let mut res = Res { set: false, v: 0.0, z: false };
+            let line = match op {
+                Op::M { w1, w2, immy, immc, immw, .. } => {
+                    mac(*w1, *w2, raw_f64(*immy), raw_f64(*immc), raw_f64(*immw), regs, &mut out);
+                    let d = (*w1 as i32 >> 12) & 7;
+                    format!("M -> r{d} = {:?} m32={} (w1={w1:04x} w2={w2:04x} immy={immy:08x} immc={immc:08x} immw={immw:08x})", out[d as usize], out[d as usize] * 4294967296.0)
+                }
+                Op::A { w, imm, .. } => {
+                    self.a_op(*w, raw_f64(*imm), regs, &mut out, &mut res);
+                    let d = (*w as i32 >> 12) & 7;
+                    format!("A -> r{d} = {:?} m32={} (w={w:04x} imm={imm:08x})", out[d as usize], out[d as usize] * 4294967296.0)
+                }
+                Op::B { w, imm, .. } => {
+                    self.b_op(*w, raw_f64(*imm), regs, &mut out, &mut res);
+                    let d = (*w as i32 >> 12) & 7;
+                    format!("B -> r{d} = {:?} (w={w:04x} imm={imm:08x})", out[d as usize])
+                }
+                Op::Ld { reg, addr } => format!("Ld r{reg} = [{addr:04x}]"),
+                Op::St { reg, addr } => format!(
+                    "St [{addr:04x}] = pre-r{reg} = {:?} (m32={})",
+                    regs[*reg as usize],
+                    regs[*reg as usize] * 4294967296.0
+                ),
+                Op::Hid { .. } | Op::HidF64 { .. } | Op::Xflag { .. } | Op::X28 { .. } | Op::Xb5 { .. }
+                | Op::Jump { .. } | Op::Tap { .. } | Op::Special001F => {
+                    let _ = out;
+                    "other".to_string()
+                }
+            };
+            v.push(line);
+        }
+        v
+    }
+
     fn exec(&mut self, insn: &Insn, mem: &mut [f64], pc: usize) -> Option<usize> {
         let mut next_pc = Some(pc + 1);
         let mut skip = 0u64;

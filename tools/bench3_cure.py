@@ -2,8 +2,8 @@
 """The VERIFIED remote cure (2026-12-10): send `0a02 ff70` (SYSTEM-8 program
 start/end marker) to the probe slot, then certify the 12-seed controls.
 Cures the ff71/8f60 unitB in-slot poison class (VERIFIED x1 at discovery)."""
-import sys, struct
-sys.path.insert(0, '/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/tools')
+import os, sys, struct
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from probe_g9_5 import Mc101Probe
 import probe_campaign as pc
 

@@ -15,7 +15,8 @@ so a bit-exact rational model can replay the stream.
 """
 import sys, os, json, array, random, re
 
-RPR = "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng"
+_WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RPR = os.path.join(_WS, "roland-plugout-reveng")
 EMU = RPR + "/examples/from_scratch"
 sys.path.insert(0, EMU + "/emu")
 sys.path.insert(0, EMU + "/re")
@@ -28,7 +29,10 @@ import dspref, disasm, isa, dspnum, chain, dspcomp
 # campaign claim can never feed the harness (decoded slot references,
 # monitoring sets, seeds) that produces the goldens.
 TABLE = isa.Table.load(quarantine="off")
-SDRAM = "/home/ecoffey/dev/reverse-engineering/mc101/mc-101-re/vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin"
+SDRAM = os.environ.get(
+    "MC101_SDRAM1",
+    os.path.join(_WS, "mc-101-re/vendor/mc101_sys_v182/extracts/RPG69_C1A/sdram1.bin"),
+)
 PROGRAMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                         "dsp-model", "kernels", "programs.json")
 

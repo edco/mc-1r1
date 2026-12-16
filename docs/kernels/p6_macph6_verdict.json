@@ -8,7 +8,7 @@
  ],
  "gate": {
   "acceptance": "constructible = at least one fully constructed word sequence (<= 32 words) renders co `st rV,[0012]@2` ahead of the mac word with the mac word's decode INVARIANT (co set, operand drift)",
-  "stagesearch": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/p6_macp6_stagesearch.json"
+  "stagesearch": "docs/kernels/p6_macp6_stagesearch.json"
  },
  "cells": {
   "mac_p1p2c2r": {

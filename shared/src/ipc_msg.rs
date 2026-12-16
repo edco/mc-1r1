@@ -158,6 +158,29 @@ pub enum C0Cmd {
         read_off: u16,
         read_words: u16,
     },
+    /// Load a full-size segment (up to 32,768 halfwords) staged at
+    /// `IPC_STAGING_BASE + DSP_STAGE_PRG_OFF` into any DSP `chan` (`0..=6`) PRG RAM (`0x0027`).
+    /// Leaves the DSP halted so the host can seed DT0/DT1/DPC/ENV/IOMD deterministically.
+    DspLoad {
+        chan: u8,
+        prog_words: u16,
+        zero_dt: bool,
+    },
+    /// Step DSP `chan` (`0..=6`) for an exact `samples` count of 44.1 kHz ticks (`0x0028`).
+    /// If `samples == 0`, simply halts (`!leave_running`) or starts (`leave_running`) the DSP.
+    DspRun {
+        chan: u8,
+        samples: u16,
+        leave_running: bool,
+    },
+    /// Continuous 44.1 kHz real-time multi-sample capture on DSP `chan` (`0..=6`) (`0x0029`).
+    /// Reads request header + `out_addrs` + `in_data` from `DSP_STAGE_CAP_REQ_OFF`,
+    /// optionally loads `prog_words` from `DSP_STAGE_PRG_OFF` atomically before `t = 0`,
+    /// captures `samples` consecutive 44.1 kHz frames into `DSP_STAGE_CAP_OUT_OFF`, and halts.
+    DspCapture {
+        chan: u8,
+        prog_words: u16,
+    },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
         enable: bool,
@@ -420,6 +443,31 @@ impl C0Cmd {
                 r[3] = read_off as u32;
                 r[4] = read_words as u32;
             }
+            Self::DspLoad {
+                chan,
+                prog_words,
+                zero_dt,
+            } => {
+                r[0] = tag(C0_MAGIC_HI, 0x0027);
+                r[2] = chan as u32;
+                r[3] = prog_words as u32;
+                r[4] = u32::from(zero_dt);
+            }
+            Self::DspRun {
+                chan,
+                samples,
+                leave_running,
+            } => {
+                r[0] = tag(C0_MAGIC_HI, 0x0028);
+                r[2] = chan as u32;
+                r[3] = samples as u32;
+                r[4] = u32::from(leave_running);
+            }
+            Self::DspCapture { chan, prog_words } => {
+                r[0] = tag(C0_MAGIC_HI, 0x0029);
+                r[2] = chan as u32;
+                r[3] = prog_words as u32;
+            }
             Self::SetTestTone {
                 enable,
                 freq_hz,
@@ -598,6 +646,20 @@ impl C0Cmd {
                 prog_words: r[2] as u16,
                 read_off: r[3] as u16,
                 read_words: r[4] as u16,
+            },
+            0x0027 => Self::DspLoad {
+                chan: r[2] as u8,
+                prog_words: r[3] as u16,
+                zero_dt: r[4] != 0,
+            },
+            0x0028 => Self::DspRun {
+                chan: r[2] as u8,
+                samples: r[3] as u16,
+                leave_running: r[4] != 0,
+            },
+            0x0029 => Self::DspCapture {
+                chan: r[2] as u8,
+                prog_words: r[3] as u16,
             },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,

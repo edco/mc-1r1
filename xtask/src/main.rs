@@ -121,7 +121,16 @@ fn run_package() -> Result<(), String> {
     run_cmd(
         Command::new("cargo")
             .current_dir(root)
-            .args(["build", "--release", "--target", TARGET_TRIPLE]),
+            .args([
+                "build",
+                "--release",
+                "-p",
+                "mc1r1-core0",
+                "-p",
+                "mc1r1-core1",
+                "--target",
+                TARGET_TRIPLE,
+            ]),
     )?;
 
     let core0_elf_path = target_release.join("mc1r1-core0");

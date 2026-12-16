@@ -387,6 +387,392 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 detail: prog_words as u32,
                             })
                         }
+                        C0Cmd::DspLoad {
+                            chan,
+                            prog_words,
+                            zero_dt,
+                        } => {
+                            let ok = dsp.cold_boot_init();
+                            let st = if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+                                let n_hw = (prog_words as usize)
+                                    .min(mc1r1_shared::dspprobe::MAX_SEG_HALFWORDS);
+                                let total_u32 = mc1r1_shared::dspprobe::MAX_SEG_HALFWORDS / 2;
+                                let src_base = (mc1r1_shared::ipc_msg::IPC_STAGING_BASE as usize)
+                                    + mc1r1_shared::dspprobe::DSP_STAGE_PRG_OFF;
+                                unsafe {
+                                    mmio::reg_write(0x4110_0004, 0x2700_7FFF);
+                                    mmio::reg_write(hw.ctl_run, 0x2000_0000);
+                                    dsb();
+                                    crate::audio_poc::init_dsp_chan_maps(chan);
+                                    let src = core::slice::from_raw_parts(
+                                        src_base as *const u8,
+                                        n_hw * 2,
+                                    );
+                                    let n_u32 = (n_hw + 1) / 2;
+                                    let mut i = 0usize;
+                                    while i < n_u32 {
+                                        let b0 = i * 4;
+                                        let hi = ((src[b0] as u32) << 8) | (src[b0 + 1] as u32);
+                                        let lo = if i * 2 + 1 < n_hw {
+                                            ((src[b0 + 2] as u32) << 8) | (src[b0 + 3] as u32)
+                                        } else {
+                                            0x0001
+                                        };
+                                        mmio::reg_write(hw.prg_base + i * 4, (hi << 16) | lo);
+                                        i += 1;
+                                    }
+                                    while i < total_u32 {
+                                        mmio::reg_write(hw.prg_base + i * 4, 0x0001_0001);
+                                        i += 1;
+                                    }
+                                    dsb();
+                                }
+                                if ok { 0 } else { 2 }
+                            } else {
+                                1
+                            };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: prog_words as u32,
+                            })
+                        }
+                        C0Cmd::DspRun {
+                            chan,
+                            samples,
+                            leave_running,
+                        } => {
+                            let ok = dsp.cold_boot_init();
+                            let (st, elapsed) =
+                                if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+                                    const SAMPLE_CNT: usize = 0x4110_0030;
+                                    const MASK: u32 = 0x007F_FFFF;
+                                    if samples == 0 {
+                                        unsafe {
+                                            mmio::reg_write(
+                                                hw.ctl_run,
+                                                if leave_running {
+                                                    0x3000_0000
+                                                } else {
+                                                    0x2000_0000
+                                                },
+                                            );
+                                            dsb();
+                                        }
+                                        (if ok { 0 } else { 2 }, 0u32)
+                                    } else {
+                                        let mut got = 0u32;
+                                        let mut timed_out = false;
+                                        unsafe {
+                                            let t_pre = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                            let mut spin = 0u32;
+                                            while (mmio::reg_read(SAMPLE_CNT) & MASK) == t_pre {
+                                                spin += 1;
+                                                if spin > 500_000 {
+                                                    timed_out = true;
+                                                    break;
+                                                }
+                                                core::hint::spin_loop();
+                                            }
+                                            if !timed_out {
+                                                let t0 = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                                mmio::reg_write(hw.ctl_run, 0x3000_0000);
+                                                dsb();
+                                                let target = samples as u32;
+                                                let max_spins = target.saturating_mul(50_000).max(500_000);
+                                                let mut w = 0u32;
+                                                loop {
+                                                    let now = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                                    got = t0.wrapping_sub(now) & MASK;
+                                                    if got >= target {
+                                                        break;
+                                                    }
+                                                    w += 1;
+                                                    if w > max_spins {
+                                                        timed_out = true;
+                                                        break;
+                                                    }
+                                                    core::hint::spin_loop();
+                                                }
+                                                if !leave_running {
+                                                    let t_done = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                                    let us0 = mmio::reg_read(mc1r1_shared::memmap::DSP_MICROS_CNT);
+                                                    while mmio::reg_read(mc1r1_shared::memmap::DSP_MICROS_CNT)
+                                                        .wrapping_sub(us0)
+                                                        < 2950
+                                                    {
+                                                        if (mmio::reg_read(SAMPLE_CNT) & MASK) != t_done {
+                                                            break;
+                                                        }
+                                                        core::hint::spin_loop();
+                                                    }
+                                                    mmio::reg_write(hw.ctl_run, 0x2000_0000);
+                                                    dsb();
+                                                }
+                                            }
+                                        }
+                                        let code = if timed_out {
+                                            3
+                                        } else if ok {
+                                            0
+                                        } else {
+                                            2
+                                        };
+                                        (code, got)
+                                    }
+                                } else {
+                                    (1, 0)
+                                };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: elapsed,
+                            })
+                        }
+                        C0Cmd::DspCapture { chan, prog_words } => {
+                            use mc1r1_shared::dspprobe::{
+                                DSP_CAP_MAX_IN, DSP_CAP_MAX_OUT, DSP_CAP_MAX_OUT_WORDS,
+                                DSP_CAP_MAX_SAMPLES, DSP_STAGE_CAP_OUT_OFF, DSP_STAGE_CAP_REQ_OFF,
+                                DSP_STAGE_PRG_OFF, MAX_SEG_HALFWORDS,
+                            };
+                            let ok = dsp.cold_boot_init();
+                            let (st, captured) =
+                                if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+                                    const SAMPLE_CNT: usize = 0x4110_0030;
+                                    const MASK: u32 = 0x007F_FFFF;
+                                    let stg = mc1r1_shared::ipc_msg::IPC_STAGING_BASE as usize;
+                                    let req_base = stg + DSP_STAGE_CAP_REQ_OFF;
+                                    let out_base = stg + DSP_STAGE_CAP_OUT_OFF;
+
+                                    let samples = mmio::reg_read(req_base) as usize;
+                                    let n_in = mmio::reg_read(req_base + 4) as usize;
+                                    let n_out = mmio::reg_read(req_base + 8) as usize;
+
+                                    let mut valid = samples >= 1
+                                        && samples <= DSP_CAP_MAX_SAMPLES
+                                        && n_in <= DSP_CAP_MAX_IN
+                                        && n_out >= 1
+                                        && n_out <= DSP_CAP_MAX_OUT
+                                        && samples.saturating_mul(n_out) <= DSP_CAP_MAX_OUT_WORDS;
+
+                                    let mut out_addrs = [0usize; DSP_CAP_MAX_OUT];
+                                    if valid {
+                                        for k in 0..n_out {
+                                            let a = mmio::reg_read(req_base + 16 + k * 4) as usize;
+                                            if (a & 3) != 0 || a < 0x4100_0000 || a >= 0x41B0_0000 {
+                                                valid = false;
+                                                break;
+                                            }
+                                            out_addrs[k] = a;
+                                        }
+                                    }
+
+                                    if !valid {
+                                        (1u32, 0u32)
+                                    } else {
+                                        let in_base = req_base + 16 + n_out * 4;
+                                        let mut primask: u32;
+                                        core::arch::asm!(
+                                            "mrs {}, PRIMASK",
+                                            "cpsid i",
+                                            out(reg) primask,
+                                            options(nomem, nostack)
+                                        );
+
+                                        // Gate DSP `chan` cleanly at PC=0 with `0x0A02_FF71` (`f7 r7, r1`,
+                                        // the hardware slot-scheduler gate) while copying `prg_base[1..total_u32]`
+                                        // so 0 segment instructions execute during the ~4 ms PRG RAM load,
+                                        // without touching `0x4110_0004` (which resets DSP/ENV clocks).
+                                        mmio::reg_write(0x4110_0004, 0x2700_7FFF);
+                                        mmio::reg_write(hw.ctl_run, 0x3000_0000);
+                                        dsb();
+                                        let total_u32 = MAX_SEG_HALFWORDS / 2;
+                                        let n_hw = (prog_words as usize).min(MAX_SEG_HALFWORDS);
+                                        let n_u32 = (n_hw + 1) / 2;
+                                        let mut word0: u32 = 0x0001_0001;
+                                        if prog_words > 0 {
+                                            crate::audio_poc::init_dsp_chan_maps(chan);
+                                            mmio::reg_write(hw.prg_base, 0x0A02_FF71);
+                                            dsb();
+                                            // Wait 1 full tick so any in-flight frame finishes and
+                                            // the next frame hits `0x0A02_FF71` at PC=0.
+                                            let t_g = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                            let mut gspin = 0u32;
+                                            while (mmio::reg_read(SAMPLE_CNT) & MASK) == t_g {
+                                                gspin += 1;
+                                                if gspin > 500_000 {
+                                                    break;
+                                                }
+                                                core::hint::spin_loop();
+                                            }
+                                            let src = core::slice::from_raw_parts(
+                                                (stg + DSP_STAGE_PRG_OFF) as *const u8,
+                                                n_hw * 2,
+                                            );
+                                            let hi0 = ((src[0] as u32) << 8) | (src[1] as u32);
+                                            let lo0 = if n_hw > 1 {
+                                                ((src[2] as u32) << 8) | (src[3] as u32)
+                                            } else {
+                                                0x0001
+                                            };
+                                            word0 = (hi0 << 16) | lo0;
+                                            for i in 1..n_u32 {
+                                                let b0 = i * 4;
+                                                let hi = ((src[b0] as u32) << 8)
+                                                    | (src[b0 + 1] as u32);
+                                                let lo = if i * 2 + 1 < n_hw {
+                                                    ((src[b0 + 2] as u32) << 8)
+                                                        | (src[b0 + 3] as u32)
+                                                } else {
+                                                    0x0001
+                                                };
+                                                mmio::reg_write(
+                                                    hw.prg_base + i * 4,
+                                                    (hi << 16) | lo,
+                                                );
+                                            }
+                                            for i in n_u32..total_u32 {
+                                                let w = if i == n_u32 {
+                                                    0x0A02_FF70
+                                                } else {
+                                                    0x0001_0001
+                                                };
+                                                mmio::reg_write(hw.prg_base + i * 4, w);
+                                            }
+                                            dsb();
+                                        }
+
+                                        // Preload sample 0 inputs into `DPC_IEEE[0..n_in]`.
+                                        for k in 0..n_in {
+                                            let v = mmio::reg_read(in_base + k * 4);
+                                            mmio::reg_write(hw.dpc_ieee + k * 4, v);
+                                        }
+                                        dsb();
+
+                                        // Align to a fresh EVEN 44.1 kHz tick edge.
+                                        let mut timed_out = false;
+                                        let t_pre = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                        let mut spin = 0u32;
+                                        loop {
+                                            let cur = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                            if cur != t_pre && (cur & 1) == 0 {
+                                                break;
+                                            }
+                                            spin += 1;
+                                            if spin > 1_000_000 {
+                                                timed_out = true;
+                                                break;
+                                            }
+                                            core::hint::spin_loop();
+                                        }
+
+                                        // Wait ~3 us (~550 ticks) so `t_pre` has already gated off
+                                        // at `0x0A02_FF71`, then arm PC=0 with 1 single u32 write!
+                                        if !timed_out && prog_words > 0 {
+                                            let us_q = mmio::reg_read(
+                                                mc1r1_shared::memmap::DSP_MICROS_CNT,
+                                            );
+                                            while mmio::reg_read(
+                                                mc1r1_shared::memmap::DSP_MICROS_CNT,
+                                            )
+                                            .wrapping_sub(us_q)
+                                                < 550
+                                            {
+                                                core::hint::spin_loop();
+                                            }
+                                            mmio::reg_write(hw.prg_base, word0);
+                                            dsb();
+                                        }
+
+                                        let mut done_samples = 0usize;
+                                        if !timed_out {
+                                            let mut cur_tick = mmio::reg_read(SAMPLE_CNT) & MASK;
+
+                                            for t in 0..samples {
+                                                // Wait for next 44.1 kHz frame start (sample `t` begins).
+                                                let mut w = 0u32;
+                                                let mut next_tick = cur_tick;
+                                                while next_tick == cur_tick {
+                                                    next_tick = mmio::reg_read(SAMPLE_CNT) & MASK;
+                                                    w += 1;
+                                                    if w > 500_000 {
+                                                        timed_out = true;
+                                                        break;
+                                                    }
+                                                    core::hint::spin_loop();
+                                                }
+                                                if timed_out {
+                                                    break;
+                                                }
+                                                cur_tick = next_tick;
+
+                                                // Wait ~10 us (~1840 ticks @ 184.4 MHz) so DSP finishes
+                                                // sample `t` cleanly with >12 us margin before `t+1`.
+                                                let us0 = mmio::reg_read(
+                                                    mc1r1_shared::memmap::DSP_MICROS_CNT,
+                                                );
+                                                while mmio::reg_read(
+                                                    mc1r1_shared::memmap::DSP_MICROS_CNT,
+                                                )
+                                                .wrapping_sub(us0)
+                                                    < 1840
+                                                {
+                                                    if (mmio::reg_read(SAMPLE_CNT) & MASK)
+                                                        != cur_tick
+                                                    {
+                                                        break;
+                                                    }
+                                                    core::hint::spin_loop();
+                                                }
+
+                                                for k in 0..n_out {
+                                                    let v = mmio::reg_read(out_addrs[k]);
+                                                    mmio::reg_write(
+                                                        out_base + (t * n_out + k) * 4,
+                                                        v,
+                                                    );
+                                                }
+
+                                                if t + 1 < samples {
+                                                    let next_in = in_base + (t + 1) * n_in * 4;
+                                                    for k in 0..n_in {
+                                                        let v = mmio::reg_read(next_in + k * 4);
+                                                        mmio::reg_write(hw.dpc_ieee + k * 4, v);
+                                                    }
+                                                }
+                                                done_samples = t + 1;
+                                            }
+
+                                            // Disarm segment immediately after last captured sample.
+                                            mmio::reg_write(hw.prg_base, 0x0A02_FF71);
+                                            dsb();
+                                        }
+
+                                        if (primask & 1) == 0 {
+                                            core::arch::asm!(
+                                                "cpsie i",
+                                                options(nomem, nostack)
+                                            );
+                                        }
+                                        dsb();
+                                        let code = if timed_out {
+                                            3
+                                        } else if ok {
+                                            0
+                                        } else {
+                                            2
+                                        };
+                                        (code, done_samples as u32)
+                                    }
+                                } else {
+                                    (1, 0)
+                                };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: captured,
+                            })
+                        }
                         C0Cmd::SetTestTone {
                             enable,
                             freq_hz,

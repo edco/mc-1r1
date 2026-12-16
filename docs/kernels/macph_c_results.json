@@ -3,5 +3,5 @@
  "done": 60,
  "crash": 0,
  "prediction_hits": 47,
- "journal": "/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/probe_journal.jsonl"
+ "journal": "docs/kernels/probe_journal.jsonl"
 }

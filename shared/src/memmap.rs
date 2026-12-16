@@ -109,7 +109,8 @@ pub const BMC_DSP_BASE: usize = 0x4006_0000;
 /// Hardware IEEE 802.3 CRC-32 Peripheral.
 pub const CRC32_BASE: usize = 0x4010_5000;
 
-/// Hardware Microsecond Counter (unmapped in stock Ghidra, verified on HW).
+/// Hardware high-rate free-running counter (~184.4 MHz, ~184.4 ticks/us, live-verified on HW;
+/// name `DSP_MICROS_CNT` is historical).
 pub const DSP_MICROS_CNT: usize = 0x4010_B000;
 
 /// KernelCtl Inter-Core Control & SWI Window (0x4110_0000..0x4110_0FFF).

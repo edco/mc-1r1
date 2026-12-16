@@ -170,8 +170,8 @@ pass to a **fresh** worker agent:
 Execute iteration <K> of the MC-101 kernel-reimplementation loop.
 
 REPOS & ANCHORS (verify clean on start):
-- mc-1r1:                /home/ecoffey/dev/reverse-engineering/mc101/mc-1r1  (HEAD <sha>)
-- roland-plugout-reveng: /home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng (HEAD <sha>)
+- mc-1r1:                <workspace>/mc-1r1  (HEAD <sha>)
+- roland-plugout-reveng: <workspace>/roland-plugout-reveng (HEAD <sha>)
 
 READ FIRST (in order):
 1. mc-1r1/docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md

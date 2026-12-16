@@ -56,6 +56,161 @@ pub const MAX_REG_READ: usize = 32;
 /// Longest generated postamble: 2 NOP + 8 ld + 2 NOP + 8 st = 4 + 6·8.
 pub const POSTAMBLE_MAX: usize = 52;
 
+/// Number of BMC DSP cores addressable by the multi-DSP segment harness (`DSP0..DSP5` + `DSP6/DSPM`).
+pub const NUM_DSP_CORES: usize = 7;
+/// Maximum segment length in 16-bit halfwords (`0x8000` = 32,768 halfwords = 64 KiB,
+/// matching the full `0x10000`-byte PRG RAM of every DSP including Segment 3's 19,523 halfwords).
+pub const MAX_SEG_HALFWORDS: usize = 0x8000;
+/// Maximum segment length in bytes (`65,536` B).
+pub const MAX_SEG_BYTES: usize = MAX_SEG_HALFWORDS * 2;
+/// Offset within `IPC_STAGING_BASE` (`0x60F1_0000`) where `dspload` stages full-size
+/// segment microcode (`0x60F2_0000..0x60F2_FFFF`), kept disjoint from legacy `dspprobe`.
+pub const DSP_STAGE_PRG_OFF: usize = 0x1_0000;
+/// Offset within `IPC_STAGING_BASE` for `dspcapture` request header + `out_addrs` + `in_data`
+/// (`0x60F3_0000..0x60F3_FFFF`, 64 KiB).
+pub const DSP_STAGE_CAP_REQ_OFF: usize = 0x2_0000;
+/// Offset within `IPC_STAGING_BASE` for `dspcapture` captured output words
+/// (`0x60F4_0000..0x60F4_FFFF`, 64 KiB = up to 16,384 `u32` RAW words).
+pub const DSP_STAGE_CAP_OUT_OFF: usize = 0x3_0000;
+/// Bounds for `dspcapture` request payloads.
+pub const DSP_CAP_MAX_SAMPLES: usize = 1024;
+pub const DSP_CAP_MAX_IN: usize = 8;
+pub const DSP_CAP_MAX_OUT: usize = 16;
+pub const DSP_CAP_MAX_REQ_BYTES: usize = 0x1_0000;
+pub const DSP_CAP_MAX_OUT_WORDS: usize = 0x4000;
+
+/// Verified hardware MMIO map for one BMC DSP core (`DSP0..DSP5` or `DSP6/DSPM`).
+/// Derived from `roland-plugout-reveng/docs/vol2_dsp_core_isa/memory_banks_dma.md` §§1–2.2
+/// and `mc-1r1/docs/AUDIO_AND_DSP.md` §3.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DspHwMap {
+    pub chan: u8,
+    /// Per-DSP control block base (`+0x20..+0x3C`, `+0x100..+0x140`, `+0x200..+0x240`, `+0x310`).
+    pub ctl_base: usize,
+    /// Run/halt control register (`ctl_base + 0x310`: `0x2000_0000` = halt, `0x3000_0000` = run).
+    pub ctl_run: usize,
+    /// Program RAM base (`0x10000` bytes = 32,768 halfwords, packed big-endian `(w0 << 16) | w1`).
+    pub prg_base: usize,
+    /// Bank-0 data RAM (`DTn0`) IEEE-754 mirror (`0x800` words).
+    pub dt0_ieee: usize,
+    /// Bank-0 data RAM (`DTn0`) RAW mirror (`dt0_ieee + 0x4000`, `0x800` words).
+    pub dt0_raw: usize,
+    /// Bank-1 data RAM (`DTn1`) IEEE-754 mirror (`0x800` words).
+    pub dt1_ieee: usize,
+    /// Bank-1 data RAM (`DTn1`) RAW mirror (`dt1_ieee + 0x4000`, `0x800` words).
+    pub dt1_raw: usize,
+    /// Bank-5 parameter RAM (`DPCn`) IEEE-754 mirror (`0x400` words).
+    pub dpc_ieee: usize,
+    /// Bank-5 parameter RAM (`DPCn`) RAW mirror (`dpc_ieee + 0x2000`, `0x400` words).
+    pub dpc_raw: usize,
+    /// Initial word written to `ctl_base + 0x20` and `+0x30` (`0x8400_0005` for DSP0..5, `0x0400_0005` for DSP6/DSPM).
+    pub ctl20_word0: u32,
+}
+
+pub const DSP_HW_MAPS: [DspHwMap; NUM_DSP_CORES] = [
+    DspHwMap {
+        chan: 0,
+        ctl_base: 0x4110_4000,
+        ctl_run: 0x4110_4310,
+        prg_base: 0x4146_0000,
+        dt0_ieee: 0x4140_0000,
+        dt0_raw: 0x4140_4000,
+        dt1_ieee: 0x4141_0000,
+        dt1_raw: 0x4141_4000,
+        dpc_ieee: 0x4111_4000,
+        dpc_raw: 0x4111_6000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 1,
+        ctl_base: 0x4110_5000,
+        ctl_run: 0x4110_5310,
+        prg_base: 0x4156_0000,
+        dt0_ieee: 0x4150_0000,
+        dt0_raw: 0x4150_4000,
+        dt1_ieee: 0x4151_0000,
+        dt1_raw: 0x4151_4000,
+        dpc_ieee: 0x4111_8000,
+        dpc_raw: 0x4111_A000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 2,
+        ctl_base: 0x4110_6000,
+        ctl_run: 0x4110_6310,
+        prg_base: 0x4166_0000,
+        dt0_ieee: 0x4160_0000,
+        dt0_raw: 0x4160_4000,
+        dt1_ieee: 0x4161_0000,
+        dt1_raw: 0x4161_4000,
+        dpc_ieee: 0x4111_C000,
+        dpc_raw: 0x4111_E000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 3,
+        ctl_base: 0x4110_7000,
+        ctl_run: 0x4110_7310,
+        prg_base: 0x4176_0000,
+        dt0_ieee: 0x4170_0000,
+        dt0_raw: 0x4170_4000,
+        dt1_ieee: 0x4171_0000,
+        dt1_raw: 0x4171_4000,
+        dpc_ieee: 0x4112_0000,
+        dpc_raw: 0x4112_2000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 4,
+        ctl_base: 0x4110_8000,
+        ctl_run: 0x4110_8310,
+        prg_base: 0x4186_0000,
+        dt0_ieee: 0x4180_0000,
+        dt0_raw: 0x4180_4000,
+        dt1_ieee: 0x4181_0000,
+        dt1_raw: 0x4181_4000,
+        dpc_ieee: 0x4112_4000,
+        dpc_raw: 0x4112_6000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 5,
+        ctl_base: 0x4110_9000,
+        ctl_run: 0x4110_9310,
+        prg_base: 0x4196_0000,
+        dt0_ieee: 0x4190_0000,
+        dt0_raw: 0x4190_4000,
+        dt1_ieee: 0x4191_0000,
+        dt1_raw: 0x4191_4000,
+        dpc_ieee: 0x4112_8000,
+        dpc_raw: 0x4112_A000,
+        ctl20_word0: 0x8400_0005,
+    },
+    DspHwMap {
+        chan: 6,
+        ctl_base: 0x4110_2000,
+        ctl_run: 0x4110_2310,
+        prg_base: 0x4126_0000,
+        dt0_ieee: 0x4120_0000,
+        dt0_raw: 0x4120_4000,
+        dt1_ieee: 0x4121_0000,
+        dt1_raw: 0x4121_4000,
+        dpc_ieee: 0x4111_0000,
+        dpc_raw: 0x4111_2000,
+        ctl20_word0: 0x0400_0005,
+    },
+];
+
+/// Look up the verified hardware MMIO map for DSP `chan` (`0..=6`).
+#[inline]
+pub const fn dsp_hw_map(chan: u8) -> Option<&'static DspHwMap> {
+    if (chan as usize) < NUM_DSP_CORES {
+        Some(&DSP_HW_MAPS[chan as usize])
+    } else {
+        None
+    }
+}
+
 /// The historic register-mode postamble, bit-identical to the pre-G9.5
 /// `core1` constant: 2 NOPs, then `st r0..r7 → [0x0010..0x0017]`.
 pub const LEGACY_POSTAMBLE: [u16; 26] = [
@@ -310,5 +465,23 @@ mod tests {
         let p = read_plan(0xC1F4, 8);
         assert_eq!(mirror_index(&p, 0), 0x10);
         assert_eq!(mirror_index(&p, 7), 0x17);
+    }
+
+    #[test]
+    fn dsp_hw_maps_cover_all_seven_cores_and_segment3_capacity() {
+        assert!(dsp_hw_map(7).is_none());
+        assert!(MAX_SEG_HALFWORDS >= 19_523); // Segment 3 on DSP6
+        for ch in 0..7u8 {
+            let m = dsp_hw_map(ch).expect("valid DSP chan");
+            assert_eq!(m.chan, ch);
+            assert_eq!(m.ctl_run, m.ctl_base + 0x310);
+            assert_eq!(m.dt0_raw, m.dt0_ieee + 0x4000);
+            assert_eq!(m.dt1_raw, m.dt1_ieee + 0x4000);
+            assert_eq!(m.dpc_raw, m.dpc_ieee + 0x2000);
+        }
+        assert_eq!(dsp_hw_map(4).unwrap().prg_base, 0x4186_0000);
+        assert_eq!(dsp_hw_map(5).unwrap().prg_base, 0x4196_0000);
+        assert_eq!(dsp_hw_map(6).unwrap().prg_base, 0x4126_0000);
+        assert_eq!(dsp_hw_map(6).unwrap().ctl_base, 0x4110_2000);
     }
 }

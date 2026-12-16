@@ -96,6 +96,30 @@ pub enum Cmd<'a> {
         read_words: u8,
         hex_words: &'a str,
     },
+    /// `dspload <dsp 0..6> <byte_len> <crc32_hex> [zero|stage]` — stream full-size DSP microcode
+    /// (up to 65,536 bytes = 32,768 halfwords, big-endian halfwords) into SDRAM staging (and PRG RAM unless `stage`).
+    DspLoad {
+        chan: u8,
+        len: u32,
+        crc: u32,
+        zero_dt: bool,
+        stage_only: bool,
+    },
+    /// `dsprun <dsp 0..6> <samples 0..65535> [keep]` — step DSP `chan` for exact `samples`
+    /// 44.1 kHz ticks (halted afterwards unless `keep` is specified).
+    DspRun {
+        chan: u8,
+        samples: u16,
+        leave_running: bool,
+    },
+    /// `dspcapture <dsp 0..6> <prog_words> <req_byte_len> <crc32_hex>` — stream a real-time
+    /// 44.1 kHz multi-sample capture request and read back `samples x n_out` RAW words.
+    DspCapture {
+        chan: u8,
+        prog_words: u16,
+        req_len: u32,
+        crc: u32,
+    },
     /// Unrecognized line.
     Unknown,
 }
@@ -189,6 +213,90 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 read_off,
                 read_words,
                 hex_words: rest,
+            }
+        }
+        Some("dspload") => {
+            let (Some(ch_s), Some(len_s), Some(crc_s)) = (it.next(), it.next(), it.next()) else {
+                return Cmd::Unknown;
+            };
+            let (Ok(chan), Ok(len), Ok(crc)) = (
+                ch_s.parse::<u8>(),
+                len_s.parse::<u32>(),
+                u32::from_str_radix(crc_s, 16),
+            ) else {
+                return Cmd::Unknown;
+            };
+            let (zero_dt, stage_only) = match it.next() {
+                None => (false, false),
+                Some("zero") => (true, false),
+                Some("stage") => (false, true),
+                Some(_) => return Cmd::Unknown,
+            };
+            if it.next().is_some()
+                || chan >= crate::dspprobe::NUM_DSP_CORES as u8
+                || len == 0
+                || (len & 1) != 0
+                || (len as usize) > crate::dspprobe::MAX_SEG_BYTES
+            {
+                return Cmd::Unknown;
+            }
+            Cmd::DspLoad {
+                chan,
+                len,
+                crc,
+                zero_dt,
+                stage_only,
+            }
+        }
+        Some("dsprun") => {
+            let (Some(ch_s), Some(samp_s)) = (it.next(), it.next()) else {
+                return Cmd::Unknown;
+            };
+            let (Ok(chan), Ok(samples)) = (ch_s.parse::<u8>(), samp_s.parse::<u16>()) else {
+                return Cmd::Unknown;
+            };
+            let leave_running = match it.next() {
+                None => false,
+                Some("keep") => true,
+                Some(_) => return Cmd::Unknown,
+            };
+            if it.next().is_some() || chan >= crate::dspprobe::NUM_DSP_CORES as u8 {
+                return Cmd::Unknown;
+            }
+            Cmd::DspRun {
+                chan,
+                samples,
+                leave_running,
+            }
+        }
+        Some("dspcapture") => {
+            let (Some(ch_s), Some(pw_s), Some(len_s), Some(crc_s)) =
+                (it.next(), it.next(), it.next(), it.next())
+            else {
+                return Cmd::Unknown;
+            };
+            let (Ok(chan), Ok(prog_words), Ok(req_len), Ok(crc)) = (
+                ch_s.parse::<u8>(),
+                pw_s.parse::<u16>(),
+                len_s.parse::<u32>(),
+                u32::from_str_radix(crc_s, 16),
+            ) else {
+                return Cmd::Unknown;
+            };
+            if it.next().is_some()
+                || chan >= crate::dspprobe::NUM_DSP_CORES as u8
+                || (prog_words as usize) > crate::dspprobe::MAX_SEG_HALFWORDS
+                || req_len < 16
+                || (req_len & 3) != 0
+                || (req_len as usize) > crate::dspprobe::DSP_CAP_MAX_REQ_BYTES
+            {
+                return Cmd::Unknown;
+            }
+            Cmd::DspCapture {
+                chan,
+                prog_words,
+                req_len,
+                crc,
             }
         }
         Some("ping") => match it.next() {
@@ -515,6 +623,45 @@ mod tests {
         assert_eq!(parse_line("dspprobe 10 33 0001"), Cmd::Unknown);
         assert_eq!(parse_line("dspprobe zz 8 0001"), Cmd::Unknown);
         assert_eq!(parse_line("dspprobe 10000 8 0001"), Cmd::Unknown); // u16 range
+    }
+
+    #[test]
+    fn parse_dspload_and_dsprun() {
+        assert_eq!(
+            parse_line("dspload 6 39046 1234ABCD"),
+            Cmd::DspLoad { chan: 6, len: 39046, crc: 0x1234_ABCD, zero_dt: false, stage_only: false }
+        );
+        assert_eq!(
+            parse_line("dspload 5 2632 deadbeef zero"),
+            Cmd::DspLoad { chan: 5, len: 2632, crc: 0xDEAD_BEEF, zero_dt: true, stage_only: false }
+        );
+        assert_eq!(
+            parse_line("dspload 4 576 01020304 stage"),
+            Cmd::DspLoad { chan: 4, len: 576, crc: 0x0102_0304, zero_dt: false, stage_only: true }
+        );
+        assert_eq!(parse_line("dspload 7 4 00000000"), Cmd::Unknown); // chan > 6
+        assert_eq!(parse_line("dspload 0 0 00000000"), Cmd::Unknown); // zero len
+        assert_eq!(parse_line("dspload 0 3 00000000"), Cmd::Unknown); // odd byte len
+        assert_eq!(parse_line("dspload 0 65538 00000000"), Cmd::Unknown); // > 64 KiB
+
+        assert_eq!(
+            parse_line("dsprun 5 1"),
+            Cmd::DspRun { chan: 5, samples: 1, leave_running: false }
+        );
+        assert_eq!(
+            parse_line("dsprun 6 64 keep"),
+            Cmd::DspRun { chan: 6, samples: 64, leave_running: true }
+        );
+        assert_eq!(parse_line("dsprun 7 1"), Cmd::Unknown);
+        assert_eq!(parse_line("dsprun 4 1 bad"), Cmd::Unknown);
+
+        assert_eq!(
+            parse_line("dspcapture 4 288 152 CAFEBABE"),
+            Cmd::DspCapture { chan: 4, prog_words: 288, req_len: 152, crc: 0xCAFE_BABE }
+        );
+        assert_eq!(parse_line("dspcapture 7 288 152 CAFEBABE"), Cmd::Unknown);
+        assert_eq!(parse_line("dspcapture 4 288 12 CAFEBABE"), Cmd::Unknown); // < 16 B header
+        assert_eq!(parse_line("dspcapture 4 288 18 CAFEBABE"), Cmd::Unknown); // non-4B aligned
     }
 
     #[test]

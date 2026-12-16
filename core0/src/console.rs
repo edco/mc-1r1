@@ -860,6 +860,222 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::DspLoad {
+            chan,
+            len,
+            crc,
+            zero_dt,
+            stage_only,
+        } => {
+            use mc1r1_shared::dspprobe::DSP_STAGE_PRG_OFF;
+            use mc1r1_shared::ipc_msg::{C0Cmd, IPC_STAGING_BASE};
+            reply(tx, "DATA 0\r\n").await;
+
+            let dst_base = (IPC_STAGING_BASE as usize) + DSP_STAGE_PRG_OFF;
+            let buf = unsafe { core::slice::from_raw_parts_mut(dst_base as *mut u8, len as usize) };
+            let mut crc_acc = Crc32::new();
+            let mut written: u32 = 0;
+            let mut ok = true;
+            let mut stream = PktStream::new(rx);
+
+            'stream: loop {
+                crate::time::wd_pet();
+                let mut hdr = [0u8; FRAME_HDR];
+                if !stream.read_exact(&mut hdr).await {
+                    ok = false;
+                    break 'stream;
+                }
+                match proto::frame_decode(hdr, len) {
+                    Frame::End => break 'stream,
+                    Frame::Bad => {
+                        ok = false;
+                        break 'stream;
+                    }
+                    Frame::Data { offset, len: flen } => {
+                        if offset != written || written.saturating_add(flen) > len {
+                            let mut s = Sink::new();
+                            let _ = write!(s, "DATA {written}\r\n");
+                            wtx(tx, s.bytes()).await;
+                            if !stream.skip(flen).await {
+                                ok = false;
+                                break 'stream;
+                            }
+                            continue;
+                        }
+                        let start = written as usize;
+                        let end = start + flen as usize;
+                        if !stream.read_exact(&mut buf[start..end]).await {
+                            ok = false;
+                            break 'stream;
+                        }
+                        crc_acc.update(&buf[start..end]);
+                        written += flen;
+                    }
+                }
+            }
+
+            let mut s = Sink::new();
+            if !ok || written != len || crc_acc.finish() != crc {
+                let _ = write!(
+                    s,
+                    "ERR dspload transfer got={written}/{len} crc={:08X}\r\n",
+                    crc_acc.finish()
+                );
+            } else {
+                mc1r1_shared::ipc::dsb();
+                let prog_words = (len / 2) as u16;
+                if stage_only {
+                    let _ = write!(s, "OK dspload dsp={chan} hw={prog_words} st=0\r\n");
+                } else {
+                    let cmd = C0Cmd::DspLoad {
+                        chan,
+                        prog_words,
+                        zero_dt,
+                    };
+                    match crate::send_c1_cmd(cmd, 2000).await {
+                        Some((_seq, status, detail)) => {
+                            let _ = write!(
+                                s,
+                                "OK dspload dsp={chan} hw={detail} st={status}\r\n"
+                            );
+                        }
+                        None => {
+                            let _ = write!(s, "ERR dspload timeout\r\n");
+                        }
+                    }
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::DspRun {
+            chan,
+            samples,
+            leave_running,
+        } => {
+            use mc1r1_shared::ipc_msg::C0Cmd;
+            let timeout_ms = 500u32.saturating_add((samples as u32) / 20);
+            let cmd = C0Cmd::DspRun {
+                chan,
+                samples,
+                leave_running,
+            };
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(cmd, timeout_ms).await {
+                Some((_seq, status, detail)) => {
+                    let _ = write!(
+                        s,
+                        "OK dsprun dsp={chan} samples={detail} st={status}\r\n"
+                    );
+                }
+                None => {
+                    let _ = write!(s, "ERR dsprun timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
+        proto::Cmd::DspCapture {
+            chan,
+            prog_words,
+            req_len,
+            crc,
+        } => {
+            use mc1r1_shared::dspprobe::{
+                DSP_CAP_MAX_OUT, DSP_CAP_MAX_SAMPLES, DSP_STAGE_CAP_OUT_OFF, DSP_STAGE_CAP_REQ_OFF,
+            };
+            use mc1r1_shared::ipc_msg::{C0Cmd, IPC_STAGING_BASE};
+            reply(tx, "DATA 0\r\n").await;
+
+            let req_base = (IPC_STAGING_BASE as usize) + DSP_STAGE_CAP_REQ_OFF;
+            let buf =
+                unsafe { core::slice::from_raw_parts_mut(req_base as *mut u8, req_len as usize) };
+            let mut crc_acc = Crc32::new();
+            let mut written: u32 = 0;
+            let mut ok = true;
+            let mut stream = PktStream::new(rx);
+
+            'stream: loop {
+                crate::time::wd_pet();
+                let mut hdr = [0u8; FRAME_HDR];
+                if !stream.read_exact(&mut hdr).await {
+                    ok = false;
+                    break 'stream;
+                }
+                match proto::frame_decode(hdr, req_len) {
+                    Frame::End => break 'stream,
+                    Frame::Bad => {
+                        ok = false;
+                        break 'stream;
+                    }
+                    Frame::Data { offset, len: flen } => {
+                        if offset != written || written.saturating_add(flen) > req_len {
+                            let mut s = Sink::new();
+                            let _ = write!(s, "DATA {written}\r\n");
+                            wtx(tx, s.bytes()).await;
+                            if !stream.skip(flen).await {
+                                ok = false;
+                                break 'stream;
+                            }
+                            continue;
+                        }
+                        let start = written as usize;
+                        let end = start + flen as usize;
+                        if !stream.read_exact(&mut buf[start..end]).await {
+                            ok = false;
+                            break 'stream;
+                        }
+                        crc_acc.update(&buf[start..end]);
+                        written += flen;
+                    }
+                }
+            }
+
+            if !ok || written != req_len || crc_acc.finish() != crc {
+                let mut s = Sink::new();
+                let _ = write!(
+                    s,
+                    "ERR dspcapture transfer got={written}/{req_len} crc={:08X}\r\n",
+                    crc_acc.finish()
+                );
+                wtx(tx, s.bytes()).await;
+            } else {
+                mc1r1_shared::ipc::dsb();
+                let samples = unsafe { mmio::reg_read(req_base) } as usize;
+                let n_out = unsafe { mmio::reg_read(req_base + 8) } as usize;
+                let cmd = C0Cmd::DspCapture { chan, prog_words };
+                match crate::send_c1_cmd(cmd, 3000).await {
+                    Some((_seq, status, detail)) => {
+                        if status == 0
+                            && samples <= DSP_CAP_MAX_SAMPLES
+                            && n_out <= DSP_CAP_MAX_OUT
+                        {
+                            let out_base = (IPC_STAGING_BASE as usize) + DSP_STAGE_CAP_OUT_OFF;
+                            for t in 0..samples {
+                                crate::time::wd_pet();
+                                let mut line = Sink::new();
+                                let _ = write!(line, "CAP {t}");
+                                for k in 0..n_out {
+                                    let w = unsafe {
+                                        mmio::reg_read(out_base + (t * n_out + k) * 4)
+                                    };
+                                    let _ = write!(line, " {w:08X}");
+                                }
+                                let _ = write!(line, "\r\n");
+                                wtx(tx, line.bytes()).await;
+                            }
+                        }
+                        let mut s = Sink::new();
+                        let _ = write!(
+                            s,
+                            "OK dspcapture dsp={chan} samples={detail} st={status}\r\n"
+                        );
+                        wtx(tx, s.bytes()).await;
+                    }
+                    None => {
+                        reply(tx, "ERR dspcapture timeout\r\n").await;
+                    }
+                }
+            }
+        }
         proto::Cmd::Led(led_cmd) => {
             use crate::panel::{PanelLedCmd, LED_CH};
             let pcmd = match led_cmd {

@@ -1,0 +1,50 @@
+# MC-1R1 Backlog
+
+Tracking future engineering, ISA reverse-engineering, and compiler/toolchain work for `mc-1r1`.
+
+---
+
+## 1. BMC DSP ISA & `isa_bridge.toml` Gaps (from 2026-12-16 Audit)
+
+### 1.1 Misclassified `policy = "lift_only"` Ops to Fix
+- [ ] **Remap `add` (`op=0, X=6`) and `sub` (`op=0, X=7`) to `op = "add_h"` (`hreg = 6, 7`):**
+  - Live DSP4 silicon probes showed `add` computes `rD + Y + h6` and `sub` computes `rD + Y + h7` (not `rD + Y` or identical copies), completing the `addh4..addh7` (`op=0, X=4..7`) family.
+  - Determine what hardware registers `h6` and `h7` represent/how they are written (`hset`?), document them in `isa.json` / `AUDIO_AND_DSP.md`, and expose them in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml` with `policy = "both"` under `op = "add_h"`.
+
+### 1.2 Under-Modeled Capabilities Currently Gated as `lift_only`
+- [ ] **Support memory-resident `C` cell operands on `coefreg = 1` MACs (`mac_p1wc{2,3}r`, `mac_p1p2c{1,2,3}r`):**
+  - In `isa.json`, `coefreg = 1` reads `C` directly from a data memory cell (`C * rZ`) without spending a `ld` slot or register.
+  - Extend `Op::Mac` / `MacTerm` in `roland-plugout-reveng/sdk/bmc_edsl/src/ir.rs` (and `sched_export.rs` / `emit_asm.py`) to optionally carry a `MemRef` on `C` and promote these variants from `lift_only` to `both`.
+- [ ] **Evaluate Bank-2 writes & alternate Bank-1/Bank-5 transfer modes (`stb2_8c`, `ldb1_70`/`stb1_70`, `stb5h7_db`):**
+  - Verify silicon semantics and expose in eDSL/IR if needed by delay-line-writing or Bank-1/5 kernels.
+
+### 1.3 Missing ISA Symmetries & Unverified Encodings to Probe on Silicon
+Use `mc-1r1/tools/dsp_silicon_harness.py` (`dspcapture`) on live DSP4/DSP6 hardware to test whether these gaps in `roland-plugout-reveng/asm/isa.json` are valid hardware encodings:
+- [ ] **`transfer` indexed `h4..h7` gaps:**
+  - Bank 1 indexed (`96, 100, 104, 108`): **`mode = 108`** (`ldb1idx_h7` / `stb1idx_h7`) is missing.
+  - Bank 4 indexed (`200..203`): **`mode = 201, 202`** (`h5`, `h6`) are missing.
+  - Bank 6 indexed (`232..235`): **`mode = 233, 234`** (`h5`, `h6`) are missing.
+  - Bank 5 indexed (`216..219`): **`stb5`** (`mode = 218` store counterpart to `ldb5`) is missing.
+- [ ] **`transfer` `ldreg_bN` / `streg_bN` bank gaps (`144..151`):**
+  - Banks `0, 1, 4, 5, 6` (`144, 145, 148, 149, 150`) exist; probe **Banks `2, 3, 7` (`mode = 146, 147, 151`)**.
+- [ ] **`alu_b` `inferred` shift variant:**
+  - Certify **`shrn1`** (`b11_8 = 12, mode = 3`), the missing `measured` counterpart to `frexp1` / `shl1` / `shr1`.
+- [ ] **`alu_a` `D >= 8` extended destination encodings (`op = 0, X = 1..7`):**
+  - Only `add3r` (`op=0, X=0`) and `sum8` are currently mapped for `D >= 8`; check whether `op = 0, X = 1..7` with `D >= 8` encode anything distinct.
+
+### 1.4 Uplift Quarantined & `inferred` Variants/Classes to Non-Quarantined `measured`/`exact`
+Current `roland-plugout-reveng/asm/isa.json` baseline: `178` certified non-quarantined variants (`40` `exact`, `138` `measured`), `38` quarantined (`14` `measured` + `24` `inferred`), `38` non-quarantined `inferred`, `1` `raw`; and `120` certified classes (`1` `exact`, `119` `measured`) vs `144` `inferred` classes.
+- [ ] **Clear the 38 quarantined variants (probe on live DSP4 silicon & remove `quarantine`):**
+  - `33` `/2` (`D >= 8`) `*h` MAC variants (`14` `measured` + `19` `inferred`).
+  - `5` `inferred` control/no-op/abs variants: `nop3` (`op=0, X=3` — already verified as true NOP on DSP4), `absxi`, `mac_hnoop`, `mac_noop`, `tnop`.
+- [ ] **Certify the 38 non-quarantined `inferred` variants (`inferred` -> `measured`/`exact`):**
+  - `21` `alu_b` variants (`bnoop2`, `bnoop3`, `absxf`/`absxif`/`absyf`/`absyif`, `shrn1`, and `14` immediate/complement bitwise variants such as `andi`/`ori`/`xori`/`andn1`/`orn1`/`xnor1`).
+  - `17` `mac` variants (`mac_p1b9`, `mac_p1c0`, `mac_p1w2b9`, `mac_p1w2c0`, `mac_p1w2c1`, `mac_p1p2wc0`, `mac_p1c1r`, `mac_p1c3r`, `mac_p1w2c*r`, `mac_p1wc1r`, `mac_p1p2wc*r`, `mac_p1p2wp2c*r`).
+- [ ] **Certify the 144 `inferred` instruction classes (`inferred` -> `measured`):**
+  - Run silicon slot-array/layout verification across the remaining `144` `inferred` classes (including multi-unit classes like `0x258` `MABTNR`) and promote matching rules in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml` from `lift_only`/`opaque` to `both`.
+
+---
+
+## 2. Compiler & On-Silicon Verification Roadmap
+- [x] **Move `temp/` eDSL + CP-SAT scheduler + `emit_asm.py` into `roland-plugout-reveng/sdk/bmc_edsl/`** (completed 2026-12-16).
+- [ ] **Expand bit-exact silicon verification:** Reimplement and verify additional certified stock DSP segments across DSP0..DSP6 using `mc-1r1/tools/dsp_silicon_harness.py compare`.

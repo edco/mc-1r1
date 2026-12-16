@@ -10,12 +10,13 @@ magnitude, |v| >= 512 kept; op overflow: copysign(fmod(|v|, 512))).
 
     python3 gen_golden.py OUTDIR
 """
-import sys, random
+import os, sys, random
 
-EMU = "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng/examples/from_scratch/emu"
+_RPR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "roland-plugout-reveng")
+EMU = os.path.join(_RPR, "examples/from_scratch/emu")
 sys.path.insert(0, EMU)
-sys.path.insert(0, "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng/examples/from_scratch/re")
-sys.path.insert(0, "/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng/asm")
+sys.path.insert(0, os.path.join(_RPR, "examples/from_scratch/re"))
+sys.path.insert(0, os.path.join(_RPR, "asm"))
 
 import asm, dspnum, chain, test_core
 

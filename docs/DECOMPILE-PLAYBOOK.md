@@ -27,8 +27,8 @@ DSP halfword binary via the `s1cc` → `dspsched` → `asm` pipeline, and verify
 
 ## 2. Repos, Anchors & Bootstrap
 
-- `mc-1r1`: `/home/ecoffey/dev/reverse-engineering/mc101/mc-1r1`
-- `roland-plugout-reveng`: `/home/ecoffey/dev/reverse-engineering/mc101/roland-plugout-reveng`
+- `mc-1r1`: `<workspace>/mc-1r1`
+- `roland-plugout-reveng`: `<workspace>/roland-plugout-reveng`
 
 On session start — and immediately after any context compaction — run:
 

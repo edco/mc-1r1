@@ -199,28 +199,10 @@ pub unsafe fn init_audio_and_dsp() -> bool {
         mmio::reg_write(base + 0x310, 0x2000_0000);
     }
 
-    // DSP4 bank/DMA control + PRG/IPG page maps (`DmaChCfgTblInitSvc(4)`).
-    let ctl20 = [
-        0x8400_0005u32,
-        0x0400_0000,
-        0x0400_0000,
-        0x0400_0000,
-        0x8400_0005,
-        0x0400_0000,
-        0x0400_0000,
-        0x0400_0000,
-    ];
-    for (i, &w) in ctl20.iter().enumerate() {
-        mmio::reg_write(DSP4_CTL + 0x20 + i * 4, w);
+    // Bank/DMA control + PRG/IPG page maps (`DmaChCfgTblInitSvc`) for all 7 DSPs (DSP0..5 + DSP6/DSPM).
+    for chan in 0..7u8 {
+        init_dsp_chan_maps(chan);
     }
-    for i in 0..16u32 {
-        mmio::reg_write(DSP4_CTL + 0x100 + (i as usize) * 4, (i << 12) | 0x8000_0000);
-    }
-    mmio::reg_write(DSP4_CTL + 0x140, 0x2000_0000);
-    for i in 0..12u32 {
-        mmio::reg_write(DSP4_CTL + 0x200 + (i as usize) * 4, (i << 10) | 0x8000_0000);
-    }
-    mmio::reg_write(DSP4_CTL + 0x240, 0x2000_0000);
     dsb();
 
     // 3. `Core1CfgBlkStore` (`0x6100_1D2A`): BMC SDRAM/timing block `0x4110_00C0..0xF0`.
@@ -325,4 +307,36 @@ pub unsafe fn set_voice(slot: usize, enable: bool, freq_hz: f32, gain: f32) {
 /// Update DSP4 voice 0 frequency and stereo gain live via DPC4 IEEE-float window.
 pub unsafe fn set_test_tone(enable: bool, freq_hz: f32, gain: f32) {
     set_voice(0, enable, freq_hz, gain);
+}
+
+/// Initialize bank/DMA control (`+0x20..+0x3C`) and linear PRG/IPG page maps
+/// (`+0x100..+0x140`, `+0x200..+0x240`) for any BMC DSP core (`chan` in `0..=6`).
+/// Caller should ensure the DSP is halted (`ctl_run = 0x2000_0000`) first.
+pub unsafe fn init_dsp_chan_maps(chan: u8) {
+    let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) else {
+        return;
+    };
+    let ctl = hw.ctl_base;
+    let ctl20 = [
+        hw.ctl20_word0,
+        0x0400_0000,
+        0x0400_0000,
+        0x0400_0000,
+        0x0400_0000,
+        0x0400_0000,
+        0x0400_0000,
+        0x0400_0000,
+    ];
+    for (i, &w) in ctl20.iter().enumerate() {
+        mmio::reg_write(ctl + 0x20 + i * 4, w);
+    }
+    for i in 0..16u32 {
+        mmio::reg_write(ctl + 0x100 + (i as usize) * 4, (i << 12) | 0x8000_0000);
+    }
+    mmio::reg_write(ctl + 0x140, 0x2000_0000);
+    for i in 0..12u32 {
+        mmio::reg_write(ctl + 0x200 + (i as usize) * 4, (i << 10) | 0x8000_0000);
+    }
+    mmio::reg_write(ctl + 0x240, 0x2000_0000);
+    dsb();
 }

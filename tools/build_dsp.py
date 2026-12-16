@@ -68,6 +68,19 @@ class KernelSpec:
     # |v| >= 512 band round-trips. A substring match on the `.state` name, so ("S",) covers every
     # named window scalar (S0, S7, ...) of a lift kernel.
     raw_states: tuple[str, ...] = ()
+    # Absolute window cells: named statics that live at fixed data addresses OUTSIDE the
+    # param/state/misc window laws (a vendor segment reads control cells in the bank-3/7 regions
+    # and echoes input into delay-window cells). They follow the same raw-cell law as
+    # --raw-state (scale 1, offset 0: bare bit-exact ld/st transfers), so the kernel's
+    # raw_states list must cover their name prefixes. Names must not collide with the
+    # S<k>/MI/MO window laws.
+    cells: tuple[tuple[str, int], ...] = ()
+    # s1cc --no-derive (reveng §4.6): keep every s1_param read a direct window read. The
+    # default derives knob-fitted polynomial columns (`.param dpc~N` with a fitted scale)
+    # from the sweep; a lift kernel reads the vendor's RAW window cells, where a fitted
+    # scaled copy has no address-space expression, so segment lifts disable derivation.
+    no_derive: bool = False
+    scale_one: bool = False     # s1cc --scale-one: RAW-cell kernels (scale 1, no fit chains)
 
 
 KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
@@ -178,9 +191,12 @@ def state_symbol(name: str) -> tuple[str, int]:
     s1cc writes the mangled static name, e.g. `.._16lift32_preflight2ST.5` (array `ST`,
     element 5) or `.._5smoke2S0.0` (scalar `S0`). The identifier is the last
     length-prefixed component (`<len><name>`, len == len(name)): the hash in the
-    mangling contains digits, so only the length check disambiguates."""
+    mangling contains digits, so only the length check disambiguates. The scan runs
+    forward, taking the leftmost valid split: the trailing name of a multi-digit
+    scalar (`.._7seg00593S16`) also tokenizes at a later boundary (the `16` in
+    `S16` reads as len-1 "6"), and the outer token is the static's name."""
     head, _, tail = name.partition(".")
-    for i in range(len(head) - 1, -1, -1):
+    for i in range(len(head)):
         m = _STATE_IDENT.match(head, i)
         if m and len(m.group(2)) == int(m.group(1)):
             elem = int(tail) if tail.isdigit() else 0
@@ -194,6 +210,9 @@ def lift_window_addr(sym: str, elem: int, spec: KernelSpec) -> int:
     Named state scalars `S<k>` land in the state window, `MI<j>`/`MO<j>` in the bank-1
     window (input/output cells); `elem` covers array elements of a named static."""
     inst = spec.inst if spec.inst is not None else 0
+    for name, addr in spec.cells:
+        if sym == name:
+            return addr
     if spec.misc_base is not None and (sym.startswith("MI") or sym.startswith("MO")):
         off = int(sym[2:]) + (0 if sym.startswith("MI") else 2)
         return spec.misc_base + spec.misc_stride * inst + off
@@ -302,6 +321,10 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
         lower_cmd.append("--no-fold-branches")
     if spec.raw_states:
         lower_cmd += ["--raw-state", ",".join(spec.raw_states)]
+    if spec.no_derive:
+        lower_cmd.append("--no-derive")
+    if spec.scale_one:
+        lower_cmd.append("--scale-one")
     run(lower_cmd)
 
     # 3. Map s1cc placeholders to MC-101 BMC standalone addresses
@@ -343,9 +366,15 @@ def compile_kernel(spec: KernelSpec, clang: str, llvm_link: str, tbl, bmc_asm, d
                 raw,
             )
         if state_addr:
+            # Lift window law: s1cc's state read law (lower.cpp:1449) loads `{S<k>+1}` and
+            # its store law keeps `{S<k>}` — on the standalone core a state slot is a
+            # 2-word pair (store 2*idx, load 2*idx+1). A lift window cell is one word and
+            # the vendor goldens prove each cell round-trips at its own address, so the
+            # window law absorbs the read suffix: the read lands on the write cell.
+            # (Array element suffixes are folded into state_addr at parse time.)
             line = re.sub(
                 r"\{S(\d+)(\+\d+)?\}",
-                lambda m: f"{state_addr[int(m.group(1))] + int(m.group(2)[1:] if m.group(2) else 0):04x}",
+                lambda m: f"{state_addr[int(m.group(1))]:04x}",
                 line,
             )
         else:

@@ -31,7 +31,7 @@
   "skipped": 1,
   "code": 0,
   "report": [
-   "0/1 probes built -> /home/ecoffey/dev/reverse-engineering/mc101/mc-1r1/docs/kernels/p8_lt1_solver_probes.json",
+   "0/1 probes built -> docs/kernels/p8_lt1_solver_probes.json",
    "mac_tie_neg_even_nr          SKIPPED: opcode mac_p1p2wp2c3 has no template here"
   ]
  },
