@@ -139,12 +139,157 @@ def extract_dt_cells(words: list[int]) -> list[int]:
     return sorted(cells)
 
 
-def zero_dt_cells_on_dsp(h: Mc101Harness, chan: int, cells: list[int]) -> None:
-    """Zero `r0..r7`, all 2048 Bank-0 (`DT0`) ring-buffer slots, and referenced Bank-1 (`DT1`) cells.
+def extract_delay_cells(words: list[int]) -> list[int]:
+    """Disassemble `words` and return sorted unique Bank-2 (`4000..5FFF`) delay-window refs.
 
-    Bank 0 (`DTn0`) is a hardware 2048-word circular delay line that shifts by 1 every 44.1 kHz
-    tick even while the DSP is halted; clearing all 2048 slots in a single 1024-cycle frame
-    guarantees `t = 0` always sees exact zeros regardless of inter-command tick latency.
+    Bank 2 has no ARM mirror (`cell_arm_addr` rejects it), so its power-on /
+    previous-run residue can only be cleared by running a store program on the
+    DSP itself, exactly like the Bank-0 clear in `zero_dt_cells_on_dsp`.
+    """
+    import re
+
+    sys.path.insert(0, str(RPR_ASM))
+    import disasm
+    import isa as dsp_isa
+
+    table = dsp_isa.Table.load(quarantine="off")
+    listing, _ = disasm.program(words, table, "probe")
+    cells = {int(m.group(1), 16) for m in re.finditer(r"\[(4[0-9a-f]{3})\]", listing, re.I)}
+    return sorted(cells)
+
+
+# The delay window auto-advances by one word per 44.1 kHz tick, so the clear
+# must cover every window offset the segment can ever address, not just the
+# literal `4nnn` refs it names: clearing the whole low page absorbs the shift.
+DELAY_CLEAR_CELLS = 0x200  # 4000..41FF (512 words = 256 store bundles)
+
+
+def extract_poked_slots(words: list[int]) -> list[dict[str, int]]:
+    """Program-order list of the ARM-poked immediate slots of a program image.
+
+    A vendor segment ships its live coefficients as 32-bit immediates that are
+    ZERO in ROM and that ARM patches in PRG RAM at runtime (`poked32`).
+    `disasm.ImmStream` is instrumented so every immediate read reports its byte
+    offset in the instruction's slot array; the byte maps to a program halfword
+    through the same `layout.py` rule the disassembler, `asm.py` and
+    `emit_asm.py` all share (`emit_asm.py:152` uses `1 + prefix_len + byte//2`).
+    Slots are returned in program order, which is the order a faithful port
+    declares its `poked32`s in.
+    """
+    sys.path.insert(0, str(RPR_ASM))
+    import disasm
+    import isa as dsp_isa
+    import layout as layout_rules
+
+    table = dsp_isa.Table.load(quarantine="off")
+    real_stream = disasm.ImmStream
+    reads: list[list[tuple[int, int]]] = []
+
+    class SpyStream(real_stream):
+        def __init__(self, words_, refs=()):
+            self.spy = []
+            super().__init__(words_, refs)
+            reads.append(self.spy)
+
+        def take(self, at_bit, n):
+            v = super().take(at_bit, n)
+            self.spy.append((at_bit, n, v))
+            return v
+
+    disasm.ImmStream = SpyStream
+    out: list[dict[str, int]] = []
+    try:
+        i = 0
+        while i < len(words):
+            n = words[i] & 0x1F
+            if words[i] == 0x001F or n == 0 or i + n > len(words):
+                i += 1
+                continue
+            ins = words[i:i + n]
+            cdef = table.classes.get(ins[0] >> 5)
+            prefix = layout_rules.prefix_length(cdef.layout) if cdef else n - 1
+            del reads[:]
+            disasm.disassemble_insn(table, ins)
+            for spy in reads:
+                for (at_bit, nbits, val) in spy:
+                    if val != 0 or at_bit is None:
+                        continue  # a real ROM literal, not an ARM-poked slot
+                    hw = i + 1 + prefix + (at_bit // 16)
+                    out.append({"abs_hw": hw, "width_bits": nbits})
+            i += n
+    finally:
+        disasm.ImmStream = real_stream
+    out.sort(key=lambda s: s["abs_hw"])
+    return out
+
+
+def extract_poked_relocs(spec: str) -> list[dict[str, int]]:
+    """The candidate side's poked slots, from an `emit_asm.py` `.asm.json`.
+
+    Returned in `poked_id` order = the order the kernel DECLARES its `poked32`s,
+    which is the order a faithful port mirrors the stock segment's poked slots
+    in (stock's slots appear in program order: input matrix, pre-filter
+    sections, allpass stages, tank branches, output stage). The scheduler moves
+    the immediates around, so ordering the candidate by `prg_word_offset` would
+    NOT line up with the stock side.
+    """
+    doc = json.loads(Path(spec).read_text(encoding="utf-8"))
+    relocs = doc.get("poked_relocations")
+    if not relocs:
+        raise ValueError(f"{spec}: no poked_relocations table to seed")
+    out = [
+        {"abs_hw": int(r["prg_word_offset"]), "width_bits": int(r["width_bits"]),
+         "poked_id": int(r.get("poked_id", 0)), "name": str(r.get("name", ""))}
+        for r in relocs
+    ]
+    out.sort(key=lambda s: s["poked_id"])
+    return out
+
+
+def patch_poked_slots(
+    table, words: list[int], slots: list[dict[str, int]], values: list[float]
+) -> list[int]:
+    """Write RAW values into a program image's poked immediate slots.
+
+    Offsets are program halfword indices, so the patch happens BEFORE
+    `wrap_for_standalone` prepends its preamble, and `dspload`/`dspcapture`
+    stages the patched image straight into PRG RAM (no live PRG poking).
+    """
+    if len(slots) != len(values):
+        raise ValueError(f"{len(slots)} poked slots vs {len(values)} seed values")
+    out = list(words)
+    for slot, val in zip(slots, values):
+        nwords = slot["width_bits"] // 16
+        if slot["width_bits"] not in (16, 32):
+            raise ValueError(f"poked slot width {slot['width_bits']} unsupported")
+        raw = table.raw_encode(val)
+        for q in range(nwords):  # big-endian halfwords, high word first
+            out[slot["abs_hw"] + q] = (raw >> (16 * (nwords - 1 - q))) & 0xFFFF
+    return out
+
+
+# Deterministic non-zero RAW-grid values (all exact multiples of 1/16, so they
+# encode bit-exactly in the BMC RAW format). Distinct per index: a swapped
+# lane/pair pairing in a port shows up as a coefficient mismatch, not a match.
+POKED_SEED_VALUES = (0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5)
+
+
+def zero_dt_cells_on_dsp(
+    h: Mc101Harness, chan: int, cells: list[int], delay_cells: list[int] | None = None
+) -> None:
+    """Zero `r0..r7`, all 2048 Bank-0 (`DT0`) AND all 2048 Bank-1 (`DT1`) ring-buffer slots,
+    referenced Bank-1 cells, and (when the segment uses them) the Bank-2 (`4nnn`) delay window.
+
+    Bank 0 and Bank 1 (`DTn0` / `DTn1`) are hardware 2048-word circular delay lines that shift
+    by 1 every 44.1 kHz tick even while the DSP is halted; clearing all 2048 slots of each in a
+    1024-cycle frame guarantees `t = 0` always sees exact zeros regardless of inter-command tick
+    latency. Clearing only the cells a program *names* is not enough: the per-tick shift walks
+    residue from an un-named offset into a named one, and the A and B runs of a `compare` then
+    start from different state (live evidence: the same seg-1458 `compare` command reported a
+    `0x03AC` A=0 / B=0.75 divergence on one invocation and 0 mismatches on the next).
+    The Bank-2 delay window shifts the same way, so it is cleared with
+    `st` bundles run on the DSP itself (2 writes/bank/cycle is the hardware limit); the whole
+    low page is cleared so the window shift cannot walk a run onto un-cleared residue.
     """
     hw = DSP_HW_MAPS[chan]
     prog = [
@@ -161,12 +306,19 @@ def zero_dt_cells_on_dsp(h: Mc101Harness, chan: int, cells: list[int]) -> None:
     # 1024 bundles of `st r0, [2*i]@0 | st r1, [2*i+1]@1` (2 writes/bank/cycle = hardware limit).
     for addr in range(0, 2048, 2):
         prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
+    # Same for Bank 1 (`DTn1`, ISA 2000..27FF): the whole ring, not just the named cells.
+    for addr in range(0x2000, 0x2000 + 2048, 2):
+        prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
+    if delay_cells:
+        for addr in range(0x4000, 0x4000 + DELAY_CLEAR_CELLS, 2):
+            prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
     for cell in cells:
         if (cell >> 13) == 1:
             prog += [0x0C03, 0x8FE0, cell]
     h.poke(hw.dpc_ieee + 0, 0)
     h.dspload(chan, prog, zero_dt=False)
-    h.dsprun(chan, 2)
+    # ~2,300 store bundles = ~3 x 1024-cycle frames, so run 4 frames to guarantee full coverage.
+    h.dsprun(chan, 4)
 
 
 def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: bool = True) -> list[int]:
@@ -198,6 +350,62 @@ def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: 
         pre += [0x0C03, ((8 + i) << 12) | 0x0FE0, cell]
     pre += [0x0001, 0x0001]
     return pre + body
+
+
+def neutralize_cond_gates(words: list[int]) -> tuple[list[int], list[str]]:
+    """Replace `cond 0, 15, 8`-gated store bundles with their unconditional equivalents.
+
+    Hardware law (live-verified on DSP5 chan 5 AND DSP4 chan 4, `dspcapture`): a bundle
+    whose slot op is the slot-scheduler condition `cond 0, 15, 8` (header class `0x0d`
+    with the operand word `00f8`) never becomes true for a segment running standalone on
+    one core, and the core SPINS INSIDE THAT BUNDLE: the 44.1 kHz frame never returns to
+    PC=0, so every cell of the segment reads back as zero. Bisect evidence: stock seg-1458
+    prefixes are live through instruction 145 and dead at instruction 146, which is exactly
+    `3d06 00f8 8fe0 200a cfe2 200b` = `cond 0,15,8 | st r0,[200a] | st r4,[200b]`. The
+    same bundle in isolation wedges both cores; dropping the `00f8` operand (len 6 -> 5)
+    frees the frame, and replacing the bundle with 3-halfword `st` instructions executes
+    the stores bit-exactly (probe: `200a` = RAW 0.5, `200b` = RAW 0.25).
+
+    The vendor's audio-output store is that bundle, so a vendor segment's audible output
+    can only be observed on silicon once the condition is neutralized. The ported kernel
+    stores unconditionally, so an A/B compare normalizes both images the same way. The
+    rewrite is length-1:1 per store (`2 + 2k` -> `3k` halfwords) and uses the harness's
+    own proven store encoding, so no instruction boundary is shifted in an unaccounted way.
+    """
+    out: list[int] = []
+    notes: list[str] = []
+    i = 0
+    while i < len(words):
+        n = words[i] & 0x1F
+        if (
+            n >= 4
+            and n % 2 == 0
+            and ((words[i] >> 8) & 0x0F) == 0x0D
+            and i + 1 < len(words)
+            and words[i + 1] == 0x00F8
+        ):
+            # Bundle layout is header, slot operands, then address words:
+            # `3d06 | 00f8(cond) 8fe0(st r0) cfe2(st r4) | 200a 200b`.
+            k = (n - 2) // 2
+            stores, cells = [], []
+            for j in range(k):
+                operand = words[i + 2 + j]
+                if (operand >> 12) < 8:  # not a store operand (data register 8..15)
+                    break
+                cell = words[i + 2 + k + j]
+                stores += [0x0C03, (operand & 0xF000) | 0x0FE0, cell]
+                cells.append(f"[{cell:04X}]")
+            if stores:
+                notes.append(
+                    f"hw 0x{i:04X}: `cond 0,15,8` bundle ({n} hw) -> unconditional st "
+                    + ", ".join(cells)
+                )
+                out += stores
+                i += n
+                continue
+        out.append(words[i])
+        i += 1
+    return out, notes
 
 
 def cell_arm_addr(chan: int, cell_ref: int, raw_view: bool = True) -> int:
@@ -524,9 +732,10 @@ def capture_run(
     in_stream: list[list[int]],
     dt_zero_cells: list[int] | None = None,
     bank6_seeds: dict[int, float] | None = None,
+    delay_cells: list[int] | None = None,
 ) -> list[list[int]]:
-    # 1. Zero r0..r7 + all 2048 DT0 ring-buffer slots + DT1 cells.
-    zero_dt_cells_on_dsp(h, chan, dt_zero_cells or [])
+    # 1. Zero r0..r7 + all 2048 DT0 ring-buffer slots + DT1 cells (+ the DT2 delay window).
+    zero_dt_cells_on_dsp(h, chan, dt_zero_cells or [], delay_cells)
     # 2. Seed Bank-6 ENV cells AFTER zero_dt (which may disturb ENV cur).
     if bank6_seeds:
         for cell, val in bank6_seeds.items():
@@ -579,6 +788,53 @@ def main() -> int:
         action="store_true",
         help="Auto-extract all Bank-6 (C000..CFFF) cells from prog-a and seed with deterministic non-zero floats",
     )
+    p_cmp.add_argument(
+        "--seed-poked-auto",
+        action="store_true",
+        help="Seed prog-a's ARM-poked PRG immediates and prog-b's poked_relocations with the SAME "
+             "deterministic non-zero values (both programs then run the same live coefficients)",
+    )
+    p_cmp.add_argument(
+        "--poked-value",
+        type=float,
+        default=None,
+        help="With --seed-poked-auto, use this one RAW-grid value for EVERY poked slot on both "
+             "sides (pairing-independent coefficient set); the default cycles distinct values per slot",
+    )
+    p_cmp.add_argument(
+        "--stimulus",
+        choices=("impulse", "sustained", "dc"),
+        default="impulse",
+        help="Input stimulus on the RAW grid: `impulse` (0.5/0.25 hit then silence), "
+             "`sustained` (continuous ±0.125 square every 4 samples), or `dc` (constant "
+             "0.5/0.25); long-latency feedback networks need a sustained drive to reach a "
+             "non-zero output on the SD31 RAW grid",
+    )
+    p_cmp.add_argument(
+        "--bank6-value",
+        type=float,
+        default=None,
+        help="With --seed-bank6-auto, write this one float to every referenced Bank-6 (ENV) "
+             "cell (1.0 = unity knobs, the vendor's boots-a-segment state); the default "
+             "cycles distinct values in [0.125, 0.5]",
+    )
+    p_cmp.add_argument(
+        "--no-delay-zero",
+        action="store_true",
+        help="Do not clear the Bank-2 (4nnn) delay window before each run",
+    )
+    p_cmp.add_argument(
+        "--no-neutralize-cond-gates",
+        action="store_true",
+        help="Do NOT rewrite `cond 0,15,8`-gated store bundles into unconditional stores "
+             "(default rewrites them: the condition never becomes true standalone and the "
+             "core spins in the bundle, so a vendor segment's output is unobservable)",
+    )
+    p_cmp.add_argument(
+        "--show-trace",
+        action="store_true",
+        help="Print the raw captured RAW words of every out-cell for both runs (non-vacuity evidence)",
+    )
 
     args = ap.parse_args()
     h = Mc101Harness(args.port)
@@ -629,12 +885,20 @@ def main() -> int:
                 raise SystemExit("specify --dsp 0..6")
             in_cells = parse_hex_cells(args.in_cells)
             out_cells = parse_hex_cells(args.out_cells)
-            # Deterministic impulse + decaying test stimulus on RAW grid (0.5, 0.25, -0.125, ...)
+            # Deterministic RAW-grid stimulus. `impulse` = 0.5/0.25 hit then silence (exposes
+            # impulse responses); `sustained` = a continuous ±0.125 square every 4 samples,
+            # which a long-latency feedback network (pre-delay + allpass + tank) needs to
+            # reach a non-zero steady state: a 4-sample impulse through a loop gain of 0.25
+            # decays below the SD31 RAW grid's flush-to-zero floor before it reaches the taps.
             in_stream: list[list[int]] = []
             for t in range(args.samples):
                 row = []
                 for idx in range(len(in_cells)):
-                    if t == 0:
+                    if args.stimulus == "sustained":
+                        val = 0x2200_0000 if (t // 4 + idx) % 2 == 0 else 0xA200_0000  # ±0.125
+                    elif args.stimulus == "dc":
+                        val = 0x2800_0000 if idx == 0 else 0x2400_0000  # constant 0.5 / 0.25
+                    elif t == 0:
                         val = 0x2800_0000 if idx == 0 else 0x2400_0000  # 0.5 / 0.25 RAW
                     elif t < 4:
                         val = 0x2200_0000 if (t + idx) % 2 == 0 else 0xA200_0000  # ±0.125 RAW
@@ -648,17 +912,83 @@ def main() -> int:
                 h.dsprun(chan, 0)  # ensure cold_boot_init() clocked ENV RAM before writing
                 b6_cells = extract_bank6_cells(words_a)
                 print(f"Seeding {len(b6_cells)} Bank-6 ENV cells on DSP{chan}...")
-                # Deterministic non-zero RAW-grid floats in [0.125, 0.5] (safe filter/gain range)
+                # Deterministic non-zero RAW-grid floats; 0.5 is a safe filter/gain range,
+                # 1.0 is the unity-knob state the vendor product itself boots a segment into.
                 for idx, cell in enumerate(b6_cells):
-                    bank6_seeds[cell] = 0.125 + ((idx % 7) * 0.0625)
+                    bank6_seeds[cell] = (
+                        args.bank6_value
+                        if args.bank6_value is not None
+                        else 0.125 + ((idx % 7) * 0.0625)
+                    )
+
+            # A vendor segment ships its live coefficients as PRG immediates that are ZERO in
+            # ROM (ARM pokes them at runtime), so an un-poked stock segment runs a silent,
+            # all-zero FX. Seed BOTH programs with the same non-zero values, paired by
+            # program order, so the A/B compare exercises every coefficient and is non-vacuous.
+            if args.seed_poked_auto:
+                sys.path.insert(0, str(RPR_ASM))
+                import isa as dsp_isa
+
+                table = dsp_isa.Table.load(quarantine="off")
+                slots_a = extract_poked_slots(words_a)
+                slots_b = extract_poked_relocs(args.prog_b)
+                if len(slots_a) != len(slots_b):
+                    raise SystemExit(
+                        f"poked slot count mismatch: prog-a has {len(slots_a)} "
+                        f"ROM-zero PRG immediates, prog-b has {len(slots_b)} relocations"
+                    )
+                values = (
+                    [args.poked_value] * len(slots_a)
+                    if args.poked_value is not None
+                    else [POKED_SEED_VALUES[i % len(POKED_SEED_VALUES)] for i in range(len(slots_a))]
+                )
+                table.raw_encode(values[0])  # reject a value the RAW format cannot represent
+                words_a = patch_poked_slots(table, words_a, slots_a, values)
+                words_b = patch_poked_slots(table, words_b, slots_b, values)
+                print(f"Seeding {len(slots_a)} paired poked-immediate slots "
+                      f"(prog-a ROM zeros <-> prog-b relocations):")
+                for i, (sa, sb, v) in enumerate(zip(slots_a, slots_b, values)):
+                    print(f"  #{i:2d}  A hw 0x{sa['abs_hw']:04X} <-> B hw 0x{sb['abs_hw']:04X} "
+                          f"({sb['name']:<14s}) = {v}")
+
+            # A vendor segment's audio-output store is gated by the slot-scheduler condition
+            # `cond 0, 15, 8`, which never becomes true for a segment running standalone on a
+            # single core and wedges the core inside the bundle (see neutralize_cond_gates).
+            # The ported kernel stores unconditionally, so normalize both images identically.
+            if not args.no_neutralize_cond_gates:
+                for tag in ("a", "b"):
+                    words = words_a if tag == "a" else words_b
+                    norm, notes = neutralize_cond_gates(words)
+                    for note in notes:
+                        print(f"  prog-{tag}: {note}")
+                    if tag == "a":
+                        words_a = norm
+                    else:
+                        words_b = norm
 
             dt_zero = sorted(set(extract_dt_cells(words_a)) | set(extract_dt_cells(words_b)) | set(out_cells))
+            delay_zero = [] if args.no_delay_zero else sorted(
+                set(extract_delay_cells(words_a)) | set(extract_delay_cells(words_b))
+            )
+            if delay_zero:
+                print(f"Clearing the DSP{chan} Bank-2 delay window before each run "
+                      f"({len(delay_zero)} referenced cells, e.g. 0x{delay_zero[0]:04X}..0x{delay_zero[-1]:04X})...")
             print(f"Running A ({args.prog_a}, {len(words_a)} hw) on DSP{chan}...")
-            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds)
+            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero)
             print(f"Running B ({args.prog_b}, {len(words_b)} hw) on DSP{chan}...")
-            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds)
+            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero)
+
+            if args.show_trace:
+                hdr = "  ".join(f"0x{c:04X}" for c in out_cells)
+                print(f"Trace A (stock, RAW words):  {hdr}")
+                for t, row in enumerate(trace_a):
+                    print(f"  A[{t:2d}] " + "  ".join(f"{w:08X}" for w in row))
+                print(f"Trace B (candidate, RAW words): {hdr}")
+                for t, row in enumerate(trace_b):
+                    print(f"  B[{t:2d}] " + "  ".join(f"{w:08X}" for w in row))
 
             nonzero_a = sum(1 for row in trace_a for w in row if w != 0)
+            nonzero_b = sum(1 for row in trace_b for w in row if w != 0)
             mismatches = 0
             for t in range(args.samples):
                 for c_idx, cell in enumerate(out_cells):
@@ -671,13 +1001,37 @@ def main() -> int:
                                 f"A=0x{wa:08X} ({raw_to_float(wa):.8g}) vs "
                                 f"B=0x{wb:08X} ({raw_to_float(wb):.8g})"
                             )
+            # Hard Rule 2: a 0-mismatch run proves nothing unless every probed out cell carries
+            # energy in BOTH runs. A cell that is zero on both sides is an un-exercised path
+            # (silent stimulus, dead coefficient, frame that never reaches the store), and a
+            # 0/0 agreement on it is worthless, so refuse to certify it.
+            dead = [
+                cell
+                for idx, cell in enumerate(out_cells)
+                if not any(row[idx] for row in trace_a) or not any(row[idx] for row in trace_b)
+            ]
+            if mismatches == 0 and dead:
+                print(
+                    f"VACUOUS RUN on DSP{chan}: 0 mismatches but {len(dead)}/{len(out_cells)} probed "
+                    f"out cell(s) stayed zero in both runs: "
+                    + ", ".join(f"0x{c:04X}" for c in dead)
+                    + " — seed state/params/inputs so those cells carry energy and re-run"
+                )
+                return 2
             if mismatches == 0:
+                per_cell = ", ".join(
+                    f"0x{cell:04X}:{sum(1 for row in trace_a if row[idx])}/{sum(1 for row in trace_b if row[idx])}"
+                    for idx, cell in enumerate(out_cells)
+                )
                 print(
                     f"BIT-EXACT MATCH on DSP{chan}: {args.samples} samples x "
-                    f"{len(out_cells)} output cells (0 mismatches, {nonzero_a} non-zero words)"
+                    f"{len(out_cells)} output cells (0 mismatches, non-zero frames A/B per cell: {per_cell})"
                 )
                 return 0
-            print(f"TOTAL MISMATCHES: {mismatches}")
+            print(
+                f"TOTAL MISMATCHES: {mismatches} "
+                f"(non-zero captured words: A={nonzero_a}, B={nonzero_b})"
+            )
             return 1
     finally:
         h.close()
