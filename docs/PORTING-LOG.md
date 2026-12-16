@@ -65,13 +65,16 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     NOT relaxed. The certifying non-zero evidence this session: `0x2008`
     + defused ring mirrors 64/64 + k845 outlets; outlet-0-mismatch (the cert
     criterion) holds in every run.
-  - **Status update:** seg 1458 **CERTIFIED on reproducible observables**
-    (outlets 0-mismatch 26/26 incl. pre/post-cycle; defused ring 0 mismatches
-    3/3 with stock-vs-stock floor 0; non-vacuity via `0x2008` + mirrors) on a
-    **reproducible, building toolchain** — with the standing ENV caveat that
-    `0x200A/0x200B` carry deterministic 0 on this device boot (device-state,
-    reproduces on the unmodified baseline harness; re-check outlet non-zero
-    when the rig returns to the Dec-16 energized state).
+  - **Status update:** seg 1458 **CERTIFIED (CONDITIONAL) on reproducible
+    observables** (outlets 0-mismatch 26/26 incl. pre/post-cycle; defused ring 0
+    mismatches 3/3 with stock-vs-stock floor 0; non-vacuity via `0x2008` + mirrors)
+    on a **reproducible, building toolchain** — **CONDITIONAL** because the
+    signature wet outlets `0x200A/0x200B` carry deterministic 0/0 on this device
+    boot, so their 0-mismatch is a **vacuous** match (Rule 2), not wet-path
+    evidence. The laws 14–17 output-gain fix is validated by isolated probes
+    (P2–P6) and by neutrality (port == stock); its **end-to-end non-vacuous wet
+    cert is an open sub-ticket**, re-run when the rig returns to the Dec-16
+    energized state (device-state; reproduces on the unmodified baseline harness).
 - **Capability upgrade (2026-12-17, harness oracle, Control-A/B gated): ring cells are
   now RELIABLY OBSERVABLE via `compare --defuse-ring`.**
   Mechanism (law 18, `AUDIO_AND_DSP.md`): every captured image gets a frame-tail snapshot
@@ -107,7 +110,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - Flag is **off by default**; zeroing/wrap/verdict paths for non-defused runs unchanged
     (diff is opt-in; `zero_dt_cells_on_dsp` only gains an optional mirror-cell zero-store
     list used when defusing).
-- **Status:** OPEN — Rung 0/1 pass; **Rung 2 outlets bit-exact** (`0x200A`/`0x200B`/`0x2008`:
+- **Status (reconciled 2026-12-17, Manager): CERTIFIED (CONDITIONAL).** Wet-outlet
+  leg DEFERRED, not waived (Manager audit 2026-12-17: `0x200A/0x200B` read
+  deterministic 0/0 on this rig boot = a vacuous 0-mismatch, not wet-path
+  evidence; the laws 14-17 output-gain stage is proven by isolated probes P2-P6
+  and neutral on the port, and needs one Dec-16-energized non-vacuous wet cert to
+  close the end-to-end loop). Prior snapshot: OPEN, Rung 0/1 pass; **Rung 2 outlets bit-exact** (`0x200A`/`0x200B`/`0x2008`:
   0 mismatches in 23/23 cert runs); residual blips on ring-mapped cells `0x0352/0x0360/0x036E`
   are the harness capture race (see Silicon result) — port band 5–9 vs stock-vs-stock floor
   1–4, excess unexplained (promotion ticket open). Rung 3 root causes all closed on silicon:
@@ -245,6 +253,19 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     cert criterion) holds. Outlet **non-vacuity** needs the device in the
     energized Dec-16 state → **power-cycle + re-energize** (reseed/stimulus) before
     treating outlet content as certifying evidence.
+  - **Manager verdict on the cert batch (2026-12-17): seg 1458 = CERTIFIED
+    (CONDITIONAL), not full.** Build fix approved (HEAD `cargo build` green,
+    `cargo test` 13/13, k845 Control A/B BIT-EXACT 3/3, artifacts rebuild from
+    committed source → reproducibility restored). Cert runs honest and clean
+    (0 mismatches A==B, defused ring 0, `0x2008`/`0x0352`/`0x0360` non-zero).
+    **The odd outcome:** the signature wet outlets `0x200A/0x200B` read
+    deterministic 0/0 this boot (persists past power-cycle + all sweeps; stock
+    silent too → analog-rail/device state, not the tool) → their 0-mismatch is a
+    **vacuous** match (Rule 2), so the wet path is **not** proven by this batch.
+    Laws 14–17 stand on probes P2–P6 + port==stock neutrality, not re-validated
+    end-to-end on non-zero wet output. **Wet-outlet leg = explicit open sub-ticket**
+    (close on a rig that energizes the wet path); governance added: Rule-2 vacuity
+    trap + checklist #4 signature-observable non-vacuity check.
 - **Blockers / next:**
   - **Manager decision (2026-12-16, audit):**
     - **Law 17 APPROVED** — probe P6 (W×C formula), evidence-scoped to
@@ -299,7 +320,17 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      (n=3: 9, 8, 7; outlets `0x2008/200A/200B` 0 mismatches in all 3 runs;
      blips only on ring cells `0x0352/0360/036E`, samples 44–53, same race
      signature; pinned k1458 `e843b54e…` 1233 hw).
-  3. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration).
+  3. **OPEN — wet-outlet leg (closes seg 1458 → full CERTIFIED).** The signature
+   wet outlets `0x200A/0x200B` read deterministic 0/0 on the current rig boot
+   (device/analog-rail state; stock silent too; persists past power-cycle + all
+   seed/stimulus sweeps). Their 0-mismatch is vacuous (Rule 2), so the laws
+   14–17 output-gain stage is proven by probes P2–P6 + port==stock neutrality
+   but **not** re-validated end-to-end on non-zero wet output. Close by
+   re-certifying on a rig that energizes the wet path (Dec-16 state: `0x200A`
+   −0.042..−0.098, `0x200B` +1.03..+1.38, port matching stock), then drop the
+   CONDITIONAL flag. Non-vacuity for the current cert rides on `0x2008` +
+   defused mirrors.
+4. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration).
 
 
 ---
