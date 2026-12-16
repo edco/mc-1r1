@@ -25,40 +25,54 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
-- **Status:** OPEN — Rung 0/1 pass; Rung 2 silicon `compare` is reproducible and
-  bit-exact on every energized cell, but the audio outlet (`0x200A/0x200B`) is
-  silent on **both** sides, so the non-vacuity gate returns `VACUOUS`.
+- **Status:** OPEN — Rung 0/1 pass; **Rung 2 observability RESOLVED** (outlet now
+  observable after `cond`-gate neutralization) and the run is a genuine
+  **MISMATCH** in the **output-gain stage** (`0x03B8..0x03BE` → `0x200A/0x200B`),
+  i.e. a Rung 3 **port**-fidelity item, not a tooling/observability one.
 - **Port:** `mc-1r1/dsp/k1458_fx.rs`   **fixture:** `.../examples/k1458_fx.rs`
 - **Port fidelity (Rung 0):** 123 exact + 25 measured, 0 inferred, 0 raw (quarantine off).
 - **Compile (Rung 1):** halfwords=1235 / cycles=146 (stock 1316 / 148); IR ops=581;
   raw lines=0; poked relocs=48; cargo test: green.
-- **Artifact digest (pinned):** `sha256(words)`=`b1a07a6c701a0fad…` (this run;
-  note this same source regenerated at 1235 and 1231 halfwords on different
-  `cargo test` runs — nondeterminism, expected).
+- **Artifact digest (pinned):** `sha256(words)`=`2f3525a9…` (1225 hw, Rung 2 run);
+  earlier pins `b1a07a6c…` (1235) / 1231 on other runs — CP-SAT nondeterminism,
+  expected. Silicon is the certifying evidence, not the digest.
 - **Certifying command (verbatim):**
-  `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp 5 --prog-a stock:1458 --prog-b mc-1r1/target/e2e/k1458_fx.asm.json --in-cells 2008,2009 --out-cells 2008,0352,0360,036e,0370,0373,0375,0379,03ac,03ad,03b0,03b4,03bc,03be,200a,200b --samples 32 --stimulus dc --seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5`
-- **Silicon result (Rung 2):** 0 mismatches over 32 samples × 16 cells on every
-  cell carrying energy (`0x2008`, `0x0352`, `0x0360`, `0x036E`), deterministic
-  across invocations; outlet `0x200A/0x200B` zero on both sides → verdict
-  `VACUOUS` (gate working, not a pass).
-- **Observables:** audio out_cells `200a,200b` (silent → outlet unobservable).
+  `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp 5 --prog-a stock:1458 --prog-b mc-1r1/target/e2e/k1458_fx.asm.json --in-cells 2008,2009 --out-cells 2008,0352,0360,036e,0370,0373,0375,0379,03ac,03ad,03b0,03b4,03bc,03be,200a,200b --samples 64 --stimulus dc --seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5`
+  *(Cert window must be ≥ 64 samples: the outlets stay below their floor-crossing
+  for the first ~32 frames, so `--samples 32` reads all-zero on both sides →
+  `VACUOUS`. `--bank6-value/--poked-value 0.5` required; unity 1.0 seeds silence
+  the whole FX. Outlet content is the seeded-ENV DC state, stimulus-independent.)*
+- **Silicon result (Rung 2):** outlets **observable** after `cond 0,15,8` neutralization
+  (stock `0x200A` −0.042→−0.098, `0x200B` +1.03→+1.38 over 63/64 frames,
+  bit-reproducible). **MISMATCH:** divergence starts at **frame 0** in output-stage
+  state `0x03BC` (A −0.081 vs B 4e-8) and `0x03BE` (A −0.179..+3.68 vs B +5.4e-8..+40.5,
+  11.03× hot at frame 1); outlet `0x200B` B is an exact 2:1 limit cycle (11.40/22.80).
+  Seeding symmetric (117 Bank-6 cells incl. `c2cd`, 48↔48 poked pairs) → not a
+  seeding artifact. Verdict: **MISMATCH** (Rung 3 port item).
+- **Observables:** audio out_cells `200a,200b` — **observable** with neutralization
+  on (`--no-neutralize-cond-gates` → A all-zero law-8 wedge, B live: neutralization
+  necessary + sufficient, the sole `00f8` bundle neutralizes 1:1, 1316→1316 hw).
 - **Bank-6 / poked seeding:** `--seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5` (130 param cells + 48 poked relocs).
 - **Micro-probes (Rung 3):** laws 8–13 in `AUDIO_AND_DSP.md` (cond-op wedge,
   Bank-1 determinism, shifting-cell reads, poked coefficients, non-vacuity,
   Bank-2 exoneration). No toolchain edit made.
 - **Toolchain edits:** N/A (harness changes are in the mc-1r1 capture tool,
   gated behind micro-probes; `roland-plugout-reveng` clean at `9014243`).
-- **Regression re-check:** `k845_comp` on DSP4/DSP6 via its recorded command
-  (below) **reproduces its cert** (confirmed PASS at `d5ed5b6`, 2026-12-16) →
-  the harness and toolchain are exonerated; the 1458 VACUOUS is the genuine
-  cond-gated-outlet property, not a harness regression.
+- **Regression re-check:** `k845_comp` on DSP4 via its recorded command
+  **reproduces its cert** (confirmed PASS at `d5ed5b6`, and again in the Rung 2
+  batch) → the harness and toolchain are exonerated. The 1458 outlet is a real
+  port divergence, not a harness regression.
 - **Commit(s):** `mc-1r1@22fdcc2` (harness determinism + docs +
   `tools/e2e_artifact_check.py`).
-- **Blockers / next:** The vendor outlet store is fused into a
-  `cond 0,15,8` (`00f8`) gated bundle (`3d06 00f8 8fe0 200a cfe2 200b`) that
-  wedges the core in the frame-gated `dspcapture` path (live at insn 145, dead
-  at 146). Validate `neutralize_cond_gates` makes `0x200A/0x200B` non-zero on
-  the *stock* side without altering non-outlet behavior, then re-certify.
+- **Blockers / next:** Observability is **closed** (see Observables). Rung 3 port
+  diagnosis of the **output-gain stage** divergence (`0x03B8..0x03BE`): the port's
+  tail uses poked literals `1584/0444` where stock has `0401/4501`, and produces
+  an exact 2:1 limit cycle at `0x200B`. **Approved next step:** a 1–5-instruction
+  DSP5 micro-probe pinning the vendor output-gain formula
+  (`ld [c2cd]; ld [03be]; mul; st [200a]` with ARM-seeded dyadic inputs, hex +
+  expected-vs-observed RAW), compare against the emitted tail; fix is expected in
+  the **port** (`mc-1r1/dsp/k1458_fx.rs`) + fixture, not tooling — any ISA/bridge
+  claim requires the probe. Cert window is `--samples 64`.
 
 ---
 
