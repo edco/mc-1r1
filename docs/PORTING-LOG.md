@@ -130,8 +130,31 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      unachievable at this window until the capture race is characterized.
      Promotion ticket: harness-side ring-capture phase control (oracle change —
      requires Manager sign-off), or cert on non-ring observables.
-  2. Promote `mac_p1p2` latency law (17) from measured-by-cert to probed (formal
-     probe like P1–P5).
+  2. **RESOLVED (2026-12-16, `tools/probe_l17_latency.py`, DSP5):** the law-17
+     "latency 2" claim is **RETRACTED** — the Manager's confound suspicion was
+     right and both sides of it fell: P6 shows the `mac_p1p2` result consumable
+     at distance 1 (the distance-1 store saw the fresh value; the `bic #9.0`
+     stale-marker never appears), P7b shows bank-2 window loads consumable at
+     distance 1 with the stock `+4` tap pairing (`st[4014] -> ld[4018]`; the
+     `+1` link P7 tried delivers nothing), P8 controls bank-0 at distance 1.
+     P6's real discovery: the MAC W field **multiplies** the C factor —
+     `rD <- rX*Y + W*C + Z` (measured +0.5; the isa `rX + W + rC*Z` reading
+     predicts -0.25; corroboration: stock's allpass line becomes the textbook
+     `(r0-r1)*r3 + r1`). Model fix: `isa_bridge.toml` marks the plain
+     register-coefficient `mac_p1p2*` rules `w_mul_c = true` (the imm-span
+     cN/wcN variants keep their cert-validated ISA semantics); the scheduler
+     binds the swapped flat `(W, C, Z) = (Zt, Ct, Wt)`
+     (`sched_export::enumerate_mac_candidates`); `interp.rs` evaluates the
+     lifted form; sim test `law17_mac_p1p2_w_multiplies_c_p6`; the
+     `latency_cycles = 1` rule is removed. Net effect on seg 1458:
+     mathematically neutral (the port's `mac_p1p2c3` diffuser emissions carry
+     `Wimm = 0`, where both readings coincide; the two stock `mac_p1p2` sites
+     were already emitted word-identical) — the cert band is unchanged.
+     `cargo test` 13/13. Post-fix silicon: k845 Control A/B **BIT-EXACT**
+     (209 hw, digest `607730ea…`); seg 1458 cert band **7–9**
+     (n=3: 9, 8, 7; outlets `0x2008/200A/200B` 0 mismatches in all 3 runs;
+     blips only on ring cells `0x0352/0360/036E`, samples 44–53, same race
+     signature; pinned k1458 `e843b54e…` 1233 hw).
   3. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration).
 
 
