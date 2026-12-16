@@ -125,6 +125,26 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 - **Commit(s):** reveng `10659ee`/`e796daa`/`60f3dcc`; mc-1r1 `7603d9a` (port mirror)
   + this log/law-15-retraction/law-17 commit.
 - **Blockers / next:**
+  - **Manager decision (2026-12-16, audit):**
+    - **Law 17 APPROVED** — probe P6 (W×C formula), evidence-scoped to
+      register-coefficient `mac_p1p2*`, imm variants left at cert-validated addend
+      semantics (`Wimm=0` coincidence), `latency_cycles=1` correctly retracted, sim
+      test added, `cargo test` 13/13, k845 Control A/B BIT-EXACT. Exemplary Hard
+      Rule 9 widening (model to silicon + promote to `both`).
+    - **Cert gate (ticket 1): cert on reproducible observables (Hard Rule 10).** The
+      stock-vs-stock control (identical words) shows 1–4 mismatches/run on the
+      Bank-0 ring cells `0x0352/0360/036E` (lattice jitter, direction flips) → those
+      cells are **non-observable** (ring-shift phase, laws 5/13). A 0-mismatch gate
+      on them is ill-posed, not hard. Cert = 0 mismatches on the **outlets
+      `0x200A/0x200B/0x2008` (already 0 mismatches in every run)** + non-ring
+      reproducible state, with the stock-vs-stock floor recorded per cert.
+      **Harness ring-capture-phase-control (oracle change) is REJECTED** — outlets
+      already match; the physics is understood; not worth touching the oracle.
+    - **Port-band excess (ticket 2):** with ring cells classed non-observable, the
+      3–7 excess over the stock-vs-stock floor is within that class, not port
+      evidence (the pad-to-1319 test making it worse = phase, not math). Re-measure
+      on the reproducible-observable set; only a **reproducible** cell diverging is
+      a real bug.
   1. Certification gate (0 mismatches) not met because the stock program itself
      diverges from itself (1–4/run) at 64 samples on ring cells: the gate is
      unachievable at this window until the capture race is characterized.
