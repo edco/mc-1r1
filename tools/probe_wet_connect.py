@@ -286,6 +286,70 @@ def e6(h: H.Mc101Harness, snap: dict[int, int]) -> bool:
     return aligned
 
 
+def m3(h: H.Mc101Harness, snap: dict[int, int]) -> bool:
+    """M3: staged master-B effect program — the full documented wet chain on
+    the master side: send [2000] -> ring write [4300] (base insn 324) ->
+    tapreq 3a90 (rd = 1.0 + base) -> dest 4301 -> return [2001]
+    (Vol. I §16.4 send/return 2000/2002 -> 2001/2003; §9.1 ring program).
+    Constant send 0.5 is ARM-poked (bank-1 pair mailbox; the live OS uses
+    2000..2003, so those cells are snapshotted and restored). Master task
+    bits (+0x318) are set with the KernDataXfer tail-leg semantics
+    (mask | (1<<task) | prio<<28); the connect (0x3200_0144) is poked
+    mid-run (dspload/dsprun rewrite +0x310). All master state restores in
+    finally; chan-6 parked; recovery path = console `reboot`."""
+    nop = [0x0001, 0x0001]
+    head = G.build("ld r2, [2000]\nst r2, [4300]\nst r2, [4014]")
+    base = [0x1D06, 0x4022, 0x7FE0, 0xC1FC, 0x5100, 0x0000]
+    mv = G.build("bic r3, r1, #1.0")
+    f6c = [0x282, 0xBF6C] + nop
+    dest = [0x0B03, 0x4050, 0x4301]
+    req = [0x0C02, 0x3A90] + nop
+    tail = G.build(
+        "ld r4, [4301]\nst r4, [2001]\nst r4, [60A0]\nld r5, [4302]\nst r5, [60A1]\n"
+        "ld r6, [4303]\nst r6, [60A2]\nld r7, [4014]\nst r7, [60A3]")
+    words = head + base + mv + f6c + dest + req + tail
+    image = H.wrap_for_standalone(words, [], strip_slot_gate=True)
+    print(f"M3: master effect image {H.count_image_cycles(image)} cyc")
+    mirrors = {"ret2001-mir": 0x60A0, "4302": 0x60A1, "4303": 0x60A2,
+               "4014": 0x60A3}
+    send_a = H.cell_arm_addr(6, 0x2000, raw_view=True)
+    ret_a = H.cell_arm_addr(6, 0x2001, raw_view=True)
+    mbox = {a: h.peek(a, 1)[0] for a in (send_a, ret_a)}
+    print(f"M3: mailbox snapshot send0x2000=0x{mbox[send_a]:08X} "
+          f"ret0x2001=0x{mbox[ret_a]:08X}")
+    m38 = h.peek(0x4110_2318, 1)[0]
+    H.zero_dt_cells_on_dsp(h, 6, [], list(range(0x4000, 0x406A))
+                           + list(range(0x4300, 0x4310)),
+                           sorted(mirrors.values()) + [0x2000, 0x2001])
+    h.dspload(6, image, zero_dt=False)
+    try:
+        h.poke(0x4110_2318, (m38 & 0xF0FF_FFFF) | (1 << 5) | (7 << 28))
+        print(f"M3: master +0x318 0x{m38:08X} -> task5|prio7")
+        h.dsprun(6, 64, leave_running=True)
+        h.poke(DSPM_RUN, CONNECT3)
+        h.poke(send_a, H.f32_to_u32(0.5))
+        print(f"M3: running; connect 0x{CONNECT3:08X}; send [2000] = 0.5")
+        for settle in (0.1, 0.5, 1.5):
+            time.sleep(settle)
+            row = {k: H.raw_to_float(h.peek(
+                H.cell_arm_addr(6, v, raw_view=True), 1)[0])
+                for k, v in mirrors.items()}
+            ret = H.raw_to_float(h.peek(ret_a, 1)[0])
+            print(f"  +{settle}s: ret[2001]->{ret:+.4g}  " + "  ".join(
+                f"[{k}]->{row[k]:+.4g}" for k in mirrors))
+        live = abs(ret - 0.5) < 1e-6
+    finally:
+        restore(h, snap, [DSPM_RUN])
+        h.poke(0x4110_2318, m38)
+        print(f"M3: restored master +0x318 = 0x{m38:08X}")
+        for a, v in mbox.items():
+            h.poke(a, v)
+        print("M3: mailbox cells restored")
+        h.dspload(6, [0x0A02, 0xFF70], zero_dt=False)  # park (unwedge)
+    print(f"M3: live={live} (return [2001] carries the send through the ring)")
+    return live
+
+
 def main() -> int:
     args = sys.argv[1:]
     port = "/dev/ttyACM0"
@@ -312,6 +376,8 @@ def main() -> int:
             results["E6"] = e6(h, snap)
         if which == "M2":
             results["M2"] = m2(h, snap)
+        if which == "M3":
+            results["M3"] = m3(h, snap)
         if which in ("M1", "all"):
             results["M1"] = m1(h, snap)
         any_live = any(results.values())
