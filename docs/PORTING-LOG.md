@@ -593,3 +593,39 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   stays CLOSED-out-of-rig (law 19, now 11 energize runs); k845 control
   A/B re-run BIT-EXACT same session. All runs: exact register
   snapshot/restore + chan-6 park, no master damage (post-reads match).
+
+## seg 1458 Phase-2 energize — `tools/probe_wet_m5_energize.py` + wet A/B (2026-12-17, gated)
+- **Gate 1 (rehearsal):** snapshot 7×(+0x310/+0x318) + sys 0x04/0x30/0x40/0x44/
+  0x48/0x50/0x54/0x58; poke-restore cycle + park chan-6, **static set (+0x310)
+  CLEAN** every pass; engine-owned dynamics (+0x318 masks, sys mirrors, tick
+  counters) drift by design (M4 law) - classified informational. Recovery =
+  console `reboot` (P11); never needed.
+- **M5 energize (chan 6, mode-2 connect `0x32000144`, 24 native tapreq pairs,
+  base `tapreq_h4` at word 324, id807 encodings, native cells 400a/400b ->
+  results 400c..4011): NOT achieved, stable x3.** P9 tap map static (0 at all
+  offsets), results 400d..4011 = 0 (ring not shifting), DT2 float reads
+  (`sys 0x40/0x44` kick -> `0x4115_8000`) = 0.0 at 8 scanned words.
+  `400c = 0.5` intermittently = law-9 store-forward (phase, not ring).
+  Verdict: the master slot-program route does not enter the streamer state;
+  energizer remains engine-internal (law 19).
+- **Rig state moved DURING the campaign (the streamer came alive by itself):**
+  engine task mask observed 0x4F -> 0x80 -> 0x2B -> **0x04** (slot/task 2 on,
+  Vol III task2=DCO1) - law 19's "vendor delay-memory streamer state" became
+  live on the running rig. The wet A/B below is the first NON-VACUOUS wet
+  capture on this rig (seeded state + streamer): stock wet outlets run
+  -2.2 -> -5.2 (feedback building).
+- **Gate 3 (control):** k845 A/B **BIT-EXACT** after every mutation
+  (16x2 cells, 3/3 non-zero frames per cell).
+- **Gate 4 (two-sided wet A/B) - FIRED, masked bug:** recorded cert command
+  (64 samples, dc, seed bank6+poked 0.5), x3 reproducible
+  `TOTAL MISMATCHES 150/156/155`. Dry cells `0x2008,0352,0360,036e`:
+  **0 mismatches (bit-exact)**; divergence is WET-ONLY (`200A/200B`).
+  **First divergent: sample 1, cell 0x200A**:
+  `A=0xC238E49C (-2.2222383) vs B=0x00000000 (0)` (runs 2/3 first frames:
+  A=-2.236/B=0, A=-2.281/B=0). Stock wet ramps (A: -2.2,-3.3,-3.7,-3.9,-4.0
+  at 200A; -2.8,-4.1,-4.7,-5.0,-5.2 at 200B); port wet: sample 1 = 0, then
+  enters a MUCH weaker branch (B ~ -1.1,-0.54,-1.4,-0.67 = ~3.5x small).
+  = the masked wet-path defect is REAL and detectable (Gate 4: detecting it
+  = success). **STOP for Manager** per gate: no compiler edits (hard
+  constraint); cert stays CONDITIONAL (divergence on non-zero wet bars
+  CERTIFIED); Rule 11 queue block stays.
