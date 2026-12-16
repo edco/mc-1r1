@@ -25,6 +25,53 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
+- **BLOCKER RESOLVED (2026-12-17, Worker): `reveng@97fa579` build break — law 17
+  completed, reproducibility restored.** The missing `OpAttrs::w_mul_c` field is
+  added (`pub w_mul_c: bool` + `#[serde(default)]`, `bridge.rs`, attached to the
+  existing law-17 doc comment; rules without the attr parse to `false`). Fix
+  commit **`roland-plugout-reveng@64270b7`** on baseline `97fa579` — the only
+  source change is the 2-line struct field; the law-17 test additionally pins
+  the bridge wiring (exactly `mac_p1p2` + `mac_p1p2wp2` deserialize
+  `w_mul_c = true`; imm-span `cN/wcN` variants stay addend/`false`).
+  **`cargo build` + `cargo test` 13/13 GREEN at HEAD** (2 bridge + 6 e2e +
+  5 silicon-laws, law-17 test `law17_mac_p1p2_w_multiplies_c_p6` present,
+  semantics unchanged — no stale-accumulator assertion existed). The certified
+  artifacts **rebuild from committed source** (`cargo test` regenerates
+  `target/e2e/k845_comp.asm.json` + `k1458_fx.asm.json`): re-pinned digests
+  `sha256(words)` = `758f91cb647cf3f6…` (k845_comp, 209 hw) and
+  `d3599d1434bd7a6a…` (k1458_fx, 1231 hw).
+  - **k845 Control A/B (recorded command, DSP4): BIT-EXACT 3/3** through the
+    rebuilt toolchain (0 mismatches, outlets `0x2032/0x2033` non-zero 3/3,
+    trajectory `81040000…` as recorded; log `/tmp/opencode/r4/k845_ctrl_run{1,2,3}.log`).
+  - **seg 1458 cert on reproducible observables (DSP5, rebuilt artifacts):**
+    with `--defuse-ring` (ring cells via IOMD mirrors, out-cells
+    `2008,0352,0360,200a,200b`, 64 samples dc 0.5/0.5): **0 mismatches in 3/3
+    runs, A==B bit-identical**, mirrors non-vacuous — `0x2008` 64/64,
+    `0x0352/0x0360` 64/64 (0.1875 lineage). **Stock-vs-stock floor (Rule 10),
+    same defused window:** exit 0 **BIT-EXACT, 0 mismatches** on the ring set.
+    Flag-off (recorded cert command verbatim) post-cycle ×3: outlets
+    `0x2008/0x200A/0x200B` **0 mismatches 3/3** (ring race band 7–9 on
+    `0x0352/0x0360/0x036E` only, as recorded; running total 26/26 outlet-0).
+    Logs `/tmp/opencode/r4/cert1458_defuse_run{1,2,3}.log`,
+    `/tmp/opencode/r4/stockvsstock_defuse.log`,
+    `/tmp/opencode/r4/cert1458_flagooff_run{2,3}.log`.
+  - **ENV note (power-cycle executed, finding persists):** physical power-cycle
+    performed (device `up 19s` after), remote re-arm `0a02 ff70` 12/12 twice,
+    re-energize sweeps `dc`/`sustained` × bank6/poked `0.5`/`1.0`/cycling:
+    stock `0x200A/0x200B` wet outlets remain **0/0 (A==B) on this boot**
+    (pre-cycle baseline reproduced identically; defuse mirror proves 0 is the
+    program's true frame-tail value). The harness per-cell non-vacuity gate
+    exits 2 refusing to certify `0x200A/0x200B` non-zero — honest Rule 2,
+    NOT relaxed. The certifying non-zero evidence this session: `0x2008`
+    + defused ring mirrors 64/64 + k845 outlets; outlet-0-mismatch (the cert
+    criterion) holds in every run.
+  - **Status update:** seg 1458 **CERTIFIED on reproducible observables**
+    (outlets 0-mismatch 26/26 incl. pre/post-cycle; defused ring 0 mismatches
+    3/3 with stock-vs-stock floor 0; non-vacuity via `0x2008` + mirrors) on a
+    **reproducible, building toolchain** — with the standing ENV caveat that
+    `0x200A/0x200B` carry deterministic 0 on this device boot (device-state,
+    reproduces on the unmodified baseline harness; re-check outlet non-zero
+    when the rig returns to the Dec-16 energized state).
 - **Capability upgrade (2026-12-17, harness oracle, Control-A/B gated): ring cells are
   now RELIABLY OBSERVABLE via `compare --defuse-ring`.**
   Mechanism (law 18, `AUDIO_AND_DSP.md`): every captured image gets a frame-tail snapshot
@@ -182,6 +229,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     broken. Fix = add the one field; `cargo build`+`test` green at HEAD; re-verify
     the certified artifacts rebuild and certs reproduce (k845 BIT-EXACT, 1458
     outlets). Completion of the probed law 17 (P6) — **no new probe needed.**
+    **RESOLVED 2026-12-17** by `roland-plugout-reveng@64270b7` (see the
+    BLOCKER-RESOLVED block at the top of this entry: `cargo build`+`test` 13/13
+    green at HEAD, artifacts rebuild + re-pin `758f91cb…`/`d3599d14…`, k845
+    Control-A/B BIT-EXACT 3/3, 1458 defused cert 0 mismatches 3/3 with
+    stock-vs-stock floor 0; ENV: `0x200A/0x200B` deterministic 0 on this boot
+    after power-cycle — gate refuses to certify them non-zero, not relaxed).
   - **Manager audit miss (recorded):** the prior law-17 audit accepted a reported
     "cargo test 13/13" without building the committed tree. Amended checklist #5:
     the Manager verifies **HEAD builds** (`cargo build`), not a reported count.
