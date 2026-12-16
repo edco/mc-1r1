@@ -116,9 +116,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      artifact, retiring both prior hypotheses), the Rule-10 bonus (`0x0358`
      non-observable), k845 Control A/B BIT-EXACT 3/3, the gate never relaxed.
      **Rejected: "proven OUT-OF-RIG."** The probes cover **resets / clocks /
-     free-run** - solid evidence, and they **exclude a reboot as the fix** (6
-     console reboots + BMC soft reset + RAM clears + power-cycle: 0/6 with
-     shift). They do NOT test the documented energizer: bank 2 is an
+     free-run** - solid evidence, and they **exclude a PASSIVE reboot as the fix** (6
+     console reboots + BMC soft reset + RAM clears, 0/6; power-cycle = 1 prior-session cold boot, negative.
+    Scope caveat: all reset tests ran WITHOUT the connect recipe - they prove the
+    state does not restore spontaneously, NOT that "boot + connect" fails.
+     They do NOT test the documented energizer: bank 2 is an
      **ARM-connected DMA window** (Vol. II ch. 4 §9.1, measured: "only where the
      ARM connected the task's bank-2 window to the delay memory", master
      global-delay slot, window `4300`; OS init helper `0x011123A2(dsp, bank,
