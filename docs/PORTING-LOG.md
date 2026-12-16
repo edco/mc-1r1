@@ -51,6 +51,29 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     static extract + study the set-12 effect image (no rig risk); Phase 2 =
     engine-controlled load at master B `0x0` behind snapshot + power-cycle
     recovery, P9 tap-map as energize detector, then the non-vacuous wet A/B.
+  - **Phase-1 GO granted by Manager (2026-12-17).** Phase 1 is static (rig
+    untouched), code-grounded, self-consistent; memo `docs/WET_CONNECT_RECIPE.md`
+    (`d727109`). Key: host slot = **chan 6 (master/DSPM)** — `SetExeMode
+    0x0112D9BC` writes `+0x310 = refType<<28|mode<<24|(addr&0x1FFFE)`, **rejects
+    mode-2 on chan 4/5** (gate 0x5CE = "DSP4/5 may not use bank 2"), legal
+    mode-2 hosts {0,1,2,3,6}; 1458 (chan 5) can never self-connect → the window
+    is served by a chan-6 slot program (base insn word 324, native cells
+    `400a-4011`, `0x4110_2310=0x32000144`=refType3|mode2|addr324). M1 is live
+    precedent (chan-6 connect → `4014→4018` +4 pairing). MC-101 DT2 service
+    `0x0112D868` (kick `sys 0x40/0x44`, float result `0x4115_8000`/`+0x10`,
+    ARM-readable). This is Hard-Rule-9 applied to the **rig engine** (widen the
+    rig to the silicon/OS capability, don't shrink the port).
+  - **Phase-2 gate (acceptance + STOP conditions):** (1) **rehearse reboot-recovery
+    BEFORE the first register mutation** (snapshot `+0x310/+0x318/sys+0x04/sys
+    0x40/0x44`, restore exact, post-verify, park chan-6 `[0x0A02,0xFF70]`).
+    (2) Energize = P9 tap-map **stable ≥3 runs** (not phase-luck — M4 discipline)
+    AND ARM float `0x4115_8000` non-zero. (3) **k845 Control A/B BIT-EXACT after
+    every mutation**; if it cannot be re-established, the engine state is
+    corrupted → reboot, do NOT proceed to the cert. (4) Objective = the
+    **non-vacuous wet A/B**: stock wet non-zero; port==stock → drop CONDITIONAL
+    → CERTIFIED; port≠stock on non-zero wet = **the masked compiler bug** →
+    bisect + record + STOP for Manager (a detection goal, never suppressed).
+    (5) Non-vacuity gate never relaxed; no reveng edits; no new segments.
 - **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
   leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
   shift is dead on every boot the rig can produce.** Cause classified on silicon
