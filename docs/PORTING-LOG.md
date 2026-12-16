@@ -25,6 +25,101 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
+- **WET-OUTLET LEG: Step-2 CONTROL RAN, GATE-4 DIVERGENCE ATTRIBUTED TO
+  HYPOTHESIS (1) MEASUREMENT CONFOUND (2026-12-17, Worker, `9133b1c` baseline):
+  the energized stock-vs-stock control FAILS on wet → wet is Rule-10
+  NON-OBSERVABLE in the energized regime → the Gate-4 port-vs-stock wet divergence
+  (150/156/155) is a streamer-phase confound, NOT a port-source and NOT a
+  compiler defect. Trichotomy resolved per Manager decision tree:
+  NO compiler package opened, NO port source edit, queue unblock is Manager's
+  call. Leg CLOSED as ILL-POSED-PROVEN (Rule 10, `0x0358` class); cert stays
+  CONDITIONAL on the reproducible observables (dry outlets + defused ring, all
+  bit-exact 0-mismatch as recorded).**
+  - **The control (Hard Rule 10, first-ever run on energized wet), verbatim:**
+    `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp 5 --prog-a
+    stock:1458 --prog-b /tmp/opencode/wet1458_p3/stock1458_asb.json --in-cells
+    2008,2009 --out-cells 2008,0352,0360,036e,200a,200b --samples 64 --stimulus
+    dc --seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5
+    --defuse-ring --show-trace` (prog-b = the identical-words export: byte-identical
+    to stock AFTER the harness's own cond-neutralization — verified digest
+    `944318fd…` == `neutralize(stock:1458)`, 1316 hw, 48 poked relocs for
+    symmetric seeding; this IS stock-vs-stock, word-for-word). Driver
+    `tools/probe_wet_svs_control.py`; fingerprints `tools/probe_wet_fingerprint.py`;
+    logs `/tmp/opencode/wet1458_p3/` (`svs_run{1,2,3}_pre.log` = energized runs,
+    `svs_run{1,2,3}.log` = post-decay runs, `fp_{pre,post}_*.log`, `k845_run*.log`).
+  - **Energized batch (mask 0x04 live, P9 `live`), ×3 runs, stock wet NON-ZERO
+    (Rule 2 valid): wet diverges stock-vs-stock in ALL 3.**
+    run1 TOTAL 26 (wet mismatches at samples 0–1: A −4.15730/−3.90801 vs B
+    −4.27379/−4.32726; bit-exact from sample 2 — same phase mid-run);
+    run2 TOTAL 163 (wet mismatches 64/64 samples: A starts −3.38, B starts
+    −1.71); run3 TOTAL 128 (A wet −1.71..−4.37, **B wet all-zero** — streamer
+    phase dropped inside the B capture: the streamer is LIVE state, words
+    identical). Dry cells `0x2008/0352/0360` **0 mismatches, bit-exact** in every
+    run (`0x036E` = known LSB-blip cell, 22 blips run1).
+  - **Drift↔fingerprint correlation (Step-1 fingerprints per capture):**
+    F1 mask `sys 0x4110_0004 = 0x04` and all 7 `+0x318 = 0x4` **identical across
+    every run** (mask is NECESSARY, not sufficient — M4/Phase-2); F2 DT2 ARM
+    floats `0x4115_8000/+0x10` = 0.0 at all scanned words (idle service);
+    F4 ring counter `0x4110_0030` **free-runs between captures** (pre-run1
+    0x552E70 → post-run3 0x4FCEE5, strictly decreasing) — the wet start phase
+    tracks this counter, not the seeds; F3 P9 tap map pre-run1 = **`live`**
+    (tap 0x4013 carries −7.52 of engine delay content; `4014→4018` pairing
+    OFF), post-batch = **`static`** → wet 0/0: the energized state DECAYED
+    natively mid-session (second clean ×3 batch: wet 0/0 both sides, P9 static,
+    mask still 0x04 → mask alone does not sustain the streamer; per law 19/M4
+    the state is engine-internal, not rig-commandable).
+  - **Phase-replay family (the `0x0358` signature, decisive):** the SAME wet
+    values replay at shifted sample positions between runs and between the two
+    sides of one compare: `−4.1573` = run1-A[0] = run2-A[2]; `−4.2738` =
+    run1-B[0] = run2-A[3]; `−4.3273/−4.3512/−4.3615/−4.3657/−4.3677` =
+    run1-{A,B}[1..9] = run2-A[4..16]; run2-B[0..63] = run3-A[0..63] at a
+    sample-0 offset (B-capture of run2 and A-capture of run3 share the
+    streamer phase). Steady state converges to ≈ −4.3677 in EVERY capture
+    (comb steady state — the trajectories differ only in START PHASE of the
+    live window content, which is non-seedable engine state). The wet outlet
+    consumes the DT2 window = live engine state → not identical-input-identical-output
+    → **non-observable** (Rule 10). Gate-4's B-side signature (sample-1 = 0,
+    then a ~3.5× weaker branch −1.118/−0.542/−1.384) = the same start-phase/
+    branch-family effect (and the known Gate-4 A-side drift −2.2222383/−2.236/
+    −2.281 at identical seeds/words is the same measurement, non-defused).
+  - **Static (2)-vs-(3) discriminator (supporting, no rig, no edits):** the
+    authored wet chain (`mc-1r1/dsp/k1458_fx.rs`) is **structurally identical**
+    to the stock `0x200A` fan-in: outlet = `z·[c2d0]·[c2cf]·[c2cd]`, `z =
+    [03bd]` ← `st [03bc]` comb; all **86 bank-2 window refs (36 `st` + 50 `ld`,
+    cells `4014..4069`, each exactly once) are set-IDENTICAL between the authored
+    port, the emitted port image (`k1458_fx.asm.json` 1251 hw, digest
+    `2b1d9953…` — the Gate-4 artifact), and the stock disasm**; the emitted tail
+    producer of `st r7,[200a]` computes exactly `z·[c2d0]·[c2cf]·[c2cd]`
+    (hw 04CB–04DA). No wiring/starvation defect exists at the dataflow level →
+    hypotheses (2)/(3) have no positive evidence; (1) explains Gate-4 fully.
+  - **k845 Control A/B (recorded command, DSP4): BIT-EXACT 4/4** this session
+    (baseline + after each of the 3 fingerprint/compare runs; outlets
+    `2032/2033` non-zero 3/3, `/tmp/opencode/wet1458_p3/k845_run{1,2,3}.log`).
+  - **Rig safety:** Gate-1 rehearsal ran clean (poke-restore cycle + chan-6
+    park, first fingerprint of each batch); snapshot `+0x310/+0x318/sys
+    0x04/0x30/0x40/0x44/0x48/0x50/0x54/0x58` + restore after EVERY run:
+    **restore static set CLEAN 14/14 fingerprint runs**; chan-6 parked
+    `[0x0A02,0xFF70]` every run; engine-owned dynamics drift reported
+    informationally; reboot never needed; master state intact post-session.
+  - **Zero toolchain/port mutations:** reveng HEAD `64270b7` untouched
+    (`git status` clean, baseline kept); `k1458_fx.rs` + fixture NOT edited
+    (hypothesis (1) forbids the edit — editing would chase the confound);
+    harness oracle untouched (control uses recorded cert flags + `--defuse-ring`
+    + `--show-trace` only); non-vacuity gate never relaxed (0/0 runs refused
+    and excluded, exit 2 respected).
+  - **Governance consequences (Manager calls):** wet outlets `0x200A/0x200B`
+    move from signature-observable to **Rule-10 non-observable in the energized
+    regime** (the energize mechanism itself is engine-internal, law 19) → the
+    full-CERTIFIED wet close-out is **ill-posed, not hard** (same class as the
+    2026-12-16 ring gate was before `--defuse-ring`: a defused non-invasive
+    wet relay to a stable mirror already exists and is what this control ran
+    on — reproducibility fails on the STATE, not the read; a future capability
+    to pin/snapshot the streamer window state would re-open a well-posed wet
+    A/B — capability ticket, not a cert blocker). Seg 1458 = **CERTIFIED
+    (CONDITIONAL)** is now the **complete reachable verdict** on this rig:
+    signature wet is proven untestable-by-A/B with the Rule-10 control as
+    evidence. **Queue block on `stock:1/2/42`: the leg is CLOSED
+    (ill-posed-proven, Rule 10) — unblocking is the Manager's call.**
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
