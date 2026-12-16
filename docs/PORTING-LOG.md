@@ -34,6 +34,23 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   §9.1, OS helper `0x011123A2`, task-bits `0x41104318+n*0x1000`) - an untried
   tooling path on the rig, not an out-of-rig condition (Rule 11). See the
   Manager audit block below; next probe `tools/probe_wet_connect.py`.
+  - **Energize campaign RESULT (2026-12-17, Worker): tooling-blocked, leg stays
+    OPEN (NOT out-of-rig).** 11 runs (E1/E2/E4/E5/E6/M1/M2/M3, M4×4, W1, W2):
+    every ARM-side lever leaves wet 0. **M4 bisection (V0 = M1-exact control): V0
+    is ZERO too** → M1's "+4 master shift" was **phase luck, not reproducible**.
+    Root mechanism: **the live Core1/mc1r1 engine owns `+0x310`/`+0x318`/`sys+0x04`
+    and rewrites ARM pokes within ms** — external pokes cannot hold the connect.
+    The engine is the register owner, so the connect can only be made to hold by
+    the engine **playing the vendor OS role** (program the bank-2 connect + run
+    the **vendor set-12 effect program** at master B `0x0`, the only program that
+    serves `tapreq`). The binary is **not yet extracted** from
+    `os_dump.bin`/`sdram1`/App1. Manager verdict: a **bounded tooling capability
+    to build**, not out-of-rig (Rule 11); leg stays OPEN, `stock:1/2/42` stay
+    BLOCKED. k845 Control A/B BIT-EXACT (rig healthy); master restored every run,
+    reboot never needed. **Work package APPROVED to open (staged):** Phase 1 =
+    static extract + study the set-12 effect image (no rig risk); Phase 2 =
+    engine-controlled load at master B `0x0` behind snapshot + power-cycle
+    recovery, P9 tap-map as energize detector, then the non-vacuous wet A/B.
 - **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
   leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
   shift is dead on every boot the rig can produce.** Cause classified on silicon
@@ -106,8 +123,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     `0x0352/0x0360/0x2008`), the signature wet outlets are **proven
     structurally unreachable-zero** on the current firmware — the end-to-end
     non-zero wet cert requires the delay-memory streamer state - zero under
-    every mechanism tried (scalars/resets/clocks/free-run); the ARM-side window
-    connect (the documented energizer) is UNTRIED, so NOT "out-of-rig".
+     every mechanism tried (scalars/resets/clocks/free-run + the 11-run connect
+     campaign E/M/W); the ARM-side connect CANNOT be held by external pokes - M4
+     shows the live Core1/mc1r1 engine owns `+0x310`/`+0x318`/`sys+0x04` and
+     rewrites pokes within ms. It needs the engine to play the vendor OS role
+     (run the set-12 effect program at master B `0x0`), binary not yet extracted:
+     a bounded tooling build, NOT out-of-rig - leg OPEN, queue blocked (Rule 11).
        - **Manager audit (2026-12-17): probes APPROVED, closure REJECTED (Rule 11
      violation).** Approved: P9 tap map, the 14-point scalar grid (no seedable
      scalar energizes wet), chain localization at the bank-2 tap pairing, the
