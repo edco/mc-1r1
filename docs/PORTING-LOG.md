@@ -97,6 +97,17 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     real port defect, THEN open the compiler bisection package. Cert stays
     CONDITIONAL, queue blocked, no compiler edits (reveng `64270b7`) until the
     control resolves it.
+  - **Manager note (2026-12-17): the energized stock-vs-stock control has NEVER
+    been run** (every historical stock-vs-stock test predates energization — wet
+    was deterministically 0 in all of them, i.e. vacuously reproducible).
+    **Indirect evidence the control is likely to FAIL, already in the Gate-4
+    raw data:** the A-side (stock) first-divergent `0x200A` value drifts across
+    the three runs under identical seeds/words: run1 `0xC238E49C` = −2.2222383,
+    run2 −2.236, run3 −2.281 (~1–3% run-to-run). A deterministic program on
+    identical stimulus must replay bit-exactly; stock wet drifting = wet reads
+    live engine state (streamer phase). Prediction: stock-vs-stock on wet will
+    mismatch → Phase-3 Step 2 is decisive, and it must record per-run
+    streamer fingerprints to test this.
 - **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
   leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
   shift is dead on every boot the rig can produce.** Cause classified on silicon
