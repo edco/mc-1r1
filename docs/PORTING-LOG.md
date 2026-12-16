@@ -262,9 +262,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     deterministic 0/0 this boot (persists past power-cycle + all sweeps; stock
     silent too → analog-rail/device state, not the tool) → their 0-mismatch is a
     **vacuous** match (Rule 2), so the wet path is **not** proven by this batch.
-    Laws 14–17 stand on probes P2–P6 + port==stock neutrality, not re-validated
-    end-to-end on non-zero wet output. **Wet-outlet leg = explicit open sub-ticket**
-    (close on a rig that energizes the wet path); governance added: Rule-2 vacuity
+    Laws 14-17 are NOT proven on the wet path by this batch: the wet
+    comparison is `0 == 0` (vacuous), so it has **zero discriminating power** - a
+    broken wet-path implementation would also land on 0, and the "port==stock
+    wet match" CANNOT clear (nor confirm) a compiler bug there. The wet path is
+    **untested**, not cleared. Something in the harness *or how we use it* made stock go signal -> silence; the silence is not itself a compiler bug but it masks one. The probe's product is a non-vacuous wet A/B that can detect a masked compiler bug (they differ) or clear it (match on non-zero wet). **Wet-outlet leg = explicit open sub-ticket**
+    (close ON THE RIG now, not a future session, Rule 11); governance added: Rule-2 vacuity
     trap + checklist #4 signature-observable non-vacuity check.
 - **Blockers / next:**
   - **Manager decision (2026-12-16, audit):**
