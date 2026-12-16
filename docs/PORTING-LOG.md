@@ -49,7 +49,9 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 - **Toolchain edits:** N/A (harness changes are in the mc-1r1 capture tool,
   gated behind micro-probes; `roland-plugout-reveng` clean at `9014243`).
 - **Regression re-check:** `k845_comp` on DSP4/DSP6 via its recorded command
-  (below) reproduces its cert → the harness and toolchain are exonerated.
+  (below) **reproduces its cert** (confirmed PASS at `d5ed5b6`, 2026-12-16) →
+  the harness and toolchain are exonerated; the 1458 VACUOUS is the genuine
+  cond-gated-outlet property, not a harness regression.
 - **Commit(s):** `mc-1r1@22fdcc2` (harness determinism + docs +
   `tools/e2e_artifact_check.py`).
 - **Blockers / next:** The vendor outlet store is fused into a
@@ -81,7 +83,13 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   poked relocs seeded by harness.
 - **Micro-probes (Rung 3):** N/A (certified; no toolchain edit required).
 - **Toolchain edits:** N/A.
-- **Regression re-check:** control — run the recorded command after any
-  toolchain/harness change to confirm the cert reproduces.
+- **Regression re-check:** **PASS** (`d5ed5b6` control A/B, 2026-12-16). Replayed
+  the recorded certifying command through the current harness (`22fdcc2` changes
+  active) on DSP4: **0 mismatches over 16 samples × 2 cells**, non-zero outlets
+  via `--show-trace` (`0x2032`: `81040000,0126BC0D,8146FB8A`; `0x2033`:
+  `01040000,8126BC0D,0146FB8A`, non-zero 3/3 frames A==B). Artifact regenerated
+  at 209 words, `sha256(words)`=`70033a9db33ef3e5…` (digest moved from
+  `4aa62ad6…` = CP-SAT nondeterminism, not a regression; silicon reproduces).
+  Harness + `--seed-bank6-auto` seeding (7 ENV cells `c1f4..c1fa`) exonerated.
 - **Commit(s):** certified examples present; `roland-plugout-reveng@9014243`.
 - **Blockers / next:** none.
