@@ -89,14 +89,35 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     between the two runs is a live confound** — a wet divergence is NOT yet
     attributable to the compiler. **Missing control (Hard Rule 10, mandatory
     before any compiler package): `compare stock:1458 vs stock:1458` on the
-    energized streamer, wet defused, ≥3 runs.** If stock-vs-stock wet diverges
-    too, the wet observable is **non-reproducible** in the energized regime
-    (streamer-phase) → exclude per Rule 10, and the cert stays CONDITIONAL on
-    dry+ring, wet path **untestable by A/B**. If stock-vs-stock wet is bit-exact
-    (streamer stable within batch) AND port-vs-stock diverges reproducibly →
-    real port defect, THEN open the compiler bisection package. Cert stays
-    CONDITIONAL, queue blocked, no compiler edits (reveng `64270b7`) until the
-    control resolves it.
+    energized streamer, wet defused, ≥3 runs.** The control resolves reproducibility;
+    a port-vs-stock divergence on a VALID (non-vacuous, reproducible) A/B is a
+    **TRICHOTOMY, not a dichotomy** — three distinct culprits, three distinct fixes
+    (Manager 2026-12-17, the prior text conflated (2) and (3)):
+    1. **Measurement confound** (streamer phase): stock-vs-stock wet **diverges too**
+       → wet is non-reproducible in the energized regime → Rule-10 exclude → cert
+       stays CONDITIONAL on dry+ring, wet path **untestable by A/B**. **No port and
+       no compiler fault.**
+    2. **Port-source translation defect**: `k1458_fx.rs` (the authored eDSL) is a
+       **semantically wrong port** of the vendor DSP program (wet tree wired to the
+       wrong state chain / register, wrong constant, missing window tap — exactly
+       the worker's read: "the port's wet-output tree is wired to a state chain the
+       stock feedback feeds differently"). The compiler **faithfully** compiles a
+       **wrong program**. Fix = **edit the port source** (allowed, NOT microprobe-
+       gated, reveng untouched). This is the branch the prior text collapsed into
+       "compiler bug" and it is the MORE LIKELY one given the first-divergent =
+       sample-1 `0x200A` stock −2.22 vs port 0 (a wiring/starvation signature, not
+       a codegen jitter).
+    3. **Compiler/scheduler defect**: port source is a **faithful** port, and the
+       emitted hex **miscompiles** it. Fix = **microprobe-gated** toolchain change
+       (Hard Rule 1), reveng edits.
+    **Discriminator (b) vs (c):** compare the port's **authored wet-chain
+    dataflow** (`st [200a]` producer chain) to the stock `0x200A` producer fan-in
+    (disasm trace). If the port's authored chain wires/reads a **structurally
+    different** state than stock → **(b) port-source defect** (fix `k1458_fx.rs`).
+    If the authored chain matches stock semantically but the emitted hex diverges
+    from that intent → **(c) compiler defect**. Cert stays CONDITIONAL, queue
+    blocked, no compiler edits (reveng `64270b7`) until the control + this
+    discriminator resolve the culprit.
   - **Manager note (2026-12-17): the energized stock-vs-stock control has NEVER
     been run** (every historical stock-vs-stock test predates energization — wet
     was deterministically 0 in all of them, i.e. vacuously reproducible).
