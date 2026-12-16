@@ -25,10 +25,20 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
-- **Status:** OPEN — Rung 0/1 pass; **Rung 2 observability RESOLVED** (outlet now
-  observable after `cond`-gate neutralization) and the run is a genuine
-  **MISMATCH** in the **output-gain stage** (`0x03B8..0x03BE` → `0x200A/0x200B`),
-  i.e. a Rung 3 **port**-fidelity item, not a tooling/observability one.
+- **Status:** OPEN — Rung 0/1 pass; **Rung 2 = MISMATCH** (outlets observable via
+  `cond`-gate neutralization); **Rung 3 root cause pinned on silicon** (probes
+  P1–P5, `mc-1r1/tools/probe_r3_outgain.py`, DSP5, 2026-12-16): the port's
+  output-gain stage violates three ISA laws, now documented as `AUDIO_AND_DSP.md`
+  laws **14** (`ymacd` discards the accumulator and writes back `rY += X*Y`),
+  **15** (intra-bundle `mul|mul` chains FORWARD), **16** (`bic rD, rX, #imm`
+  ignores rX → constant `+-imm`). The compiler lowers eDSL `mac` to `ymacd`
+  (`isa_bridge.toml:42`) where sim models `rD += X*Y` — unmodeled divergence;
+  the port's `mul r1,r6,r4 | mul r0,r1,r4` bundle clobbers the R outlet
+  (observed `0x200B` all-zero vs stock +1.03..+1.38); the 15 emitted
+  `bic r?, r?, #imm` wet-selects pin wet gains to `+-imm` (observed
+  `0x03BC/BE` ~1e-7 vs stock −0.081/+3.68). Fix is **tooling + port** (bridge
+  semantics, scheduler WAR rule, port output-stage rewrite) — Rung 3/4 work, not
+  a one-line patch.
 - **Port:** `mc-1r1/dsp/k1458_fx.rs`   **fixture:** `.../examples/k1458_fx.rs`
 - **Port fidelity (Rung 0):** 123 exact + 25 measured, 0 inferred, 0 raw (quarantine off).
 - **Compile (Rung 1):** halfwords=1235 / cycles=146 (stock 1316 / 148); IR ops=581;
@@ -36,43 +46,65 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 - **Artifact digest (pinned):** `sha256(words)`=`2f3525a9…` (1225 hw, Rung 2 run);
   earlier pins `b1a07a6c…` (1235) / 1231 on other runs — CP-SAT nondeterminism,
   expected. Silicon is the certifying evidence, not the digest.
-- **Certifying command (verbatim):**
-  `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp 5 --prog-a stock:1458 --prog-b mc-1r1/target/e2e/k1458_fx.asm.json --in-cells 2008,2009 --out-cells 2008,0352,0360,036e,0370,0373,0375,0379,03ac,03ad,03b0,03b4,03bc,03be,200a,200b --samples 64 --stimulus dc --seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5`
-  *(Cert window must be ≥ 64 samples: the outlets stay below their floor-crossing
-  for the first ~32 frames, so `--samples 32` reads all-zero on both sides →
-  `VACUOUS`. `--bank6-value/--poked-value 0.5` required; unity 1.0 seeds silence
-  the whole FX. Outlet content is the seeded-ENV DC state, stimulus-independent.)*
-- **Silicon result (Rung 2):** outlets **observable** after `cond 0,15,8` neutralization
-  (stock `0x200A` −0.042→−0.098, `0x200B` +1.03→+1.38 over 63/64 frames,
-  bit-reproducible). **MISMATCH:** divergence starts at **frame 0** in output-stage
-  state `0x03BC` (A −0.081 vs B 4e-8) and `0x03BE` (A −0.179..+3.68 vs B +5.4e-8..+40.5,
-  11.03× hot at frame 1); outlet `0x200B` B is an exact 2:1 limit cycle (11.40/22.80).
-  Seeding symmetric (117 Bank-6 cells incl. `c2cd`, 48↔48 poked pairs) → not a
-  seeding artifact. Verdict: **MISMATCH** (Rung 3 port item).
-- **Observables:** audio out_cells `200a,200b` — **observable** with neutralization
-  on (`--no-neutralize-cond-gates` → A all-zero law-8 wedge, B live: neutralization
-  necessary + sufficient, the sole `00f8` bundle neutralizes 1:1, 1316→1316 hw).
+- **Certifying command (verbatim, `--samples 64` window):**
+  `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp 5 --prog-a stock:1458 --prog-b roland-plugout-reveng/sdk/bmc_edsl/target/e2e/k1458_fx.asm.json --in-cells 2008,2009 --out-cells 2008,0352,0360,036e,200a,200b --samples 64 --stimulus dc --seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5`
+  *(≥64 samples required: 32 leaves outlets below the RAW flush-to-zero floor on
+  both sides → VACUOUS. `0.5` seeds required; unity 1.0 silences the FX. Outlet
+  content is the seeded-ENV DC state, stimulus-independent: `dc` and `sustained`
+  give bit-identical outlet trajectories.)*
+- **Silicon result (Rung 2): MISMATCH** (exit 1; logs `/tmp/opencode/r2/`,
+  `/tmp/opencode/r3/`). Observability **closed**: `neutralize_cond_gates` rewrites
+  the image's only `cond` bundle (hw 0x051C `cond 0,15,8`) to unconditional
+  `[200A]/[200B]` stores (A stays 1316 hw; B stores unconditionally, last bundle
+  `1E05 9FE0 8FE2 200A 200B`). Control `--no-neutralize-cond-gates`: A → 0
+  non-zero words (law-8 wedge), B → 129 → neutralization necessary + sufficient.
+  Sustained 64/64 @0.5 (non-vacuity: A=400, B=185 non-zero): stock `0x200A`
+  −0.042..−0.098 (63/64), `0x200B` +1.03392..+1.37855 (127/127); port `0x200A`
+  = LSB floor 1.5e-08..3.1e-08, `0x200B` = **all-zero**. Seeding symmetric
+  (117 Bank-6 cells incl. `c2cd`; 48↔48 poked slots incl. `wet_bic_scale`
+  0.5↔0.5, `post_bic` 0.5126↔0.5126) → not a seeding artifact. First divergence
+  = frame 0 `0x03BC` (A −0.0810691 vs B 4.098e-08; B sample 0 word = its
+  `tank4_ka` reloc slot @0x03BC); `0x03BE` B runs 11.03× hot at frame 1.
+  *(Correction of earlier draft: the "0x200B 2:1 limit cycle 11.40/22.80" line
+  was a transcription artifact — that pair is the `0x03BE` trajectory; the
+  traced `0x200B` is all-zero.)*
+- **Bisect (Rung 3 step 1):** `--out-cells 03b8,03ba,03bc,03be,03bf,200a,200b`
+  (s64 dc 0.5, log `/tmp/opencode/r3/bisect_s64dc.log`, 391 mismatches):
+  divergence in all 7 cells from samples 0–2; B `0x03BE` = 3.7e-08 for samples
+  1–8 (stock −0.179) → the wet comb + output stage, not the tanks.
+- **Micro-probes (Rung 3, DSP5, `mc-1r1/tools/probe_r3_outgain.py`, all inputs
+  harness-DPC-fed, results from fixed cells/outlets; log `/tmp/opencode/r3/probes.log`,
+  `probe_p5.log`):**
+  - P1 baseline (`1E05 0FE0 1FE2 0300 0301 0902 2401 1E05 AFE0 AFE2 0010 200A`):
+    mul + store incl. `st [200a]` readable → outlet stores work standalone.
+  - P2 (`0A04 AE70 9E1B FFFF` = `bic r2, r0, #-0.1176147459`): `0x0010 = imm`
+    for all 5 rX seeds → law 16.
+  - P3 (`1503 1402 0442` = `mul r1,r0,r2 | mul r0,r1,r2`): `[0020]=0.125`
+    (2/2 frames) → forward, law 15.
+  - P4 (`0A02 AE70 9E1B` = `ymacd r0, r1, r2`): `r0=X*Y`, `r2+=X*Y` (3/3 frames)
+    → law 14; eDSL sim models the opposite.
+  - P5 (`0A03 CE50 2800` = `bic r4, r3, #0.5`): `r4=0.5` constant, r3 pass-through
+    (5/5 seeds) → no 2-destination select law; sign-select via bic is impossible.
 - **Bank-6 / poked seeding:** `--seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5` (130 param cells + 48 poked relocs).
-- **Micro-probes (Rung 3):** laws 8–13 in `AUDIO_AND_DSP.md` (cond-op wedge,
-  Bank-1 determinism, shifting-cell reads, poked coefficients, non-vacuity,
-  Bank-2 exoneration). No toolchain edit made.
-- **Toolchain edits:** N/A (harness changes are in the mc-1r1 capture tool,
-  gated behind micro-probes; `roland-plugout-reveng` clean at `9014243`).
-- **Regression re-check:** `k845_comp` on DSP4 via its recorded command
-  **reproduces its cert** (confirmed PASS at `d5ed5b6`, and again in the Rung 2
-  batch) → the harness and toolchain are exonerated. The 1458 outlet is a real
-  port divergence, not a harness regression.
-- **Commit(s):** `mc-1r1@22fdcc2` (harness determinism + docs +
-  `tools/e2e_artifact_check.py`).
-- **Blockers / next:** Observability is **closed** (see Observables). Rung 3 port
-  diagnosis of the **output-gain stage** divergence (`0x03B8..0x03BE`): the port's
-  tail uses poked literals `1584/0444` where stock has `0401/4501`, and produces
-  an exact 2:1 limit cycle at `0x200B`. **Approved next step:** a 1–5-instruction
-  DSP5 micro-probe pinning the vendor output-gain formula
-  (`ld [c2cd]; ld [03be]; mul; st [200a]` with ARM-seeded dyadic inputs, hex +
-  expected-vs-observed RAW), compare against the emitted tail; fix is expected in
-  the **port** (`mc-1r1/dsp/k1458_fx.rs`) + fixture, not tooling — any ISA/bridge
-  claim requires the probe. Cert window is `--samples 64`.
+- **Toolchain edits:** none to `roland-plugout-reveng` (clean at `9014243`);
+  `mc-1r1/tools/` gains the probe script (oracle untouched).
+- **Regression re-check:** `k845_comp` Control A/B on DSP4 at this state →
+  **BIT-EXACT MATCH**, 0 mismatches, non-zero outlets (`0x2032/33` 3/3) —
+  harness/toolchain exonerated.
+- **Commit(s):** (this commit: probes + laws 14–16 + record update).
+- **Blockers / next (fix plan, Rung 3/4, tooling-gated):**
+  1. Model the silicon laws: `ymacd` bridge/interp semantics (acc-discarding +
+     Y write-back) and intra-bundle mul-WAR forward edge in the scheduler
+     (`sched_export.rs` + CP-SAT); re-run Control A/B (harness gate) after.
+  2. Rewrite the port output stage in `k1458_fx.rs` (both copies): replace the
+     dead `bic #imm` wet-selects (law 16 — vendor select pattern is not bic;
+     re-derive from `mac_p1wc3` + `0060`/`0040` slot-op bundles in the stock
+     disasm) and the ymacd pair (use `mac`/`ymacd` per the true law, mirroring
+     the stock tail `C2CD 1503 0401 4501 3D06 00F8 8FE0 CFE2 200A 200B`).
+  3. Re-cert with the verbatim command above (≥64 samples), then k845 Control
+     A/B, then flip to CERTIFIED. **No new segments** (queued: stock:1 DSP0,
+     stock:2 DSP2, stock:42 orchestration).
+
 
 ---
 
