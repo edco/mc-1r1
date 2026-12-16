@@ -527,3 +527,25 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   chan-6 parked with `[0x0A02,0xFF70]` end-marker after each master run;
   no raw WMEM peeks (known master hang); console `reboot` = recovery path
   (not needed).
+- **Follow-up runs (same day, M3/M4/W1/W2):**
+  M3 staged master-B effect program (send 2000 -> ring 4300 base-324 ->
+  tapreq -> return 2001 + task bit + mid-run connect): ALL zero, even the
+  plain [4014] mirror — the master program does not run under task-bit +
+  connect. M4 bisection (probe_wet_m4_bisect.py): **V0 = M1-exact control
+  also zero** — M1's +4 shift is NOT reproducible; the live Core1 engine
+  owns +0x310/+0x318/sys+0x04 (idle state 0x08, mask drift 0x5F/0x1D/0x47/
+  0x08, rewrites ARM pokes in ms). W1 (probe_wet_w1_sendreturn.py): stock
+  1458 free-run, ARM hammer send 0x200A=0.5 x240 -> return 0x200B stays 0,
+  master-B mailbox view 0 — wet send/return mailbox silent. W2
+  (probe_wet_w2_task.py): full task-mask energize (bits 0..6 prio 7, exact
+  restore) on master+DSP5 -> 0/180 nz, no change.
+- **Scope conclusion:** every documented ARM-side energizer (connect modes
+  2/3 addr 324, base/tapreq programs, task masks, sys slot bits, set-12
+  knobs, send/return hammer, staged master-B program load) leaves the wet
+  path silent on mc1r1. The missing piece is the vendor set-12 effect
+  PROGRAM itself (Core0-OS role on this rig = mc1r1; the program binary
+  lives in the OS image and loading it at master B 0x0 = the engine's own
+  slot — history: own code at 0x0 hangs/switches off the master). Wet leg
+  stays CLOSED-out-of-rig (law 19, now 11 energize runs); k845 control
+  A/B re-run BIT-EXACT same session. All runs: exact register
+  snapshot/restore + chan-6 park, no master damage (post-reads match).
