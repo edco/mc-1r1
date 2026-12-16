@@ -120,6 +120,37 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     signature wet is proven untestable-by-A/B with the Rule-10 control as
     evidence. **Queue block on `stock:1/2/42`: the leg is CLOSED
     (ill-posed-proven, Rule 10) — unblocking is the Manager's call.**
+  - **Manager verdict (2026-12-17): Phase-3 audit APPROVED. Gate-4 formally
+    RETRACTED as a bug suspicion.** Verified: raw totals 26/163/128 in
+    `/tmp/opencode/wet1458_p3/svs_run{1,2,3}_pre.log`; run1 sample-0 values
+    match report verbatim (A −4.1572965 / B −4.2737894); control B digest-
+    identical to neutralized stock (Rule 10 form); dry bit-exact in the SAME
+    runs; non-vacuity held (wet non-zero runs 1-2; 0/0 reruns refused, exit 2);
+    k845 BIT-EXACT 4/4; reveng clean `64270b7`; no port/fixture/oracle edits.
+    The decisive finding is the **phase-replay family**: captures of one live
+    phase are bit-identical (run2-B[0..63] = run3-A[0..63]), so wet is
+    deterministic in ENGINE STATE, which no `compare` can pin between its two
+    capture runs. **Gate-4's 150/156/155 had zero discriminating power**: no
+    port defect, no compiler defect is established; the static fidelity audit
+    (86 window refs set-identical authored/emitted/stock, tail producer
+    computes the stock formula) is POSITIVE evidence of port quality.
+  - **Queue UNBLOCKED (Manager call).** Rule 11 blocks OPEN legs; this leg is
+    CLOSED with the cause PROVEN ON SILICON (the Rule-10 control), and Rule 10
+    explicitly decouples certifying on well-posed observables from fixing the
+    non-reproducible ones. **Interpretation rule recorded to prevent abuse**:
+    CONDITIONAL + CLOSED-leg-with-silicon-proof does NOT block the queue;
+    CONDITIONAL + open/unproven leg DOES (Rule 11 unchanged). Seg 1458 =
+    CERTIFIED (CONDITIONAL) = the complete reachable verdict on this rig.
+  - **Capability ticket WET-OBS opened (NOT a queue blocker).** Goal: a
+    well-posed wet A/B = stable, repeatable energize (Phase-2 Gate 2 was NOT
+    achieved; native arrival self-decays) + snapshot/restore (or pin) of the
+    streamer window state across the two capture runs, so the CONTROL passes:
+    energized stock-vs-stock wet → **0 mismatches ≥3 runs** (the `--defuse-ring`
+    role, per its acceptance standard), §3 Control-A/B gated, non-vacuity gate
+    intact. If it lands, retro-certify 1458 wet (drop CONDITIONAL) — and every
+    future wet/delay/reverb segment gains a signature observable. Queue order:
+    `stock:1` (DSP0) → `stock:2` (DSP2) → `stock:42` (DSP5); WET-OBS may run in
+    parallel — 1458 is complete at its well-posed ceiling.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
