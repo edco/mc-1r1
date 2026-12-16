@@ -25,6 +25,41 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
+- **Capability upgrade (2026-12-17, harness oracle, Control-A/B gated): ring cells are
+  now RELIABLY OBSERVABLE via `compare --defuse-ring`.**
+  Mechanism (law 18, `AUDIO_AND_DSP.md`): every captured image gets a frame-tail snapshot
+  epilogue (`ld rX,[ring] ; st rX,[IOMD0 60A0+i]`, one store/cycle — Bank-3 write port is
+  1, P5i) and the ARM reads the static IOMD mirror instead of the rotating ring slot;
+  images are NOP-padded so the snapshot lands at ~864 cycles (mid-frame snapshots race
+  the capture readout window: P6i 3/3 runs diverge; frame-tail 3/3 bit-identical), first
+  4 frames warmed up. Probes: `tools/probe_ring_defuse.py` (P1 relay offset: store at X
+  visible at X next frame, X+1 lags one more; P2 Bank-5/DPC **rejects** DSP stores),
+  `tools/probe_ring_defuse_iomd.py` (P2i IOMD commits + non-rotating; P5i 2-store bundle
+  to bank 3 drops BOTH; P6i mid-frame = 3/3 divergent; P7i pad=860/1000 = 3/3 identical).
+  - **Acceptance (stock:1458 vs identical-words export, 64 samples, dc, seeds 0.5/0.5,
+    DSP5):** baseline ring set `0352,0360,036e` = 2 mismatches/run (n=3, reproduces the
+    1–4 floor). With `--defuse-ring`: **0 mismatches in 3/3 runs**; set `0352,0360` =
+    **BIT-EXACT exit 0, mirror non-zero 64/64 frames on both sides (0.1875 lineage)** —
+    non-vacuous, real values. `0x036E/0x036F` defuse to deterministic 0: the program's
+    true frame-tail store value under DC-0.5 seeds (disasm L51 `st r0,[036e] | st r4,[036f]`
+    computes 0); their raw non-zero reads (8.5/27.25/18.25) were exponent-shifted
+    ring-relay artifacts at the rotating phase — the per-cell non-vacuity gate correctly
+    refuses to certify them (exit 2, not a mismatch).
+  - **Control-A/B (Hard Rule 7), through the modified harness:** k845 recorded cert
+    (DSP4, `--seed-bank6-auto`) **BIT-EXACT 3/3**, outlets `2032/2033` non-zero 3/3
+    (trajectory `81040000…` as recorded). 1458 cert recorded command: outlets
+    `2008/200A/200B` **0 mismatches in every run**; ring blips 6/8/6 = race band, flag-off
+    paths byte-identical. **Environment note:** `0x200A/0x200B` read 0/0 (both sides, all
+    frames) in today's device session — reproduced on the **unmodified f249f13 harness**
+    (2 runs), and defuse proves 0 is the program's true frame-tail value today; outlet
+    non-zero content from the Dec-16 record is not reproducible on this session
+    (A==B/0-mismatch still holds). Not a harness regression; re-check after power cycle.
+  - **Self-test:** `tools/ring_defuse_selftest.py` (stock-vs-stock ×3 through the mirror):
+    `SELF-TEST PASS: 3 identical stock runs -> 0 ring mismatches, mirrors carry non-zero`
+    (0x0352/0x0360: 64/64 non-zero frames, value 0.1875).
+  - Flag is **off by default**; zeroing/wrap/verdict paths for non-defused runs unchanged
+    (diff is opt-in; `zero_dt_cells_on_dsp` only gains an optional mirror-cell zero-store
+    list used when defusing).
 - **Status:** OPEN — Rung 0/1 pass; **Rung 2 outlets bit-exact** (`0x200A`/`0x200B`/`0x2008`:
   0 mismatches in 23/23 cert runs); residual blips on ring-mapped cells `0x0352/0x0360/0x036E`
   are the harness capture race (see Silicon result) — port band 5–9 vs stock-vs-stock floor
@@ -150,6 +185,9 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      unachievable at this window until the capture race is characterized.
      Promotion ticket: harness-side ring-capture phase control (oracle change —
      requires Manager sign-off), or cert on non-ring observables.
+      **RESOLVED 2026-12-17** by `compare --defuse-ring` (see the Capability
+      upgrade block at the top of this entry: stock-vs-stock 0 mismatches 3/3
+      on the ring set, mirror non-vacuous; law 18; Control-A/B k845 BIT-EXACT 3/3).
   2. **RESOLVED (2026-12-16, `tools/probe_l17_latency.py`, DSP5):** the law-17
      "latency 2" claim is **RETRACTED** — the Manager's confound suspicion was
      right and both sides of it fell: P6 shows the `mac_p1p2` result consumable
