@@ -159,6 +159,39 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   per build, CP-SAT nondeterminism, expected).
 - **Commit(s):** reveng `10659ee`/`e796daa`/`60f3dcc`; mc-1r1 `7603d9a` (port mirror)
   + this log/law-15-retraction/law-17 commit.
+- **Manager audit (2026-12-17):**
+  - **Ring-defuse capability APPROVED** (mc-1r1 `ddbcac5`/`36fb862`):
+    `compare … --defuse-ring` drives stock-vs-stock ring mismatches 1–4 → **0 in
+    3/3**, mirrors carry real non-zero (`0x0352/0360` 64/64, 0.1875-lineage);
+    k845 Control A/B **BIT-EXACT 3/3** through the modified oracle; flag-off path
+    byte-identical to baseline. Probe-first (P1/P2/P2i/P5i/P6i/P7i: DPC rejects DSP
+    stores → IOMD sink; bank-3 = 1 st/cycle; frame-tail 860/1000 cyc stable,
+    mid-frame diverges). Self-test + law 18. **Ticket 1 RESOLVED** — ring cells
+    upgraded non-observable → reliably observable. `0x036E/036F` defuse to a
+    deterministic 0 under DC-0.5 (their earlier "non-zero" reads were ring-relay
+    phase artifacts); the gate's refusal to certify 0/0 is honest Rule 2, not a
+    defect.
+  - **BLOCKER (blocking, fix first):** `reveng@97fa579` is **committed-incomplete**
+    — `OpAttrs` (`bridge.rs:151`) is missing `pub w_mul_c: bool`, so `cargo build`
+    is RED at HEAD (2 errors: `lift.rs:788`, `sched_export.rs:950`). The
+    `isa_bridge.toml` `w_mul_c=true` rule attrs and the `ir.rs` field are present;
+    only the struct field (+ `#[serde(default)]`) is missing. The silicon certs ran
+    on committed **artifacts** built from an uncommitted tree, so they are valid
+    evidence for those images, but the certified artifacts **cannot be rebuilt from
+    HEAD** — the Hard-Rule-5 "cargo green" precondition and reproducibility are
+    broken. Fix = add the one field; `cargo build`+`test` green at HEAD; re-verify
+    the certified artifacts rebuild and certs reproduce (k845 BIT-EXACT, 1458
+    outlets). Completion of the probed law 17 (P6) — **no new probe needed.**
+  - **Manager audit miss (recorded):** the prior law-17 audit accepted a reported
+    "cargo test 13/13" without building the committed tree. Amended checklist #5:
+    the Manager verifies **HEAD builds** (`cargo build`), not a reported count.
+  - **ENV finding (device session, not the tool):** outlets `0x200A/0x200B` read
+    **0/0** on today's device session, reproducing on the **unmodified baseline
+    harness** (so not the oracle edit; revert doesn't restore), and the defuse
+    mirror confirms 0 is the true frame-tail value today. A==B / 0-mismatch (the
+    cert criterion) holds. Outlet **non-vacuity** needs the device in the
+    energized Dec-16 state → **power-cycle + re-energize** (reseed/stimulus) before
+    treating outlet content as certifying evidence.
 - **Blockers / next:**
   - **Manager decision (2026-12-16, audit):**
     - **Law 17 APPROVED** — probe P6 (W×C formula), evidence-scoped to
