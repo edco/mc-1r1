@@ -25,6 +25,79 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
+- **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
+  leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
+  shift is dead on every boot the rig can produce.** Cause classified on silicon
+  (Rule 11: probed now, not deferred); the non-vacuous wet A/B is **provably
+  unreachable** on the current firmware, and the vacuous 0/0 cert stays refused
+  (Rule 2). Not the harness, not the seeding, not the toolchain — vendor
+  delay-memory streamer state (see law 19).
+  - **Wet fan-in traced to stock (disasm, no guesses):** `200a/200b` outlets =
+    `z·[c2d0]·[c2cf]·[c2cd]` (L237 `ld r1,[03bd]` → L241 muls → L242 law-14
+    `ymacd` → L243 `ld r1,[c2cd]`), `z = [03bd]` ← bank-0 ring ← `st r0,[03bc]`
+    (L241). Sole forcing input = tank taps `03ac..` ← `036e/036f` diffuser ←
+    `st[4014]→ld[4018]` **bank-2 window taps** (L22/L24). The wet gate L223
+    `bic r1,r1,#0@0:32` is a poked ROM-zero immediate.
+  - **P9 tap-alignment probe (`tools/probe_wet_gain.py`, DSP5, capture framing,
+    frame-tail mirrors, law-18 phase):** every frame `st r0,[4014]=st r0,[401a]=0.5`
+    → steady state: tap `+0` = 0.5 (store-to-load forward), taps `4008,400c,
+    4010..4013, 4015, 4018, 4026, 4069` = **0**. The window does NOT shift in
+    either direction; the Dec-16 law-9/law-17 P7b state ("`st[4014]`→`ld[4018]`
+    fresh at distance 1", "+1 links deliver nothing") is GONE. Counter
+    `0x4110_0030` ticks (delta 74–78/peek). IDM mon `+0x48`=0xFC5, EDM mon
+    `+0x58`=0xFF1, deltas 0 (streamer idle).
+  - **Chain-localization (defused 12-cell capture, dc, 0.5/0.5, 64 samples,
+    `/tmp/opencode/wet1458/chain_localize12.log`):** `0x0352` 64/64 (0.1875),
+    `0x0358` 64/64 (alive, divergent 2.6→54.25 = unstable IIR under uniform
+    0.5 seeds), `0x036E/036F` 0/64, `0x0370` 0/64, `0x03AC` 0/64,
+    `0x03BC/03BD/03BE` 0/64, `0x200A/0x200B` 0/64 → energy dies exactly at the
+    bank-2 tap pairing (alive at 0358, dead at 036e). Wet comb has NO source
+    without that path: `z_{n+1}=wa+ca·[c2ce]+z_n·[c2d1]`, and `wa,ca,fb
+    ([4068/4069])` all derive from tank taps / bank-2 taps → `z ≡ 0` for every
+    seeding.
+  - **Scalar sweep (non-vacuity gate test, 14 grid points, defused, 64 samples):**
+    `--bank6-value ∈ {0,0.25,0.5,0.6,0.75,0.9,1.0} × poked 0.5` and `--poked-value
+    ∈ {0,…,1.0} × bank6 0.5`: **wet `0x200A/0x200B` = 0/64 on BOTH sides at every
+    point; dry `0x2008` 64/64 everywhere** → the wet register is stuck at 0 under
+    every seedable scalar (the task's out-of-rig condition, proven).
+  - **Law verdict — NEITHER wet:dry crossfade NOR sign-select gate:** the stock
+    wet path contains no `(1−mix)` complementarity (outlet is the product chain
+    above; `0x2008` is the segment's INPUT cell — 1458 computes no dry mix), and
+    law 16 (P5: `bic #imm` = constant load, sign gate impossible) kills the
+    sign-select reading of the wet gate. The "0.5 opens, unity 1.0 silences the
+    FX" note is a **pre-filter IIR stability artifact** of uniform seeding
+    (measured: 0.5 seeds → `0x0358` pole unstable, grows to 54; unity seeds →
+    deadbeat), not a wet-gain law. Control cell traced: wet gate = poked slot
+    (`wet_gate`, A `hw 0x04C5`), outlet gain = ENV `c2cd`.
+  - **Energize-recipe attempts, all PROVEN NEGATIVE (probe hex in
+    `P9/P10/P11/P12` logs):** P10 law-4 slot-clock toggle (`0x4110_0004` bit5
+    clear→restore, 200 ms settle) → static; P11 **6 console reboots** (full BMC
+    cold-boot incl. soft reset `0x4110_000C` + IDM/EDM clears) → 0/6 aligned
+    boots; P12 free-run (`dsprun` standalone 0x3000_0000) → static (+0 forward
+    only); prior session physical power-cycle + sweeps → 0/0. The Dec-16
+    energized state = vendor delay-memory window streamer (Vol II §7.1: bank 2
+    is written by "the OS effect on master B, the slave's counter" — the OS
+    delay+reverb effect program, set 12, bank 2 `4001..402D`), a state **mc1r1
+    cold boot never energizes** and no rig-reachable software action restores.
+    Out-of-rig condition (vendor boot / owner flash) PROVEN, per Rule 11.
+  - **`0x0358` classed NON-OBSERVABLE (Rule 10):** stock-vs-stock (identical-words
+    export, same defused 12-cell window, 64 samples) = **62 mismatches** on
+    `0x0358` (same value family at ±1–2 frame lags, e.g. A[3]=6.2549515=B[5]);
+    the port's 63 "mismatches" there are that same phase artifact of a diverging
+    unstable trajectory, NOT port evidence. Cert observables stay the
+    outlet set (0 mismatches in every recorded run).
+  - **k845 Control A/B (recorded command verbatim, DSP4): BIT-EXACT 3/3**
+    (0 mismatches, outlets `0x2032/0x2033` non-zero 3/3;
+    `/tmp/opencode/wet1458/k845_ctrl_{1,2,3}.log`) — harness untouched,
+    no oracle edits this leg.
+  - **Status:** seg 1458 stays **CERTIFIED (CONDITIONAL)**: cert criteria all
+    hold (outlets 0 mismatches everywhere, defused ring 0, non-vacuity on
+    `0x0352/0x0360/0x2008`), the signature wet outlets are **proven
+    structurally unreachable-zero** on the current firmware — the end-to-end
+    non-zero wet cert requires the vendor streamer state (out-of-rig, proven).
+    Blocker 3 CLOSED with this proof. `stock:1/stock:2`: queue-blocking on the
+    seg-1458 wet leg is lifted (cause proven out-of-rig, Rule 11); opening them
+    is the Manager's call.
 - **BLOCKER RESOLVED (2026-12-17, Worker): `reveng@97fa579` build break — law 17
   completed, reproducibility restored.** The missing `OpAttrs::w_mul_c` field is
   added (`pub w_mul_c: bool` + `#[serde(default)]`, `bridge.rs`, attached to the
@@ -323,26 +396,27 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      (n=3: 9, 8, 7; outlets `0x2008/200A/200B` 0 mismatches in all 3 runs;
      blips only on ring cells `0x0352/0360/036E`, samples 44–53, same race
      signature; pinned k1458 `e843b54e…` 1233 hw).
-  3. **OPEN — wet-outlet leg (closes seg 1458 → full CERTIFIED).** The signature
-   wet outlets `0x200A/0x200B` read deterministic 0/0 on the current rig boot
-   (device/analog-rail state; stock silent too; persists past power-cycle + all
-   seed/stimulus sweeps). Their 0-mismatch is vacuous (Rule 2), so the laws
-   14–17 output-gain stage is proven by probes P2–P6 + port==stock neutrality
-   but **not** re-validated end-to-end on non-zero wet output. The 0/0 cause is
-   **unconfirmed** (device/analog-rail is a hypothesis, not proven) and is NOT
-   grounds to defer - the rig is on-demand (Rule 11). Active probe
-   `tools/probe_wet_gain.py` (DSP5): classify the wet-gain cause - **wet:dry
-   crossfade** (wet ~ 1-mix, dry ~ mix; "0.5 opens / 1.0 silences" fits) vs
-   sign-select gate - defusing the wet register, trace the control cell in stock
-   disasm (wet_bic_scale/post_bic/c2cd), find the seedable value driving stock wet
-   non-zero, then cert port==stock on non-zero wet and drop CONDITIONAL (Dec-16
-   wet: 0x200A -0.042..-0.098, 0x200B +1.03..+1.38, port matching stock). If the
-   probe *proves* an analog/ADC cause the harness cannot set, record that proof +
-   the energize recipe. **`stock:1`/`stock:2` are BLOCKED until this leg closes.**
-   Non-vacuity for the current cert rides on `0x2008` +
-   defused mirrors.
+   3. **CLOSED (2026-12-17, wet-outlet final leg): proven OUT-OF-RIG.** The
+    0/0 cause is now PROVEN on silicon (see the WET-OUTLET LEG CLOSED block at
+    the top of this entry + law 19): the bank-2 (4nnn) delay-window shift is
+    dead on every rig-reachable boot (P9/P12 static; P10 slot-toggle negative;
+    P11 6-reboot loop 0/6; prior physical power-cycle negative), and the wet
+    outlets are fan-in-traced to the `st[4014]->ld[4018]` bank-2 tap pairing:
+    `0x200A/0x200B` read 0/64 on BOTH sides across the full 14-point seed
+    sweep (the out-of-rig condition, proven). Law verdict: NEITHER wet:dry
+    crossfade NOR sign-select gate (no `(1-mix)` factor in the wet path;
+    law-16 constant-load gate; the "0.5 opens / 1.0 silences" note is a
+    uniform-seed pre-filter IIR stability artifact, measured: 0.5 seeds make
+    `0x0358` unstable, 2.6->54). The non-zero wet A/B is unreachable by rig
+    software with proof; the vacuous 0/0 cert was NOT accepted (gate exit 2
+    stands; the 0x0358 cell is classed non-observable, stock-vs-stock 62).
+    If the device is ever booted in the vendor delay-memory streamer state,
+    re-run the recorded cert command and require non-zero `0x200A/0x200B`:
+    that run is the full-CERTIFIED close-out.
+    (Was: OPEN - wet-outlet leg; non-vacuity for the cert rides on `0x2008` +
+    defused mirrors.)
 4. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration
-   — all BLOCKED until seg 1458's wet-outlet leg closes on the rig; Rule 11).
+    — the Rule-11 block on them is LIFTED 2026-12-17: the seg-1458 wet-outlet leg is CLOSED with an out-of-rig proof (item 3); queueing the next segment is the Manager's call).
 
 
 ---
