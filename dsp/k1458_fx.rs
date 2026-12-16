@@ -207,40 +207,75 @@ pub fn seg1458() -> Kernel {
         let s_b1 = (k.slot(0x03b3).get() + k.slot(0x03b5).get() + k.slot(0x03b7).get()).round();
         let sum_b = (s_b0 + s_b1).round();
 
-        let wet_scale = sum_a.bic(k.poked32("wet_bic_scale", 1.0));
-        let mut wa = (sum_a * wet_scale).round();
-        let mut wb = (sum_b * wet_scale).round();
+        // Stock wet gate: `addxy | addxy | bic r1, r1, #0@0:32` then
+        // `mul r0, r0, r1 | mul r4, r4, r1`. Law 16 (probes P2 `0A04 AE70 9E1B
+        // FFFF` / P5): `bic rD, rX, #imm` is an immediate load (`rD <- imm`,
+        // rX is a don't-care shadow), issued ONCE into r1 (one relocation) and
+        // multiplied twice. ROM-zero immediate => poked slot (seeded by
+        // `--seed-poked-auto` with stock's live value).
+        let wet_scale = sum_a.bic(k.poked32("wet_gate", 0.0));
+        let wa = (sum_a * wet_scale).round();
+        let wb = (sum_b * wet_scale).round();
         k.slot(0x4066).set(wa);
         k.slot(0x4067).set(wb);
 
+        // Cross-coupled output network. Every constant is traceable to a stock
+        // word: `mov r2, #-0.0964965818` (`98b3 ffff`), `bic r3, r1,
+        // #-0.1176147459` (`9e1b ffff`), `bic r6, r1, #0.585968018` (`2960
+        // 2000`) — nonzero ROM immediates, plain constants (law-16 loads);
+        // `bic r3, r1, #0@4:32` gates ca/cb (ROM-zero => poked, one site).
+        // NOTE (probe 7 / bundle word order): `mac_p1 r1, r4, r3, r1` reads r4
+        // = wb and `mac_p1 r5, r0, r3, r5` reads r0 = wa — the RAW GATED wet
+        // values (st [4066]/[4067] values), NOT the post-accumulate wa2/wb2.
         let fb_r = k.slot(0x4069).get();
         let fb_l = k.slot(0x4068).get();
-        let c_neg = imm32(-0.096_496_581_8);
-        let c_mid = fb_r.bic(imm32(-0.117_614_745_9));
-        let c_hi = fb_r.bic(imm32(0.585_968_018));
-        let c_poked = fb_r.bic(k.poked32("post_bic", 0.0));
-
-        let ca = ((fb_r * c_neg + wb * c_mid + k.slot(0x03bb).get() * c_hi) * c_poked).round();
-        let cb = ((fb_l * c_neg + wa * c_mid + k.slot(0x03b9).get() * c_hi) * c_poked).round();
+        let c_neg = imm32(-0.096_496_581_8); // mov r2, #-0.0964965818
+        let c_mid = imm32(-0.117_614_745_9); // bic r3, r1, #imm -> r3 = imm
+        let c_hi = imm32(0.585_968_018); // bic r6, r1, #imm -> r6 = imm
+        let c_gate = fb_r.bic(k.poked32("ca_cb_gate", 0.0)); // bic r3, r1, #0@4:32
+        // Stock rounds at EVERY mac_p1 (Q6.24 pack per accumulate), sequentially:
+        //   ca: r1 = round(fb_r*c_neg); r1 = round(r1 + round(wb*c_mid));
+        //       r1 = round(r1 + round([03bb]*c_hi)); ca = round(r1*gate)
+        //   cb: mirror lane (r5 += wa*c_mid, then [03b9]*c_hi).
+        let b9 = k.slot(0x03b9).get();
+        let bb = k.slot(0x03bb).get();
+        let ca0 = (fb_r * c_neg).round();
+        let ca1 = (ca0 + wb * c_mid).round();
+        let ca2 = (ca1 + bb * c_hi).round();
+        let ca = (ca2 * c_gate).round();
+        let cb0 = (fb_l * c_neg).round();
+        let cb1 = (cb0 + wa * c_mid).round();
+        let cb2 = (cb1 + b9 * c_hi).round();
+        let cb = (cb2 * c_gate).round();
         k.slot(0x03ba).set(ca);
         k.slot(0x03b8).set(cb);
 
+        // Two `mac_p1` accumulate steps, each rounding (Q6.24 pack), then the
+        // 03bc/03be stores.
         let post_mix = k.slot(0xc2ce).get();
         let p_a1 = k.slot(0xc2d1).get();
         let p_a2 = k.slot(0xc2d0).get();
         let p_b1 = k.slot(0xc2cf).get();
         let z_a = k.slot(0x03bd).get();
         let z_b = k.slot(0x03bf).get();
-        wa = (wa + ca * post_mix + z_a * p_a1).round();
-        wb = (wb + cb * post_mix + z_b * p_a1).round();
-        k.slot(0x03bc).set(wa);
-        k.slot(0x03be).set(wb);
+        let wa1 = (wa + ca * post_mix).round();
+        let wb1 = (wb + cb * post_mix).round();
+        let wa2 = (wa1 + z_a * p_a1).round();
+        let wb2 = (wb1 + z_b * p_a1).round();
+        k.slot(0x03bc).set(wa2);
+        k.slot(0x03be).set(wb2);
 
-        wa = (wa + (z_a * p_a2).round() * p_b1).round();
-        wb = (wb + (z_b * p_a2).round() * p_b1).round();
-
+        // Tail: `mul r1, r1, r3` (q = z*[c2d0]) then law-14
+        // `ymacd r0, r2, r1 | ymacd r4, r2, r5` (r2 = [c2cf], probe P4
+        // `0902 0842`): rD <- rX*rY — the wa accumulator is DISCARDED, not
+        // accumulated (the old port's `wa + q*p_b1` was the 0x200A/0x200B
+        // mismatch), and the r1 side-write is dead (r1 is reloaded with
+        // [c2cd] in the next stock bundle). The law-14 D result is X*Y, i.e.
+        // plain mul — eDSL `mac()` now binds only true-accumulate mac rules.
+        let q_a = (z_a * p_a2).round();
+        let q_b = (z_b * p_a2).round();
         let og = out_gain.get();
-        out_a.set(wa * og);
-        out_b.set(wb * og);
+        out_a.set((q_a * p_b1).round() * og);
+        out_b.set((q_b * p_b1).round() * og);
     })
 }
