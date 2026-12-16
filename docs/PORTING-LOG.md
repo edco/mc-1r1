@@ -491,3 +491,39 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   Harness + `--seed-bank6-auto` seeding (7 ENV cells `c1f4..c1fa`) exonerated.
 - **Commit(s):** certified examples present; `roland-plugout-reveng@9014243`.
 - **Blockers / next:** none.
+
+## seg 1458 wet-connect probes — `tools/probe_wet_connect.py` (2026-12-17)
+- **Static authority (Step 1):** MC-101 connect + task svc =
+  `App1_Main_decrypted.bin` (Ghidra project, analyzed, 18,517 fns)
+  `KernDataXfer01121eac` @0x01121EAC: `+0x310 = 0x2000_0000 | (bank&3)<<24 |
+  (addr & 0x7FFE)` (DSPM mask 0xFFFE), DSP-idx `[obj+4]` → base
+  DSP0..5 = 0x4110_{4..9}000, DSPM = 0x4110_2000; tail leg @0x01121F2C writes
+  `+0x318 = (mask & ~(1<<task)) | (1<<task) | prio<<28`. (The earlier
+  "idm1 0x121ECD" offsets were QSPI/C0C file-view artifacts; real VAs are the
+  KernDataXfer family. `Core1DevRegSetup` @0x6103238C = boot init, all-slot
+  `+0x310 = 0x2000_0000` halt writes.)
+- **Live state (S0, every run):** all 7 slots `+0x310 = 0xF000_0000` (mode F,
+  vendor Core1 engine — mc1r1 never writes 0xF), `+0x318` OS task mask DRIFTS
+  (0x5F/0x30/0x1D/0x0D observed); sys+0x04 mirrors it.
+- **Runs (port /dev/ttyACM0, `MC1R1 core0 v0.3.9 sha 6c56660`):**
+  E1 `0x4110_9310=0x2200_0144` → P9 static (tap +0 only). E2 mode3
+  `0x3200_0144` → static. E4 §9.1 tap program (base insn 324, dest 4301,
+  3a90 request) DSP5 free-run, connect poked MID-RUN (dspload/dsprun rewrite
+  +0x310 themselves) → [4301..4303] = 0/0/0. E5 set-12 knobs C001/C002/C004 =
+  1.0/0.5/0.5 on DSP4+5 (ENV snapshot/restore) → static, wet outlets
+  200A/200B = 0/0. E6 task bit 5 + prio 7 in `0x4110_9318` + sys slot5 bit →
+  static. M1 master P9 image (dspload/dsprun chan 6) under `0x3200_0144` →
+  **master tap 0x4018 carried the 0x4014 write (+4 shift, defuse-phase)** —
+  the master window DOES index; M2 master §9.1 tap program → [4301..4303] 0.
+- **Verdict:** ARM `+0x310` connect alone (modes 2/3, addr 324), task bits,
+  and set-12 knobs do NOT shift the DSP5 slave window (law 19 stands).
+  Master bank-2 advances (+4) at the master; §9.1 tapreq returns zeros
+  in standalone/free-run on both. Next lever = staged set-12 effect program
+  load at master B (harness chan-6 load proven functional+restorable in
+  M1/M2), send/return 2000/2002 → 2001/2003 (Vol. I §16.4).
+- **Master-restore evidence:** every run: S0 snapshot → probes → restore
+  lines `0x4110_2310/0x4110_2318` to snapshot values; post-verify
+  `post: 0x4110_2310 = 0xF0000000 (snapshot 0xF0000000)` in all 7 runs;
+  chan-6 parked with `[0x0A02,0xFF70]` end-marker after each master run;
+  no raw WMEM peeks (known master hang); console `reboot` = recovery path
+  (not needed).
