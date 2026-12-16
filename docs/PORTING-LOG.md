@@ -325,12 +325,21 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
    (device/analog-rail state; stock silent too; persists past power-cycle + all
    seed/stimulus sweeps). Their 0-mismatch is vacuous (Rule 2), so the laws
    14–17 output-gain stage is proven by probes P2–P6 + port==stock neutrality
-   but **not** re-validated end-to-end on non-zero wet output. Close by
-   re-certifying on a rig that energizes the wet path (Dec-16 state: `0x200A`
-   −0.042..−0.098, `0x200B` +1.03..+1.38, port matching stock), then drop the
-   CONDITIONAL flag. Non-vacuity for the current cert rides on `0x2008` +
+   but **not** re-validated end-to-end on non-zero wet output. The 0/0 cause is
+   **unconfirmed** (device/analog-rail is a hypothesis, not proven) and is NOT
+   grounds to defer - the rig is on-demand (Rule 11). Active probe
+   `tools/probe_wet_gain.py` (DSP5): classify the wet-gain cause - **wet:dry
+   crossfade** (wet ~ 1-mix, dry ~ mix; "0.5 opens / 1.0 silences" fits) vs
+   sign-select gate - defusing the wet register, trace the control cell in stock
+   disasm (wet_bic_scale/post_bic/c2cd), find the seedable value driving stock wet
+   non-zero, then cert port==stock on non-zero wet and drop CONDITIONAL (Dec-16
+   wet: 0x200A -0.042..-0.098, 0x200B +1.03..+1.38, port matching stock). If the
+   probe *proves* an analog/ADC cause the harness cannot set, record that proof +
+   the energize recipe. **`stock:1`/`stock:2` are BLOCKED until this leg closes.**
+   Non-vacuity for the current cert rides on `0x2008` +
    defused mirrors.
-4. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration).
+4. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration
+   — all BLOCKED until seg 1458's wet-outlet leg closes on the rig; Rule 11).
 
 
 ---
