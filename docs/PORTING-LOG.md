@@ -177,6 +177,20 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     silicon-proven); fail → the trichotomy applies with a DECISIVE test.
     WET-OBS is re-scoped from optional ticket to **the closure path of seg
     1458**; Rule 11 governs: no queued segment starts while this leg is open.
+    **Pairing protocol (anti-lottery, pre-registered; Manager 2026-12-17):**
+    pairing-by-fingerprint is admissible ONLY under all of: (i) N captures per
+    program fixed BEFORE the batch; (ii) pairs selected BLIND — on fingerprints
+    only, never by trajectory content; (iii) ALL equal-fingerprint pairs must be
+    bit-exact (zero mismatches, no post-hoc pair dropping); (iv) acceptance gate
+    Phase A first: stock-vs-stock equal-fingerprint pairs → 0 mismatches, i.e.
+    the fingerprint is PROVEN a sufficient statistic of the consumed state,
+    else pairing is unsound and the mechanism upgrades to deterministic
+    scheduling: launches spaced by an exact wrap-period multiple of the 44.1 kHz
+    counter `0x4110_0030` (free-running, ~2.8 s drift per launch observed —
+    phase-equality arranged by construction), then snapshot/restore of the
+    consumed window cells between capture runs (same initial state by fiat).
+    Recurrence is cheap (run2-B = run3-A offset 0 in ADJACENT runs), but the
+    test's validity rests on (i)-(iv), never on run volume.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
