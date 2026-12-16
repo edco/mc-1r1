@@ -151,6 +151,32 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     future wet/delay/reverb segment gains a signature observable. Queue order:
     `stock:1` (DSP0) → `stock:2` (DSP2) → `stock:42` (DSP5); WET-OBS may run in
     parallel — 1458 is complete at its well-posed ceiling.
+  - **Manager ruling (2026-12-17, owner override): wet leg REOPENED as an ACTIVE
+    queue blocker; `stock:1/2/42` RE-BLOCKED.** The prior "leg CLOSED" wording is
+    scoped: the control proved a **measurement** claim (wet A/B is ill-posed on
+    this rig) — it did NOT close the **verification** claim, which is the
+    POINT of an FX segment: does the port's wet path behave like stock's wet
+    path? Open question = live defect exposure in all three layers (port
+    semantics, eDSL op definitions, compiler/scheduler lowering). **The static
+    audit's scope is struct-wiring only** (set-identity of window refs + tail
+    formula): it CANNOT see per-op semantics, timing, or packing side-effects —
+    precisely the law 14/16/17 defect class (`ymacd` accumulator, `bic rX`,
+    `mac_p1p2` W-field all "passed" inspection and diverged on silicon), and
+    the wet chain is 44 window-cell ops of the exact kind the sim historically
+    modeled wrong. **Closure criterion = a wet-equivalence test that works
+    WITHOUT a reproducible-from-zero regime**: the control's phase-replay
+    discovery (two captures of one live phase are bit-identical) makes a
+    **phase-matched A/B**: fingerprint every capture (ring counter + consumed
+    window state), pair stock-captures with port-captures at EQUAL fingerprints,
+    require bit-exactness per pair. Acceptance gate first: **stock-vs-stock
+    equal-fingerprint pairs → 0 mismatches** (proves the fingerprint is a
+    sufficient state statistic — same standard as `--defuse-ring`'s acceptance).
+    Fallback mechanism if natural phase recurrence yields too few pairs:
+    snapshot/restore the consumed state between the two capture runs (harness
+    capability, Control-A/B gated). Outcome: pass → drop CONDITIONAL (wet
+    silicon-proven); fail → the trichotomy applies with a DECISIVE test.
+    WET-OBS is re-scoped from optional ticket to **the closure path of seg
+    1458**; Rule 11 governs: no queued segment starts while this leg is open.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
