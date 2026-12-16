@@ -10,7 +10,9 @@
 2. **Every `compare` must prove non-trivial execution.** A 0-mismatch run where all captured output words are `0x0000_0000` is **invalid** (vacuous). Seed `Bank 6` (`--seed-bank6-auto` or explicit `write_bank6_cell`) and non-zero inputs so outputs are non-zero.
 3. **Test on the segment's native DSP (`0..6`).** Some segments access resources/SFUs/IOMD banks only wired to their native DSP unit (`programs.json` `chan`).
 4. **No `raw` lines or `quarantine` bypasses.** Target kernels must compile with `0` `raw` words and `Table.load(quarantine="off")`.
-5. **Commit / log discipline.** Append hardware laws to `mc-1r1/docs/AUDIO_AND_DSP.md`, keep `roland-plugout-reveng/sdk/bmc_edsl` `cargo test` green, and commit cleanly after each verified segment.
+5. **Commit / log discipline.** Append hardware laws to `mc-1r1/docs/AUDIO_AND_DSP.md` and record every segment's per-unit result in the dedicated **`mc-1r1/docs/PORTING-LOG.md`** (template in §2 Rung 4), keep `roland-plugout-reveng/sdk/bmc_edsl` `cargo test` green, and commit cleanly after each verified segment.
+6. **The scheduler is nondeterministic.** `cpsat_sched.py` (CP-SAT) is a time-budgeted search, so **the same kernel re-emits different code on every `cargo test`** (register allocation, cycle packing, `.class` headers, and total halfwords all shift run-to-run — e.g. seg 1458 regenerated at both 1,231 and 1,283 halfwords on the same source). A changed `.asm.json` digest is therefore **not** evidence of a changed input, port, or toolchain; it is expected noise. Never conclude "the binary changed, so something regressed" from a diff of two artifacts built from the same source — re-certify on silicon instead. Certify a **pinned** artifact (record its `words` digest, see Rung 4), not "whatever CP-SAT emitted today."
+7. **The silicon harness is the verification oracle — protect it.** `mc-1r1/tools/dsp_silicon_harness.py` *defines* what "bit-exact on silicon" means (seeding, framing, zeroing, and the pass/vacuity verdicts), so a silent change moves the goalposts under already-certified kernels. Any edit to its pass/seed/frame/verdict logic is gated by the **Control-A/B rule** in §3 "Harness / Oracle Control". (This is a lighter tier than the compiler/ISA micro-probe gate, and does not block observability-only additions.)
 
 ---
 
@@ -34,6 +36,7 @@ The Worker takes **one** assigned segment `stock:<id>` (on native DSP `chan`) pe
    cd roland-plugout-reveng/sdk/bmc_edsl && cargo test
    ```
 2. Verify: `0` `raw` words, `0` uncertified/quarantined variants, peak live `<= 8` (or clean Belady remat/spill), and `disasm.py` round-trip clean.
+3. **Pin the artifact for the cert.** `cargo test` regenerates every `target/e2e/*.asm.json` (gitignored) from CP-SAT, and CP-SAT is nondeterministic (Hard Rule 6), so capture the exact image you certify: record a digest of the artifact's `words` array (u16 little-endian), e.g. `python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];print(hashlib.sha256(bytearray(sum([[x&0xFF,x>>8] for x in w],[]))).hexdigest())" <path.asm.json>`, in the PORTING-LOG entry. A later `cargo test` moving that digest is expected and **not** a regression signal.
 
 ### Rung 2 — Live Silicon Verification (`dsp_silicon_harness.py`)
 - **Audio / filter / dynamics segments:** Run `compare` against `stock:<id>` on its native DSP (`--samples 16` or more, `--seed-bank6-auto` if Bank-6 cells are used):
@@ -48,6 +51,7 @@ The Worker takes **one** assigned segment `stock:<id>` (on native DSP `chan`) pe
   - Define explicit **stand-in observables** *before* running: e.g., target `MXM` / `DT0` / `DT1` / `DPC` / `IOMD` state cells or `Bank 4`/`Bank 5` outputs written by the segment across `N` frames via `capture_run(...)`.
   - Verify non-zero state transitions match `stock:<id>` bit-for-bit across all sampled frames.
 - If **0 mismatches** and **non-zero** output words: proceed to Rung 4 (Finish).
+- **Record the certifying command verbatim** (every flag, including `--seed-bank6-auto` / `--seed-poked-auto` / `--bank6-value` / `--poked-value`) in the PORTING-LOG entry (§2 Rung 4). A segment whose compute is products off `ENV`/`c...` cells (Bank 6) is **silent with unseeded coefficients**, so any control or A/B that omits a required seeding flag reads all-zero outlets → the non-vacuity gate returns `VACUOUS`. That is a mis-run, **not** a compiler/ISA/kernel/harness regression; reproduce the recorded command exactly before treating a silent run as a finding.
 
 ### Rung 3 — Evidence-Rung Diagnosis (Required Before Any Toolchain Edit)
 If `compare` mismatches:
@@ -60,11 +64,32 @@ If `compare` mismatches:
    - **Disassembler / `emit_asm.py` bug** (wrong operand order, missing field, wrong imm offset): fix `roland-plugout-reveng/sdk/bmc_edsl/sched/emit_asm.py` and add a unit/e2e check.
    - **ISA / bridge law bug** (e.g. `absy` = `max(|rX|, rY)`, `add` = `rD+Y+h6`, `ph_clamp` polarity): update `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml` / `src/edsl.rs` and document in `mc-1r1/docs/AUDIO_AND_DSP.md`.
    - **Hardware resource / hazard law** (e.g. 2R/2W per bank, 1R on `DPC`, `sum(mul_units) <= 2`): export constraint in `roland-plugout-reveng/sdk/bmc_edsl/src/sched_export.rs`, enforce in **both** Tier 2 (`list_schedule_block` / `_pack_pass`) and Tier 1/3 CP-SAT in `roland-plugout-reveng/sdk/bmc_edsl/sched/cpsat_sched.py`, and document in `mc-1r1/docs/AUDIO_AND_DSP.md`.
-5. **Re-verify everything:** Re-run full `cd roland-plugout-reveng/sdk/bmc_edsl && cargo test`, re-run `compare` on `k<id>`, **and** re-verify previously passing silicon benchmarks (e.g. `k845_comp`) to ensure zero regressions.
+5. **Re-verify everything:** Re-run full `cd roland-plugout-reveng/sdk/bmc_edsl && cargo test`, re-run `compare` on `k<id>`, **and** re-verify previously passing silicon benchmarks (e.g. `k845_comp`) **using the exact certifying command recorded in `PORTING-LOG.md`** (all `--seed-*` flags) to ensure zero regressions. Confirm the *silicon* result, not the artifact bytes: CP-SAT re-emits different code every run (Hard Rule 6), so a changed `.asm.json` digest is not a regression and a byte-diff between two builds of the same source proves nothing.
 
 ### Rung 4 — Record & Handoff
-1. Record the segment's metrics (halfwords, cycles, peak live, relocations, silicon `compare` result) and any proven compiler/ISA fixes in `mc-1r1/docs/BACKLOG.md` / `AUDIO_AND_DSP.md`.
-2. Report to the Manager with: exact commands run, raw outputs, micro-probe evidence (for any toolchain change), and `git status` / `git diff --stat`.
+1. Append a **segment record** to `mc-1r1/docs/PORTING-LOG.md` (one section per segment, using the template below), and append any newly-proven hardware law to `mc-1r1/docs/AUDIO_AND_DSP.md`. Do **not** append to `BACKLOG.md` — that file is the human owner's roadmap and is edited only on their request.
+2. Report to the Manager with: the PORTING-LOG entry, exact commands run, raw outputs, micro-probe evidence (for any toolchain change), and `git status` / `git diff --stat`.
+
+#### PORTING-LOG per-segment record template
+Copy this into `mc-1r1/docs/PORTING-LOG.md` (one section per segment; keep the newest entry on top). Every field is required; write `N/A` with a reason if a field does not apply.
+
+```markdown
+## seg <id> — <short name>  (native DSP <chan>)
+- **Status:** <CERTIFIED | OPEN | BLOCKED> — <one line: bit-exact where / why open>
+- **Port:** `mc-1r1/dsp/k<id>_<name>.rs`   **fixture:** `.../examples/k<id>_<name>.rs`
+- **Port fidelity (Rung 0):** <exact/measured/inferred/raw counts from `disasm.program(stock:<id>)`, quarantine off>
+- **Compile (Rung 1):** halfwords=<n> / cycles=<n>  (stock <n> / <n>);  IR ops=<n>;  raw lines=<n>;  peak live=<n>;  poked relocs=<n>;  cargo test: <green/red>
+- **Artifact digest (pinned):** `sha256(words)`=<hex>   *(nondeterministic: a later `cargo test` moving this digest is NOT a regression)*
+- **Certifying command (verbatim):** `python3 mc-1r1/tools/dsp_silicon_harness.py compare --dsp <chan> --prog-a stock:<id> --prog-b <path.asm.json> --in-cells <…> --out-cells <…> --samples 16 --seed-bank6-auto …`
+- **Silicon result (Rung 2):** mismatches=<n>; non-zero outlets confirmed: <yes/no (list outlet cells + sample range)>; verdict: <PASS/VACUOUS/MISMATCH>
+- **Observables:** audio out_cells <…>  **OR** orchestration stand-in cells <… (DPC/IOMD/MXM/DT/Bank4-5, frames)>
+- **Bank-6 / poked seeding:** <which cells, seed flags, values> *(required for non-vacuity — list so a control can replicate exactly)*
+- **Micro-probes (Rung 3):** <id: 1-5 insns, inputs, assembled hex, expected vs observed> — `N/A` if no toolchain edit
+- **Toolchain edits:** <files + the probe that justified each> — `N/A` if none
+- **Regression re-check:** `k845_comp` on DSP4/DSP6 via the *recorded* command: <result>
+- **Commit(s):** <repo@sha …>   **`git status`:** <clean>
+- **Blockers / next:** <what is open and why>
+```
 
 ---
 
@@ -77,7 +102,16 @@ The Manager has **fresh context** unclouded by the Worker's debugging detours. T
 git -C roland-plugout-reveng status --short && git -C roland-plugout-reveng log --oneline -n 8
 cd roland-plugout-reveng/sdk/bmc_edsl && cargo test
 ```
-Read `mc-1r1/docs/BACKLOG.md` and the Worker's handoff report.
+Read `mc-1r1/docs/PORTING-LOG.md` (prior segment records) and the Worker's handoff report. `BACKLOG.md` is the owner's roadmap — read it for context, do **not** expect the Worker to have edited it.
+
+### Harness / Oracle Control
+`mc-1r1/tools/dsp_silicon_harness.py` is the **verification oracle**: it decides what gets seeded, how a program is framed/zeroed for standalone capture, and what counts as a pass (the `compare` verdict + non-vacuity gate). Because the CP-SAT artifacts are nondeterministic and gitignored (Hard Rule 6), a harness change is invisible in the diff — so gate it structurally.
+
+- **Control-A/B rule (required for oracle edits).** Any change to the harness's *pass / seed / frame / zero / verdict* logic (`wrap_for_standalone`, `zero_dt_cells_on_dsp`, `neutralize_cond_gates`, the non-vacuity gate, `compare`/`run`/`dspcapture` framing) must, **in the same commit**, re-certify a known-good control kernel — `k845_comp` on DSP4, replaying its **recorded certifying command** from `PORTING-LOG.md` — **through the modified harness**, and show it still reports **0 mismatches + non-zero outlets**. A harness change that cannot reproduce `k845` is **rejected**. Record the control run in the commit message and the `PORTING-LOG` regression field.
+- **Classify each change.** *Oracle* (pass/seed/frame/verdict) → Control-A/B required. *Observability-only* additions (new flags, `--show-trace`, separate check tools like `tools/e2e_artifact_check.py`) → no control-A/B **unless** they change default pass behavior, in which case treat as oracle.
+- **Default-on behavior is the dangerous class.** Anything that changes what counts as a pass by default (neutralize-by-default, seed defaults, a new gate) must be (a) recorded as a law in `AUDIO_AND_DSP.md`, (b) given an opt-out flag (the `--no-neutralize-cond-gates` shape), and (c) proven by the control-A/B not to have silently flipped a prior cert.
+- **Never relax the non-vacuity / non-zero gate to make a run "pass."** Symmetric to the compiler "no relaxing assertions" rule.
+- **Dedicated commits.** Land harness (oracle) edits in their own commit with the control-A/B evidence in the message, separate from segment ports, so oracle history is auditable against the certs.
 
 ### 6-Point Adversarial Audit Checklist
 1. **Scope & Anti-Drift:** Did the Worker finish the assigned segment `stock:<id>` in `mc-1r1/dsp/k<id>_*.rs`, or did it wander into unrelated refactors? Are compiler edits strictly scoped to `roland-plugout-reveng/sdk/bmc_edsl/` (plus `asm/isa.json` only when promoted), with segment ports kept in `mc-1r1/`?
@@ -85,10 +119,10 @@ Read `mc-1r1/docs/BACKLOG.md` and the Worker's handoff report.
    - Did the Worker produce an **isolated 1-to-5-instruction silicon micro-probe** (inputs, hex words, observed vs expected) proving the hardware law or codegen bug?
    - Reject any change justified only by "it made `k<id>` pass" or that weakens/bypasses hardware constraints, assertions, or `quarantine="off"`.
 3. **Kernel Fidelity Check:** Read `mc-1r1/dsp/k<id>_*.rs` against `disasm.program(stock:<id>)`. Reject placeholder math, guessed constants on `poked32` slots, or dropped state updates.
-4. **Silicon Proof Check:** Confirm `dsp_silicon_harness.py compare` (or orchestration state-cell capture) actually ran on the segment's **native DSP**, reported **0 mismatches**, and had **non-zero** output words.
-5. **Regression Check:** Confirm full `cd roland-plugout-reveng/sdk/bmc_edsl && cargo test` passed *after* the final edit, and any toolchain change was regression-tested on existing silicon-verified kernels (e.g. `k845_comp`).
-6. **Doc & Repo Hygiene:** Confirm `mc-1r1/docs/AUDIO_AND_DSP.md` / `BACKLOG.md` were updated for any new hardware laws or retired items, and commits in both touched repos are clean.
+4. **Silicon Proof Check:** Confirm `dsp_silicon_harness.py compare` (or orchestration state-cell capture) actually ran on the segment's **native DSP**, reported **0 mismatches**, and had **non-zero** output words. Confirm the recorded **certifying command** includes every seeding flag the segment needs (`--seed-bank6-auto` etc.); a silent/VACUOUS run produced by a control that omitted a required seed flag is a **mis-run, not a regression** — reject the run and demand the recorded command be replayed.
+5. **Regression Check:** Confirm full `cd roland-plugout-reveng/sdk/bmc_edsl && cargo test` passed *after* the final edit, and any toolchain change was regression-tested on existing silicon-verified kernels (e.g. `k845_comp`) **replaying their recorded certifying commands**. Judge regressions by the **silicon** result, not artifact bytes — a changed `.asm.json` digest between runs is CP-SAT nondeterminism (Hard Rule 6), not a regression. **If the Worker touched the harness/oracle**, confirm the §3 "Harness / Oracle Control" Control-A/B was run (`k845_comp` re-certified through the *modified* harness in the same commit) and recorded.
+6. **Doc & Repo Hygiene:** Confirm a complete **PORTING-LOG.md** segment record was added (all template fields, incl. pinned artifact digest + verbatim certifying command), `mc-1r1/docs/AUDIO_AND_DSP.md` was updated for any new hardware law, `BACKLOG.md` was **not** touched (owner-only), and commits in both touched repos are clean.
 
 ### Manager Output
 - **Approve & Commit** (if all 6 checks pass) → seed the next segment brief (`stock:<next_id>`, native `chan`, I/O or orchestration stand-in cells).
-- **Reject & Return** (if any check fails) → name the exact missing rung (e.g., *"Missing isolated silicon probe for `X`"* or *"Vacuous all-zero `compare`"*).
+- **Reject & Return** (if any check fails) → name the exact missing rung (e.g., *"Missing isolated silicon probe for `X`"*, *"Vacuous all-zero `compare`"*, *"Control run omitted `--seed-bank6-auto` → replay the recorded certifying command"*, *"Harness/oracle edit without the `k845_comp` Control-A/B"*, or *"Claimed regression from a `.asm.json` byte-diff — CP-SAT is nondeterministic, prove it on silicon"*).
