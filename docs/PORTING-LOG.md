@@ -39,6 +39,14 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   `0x03BC/BE` ~1e-7 vs stock −0.081/+3.68). Fix is **tooling + port** (bridge
   semantics, scheduler WAR rule, port output-stage rewrite) — Rung 3/4 work, not
   a one-line patch.
+   - **Manager audit (2026-12-16): Rung 3 APPROVED.** Probes P1–P5 isolate each law
+     before the claim (Hard Rule 1); toolchain untouched, harness oracle untouched,
+     probe is a new mc-1r1 tool; k845 Control A/B BIT-EXACT. Bridge/sim bug
+     confirmed (`isa_bridge.toml:42` -> `mad`; `interp.rs Op::Mac`/`eval_bic` model
+     silicon-wrong semantics). This is a **sim-coverage gap** -> new **Hard Rule 8**
+     (green `cargo test` is not silicon proof; close gaps with a sim unit test
+     asserting the silicon law). Fix is **Control-A/B-gated** (bridge + Tier 2 +
+     CP-SAT) and must land the sim tests for laws 14/15/16 before the port rewrite.
 - **Port:** `mc-1r1/dsp/k1458_fx.rs`   **fixture:** `.../examples/k1458_fx.rs`
 - **Port fidelity (Rung 0):** 123 exact + 25 measured, 0 inferred, 0 raw (quarantine off).
 - **Compile (Rung 1):** halfwords=1235 / cycles=146 (stock 1316 / 148); IR ops=581;
