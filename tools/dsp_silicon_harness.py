@@ -139,6 +139,24 @@ def extract_dt_cells(words: list[int]) -> list[int]:
     return sorted(cells)
 
 
+def extract_bank3_cells(words: list[int]) -> list[int]:
+    """Disassemble `words` and return sorted unique Bank-3 (`6000..60BF`) IOMD refs.
+
+    The ring-defuse mirrors live in spare IOMD0 slots (`RING_MIRROR_BASE`); a
+    program that itself touches those slots must not have its reads mirrored.
+    """
+    import re
+
+    sys.path.insert(0, str(RPR_ASM))
+    import disasm
+    import isa as dsp_isa
+
+    table = dsp_isa.Table.load(quarantine="off")
+    listing, _ = disasm.program(words, table, "probe")
+    cells = {int(m.group(1), 16) for m in re.finditer(r"\[(6[0-9a-f]{3})\]", listing, re.I)}
+    return sorted(cells)
+
+
 def extract_delay_cells(words: list[int]) -> list[int]:
     """Disassemble `words` and return sorted unique Bank-2 (`4000..5FFF`) delay-window refs.
 
@@ -275,10 +293,14 @@ POKED_SEED_VALUES = (0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5)
 
 
 def zero_dt_cells_on_dsp(
-    h: Mc101Harness, chan: int, cells: list[int], delay_cells: list[int] | None = None
+    h: Mc101Harness, chan: int, cells: list[int], delay_cells: list[int] | None = None,
+    mirror_cells: list[int] | None = None,
 ) -> None:
     """Zero `r0..r7`, all 2048 Bank-0 (`DT0`) AND all 2048 Bank-1 (`DT1`) ring-buffer slots,
-    referenced Bank-1 cells, and (when the segment uses them) the Bank-2 (`4nnn`) delay window.
+    referenced Bank-1 cells, and (when the segment uses them) the Bank-2 (`4nnn`) delay
+    window and the ring-defuse IOMD mirror cells (one `st` each; Bank 3 takes
+    <=1 store per cycle — a 2-store bundle to Bank 3 drops BOTH stores, probe
+    `probe_ring_defuse_iomd.py` P5i, DSP5 2026-12-17).
 
     Bank 0 and Bank 1 (`DTn0` / `DTn1`) are hardware 2048-word circular delay lines that shift
     by 1 every 44.1 kHz tick even while the DSP is halted; clearing all 2048 slots of each in a
@@ -315,6 +337,8 @@ def zero_dt_cells_on_dsp(
     for cell in cells:
         if (cell >> 13) == 1:
             prog += [0x0C03, 0x8FE0, cell]
+    for cell in mirror_cells or []:
+        prog += [0x0C03, 0x8FE0, cell]  # single st: Bank 3 write port is 1/cycle
     h.poke(hw.dpc_ieee + 0, 0)
     h.dspload(chan, prog, zero_dt=False)
     # ~2,300 store bundles = ~3 x 1024-cycle frames, so run 4 frames to guarantee full coverage.
@@ -350,6 +374,75 @@ def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: 
         pre += [0x0C03, ((8 + i) << 12) | 0x0FE0, cell]
     pre += [0x0001, 0x0001]
     return pre + body
+
+
+# --- Ring-defuse-to-mirror (opt-in, `compare --defuse-ring`; laws 13/18) -----
+# Bank-0/1 (DT ring) cells auto-shift +1 slot per 44.1 kHz tick (law 5), so an
+# absolute ARM read of a ring slot sees a rotating phase and stock-vs-stock
+# jitters (seg 1458: 1-4 mismatches/run on 0x0352/0360/036E). Defuse: append a
+# snapshot epilogue that runs INSIDE every frame, reading each probed ring cell
+# (program phase is frame-locked, so a ring `ld` at fixed program phase is
+# deterministic) and storing it into a static, ARM-readable IOMD0 slot (Bank 3,
+# not a ring). The ARM side then reads the mirror, not the ring.
+#
+# Frame phase is the whole law (probe `tools/probe_ring_defuse_iomd.py` P6i/P7i,
+# DSP5 2026-12-17): a cell written MID-frame races the capture loop's read
+# window (occupancy ~630/710/960 cycles -> cross-run divergence), while a
+# snapshot store landing at ~870 cycles (>= ~850, in-frame) is read with a
+# fixed 1-frame lag, bit-identical across 3/3 runs — the same phase that makes
+# the vendor frame-tail outlet stores (`0x200A/200B`) reproducible. So the
+# epilogue is NOP-padded to land at frame end. Bank 3 takes <=1 store/cycle
+# (P5i: a 2-store bundle to IOMD drops BOTH stores), so each snapshot is its
+# own 3-halfword `st`.
+RING_MIRROR_BASE = 0x60A0  # spare IOMD0 slots (IOMD0 = 6000..60BF; 6020/6021 are DAC)
+RING_MIRROR_SLOTS = 0x60C0 - RING_MIRROR_BASE
+DEFUSE_TARGET_CYCLES = 864  # snapshot lands at ~870 cyc: proven stable zone (P7i pad=860)
+DEFUSE_WARMUP_FRAMES = 4  # arm transient (frames 0..3) can lag one frame per run
+FRAME_CYCLES = 1024
+
+
+def count_image_cycles(words: list[int]) -> int:
+    """Instruction (bundle) count of an image: every bundle retires in 1 cycle."""
+    cycles, i = 0, 0
+    while i < len(words):
+        n = words[i] & 0x1F
+        if n == 0:
+            i += 1  # unparseable word: count as one nop cycle
+            continue
+        i += n
+        cycles += 1
+    return cycles
+
+
+def build_ring_defuse_epilogue(mirrors: dict[int, int]) -> list[int]:
+    """`ld rX,[ring] ; st rX,[mirror]` pairs, one store per cycle (Bank-3 port law)."""
+    sys.path.insert(0, str(RPR_ASM))
+    import asm as dsp_asm
+    import isa as dsp_isa
+
+    lines = []
+    for i, (cell, mirror) in enumerate(sorted(mirrors.items())):
+        reg = i % 8
+        lines.append(f"ld r{reg}, [{cell:04x}]")
+        lines.append(f"st r{reg}, [{mirror:04x}]")
+    res = dsp_asm.Assembler(dsp_isa.Table.load(quarantine="off")).assemble("\n".join(lines))
+    if not res.ok:
+        raise RuntimeError(f"defuse epilogue assembly failed: {res.errors}")
+    return res.words
+
+
+def append_ring_defuse(wrapped: list[int], mirrors: dict[int, int]) -> list[int]:
+    """NOP-pad the image so the snapshot epilogue lands at frame end (~870 cycles)."""
+    epi = build_ring_defuse_epilogue(mirrors)
+    pad = max(0, DEFUSE_TARGET_CYCLES - count_image_cycles(wrapped) - count_image_cycles(epi))
+    out = wrapped + [0x0001] * pad + epi
+    total = count_image_cycles(out)
+    if total > FRAME_CYCLES:
+        raise ValueError(
+            f"defused image is {total} cycles > {FRAME_CYCLES}/frame: the segment "
+            f"cannot complete a frame, ring-defuse is not applicable"
+        )
+    return out
 
 
 def neutralize_cond_gates(words: list[int]) -> tuple[list[int], list[str]]:
@@ -733,20 +826,31 @@ def capture_run(
     dt_zero_cells: list[int] | None = None,
     bank6_seeds: dict[int, float] | None = None,
     delay_cells: list[int] | None = None,
+    ring_mirrors: dict[int, int] | None = None,
 ) -> list[list[int]]:
-    # 1. Zero r0..r7 + all 2048 DT0 ring-buffer slots + DT1 cells (+ the DT2 delay window).
-    zero_dt_cells_on_dsp(h, chan, dt_zero_cells or [], delay_cells)
+    # 1. Zero r0..r7 + all 2048 DT0 ring-buffer slots + DT1 cells (+ the DT2 delay window
+    #    + the ring-defuse IOMD mirror cells when defusing).
+    zero_dt_cells_on_dsp(
+        h, chan, dt_zero_cells or [], delay_cells,
+        sorted(ring_mirrors.values()) if ring_mirrors else None,
+    )
     # 2. Seed Bank-6 ENV cells AFTER zero_dt (which may disturb ENV cur).
     if bank6_seeds:
         for cell, val in bank6_seeds.items():
             write_bank6_cell(h, chan, cell, val)
     # 3. Stage wrapped segment into SDRAM WITHOUT touching PRG RAM yet (0 pre-t=0 ticks!).
     wrapped = wrap_for_standalone(words, in_cells, strip_slot_gate=True)
+    if ring_mirrors:
+        wrapped = append_ring_defuse(wrapped, ring_mirrors)
     h.dspload(chan, wrapped, stage_only=True)
     for cell, raw_val in seed_cells.items():
         h.poke(cell_arm_addr(chan, cell, raw_view=False), f32_to_u32(raw_to_float(raw_val)))
     # 3. Atomically load PRG RAM + capture `samples` consecutive 44.1 kHz frames inside Core 1.
-    out_addrs = [cell_arm_addr(chan, cell, raw_view=True) for cell in out_cells]
+    #    Defused ring cells read their static IOMD mirror instead of the rotating ring slot.
+    out_addrs = [
+        cell_arm_addr(chan, (ring_mirrors or {}).get(cell, cell), raw_view=True)
+        for cell in out_cells
+    ]
     in_stream_ieee = [[f32_to_u32(raw_to_float(w)) for w in row] for row in in_stream]
     return h.dspcapture(chan, len(wrapped), out_addrs, in_stream_ieee)
 
@@ -834,6 +938,16 @@ def main() -> int:
         "--show-trace",
         action="store_true",
         help="Print the raw captured RAW words of every out-cell for both runs (non-vacuity evidence)",
+    )
+    p_cmp.add_argument(
+        "--defuse-ring",
+        action="store_true",
+        help="Make Bank-0/1 (DT ring) out-cell reads deterministic: append a frame-tail "
+             "snapshot epilogue (ld ring ; st IOMD mirror, one store/cycle) to every "
+             "captured image and read the static IOMD0 mirror instead of the rotating "
+             "ring slot (probe laws 13/18: mid-frame stores race the capture read window, "
+             "frame-tail stores do not). Off by default; non-ring out cells and zeroing "
+             "are untouched."
     )
 
     args = ap.parse_args()
@@ -966,6 +1080,42 @@ def main() -> int:
                     else:
                         words_b = norm
 
+            ring_mirrors: dict[int, int] | None = None
+            if args.defuse_ring:
+                ring_cells = [c for c in out_cells if (c >> 13) & 7 in (0, 1)]
+                if ring_cells:
+                    taken = (
+                        set(out_cells)
+                        | set(extract_bank3_cells(words_a))
+                        | set(extract_bank3_cells(words_b))
+                    )
+                    ring_mirrors = {}
+                    for i, cell in enumerate(ring_cells):
+                        mirror = RING_MIRROR_BASE + i
+                        if i >= RING_MIRROR_SLOTS:
+                            raise SystemExit(
+                                f"--defuse-ring: {len(ring_cells)} ring cells exceed the "
+                                f"{RING_MIRROR_SLOTS} spare IOMD0 mirror slots"
+                            )
+                        if mirror in taken:
+                            raise SystemExit(
+                                f"--defuse-ring: IOMD0 mirror slot 0x{mirror:04X} collides with "
+                                "an out cell or a Bank-3 cell the programs touch; move the probe "
+                                "set off the IOMD0 slots"
+                            )
+                        ring_mirrors[cell] = mirror
+                    # Warm up the defused frame phase: the first frames after the
+                    # arm tick run inside the capture loop's arm transient, so
+                    # prepend stimulus rows and drop the same frames on BOTH sides.
+                    if in_stream:
+                        in_stream = [list(in_stream[0])] * DEFUSE_WARMUP_FRAMES + in_stream
+                    print(
+                        f"Ring-defuse on DSP{chan}: {len(ring_mirrors)} Bank-0/1 out cells snapshot "
+                        f"to IOMD0 mirrors at frame tail (target {DEFUSE_TARGET_CYCLES} cyc, "
+                        f"warmup {DEFUSE_WARMUP_FRAMES} frames): "
+                        + ", ".join(f"0x{c:04X}->0x{m:04X}" for c, m in sorted(ring_mirrors.items()))
+                    )
+
             dt_zero = sorted(set(extract_dt_cells(words_a)) | set(extract_dt_cells(words_b)) | set(out_cells))
             delay_zero = [] if args.no_delay_zero else sorted(
                 set(extract_delay_cells(words_a)) | set(extract_delay_cells(words_b))
@@ -974,9 +1124,12 @@ def main() -> int:
                 print(f"Clearing the DSP{chan} Bank-2 delay window before each run "
                       f"({len(delay_zero)} referenced cells, e.g. 0x{delay_zero[0]:04X}..0x{delay_zero[-1]:04X})...")
             print(f"Running A ({args.prog_a}, {len(words_a)} hw) on DSP{chan}...")
-            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero)
+            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
             print(f"Running B ({args.prog_b}, {len(words_b)} hw) on DSP{chan}...")
-            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero)
+            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
+            if ring_mirrors:
+                trace_a = trace_a[DEFUSE_WARMUP_FRAMES:]
+                trace_b = trace_b[DEFUSE_WARMUP_FRAMES:]
 
             if args.show_trace:
                 hdr = "  ".join(f"0x{c:04X}" for c in out_cells)
