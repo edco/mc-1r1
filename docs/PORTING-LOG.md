@@ -100,10 +100,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   **BIT-EXACT MATCH**, 0 mismatches, non-zero outlets (`0x2032/33` 3/3) —
   harness/toolchain exonerated.
 - **Commit(s):** (this commit: probes + laws 14–16 + record update).
-- **Blockers / next (fix plan, Rung 3/4, tooling-gated):**
+- **Blockers / next (fix plan, Rung 3/4, tooling-gated; per Hard Rule 9: widen the eDSL to silicon, don't narrow it):**
   1. Model the silicon laws: `ymacd` bridge/interp semantics (acc-discarding +
      Y write-back) and intra-bundle mul-WAR forward edge in the scheduler
-     (`sched_export.rs` + CP-SAT); re-run Control A/B (harness gate) after.
+     (`sched_export.rs` + CP-SAT); add sim unit tests FIRST (Hard Rule 8: fail pre-fix, pass post-fix);
+      promote `lift_only -> both` once modeled (promotion ticket per op); re-run Control A/B (harness gate) after.
   2. Rewrite the port output stage in `k1458_fx.rs` (both copies): replace the
      dead `bic #imm` wet-selects (law 16 — vendor select pattern is not bic;
      re-derive from `mac_p1wc3` + `0060`/`0040` slot-op bundles in the stock
