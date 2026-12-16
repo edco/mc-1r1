@@ -25,20 +25,17 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
-- **Status:** OPEN — Rung 0/1 pass; **Rung 2 = MISMATCH** (outlets observable via
-  `cond`-gate neutralization); **Rung 3 root cause pinned on silicon** (probes
-  P1–P5, `mc-1r1/tools/probe_r3_outgain.py`, DSP5, 2026-12-16): the port's
-  output-gain stage violates three ISA laws, now documented as `AUDIO_AND_DSP.md`
-  laws **14** (`ymacd` discards the accumulator and writes back `rY += X*Y`),
-  **15** (intra-bundle `mul|mul` chains FORWARD), **16** (`bic rD, rX, #imm`
-  ignores rX → constant `+-imm`). The compiler lowers eDSL `mac` to `ymacd`
-  (`isa_bridge.toml:42`) where sim models `rD += X*Y` — unmodeled divergence;
-  the port's `mul r1,r6,r4 | mul r0,r1,r4` bundle clobbers the R outlet
-  (observed `0x200B` all-zero vs stock +1.03..+1.38); the 15 emitted
-  `bic r?, r?, #imm` wet-selects pin wet gains to `+-imm` (observed
-  `0x03BC/BE` ~1e-7 vs stock −0.081/+3.68). Fix is **tooling + port** (bridge
-  semantics, scheduler WAR rule, port output-stage rewrite) — Rung 3/4 work, not
-  a one-line patch.
+- **Status:** OPEN — Rung 0/1 pass; **Rung 2 outlets bit-exact** (`0x200A`/`0x200B`/`0x2008`:
+  0 mismatches in 23/23 cert runs); residual blips on ring-mapped cells `0x0352/0x0360/0x036E`
+  are the harness capture race (see Silicon result) — port band 5–9 vs stock-vs-stock floor
+  1–4, excess unexplained (promotion ticket open). Rung 3 root causes all closed on silicon:
+  laws **14** (`ymacd` discards accumulator, writes back `rY += X*Y`, P4), **15** (RETRACTED
+  and REVERSED: intra-bundle reads are PRE-BUNDLE snapshots; a RAW `mul|mul` pair must never
+  pack into one bundle — P3 hex re-read showed its bundle is a parallel pair, and the packed
+  RAW chain computed `0x200A = 0.25 = old_r3*[c2cf]` from stale inputs on DSP5), **16**
+  (`bic rD, rX, #imm` = immediate load, rX don't-care, P2+P5), and new **17** (`mac_p1p2`
+  latency 2). Toolchain models all four (reveng `10659ee`→`e796daa`→`60f3dcc`); port output
+  stage rewritten from stock disasm only; k845 Control A/B BIT-EXACT on this toolchain.
    - **Manager audit (2026-12-16): Rung 3 APPROVED.** Probes P1–P5 isolate each law
      before the claim (Hard Rule 1); toolchain untouched, harness oracle untouched,
      probe is a new mc-1r1 tool; k845 Control A/B BIT-EXACT. Bridge/sim bug
@@ -94,25 +91,48 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - P5 (`0A03 CE50 2800` = `bic r4, r3, #0.5`): `r4=0.5` constant, r3 pass-through
     (5/5 seeds) → no 2-destination select law; sign-select via bic is impossible.
 - **Bank-6 / poked seeding:** `--seed-bank6-auto --seed-poked-auto --bank6-value 0.5 --poked-value 0.5` (130 param cells + 48 poked relocs).
-- **Toolchain edits:** none to `roland-plugout-reveng` (clean at `9014243`);
-  `mc-1r1/tools/` gains the probe script (oracle untouched).
-- **Regression re-check:** `k845_comp` Control A/B on DSP4 at this state →
-  **BIT-EXACT MATCH**, 0 mismatches, non-zero outlets (`0x2032/33` 3/3) —
-  harness/toolchain exonerated.
-- **Commit(s):** (this commit: probes + laws 14–16 + record update).
-- **Blockers / next (fix plan, Rung 3/4, tooling-gated; per Hard Rule 9: widen the eDSL to silicon, don't narrow it):**
-  1. Model the silicon laws: `ymacd` bridge/interp semantics (acc-discarding +
-     Y write-back) and intra-bundle mul-WAR forward edge in the scheduler
-     (`sched_export.rs` + CP-SAT); add sim unit tests FIRST (Hard Rule 8: fail pre-fix, pass post-fix);
-      promote `lift_only -> both` once modeled (promotion ticket per op); re-run Control A/B (harness gate) after.
-  2. Rewrite the port output stage in `k1458_fx.rs` (both copies): replace the
-     dead `bic #imm` wet-selects (law 16 — vendor select pattern is not bic;
-     re-derive from `mac_p1wc3` + `0060`/`0040` slot-op bundles in the stock
-     disasm) and the ymacd pair (use `mac`/`ymacd` per the true law, mirroring
-     the stock tail `C2CD 1503 0401 4501 3D06 00F8 8FE0 CFE2 200A 200B`).
-  3. Re-cert with the verbatim command above (≥64 samples), then k845 Control
-     A/B, then flip to CERTIFIED. **No new segments** (queued: stock:1 DSP0,
-     stock:2 DSP2, stock:42 orchestration).
+- **Toolchain edits (Rung 3 fix, reveng repo):** `10659ee` sim tests (FAIL pre-fix),
+  `e796daa` laws 14/15/16 modeled across `ir.rs`/`bridge.rs`/`interp.rs`/`lift.rs`/
+  `sched_export.rs`/`emit_asm.py`/`isa_bridge.toml`, `60f3dcc` law-15 **reversal**
+  (all 4 scheduler relaxations reverted to full `+1+lat`; test
+  `law15_mulmul_raw_never_packed_in_one_bundle`), `mac_p1p2 latency_cycles = 1`
+  (law 17), port output-stage rewrite. Harness oracle untouched. `cargo test` 12/12.
+- **Port fidelity after rewrite (Rung 1):** 1234 hw (stock 1316), poked relocs = 48
+  == stock's 48 ROM-zero PRG immediates (harness count gate); 0 emitted `ymacd`/`bic`
+  wet-selects (law-14 D-result = plain mul; law-16 gates = 2 poked `bic` loads, one
+  emission site each, mirroring stock); tail constants `98b3 ffff`/`9e1b ffff`/`2960 2000`
+  traced to stock words.
+- **Silicon result (Rung 2, post-fix):** cert command above, 64 samples, DSP5:
+  - **Outlets `0x2008`, `0x200A`, `0x200B`: 0 mismatches in every run (23/23).**
+    (Pre-fix: `0x200B` all-zero; trajectory 72 → 5 → band 5–9 as race dominates.)
+  - Residual 5–9 blips/run, exclusively on ring-mapped Bank-0 cells
+    `0x0352/0x0360/0x036E`, samples 19–61, values on the 1/16 lattice (0, 0.1875,
+    0.75, ramp/tank lineages), direction flips run-to-run, positions move per run.
+  - **Control: stock vs stock** (stock words + cond-neutralization + 48 poked slots
+    exported to `/tmp/opencode/r3/stock1458_asb.json`, identical command):
+    **1–4 mismatches** (n=3), same cells (`0x0352/0x036E`), same lattice, same
+    direction flips → the blip signature is the harness capture race (per-tick ring
+    shift vs capture read phase; the `dsp_silicon_harness.py` `zero_dt_cells_on_dsp`
+    docstring documents this exact seg-1458 phenomenon), not a code defect.
+  - Port band (5–9) exceeds the stock-vs-stock floor (1–4): excess blips, incl.
+    `0x0360`-only blips, unexplained. Frame-length coupling tested and REJECTED
+    (leading-pad to 1319 hw made it worse: 13–16). **Promotion ticket:** isolate the
+    port-band excess (capture phase vs schedule shape).
+- **Regression re-check (post-fix):** `k845_comp` Control A/B on DSP4 at this
+  toolchain state → **BIT-EXACT MATCH** twice (16 samples, 0 mismatches, outlets
+  `0x2032/33` 3/3; asm digests `694e3871…` and pinned `1b863f70…` — digest drifts
+  per build, CP-SAT nondeterminism, expected).
+- **Commit(s):** reveng `10659ee`/`e796daa`/`60f3dcc`; mc-1r1 `7603d9a` (port mirror)
+  + this log/law-15-retraction/law-17 commit.
+- **Blockers / next:**
+  1. Certification gate (0 mismatches) not met because the stock program itself
+     diverges from itself (1–4/run) at 64 samples on ring cells: the gate is
+     unachievable at this window until the capture race is characterized.
+     Promotion ticket: harness-side ring-capture phase control (oracle change —
+     requires Manager sign-off), or cert on non-ring observables.
+  2. Promote `mac_p1p2` latency law (17) from measured-by-cert to probed (formal
+     probe like P1–P5).
+  3. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration).
 
 
 ---
