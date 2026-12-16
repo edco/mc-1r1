@@ -25,6 +25,15 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 ---
 
 ## seg 1458 — `k1458_fx`  (native DSP 5)
+- **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
+  OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
+  resets/clocks/free-run/scalars cannot energize the window - they exclude a
+  **reboot** as the fix, and prove zero under every mechanism TRIED; they do not
+  try the documented energizer = **ARM-side bank-2 DMA-window connect + the
+  vendor OS effect program (set 12, master B) tasked on the master** (Vol. II
+  §9.1, OS helper `0x011123A2`, task-bits `0x41104318+n*0x1000`) - an untried
+  tooling path on the rig, not an out-of-rig condition (Rule 11). See the
+  Manager audit block below; next probe `tools/probe_wet_connect.py`.
 - **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
   leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
   shift is dead on every boot the rig can produce.** Cause classified on silicon
@@ -59,7 +68,9 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     `--bank6-value ∈ {0,0.25,0.5,0.6,0.75,0.9,1.0} × poked 0.5` and `--poked-value
     ∈ {0,…,1.0} × bank6 0.5`: **wet `0x200A/0x200B` = 0/64 on BOTH sides at every
     point; dry `0x2008` 64/64 everywhere** → the wet register is stuck at 0 under
-    every seedable scalar (the task's out-of-rig condition, proven).
+    every seedable scalar AND under resets/clocks/free-run (Manager scope: this
+    excludes a reboot as the fix; the ARM-side window connect remains UNTRIED,
+    so the "out-of-rig" label is NOT established).
   - **Law verdict — NEITHER wet:dry crossfade NOR sign-select gate:** the stock
     wet path contains no `(1−mix)` complementarity (outlet is the product chain
     above; `0x2008` is the segment's INPUT cell — 1458 computes no dry mix), and
@@ -94,10 +105,32 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     hold (outlets 0 mismatches everywhere, defused ring 0, non-vacuity on
     `0x0352/0x0360/0x2008`), the signature wet outlets are **proven
     structurally unreachable-zero** on the current firmware — the end-to-end
-    non-zero wet cert requires the vendor streamer state (out-of-rig, proven).
-    Blocker 3 CLOSED with this proof. `stock:1/stock:2`: queue-blocking on the
-    seg-1458 wet leg is lifted (cause proven out-of-rig, Rule 11); opening them
-    is the Manager's call.
+    non-zero wet cert requires the delay-memory streamer state - zero under
+    every mechanism tried (scalars/resets/clocks/free-run); the ARM-side window
+    connect (the documented energizer) is UNTRIED, so NOT "out-of-rig".
+       - **Manager audit (2026-12-17): probes APPROVED, closure REJECTED (Rule 11
+     violation).** Approved: P9 tap map, the 14-point scalar grid (no seedable
+     scalar energizes wet), chain localization at the bank-2 tap pairing, the
+     disasm fan-in trace, the gate-law verdict (NEITHER wet:dry crossfade NOR
+     sign-select - "0.5 opens / 1.0 silences" = uniform-seed IIR stability
+     artifact, retiring both prior hypotheses), the Rule-10 bonus (`0x0358`
+     non-observable), k845 Control A/B BIT-EXACT 3/3, the gate never relaxed.
+     **Rejected: "proven OUT-OF-RIG."** The probes cover **resets / clocks /
+     free-run** - solid evidence, and they **exclude a reboot as the fix** (6
+     console reboots + BMC soft reset + RAM clears + power-cycle: 0/6 with
+     shift). They do NOT test the documented energizer: bank 2 is an
+     **ARM-connected DMA window** (Vol. II ch. 4 §9.1, measured: "only where the
+     ARM connected the task's bank-2 window to the delay memory", master
+     global-delay slot, window `4300`; OS init helper `0x011123A2(dsp, bank,
+     addr, mode)` writes `mode<<28 | bank<<24 | addr`; task-bits register
+     `0x41104318 + n*0x1000`, Vol. III ch. 3), and the streamer is the **vendor
+     OS effect program (set 12, master B)** - own `tapreq` at non-`0x0` is NEVER
+     served (EDMTAP 3), so the OS program must be tasked, not ours. mc1r1 has
+     **never attempted the ARM-side window connect + OS-effect task on the
+     master**: that is an **untried tooling path**, not an out-of-rig condition.
+     **Blocker 3 REOPENED**; next probe = `tools/probe_wet_connect.py` (ARM
+     connect + OS effect task, P9 tap-map as the detector). The queue block on
+     `stock:1/stock:2/stock:42` **stands** while this leg is open.
 - **BLOCKER RESOLVED (2026-12-17, Worker): `reveng@97fa579` build break — law 17
   completed, reproducibility restored.** The missing `OpAttrs::w_mul_c` field is
   added (`pub w_mul_c: bool` + `#[serde(default)]`, `bridge.rs`, attached to the
@@ -396,7 +429,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      (n=3: 9, 8, 7; outlets `0x2008/200A/200B` 0 mismatches in all 3 runs;
      blips only on ring cells `0x0352/0360/036E`, samples 44–53, same race
      signature; pinned k1458 `e843b54e…` 1233 hw).
-   3. **CLOSED (2026-12-17, wet-outlet final leg): proven OUT-OF-RIG.** The
+   3. **REOPENED by Manager 2026-12-17 (was: CLOSED as proven OUT-OF-RIG).**
+    Probes P9-P12 approved; closure rejected per Rule 11: energizer (ARM-side
+    bank-2 DMA-window connect + OS effect program set 12 tasked on the master)
+    is an untried tooling path on the rig. Next: `tools/probe_wet_connect.py`.
+    Prior text follows for the record:
     0/0 cause is now PROVEN on silicon (see the WET-OUTLET LEG CLOSED block at
     the top of this entry + law 19): the bank-2 (4nnn) delay-window shift is
     dead on every rig-reachable boot (P9/P12 static; P10 slot-toggle negative;
@@ -416,7 +453,7 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     (Was: OPEN - wet-outlet leg; non-vacuity for the cert rides on `0x2008` +
     defused mirrors.)
 4. **No new segments** (queued: stock:1 DSP0, stock:2 DSP2, stock:42 orchestration
-    — the Rule-11 block on them is LIFTED 2026-12-17: the seg-1458 wet-outlet leg is CLOSED with an out-of-rig proof (item 3); queueing the next segment is the Manager's call).
+    — the Rule-11 block is RESTORED 2026-12-17 by Manager audit: the wet-outlet leg is REOPENED (item 3; the ARM-side window-connect energizer is untried tooling, not out-of-rig), so `stock:1/2/42` stay blocked until it closes).
 
 
 ---
