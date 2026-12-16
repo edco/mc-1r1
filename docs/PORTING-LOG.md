@@ -74,6 +74,29 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     → CERTIFIED; port≠stock on non-zero wet = **the masked compiler bug** →
     bisect + record + STOP for Manager (a detection goal, never suppressed).
     (5) Non-vacuity gate never relaxed; no reveng edits; no new segments.
+  - **Phase-2 result (2026-12-17, Worker `7e4a2cf`): Gate 4 fired — Manager
+    verdict: PROVISIONAL, NOT yet compiler-attributable.** Gates 1 (rehearsal,
+    clean) and 3 (k845 BIT-EXACT after every mutation) PASS; master survived 10
+    runs, reboot never needed. The wet A/B (port vs stock, energized) is real and
+    reproducible ×3: **dry `2008/0352/0360/036e` bit-exact, wet-only divergence,
+    first-divergent (sample 1, `0x200A`): stock −2.22 vs port 0**, then port runs
+    a ~3.5× weaker branch; TOTAL 150/156/155. **The streamer state arrived
+    NATIVELY** (engine task-mask self-walked `0x4F→0x80→0x2B→0x04`, law-19
+    streamer live) — it is engine-owned and **non-seedable** (the campaign proved
+    no scalar pins it), and prog-a/prog-b are **two separate capture runs**, each
+    against whatever the live streamer phase is. The wet path is the *only*
+    observable that consumes the DT2 window, so a **streamer-phase difference
+    between the two runs is a live confound** — a wet divergence is NOT yet
+    attributable to the compiler. **Missing control (Hard Rule 10, mandatory
+    before any compiler package): `compare stock:1458 vs stock:1458` on the
+    energized streamer, wet defused, ≥3 runs.** If stock-vs-stock wet diverges
+    too, the wet observable is **non-reproducible** in the energized regime
+    (streamer-phase) → exclude per Rule 10, and the cert stays CONDITIONAL on
+    dry+ring, wet path **untestable by A/B**. If stock-vs-stock wet is bit-exact
+    (streamer stable within batch) AND port-vs-stock diverges reproducibly →
+    real port defect, THEN open the compiler bisection package. Cert stays
+    CONDITIONAL, queue blocked, no compiler edits (reveng `64270b7`) until the
+    control resolves it.
 - **WET-OUTLET LEG CLOSED as PROVEN OUT-OF-RIG (2026-12-17, Worker, seg-1458 final
   leg): the 0/0 is a structurally disconnected wet path — the bank-2 delay-window
   shift is dead on every boot the rig can produce.** Cause classified on silicon
@@ -131,6 +154,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     delay+reverb effect program, set 12, bank 2 `4001..402D`), a state **mc1r1
     cold boot never energizes** and no rig-reachable software action restores.
     Out-of-rig condition (vendor boot / owner flash) PROVEN, per Rule 11.
+**SUPERSEDED by Phase 2 (2026-12-17): "out-of-rig" is FALSIFIED on this rig** —
+the streamer arrived NATIVELY (engine task-mask self-walk `0x4F→0x80→0x2B→0x04`)
+and produced the first-ever non-vacuous wet (stock `0x200A` −2.2). The energize
+is rig-reachable (natively), not out-of-rig. Wet is now a *live*, non-seedable,
+**streamer-phase-dependent** observable → Rule-10 stock-vs-stock control required
+before any compiler attribution (see the Phase-2 verdict above).
   - **`0x0358` classed NON-OBSERVABLE (Rule 10):** stock-vs-stock (identical-words
     export, same defused 12-cell window, 64 samples) = **62 mismatches** on
     `0x0358` (same value family at ±1–2 frame lags, e.g. A[3]=6.2549515=B[5]);
