@@ -317,6 +317,40 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     quantification = offline pass on the raw captures (trivial). run2's
     64/64 = NO convergence in-capture (content-sustained offset),
     consistent with "contents matter, not just phase".
+  - **WET-OBS Phase 0 + Phase 1 audit APPROVED; Phase 2 GO granted (Manager
+    2026-12-17).** Verified: memo `WET_OBS_PHASE0_MEMO.md` (`b84baf8`) with
+    file:line interface map; Phase-1 raw logs (`/tmp/opencode/wet1458_phase1/`,
+    8 cert runs) show wet 0/0 both sides on the decayed system with the
+    non-vacuity gate REFUSING each run (exit 2, honored); k845 control logs
+    present; reveng clean `64270b7`; deferral guards opt-in/default-off.
+    Approved findings: **R1a** (chan-6 park = `DspLoad` overwrites word 0 and
+    NOP-fills the entire 16,384-word master slot, permanently destroying the
+    resident streamer program - `main.rs:424-427`), arrival = latched `+0x318`
+    task arm + resident master program, P9 **detector confound** (P9 "live" =
+    window CONTENTS present, e.g. residual 1458 content tap `4015=11.6875`
+    with wet 0/0; streamer liveness = wet-nz + DT2 + P9, all three), and the
+    honest call that deferring hygiene on an already-destroyed system cannot
+    revive it (no-revival result is consistent, not contradictory - R2
+    unneeded). **Coherence bonus (Manager): R1a explains the Phase-3 stock
+    run-3 "B-side all-zero dropout"** - the B-side load/park killed the
+    streamer mid-A/B; the dropout mode was our hygiene all along.
+    **Phase-2 gate (binding):** (1) rehearse recovery BEFORE first flash
+    (SD re-deploy + reboot + boot verify) + Gate-1 snapshot; (2) MINIMAL
+    additive diff only - `DspSlotCtl 0x002A` + `DspSlotLoad 0x002B` (offset
+    write, readback verify, no NOP fill, word 0 untouched, mode-2 REJECTED
+    on chan 4/5 = assert-`0x5CE` law); existing `DspLoad`/`DspCapture`
+    semantics UNCHANGED (cert commands must keep working verbatim);
+    (3) acceptance = streamer-liveness triple (wet-nz + DT2 + P9) stable
+    >=3 runs, repeatable ON DEMAND, recipe documented; (4) run **Phase 1b**
+    (A x2 + B x2 straddling the energize) in the same session - closes the
+    R1a attribution; park-conditionalization patch ships under the Rule-7
+    Control-A/B gate AFTER that proof, not before; (5) k845 BIT-EXACT after
+    every flash, else re-flash + halt; (6) firmware repo + probes/docs only -
+    reveng ZERO edits, harness oracle untouched, non-vacuity gate untouched.
+    Phase-3 prep recorded now: energized cert batches run with probe park
+    SKIPPED (`MC1458_SKIP_PARK`), zero-timing of `zero_dt_cells` watched, all
+    flag states written into the certifying command, `0x036E` excluded
+    (wet-fed).
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
