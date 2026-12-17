@@ -133,6 +133,13 @@ pub enum Cmd<'a> {
         reg_off: u16,
         word: u32,
     },
+    /// `dspbringup <dsp 0..6>` — vendor scan-engine lane bring-up
+    /// (`FUN_6103293E`, `WET_TASKREG_SPEC.md` §7): fill the lane-config
+    /// region + secondary block with the vendor patterns, halt word written
+    /// (see `C0Cmd::DspBringup`).
+    DspBringup {
+        chan: u8,
+    },
     /// Unrecognized line.
     Unknown,
 }
@@ -301,6 +308,14 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 reg_off,
                 word,
             }
+        }
+        Some("dspbringup") => {
+            let Some(ch_s) = it.next() else { return Cmd::Unknown };
+            let Ok(chan) = ch_s.parse::<u8>() else { return Cmd::Unknown };
+            if it.next().is_some() || chan >= crate::dspprobe::NUM_DSP_CORES as u8 {
+                return Cmd::Unknown;
+            }
+            Cmd::DspBringup { chan }
         }
         Some("dsprun") => {
             let (Some(ch_s), Some(samp_s)) = (it.next(), it.next()) else {
@@ -724,6 +739,11 @@ mod tests {
         ); // sys flag-word (DspFlagOrStore mirror)
         assert_eq!(parse_line("dspslotctl 5 04 27000004"), Cmd::Unknown); // sys word is master-owned
         assert_eq!(parse_line("dspslotctl 6 300 00000000"), Cmd::Unknown); // reg_off not 310/318/004
+        assert_eq!(parse_line("dspbringup 6"), Cmd::DspBringup { chan: 6 });
+        assert_eq!(parse_line("dspbringup 0"), Cmd::DspBringup { chan: 0 });
+        assert_eq!(parse_line("dspbringup 7"), Cmd::Unknown); // chan > 6
+        assert_eq!(parse_line("dspbringup 6 0"), Cmd::Unknown);
+        assert_eq!(parse_line("dspbringup"), Cmd::Unknown);
         assert_eq!(parse_line("dspslotctl 7 310 00000000"), Cmd::Unknown); // chan > 6
         assert_eq!(parse_line("dspslotctl 6 310"), Cmd::Unknown);
 

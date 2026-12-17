@@ -553,6 +553,45 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 detail: word,
                             })
                         }
+                        C0Cmd::DspBringup { chan } => {
+                            // Vendor scan-engine lane bring-up (FUN_6103293E,
+                            // WET_TASKREG_SPEC.md s7): fill the lane-config
+                            // region + secondary block, halt word last.
+                            // Owner-side write (Core 1 IPC loop = register
+                            // owner, M4 law); the region is scan-engine state.
+                            let st =
+                                if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+                                    unsafe {
+                                        for (i, w) in
+                                            mc1r1_shared::dspprobe::bringup_main_words()
+                                                .iter()
+                                                .enumerate()
+                                        {
+                                            mmio::reg_write(hw.ctl_base + i * 4, *w);
+                                        }
+                                        mmio::reg_write(hw.ctl_base + 0x40, 0x2000_0000);
+                                        if chan < 6 {
+                                            for (i, w) in
+                                                mc1r1_shared::dspprobe::bringup_sec_words()
+                                                    .iter()
+                                                    .enumerate()
+                                            {
+                                                mmio::reg_write(hw.ctl_base + 0x1000 + i * 4, *w);
+                                            }
+                                            mmio::reg_write(hw.ctl_base + 0x1040, 0x2000_0000);
+                                        }
+                                        dsb();
+                                    }
+                                    0
+                                } else {
+                                    1
+                                };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: chan as u32,
+                            })
+                        }
                         C0Cmd::DspRun {
                             chan,
                             samples,

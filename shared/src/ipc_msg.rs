@@ -205,6 +205,16 @@ pub enum C0Cmd {
         reg_off: u16,
         word: u32,
     },
+    /// Vendor scan-engine lane bring-up (`0x002B`, Phase-2c.6,
+    /// `WET_TASKREG_SPEC.md` §2.1/§7 = `FUN_6103293E`): fill the lane-config
+    /// region `ctl_base + 0x00..0x3C` with the vendor pattern
+    /// (`bringup_main_words`), write `ctl_base + 0x40 = 0x2000_0000`, and for
+    /// chan < 6 the secondary block `ctl_base + 0x1000..0x102C`
+    /// (`bringup_sec_words`) + `+0x1040 = 0x2000_0000`. Owner-side (Core 1)
+    /// write: the region is scan-engine state (read-back is live status).
+    DspBringup {
+        chan: u8,
+    },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
         enable: bool,
@@ -504,6 +514,10 @@ impl C0Cmd {
                 r[3] = u32::from(reg_off);
                 r[4] = word;
             }
+            Self::DspBringup { chan } => {
+                r[0] = tag(C0_MAGIC_HI, 0x002B);
+                r[2] = chan as u32;
+            }
             Self::SetTestTone {
                 enable,
                 freq_hz,
@@ -703,6 +717,7 @@ impl C0Cmd {
                 reg_off: r[3] as u16,
                 word: r[4],
             },
+            0x002B => Self::DspBringup { chan: r[2] as u8 },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,
                 freq_hz: f32::from_bits(r[3]),
@@ -865,6 +880,8 @@ mod tests {
                 velocity: 0,
             },
             C0Cmd::AllNotesOff { track_mask: 0x0F },
+            C0Cmd::DspBringup { chan: 6 },
+            C0Cmd::DspBringup { chan: 0 },
             C0Cmd::ControlChange {
                 track: 3,
                 cc: 74,

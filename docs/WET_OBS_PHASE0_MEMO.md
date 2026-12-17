@@ -402,3 +402,43 @@ restore path rehearsed BEFORE first patch, power-latch law untouched, k845
 Control A/B after boot-back = boot-back gate, capture scope = mailbox
 dispatch + direct protocol writes during real DELAY/effect tasking.**
 k845 BIT-EXACT pre + post-V9; rig parked + restored; trees clean.
+
+## 12. Phase-2c.6 result addendum (2026-12-17 under GO; firmware + V10)
+
+**Extraction (the two named bootstrap bodies + layout) — COMPLETE, unambiguous
+(trigger (a) NOT fired):** boot-init `FUN_6103238C` tail = halt all 7 slots
+(`[lane_base]+0x310 = 0x2000_0000`) + per-lane bring-up `FUN_6103293E(0..6)`;
+pointer tables `DAT_01138714` = lane blocks `0x4110_{4,5,6,7,8,9,2}000`,
+`DAT_01138730` = secondary `+0x1000` (exact literal decode; the earlier
+boot-literal reads were string-region artifacts — noted and corrected).
+`FUN_6103293E(chan)`: 16 config words `0x8000_0000 | k<<12` at
+`block+0x00..0x3C` (unrolled pair loop i,i+1 = linear), `block+0x40 =
+0x2000_0000`; chan<6: 12 words `0x8000_0000 | k<<10` at `block+0x1000..
++0x102C`, `+0x1040 = 0x2000_0000`. Semantic: the vendor's scheduler-window
+page map — identical pattern to mc1r1's `audio_poc::init_dsp_chan_maps`
+page maps at `+0x100/+0x200`, written at the `+0x00`/`+0x1000` scheduler
+windows. Slot-record layout (72B, `0x610A2DB4+i*0x48`) = RAM runtime
+structures (no flash template); slot objs = vtbl-dispatched (census:
+`DspObjField8GetVen` etc.) — not needed for the write sequence.
+
+**mc1r1 implementation (owner-side, gate laws unchanged):**
+`C0Cmd::DspBringup { chan }` opcode `0x002B` (encode/decode + roundtrip
+tests), console `dspbringup <chan 0..6>` (parser + 5 tests), core0
+forwarder, core1 arm writing the vendor patterns (`bringup_main_words`/
+`bringup_sec_words` in `dspprobe.rs`, unit-tested), harness `dspbringup()`.
+Pre-flash gates: 117/117 tests, `make package`, lint green. Flashed: k845
+BIT-EXACT pre + post-flash + post-V10; `dspbringup` verified `st=0` on
+silicon (region is read-replicated status: reads track ticks `0x46->0x4B`).
+
+**V10 (V9 + bringup 0..6 vendor order, before all loads/runs): NO-GO.**
+Silicon STAYS INERT: `sys04`/all `+0x318 = 0x4B` stone-stable 24 waves
+(tick-tracking idle constant, same class as `0x46` pre-flash), connect
+holds, detector rounds static/zero. **Trigger (b) FIRED: extraction
+faithful + silicon inert -> ground-truth capture is the decider.**
+Requesting mc-107 fallback GO per record (MC1P v2 symbolic patches at
+`KernelCtlMailboxCmdVen`/`SetExeMode`/`ChangeDspMemoryAdrs`, SDRAM
+`0x60F8_0000+`, `.pat`+`firmware.ini` over the wire; gates: mc1r1 restore
+path rehearsed before first patch, power-latch law untouched, k845
+boot-back gate, scope = mailbox dispatch + direct writes during real
+DELAY/effect tasking).
+Wet leg OPEN; queue BLOCKED; Phases 1b/3 gated; rig parked; trees clean.

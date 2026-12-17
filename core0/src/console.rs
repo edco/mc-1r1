@@ -1103,6 +1103,20 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::DspBringup { chan } => {
+            use mc1r1_shared::ipc_msg::C0Cmd;
+            let cmd = C0Cmd::DspBringup { chan };
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(cmd, 2000).await {
+                Some((_seq, status, _detail)) => {
+                    let _ = write!(s, "OK dspbringup dsp={chan} st={status}\r\n");
+                }
+                None => {
+                    let _ = write!(s, "ERR dspbringup timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
         proto::Cmd::Led(led_cmd) => {
             use crate::panel::{PanelLedCmd, LED_CH};
             let pcmd = match led_cmd {

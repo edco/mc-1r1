@@ -321,6 +321,36 @@ pub fn mirror_index(plan: &ReadPlan, r: usize) -> usize {
     ((plan.read_base as usize) + r) & 0x7FF
 }
 
+/// Vendor scan-engine lane bring-up (`FUN_6103293E`, Phase-2c.6 spec
+/// `WET_TASKREG_SPEC.md`): the 16 config words the vendor boot writes at the
+/// lane block base (`0x4110_{4,5,6,7,8,9,2}000`, pairs i=0..7:
+/// `0x8000_0000 | i<<12`, `0x8000_0000 | i<<12 | 0x1000`), then
+/// `base + 0x40 = 0x2000_0000`. mc1r1's boot writes only the `+0x100/+0x200`
+/// page maps (`audio_poc::init_dsp_chan_maps`); this fills the vendor's
+/// lane-config region.
+pub const fn bringup_main_words() -> [u32; 16] {
+    let mut w = [0u32; 16];
+    let mut k = 0;
+    while k < 16 {
+        w[k] = 0x8000_0000 | ((k as u32) << 12);
+        k += 1;
+    }
+    w
+}
+
+/// Vendor secondary per-lane block (chan < 6, block at `base + 0x1000`):
+/// 12 words, pairs i=0..5: `0x8000_0000 | i<<10`, `0x8000_0000 | i<<10 |
+/// 0x400`, then `base + 0x1040 = 0x2000_0000`.
+pub const fn bringup_sec_words() -> [u32; 12] {
+    let mut w = [0u32; 12];
+    let mut k = 0;
+    while k < 12 {
+        w[k] = 0x8000_0000 | ((k as u32) << 10);
+        k += 1;
+    }
+    w
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -483,5 +513,25 @@ mod tests {
         assert_eq!(dsp_hw_map(5).unwrap().prg_base, 0x4196_0000);
         assert_eq!(dsp_hw_map(6).unwrap().prg_base, 0x4126_0000);
         assert_eq!(dsp_hw_map(6).unwrap().ctl_base, 0x4110_2000);
+    }
+
+    #[test]
+    fn bringup_words_match_vendor_fun_6103293e_pattern() {
+        // Vendor loop (FUN_6103293E): w[i]=i<<12, w[i+1]=i*0x1000+0x1000, i
+        // += 2  =>  linear w[k] = k<<12 (main), w[k] = k<<10 (secondary) -
+        // the same page-map pattern mc1r1 writes at +0x100/+0x200, here at
+        // the scheduler windows +0x00/+0x1000.
+        let m = bringup_main_words();
+        assert_eq!(m[0], 0x8000_0000);
+        assert_eq!(m[1], 0x8000_1000);
+        assert_eq!(m[2], 0x8000_2000);
+        assert_eq!(m[3], 0x8000_3000);
+        assert_eq!(m[14], 0x8000_E000);
+        assert_eq!(m[15], 0x8000_F000);
+        let s = bringup_sec_words();
+        assert_eq!(s[0], 0x8000_0000);
+        assert_eq!(s[1], 0x8000_0400);
+        assert_eq!(s[10], 0x8000_2800);
+        assert_eq!(s[11], 0x8000_2C00);
     }
 }

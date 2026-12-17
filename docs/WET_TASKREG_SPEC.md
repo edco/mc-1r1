@@ -110,3 +110,25 @@ translation: `seginfo = objptr[chan][+4]`, entries `{base, size}` at
 
 Encode/decode unit tests: `shared/src/console.rs` (parser gates incl.
 `004` master-only) + `ipc_msg` encode/decode, 116/116 green.
+
+## 7. Lane bring-up `FUN_6103293E` (Phase-2c.6) `[code]` `[measured]`
+
+Boot-init `FUN_6103238C` tail: halt all 7 slots (`[lane_base]+0x310 =
+0x2000_0000`), then `FUN_6103293E(0..6)` `[code]`. Pointer tables
+`DAT_01138714[chan]` = lane block base (`0x4110_{4,5,6,7,8,9,2}000`),
+`DAT_01138730[chan]` = secondary (`+0x1000`) `[code]`. Body `[code]`:
+
+| write | value |
+| :-- | :-- |
+| `block + 0x00 + 4k`, k=0..15 | `0x8000_0000 | k<<12` |
+| `block + 0x40` | `0x2000_0000` (halt) |
+| chan<6: `block + 0x1000 + 4k`, k=0..11 | `0x8000_0000 | k<<10` |
+| chan<6: `block + 0x1040` | `0x2000_0000` |
+
+Semantic `[code+measured]`: scheduler-window page map — the same linear
+pattern mc1r1 writes at `+0x100/+0x200` (`audio_poc::init_dsp_chan_maps`),
+here at the `+0x00/+0x1000` scheduler windows; the region is
+read-replicated live status (reads track ticks `0x46->0x4B`). mc1r1 op:
+`dspbringup <chan>` (`C0Cmd::DspBringup 0x002B`, `st=0` measured).
+V10 (bringup + full V9 sequence, vendor order): silicon inert -> live
+capture (mc-107) is the decider (memo s12).

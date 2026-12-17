@@ -769,6 +769,13 @@ class Mc101Harness:
             f"dspslotctl {chan} {reg_off:03X} {word:08X}", "OK dspslotctl", timeout=3.0
         )
 
+    def dspbringup(self, chan: int) -> str:
+        """Vendor scan-engine lane bring-up (`FUN_6103293E`, WET_TASKREG_SPEC
+        §7): fill lane-config region + secondary block with the vendor
+        patterns through the engine (owner side). Returns the
+        `OK dspbringup ...` line (`st=0` = written)."""
+        return self.cmd(f"dspbringup {chan}", "OK dspbringup", timeout=3.0)
+
     def send_file(self, remote_path: str, local_path: Path) -> str:
         data = local_path.read_bytes()
         crc = zlib.crc32(data) & 0xFFFF_FFFF
