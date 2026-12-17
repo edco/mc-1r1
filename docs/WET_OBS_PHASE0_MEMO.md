@@ -238,3 +238,50 @@ unchanged, only its execution must straddle an energized start.
 **Request to Manager:** GO on Phase 2 (firmware diff §4) — Phase 1b and
 Phase 3 both require an energized start, and the energize is the gated
 deliverable.
+
+## 8. Phase 2 result addendum (executed 2026-12-17 under GO; firmware `7f3d7ab`, campaign `3ddcf50`, logs `/tmp/opencode/wet1458_p2/`)
+
+**Delivered + silicon-verified (capability = GO-complete):**
+- Engine connect **HOLDS**: live `+0x310` readback `0xF000_0144` / `0xF000_2010`
+  in every sample across all variants — the M4 reclamation problem is solved
+  exactly as designed (owner writes in the IPC loop).
+- Vendor gate law on silicon: `dspslotctl chan5 +0x310 mode2` → `st=4` reject
+  (assert-0x5CE law enforced by our scheduler).
+- Slot-offset load verified: image lands at `word_off/2` (word 324 readback
+  `0x1D064022`), **word 0 untouched**, no NOP fill, readback-verify `st=0`.
+- k845 Control A/B **BIT-EXACT at every single gate** (pre, post-flash, after
+  every variant, after V6/V7). Master never lost; rig parked + restored.
+
+**Energize outcome: NO-GO across all levers this session (7 variants):**
+V1/V3 (tapreq task image @word 324, task bit 2 / all bits), V2 (vendor slot
+0x4020 + connect @0x2010), V4/V5 (resident **vendor master id-3** — MC-101's
+only chan-6 program, `stock:3`, 19,523 hw at word 0 — via the standard loader),
+V6 (+ DSP5 E6 bit-5 arm engine-path + W1 send-hammer + 60 s monitor),
+V7 (+ E5 set-12 knobs C001=1.0/C002=0.5/C004=0.5 on DSP4+5 + 64 re-arm waves
+over 140 s). Detectors: P9 static, DT2 zero, `4014->4018` never carries.
+
+**Decisive new finding (scheduler dynamics identified):** parked mc1r1
+master-halted => `sys04 = 0x6D` **perfectly stable** (50 ms x 100 and 2 s x 30
+samples, zero movement). The moment the master slot RUNS (park-loop in V1,
+id-3 in V4-V7), `sys04`/`+0x318` rotate at audio-scan rate (V7: every 2 s
+sample differs). The scheduler servicing is **master-program-driven**: id-3 IS
+the slot scheduler; `+0x318` = its live servicing state (this is the true
+mechanism behind the morning "mask walk/drift", and why pokes never bind: the
+master program rewrites its own mask every scan).
+Consequence: connect+arms+knobs+hammer on top of an unregistered id-3 rotates
+default tasks — it never services OUR tapreq/effect tasks because the Core1 OS
+(idm1) registered the program/task tables via the **doorbell/KernDataXfer
+protocol** (0x01121F2C tail, 0x0112C2F6/30A, 0x0112D9BC), which mc1r1 does not
+implement (`dsp_manifest` loader is unwired; `doorbell.rs` covers only the
+`+0x23xx` window). The morning wet-live regime was the latched arm state with
+the master HALTED (quasi-static mask, minute-scale aging) — that exact
+combination is NOT reproducible post-power-cycle (law 19: boots leave it
+static) and no lever combination tried reproduces its observable.
+
+**Proposed Phase 2b (scope decision for Manager):** implement in mc1r1 the
+Core1<->master-B task-registration protocol per the idm1 SPEC —
+KernDataXfer-style registration of (a) the effect/tapreq program (slot
+0x4020) and (b) the consumer slot — plus the `g_dwDspFlagWordBA0` mirror
+(`DSP_FLAG_WORD` already defined, unused, `shared/src/sram.rs:111`). Bounded,
+named, code-spec'd; bigger than the §4 diff; all safety laws unchanged.
+Phase 1b / Phase 3 stay gated on a stable energize.
