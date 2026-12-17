@@ -180,3 +180,12 @@ SDRAM tramp) -> boot-phase construction cannot be traced at those entries;
 tasking-time entries (`KernDataXfer_tail`, `ChangeDspMemoryAdrs`,
 `KernelCtlMailboxCmdVen`) fire at UI runtime and are the hook set for the
 tasking trace (probe `wetcap-16.pat`, staged).
+
+### 8.4 V11 operational note `[code]`
+`tools/probe_wet_energize_v11.py` = V10 + slot-0 service flag:
+DT0 word cell `0x0030` (bank 0, ARM raw mirror `dt0_raw+0xC0`) lower
+halfword |= `0x0002`, set after the global boot-bit write, reasserted
+every hammer wave, restored in `finally`. Run on a live mc1r1 boot:
+`python3 tools/probe_wet_energize_v11.py` (console `/dev/ttyACM0`);
+verdict line `V11: ENERGIZED`; artifact `v11.json`. Gates green
+(`make test` 1591, py_tool_lint).
