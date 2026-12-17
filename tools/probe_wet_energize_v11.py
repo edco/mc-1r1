@@ -185,7 +185,8 @@ def main() -> int:
         r_flag = h.dspslotctl(6, 0x004, 0x2700_0704)
         # 5b. V11b: slot-table service flag (s8 flag-pair): master slot
         # word 0x30 = 0x0002 via dspload @0x0060 (readback-verified).
-        r_f2 = h.dspload(6, [SLOT_FLAG_MASK], word_off=SLOT_FLAG_ADRS)
+        r_f2 = h.dspload(6, [SLOT_FLAG_MASK], zero_dt=False,
+                              word_off=SLOT_FLAG_ADRS)
         results["flag2"] = {"adrs": hex(SLOT_FLAG_ADRS),
                             "set": hex(SLOT_FLAG_MASK),
                             "resp": r_f2["resp"]}
@@ -216,7 +217,8 @@ def main() -> int:
             h.dsprun(6, 1)
             h.dspload(6, words3, zero_dt=False)   # master id-3 back resident
             h.dsprun(6, 0, leave_running=True)
-            h.dspload(6, [SLOT_FLAG_MASK], word_off=SLOT_FLAG_ADRS)
+            h.dspload(6, [SLOT_FLAG_MASK], zero_dt=False,
+                              word_off=SLOT_FLAG_ADRS)
             h.dspslotctl(6, 0x310, CONNECT)
             for _ in range(120):
                 h.poke(hammer_addr, w05)
@@ -272,7 +274,7 @@ def main() -> int:
                 h.dspload(6, FLAG_STORE_OFF, zero_dt=False)
                 h.dsprun(6, 1)
                 h.dspload(6, words3, zero_dt=False)
-                h.dspload(6, [0], word_off=SLOT_FLAG_ADRS)
+                h.dspload(6, [0], zero_dt=False, word_off=SLOT_FLAG_ADRS)
                 print("slot flag word 0x30 restored to NOP fill")
             except Exception as e:  # noqa: BLE001
                 print(f"slot flag restore skipped: {e}")
