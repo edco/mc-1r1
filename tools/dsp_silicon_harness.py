@@ -769,6 +769,24 @@ class Mc101Harness:
             f"dspslotctl {chan} {reg_off:03X} {word:08X}", "OK dspslotctl", timeout=3.0
         )
 
+    def dspscanpin(self, chan: int, reg_off: int, word: int, on: bool = True) -> str:
+        """Continuous scan pin (WET-1458 Phase-3, spec s10, `C0Cmd::DspScanPin`):
+        while ON, Core 1's 1 ms tick RE-PUBLISHES `ctl_base + reg_off = word`.
+        The scan scheduler hardware re-publishes its idle connect state
+        (V12-V17 readbacks: `0x310 = 0xF0xx_xxxx` every wave), so a live
+        connect/flag/arm must be sustained at frame rate. Same vendor gates
+        as `dspslotctl` (`st=4` gate rejection, `st=3` pin table full,
+        `st=0` pinned). OFF removes the pin."""
+        if reg_off not in (0x310, 0x318, 0x004):
+            raise ValueError(f"reg_off must be 0x310/0x318/0x004, got 0x{reg_off:03X}")
+        if reg_off == 0x004 and chan != 6:
+            raise ValueError("sys flag word 0x004 is master (chan 6) owned")
+        return self.cmd(
+            f"dspscanpin {chan} {reg_off:03X} {word:08X} {'on' if on else 'off'}",
+            "OK dspscanpin",
+            timeout=3.0,
+        )
+
     def dspbringup(self, chan: int) -> str:
         """Vendor scan-engine lane bring-up (`FUN_6103293E`, WET_TASKREG_SPEC
         §7): fill lane-config region + secondary block with the vendor

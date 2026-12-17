@@ -1117,6 +1117,34 @@ async fn dispatch(
             }
             wtx(tx, s.bytes()).await;
         }
+        proto::Cmd::DspScanPin {
+            chan,
+            reg_off,
+            word,
+            on,
+        } => {
+            use mc1r1_shared::ipc_msg::C0Cmd;
+            let cmd = C0Cmd::DspScanPin {
+                chan,
+                reg_off,
+                word,
+                on,
+            };
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(cmd, 2000).await {
+                Some((_seq, status, _detail)) => {
+                    let _ = write!(
+                        s,
+                        "OK dspscanpin dsp={chan} off=0x{reg_off:03X} word=0x{word:08X} on={} st={status}\r\n",
+                        u32::from(on)
+                    );
+                }
+                None => {
+                    let _ = write!(s, "ERR dspscanpin timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
+        }
         proto::Cmd::Led(led_cmd) => {
             use crate::panel::{PanelLedCmd, LED_CH};
             let pcmd = match led_cmd {

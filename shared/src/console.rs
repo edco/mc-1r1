@@ -140,6 +140,18 @@ pub enum Cmd<'a> {
     DspBringup {
         chan: u8,
     },
+    /// `dspscanpin <dsp 0..6> <reg_off 310|318|004> <word_hex> on|off` — pin a
+    /// slot-scheduler control word: Core 1 RE-PUBLISHES `ctl_base + reg_off =
+    /// word` every 1 ms tick while on (scan hardware re-publishes its idle
+    /// state, so live connect must be frame-rate sustained; see
+    /// `C0Cmd::DspScanPin`, `WET_TASKREG_SPEC.md` §10). Same vendor gates
+    /// as `dspslotctl`.
+    DspScanPin {
+        chan: u8,
+        reg_off: u16,
+        word: u32,
+        on: bool,
+    },
     /// Unrecognized line.
     Unknown,
 }
@@ -316,6 +328,38 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 return Cmd::Unknown;
             }
             Cmd::DspBringup { chan }
+        }
+        Some("dspscanpin") => {
+            let (Some(ch_s), Some(off_s), Some(word_s), Some(on_s)) =
+                (it.next(), it.next(), it.next(), it.next())
+            else {
+                return Cmd::Unknown;
+            };
+            let (Ok(chan), Ok(reg_off), Ok(word)) = (
+                ch_s.parse::<u8>(),
+                u16::from_str_radix(off_s, 16),
+                u32::from_str_radix(word_s, 16),
+            ) else {
+                return Cmd::Unknown;
+            };
+            let on = match on_s {
+                "on" => true,
+                "off" => false,
+                _ => return Cmd::Unknown,
+            };
+            if it.next().is_some()
+                || chan >= crate::dspprobe::NUM_DSP_CORES as u8
+                || !(reg_off == 0x310 || reg_off == 0x318
+                    || (reg_off == 0x004 && chan == 6))
+            {
+                return Cmd::Unknown;
+            }
+            Cmd::DspScanPin {
+                chan,
+                reg_off,
+                word,
+                on,
+            }
         }
         Some("dsprun") => {
             let (Some(ch_s), Some(samp_s)) = (it.next(), it.next()) else {
@@ -738,6 +782,27 @@ mod tests {
             }
         ); // sys flag-word (DspFlagOrStore mirror)
         assert_eq!(parse_line("dspslotctl 5 04 27000004"), Cmd::Unknown); // sys word is master-owned
+        assert_eq!(
+            parse_line("dspscanpin 6 310 32002010 on"),
+            Cmd::DspScanPin {
+                chan: 6,
+                reg_off: 0x310,
+                word: 0x3200_2010,
+                on: true,
+            }
+        );
+        assert_eq!(
+            parse_line("dspscanpin 4 318 20003FFF off"),
+            Cmd::DspScanPin {
+                chan: 4,
+                reg_off: 0x318,
+                word: 0x2000_3FFF,
+                on: false,
+            }
+        );
+        assert_eq!(parse_line("dspscanpin 6 310 32002010"), Cmd::Unknown); // on/off required
+        assert_eq!(parse_line("dspscanpin 5 04 27007FFF on"), Cmd::Unknown); // chan-6-only sys word
+        assert_eq!(parse_line("dspscanpin 6 310 32002010 on extra"), Cmd::Unknown);
         assert_eq!(parse_line("dspslotctl 6 300 00000000"), Cmd::Unknown); // reg_off not 310/318/004
         assert_eq!(parse_line("dspbringup 6"), Cmd::DspBringup { chan: 6 });
         assert_eq!(parse_line("dspbringup 0"), Cmd::DspBringup { chan: 0 });

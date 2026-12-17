@@ -215,6 +215,20 @@ pub enum C0Cmd {
     DspBringup {
         chan: u8,
     },
+    /// Continuous scan pin (0x002C, WET-1458 Phase-3, `WET_TASKREG_SPEC.md` s10):
+    /// while `on`, the Core 1 1 ms tick RE-PUBLISHES `ctl_base + reg_off = word`
+    /// every tick. A one-shot owner write decays: the scan scheduler hardware
+    /// re-publishes its own idle state (`ref = 0xF`, V12-V17 readbacks
+    /// `0x310 = 0xF000_xxxx` every wave), so a live scan connect must be
+    /// re-issued at frame rate (ipc law "every later command re-issues the
+    /// owner writes"). `on = false` removes the pin. `reg_off`/`word` pass the
+    /// SAME vendor gates as `DspSlotCtl` (SetExeMode/SetDspFlag/SetDspFlagOrStore).
+    DspScanPin {
+        chan: u8,
+        reg_off: u16,
+        word: u32,
+        on: bool,
+    },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
         enable: bool,
@@ -518,6 +532,18 @@ impl C0Cmd {
                 r[0] = tag(C0_MAGIC_HI, 0x002B);
                 r[2] = chan as u32;
             }
+            Self::DspScanPin {
+                chan,
+                reg_off,
+                word,
+                on,
+            } => {
+                r[0] = tag(C0_MAGIC_HI, 0x002C);
+                r[2] = chan as u32;
+                r[3] = u32::from(reg_off);
+                r[4] = word;
+                r[5] = u32::from(on);
+            }
             Self::SetTestTone {
                 enable,
                 freq_hz,
@@ -718,6 +744,12 @@ impl C0Cmd {
                 word: r[4],
             },
             0x002B => Self::DspBringup { chan: r[2] as u8 },
+            0x002C => Self::DspScanPin {
+                chan: r[2] as u8,
+                reg_off: r[3] as u16,
+                word: r[4],
+                on: r[5] != 0,
+            },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,
                 freq_hz: f32::from_bits(r[3]),

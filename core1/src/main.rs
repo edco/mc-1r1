@@ -273,6 +273,47 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     let mut metronome = metronome::Metronome::new();
     let mut looper = looper::LooperEngine::new();
     let mut project = mc1r1_shared::synth_state::ProjectState::new();
+    // Continuous scan-pin table (WET-1458 Phase-3, WET_TASKREG_SPEC.md s10,
+    // `C0Cmd::DspScanPin`): the scan scheduler hardware re-publishes its own
+    // idle connect state (V12-V17: `0x310 = 0xF0xx_xxxx` every wave), so a
+    // live connect/flag/arm must be re-issued at frame rate (ipc law "every
+    // later command re-issues the owner writes"). Entries published by the
+    // 1 ms tick below; owner-side writes (M4 law), same vendor gates.
+    let mut scan_pins: [(u8, u16, u32); 12] = [(0, 0, 0); 12];
+    let mut n_pins: usize = 0;
+    fn scanpin_gate(chan: u8, reg_off: u16, word: u32) -> bool {
+        // Mirrors the DspSlotCtl vendor gates (SetExeMode 0x0112D9BC,
+        // SetDspFlag 0x0112C30A, DspFlagOrStore 0x0112C2F6 + 0x5CE law).
+        match reg_off {
+            0x310 => {
+                let ref_type = word >> 28;
+                let mode = (word >> 24) & 0xF;
+                ref_type <= 8
+                    && matches!(mode, 0 | 2 | 3)
+                    && !(mode == 2 && (chan == 4 || chan == 5))
+                    && (word & 1) == 0
+            }
+            0x318 => (word >> 28) <= 8,
+            0x004 => chan == 6 && word & 0xFFFF_0000 == 0x2700_0000,
+            _ => false,
+        }
+    }
+    fn scanpin_publish(chan: u8, reg_off: u16, word: u32) {
+        if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+            unsafe {
+                if reg_off == 0x004 {
+                    // Global sys flag: SRAM shadow mirror + MMIO (dual-write
+                    // law, DspFlagOrStore 0x0112C2F6: g_dwDspFlagWordBA0 |=
+                    // then 0x4110_0004; published as absolute owner value).
+                    mmio::reg_write(mc1r1_shared::sram::DSP_FLAG_WORD, word);
+                    mmio::reg_write(0x4110_0004, word);
+                } else {
+                    mmio::reg_write(hw.ctl_base + reg_off as usize, word);
+                }
+                dsb();
+            }
+        }
+    }
     loop {
         unsafe {
             audio_rings::heartbeat_kick();
@@ -590,6 +631,64 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 ack_seq: cmd_seq,
                                 status: st,
                                 detail: chan as u32,
+                            })
+                        }
+                        C0Cmd::DspScanPin {
+                            chan,
+                            reg_off,
+                            word,
+                            on,
+                        } => {
+                            // Continuous scan pin (WET-1458 Phase-3,
+                            // WET_TASKREG_SPEC.md s10): add/update/remove a
+                            // (chan, reg_off) entry; the 1 ms tick publishes
+                            // every entry (owner-side, M4 law). Writes land
+                            // once immediately; st=4 = vendor-gate rejection,
+                            // st=3 = pin table full.
+                            let st = if chan
+                                >= mc1r1_shared::dspprobe::NUM_DSP_CORES as u8
+                                || !scanpin_gate(chan, reg_off, word)
+                            {
+                                4
+                            } else {
+                                let mut idx = scan_pins.len();
+                                for (i, &(c, r, _)) in
+                                    scan_pins.iter().enumerate().take(n_pins)
+                                {
+                                    if c == chan && r == reg_off {
+                                        idx = i;
+                                        break;
+                                    }
+                                }
+                                if on {
+                                    if idx == scan_pins.len() {
+                                        if n_pins == scan_pins.len() {
+                                            3
+                                        } else {
+                                            idx = n_pins;
+                                            n_pins += 1;
+                                            scan_pins[idx] = (chan, reg_off, word);
+                                            scanpin_publish(chan, reg_off, word);
+                                            0
+                                        }
+                                    } else {
+                                        scan_pins[idx] = (chan, reg_off, word);
+                                        scanpin_publish(chan, reg_off, word);
+                                        0
+                                    }
+                                } else {
+                                    if idx < n_pins {
+                                        scan_pins.copy_within(idx + 1..n_pins, idx);
+                                        n_pins -= 1;
+                                        scan_pins[n_pins] = (0, 0, 0);
+                                    }
+                                    0
+                                }
+                            };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: word,
                             })
                         }
                         C0Cmd::DspRun {
@@ -1054,6 +1153,13 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
             if dsp.initialized {
                 voice_mgr.tick_1ms(&dsp, &project);
                 fx_engine.tick_1ms(&dsp);
+            }
+
+            // Scan-pin re-publish (owner-side, frame-rate sustained; see
+            // C0Cmd::DspScanPin, WET_TASKREG_SPEC.md s10).
+            for i in 0..n_pins {
+                let (chan, reg_off, word) = scan_pins[i];
+                scanpin_publish(chan, reg_off, word);
             }
 
             // Periodic Core 1 -> Core 0 Heartbeat every ~50 ms on Window A.
