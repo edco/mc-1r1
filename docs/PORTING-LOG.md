@@ -456,6 +456,38 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     set-12/DELAY effect tasking).
     Energize acceptance NOT met; Phase 1b straddle stays gated; wet leg
     OPEN; `stock:1/2/42` BLOCKED. Baseline `c4879e8`, trees clean.
+  - **Phase-2c.5 audit APPROVED; FENCE REFINED (owner ruling: too tight);
+    Phase-2c.6 GO; mc-107 fallback STAYS ON DECK (Manager 2026-12-17).**
+    Approved (`a70df5f`): caller graph of named callees exhausted within
+    fence; spec §2.1 caller layer (slot-object factories `FUN_61025D94`,
+    boot-init `FUN_6103238C`, `DspFlagBitStore` prio 2/8 law); V9 executed
+    the fully-specced protocol vendor-faithfully (incl. the halfword-adrs
+    catch, prio-2 arms, boot flag bits) - ALL acked `st=0`, connect holds,
+    k845 BIT-EXACT pre+post, live state IGNORES it (`0x46` stone-stable all
+    lanes); dead-end declared cleanly at the dispatch boundary = honest
+    fallback trigger. **Manager/owner correction to the fence (mine):** the
+    bounded graph dead-ended ON TOP OF THE ANSWER - the serviceable state is
+    built by the named boot bring-up (`FUN_61025D94`/`FUN_6103238C` and
+    their slot-record/config/tap-table data). Reading bodies REACHED FROM
+    named seeds (transitive, each read citing its seed) is bounded
+    exploration; the fence's anti-sidetrack purpose is served by the
+    seed-citation requirement, not by stopping at the callee line. Refined
+    fence: scope = seed-named transitive closure; unseeded exploration
+    stays OUT. **Phase-2c.6 (ghidra-mcp, static):** full disassembly of
+    `FUN_61025D94` + `FUN_6103238C` + slot-record layout (`0x610A2DB4 +
+    i*0x48`) + veneers; extract the EXACT bring-up sequence (handshakes,
+    slot-config table, tap/delay-table downloads, flag bits, slot-object
+    construction, prio-2 task arms); implement as mc1r1 **energize
+    bring-up** (owner-side, same gate laws, minimal diff, unit tests +
+    package + lint pre-flash). **V10 acceptance = liveness triple (wet-nz
+    + DT2 + P9) stable >=3 ON DEMAND** (unchanged; then Phase 1b straddle
+    in-session). **mc-107 fallback GO on deck, granted if:** (a) the
+    bring-up sequence cannot be extracted unambiguously, OR (b) V10
+    implements it and silicon stays inert (then the live capture is the
+    decider: mc1p patch at the named entries, gates as pre-recorded -
+    restore path rehearsed first, k845 boot-back gate). Acceptance NOT
+    met today; Phase 1b gated; wet leg OPEN; queue BLOCKED. Baseline
+    `a70df5f`, trees clean.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
