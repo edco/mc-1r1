@@ -351,6 +351,40 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     SKIPPED (`MC1458_SKIP_PARK`), zero-timing of `zero_dt_cells` watched, all
     flag states written into the certifying command, `0x036E` excluded
     (wet-fed).
+  - **Phase-2 audit APPROVED; Phase-2b GO granted (Manager 2026-12-17).**
+    Capability leg = delivered and silicon-verified: engine connect HOLDS
+    (`+0x310 = 0xF000_0144/0x2010` stable all samples — M4 reclamation solved
+    by owner writes in the IPC loop, the campaign's central blocker), vendor
+    law enforced in our scheduler (mode-2 on chan 5 -> `st=4`, assert-`0x5CE`
+    seen on silicon), offset loader verified (word 324, **word 0 intact**,
+    no NOP fill, readback-verified), k845 BIT-EXACT at every gate, master
+    never lost. Energize leg = honest NO-GO (V1-V7), which **closes nothing**:
+    the wet leg stays OPEN, `stock:1/2/42` stay BLOCKED (Rule 11), Phase 1b/3
+    stay gated on the liveness triple. **Decisive mechanism identified:**
+    scheduler servicing is MASTER-PROGRAM-DRIVEN — parked master: `sys04 =
+    0x6D` perfectly stable; running master (any program): `sys04`/`+0x318`
+    rotate at audio-scan rate. **id-3 (vendor master, MC-101's only chan-6
+    program) IS the slot scheduler; `+0x318` is its live state** - the true
+    mechanism of the morning "mask walk", and why no poke/arm binds:
+    registration lived in the vendor Core1 OS protocol (doorbell/
+    `KernDataXfer 0x01121F2C`, `DspFlagOrStore 0x0112C2F6`, `SetDspFlag
+    0x0112C30A`), which mc1r1 does not implement. Same structural verdict as
+    every prior leg: a gap in OUR code with a vendor SPEC = tooling path, not
+    out-of-rig. **Phase-2b gate:** (1) implement KernDataXfer-style
+    registration (effect program @`0x4020` + consumer slot) + the
+    `g_dwDspFlagWordBA0` mirror (`DSP_FLAG_WORD`, `shared/src/sram.rs:111`,
+    defined-unused) per idm1 spec; minimal diff, encode/decode + gate unit
+    tests, `make package` + lint green before any flash; (2) rig discipline
+    unchanged (recovery rehearsed, snapshot, park/restore, k845 after every
+    flash); (3) energize-host prerequisite adopted: the master program must be
+    RUN resident (id-3 precedent: ran at word 0, master safe); (4) acceptance
+    unchanged: liveness triple (wet-nz + DT2 + P9) stable >=3, ON DEMAND;
+    (5) on success, same session runs Phase 1b straddle (closes R1a
+    attribution; park-conditionalization then ships under Rule 7) - Phase 3
+    pairing protocol unchanged; (6) reveng ZERO edits; oracle edits Rule-7
+    gated. Chain status: connect VERIFIED inert, load VERIFIED, arms/knobs/
+    hammer VERIFIED inert on unregistered id-3 - registration is the last
+    named gap.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
