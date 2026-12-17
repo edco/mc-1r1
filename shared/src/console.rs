@@ -96,14 +96,18 @@ pub enum Cmd<'a> {
         read_words: u8,
         hex_words: &'a str,
     },
-    /// `dspload <dsp 0..6> <byte_len> <crc32_hex> [zero|stage]` — stream full-size DSP microcode
+    /// `dspload <dsp 0..6> <byte_len> <crc32_hex> [zero|stage] [@word_off_hex]` — stream full-size DSP microcode
     /// (up to 65,536 bytes = 32,768 halfwords, big-endian halfwords) into SDRAM staging (and PRG RAM unless `stage`).
+    /// `@word_off_hex` (default 0) selects the slot-offset task load: PRG RAM
+    /// `[word_off, ...)` only — word 0, the chan maps, and the rest of the slot
+    /// are left untouched (WET_OBS_PHASE0_MEMO §4).
     DspLoad {
         chan: u8,
         len: u32,
         crc: u32,
         zero_dt: bool,
         stage_only: bool,
+        word_off: u16,
     },
     /// `dsprun <dsp 0..6> <samples 0..65535> [keep]` — step DSP `chan` for exact `samples`
     /// 44.1 kHz ticks (halted afterwards unless `keep` is specified).
@@ -119,6 +123,14 @@ pub enum Cmd<'a> {
         prog_words: u16,
         req_len: u32,
         crc: u32,
+    },
+    /// `dspslotctl <dsp 0..6> <reg_off 310|318> <word_hex>` — write one word to the slot
+    /// scheduler's `+0x310` (run/connect) / `+0x318` (task mask) register THROUGH Core 1,
+    /// validated against the vendor `SetExeMode`/`SetDspFlag` gates (see `C0Cmd::DspSlotCtl`).
+    DspSlotCtl {
+        chan: u8,
+        reg_off: u16,
+        word: u32,
     },
     /// Unrecognized line.
     Unknown,
@@ -226,18 +238,33 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             ) else {
                 return Cmd::Unknown;
             };
-            let (zero_dt, stage_only) = match it.next() {
-                None => (false, false),
-                Some("zero") => (true, false),
-                Some("stage") => (false, true),
-                Some(_) => return Cmd::Unknown,
-            };
-            if it.next().is_some()
-                || chan >= crate::dspprobe::NUM_DSP_CORES as u8
+            let mut zero_dt = false;
+            let mut stage_only = false;
+            let mut word_off = 0u16;
+            loop {
+                match it.next() {
+                    None => break,
+                    Some("zero") => zero_dt = true,
+                    Some("stage") => stage_only = true,
+                    Some(off) => match off.strip_prefix('@') {
+                        Some(h) => match u16::from_str_radix(h, 16) {
+                            Ok(v) => word_off = v,
+                            Err(_) => return Cmd::Unknown,
+                        },
+                        None => return Cmd::Unknown,
+                    },
+                }
+            }
+            if chan >= crate::dspprobe::NUM_DSP_CORES as u8
                 || len == 0
                 || (len & 1) != 0
                 || (len as usize) > crate::dspprobe::MAX_SEG_BYTES
+                || (zero_dt && stage_only)
+                || (word_off != 0 && (stage_only || zero_dt))
             {
+                // `@off` is a complete PRG-RAM load mode: it never pairs with
+                // `stage` (no IPC round-trip) or `zero` (DT zeroing uses its own
+                // program and would clobber the loaded task).
                 return Cmd::Unknown;
             }
             Cmd::DspLoad {
@@ -246,6 +273,31 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
                 crc,
                 zero_dt,
                 stage_only,
+                word_off,
+            }
+        }
+        Some("dspslotctl") => {
+            let (Some(ch_s), Some(off_s), Some(word_s)) = (it.next(), it.next(), it.next())
+            else {
+                return Cmd::Unknown;
+            };
+            let (Ok(chan), Ok(reg_off), Ok(word)) = (
+                ch_s.parse::<u8>(),
+                u16::from_str_radix(off_s, 16),
+                u32::from_str_radix(word_s, 16),
+            ) else {
+                return Cmd::Unknown;
+            };
+            if it.next().is_some()
+                || chan >= crate::dspprobe::NUM_DSP_CORES as u8
+                || (reg_off != 0x310 && reg_off != 0x318)
+            {
+                return Cmd::Unknown;
+            }
+            Cmd::DspSlotCtl {
+                chan,
+                reg_off,
+                word,
             }
         }
         Some("dsprun") => {
@@ -629,20 +681,40 @@ mod tests {
     fn parse_dspload_and_dsprun() {
         assert_eq!(
             parse_line("dspload 6 39046 1234ABCD"),
-            Cmd::DspLoad { chan: 6, len: 39046, crc: 0x1234_ABCD, zero_dt: false, stage_only: false }
+            Cmd::DspLoad { chan: 6, len: 39046, crc: 0x1234_ABCD, zero_dt: false, stage_only: false, word_off: 0 }
         );
         assert_eq!(
             parse_line("dspload 5 2632 deadbeef zero"),
-            Cmd::DspLoad { chan: 5, len: 2632, crc: 0xDEAD_BEEF, zero_dt: true, stage_only: false }
+            Cmd::DspLoad { chan: 5, len: 2632, crc: 0xDEAD_BEEF, zero_dt: true, stage_only: false, word_off: 0 }
         );
         assert_eq!(
             parse_line("dspload 4 576 01020304 stage"),
-            Cmd::DspLoad { chan: 4, len: 576, crc: 0x0102_0304, zero_dt: false, stage_only: true }
+            Cmd::DspLoad { chan: 4, len: 576, crc: 0x0102_0304, zero_dt: false, stage_only: true, word_off: 0 }
         );
+        // Slot-offset task load (Phase 2): `@word_off_hex`, full-load mode only.
+        assert_eq!(
+            parse_line("dspload 6 1126 1234ABCD @4020"),
+            Cmd::DspLoad { chan: 6, len: 1126, crc: 0x1234_ABCD, zero_dt: false, stage_only: false, word_off: 0x4020 }
+        );
+        assert_eq!(parse_line("dspload 6 4 00000000 stage @4020"), Cmd::Unknown); // stage + @off
+        assert_eq!(parse_line("dspload 6 4 00000000 zero @4020"), Cmd::Unknown);  // zero + @off
+        assert_eq!(parse_line("dspload 6 4 00000000 @zz"), Cmd::Unknown);         // bad hex
         assert_eq!(parse_line("dspload 7 4 00000000"), Cmd::Unknown); // chan > 6
         assert_eq!(parse_line("dspload 0 0 00000000"), Cmd::Unknown); // zero len
         assert_eq!(parse_line("dspload 0 3 00000000"), Cmd::Unknown); // odd byte len
         assert_eq!(parse_line("dspload 0 65538 00000000"), Cmd::Unknown); // > 64 KiB
+
+        assert_eq!(
+            parse_line("dspslotctl 6 310 32004020"),
+            Cmd::DspSlotCtl { chan: 6, reg_off: 0x310, word: 0x3200_4020 }
+        );
+        assert_eq!(
+            parse_line("dspslotctl 6 318 70000004"),
+            Cmd::DspSlotCtl { chan: 6, reg_off: 0x318, word: 0x7000_0004 }
+        );
+        assert_eq!(parse_line("dspslotctl 6 300 00000000"), Cmd::Unknown); // reg_off not 310/318
+        assert_eq!(parse_line("dspslotctl 7 310 00000000"), Cmd::Unknown); // chan > 6
+        assert_eq!(parse_line("dspslotctl 6 310"), Cmd::Unknown);
 
         assert_eq!(
             parse_line("dsprun 5 1"),

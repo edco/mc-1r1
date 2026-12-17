@@ -866,6 +866,7 @@ async fn dispatch(
             crc,
             zero_dt,
             stage_only,
+            word_off,
         } => {
             use mc1r1_shared::dspprobe::DSP_STAGE_PRG_OFF;
             use mc1r1_shared::ipc_msg::{C0Cmd, IPC_STAGING_BASE};
@@ -931,6 +932,7 @@ async fn dispatch(
                         chan,
                         prog_words,
                         zero_dt,
+                        word_off,
                     };
                     match crate::send_c1_cmd(cmd, 2000).await {
                         Some((_seq, status, detail)) => {
@@ -1075,6 +1077,31 @@ async fn dispatch(
                     }
                 }
             }
+        }
+        proto::Cmd::DspSlotCtl {
+            chan,
+            reg_off,
+            word,
+        } => {
+            use mc1r1_shared::ipc_msg::C0Cmd;
+            let cmd = C0Cmd::DspSlotCtl {
+                chan,
+                reg_off,
+                word,
+            };
+            let mut s = Sink::new();
+            match crate::send_c1_cmd(cmd, 2000).await {
+                Some((_seq, status, detail)) => {
+                    let _ = write!(
+                        s,
+                        "OK dspslotctl dsp={chan} off=0x{reg_off:03X} word=0x{detail:08X} st={status}\r\n"
+                    );
+                }
+                None => {
+                    let _ = write!(s, "ERR dspslotctl timeout\r\n");
+                }
+            }
+            wtx(tx, s.bytes()).await;
         }
         proto::Cmd::Led(led_cmd) => {
             use crate::panel::{PanelLedCmd, LED_CH};

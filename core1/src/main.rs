@@ -390,7 +390,8 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                         C0Cmd::DspLoad {
                             chan,
                             prog_words,
-                            zero_dt,
+                            zero_dt: _,
+                            word_off,
                         } => {
                             let ok = dsp.cold_boot_init();
                             let st = if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
@@ -399,35 +400,88 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 let total_u32 = mc1r1_shared::dspprobe::MAX_SEG_HALFWORDS / 2;
                                 let src_base = (mc1r1_shared::ipc_msg::IPC_STAGING_BASE as usize)
                                     + mc1r1_shared::dspprobe::DSP_STAGE_PRG_OFF;
-                                unsafe {
-                                    mmio::reg_write(0x4110_0004, 0x2700_7FFF);
-                                    mmio::reg_write(hw.ctl_run, 0x2000_0000);
-                                    dsb();
-                                    crate::audio_poc::init_dsp_chan_maps(chan);
-                                    let src = core::slice::from_raw_parts(
-                                        src_base as *const u8,
-                                        n_hw * 2,
-                                    );
-                                    let n_u32 = (n_hw + 1) / 2;
-                                    let mut i = 0usize;
-                                    while i < n_u32 {
-                                        let b0 = i * 4;
-                                        let hi = ((src[b0] as u32) << 8) | (src[b0 + 1] as u32);
-                                        let lo = if i * 2 + 1 < n_hw {
-                                            ((src[b0 + 2] as u32) << 8) | (src[b0 + 3] as u32)
+                                let pairs = (n_hw + 1) / 2;
+                                // `word_off` = vendor slot halfword address (adrs);
+                                // u32 words start at word_off / 2 (DspProgEntry convention).
+                                let word_base = (word_off as usize) / 2;
+                                if word_off != 0 && word_base + pairs > total_u32 {
+                                    1 // slot-offset image exceeds the PRG window
+                                } else {
+                                    unsafe {
+                                        mmio::reg_write(0x4110_0004, 0x2700_7FFF);
+                                        mmio::reg_write(hw.ctl_run, 0x2000_0000);
+                                        dsb();
+                                        if word_off == 0 {
+                                            crate::audio_poc::init_dsp_chan_maps(chan);
+                                        }
+                                        let src = core::slice::from_raw_parts(
+                                            src_base as *const u8,
+                                            n_hw * 2,
+                                        );
+                                        let mut i = 0usize;
+                                        while i < pairs {
+                                            let b0 = i * 4;
+                                            let hi =
+                                                ((src[b0] as u32) << 8) | (src[b0 + 1] as u32);
+                                            let lo = if i * 2 + 1 < n_hw {
+                                                ((src[b0 + 2] as u32) << 8) | (src[b0 + 3] as u32)
+                                            } else {
+                                                0x0001
+                                            };
+                                            mmio::reg_write(
+                                                hw.prg_base + (word_base + i) * 4,
+                                                (hi << 16) | lo,
+                                            );
+                                            i += 1;
+                                        }
+                                        if word_off == 0 {
+                                            // Bring-up path: NOP-fill the rest of the slot.
+                                            while i < total_u32 {
+                                                mmio::reg_write(hw.prg_base + i * 4, 0x0001_0001);
+                                                i += 1;
+                                            }
+                                            dsb();
+                                            if ok {
+                                                0
+                                            } else {
+                                                2
+                                            }
                                         } else {
-                                            0x0001
-                                        };
-                                        mmio::reg_write(hw.prg_base + i * 4, (hi << 16) | lo);
-                                        i += 1;
+                                            // Slot-offset task load: readback verify
+                                            // (`VerifyProg`); no NOP fill, no chan-map
+                                            // reset — word 0 and the rest survive.
+                                            dsb();
+                                            let mut vok = true;
+                                            let mut j = 0usize;
+                                            while j < pairs {
+                                                let b0 = j * 4;
+                                                let hi = ((src[b0] as u32) << 8)
+                                                    | (src[b0 + 1] as u32);
+                                                let lo = if j * 2 + 1 < n_hw {
+                                                    ((src[b0 + 2] as u32) << 8)
+                                                        | (src[b0 + 3] as u32)
+                                                } else {
+                                                    0x0001
+                                                };
+                                                if mmio::reg_read(
+                                                    hw.prg_base + (word_base + j) * 4,
+                                                ) != (hi << 16) | lo
+                                                {
+                                                    vok = false;
+                                                    break;
+                                                }
+                                                j += 1;
+                                            }
+                                            if !vok {
+                                                5 // readback verify failed
+                                            } else if ok {
+                                                0
+                                            } else {
+                                                2
+                                            }
+                                        }
                                     }
-                                    while i < total_u32 {
-                                        mmio::reg_write(hw.prg_base + i * 4, 0x0001_0001);
-                                        i += 1;
-                                    }
-                                    dsb();
                                 }
-                                if ok { 0 } else { 2 }
                             } else {
                                 1
                             };
@@ -435,6 +489,55 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 ack_seq: cmd_seq,
                                 status: st,
                                 detail: prog_words as u32,
+                            })
+                        }
+                        C0Cmd::DspSlotCtl {
+                            chan,
+                            reg_off,
+                            word,
+                        } => {
+                            // Owner-side write of the slot-scheduler control word
+                            // (the ONLY way these survive — M4 law). Gate validation
+                            // mirrors the vendor drivers (WET_CONNECT_RECIPE §2):
+                            // SetExeMode 0x0112D9BC (+0x310) / SetDspFlag 0x0112C30A
+                            // (+0x318). mode 3 is the mc1r1 standalone-run extension.
+                            let ok = dsp.cold_boot_init();
+                            let st = if let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) {
+                                let ref_type = word >> 28;
+                                let mode = (word >> 24) & 0xF;
+                                let legal = match reg_off {
+                                    0x310 => {
+                                        ref_type <= 8
+                                            && matches!(mode, 0 | 2 | 3)
+                                            // assert 0x5CE law: mode-2 bank-2 connect
+                                            // is illegal on DSP4/DSP5.
+                                            && !(mode == 2 && (chan == 4 || chan == 5))
+                                            // addr field (w & 0x1FFFE) must be even.
+                                            && (word & 1) == 0
+                                    }
+                                    0x318 => ref_type <= 8,
+                                    _ => false,
+                                };
+                                if legal {
+                                    unsafe {
+                                        mmio::reg_write(hw.ctl_base + reg_off as usize, word);
+                                        dsb();
+                                    }
+                                    if ok {
+                                        0
+                                    } else {
+                                        2
+                                    }
+                                } else {
+                                    4 // vendor-gate rejection
+                                }
+                            } else {
+                                1
+                            };
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: st,
+                                detail: word,
                             })
                         }
                         C0Cmd::DspRun {

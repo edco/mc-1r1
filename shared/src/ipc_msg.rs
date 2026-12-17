@@ -161,10 +161,18 @@ pub enum C0Cmd {
     /// Load a full-size segment (up to 32,768 halfwords) staged at
     /// `IPC_STAGING_BASE + DSP_STAGE_PRG_OFF` into any DSP `chan` (`0..=6`) PRG RAM (`0x0027`).
     /// Leaves the DSP halted so the host can seed DT0/DT1/DPC/ENV/IOMD deterministically.
+    /// `word_off == 0`: the bring-up path (chan-map init + NOP fill of the slot).
+    /// `word_off > 0`: slot-offset task load (wet-energize, WET_OBS_PHASE0_MEMO §4) —
+    /// `word_off` is the vendor slot **halfword** address (`adrs`, like the effect
+    /// programs' `0x4020`; Core 1 writes u32 words from `word_off / 2`, same
+    /// convention as `DspProgEntry::word_offset`); writes ONLY the image words,
+    /// readback-verifies, touches NOTHING else (word 0 resident program, chan
+    /// maps, and the rest of the slot all survive); leaves the slot halted.
     DspLoad {
         chan: u8,
         prog_words: u16,
         zero_dt: bool,
+        word_off: u16,
     },
     /// Step DSP `chan` (`0..=6`) for an exact `samples` count of 44.1 kHz ticks (`0x0028`).
     /// If `samples == 0`, simply halts (`!leave_running`) or starts (`leave_running`) the DSP.
@@ -180,6 +188,22 @@ pub enum C0Cmd {
     DspCapture {
         chan: u8,
         prog_words: u16,
+    },
+    /// Write ONE word to a slot-scheduler control register `ctl_base + reg_off`
+    /// (`0x002A`), by the register's OWNER (the Core 1 IPC loop) — the only way a
+    /// connect/task-mask value survives, since every later command re-issues the
+    /// owner writes and reclaims external pokes (M4 law, `WET_CONNECT_RECIPE.md` §2).
+    /// `reg_off` is `0x310` (run/connect) or `0x318` (task mask). Core 1 validates
+    /// against the vendor drivers before writing:
+    ///   `+0x310` (`SetExeMode @0x0112D9BC`): `refType = w>>28 <= 8`,
+    ///     `mode = (w>>24) & 0xF in {0,2,3}`, `addr = w & 0x1FFFE` EVEN, and
+    ///     `mode == 2` on chan 4/5 is REJECTED (assert `0x5CE`, "DSP4/5 may not
+    ///     use bank 2" — hardware law; chan 6 / DSPM accepts mode 2).
+    ///   `+0x318` (`SetDspFlag @0x0112C30A`): `refType = w>>28 <= 8`, `flag = w & 0x7F`.
+    DspSlotCtl {
+        chan: u8,
+        reg_off: u16,
+        word: u32,
     },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
@@ -447,11 +471,13 @@ impl C0Cmd {
                 chan,
                 prog_words,
                 zero_dt,
+                word_off,
             } => {
                 r[0] = tag(C0_MAGIC_HI, 0x0027);
                 r[2] = chan as u32;
                 r[3] = prog_words as u32;
                 r[4] = u32::from(zero_dt);
+                r[5] = u32::from(word_off);
             }
             Self::DspRun {
                 chan,
@@ -467,6 +493,16 @@ impl C0Cmd {
                 r[0] = tag(C0_MAGIC_HI, 0x0029);
                 r[2] = chan as u32;
                 r[3] = prog_words as u32;
+            }
+            Self::DspSlotCtl {
+                chan,
+                reg_off,
+                word,
+            } => {
+                r[0] = tag(C0_MAGIC_HI, 0x002A);
+                r[2] = chan as u32;
+                r[3] = u32::from(reg_off);
+                r[4] = word;
             }
             Self::SetTestTone {
                 enable,
@@ -651,6 +687,7 @@ impl C0Cmd {
                 chan: r[2] as u8,
                 prog_words: r[3] as u16,
                 zero_dt: r[4] != 0,
+                word_off: r[5] as u16,
             },
             0x0028 => Self::DspRun {
                 chan: r[2] as u8,
@@ -660,6 +697,11 @@ impl C0Cmd {
             0x0029 => Self::DspCapture {
                 chan: r[2] as u8,
                 prog_words: r[3] as u16,
+            },
+            0x002A => Self::DspSlotCtl {
+                chan: r[2] as u8,
+                reg_off: r[3] as u16,
+                word: r[4],
             },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,
