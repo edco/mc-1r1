@@ -132,3 +132,51 @@ read-replicated live status (reads track ticks `0x46->0x4B`). mc1r1 op:
 `dspbringup <chan>` (`C0Cmd::DspBringup 0x002B`, `st=0` measured).
 V10 (bringup + full V9 sequence, vendor order): silicon inert -> live
 capture (mc-107) is the decider (memo s12).
+
+## 8. RAM-side task registry, live capture (MC-107 vendor OS, 2026-12-17) `[measured]`
+
+Captured on live vendor OS via the mc-107-capture logger (MC1P pats on the
+mc-107 stack + QSPI-flashed UMDW sysex dump engine; raw dumps in
+`mc-107-capture/data/registry_decoded.txt`). Boot-time snapshot at
+Core1 boot-init entry (`SNAP_A @0x61420000`, magic `S1.A`): **all three
+tables ZERO** -> the registry is built by post-boot-init tasking, which is
+the construction V11 must replicate.
+
+### 8.1 Slot-object table `OBJTBL @0x2009F62C` (19 x 0x14)
+`{ engineObj=0x612BF964, sharedSRAM=0x2009DA00, &SLOTREC[i], 0, self+0x14*i }`
+One object per effect slot (19 = panel ids 807..825, the mc1r1 effect-id
+law, one-to-one).
+
+### 8.2 Slot record `SLOTREC @0x610A2DB4` (19 x 0x48)
+`{ type=4, chainA*, id=0x100+i, chainB*, id, parent=0x610A27AC, chainC*, n=1,
+   + 5 more {ptr,1} descriptor pairs (chainD..) }`
+All pointers land in one cluster `0x610A2744..0x610A2D18` = the registry
+arena; every record is fully static-regular (no per-slot variation beyond
+`+8*stride` and `id`).
+
+### 8.2a ChainA nodes `@0x610A28DC + 8*i` = **the law pair**
+`{ adrs = 0x4020 + 0x700*i, mask = 0x0700 }`
+Direct corroboration of mc1r1's energize law (halfword `0x4020`, boot flag
+bits `0x0700_0000`): the vendor registry stores them as a per-slot
+`(adrs, mask)` pair with slot stride `0x700`.
+
+### 8.2b Other per-slot node tables
+| table | slot law (value(i)) | meaning |
+| :-- | :-- | :-- |
+| chainB `@0x610A2974+8i` | `{0x160, 0x160*(i+1)}` | DSP data block, stride 0x160 (ChangeDspMemoryAdrs geometry) |
+| chainC `@0x610A2C84+8i` | `{500+20*i, 0x14}` | param units, stride 20, base 500 |
+| flag-pair `@0x610A2BEC+8i` | `{0x60+2*i, 0x0002}` | per-slot halfword flag adrs + mask 2 |
+| prog-offset `@0x610A2B58+8i` | `{0x22, 0x2C+0x22*i}` | DSP program stride 34 words |
+
+Global block `@0x610A27BC`: `{0xB000, 0x400, 0x320, 0x400, 0x320, 0x32,
+0x64, 0x5DC, 0x14, 0x80, 0x258, 6, 0x001E0E00, 0x0001E800, 5}` with
+`(ptr, 1)` descriptor chains at `0x610A2808/0x610A2898` (ids 0x100/0x103).
+
+### 8.3 Capture-law (hook toxicity) `[measured]`
+Probes on the mc-107 stack (matrix in `mc-107-capture/docs/CAPTURE_RUN1.md`):
+patching the boot-flag entries (`DspFlagOrStore/SetDspFlag/DspFlagBitStore`)
+and letting them FIRE hangs Core1 in every medium (ITCM tramp, pure-ITCM,
+SDRAM tramp) -> boot-phase construction cannot be traced at those entries;
+tasking-time entries (`KernDataXfer_tail`, `ChangeDspMemoryAdrs`,
+`KernelCtlMailboxCmdVen`) fire at UI runtime and are the hook set for the
+tasking trace (probe `wetcap-16.pat`, staged).
