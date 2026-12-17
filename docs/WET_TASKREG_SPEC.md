@@ -189,3 +189,22 @@ every hammer wave, restored in `finally`. Run on a live mc1r1 boot:
 `python3 tools/probe_wet_energize_v11.py` (console `/dev/ttyACM0`);
 verdict line `V11: ENERGIZED`; artifact `v11.json`. Gates green
 (`make test` 1591, py_tool_lint).
+
+### 8.5 V11b field result (run 2026-12-17, live mc1r1 boot) `[measured]`
+Slot-space write of word `0x30` (`dspload 6 [0x0002] @0x0060`,
+`zero_dt=False`): console accepted, Core1 wrote, **readback verify failed
+(`st=5`)** -> `prg_base+0x30*4` does not retain writes on chan6: the
+mc1r1 program window protects words below the task region (chan-map
+zone). The registry flag-pair adrs `0x60` therefore lands on
+hardware-protected map space from the mc1r1 side; the vendor OS reaches
+it at boot by a mechanism mc1r1 does not model (Phase-2c.5: boot
+bring-up). Side-effect measured: the per-wave store-program hammer
+(`dsprun 6` 1-frame + id-3 reinstall) puts the scan state into live
+ROTATION (`sys04` values walking every wave, `stable` never increments -
+contrast V11's stone-stable `0x84` x24), confirming s5 "rotation is
+knob/hammer/arm-driven"; rotation alone does NOT produce the liveness
+triple (detector static, carries [], dt2 {}).
+CONCLUSION: the V-series direct-write program is exhausted on mc1r1
+(V9 stone-stable + V11b map-write-protected). The s8 registry data +
+p16 tasking-time capture on the mc-107 platform is the designated
+source for the arming sequence (s5 fallback law, GO).
