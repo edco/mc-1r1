@@ -294,3 +294,40 @@ Ghidra static survey, `sdram1.bin`/`idm1.bin` (RPG69_C1A extracts):
   0x3000_0000/0). => energize servicing must be implemented in mc1r1
   firmware; V-probe register games cannot exceed mc1r1 scheduler
   semantics. SRAM 0x2009_xxxx is outside mc1r1's peek window.
+
+## 11. Scope anchor: why WET tasking matters to mc1r1 (2026-12-18)
+
+The session objective is NOT "energize the vendor WET". It is: measure
+bit-exactness of DSP segments reversed to the Rust eDSL (k845 = the
+proven template). The WET/scan-type segments are free-running
+streamers: their state (slot scheduler connect ref/mode, tapreq
+pairs, scan walk) is armed by vendor task-time machinery that mc1r1
+does not replicate, so no two runs start from the same state -> no
+reliable A/B. THE PROBLEM = repeatable arming, not vendor revival.
+
+Consequences of s10 for that goal:
+- Connect ref/mode are scheduler-owned, re-published at frame rate by
+  the scan hardware (one-shot writes decay within one wave: V12-V17
+  `0x310 = 0xF0xx_xxxx`). Deterministic arming therefore requires a
+  frame-rate-sustained owner: the firmware scan-pin
+  (`C0Cmd::DspScanPin` + Core1 1ms publish, this build) is a
+  fully-determined, IPC-settable arming state: pin set = the state
+  machine starts each run from an identical published word sequence.
+- Vendor Core1 OS (registry/scan engine/mailbook) is ABSENT on mc1r1
+  boots (s10 recon) -> the replication target is the scan
+  SCHEDULER semantics, not the OS: pin law + arms + flag + boot-page
+  pair instructions {0x60+2i, 0x0002} (V17 program-store path).
+- Measurement gate: with pins ON, the k845-style `compare` (stock
+  segment A vs eDSL B, N frames, DT/delay pre-zero) becomes
+  well-defined for WET segments; the liveness triple
+  (P9 4014->4018 carry + DT2 + wet-nz) is the segment-running
+  witness, not the end goal.
+
+Repo map (project-wide): manuals (ref) | mc-101-boot (bootloader) |
+mc-101-ghidra (vendor maps/decompiles) | mc-101-re (unpack/pack +
+note-127 hook fw) | mc-107-capture (WET-1458 capture platform, this
+session) | mc-107 (vendor patch framework) | mc-1r1 (Rust
+reimplementation, THE product) | mc101-firmware-re (ref) |
+mc707-toolbox (MIDI/tone structure ref) | roland-plugout-reveng
+(BMC ISA: disasm/asm/sched + our new compiler/sched) | tkernel_2
+(Core0 kernel source ref).
