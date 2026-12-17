@@ -249,3 +249,16 @@ bus) -> V13 tests the s8 flag pair `{0x60, 0x0002}` via this aperture.
 - `DAT_011381E0[chan]` -> flag/mask word (SetDspFlag: `flag&0x7F | ref<<28`).
 - sys flag: shadow `DAT_20085BA0` (SRAM, readable) mirrored to `0x4110_0004`;
   vendor steady value `0x2700_7FFF` (ground truth, s8.6).
+
+### 9.5 Task-mask writer + lane bring-up (validates mc1r1 models)
+- `KernDataXfer_tail` (0x01121F2C): lane word shadow at `obj+0x30`
+  (`set/clear task bit | ref<<28`), then switch(obj.slot): MMIO
+  `0x4110_4318` (slot0) / lane base `0x4110_{5,6,7,8,9,2}000 + 0x318` —
+  mc1r1 `dspslotctl c 318 w` replicates exactly (owner-side write law).
+- Lane bring-up `FUN_6103293E`: config bases from pointer tables
+  `DAT_01138714[chan]` (all lanes) / `DAT_01138730[chan]` (chan<6).
+  Primary window words k=0..15 @base+4k: `0x8000_0000 | k<<12` (valid |
+  4096-word page frame); secondary k=0..11 @+0x00..: `0x8000_0000 |
+  k<<10`; halt word @base+0x40 = `0x2000_0000`. Identical to mc1r1 s7
+  table + `dspbringup` (cross-validated vendor law: page-map entries
+  ARE `0x80000000|frame`, per-lane config blocks are MMIO).
