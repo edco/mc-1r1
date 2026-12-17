@@ -285,3 +285,38 @@ KernDataXfer-style registration of (a) the effect/tapreq program (slot
 (`DSP_FLAG_WORD` already defined, unused, `shared/src/sram.rs:111`). Bounded,
 named, code-spec'd; bigger than the §4 diff; all safety laws unchanged.
 Phase 1b / Phase 3 stay gated on a stable energize.
+
+## 9. Phase-2b result addendum (executed 2026-12-17 under Manager GO; logs `/tmp/opencode/wet1458_p2/v8.json`)
+
+**Gate scope implemented + silicon-verified (all three levers):**
+1. **Effect program at `0x4020` ALONGSIDE the master** — the V4–V7 gap: the
+   id-3 `dspload` NOP-fills the slot, erasing `0x4020`. V8 loads id-3 first,
+   then the tapreq task image at `word_off=0x4020` (offset path: word 0 =
+   id-3 head `0x0A02FF75` intact, task word `0x0A038E50` readback, no NOP
+   fill, `st=0`).
+2. **Consumer slot** — DSP5 `+0x318` = `7<<28 | (flags | bit5)` via
+   `dspslotctl` (engine path, `st=0`).
+3. **Flag-word mirror** — new `dspslotctl 6 004` (DspFlagOrStore
+   `0x0112C2F6`): firmware gate = chan 6 + upper field `0x2700`, writes
+   `g_dwDspFlagWordBA0` (`0x2008_5BA0` = `0x27000004` readback) then
+   `0x4110_0004`. Silicon fact: the `0x4110_0004` readback is republished by
+   the scan engine (vendor-identical — the register binds at scan
+   boundaries), so V8 re-asserts it every wave.
+
+**Acceptance (liveness triple, master run-resident): NO-GO — with a decisive
+state change.** V8 (id-3 running + task image @`0x4020` + connect `0x3200_2010`
+holding at `0xF000_2010` + mask `7<<28|0x04` + flag `0x2700_0004` + E5 knobs
++ W1 hammer, 24 re-arm waves): `sys04 = 0x6D`, `+0x318 = 0x6D` on ALL lanes,
+**stone-stable for the entire run** — the QUIESCENT scheduler state (boot
+idle), where V4–V7 (NOP-filled `0x4020`) rotated at audio rate. The scan
+engine is neither servicing nor rotating: it is **waiting for registration
+packets** (KernDataXfer task-table entries), not for code placement. Raw
+programs + register arms do not populate the table.
+Conclusion: the remaining gap is the **KernDataXfer payload protocol**
+(idm1 `0x01121F2C` family: the packet framing/handshake that writes task
+descriptors into id-3's table) — RE of the packet format + doorbell data
+path in mc1r1 is the named next scope (Phase 2c). The quiescent state is
+itself evidence: the scan engine consumed our slot content and entered its
+wait-for-registration loop.
+Wet leg stays OPEN; queue BLOCKED; Phase 1b/3 stay gated. k845 Control A/B
+BIT-EXACT at every gate (pre, post-flash, post-V8); rig parked + restored.

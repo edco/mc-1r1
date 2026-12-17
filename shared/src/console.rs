@@ -124,9 +124,10 @@ pub enum Cmd<'a> {
         req_len: u32,
         crc: u32,
     },
-    /// `dspslotctl <dsp 0..6> <reg_off 310|318> <word_hex>` — write one word to the slot
+    /// `dspslotctl <dsp 0..6> <reg_off 310|318|004> <word_hex>` — write one word to the slot
     /// scheduler's `+0x310` (run/connect) / `+0x318` (task mask) register THROUGH Core 1,
     /// validated against the vendor `SetExeMode`/`SetDspFlag` gates (see `C0Cmd::DspSlotCtl`).
+    /// `004` = global sys flag word (chan 6 only; `DspFlagOrStore` mirror, see core1).
     DspSlotCtl {
         chan: u8,
         reg_off: u16,
@@ -290,7 +291,8 @@ pub fn parse_line(line: &str) -> Cmd<'_> {
             };
             if it.next().is_some()
                 || chan >= crate::dspprobe::NUM_DSP_CORES as u8
-                || (reg_off != 0x310 && reg_off != 0x318)
+                || !(reg_off == 0x310 || reg_off == 0x318
+                    || (reg_off == 0x004 && chan == 6))
             {
                 return Cmd::Unknown;
             }
@@ -712,7 +714,16 @@ mod tests {
             parse_line("dspslotctl 6 318 70000004"),
             Cmd::DspSlotCtl { chan: 6, reg_off: 0x318, word: 0x7000_0004 }
         );
-        assert_eq!(parse_line("dspslotctl 6 300 00000000"), Cmd::Unknown); // reg_off not 310/318
+        assert_eq!(
+            parse_line("dspslotctl 6 04 27000004"),
+            Cmd::DspSlotCtl {
+                chan: 6,
+                reg_off: 0x004,
+                word: 0x2700_0004
+            }
+        ); // sys flag-word (DspFlagOrStore mirror)
+        assert_eq!(parse_line("dspslotctl 5 04 27000004"), Cmd::Unknown); // sys word is master-owned
+        assert_eq!(parse_line("dspslotctl 6 300 00000000"), Cmd::Unknown); // reg_off not 310/318/004
         assert_eq!(parse_line("dspslotctl 7 310 00000000"), Cmd::Unknown); // chan > 6
         assert_eq!(parse_line("dspslotctl 6 310"), Cmd::Unknown);
 

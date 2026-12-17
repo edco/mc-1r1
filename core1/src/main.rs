@@ -516,11 +516,24 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                             && (word & 1) == 0
                                     }
                                     0x318 => ref_type <= 8,
+                                    // DspFlagOrStore 0x0112C2F6 (+0x04 = sys word):
+                                    // mirror g_dwDspFlagWordBA0, then 0x4110_0004.
+                                    // Global scheduler word: master (chan 6) owns it.
+                                    // Upper field 0x2700 is the mc1r1 boot constant.
+                                    0x004 => chan == 6 && word & 0xFFFF_0000 == 0x2700_0000,
                                     _ => false,
                                 };
                                 if legal {
                                     unsafe {
-                                        mmio::reg_write(hw.ctl_base + reg_off as usize, word);
+                                        if reg_off == 0x004 {
+                                            mmio::reg_write(
+                                                mc1r1_shared::sram::DSP_FLAG_WORD,
+                                                word,
+                                            );
+                                            mmio::reg_write(0x4110_0004, word);
+                                        } else {
+                                            mmio::reg_write(hw.ctl_base + reg_off as usize, word);
+                                        }
                                         dsb();
                                     }
                                     if ok {

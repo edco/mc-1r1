@@ -758,10 +758,13 @@ class Mc101Harness:
         vendor gates (SetExeMode 0x0112D9BC / SetDspFlag 0x0112C30A; mode 2 rejected
         on chan 4/5). The engine re-issues its own writes on every command, so an
         external `poke` here is reclaimed within milliseconds (M4 law) — this is the
-        only path that HOLDS. Returns the `OK dspslotctl ...` line (`st=4` = gate
-        rejection, `st=0` = written)."""
-        if reg_off not in (0x310, 0x318):
-            raise ValueError(f"reg_off must be 0x310/0x318, got 0x{reg_off:03X}")
+        only path that HOLDS. `reg_off 0x004` = global sys flag word (chan 6 only,
+        DspFlagOrStore 0x0112C2F6: mirrors `g_dwDspFlagWordBA0` then 0x4110_0004).
+        Returns the `OK dspslotctl ...` line (`st=4` = gate rejection, `st=0` = written)."""
+        if reg_off not in (0x310, 0x318, 0x004):
+            raise ValueError(f"reg_off must be 0x310/0x318/0x004, got 0x{reg_off:03X}")
+        if reg_off == 0x004 and chan != 6:
+            raise ValueError("sys flag word 0x004 is master (chan 6) owned")
         return self.cmd(
             f"dspslotctl {chan} {reg_off:03X} {word:08X}", "OK dspslotctl", timeout=3.0
         )
