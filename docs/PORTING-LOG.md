@@ -206,6 +206,34 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     batch WITHOUT chan-6 park / DT-cell zeroing — does decay stop?). If decay
     is self-inflicted, "stable energize" becomes a hygiene-scheduling problem,
     not a new capability.
+    **Addendum (2026-12-17, owner Q&A):**
+    - **Revival WITHOUT power-cycle observed:** the energize task-state
+      re-enters natively (Phase-2 arrival; Phase-3 morning: non-zero wet x3
+      after the prior session ended 0/0 "stopped"). The state is
+      engine-scheduled software state: our hygiene stops it, the engine's own
+      task walk restarts it. Confirms the software-state model; no power-cycle
+      is needed for arrival.
+    - **Register-ownership ruling:** `+0x310`/`+0x318`/`sys+0x04` ARE the
+      BMC's per-DSP run/task communication registers — programming them per
+      the audio scheduler is exactly the vendor OS's job, and mc1r1, as the
+      OS, legitimately owns them. No reservation violation. The defect is a
+      GAP: mc1r1's scheduler never implements the mode-2 bank-2 connect +
+      effect-program tasking the vendor OS performed (live readback: connect
+      absent on all slots). Tooling must route through the engine, not pokes.
+    - **Ring-slot classification ACCEPTED (owner): fixed (defused relay, 0/0)
+      / irrelevant (raw cells) for dry cert** — proven: dry outlets bit-exact.
+      Caveat kept: ring CONTENTS feed the wet outlets (`0x03BC/0x03BD -> z`),
+      which is why wet inherited the phase family; WET-OBS pins them as
+      initial conditions, not making internals deterministic.
+    - **Phase mechanism refined:** the counter is a scan-phase clock, not a
+      seed; effective phase = counter mod the delay-scan period (small), and
+      launches land at +-1..2 because the launch cadence is quasi-periodic in
+      that modulus. Impact = wet-recursion INITIAL CONDITIONS: run1's 26
+      mismatches = start transient erased by IIR convergence (bit-exact from
+      sample 2); run2's 163 = a phase offset sustained across the window;
+      run3 = regime dropout. `0x0358` = same phase family PLUS an unstable
+      pole (2.6->54, non-converging) that amplifies phase offsets across the
+      full capture -> 62/64 = the class worst case.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
