@@ -419,6 +419,43 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     Meta-note: each phase peels one protocol layer (poke -> owner write ->
     resident program -> registration packet); distance to energize is now a
     PAYLOAD FORMAT, not a mystery.
+  - **Phase-2c audit APPROVED; Phase-2c.5 GO (static, bounded); fallback
+    PRE-GATED with mc-107 as the platform (Manager 2026-12-17, owner
+    economics adopted).** Approved (`72c83f2`, `WET_TASKREG_SPEC.md`):
+    registration = **direct writes, no packet wire** (entry map, 16-byte
+    segment descriptors, busy guards, staging SRAM fully mapped, `obj[+4]`/
+    `obj[+0x30]`); mc1r1 covers every protocol write (measured); fence
+    respected (mailbox body NOT read - cited as boundary only). Approved
+    **self-refutation**: the fresh-id-3 control (ctl `0x46` stone-stable
+    idle-wait) refuted the V8-delta/"consumed-then-waiting" model - law 19
+    corrected (`c4879e8`, my 2b entry superseded: engine walks the slot
+    table at word `0x2010`; V8 = STALLED walk from overwriting `0x2010`
+    with code; V4-V7 rotation = OUR arms/knobs/hammer driving, not table
+    NOPs); service needs live tapreq from a REGISTERED consumer.
+    **Phase-2c.5 (ghidra-mcp; owner economics: static RE is cheaper than
+    induce+measure):** the vtbl bodies have no static xrefs FROM the
+    dispatcher, but they CALL the mapped primitives - enumerate xrefs INTO
+    `SetExeMode`/`SetDspFlag`/`DspFlagOrStore`/`KernDataXfer_tail`/
+    `ChangeDspMemoryAdrs` + segment-descriptor writers, disassemble those
+    CALLERS (the effect-task registration path), resolve vtbl census
+    targets pointing at them. Fence refined: the xref graph of NAMED
+    mapped callees + census-named vtbl entries is IN scope; arbitrary OS
+    bodies remain OUT. Deliverable: the vendor write-sequence that leaves
+    a serviceable tapreq pair, **or a declared dead-end**.
+    **Fallback (GO ready to grant on a 2c.5 dead-end): ground-truth
+    capture on stock boot using the OWNER-POINTED `mc-107` resource** -
+    MC1P v2 Patch SDK: live-patches stock firmware into free SDRAM
+    `0x60F8_0000+`, over-the-wire install (copy `.pat` + `firmware.ini`),
+    stock symbol headers in `sdk/` (symbolic patching, no blind offsets);
+    preferred over the mc-101-boot hook body. Required with it: boot-mode
+    safety plan (SD ops; **reverting to mc1r1 may need manual
+    intervention - owner present, rig on-demand: record the exact restore
+    path and REHEARSE it before the first patch**; power-latch law
+    untouched; k845 Control A/B after returning to mc1r1 = the boot-back
+    gate; capture scope = mailbox dispatch + direct protocol writes during
+    set-12/DELAY effect tasking).
+    Energize acceptance NOT met; Phase 1b straddle stays gated; wet leg
+    OPEN; `stock:1/2/42` BLOCKED. Baseline `c4879e8`, trees clean.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
