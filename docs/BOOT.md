@@ -221,3 +221,29 @@ authoritative version readout.
    `0x6000_0001`), C1A TOC law (`c1a_stub.rs:148-195`), `"C1SD"` magic,
    MULTI_FX→MSC gesture all re-verified and match §2–§8 above. Re-review
    at each boot release.
+
+## 9. Device-side console `send` FAT law (MEASURED 2026-12-18, rig = build 6c56660)
+
+Probes: `send` of 96-182 B scratch files + listings (console `ls`), root and
+`/firmware`; 26 KB + 147 KB image publishes; two reboots after publish.
+
+| operation | result |
+|---|---|
+| CREATE small file, root | persists, visible |
+| DELETE+recreate, root | persists, visible |
+| CREATE small file, /firmware | persists, visible (SCR1.BIN 96B) |
+| DELETE+recreate, /firmware | `OK saved`, entry INVISIBLE to ls (dir intact) |
+| CREATE 26 KB / 147 KB, /firmware | `OK saved`, entries INVISIBLE (MC1R1A.C0A/.C1A) |
+| DELETE+recreate images, /firmware/mc1r1 | `OK saved`, dir iteration STALLS (ls hangs; boot lookup still serves OLD bytes) |
+
+Law: the device FAT write path (embedded-sdmmc via `send`) is safe ONLY for
+small CREATEs; multi-cluster writes and delete+recreate entries do not
+surface in the directory (bigger dirs corrupt iteration). `msc on` is
+unavailable in this build (`DEV_MODE = 1`: composite CDC+MIDI, no MSC
+interface, console.rs:151). Consequence: firmware images CANNOT be
+published from the console; host-side card publish (`tools/push_firmware.py`
+with the card mounted, or MSC boot mode = hold MULTI-FX at power-up,
+mc-101-boot main.rs:216) is the ONLY publish path. Boot law cross-check:
+custom C0A from SD (len < 0x000B_0000) => `is_stock=false` => boot takes the
+PRELD-C1A branch (Core1 from `[c1a] image` on SD, skips QSPI load_core1),
+so both images ride the SD path once the card is healthy.
