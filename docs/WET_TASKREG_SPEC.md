@@ -1,0 +1,97 @@
+# WET task-registration spec — KernDataXfer family (Phase-2c, 2026-12-17, Worker)
+
+Named scope per Manager GO: the task-registration payload protocol of the
+`0x01121F2C` family ONLY (entry points, payload builders, staging SRAM).
+General vendor-OS decompilation NOT performed (fence respected; every address
+here is a named entry of the family, its direct callees, or our prior census).
+Status tags per reveng convention: `[code]` = read from the image,
+`[measured]` = silicon-verified on our rig, `[open]` = not settled.
+
+## 1. Verdict
+
+**There is no packet wire.** Registration is a set of DIRECT writes by the
+B-side app (Core0) to the scheduler ctl block and DSP SDRAM, guarded by SRAM
+busy bytes. mc1r1 implements every write (`dspslotctl 310/318/004`,
+`dspload` full + `word_off` path, `poke`) — silicon-verified Phase-2/2b.
+The residual gap is ONE `[open]`: what makes a task **serviced** (live tapreq
+traffic) — see §5.
+
+## 2. Entry points `[code]` (B-side App1, MC101_sys_v182 image)
+
+| address | name (decompiled assert string) | write |
+| :-- | :-- | :-- |
+| `0x01121F2C` | `KernDataXfer_tail` | `obj[+0x30] = (m &~(1<<task)) | (1<<task) | prio<<28`; switch `obj[+4]` 0..6 → `0x4110_{4,5,6,7,8,9,2}318` |
+| `0x0112C2F6` | `DspFlagOrStore` | `g_dwDspFlagWordBA0 |= v; → 0x4110_0004` |
+| `0x0112C30A` | `SetDspFlag` | gates `chan<=6`, `task&0x80==0`, `prio<=8`; `*(objptr[chan])[0x30] = task | prio<<28` (objptr table `DAT_011381E0`) |
+| `0x0112D9BC` | `SetExeMode` (+0x310 path) | `refType<<28 | mode<<24 | addr` → `+0x310`; mode-2 rejected on DSP4/5 (assert `0x5CE`) `[measured: st=4]` |
+| `0x0112FE62` | `CBmcDspMgr::ReadDspMemoryFixed` | data-sym type table `DAT_01138330` (ptr[chan]) / sizes `DAT_01138360`; type byte at `sym+0x10` (must be 2..0xB) |
+| `0x0112FF02` | `CBmcDspMgr::ChangeDspMemoryAdrs` | payload builder, §3 |
+| `0x612BF9F8..A04` | C1A vtbl (class 0): `KernDlbvGlue0112FE62/0112FEB2/0112FF02`, `KernPdsaGlue011301B6` | Core1-OS doorbell glue → same B-side family `[code, census]` |
+| `0x01130CA9` | `KernelCtlMailboxCmdVen` (census name) | Core1→B mailbox command sender — **body NOT read** (targeted-entry list exhausted; §5) |
+
+## 3. Payload builder format `[code]` (ChangeDspMemoryAdrs)
+
+DataSym object: `{+0x10: type byte (2..0xB), +0x14: descriptor array ptr,
++0x18: count}`. Each descriptor is **16 bytes** `{+0x00: DSP word address,
++0x04: segment-relative offset, +0x0A: segment index, +0x0B: length words-1,
++0x0C: shift, +0x0D: flag (1 = float), +0x0E: slot-segment index}`. Segment
+translation: `seginfo = objptr[chan][+4]`, entries `{base, size}` at
+`+8 + 8*segIdx` (bounds-checked). Write legs, each under a busy guard:
+- program: guard `g_abDspProgBusyWdBB0[0]` (`0x2008_5BB0` = our
+  `DSP_PROG_BUSY` byte 0); float leg = value scaled `*2^-14`
+  (`VectorUnsignedToFloat` then `6.1035156e-05`) → prog write; int leg =
+  read (`0x0112C538`) + masked write (`0x0112C378`, mask from `len<<shift`).
+- dram-io (type 2 / 0xB): guard byte[1] `0x2008_5BB1`; 8-byte read
+  (`0x0112C8A2`), bit-patch (`param<<shift & mask`), 8-byte write
+  (`0x0112C7B4`), commit `0x0112C4F4(1)`.
+
+## 4. Staging SRAM layout `[code]` (B-side globals = our `shared/src/sram.rs`)
+
+| addr | global | role |
+| :-- | :-- | :-- |
+| `0x2008_5B90` | `g_dwDspListCtlB90` (seed `0x8001`) | desc-list control (`DSP_LIST_CTL`) |
+| `0x2008_5B94` | `g_abDspListStateB94` | list state bytes (`'\x01'/'\x02'`) |
+| `0x2008_5B98` | `g_dwDspInitCntB98` | init counter |
+| `0x2008_5BA0` | `g_dwDspFlagWordBA0` (seed `0x2000_0000`) | flag mirror → `0x4110_0004` (`DSP_FLAG_WORD`; mc1r1 mirror path implemented + mirror readback measured) |
+| `0x2008_5BB0` | `g_abDspProgBusyWdBB0` | byte0 prog-write busy, byte1 dram-io busy |
+| `0x011381E0` | objptr[chan] | per-chan scheduler obj (`obj[+4]`=slot id, `obj[+0x30]`=live mask) |
+| `0x01138330/0x01138360` | type ptr/size tables | data-sym type → per-chan array |
+
+## 5. Scheduler service model `[measured]` (our rig, Phases 2/2b)
+
+- ctl block `0x4110_x000..x400`: every cell reads `0x46` (idle) except
+  `+0x140` (RBASP halt `0xF000_0000`), `+0x310` (run/connect),
+  `+0x318` (mask), `+0x31C = 0x0001_1102`.
+- The scan engine **walks the slot-table region at word `0x2010`** (vendor
+  slot `0x4020` halfword adrs): overwriting it with code froze the engine
+  (V8: `sys04/318 = 0x6D` stone-stable, 24 waves).
+- Fresh boot + id-3 run-resident (NOP table at `0x2010`, no consumer):
+  `sys04/318 = 0x46` stone-stable 12×0.5 s — idle-WAIT, not rotation.
+  V4–V7 audio-rate rotation therefore was knob/hammer/arm-driven, not the
+  table's NOPs.
+- Quiescent codes: `0x46` = idle-wait (fresh), `0x6D` = consumed-then-waiting
+  (post V8 slot overwrite).
+- Service requires **live tapreq traffic from a consumer task**; the
+  consumer-side task bit (`+0x318`) + arms + knobs + W1 hammer (V7) do not
+  generate it under mc1r1 standalone consumer runs.
+- `[open]` the write-sequence that arms a **serviceable** tapreq pair
+  (master table entry + consumer task registration as the vendor Core1 OS
+  leaves them — the morning latched regime): reachable only through
+  `KernelCtlMailboxCmdVen` mailbox bodies (vtbl-dispatched, no static xrefs)
+  → target list exhausted under the fence. **Fallback (separately gated):
+  ground-truth capture on a stock-chain boot** (mc-101-boot hook
+  `0x6000_001C`/`0x6035_65B0` = our logger in that boot) → read registered
+  table + ctl state during real effect tasking, replicate via mc1r1 writes.
+
+## 6. mc1r1 coverage of the protocol
+
+| protocol write | mc1r1 op | status |
+| :-- | :-- | :-- |
+| `+0x310` connect | `dspslotctl c 310 w` (mode gates incl. 0x5CE law) | measured (`st=4` chan5-mode2; `F000_0144/F000_2010` holds) |
+| `+0x318` mask | `dspslotctl c 318 w` | measured |
+| flag word | `dspslotctl 6 004 w` (gate chan6 + `0x2700` upper; mirror then reg) | measured (mirror `0x27000004`) |
+| program placement | `dspload` (full slot, NOP fill) / `dspload ... @off` (word_off/2 words, word 0 intact, readback-verify) | measured (word 324 readback) |
+| data/dram-io writes | `poke` on arm windows | measured (campaign-wide) |
+
+Encode/decode unit tests: `shared/src/console.rs` (parser gates incl.
+`004` master-only) + `ipc_msg` encode/decode, 116/116 green.

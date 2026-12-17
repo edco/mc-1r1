@@ -320,3 +320,36 @@ itself evidence: the scan engine consumed our slot content and entered its
 wait-for-registration loop.
 Wet leg stays OPEN; queue BLOCKED; Phase 1b/3 stay gated. k845 Control A/B
 BIT-EXACT at every gate (pre, post-flash, post-V8); rig parked + restored.
+
+## 10. Phase-2c result addendum (2026-12-17 under GO + fence; spec `docs/WET_TASKREG_SPEC.md`)
+
+**Fence respected:** targeted family entries only (`0x01121F2C` family +
+`0x0112FE62/FF02` payload builders + census names); no general vendor-OS
+decompilation; `KernelCtlMailboxCmdVen 0x01130CA9` body NOT read (named in
+census only, cited as the boundary).
+
+**Verdict: the registration protocol is DIRECT-WRITE, no packet wire.**
+Full entry map, 16-byte segment-descriptor payload format, staging SRAM
+layout (`g_dwDspListCtlB90/B94/B98`, `g_dwDspFlagWordBA0`,
+`g_abDspProgBusyWdBB0` = our `sram.rs` constants), obj layout
+(`obj[+4]`=slot, `obj[+0x30]`=live mask) — spec'd in `WET_TASKREG_SPEC.md`.
+mc1r1 already implements every write of the protocol (dspslotctl
+310/318/004, dspload full/offset, poke), silicon-measured.
+
+**Scheduler service model (new silicon facts):** ctl block idles at `0x46`
+every cell (halt `+0x140=0xF0000000`, `+0x31C=0x00011102`); fresh id-3
+run-resident = `0x46` STONE-stable (12x0.5s) = idle-WAIT, not rotation —
+V4-V7 rotation was knob/hammer/arm-driven; scan engine walks the slot-table
+at word `0x2010` (overwrite with code froze it: V8 `0x6D`). Service needs
+**live tapreq from a registered consumer task**; standalone consumer runs +
+arms + knobs + hammer (V7) do not produce it.
+
+**One `[open]`, at the fence boundary:** the vendor Core1-OS write-sequence
+that leaves a latched, serviceable tapreq pair (the morning regime) is
+dispatched through `KernelCtlMailboxCmdVen` mailbox bodies (vtbl, no static
+xrefs) — reading them = general vendor-OS decompilation = FORBIDDEN scope.
+Per the gate hierarchy this is the **fallback trigger: ground-truth capture
+on stock-chain boot** (our mc-101-boot hook as logger; boot-mode switching
+needs its own safety plan). Requesting fallback GO.
+Acceptance (liveness triple) NOT met this session; Phase 1b straddle stays
+gated; wet leg OPEN, queue BLOCKED. Rig parked; trees clean.
