@@ -385,6 +385,40 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     gated. Chain status: connect VERIFIED inert, load VERIFIED, arms/knobs/
     hammer VERIFIED inert on unregistered id-3 - registration is the last
     named gap.
+  - **Phase-2b audit APPROVED; Phase-2c GO granted (Manager 2026-12-17).**
+    Verified (`b5e3dc7`, memo §9): all three registration levers on silicon
+    (co-resident load closes the V4-V7 NOP-fill-erasure gap, word 0 id-3 head
+    intact, readback `st=0`; DSP5 E6-arm engine path; `DspFlagOrStore` mirror
+    with chan-6+`0x2700` gate enforced parser+firmware+harness, mirror
+    readback `0x27000004`); pre-flash gates honored (116/116, package, lint);
+    k845 BIT-EXACT pre/post-flash/post-V8; rig parked, master safe.
+    Acceptance NO-GO **closes nothing** (leg OPEN, queue BLOCKED) - and the
+    state change is decisive evidence: with co-resident slot content the scan
+    engine goes **stone-quiescent** (`sys04`/`+0x318 = 0x6D` all lanes) vs
+    audio-rate rotation on a NOP-filled slot: **the engine CONSUMED our slot
+    content and entered its wait-for-registration loop** - the first proof
+    the scan engine reads what we write. New law-level facts: `0x4110_0004`
+    readback is republished by the running master program (vendor binding at
+    scan boundaries - re-assert per wave); quiescent `0x6D` = engine
+    consuming-then-waiting, not halted. **Phase-2c named scope (hard fence):
+    the KernDataXfer task-registration PAYLOAD protocol only** - task-table
+    entry format, doorbell sequence + staging path, from the idm1 family
+    (tail `0x01121F2C`) via TARGETED disassembly (entry points + payload
+    builders/callers + staging SRAM layout). **Forbidden scope: general
+    vendor-OS decompilation** (session precedent: ARM RE sidetrack).
+    Deliverables: (1) packet-format spec (memo addendum + Vol-level doc);
+    (2) mc1r1 implementation + encode/decode unit tests + gate gates;
+    (3) rig verification = the liveness triple (wet-nz + DT2 + P9) stable
+    >=3 ON DEMAND, then Phase 1b straddle in-session. Fallback, Manager-
+    gated separately: ground-truth packet capture by booting the stock chain
+    (SD-less boot runs the vendor OS; mc-101-boot hook body at
+    `0x6000_001C`/`0x6035_65B0` is our code in that boot and can log
+    doorbell/SRAM traffic during real effect tasking) - pursue ONLY if
+    static RE is ambiguous; boot-mode switching needs its own safety plan.
+    Acceptance unchanged; reveng ZERO edits; harness gates untouched.
+    Meta-note: each phase peels one protocol layer (poke -> owner write ->
+    resident program -> registration packet); distance to energize is now a
+    PAYLOAD FORMAT, not a mystery.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
