@@ -234,6 +234,38 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
       run3 = regime dropout. `0x0358` = same phase family PLUS an unstable
       pole (2.6->54, non-converging) that amplifies phase offsets across the
       full capture -> 62/64 = the class worst case.
+  - **Owner Q&A ruling 2026-12-17b (engine identity, corrected):** the live
+    Core1 scheduler runs **vendor code** — `idm1` (WET_CONNECT_RECIPE: "vendor
+    drivers in idm1 (Core1 engine)"); mc1r1 (our repo) owns NO scheduler code,
+    it is RE documentation + debug-interface tooling. The manager's earlier
+    "mc1r1 replaced the vendor OS / register owner is our software" framing is
+    RETRACTED (the probe-era line "vendor Core1 engine - mc1r1 never writes
+    0xF" was already correct). Consequences, adopted:
+    - **Harness design rule: call the owner, never poke under it.** The
+      register owner's own drivers are located and code-verified (Phase 1):
+      `SetExeMode 0x0112D9BC` (`+0x310`), `SetDspFlag 0x0112C30A` (`+0x318`),
+      DT2 kick `0x0112D868/0x0112D8E4`, task-bit API `0x41104318+n*0x1000`.
+      Invoke via the debug interface (ARM calls); M4's reclamation is then
+      structurally impossible (the writer is the owner). We CANNOT edit the
+      engine; we task it.
+    - **Q2, phase-prediction task (offline, no rig):** given the Phase-3
+      fingerprints, FIT the scan model: predicted offset = f(delta counter)
+      over candidate scan periods N, validated on held-out pairs (knowns:
+      run1->2 = +2, run2->3 = 0, counter deltas 124755/123997/103907 ticks).
+      If the fit predicts offsets, launches become phase-SCHEDULED. Caveat
+      from the same data: run1 diverged 26 (phase-only, converged by sample 2)
+      while run2 diverged 163 SUSTAINED - a phase-only model of a converging
+      IIR predicts run1's shape; the sustained case implies consumed window
+      CONTENTS also differ. The fingerprint must include window contents;
+      the fit decides how much.
+    - **Q6, loop-gain audit ticket (offline, static; NOT a 1458 blocker):**
+      `0x0358` pole growth (2.6->54) under uniform 0.5 seeds = uniform seeding
+      is OUT-OF-RANGE excitation for a recirculating reverb/diffuser net (loop
+      gains < 1 by design for real audio; all-cells-0.5 feeds energy no panel
+      state produces). Compute loop gains of the `0x0352->0x0358->...`
+      feedback path from stock disasm + Q-format: if > 1 for panel-reachable
+      inputs = vendor-program behaviour (stock is the reference - not our bug,
+      never touches porting); if < 1 = our harness stimulus (realism ticket).
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
@@ -247,12 +279,16 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     OPEN (NOT out-of-rig).** 11 runs (E1/E2/E4/E5/E6/M1/M2/M3, M4×4, W1, W2):
     every ARM-side lever leaves wet 0. **M4 bisection (V0 = M1-exact control): V0
     is ZERO too** → M1's "+4 master shift" was **phase luck, not reproducible**.
-    Root mechanism: **the live Core1/mc1r1 engine owns `+0x310`/`+0x318`/`sys+0x04`
+    Root mechanism: **the live Core1 vendor engine (`idm1`) owns
+    `+0x310`/`+0x318`/`sys+0x04`
     and rewrites ARM pokes within ms** — external pokes cannot hold the connect.
     The engine is the register owner, so the connect can only be made to hold by
-    the engine **playing the vendor OS role** (program the bank-2 connect + run
-    the **vendor set-12 effect program** at master B `0x0`, the only program that
-    serves `tapreq`). The binary is **not yet extracted** from
+    its owner — the vendor OS. (Ruling 2026-12-17b: "the engine **playing the
+    vendor OS role**" was mis-framed; the engine IS idm1, the vendor OS —
+    mc1r1 owns no scheduler code. Tooling must CALL its drivers
+    (`SetExeMode/SetDspFlag/DT2/task API`), and the MC-101 tapreq streamer =
+    effect programs ids 807-825 (chan 4, slot 0x4020), tasked via the OS
+    loader path — not master B `0x0`, which MC-101 lacks.) The binary is **not yet extracted** from
     `os_dump.bin`/`sdram1`/App1. Manager verdict: a **bounded tooling capability
     to build**, not out-of-rig (Rule 11); leg stays OPEN, `stock:1/2/42` stay
     BLOCKED. k845 Control A/B BIT-EXACT (rig healthy); master restored every run,
@@ -418,9 +454,11 @@ before any compiler attribution (see the Phase-2 verdict above).
     non-zero wet cert requires the delay-memory streamer state - zero under
      every mechanism tried (scalars/resets/clocks/free-run + the 11-run connect
      campaign E/M/W); the ARM-side connect CANNOT be held by external pokes - M4
-     shows the live Core1/mc1r1 engine owns `+0x310`/`+0x318`/`sys+0x04` and
-     rewrites pokes within ms. It needs the engine to play the vendor OS role
-     (run the set-12 effect program at master B `0x0`), binary not yet extracted:
+     shows the live Core1 vendor engine (`idm1`) owns `+0x310`/`+0x318`/`sys+0x04`
+     and rewrites pokes within ms. The connect must be programmed by its OWNER:
+     invoke idm1's own drivers (SetExeMode/SetDspFlag/DT2/task API; ruling
+     2026-12-17b, "engine plays the OS role" retracted - the engine IS the OS);
+     MC-101 streamer = ids 807-825 (chan 4, slot 0x4020) tasked via the OS:
      a bounded tooling build, NOT out-of-rig - leg OPEN, queue blocked (Rule 11).
        - **Manager audit (2026-12-17): probes APPROVED, closure REJECTED (Rule 11
      violation).** Approved: P9 tap map, the 14-point scalar grid (no seedable
