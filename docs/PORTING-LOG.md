@@ -234,7 +234,12 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
       run3 = regime dropout. `0x0358` = same phase family PLUS an unstable
       pole (2.6->54, non-converging) that amplifies phase offsets across the
       full capture -> 62/64 = the class worst case.
-  - **Owner Q&A ruling 2026-12-17b (engine identity, corrected):** the live
+  - **Owner Q&A ruling 2026-12-17b (engine identity, corrected): [RETRACTED by
+    17c below — the "live scheduler = vendor idm1" claim is FALSE; BOOT.md
+    pins the boot chain and the live engine is mc1r1, our code. The
+    "call the owner's drivers at runtime" plan is DEAD (idm1 is not loaded);
+    the "the engine IS the OS, we cannot edit it" consequence is INVERTED.]**
+    The live
     Core1 scheduler runs **vendor code** — `idm1` (WET_CONNECT_RECIPE: "vendor
     drivers in idm1 (Core1 engine)"); mc1r1 (our repo) owns NO scheduler code,
     it is RE documentation + debug-interface tooling. The manager's earlier
@@ -266,6 +271,52 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
       feedback path from stock disasm + Q-format: if > 1 for panel-reachable
       inputs = vendor-program behaviour (stock is the reference - not our bug,
       never touches porting); if < 1 = our harness stimulus (realism ticket).
+  - **Owner Q&A ruling 2026-12-17c (engine identity, FINAL; owner was right,
+    17b is retracted):** `BOOT.md` pins the chain: QSPI → BootROM/App0 → C0A
+    (stock + mc-101-boot hook) → boot payload (SD) → **loads MC-1R1 C0A to
+    `0x6000_0000` (+C1A) → jumps → mc-1r1 Core 0 → Core 1**. The live engine
+    on Core1 is **mc1r1 — OUR firmware** (its container carries the
+    `"App1_Main"` magic, replacing stock App1; stock/idm1 is NOT booted).
+    `idm1`/App1/sdram1 = **RE reference images** (the spec of what the vendor
+    did), never runtime callees. Consequences adopted:
+    1. The scheduler behaviors we kept calling "engine-internal mystery" -
+      task-mask self-walk `0x4F->0x80->0x2B->0x04`, mask drift
+      `0x5F->0x1D->0x47->0x08`, sub-ms register reclamation, the native
+      arrival AND the decay of the streamer state - are **code paths in our
+      own source** (mc-101-boot + mc1r1 firmware repos). WET-OBS Phase 0
+      adds a SOURCE AUDIT: find the scheduler loop writing
+      `+0x310`/`+0x318`/`sys+0x04`, find who tasks master-slot programs and
+      who idles them. Greppable, not mystical.
+    2. The energize fix = **implement** the mode-2 connect + effect-program
+      tasking in mc1r1 (permitted: rig-engine tooling), with the idm1 driver
+      semantics (`SetExeMode` asserts, `mode<<28|bank<<24|addr`, task bits)
+      as the SPEC. Harness-side pokes stay dead-on-arrival (they fight our
+      own scheduler loop).
+    3. Law 19's original "Core1/mc1r1 engine" phrasing was RIGHT; 17b's
+      rewrite was my unforced error (twice-flipped on one label - audit
+      lesson: check BOOT.md before ruling on boot/runtime identity).
+  - **Phase-3 RAW-DATA CORRECTION (2026-12-17c, from per-cell totals, not
+    capped display lines): `0x036E` is NOT dry.** The report claimed "Dry
+    cells 0x2008/0352/0360/036e: 0 mismatches" in the energized controls -
+    FALSE for `0x036E`: run1 total 26 = 4 wet + **22 x 0x036E**; run2 163 =
+    128 wet + **35 x 0x036E** (display capped at 10 lines, hiding it).
+    `0x036E` is wet-FED (energy map: downstream of the window tap, with
+    036F/0370/03AC/03BC-03BE) - it diverges stock-vs-stock in the energized
+    regime -> joins the Rule-10 non-observable set (wet-fed class).
+    **True dry set in energized runs = 0x2008, 0x0352, 0x0360** (bit-exact,
+    confirmed by totals). Gate-4's "divergence is wet-only" SURVIVES
+    (0x036E is wet chain), its "dry 0x036E bit-exact" claim is corrected.
+  - **Q2 answer - the convergence in run1 is REAL, with a bounded trivial
+    tail:** the matched region is a MOVING trajectory (comb-approach series
+    -4.3273->-4.3512->-4.3615->-4.3657->-4.3677: consecutive-sample deltas
+    2.4e-2..2e-3, ratio ~0.5, vastly above float LSB ~4.8e-7 at |4.4|), so
+    A==B across samples 2..~55 is a genuine trajectory match under different
+    initial phases; only the final ~5-8 samples quantize onto the constant
+    asymptote -4.3677 (constant-vs-constant = trivial match, bounded
+    region). Quantified by model + displayed family; full per-sample
+    quantification = offline pass on the raw captures (trivial). run2's
+    64/64 = NO convergence in-capture (content-sustained offset),
+    consistent with "contents matter, not just phase".
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
@@ -279,7 +330,7 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     OPEN (NOT out-of-rig).** 11 runs (E1/E2/E4/E5/E6/M1/M2/M3, M4×4, W1, W2):
     every ARM-side lever leaves wet 0. **M4 bisection (V0 = M1-exact control): V0
     is ZERO too** → M1's "+4 master shift" was **phase luck, not reproducible**.
-    Root mechanism: **the live Core1 vendor engine (`idm1`) owns
+    Root mechanism: **the live Core1 engine (mc1r1, our firmware) owns
     `+0x310`/`+0x318`/`sys+0x04`
     and rewrites ARM pokes within ms** — external pokes cannot hold the connect.
     The engine is the register owner, so the connect can only be made to hold by
@@ -454,7 +505,7 @@ before any compiler attribution (see the Phase-2 verdict above).
     non-zero wet cert requires the delay-memory streamer state - zero under
      every mechanism tried (scalars/resets/clocks/free-run + the 11-run connect
      campaign E/M/W); the ARM-side connect CANNOT be held by external pokes - M4
-     shows the live Core1 vendor engine (`idm1`) owns `+0x310`/`+0x318`/`sys+0x04`
+     shows the live Core1 engine (mc1r1, our firmware) owns `+0x310`/`+0x318`/`sys+0x04`
      and rewrites pokes within ms. The connect must be programmed by its OWNER:
      invoke idm1's own drivers (SetExeMode/SetDspFlag/DT2/task API; ruling
      2026-12-17b, "engine plays the OS role" retracted - the engine IS the OS);
