@@ -673,8 +673,12 @@ class Mc101Harness:
         self.ser.flush()
 
     def dspload(
-        self, chan: int, words: list[int], zero_dt: bool = True, stage_only: bool = False
+        self, chan: int, words: list[int], zero_dt: bool = True, stage_only: bool = False,
+        word_off: int = 0,
     ) -> dict[str, Any]:
+        """Load microcode. `word_off` (vendor slot HALFWORD address, e.g. 0x4020)
+        selects the Phase-2 slot-offset task load: writes only the image words
+        (readback-verified), leaves word 0 / chan maps / rest of slot untouched."""
         if not (0 <= chan <= 6):
             raise ValueError(f"invalid DSP chan {chan} (expected 0..6)")
         if not (1 <= len(words) <= MAX_SEG_HALFWORDS):
@@ -682,6 +686,8 @@ class Mc101Harness:
         payload = words_to_be_bytes(words)
         crc = zlib.crc32(payload) & 0xFFFF_FFFF
         mode_tok = " stage" if stage_only else (" zero" if zero_dt else "")
+        if word_off:
+            mode_tok += f" @{word_off:04X}"
         cmd_str = f"dspload {chan} {len(payload)} {crc:08X}{mode_tok}"
         self.ser.reset_input_buffer()
         self.ser.write((cmd_str + "\r\n").encode())
@@ -745,6 +751,20 @@ class Mc101Harness:
         keep_tok = " keep" if leave_running else ""
         timeout = max(2.0, samples / 20_000.0 + 1.5)
         return self.cmd(f"dsprun {chan} {samples}{keep_tok}", "OK dsprun", timeout=timeout)
+
+    def dspslotctl(self, chan: int, reg_off: int, word: int) -> str:
+        """Write the slot scheduler's `+0x310` (run/connect) / `+0x318` (task mask)
+        THROUGH the engine (Core 1 IPC loop = register owner), validated against the
+        vendor gates (SetExeMode 0x0112D9BC / SetDspFlag 0x0112C30A; mode 2 rejected
+        on chan 4/5). The engine re-issues its own writes on every command, so an
+        external `poke` here is reclaimed within milliseconds (M4 law) — this is the
+        only path that HOLDS. Returns the `OK dspslotctl ...` line (`st=4` = gate
+        rejection, `st=0` = written)."""
+        if reg_off not in (0x310, 0x318):
+            raise ValueError(f"reg_off must be 0x310/0x318, got 0x{reg_off:03X}")
+        return self.cmd(
+            f"dspslotctl {chan} {reg_off:03X} {word:08X}", "OK dspslotctl", timeout=3.0
+        )
 
     def send_file(self, remote_path: str, local_path: Path) -> str:
         data = local_path.read_bytes()

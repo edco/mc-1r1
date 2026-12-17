@@ -134,6 +134,7 @@ def fp_line(fp: dict | None) -> str:
 
 def main() -> int:
     runs = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 2
+    only = sys.argv[2].upper() if len(sys.argv) > 2 else "ACDB"
     os.makedirs(OUTDIR, exist_ok=True)
     results: list[dict] = []
 
@@ -142,6 +143,8 @@ def main() -> int:
             json.dump(results, f, indent=1)
 
     for name, skip_park, skip_b2 in BATCHES:
+        if name not in only:
+            continue
         env_extra = {}
         if skip_park:
             env_extra[ENV["park"]] = "1"
@@ -195,6 +198,18 @@ def main() -> int:
     print("wet-active per run:", {b: v for b, v in act.items()})
     a_live, c_live = any(act["A"]), any(act["C"])
     d_live, b_live = any(act["D"]), any(act["B"])
+    if set(only) != set("ACDB"):
+        print(f"PARTIAL batch set: {only}")
+        if "A" in only and "B" in only:
+            if b_live and not a_live:
+                print("-> Phase-1b: A decays, B stabilizes = decay is HYGIENE-INFLICTED")
+            elif a_live and b_live:
+                print("-> Phase-1b: wet alive under FULL hygiene = no decay at this cadence")
+            elif not b_live:
+                print("-> Phase-1b: decay continues with ALL hygiene deferred -> R2 (report, no patch)")
+            else:
+                print("-> Phase-1b: mixed -> inspect probe.json")
+        return 0
     if not any(any(v) for v in act.values()):
         print("VERDICT: wet 0/0 in ALL batches (streamer fully decayed at session start) "
               "-> INCONCLUSIVE at this cadence; rerun right after energize (Phase 2 gate).")
