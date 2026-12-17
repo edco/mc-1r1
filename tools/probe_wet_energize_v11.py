@@ -4,11 +4,15 @@
 SPEC s8 (live MC-107 registry capture, mc-107-capture/data/) adds one
 register no energize variant ever set: the registry flag-pair table
 (0x610A2BEC) gives per-slot {halfword adrs 0x60+2i, mask 0x0002} —
-slot i's SERVICE flag, in the bank-2 tapreq page (halfword 0x4020 =
-word 0x2010 is the connect slot adrs V10 uses; halfword 0x60 = word
-cell 0x0030). V11 = V10 plus, after the global boot-bit flag word,
-setting mask 0x0002 in word cell 0x0030 (slot 0 = EFFECT 807) and
-re-asserting it every hammer wave; restore on every exit.
+slot i's SERVICE flag. Adrs live in the same space as the connect slot
+0x4020 = the slot/slot-table space the scan engine WALKS (s5: it walks
+word 0x2010 = 0x4020/2), so adrs 0x60 = word 0x30 of the master (chan6)
+slot space: write via `dspload 6 [v] @0x0060` (Phase-2 slot-offset,
+readback-verified). (V11's first cut poked DT0 cell 0x0030 through the
+ARM mirror — DT0 is ARM read-only, the write dropped, verdict null.)
+V11 = V10 plus, after the global boot-bit flag word, slot word 0x30 =
+0x0002, reasserted every hammer wave (store program + dsprun 1 frame),
+slot space restored to NOP fill on every exit.
 
 V10 = V9 + vendor lane bring-up (FUN_6103293E).
 
@@ -66,9 +70,11 @@ OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
 os.environ["MC1458_SKIP_B2ZERO"] = "1"
 
-SLOT_FLAG_CELL = 0x0030          # s8: adrs 0x60 (same halfword space as
-                                 # connect 0x4020) = DT0 word 0x30, bank 0
+SLOT_FLAG_ADRS = 0x0060          # s8 flag-pair adrs (same slot-space law
+                                 # as connect 0x4020) -> master word 0x30
 SLOT_FLAG_MASK = 0x0002          # registry flag-pair mask for every slot
+FLAG_STORE_ON = [0x0903, 0x0050, 0x4200, 0x0C03, 0x8FE0, 0x0030]
+FLAG_STORE_OFF = [0x0903, 0x0050, 0x4000, 0x0C03, 0x8FE0, 0x0030]
 
 DSPM_RUN, DSPM_MASK = 0x4110_2310, 0x4110_2318
 DSP4_MASK, DSP5_MASK = 0x4110_8318, 0x4110_9318
@@ -122,7 +128,7 @@ def main() -> int:
     env_snap: dict = {}
     snap: dict = {}
     live = False
-    flag2_addr, flag2_orig = 0, None
+    flag2_orig = 1
     try:
         print("Device:", h.ver())
         snap = M5.snapshot(h)
@@ -177,15 +183,13 @@ def main() -> int:
 
         # 5. flag word: boot bits 0x0700_0000 | task2, upper 0x2700.
         r_flag = h.dspslotctl(6, 0x004, 0x2700_0704)
-        # 5b. V11: per-slot effect service flag (spec s8 flag-pair table):
-        # word cell 0x0030 lower halfword |= 0x0002 (slot 0 = EFFECT 807).
-        flag2_addr = H.cell_arm_addr(6, SLOT_FLAG_CELL, raw_view=True)
-        flag2_orig = h.peek(flag2_addr, 1)[0]
-        h.poke(flag2_addr, flag2_orig | SLOT_FLAG_MASK)
-        results["flag2"] = {"cell": hex(SLOT_FLAG_CELL),
-                            "orig": hex(flag2_orig),
-                            "set": hex(flag2_orig | SLOT_FLAG_MASK)}
-        print(f"slot flag 0x0030: 0x{flag2_orig:08X} -> 0x{flag2_orig | SLOT_FLAG_MASK:08X}")
+        # 5b. V11b: slot-table service flag (s8 flag-pair): master slot
+        # word 0x30 = 0x0002 via dspload @0x0060 (readback-verified).
+        r_f2 = h.dspload(6, [SLOT_FLAG_MASK], word_off=SLOT_FLAG_ADRS)
+        results["flag2"] = {"adrs": hex(SLOT_FLAG_ADRS),
+                            "set": hex(SLOT_FLAG_MASK),
+                            "resp": r_f2["resp"]}
+        print(f"slot flag word 0x30 = 0x{SLOT_FLAG_MASK:04X}: {r_f2['resp']}")
         # 6. connect LAST.
         r_conn = h.dspslotctl(6, 0x310, CONNECT)
         print(f"flag {r_flag} | conn {r_conn}")
@@ -208,7 +212,11 @@ def main() -> int:
             arm(h, 4, 0x08)
             arm(h, 5, 0x20)
             h.dspslotctl(6, 0x004, 0x2700_0704)
-            h.poke(flag2_addr, flag2_orig | SLOT_FLAG_MASK)
+            h.dspload(6, FLAG_STORE_ON, zero_dt=False)
+            h.dsprun(6, 1)
+            h.dspload(6, words3, zero_dt=False)   # master id-3 back resident
+            h.dsprun(6, 0, leave_running=True)
+            h.dspload(6, [SLOT_FLAG_MASK], word_off=SLOT_FLAG_ADRS)
             h.dspslotctl(6, 0x310, CONNECT)
             for _ in range(120):
                 h.poke(hammer_addr, w05)
@@ -259,9 +267,15 @@ def main() -> int:
         print("V11:", "ENERGIZED" if live else "no liveness triple")
         return 0 if live else 2
     finally:
-        if flag2_orig is not None:
-            h.poke(flag2_addr, flag2_orig)
-            print(f"slot flag 0x0030 restored 0x{flag2_orig:08X}")
+        if flag2_orig:
+            try:
+                h.dspload(6, FLAG_STORE_OFF, zero_dt=False)
+                h.dsprun(6, 1)
+                h.dspload(6, words3, zero_dt=False)
+                h.dspload(6, [0], word_off=SLOT_FLAG_ADRS)
+                print("slot flag word 0x30 restored to NOP fill")
+            except Exception as e:  # noqa: BLE001
+                print(f"slot flag restore skipped: {e}")
         for (ch, knob), (cur, ctl, tgt) in env_snap.items():
             base = H.ENV_BASES[ch] + (knob & 0x3FF) * 16
             h.poke(base + 0x8, ctl)
