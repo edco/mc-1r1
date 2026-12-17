@@ -56,13 +56,15 @@ state (every door enumerated + tested).
 - Card: FIRMWARE.INI = mc1r1 (boots, console ACM live); wetcaps +
   ladder inis on card; rig left ON, healthy.
 
-## Next (named, one physical session)
-Boot-time vendor trace = the missing arming script: build wetcap-17
-(ZAP-only counter at mailbox writer FUN_0112d664 + EDM aperture writer
-FUN_0112d6e2 entries, SDRAM trampolines, mc107-1+engine stack) to
-confirm boot-time firing counts WITHOUT logging bodies (toxicity),
-then a body-logging probe scoped to a post-flag window (start hook
-only after BootInit ring record exists -- gate in the C body, so it
-stays inert during the fatal early context). Panel: DELAY insert.
-Exfil decodes the (class<<28|payload) stream = the exact write
-sequence mc1r1 must replay.
+## Next (ready NOW, one physical session) -- wetcap-17 BUILT (cap 0081244)
+Gate-dodge design (CAP_GATE): every hook body returns immediately
+until BootInit's snap opens the gate; the fatal early window runs
+untouched. p17 = tags 2,3,6,7,8 (DspFlag trio, ChangeDspMemoryAdrs,
+mailbox veneer, BootInit) SDRAM trampolines; tag5 auto-skipped
+(prologue branch, builder WETCAP_PROBE filter). Card copy pending
+(card offline at report time; WETCAP17.PAT + FIRMWARE.P17 staged in
+mc-107-capture/sd/). Procedure = CAPTURE_RUN1.md "p17 kit" (COLD
+boot required -- gate is in SDRAM): one MSC paste, power cycle,
+DELAY insert + multi-FX toggle, power cycle back to mc1r1, exfil
+0x6142_0000. Output = the vendor arming script (flag writes + EDM
+streams + mailbox cmd words) mc1r1 must replay for the triple.
