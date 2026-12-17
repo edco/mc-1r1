@@ -191,6 +191,21 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     consumed window cells between capture runs (same initial state by fiat).
     Recurrence is cheap (run2-B = run3-A offset 0 in ADJACENT runs), but the
     test's validity rests on (i)-(iv), never on run volume.
+    **Decay-mechanism note (owner question 2026-12-17): "self-decays" is
+    DESCRIPTIVE, not mechanistic — real silicon does not decay a scheduled
+    task; a TASK state changes because software changes it. Rank-1 suspect is
+    OUR OWN post-run hygiene: every capture runs `zero_dt_cells_on_dsp`
+    (harness, clears DT cells on the DSP) and every probe run PARKS chan-6
+    `[0x0A02,0xFF70]` — parking the master slot removes exactly the program
+    that serves the streamer; mechanism fits: writer stops -> window goes
+    static (observed: P9 live->static, taps drained) -> 1458 feedback starves
+    (st[4014]->0) -> wet IIR decays to 0 (observed 0/0 x3, mask stayed 0x04).
+    Rank-2 suspect: the live Core1 engine's own scheduler idling the task
+    (task-mask self-walk). WET-OBS Phase 0 MUST: instrument the decay boundary
+    (log hygiene actions vs wet state) and run the hygiene-A/B (one capture
+    batch WITHOUT chan-6 park / DT-cell zeroing — does decay stop?). If decay
+    is self-inflicted, "stable energize" becomes a hygiene-scheduling problem,
+    not a new capability.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
