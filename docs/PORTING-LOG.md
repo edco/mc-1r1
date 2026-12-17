@@ -488,6 +488,42 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
     restore path rehearsed first, k845 boot-back gate). Acceptance NOT
     met today; Phase 1b gated; wet leg OPEN; queue BLOCKED. Baseline
     `a70df5f`, trees clean.
+  - **Phase-2c.6 audit APPROVED; mc-107 FALLBACK GO GRANTED (Manager
+    2026-12-17; owner constraint: ZERO writes into mc-107).** Verified
+    (`ec353de`, memo §12, spec §7): extraction complete + unambiguous
+    (trigger (a) correctly NOT fired - boot-init tail halts 7 slots +
+    `FUN_6103293E(0..6)`; pointer tables decoded; pattern = linear page-map
+    words + halts, the same family mc1r1 already writes at `+0x100/+0x200`;
+    slot records = pure RAM, no template); implementation gate-clean
+    (`C0Cmd::DspBringup 0x002B`, 117/117 tests, package, lint, k845
+    pre/post); V10 = bring-up + full V9 sequence: every write `st=0`,
+    connect holds, k845 BIT-EXACT x3 - silicon INERT. **Both static roads
+    exhausted with faithful fidelity => the delta lives in runtime effect
+    tasking (the vtbl/TBB dispatch the xref graph cannot see) - the live
+    ground-truth capture is now justified by evidence, not preference.
+    Trigger (b) FIRED.** Fallback phase "CAPTURE" gate (binding):
+    1. **mc-107 READ-ONLY (owner):** ZERO writes to `mc-107/` (baseline
+       HEAD `ebac7e4`; `git status` must be clean at report time). Capture
+       logger lives OUTSIDE it - project home `mc-107-capture/` (sibling) -
+       mc-107's `sdk/` + symbol headers used as include/toolchain.
+    2. Recovery rehearsed BEFORE first patch: exact mc1r1 restore path
+       (SD ops, config switch, the manual-intervention steps) recorded and
+       walked once; power-latch law untouched; recovery = `reboot`.
+    3. Install over-the-wire (`.pat` copy + firmware config change); stock
+       boot = vendor OS runs; mc1p code lives in free SDRAM
+       (`0x60F8_0000+`) - master-slot contents UNTOUCHED (master-B laws).
+    4. Capture scope: cold-boot-of-vendor-OS through REAL DELAY/set-12
+       effect tasking producing a live serviceable tapreq pair: full write
+       trace at named entries (`KernelCtlMailboxCmdVen` bodies,
+       `SetExeMode`, `ChangeDspMemoryAdrs`, `DspFlagBitStore`/`SetDspFlag`,
+       `KernDataXfer_tail`) + RAM-side table construction. Symbolic patch
+       via mc-107 sdk headers, no blind offsets.
+    5. Boot-back gate: restore mc1r1, boot verify, k845 Control A/B
+       BIT-EXACT on mc1r1 before ANY further claim.
+    6. Deliverable: ground-truth serviceable-state sequence spec (spec
+       §8) -> V11 in mc1r1 -> acceptance UNCHANGED (liveness triple stable
+       >=3 ON DEMAND) -> Phase 1b straddle -> Phase 3 pairing protocol.
+    Wet leg OPEN, queue BLOCKED, Phases 1b/3 gated. Baseline `ec353de`.
 - **WET-OUTLET LEG: REOPENED by Manager 2026-12-17** (was "CLOSED as PROVEN
   OUT-OF-RIG" below). Probes approved; the closure rejected: the probes prove
   resets/clocks/free-run/scalars cannot energize the window - they exclude a
