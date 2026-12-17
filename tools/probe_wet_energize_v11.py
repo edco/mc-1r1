@@ -6,8 +6,8 @@ register no energize variant ever set: the registry flag-pair table
 (0x610A2BEC) gives per-slot {halfword adrs 0x60+2i, mask 0x0002} —
 slot i's SERVICE flag, in the bank-2 tapreq page (halfword 0x4020 =
 word 0x2010 is the connect slot adrs V10 uses; halfword 0x60 = word
-cell 0x2030). V11 = V10 plus, after the global boot-bit flag word,
-setting mask 0x0002 in word cell 0x2030 (slot 0 = EFFECT 807) and
+cell 0x0030). V11 = V10 plus, after the global boot-bit flag word,
+setting mask 0x0002 in word cell 0x0030 (slot 0 = EFFECT 807) and
 re-asserting it every hammer wave; restore on every exit.
 
 V10 = V9 + vendor lane bring-up (FUN_6103293E).
@@ -66,7 +66,8 @@ OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
 os.environ["MC1458_SKIP_B2ZERO"] = "1"
 
-SLOT_FLAG_CELL = 0x2030          # spec s8: halfword 0x60 = word cell 0x2030
+SLOT_FLAG_CELL = 0x0030          # s8: adrs 0x60 (same halfword space as
+                                 # connect 0x4020) = DT0 word 0x30, bank 0
 SLOT_FLAG_MASK = 0x0002          # registry flag-pair mask for every slot
 
 DSPM_RUN, DSPM_MASK = 0x4110_2310, 0x4110_2318
@@ -177,14 +178,14 @@ def main() -> int:
         # 5. flag word: boot bits 0x0700_0000 | task2, upper 0x2700.
         r_flag = h.dspslotctl(6, 0x004, 0x2700_0704)
         # 5b. V11: per-slot effect service flag (spec s8 flag-pair table):
-        # word cell 0x2030 lower halfword |= 0x0002 (slot 0 = EFFECT 807).
+        # word cell 0x0030 lower halfword |= 0x0002 (slot 0 = EFFECT 807).
         flag2_addr = H.cell_arm_addr(6, SLOT_FLAG_CELL, raw_view=True)
         flag2_orig = h.peek(flag2_addr, 1)[0]
         h.poke(flag2_addr, flag2_orig | SLOT_FLAG_MASK)
         results["flag2"] = {"cell": hex(SLOT_FLAG_CELL),
                             "orig": hex(flag2_orig),
                             "set": hex(flag2_orig | SLOT_FLAG_MASK)}
-        print(f"slot flag 0x2030: 0x{flag2_orig:08X} -> 0x{flag2_orig | SLOT_FLAG_MASK:08X}")
+        print(f"slot flag 0x0030: 0x{flag2_orig:08X} -> 0x{flag2_orig | SLOT_FLAG_MASK:08X}")
         # 6. connect LAST.
         r_conn = h.dspslotctl(6, 0x310, CONNECT)
         print(f"flag {r_flag} | conn {r_conn}")
@@ -260,7 +261,7 @@ def main() -> int:
     finally:
         if flag2_orig is not None:
             h.poke(flag2_addr, flag2_orig)
-            print(f"slot flag 0x2030 restored 0x{flag2_orig:08X}")
+            print(f"slot flag 0x0030 restored 0x{flag2_orig:08X}")
         for (ch, knob), (cur, ctl, tgt) in env_snap.items():
             base = H.ENV_BASES[ch] + (knob & 0x3FF) * 16
             h.poke(base + 0x8, ctl)
