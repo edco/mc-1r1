@@ -208,3 +208,44 @@ CONCLUSION: the V-series direct-write program is exhausted on mc1r1
 (V9 stone-stable + V11b map-write-protected). The s8 registry data +
 p16 tasking-time capture on the mc-107 platform is the designated
 source for the arming sequence (s5 fallback law, GO).
+
+## 9. ARM<->DSP driver surface, stock firmware (static survey 2026-12-18) `[code]`
+
+Source: idm1 (ITCM `idm1.bin` @0x01100000) + `sdram1.bin` (@0x61000000) in
+`mc101_sys_v182/.../extracts/RPG69_C1A/`; Ghidra `MC101_sys_v182`.
+
+### 9.1 KernelCtl mailbox vtable (RESOLVES s5 `[open]` dead-end)
+The vtbl §5 called "vtbl-dispatched, no static xrefs" is static data:
+`sdram1 @0x612BFA40..0x612BFA90` = KernelCtl command dispatch table. Slot
+`@0x612BFA70 = 0x01130CA9` -> thunk `FUN_01130ca8` -> `FUN_0112d664`.
+Command cluster (thunk -> service):
+| slot | thunk | service | role |
+| :-- | :-- | :-- | :-- |
+| 0x612BFA6C | 01130BE1 | (multi-arg) | command family A |
+| 0x612BFA70 | 01130CA9 | FUN_0112d664 | **mailbox cmd write** |
+| 0x612BFA74 | 01130CBD | FUN_0112d656 | mailbox busy query |
+| 0x612BFA78..8C | 01130CC3..0D27 | FUN_0112d6e2/d740/d79a | **EDM indexed writes** (count>0 loops) |
+|  |  | FUN_0112d86a/d8e4/d950 | `ReadIdmEdmMemory{Float,Fixed,Raw}` |
+
+### 9.2 Mailbox command protocol (FUN_0112d664)
+- lane B regs: data `_DAT_41100040`, cmd `_DAT_41100044`; lane A: `+0x50/+0x54`.
+- cmd word = `0xC000_0000 | (class<<28) | payload`; busy = bit31 of the cmd
+  reg (writer spins on `while (cmd<0)` with `FUN_01124c5c(DAT_2009da04,0x28,1)`
+  = kernel semaphore wait); completion clears cmd to `0xC000_0000`.
+- busy status word also `_DAT_41100034` (bit31).
+
+### 9.3 EDM indexed aperture (data plane; NOT in mc1r1's maps)
+- index reg = `0x4110_0040` (lane B) / `0x4110_0050` (lane A) = cell index;
+- data ports `0x4115_8000/8004/8008` (write), read mirrors `0x4115_8010/14/18`;
+- vendor streams `param_4[]` words with index = `param_2+i` (FUN_0112d6e2/740/79a).
+This is the vendor's door into DSP data RAM (bank page aperture). mc1r1's
+console/peek can reach `0x4110_00xx` and `0x4115_8xxx` directly (plain ARM
+bus) -> V13 tests the s8 flag pair `{0x60, 0x0002}` via this aperture.
+
+### 9.4 CBmcDspDrv register writes (per-lane pointer tables in idm1 .data)
+- `DAT_011381FC[chan]` -> `0x4110_x310` connect word (SetExeMode:
+  `ref<<28 | mode<<24 | taskmask`) — direct MMIO, no shadow; engine clears
+  foreign writes (V12: `310=0xF0002010` every wave).
+- `DAT_011381E0[chan]` -> flag/mask word (SetDspFlag: `flag&0x7F | ref<<28`).
+- sys flag: shadow `DAT_20085BA0` (SRAM, readable) mirrored to `0x4110_0004`;
+  vendor steady value `0x2700_7FFF` (ground truth, s8.6).
