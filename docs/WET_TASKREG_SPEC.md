@@ -262,3 +262,35 @@ bus) -> V13 tests the s8 flag pair `{0x60, 0x0002}` via this aperture.
   k<<10`; halt word @base+0x40 = `0x2000_0000`. Identical to mc1r1 s7
   table + `dspbringup` (cross-validated vendor law: page-map entries
   ARE `0x80000000|frame`, per-lane config blocks are MMIO).
+
+## 10. Vendor boot arming script: CORE1_DSPEnable `[code]` (2026-12-18)
+
+Ghidra static survey, `sdram1.bin`/`idm1.bin` (RPG69_C1A extracts):
+
+- `FUN_01101A1A` (idm1) = **Core1 boot main**: version prints ->
+  `thunk_FUN_6103238C` (BootInit) -> I/O init -> ... ->
+  `thunk_FUN_61001EE8` (CORE1_DSPEnable) -> "CORE1 DSP Ready"
+  (`DAT_200800d8=1`) -> eternal service loop.
+- `FUN_61001EE8` CORE1_DSPEnable body (the arming script):
+  - `thunk_FUN_0112c2f6(0x45C5)` -- sys flag OR-accum (boot-era bits;
+    live multi-FX steady state is 0x2700_7FFF, s8.6);
+  - `SetExeMode(0, MODE2, adrs=0, REF3)`, `(1, MODE0, 0, 3)`,
+    `(2, MODE2, 0, 3)`, `(3, 0)`, `(6, MODE2, 0, 3)` -- connect word
+    `ref<<28 | mode<<24 | adrs` (SetExeMode 0x0112D9BC gates:
+    ref<=8, mode<=2, adrs<0x10000, mode2 banned on ch4/5).
+- Law: connect `adrs` field is WRITE-THROUGH from ARM (V15: 0x310
+  readback kept adrs, ref/mode showed scheduler publish F0 = mc1r1's
+  own park value, not a vendor clear). ref/mode fields are owned by
+  the lane scheduler's per-frame publish.
+- Semantics: master lane(s) MODE2 = scan-execute walking the slot
+  table; consumer lanes MODE0. Consumers 4/5 are NOT armed at vendor
+  boot (effect tasking at runtime arms them, s8 chainA {0x4020+0x700i,
+  0x0700} = per-effect slot entries, stride 0x700 = mc1r1 law).
+- Architecture law (mc1r1 recon 2026-12-18): mc1r1 C1A = mc1r1's own
+  Core1 (SDRAM vendor regions read uninit garbage on mc1r1 boot:
+  0x612BF964, 0x610A2DB4, arena). The vendor Core1 OS (idm1+sdram1,
+  registry, scan engine, mailbox) runs ONLY on vendor boots; mc1r1's
+  "engine" = mc1r1's own scheduler (set_chan_run publishes 0x310
+  0x3000_0000/0). => energize servicing must be implemented in mc1r1
+  firmware; V-probe register games cannot exceed mc1r1 scheduler
+  semantics. SRAM 0x2009_xxxx is outside mc1r1's peek window.
