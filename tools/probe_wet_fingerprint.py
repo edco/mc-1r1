@@ -99,7 +99,11 @@ def p9_state(h: H.Mc101Harness) -> dict:
     out_cells = [mirrors[t] for t in TAPS]
     in_stream = [[G.TABLE.raw_encode(0.5)]] * 16
     dt = [0x0300] + out_cells
-    H.zero_dt_cells_on_dsp(h, G.CHAN, [0x0300], list(range(0x4000, 0x406A)), out_cells)
+    # Phase-1 decay attribution (probe_wet_decay_probe): MC1458_SKIP_B2ZERO=1 defers
+    # the bank-2 window clear so the probe can READ window contents untouched
+    # (decay-hygiene isolation; default = prior behavior, byte-identical).
+    b2 = None if os.environ.get("MC1458_SKIP_B2ZERO") == "1" else list(range(0x4000, 0x406A))
+    H.zero_dt_cells_on_dsp(h, G.CHAN, [0x0300], b2, out_cells)
     trace = H.capture_run(h, G.CHAN, image, [0x0300], out_cells, 16, {},
                           in_stream, dt, None, [], None)
     steady = {}
@@ -143,7 +147,14 @@ def main() -> int:
         fp["edm_mon_0058"] = h.peek(0x4110_0058, 1)[0]
         fp["counter_0030_end"] = h.peek(0x4110_0030, 1)[0]
     finally:
-        h.dspload(6, [0x0A02, 0xFF70], zero_dt=False)  # park chan-6 (end-marker)
+        if os.environ.get("MC1458_SKIP_PARK") == "1":
+            # Phase-1 decay attribution: the chan-6 park end-marker is the R1a
+            # suspect (DspLoad halts the master + NOP-fills/overwrites its PRG,
+            # core1/src/main.rs:403-439). Deferral keeps the master program
+            # resident between probes. Default off = prior behavior.
+            fp["park_deferred"] = True
+        else:
+            h.dspload(6, [0x0A02, 0xFF70], zero_dt=False)  # park chan-6 (end-marker)
         fp["restore_ok"] = M5.restore_all(h, snap)
         h.close()
     print("FINGERPRINT " + json.dumps(fp))
