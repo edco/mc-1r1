@@ -29,6 +29,14 @@ traffic) — see §5.
 | `0x612BF9F8..A04` | C1A vtbl (class 0): `KernDlbvGlue0112FE62/0112FEB2/0112FF02`, `KernPdsaGlue011301B6` | Core1-OS doorbell glue → same B-side family `[code, census]` |
 | `0x01130CA9` | `KernelCtlMailboxCmdVen` (census name) | Core1→B mailbox command sender — **body NOT read** (targeted-entry list exhausted; §5) |
 
+### 2.1 Caller layer (Phase-2c.5 xref graph, in-scope per refined fence)
+
+| caller | role |
+| :-- | :-- |
+| `FUN_61025D94` (3x `SetExeMode` veneer `0x6107D4C2`) | Core1-OS bootstrap: builds **19 slot-objects** at `DAT_2009F62C` (stride 0x14: vtbl `PTR_LAB_0113191C`, `+4` obj, `+C` task-bits byte, `+10` slot record `&DAT_610A2DB4+i*0x48`) + 12+2 engine objects; ctor `0x0112EA0A` zeroes `obj[+0xc]` |
+| `0x0112EA11` `DspFlagOrStoreVen`, `0x0112EA51` `DspFlagBitStore` (vtbl class 0) | `DspFlagBitStore` = SetTaskBit: `obj[+0xc] |=/&=~ 1<<task` → `SetDspFlag(chan, mask, PRIO 2 ON / 8 OFF)` — vendor enablement prio = **2** |
+| `FUN_6103238C` (3x `DspFlagOrStore` veneer `0x6107D4AE`) | Core1 boot-init: counter-sync + `[cfg+0xc]=0x80000000` wait-clear handshakes, flag bits `0x0400_0000`/`0x0200_0000`/`0x0100_0000`, 8-byte slot-config table `[cfg+0x100..0x178]`, tap/delay-table downloads to `0x4115_2000+` (225 + 0x1C0 entries, u16<<16), 7x2x4 per-DSP copies, `[X+0x280]=0x40_0000` |
+
 ## 3. Payload builder format `[code]` (ChangeDspMemoryAdrs)
 
 DataSym object: `{+0x10: type byte (2..0xB), +0x14: descriptor array ptr,
@@ -82,6 +90,13 @@ translation: `seginfo = objptr[chan][+4]`, entries `{base, size}` at
   ground-truth capture on a stock-chain boot** (mc-101-boot hook
   `0x6000_001C`/`0x6035_65B0` = our logger in that boot) → read registered
   table + ctl state during real effect tasking, replicate via mc1r1 writes.
+  **RESOLVED as dead-end by Phase-2c.5 (memo s11):** the xref graph of the
+  named callees lands on the Core1-OS BOOT bring-up (`FUN_61025D94`
+  slot-obj factories, `FUN_6103238C` handshakes + flag bits, slot-config
+  tables) — an OS bootstrap body, out of the refined fence; V9 showed the
+  live scan state ignores all direct writes (`0x46` stone-stable under the
+  full vendor-faithful sequence). Fallback = mc-107 capture platform (GO
+  ready).
 
 ## 6. mc1r1 coverage of the protocol
 

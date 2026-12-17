@@ -353,3 +353,52 @@ on stock-chain boot** (our mc-101-boot hook as logger; boot-mode switching
 needs its own safety plan). Requesting fallback GO.
 Acceptance (liveness triple) NOT met this session; Phase 1b straddle stays
 gated; wet leg OPEN, queue BLOCKED. Rig parked; trees clean.
+
+## 11. Phase-2c.5 result addendum (2026-12-17 under GO; xref-graph scope, fence respected)
+
+**Xref-graph findings (bounded: callers of named callees only):**
+- `SetExeMode` has exactly one caller site cluster: Core1-side
+  `thunk_FUN_0112d9bc` (veneer at `0x6107D4C2`), 3 call sites in
+  `FUN_61025D94` = OS bootstrap: builds **19 slot-objects** (`DAT_2009F62C`,
+  stride 0x14: vtbl `PTR_LAB_0113191C`, +4 obj, +C task-bits byte, +10 slot
+  record `&DAT_610A2DB4+i*0x48`) + 12+2 engine objects; ctor `0x0112EA0A`
+  zeroes `obj[+0xc]`.
+- `SetDspFlag`/`DspFlagOrStore` callers = the vtbl veneers (census names:
+  `DspFlagOrStoreVen 0x0112EA11`, `DspFlagBitStore 0x0112EA51`):
+  `DspFlagBitStore` = SetTaskBit: `obj[+0xc] |= / &=~ 1<<task` then
+  `SetDspFlag(chan, mask, PRIO 2 ON / 8 OFF)` — **vendor enablement prio = 2**
+  (V6-V8 used 7).
+- `DspFlagOrStore` callers: `FUN_61001EE8` + boot-init `FUN_6103238C`
+  (Core1 boot: flag bits `0x0400_0000`, `0x0200_0000`, `0x0100_0000` written
+  AFTER a counter-sync + `[cfg+0xc]=0x80000000` wait-clear handshakes;
+  8-byte slot-config table entries `[cfg+0x100..0x178]`; tap/delay-table
+  downloads to `0x4115_2000+` (225 + 0x1C0 u16<<16 entries); 7x2x4 per-DSP
+  data copies; `[X+0x280]=0x40_0000`).
+- `KernDataXfer_tail`/`ChangeDspMemoryAdrs`: no static xrefs (TBB/vtbl
+  dispatch only) — graph dead-ends at the dispatch boundary (fence).
+
+**Write-sequence spec (final):** obj ctor -> program placement (busy-guarded
+prog-write family) -> SetExeMode connect -> DspFlagBitStore(task, ON, prio2);
+flag boot bits 0x0700_0000 at boot; effect = chan4 task 3 (slot `0x4020`).
+
+**V9 (vendor-faithful: effect id807 563 hw at chan4 word 0x2010 `st=0`,
+consumer stock:1458 run-keep, arms prio2 task2/3/5, flag 0x2700_0704,
+connect 0x3200_2010, knobs+hammer, 24 waves): NO-GO.** Decisive: the LIVE
+readback state ignores every write — `sys04 = 0x46`, all `+0x318 = 0x46`
+stone-stable for 24 waves (connect `+0x310` is the lone exception:
+`F000_2010` holds). All arms ack `st=0`; the engine's ack reads its own
+shadow. The mask/connect/task path mc1r1 owns is NOT the state the vendor
+scan engine services from; the scan engine's live state is established by
+the vendor Core1-OS boot bring-up (handshakes + slot-obj tables at
+`0x2009F62C` + `0x610A2DB4`) that mc1r1 replaced with its own scheduler.
+
+**DECLARED DEAD-END (per gate = fallback trigger):** the missing capability
+is not a write-sequence reachable by static xrefs — it is the vendor
+Core1-OS boot bring-up of the scan engine, an OS bootstrap body = OUT of the
+refined fence. **Ground-truth capture on a stock-chain boot (mc-107
+platform, MC1P symbolic patches at `KernelCtlMailboxCmdVen`/`SetExeMode`/
+`ChangeDspMemoryAdrs`, per GO) is the requested next step; gates: mc1r1
+restore path rehearsed BEFORE first patch, power-latch law untouched, k845
+Control A/B after boot-back = boot-back gate, capture scope = mailbox
+dispatch + direct protocol writes during real DELAY/effect tasking.**
+k845 BIT-EXACT pre + post-V9; rig parked + restored; trees clean.
