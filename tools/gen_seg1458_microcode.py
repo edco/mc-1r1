@@ -71,6 +71,18 @@ def main() -> int:
         words.append(0x0001)
     crc = crc32_ieee(b"".join(w.to_bytes(2, "little") for w in words))
 
+    # Phase-2c v3 (tasking module): embed the vendor executor stack so
+    # boot can publish the production layout: seg 42 = FX-lane BASE
+    # program at adrs 32 (u32 word 16, the 0x310 adrs-field law),
+    # seg 1458 = WET slot body at adrs 0xA000 (u32 word 0x5000).
+    seg42, chan42 = H.load_program("stock:42")
+    seg1458, chan1458 = H.load_program("stock:1458")
+    assert chan42 == 5 and chan1458 == 5, (chan42, chan1458)
+    if len(seg42) % 2:
+        seg42.append(0x0001)
+    if len(seg1458) % 2:
+        seg1458.append(0x0001)
+
     def fmt(chunk: list[int]) -> str:
         lines, cur = [], ""
         for w in chunk:
@@ -103,6 +115,24 @@ pub const SEG1458_FX_CRC32: u32 = 0x{crc:08X};
 
 /// Halfword count (manifest `word_len`).
 pub const SEG1458_FX_LEN: usize = {len(words)};
+
+/// Vendor FX-lane BASE program (stock seg 42, chan 5): the production
+/// layout places it at adrs 32 = u32 word 16 (the 0x310 adrs-field
+/// law; V33 certified the publish). {len(seg42)} halfwords.
+pub const SEG42_MICROCODE: [u16; {len(seg42)}] = [
+{fmt(seg42)}
+];
+
+/// WET slot body (stock seg 1458, chan 5): production slot adrs
+/// 0xA000 = u32 word 0x5000 (beyond the harness PRG guard; raw MMIO
+/// publish law, V33). {len(seg1458)} halfwords.
+pub const SEG1458_SLOT_MICROCODE: [u16; {len(seg1458)}] = [
+{fmt(seg1458)}
+];
+
+/// Halfword counts of the embedded vendor stack.
+pub const SEG42_LEN: usize = {len(seg42)};
+pub const SEG1458_SLOT_LEN: usize = {len(seg1458)};
 """
     with open(OUT_RS, "w") as f:
         f.write(src)

@@ -30,6 +30,7 @@ mod pcm_gen;
 mod routing;
 mod usb_audio_dsp;
 mod voice_mgr;
+mod wet_tasking;
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
@@ -274,7 +275,6 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     let mut metronome = metronome::Metronome::new();
     let mut looper = looper::LooperEngine::new();
     let mut project = mc1r1_shared::synth_state::ProjectState::new();
-    wet_seg1458_energize(&mut dsp);
     // Continuous scan-pin table (WET-1458 Phase-3, WET_TASKREG_SPEC.md s10,
     // `C0Cmd::DspScanPin`): the scan scheduler hardware re-publishes its own
     // idle connect state (V12-V17: `0x310 = 0xF0xx_xxxx` every wave), so a
@@ -314,6 +314,19 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                 }
                 dsb();
             }
+        }
+    }
+    // Phase-2c v3: registry + tasking owner module (wet_tasking) -
+    // installs the production PRG layout (relay word 0, seg42 base
+    // word 16, WET slot word 0x5000), materializes the SLOTREC/
+    // OBJTBL arena, registers the connect/rail/sys-flag owner pins,
+    // and re-issues the masks + pair page every 1 ms tick below.
+    let mut wet_tasking = wet_tasking::WetTasking::new();
+    wet_tasking.boot_install(&mut dsp);
+    for (chan, reg_off, word) in wet_tasking.pins() {
+        if n_pins < scan_pins.len() && scanpin_gate(chan, reg_off, word) {
+            scan_pins[n_pins] = (chan, reg_off, word);
+            n_pins += 1;
         }
     }
     loop {
@@ -1164,6 +1177,11 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                 scanpin_publish(chan, reg_off, word);
             }
 
+            // WET tasking owner re-issue (Phase-2c v3): masks + pair
+            // page + arena stamp, frame-rate sustained (the pin loop
+            // above carries connect/rail/sys-flag).
+            wet_tasking.tick_1ms();
+
             // Periodic Core 1 -> Core 0 Heartbeat every ~50 ms on Window A.
             beat = beat.wrapping_add(1);
             if beat % 50 == 0 {
@@ -1196,43 +1214,10 @@ pub unsafe extern "C" fn Default_Handler() {
     }
 }
 
-/// WET-1458 Phase-2c seg-1458 FX energize (boot): replace the Fx-lane
-/// thru-gain kernel with the certified candidate program
-/// (`dsp_gen_seg1458`: relay + 1251-hw body + yield tail) on chan 5.
-/// The boot-armed mode-0 scan scheduler re-executes PRG[0] every frame
-/// (s15/V26 law: the only frame-execution law on mc1r1), so the
-/// program runs per audio frame once installed. Load sequence mirrors
-/// the production `DspLoad` handler law (flag word, halt, chan maps,
-/// program pairs, run). Chunked to keep the boot stack small.
-fn wet_seg1458_energize(dsp: &mut dsp_runtime::DspDriver) {
-    const CHAN: u8 = 5;
-    const CHUNK: usize = 64;
-    let mc = &dsp_gen_seg1458::SEG1458_FX_MICROCODE;
-    unsafe {
-        dsp.cold_boot_init();
-        let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(CHAN) else {
-            return;
-        };
-        mmio::reg_write(0x4110_0004, 0x2700_7FFF);
-        mmio::reg_write(hw.ctl_run, 0x2000_0000); // halt lane
-        dsb();
-        crate::audio_poc::init_dsp_chan_maps(CHAN);
-        let mut off = 0usize;
-        while off < dsp_gen_seg1458::SEG1458_FX_LEN / 2 {
-            let mut words = [0u32; CHUNK];
-            let n = CHUNK.min(dsp_gen_seg1458::SEG1458_FX_LEN / 2 - off);
-            for (i, w) in words.iter_mut().enumerate().take(n) {
-                *w = ((mc[(off + i) * 2] as u32) << 16)
-                    | (mc[(off + i) * 2 + 1] as u32);
-            }
-            dsp.load_microcode_at(CHAN, off, &words[..n]);
-            off += n;
-        }
-        dsb();
-        mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane
-        dsb();
-    }
-}
+// WET-1458 Phase-2c seg-1458 FX energize (boot): superseded by the
+// Phase-2c v3 owner module (`wet_tasking::WetTasking::boot_install`,
+// wired in `main`) which installs the full production PRG layout,
+// the registry arena, and the per-frame tasking SET.
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
