@@ -539,3 +539,53 @@ observed (cells live in one armed boot, static in the next): the
 graph-boot timing window vs our settle loop is the tuning knob;
 pair page for slot 14 (grid 0xA220 window vs body adrs 0xA000) and
 chainC state are the open legs.
+
+## Session 9: v5.3 = WET DISPATCH RESIDENT + MOVING FX-GRAPH AUDIO (energize frontier)
+
+**Keeper law (v5.3):** PRG reads read back in a lane form that
+differs from the staged word (write 0x3604FF01 reads 0x3604FF75) -
+a keeper comparing dst-readback vs stage keeps a 9.3K-word/ms
+re-copy storm that rewrites the live program under the running
+lane = graph static. Keeper = self-calibrating shadow (post-copy
+readback), full re-copy only on seg3-loader head overwrite.
+
+**Rail law (v5.3, measured):** dropping the per-wave 0x3200_0144
+lane-6 rail pin = ctl6 UNCONSUMED (0xF000_0000) = seg 3 inert: the
+rail IS the scheduler's execution mechanism (scan-type burst from
+adrs 324 per wave, m5). Restored.
+
+**PEEK laws (measured):** console peek max 64 words; dt-bank window
+peeks safe only at 16-word chunks (64-word peeks stall the console
+readline = silent fake zero-hit scans); IOMD bank3 window reads
+return PRG transaction residue (slot-head 0x0A02FF71 / 0x3604FF75
+words across the whole window) = the 0x6020 production-bus witness
+is READ-DEAD on mc1r1 - the WITNESS = the lane-5 DATA banks
+(dt0/dt1 raw mirrors).
+
+**CONNECT law (v5.3):** CONNECT adrs = 0xA220 (WET slot-14 dispatch
+adrs) SURVIVES: ctl5 = 0xF000_A220 = production lane 5 dispatches
+the WET program per wave (V34 adrs law at the slot adrs).
+
+**ENERGIZE EVIDENCE (armed boot, tone 440, probe v29 CAM):**
+- PAIR-FLAG BAND (dt0 cells 0x5F-0x82 = 0x4190_017C-0x0208) reads
+  MOVING SD31 AUDIO values (0x30000000/+0.375, 0xB0000000/-0.375,
+  values shift cell-by-cell tone-sweep vs tail-sweep): the 0x0002
+  writes are CONSUMED = the graph pair/dispatch band is executing.
+- Lane-5 dt1 coefficient/state cells read real floats (0x3db00000,
+  0x3d9a1742, tank band 0x43ff5000/0xbc421b79/0x3c44615f).
+- POST-TONE (tone OFF, tail t=22-28 s): FX band cells KEEP MOVING
+  (0x4190_01A0: 0x30000000 -> 0xBDC17442 -> 0xB0000000 ->
+  0x3E312642 = +0.172): graph state rings with NO feed = reverb
+  ringing on the production lane = the WET energize frontier.
+- Feed cells 0x0300/1 stream tone transients (0x80000002/0x2).
+Settle law: scheduler state evolves over MINUTES (streaming
+appeared ~40 s into a boot; witnesses sample the full timeline).
+
+**Plain-boot discipline:** gate disarmed + reboot after every armed
+session; k845 BIT-EXACT green; lint 156 PASS; rig plain healthy.
+
+**Next (Phase-1b):** swap the slot-14 body to the eDSL build
+(k1458_fx.asm.json at word 0x5110, entry = dispatch adrs 0xA220
+law) and run vendor-vs-eDSL CAM compares over the lane data banks
+(same boots, same tone protocol; the IOMD bus mirror is dead per
+law, the banks are the compare surface).
