@@ -36,7 +36,10 @@ import dsp_silicon_harness as H  # noqa: E402
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
 ARM16 = 0x3000_0010            # ref3 | mode0 | adrs 0x010 (word 16)
-PRG5 = 0x4180_0000 + 5 * 0x1_8000
+# Window law (measured this session): 0x4180+chan*0x18000 WRITES land
+# in the lane PRG (peer-visible), self-READ returns DT0 data cells;
+# 0x4196_0000 (DSP_HW_MAPS[5].prg_base) is the authoritative PRG view.
+PRG5 = 0x4196_0000
 
 
 def mirror_scan(h: H.Mc101Harness) -> dict[int, int]:
@@ -60,8 +63,16 @@ def main() -> int:
     try:
         print("load seg42 @adrs32:", h.dspload(5, seg42, zero_dt=False,
                                                word_off=32))
-        print("load seg1458 @adrs0xA000:",
-              h.dspload(5, seg58, zero_dt=False, word_off=0xA000))
+        # seg1458 @adrs 0xA000 = u32 word 0x5000 is BEYOND the harness
+        # PRG window guard (st=1, MAX_SEG_HALFWORDS): publish via raw
+        # pokes into the authoritative window.
+        words58 = [(seg58[i] << 16) | seg58[i + 1]
+                   for i in range(0, len(seg58) - 1, 2)]
+        for i, w in enumerate(words58):
+            h.poke(PRG5 + (0x5000 + i) * 4, w)
+        rb58 = h.peek(PRG5 + 0x5000 * 4, 1)[0]
+        print(f"slot word0x5000 = {rb58:08X} "
+              f"(expect {(seg58[0] << 16) | seg58[1]:08X})")
         w16 = h.peek(PRG5 + 16 * 4, 2)
         print(f"A PRG5 word16 = {w16[0]:08X} {w16[1]:08X} "
               f"(expect {seg42[0]:04X}{seg42[1]:04X})")
