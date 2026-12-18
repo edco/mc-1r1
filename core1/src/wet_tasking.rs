@@ -203,13 +203,15 @@ impl WetTasking {
     /// streaming after ~40 s) = scheduler settle on the minute
     /// scale; witnesses must sample the full boot timeline.
     pub fn pins_live(&self) -> [(u8, u16, u32); 3] {
-        if self.installed && unsafe { Self::vendor_boot_armed() } {
-            let mut p = self.pins();
-            p[0].2 = unsafe { Self::connect_wet() };
-            p
-        } else {
-            [(0, 0xFFFF, 0); 3]
-        }
+        // v7.1 CONSUMPTION-LOCK law: the scanpin loop republishes
+        // pins UNCONDITIONALLY at frame rate - free-running vs the
+        // DSP's wave consumption on an independent clock = a per-boot
+        // phase race that seeds the whole graph distribution
+        // (measured: boot-to-boot CAM population diffs ~= the
+        // vendor-vs-eDSL swap delta). The pins are now pinned ONCE in
+        // boot_install and re-armed ONLY on observed consumption in
+        // tick_1ms (`gated_rearm`), so no scanpin registration here.
+        [(0, 0xFFFF, 0); 3]
     }
 
     /// Boot install: production PRG layout on the WET lane + seg 3
@@ -235,15 +237,16 @@ impl WetTasking {
             // Vendor replay (console-armed, see ARENA_CMD): lane-6
             // seg 3 boot page + captured registry at vendor addresses.
             if Self::vendor_boot_armed() {
-                // v7 COLD-BOOT WIPE: a soft reboot restarts the ARM
-                // only - the DSP data banks (pair flags, tanks,
-                // graph state) carry the last boot's residue, so
-                // the scheduler settles into a history-dependent
-                // state (measured: boot-to-boot fingerprint
-                // distribution). Zero the lane data banks BEFORE
-                // replay/placement = a power-on-like start.
-                self.wipe_banks(WET_CHAN);
-                self.wipe_banks(DSPM_CHAN);
+                // v7 WIPE EXPERIMENT (falsified, kept as law):
+                // zeroing the dt banks at boot did NOT collapse the
+                // boot-to-boot population distribution - and it
+                // starved the graph (live cells 66->32, eDSL 79->20:
+                // banks carry graph-loaded coefficients/state).
+                // The distribution is live scheduler timing with an
+                // INCOMPLETE graph (loader fetches garbage from the
+                // missing vendor workspace), not reboot residue.
+                // Wipe removed; determinism leg = full vendor
+                // sdram1 workspace (v8).
                 // Lane 6 boot page = vendor scheduler body (V34):
                 // halt, NOP-fill, seg 3 at word 0.
                 if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
@@ -313,6 +316,15 @@ impl WetTasking {
                 self.nspans = n;
                 mmio::reg_write(ARENA_BASE + 0x0F08, if acked { 0xA301 } else { 0xA300 });
             }
+            if Self::vendor_boot_armed() {
+                // v7.1: pin connect + rail ONCE (v6 entry law for
+                // the connect word); the tick's `gated_rearm` keeps
+                // them armed from consumption edges only.
+                mmio::reg_write(hw.ctl_base + 0x310, Self::connect_wet());
+                if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
+                    mmio::reg_write(mst.ctl_base + 0x310, RAIL_DSPM);
+                }
+            }
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
@@ -369,9 +381,17 @@ impl WetTasking {
                 return;
             };
             unsafe {
-                mmio::reg_write(wet.ctl_base + 0x318, MASK_WET);
-                mmio::reg_write(mst.ctl_base + 0x318, MASK_DSPM);
-                self.write_pair_page();
+                // v7.1 CONSUMPTION-LOCK re-arm: rewrite a tasking
+                // word ONLY when the cell no longer holds it (the
+                // scheduler's consumed 0xF000_xxxx form or its own
+                // drift state). Free-running unconditional publishes
+                // raced consumption on the independent DSP clock =
+                // per-boot dispatch phase = the graph distribution.
+                self.gated_rearm(wet.ctl_base + 0x310, Self::connect_wet());
+                self.gated_rearm(mst.ctl_base + 0x310, RAIL_DSPM);
+                self.gated_rearm(wet.ctl_base + 0x318, MASK_WET);
+                self.gated_rearm(mst.ctl_base + 0x318, MASK_DSPM);
+                self.gated_pair_page();
                 // v5.3 PLACEMENT KEEPER: seg 3's loader pass races our
                 // placements (Session 8b nondeterminism - graph live in
                 // one boot, static in the next). Head-probe each queued
@@ -571,10 +591,39 @@ impl WetTasking {
         }
     }
 
-    /// v7: zero a lane's dt0/dt1 data-bank windows (0x800 words
-    /// each, harness bank-mirror law). Soft reboot does not clear
-    /// DSP data banks - the wipe gives the graph a defined initial
-    /// state so boot-to-boot behaviour stops being history-based.
+    /// v7.1: re-arm one tasking word only on a consumption edge
+    /// (readback differs from the pin: consumed F-form, scheduler
+    /// drift, or graph overwrite). Landed in the post-consumption
+    /// window of each wave = phase-locked dispatch, unlike the
+    /// free-running frame-rate publish.
+    unsafe fn gated_rearm(&self, addr: usize, pin: u32) {
+        if mmio::reg_read(addr) != pin {
+            mmio::reg_write(addr, pin);
+        }
+    }
+
+    /// v7.1: pair page with the same consumption-edge gate (the
+    /// graph writes audio values into these cells = the consumed
+    /// form; re-arm = re-dispatch arming for the next wave).
+    unsafe fn gated_pair_page(&self) {
+        let Some(hw) = dsp_hw_map(WET_CHAN) else {
+            return;
+        };
+        for i in 0..N_SLOTS as u32 {
+            let a = hw.dt0_raw + ((PAIR_PAGE_CELL + 2 * i) as usize) * 4;
+            if mmio::reg_read(a) != PAIR_VALUE {
+                mmio::reg_write(a, PAIR_VALUE);
+            }
+        }
+    }
+
+    /// v7 (law, unwired): zeroing a lane's dt0/dt1 data-bank
+    /// windows at boot = the "cold boot" experiment. Falsified:
+    /// soft-reboot bank residue is NOT the boot-distribution cause,
+    /// and the wipe starves the graph (banks carry graph-loaded
+    /// coefficients/state: live cells 66->32 vendor, 79->20 eDSL).
+    /// Kept for the law; not called.
+    #[allow(dead_code)]
     unsafe fn wipe_banks(&self, chan: u8) {
         let Some(hw) = dsp_hw_map(chan) else {
             return;
