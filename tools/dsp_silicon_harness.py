@@ -31,8 +31,10 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import math
+import os
 import struct
 import sys
 import time
@@ -608,6 +610,13 @@ class Mc101Harness:
     """Host client for MC-1R1 USB-CDC console (`dspload`, `dsprun`, `peek`, `poke`, `send`)."""
 
     def __init__(self, port: str = "/dev/ttyACM0", baud: int = 115200, timeout: float = 2.0):
+        if not os.path.exists(port):
+            # Console-bridge renumber law (observed Session 6: after a
+            # reboot the CDC interface re-enumerated ACM0 -> ACM1):
+            # fall back to the first present ACM device.
+            cands = sorted(glob.glob("/dev/ttyACM*"))
+            if cands:
+                port = cands[0]
         self.ser = serial.Serial(port, baud, timeout=timeout)
         self.ser.write(b"\r\n")
         time.sleep(0.08)

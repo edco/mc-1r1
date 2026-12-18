@@ -387,3 +387,63 @@ mc1r1 id-3 has no pair table - extend mc1r1's own scan body with a
 pair-walk leg for lane 5 = firmware scan-body edit); (b) accept
 harness-path-only WET certification (V37 seeding law) for
 Phase-1b, deferring live-bus energize to a vendor-engine port.
+
+## Session 7: OVERLAP/NOP laws + registry replay = seg 3 ALIVE (first DSP-side tasking)
+
+**Corrected premise:** V27-B was NEVER green (Session-4: "mc1r1 has NO
+owner task... NO lane executes on scan-pin boot"; boot arms =
+(0,2,0,3)(1,0,0,3)(2,2,0,3)(3,0,*,*)(6,2,0,3) = lanes 0,1,2,3,6 only;
+sustained mode0-adrs0 connect5 pin = proven NOT to execute). The
+"green v1 witness" premise is dead; energize law = vendor SET only.
+
+**v3.1 OVERLAP law:** PRG address space is ONE space per lane:
+vendor layout (base program word 16) OVERLAPS the 641-word relay at
+word 0 (16 < 641) - the V33 vendor publish punched through the relay
+body = inert walk. Disjoint live layout: relay@0, seg42@7168,
+slot@0x5000 (all inside the 0x6000-word stride window).
+
+**v3.3 NOP-fill law:** the production DspLoad bring-up NOP-fills the
+PRG window (0x0001_0001); v3 windows read 0x0 behind the program
+(v3.2 cert w641=0) = per-wave walk dies on zero words. Boot now
+NOP-fills executor stride + vendor view before placement.
+
+**Console poke law:** Core0 poke allowlist = SRAM0 0x2000_xxxx,
+SDRAM 0x6000_0000..0x602C_C000, ITCM0, BMC, PPB (SARAM 0x2008 is
+PEEK-only). Vendor-boot gate cell = 0x602C_BFFC (SDRAM_RW tail,
+thousands of KB past Core0 .bss; magic 0x5652_3001; survives reboot).
+
+**v4 REGISTRY REPLAY = BREAKTHROUGH (console-armed vendor boot):**
+boot installs seg 3 (vendor DSPM master, 19,524 hw) on the lane-6
+boot page + replays the mc-107-capture registry VERBATIM
+(CLUSTER@0x610A27A0, SLOTREC@0x610A2DB4, OBJTBL@0x2009F62C,
+kernel-shadow words@0x2008_5B80) + runs lane 6 + sustains the SET
+pins. Live state (first time in campaign): rail CONSUMED
+(ctl6=0xF000_0144 persists), MASK5 DRIFTING (0x18/0x29, off idle
+0x49 = DSP-side scheduler writes = the "0x4110x318 drift =
+engine-owned" ground-truth law REPRODUCED), and seg3's program
+LOADER ACTIVE: it rewrote lane-5 PRG words (w0=0x0090F9C2,
+w16=0x3D06004E) + NOP'd my legacy placements = it is fetching
+program bodies from the SDRAM workspace - which holds mc1r1's own
+10 KB sdram1, so it loads GARBAGE. The scheduler is real; its
+program image is missing.
+
+**Window law refinement:** legacy 0x4187_8000 and vendor 0x4196_0000
+are DISTINCT views (v4-boot: L5 w0 = 0x0090F9C2 while V5 w0 =
+0x0C035FE0 relay intact) - seg3 loads the legacy/executor view;
+V33 certified the vendor view. Dual-write covers both.
+
+**Serial renumber law:** the USB-CDC console bridge re-enumerates
+across reboots (ACM0 -> ACM1 observed); harness auto-falls-back to
+the first /dev/ttyACM* now. `h.ver()` is the version call.
+
+**Next leg (v5):** give seg3 its program workspace: locate the
+loader SOURCE addresses (identify the SDRAM words seg3 copies -
+0x0090F9C2 trace), then install the vendor program bodies (QSPI
+extracts / programs.json segs) at those addresses via console/DspLoad
+chunked replay = full vendor graph boot replay = WET slot executes
+from the registry chain (adrs 0xA000, descriptor 0xA220 grid).
+Vendor sdram1.bin = 3.7 MB image (VMA 0x6100_0020+0x389B00): too big
+for .rodata embed; targeted per-seg install is the path.
+
+**State:** rig plain-boot healthy (gate=0, relay@0, stamp TICKING,
+mask5 idle 0x4a); k845 BIT-EXACT green on plain boot; lint 156 PASS.
