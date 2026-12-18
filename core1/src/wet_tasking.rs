@@ -123,6 +123,11 @@ pub const OBJ_STAMP: u32 = 0x4D43_3152;
 /// body may cut the capture/plan machinery the harness gates ride.
 pub const ARENA_CMD: usize = 0x602C_BFFC;
 pub const VENDOR_BOOT_MAGIC: u32 = 0x5652_3001;
+/// v6 Phase-1b: MAGIC+1 = eDSL swap boot - same vendor graph boot
+/// (seg 3 + registry + BASE), but the slot-14 body = the certified
+/// eDSL WET (`SEG1458_FX_MICROCODE`, entry word 0) and the connect
+/// adrs = 0xA000 (word 0x5000) per the per-build entry law.
+pub const VENDOR_BOOT_EDSL: u32 = 0x5652_3002;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
 /// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
@@ -199,7 +204,9 @@ impl WetTasking {
     /// scale; witnesses must sample the full boot timeline.
     pub fn pins_live(&self) -> [(u8, u16, u32); 3] {
         if self.installed && unsafe { Self::vendor_boot_armed() } {
-            self.pins()
+            let mut p = self.pins();
+            p[0].2 = unsafe { Self::connect_wet() };
+            p
         } else {
             [(0, 0xFFFF, 0); 3]
         }
@@ -275,14 +282,23 @@ impl WetTasking {
                 let legacy = crate::dsp_runtime::DSP_PRG_BASE
                     + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
                 self.replay(&gen::PROG42_WORDS, STAGE42);
-                self.replay(&gen::PROG1458_WORDS, STAGE1458);
+                // v6 Phase-1b: slot body = vendor seg 1458 (VR01)
+                // or the certified eDSL WET build (VR02, packed
+                // halfwords -> staged words; executes from word 0).
+                let edsl = Self::edsl_boot_armed();
+                let slot_words: usize;
+                if edsl {
+                    Self::stage_prg(STAGE1458, &gen::SEG1458_FX_MICROCODE);
+                    slot_words = gen::SEG1458_FX_MICROCODE.len() / 2;
+                } else {
+                    self.replay(&gen::PROG1458_WORDS, STAGE1458);
+                    slot_words = gen::PROG1458_WORDS.len();
+                }
                 let mut n = 0usize;
                 n = self.dsplist_queue(hw.prg_base + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
                 n = self.dsplist_queue(legacy + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
-                n = self.dsplist_queue(
-                    hw.prg_base + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
-                n = self.dsplist_queue(
-                    legacy + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
+                n = self.dsplist_queue(hw.prg_base + 0x5000 * 4, STAGE1458, slot_words, n);
+                n = self.dsplist_queue(legacy + 0x5000 * 4, STAGE1458, slot_words, n);
                 self.dsplist_copy(n);
                 let acked = self.dsplist_kick(n);
                 self.nspans = n;
@@ -295,9 +311,30 @@ impl WetTasking {
     }
 
     /// True when the console-armed vendor-replay marker is set
-    /// (ARENA_CMD, survives `reboot`; boot never writes it).
+    /// (ARENA_CMD, survives `reboot`; boot never writes it). v6:
+    /// both vendor (MAGIC) and eDSL-swap (MAGIC+1) boots.
     pub unsafe fn vendor_boot_armed() -> bool {
-        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_MAGIC
+        let v = mmio::reg_read(ARENA_CMD);
+        v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL
+    }
+
+    /// True on the v6 Phase-1b eDSL-swap boot (slot body = our eDSL
+    /// WET build, connect adrs 0xA000 = body word 0).
+    pub unsafe fn edsl_boot_armed() -> bool {
+        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_EDSL
+    }
+
+    /// v6: the lane-5 connect word follows the body's entry law:
+    /// vendor slot body = slot dispatch adrs 0xA220 (body + 0x220
+    /// header law); eDSL build executes from word 0 = adrs 0xA000.
+    pub const CONNECT_WET_EDSL: u32 = 0x3000_A000;
+
+    pub unsafe fn connect_wet() -> u32 {
+        if Self::edsl_boot_armed() {
+            Self::CONNECT_WET_EDSL
+        } else {
+            CONNECT_WET
+        }
     }
 
     /// True once boot install completed (module armed).
@@ -388,6 +425,19 @@ impl WetTasking {
     unsafe fn replay(&self, words: &[u32], adrs: usize) {
         for (i, w) in words.iter().enumerate() {
             mmio::reg_write(adrs + i * 4, *w);
+        }
+        dsb();
+    }
+
+    /// Stage a halfword microcode program as packed u32 words
+    /// (v6 eDSL body -> SDRAM staging for the listed-memcpy span).
+    unsafe fn stage_prg(stage: usize, mc: &[u16]) {
+        let total = mc.len() / 2;
+        for i in 0..total {
+            mmio::reg_write(
+                stage + i * 4,
+                ((mc[i * 2] as u32) << 16) | (mc[i * 2 + 1] as u32),
+            );
         }
         dsb();
     }

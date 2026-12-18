@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
-"""seg 1458 WET-OBS Phase-3 V30: tasking SET completion (master mask).
+"""WET-1458 Phase-1b V30: vendor vs eDSL WET-boot CAM compare.
 
-Session-4 laws: Phase-2c program INSTALLED on lane 5 (PRG readback);
-ALL lanes idle 0xF000_0000 (no owner re-issue); mode0-adrs0 connect
-pin (1 ms, st=0, visible in wave gaps) does NOT execute; ref2 pins
-gate-rejected. The service SET per s14 = connect 0x310 + lane task
-mask 0x318 + MASTER task mask 0x4110_2318 (engine-owned: m5 restore
-log shows 0x41102318 drifting 0x13/0x27/0x41/0x6C) + yield tail
-(INSTALLED, present). The master mask is the ONE untested member.
+v5.3 law: the WET energize witness on mc1r1 is the lane-5 DATA
+banks (dt0/dt1 raw mirrors) - the production-bus IOMD window is
+read-dead (returns PRG residue). v6 adds the swap boot: gate value
+0x5652_3001 = vendor slot body (entry adrs 0xA220), 0x5652_3002 =
+the certified eDSL WET build (entry word 0, adrs 0xA000) - same
+graph, same placement address.
 
-V30 (console-only, self-restoring):
-  A baseline: mode0-adrs0 pin on 5 (V29 shape) -> relay static law.
-  B arm + lane 0x318 pin variants (0x7f is default; test 0xff, 0x11).
-  C arm + MASTER 0x318 dspslotctl (0x27, 0x7f, 0x13) + lane pin.
-  D full SET: lane pins + master mask + dsprun(5,64) kick
-     (dsprun = the only proven executor: kick starts the walk).
-Witness: relay cell 0x2008 tracks the feed poke-loop (V27 B shape,
-proven discrimination). Any TRACK = the energize SET is found ->
-wire into boot (module v3). All arms/masks restored (off pins,
-master mask back to snapshot).
-Run: `python3 tools/probe_wet_energize_v30.py` (live mc1r1 boot).
+Per boot (A = vendor, B = eDSL), identical protocol:
+  A1 state: ctl5 (expect 0xF000_A220 / 0xF000_A000), rails, heads.
+  B  tone 440 ON, 60 s: 2 Hz series on the WET interface cells
+     (feed 0x0300/1, in 0x2008/9, out 0x200A/B - dt1 readable) +
+     the pair/audio band (dt0 0x5F-0x6E); CAM sweep at t=2.
+  C  tone OFF, 40 s: same series (decay trajectory) + CAM 2/12/22.
+
+Verdict surface: per-cell float trajectories, movement counts,
+post-tone persistence. JSON: /tmp/opencode/wet1458_p2/v30.json
+
+Usage: python3 tools/probe_wet_energize_v30.py [--seconds 60]
+       [--tail 40] [--runs vendor,edsl]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
+import struct
 import sys
 import time
 
@@ -35,74 +37,164 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-ARM0 = 0x3000_0000          # ref3 | mode0 | adrs 0 (st=0 accepted)
-DSPM = H.DSP_HW_MAPS[6]
-DSP5 = H.DSP_HW_MAPS[5]
+
+GATE = 0x602C_BFFC
+MAGIC_VENDOR = 0x5652_3001
+MAGIC_EDSL = 0x5652_3002
+V5 = 0x4196_0000
+L5 = 0x4187_8000
+CTL5, CTL6 = 0x4110_9310, 0x4110_2310
+KEEPER = 0x2008_8F08
+STAMP = 0x2008_8F00
+CELLS = {
+    "feed0": 0x0300, "feed1": 0x0301,          # bank 0: FX bus in
+    "relay0": 0x2008, "relay1": 0x2009,        # bank 1: WET in
+    "wet_out0": 0x200A, "wet_out1": 0x200B,    # bank 1: WET out
+}
+BAND0 = [0x4190_017C + 4 * i for i in range(16)]   # pair/audio band
+WETC = [0x4191_0020, 0x4191_0024, 0x4191_0028, 0x4191_002C]
+BANKS = [("bank0", 0x4190_0000, 0x240, 16),
+         ("bank1", 0x4191_0000, 0x100, 16),
+         ("tank", 0x4191_0DE0, 0x40, 16)]
 
 
-def rd_feed_relay(h: H.Mc101Harness, n: float = 2.0) -> list[float]:
-    seen = []
-    t0 = time.time()
-    while time.time() - t0 < n:
-        h.poke(H.cell_arm_addr(5, 0x0300, True), H.f32_to_u32(1.25))
-        h.poke(H.cell_arm_addr(5, 0x0301, True), H.f32_to_u32(0.75))
-        seen.append(H.raw_to_float(
-            h.peek(H.cell_arm_addr(5, 0x2008, True), 1)[0]))
-    return seen
+def f32(w: int) -> float:
+    return struct.unpack("<f", struct.pack("<I", w))[0]
+
+
+def dec(v: int):
+    f = f32(v)
+    if 1e-30 < abs(f) < 1e30:
+        return round(f, 6)
+    return f"0x{v:08X}"
+
+
+def reconnect() -> H.Mc101Harness:
+    for _ in range(8):
+        try:
+            return H.Mc101Harness()
+        except Exception:
+            time.sleep(8)
+    raise RuntimeError("no console after reboot")
+
+
+def cam(h: H.Mc101Harness) -> tuple:
+    hits, skipped = [], []
+    for name, base, span, chunk in BANKS:
+        off = 0
+        while off < span:
+            n = min(chunk, span - off)
+            try:
+                vals = h.peek(base + off * 4, n)
+            except Exception:
+                skipped.append(hex(base + off * 4))
+                h = reconnect()
+                off += n
+                continue
+            for i, v in enumerate(vals):
+                if v:
+                    hits.append((name, base + (off + i) * 4, v))
+            off += n
+    return hits, skipped, h
+
+
+def series_sample(h: H.Mc101Harness) -> dict:
+    out = {}
+    for k, c in CELLS.items():
+        v = h.peek(H.cell_arm_addr(5, c, raw_view=True), 1)[0]
+        if v:
+            out[k] = v
+    for a in BAND0 + WETC:
+        v = h.peek(a, 1)[0]
+        if v:
+            out[f"@{a:08X}"] = v
+    return out
 
 
 def main() -> int:
-    h = H.Mc101Harness()
-    res: dict = {}
-    m318 = h.peek(DSPM.ctl_base + 0x318, 1)[0]
-    res["master_318_snap"] = hex(m318)
-    print(f"master 0x318 snap = 0x{m318:08X}")
-    try:
-        def trial(tag: str) -> bool:
-            seen = rd_feed_relay(h)
-            live = any(abs(v - 1.25) < 1e-6 for v in seen)
-            res[tag] = [f"{v:g}" for v in seen[:10]]
-            res[tag + "_live"] = live
-            print(f"{tag}: relay {[f'{v:g}' for v in seen[:10]]} "
-                  f"{'TRACK' if live else 'static'}")
-            return live
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seconds", type=float, default=60.0)
+    ap.add_argument("--tail", type=float, default=40.0)
+    ap.add_argument("--runs", default="vendor,edsl")
+    args = ap.parse_args()
+    runs = [(r, MAGIC_VENDOR if r == "vendor" else MAGIC_EDSL)
+            for r in args.runs.split(",")]
+    log = {"protocol": {"seconds": args.seconds, "tail": args.tail},
+           "boots": []}
 
-        # A: connect pin baseline (V29 null law, witness re-verified).
-        print("pin 310:", h.dspscanpin(5, 0x310, ARM0, on=True))
-        a = trial("A_pin310")
+    for name, magic in runs:
+        h = H.Mc101Harness()
+        h.poke(GATE, magic)
+        h.ser.write(b"reboot\r\n")
+        time.sleep(25)
+        h = reconnect()
+        rec = {"boot": name, "magic": hex(magic), "ver": h.ver()[:40],
+               "ctl5": h.peek(CTL5, 1)[0], "ctl6": h.peek(CTL6, 1)[0],
+               "keeper": h.peek(KEEPER, 1)[0],
+               "v5_slot": h.peek(V5 + 0x5000 * 4, 1)[0],
+               "l5_w16": h.peek(L5 + 0x40, 1)[0]}
+        print(f"== BOOT {name}: ctl5={hex(rec['ctl5'])} "
+              f"ctl6={hex(rec['ctl6'])} slot-head={hex(rec['v5_slot'])}")
+        tone = h.cmd("tone 440", "OK tone")
+        rec["tone"] = tone
+        tone_rows = {}
+        t0 = time.time()
+        cam_at = [2.0]
+        done = []
+        while time.time() - t0 < args.seconds:
+            t = round(time.time() - t0, 2)
+            if len(done) < len(cam_at) and t >= cam_at[len(done)]:
+                done.append(t)
+                hits, skipped, h = cam(h)
+                print(f"  tone cam t={t}: {len(hits)} hits, "
+                      f"{len(skipped)} skips")
+                for nm, addr, v in hits:
+                    tone_rows.setdefault(f"{nm}@{addr:08X}", []).append((t, v))
+            s = series_sample(h)
+            for k, v in s.items():
+                tone_rows.setdefault(k, []).append((t, v))
+            time.sleep(0.4)
+        rec["tone_off"] = h.cmd("tone off", "OK tone")
+        tail_rows = {}
+        t0 = time.time()
+        cam_at = [2.0, 12.0, 22.0]
+        done = []
+        while time.time() - t0 < args.tail:
+            t = round(time.time() - t0, 2)
+            if len(done) < len(cam_at) and t >= cam_at[len(done)]:
+                done.append(t)
+                hits, skipped, h = cam(h)
+                print(f"  tail cam t={t}: {len(hits)} hits")
+                for nm, addr, v in hits:
+                    tail_rows.setdefault(f"{nm}@{addr:08X}", []).append((t, v))
+            s = series_sample(h)
+            for k, v in s.items():
+                tail_rows.setdefault(k, []).append((t, v))
+            time.sleep(0.4)
+        rec["tone_rows"] = {k: [(t, dec(v)) for t, v in vals[:40]]
+                            for k, vals in tone_rows.items()}
+        rec["tail_rows"] = {k: [(t, dec(v)) for t, v in vals[:40]]
+                            for k, vals in tail_rows.items()}
+        for k in ("feed0", "feed1", "relay0", "relay1", "wet_out0", "wet_out1"):
+            print(f"  {k}: tone={rec['tone_rows'].get(k, 'silent')[:6]} "
+                  f"tail={rec['tail_rows'].get(k, 'silent')[:6]}")
+        moving = sum(1 for vals in tail_rows.values() if len(vals) > 1)
+        print(f"  tail: {len(tail_rows)} live cells, {moving} with "
+              f"trajectories")
+        log["boots"].append(rec)
 
-        # B: + lane task mask variants.
-        for m318v in (0xFF, 0x11):
-            print("pin 318:", h.dspscanpin(5, 0x318, m318v, on=True))
-            if trial(f"B_lane318_{m318v:02X}"):
-                break
-            h.dspscanpin(5, 0x318, m318v, on=False)
-
-        # C: + master task mask (engine-owned register; slotctl path).
-        for mv in (0x27, 0x7F, 0x13):
-            print("master 318:", h.dspslotctl(6, 0x318, mv))
-            if trial(f"C_master318_{mv:02X}"):
-                break
-            h.dspslotctl(6, 0x318, m318)
-
-        # D: full SET + dsprun kick (walk-starter).
-        print("dsprun kick:", h.dsprun(5, 64, leave_running=True))
-        d = trial("D_kick")
-
-        print("V30:", "TASKING SET FOUND" if (a or d) else
-              "tasking SET incomplete - tkernel-loop decode is the path")
-        return 0 if (a or d) else 2
-    finally:
-        try:
-            h.dspscanpin(5, 0x310, ARM0, on=False)
-            h.dspslotctl(6, 0x318, m318)
-            h.poke(H.cell_arm_addr(5, 0x0300, True), 0)
-            h.poke(H.cell_arm_addr(5, 0x0301, True), 0)
-            print("restored: pins off, master mask restored, feed 0")
-        except Exception as e:  # noqa: BLE001
-            print(f"restore skipped: {e}")
-        with open(os.path.join(OUTDIR, "v30.json"), "w") as f:
-            json.dump(res, f, indent=1)
+    h.poke(GATE, 0)
+    h.ser.write(b"reboot\r\n")
+    time.sleep(25)
+    h = reconnect()
+    log["plain_restore"] = {"gate": h.peek(GATE, 1)[0],
+                            "l5_w0": h.peek(L5, 1)[0]}
+    print("plain restore:", log["plain_restore"])
+    path = os.path.join(OUTDIR, "v30.json")
+    with open(path, "w") as f:
+        json.dump(log, f)
+    print("wrote", path)
+    return 0
 
 
 if __name__ == "__main__":
