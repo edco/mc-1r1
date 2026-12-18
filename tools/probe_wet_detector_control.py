@@ -49,7 +49,8 @@ def sample() -> dict:
 def main() -> int:
     h = H.Mc101Harness()
     res = {}
-    lp = h.dspload(4, H.load_program(PROG), zero_dt=False)
+    words, _ = H.load_program(PROG)
+    lp = h.dspload(4, words, zero_dt=False)
     print("load k845 lane4:", lp)
     r1 = h.dspslotctl(4, 0x310, 0x3000_0000)
     r2 = h.dspslotctl(4, 0x318, 0x2000_3FFF)
