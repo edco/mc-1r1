@@ -455,3 +455,39 @@ into lane-5 w16 occurs (LE) in RPG69_C1A_up.bin at file offsets
 region (not SDRAM-only). First armed-boot action: snapshot-diff the
 bus regions (ITCM1/SDRAM 0x6100_xxxx) around boot to pin the loader
 source addresses.
+
+## Session 8: v5.1 - loader source pinned to the ARM-RPC boundary
+
+**v5.1 (vendor vtable slice @0x612BF000, armed boot):** the OBJTBL
+engine-vtable words at 0x612BF964 = 0x0113191D/0x01131A11/
+0x0112EA11/0x0112EA17 = CORE0 VENDOR CODE POINTERS (ITCM0 overlay
+region, unmapped on mc1r1 - our Core0 = mc1r1, max 0x0105_0000).
+Mechanism pinned: the DSP-side seg3 boot walk DOES NOT load programs
+from memory itself - the vtable entries are ARM-side engine methods:
+program loading is an ARM (Core0-OS) SERVICE reached via the kernel
+handshake (DspList cells: DspListKick 0x0112C20A -> 0x2008_5B84,
+DspListFlush 0x0112C4F4 -> 0x2008_5B94, ack 0x2008_5B9C = the
+sram.rs DSP_* law cells; ground-truth @5B84 = 0x0112C27D = DspKick
+mid-loop). The DSP-side "fetch" seen filling lane-5 PRG = derefs of
+those unmapped ARM addresses = stable bus garbage (the shifted
+mc1r1-code byte stream at L5 w0..w7).
+
+**Scheduler activity (armed boot, v5.1):** masks drift (0x5A/0x2E),
+lane 5 was RAILED (ctl5 = 0x2000_0000 = mode2 task executed, adrs 0)
+in the v4-boot trace, and the chainA SLOT GRID is being populated:
+slot 0 (word 0x4020) = 0x7FE20010 = a fetched word; WET grid slot
+(word 0xA220) = 0 = NOT populated (the fetch for slot 14 died on the
+unmapped chain). The scheduler walk is REAL; it is asking the ARM
+for program bodies.
+
+**v5.2 = the DspList responder (ARM side):** implement the vendor
+program-load service on mc1r1: watch the DspList request cells,
+service descriptors by copying the vendor program bodies (from the
+embedded sdram1 slices / per-seg embeds) into the lane PRG windows,
+set ack (DSP_ACK_WORD law), iterate. mc1r1's production DspLoad
+handler law (core1 main.rs ~430-500) is the load-side half; the
+DSP->ARM request side (list-entry format, DSP_EVENT_PTR/DSP_DESC_IDX/
+DSP_FILL_SRC/DSP_LIST_CTL semantics per 0x0112C20A/0x0112C4F4) is
+the decode target - Ghidra App1_Main_decrypted.bin (Core1 base
+0x6000_0000) + ground_truth_notes kernel-shadow values are the
+inputs. On service, slot 14 receives seg 1458 = WET energize.
