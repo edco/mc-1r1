@@ -68,7 +68,7 @@ def main() -> int:
         # Phase A: positive control (proven dsprun execution).
         acc = acc_program()
         print("acc program:", len(acc), "words")
-        h.zero_dt_cells_on_dsp(6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
         lp = h.dspload(5, acc, zero_dt=False)
         print("load acc lane5:", lp)
         c0 = read_cell(h)
@@ -87,7 +87,7 @@ def main() -> int:
             return 3
 
         # Phase B: passive frame-executed consumer (no dsprun).
-        h.zero_dt_cells_on_dsp(6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
         h.dspload(5, acc, zero_dt=False)
         for ch, w in BOOT_ARMS:
             h.dspslotctl(ch, 0x310, w)
@@ -110,7 +110,7 @@ def main() -> int:
         for ch, off, w in pins_on:
             h.dspscanpin(ch, off, w, True)
         print("pins ON")
-        h.zero_dt_cells_on_dsp(6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
         h.dspload(5, acc, zero_dt=False)
         for ch, w in BOOT_ARMS:
             h.dspslotctl(ch, 0x310, w)
