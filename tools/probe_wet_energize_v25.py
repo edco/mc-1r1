@@ -74,9 +74,29 @@ def main() -> int:
         res["passive"] = {hex(k): v for k, v in pas.items()}
         moved = abs(pas.get(0x4013, 0.0)) > 1e-9 or abs(pas.get(0x4014, 0.0)) > 1e-9
         res["passive_moved"] = moved
-        print("V25:", "ENERGIZED" if (ctl_live and moved) else
-              ("control dead - inconclusive" if not ctl_live else "null"))
-        return 0 if (ctl_live and moved) else 2
+
+        # C: CLIMB monitor - is passive service CONTINUOUS? re-zero,
+        # keep the arms, feed, and watch the tapreq counter cell for
+        # monotonic growth over 12 x 2 s (a climbing P9 0x4013 = live
+        # per-frame service; a constant = one-shot store after load).
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300],
+                               list(range(0x4000, 0x406A)) + [M5.RING_IN],
+                               sorted(MIRRORS.values()))
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.5))
+        climb = []
+        for _ in range(12):
+            time.sleep(2.0)
+            climb.append(H.raw_to_float(h.peek(
+                H.cell_arm_addr(6, MIRRORS[0x4013], raw_view=True), 1)[0]))
+        res["climb"] = climb
+        climbing = len(set(climb)) > 1
+        res["climbing"] = climbing
+        print("V25-CLIMB P9[4013]:", [f"{v:g}" for v in climb],
+              "CLIMBING" if climbing else "constant (one-shot)")
+        print("V25:", "ENERGIZED+CONTINUOUS" if (ctl_live and climbing) else
+              ("ENERGIZED (one-shot)" if (ctl_live and moved) else
+               ("control dead - inconclusive" if not ctl_live else "null")))
+        return 0 if (ctl_live and climbing) else 2
     finally:
         with open(os.path.join(OUTDIR, "v25.json"), "w") as f:
             json.dump(res, f, indent=1)
