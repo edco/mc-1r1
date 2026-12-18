@@ -227,20 +227,6 @@ impl WetTasking {
                 for (vma, words) in gen::VENDOR_SLICES {
                     self.replay(words, vma);
                 }
-                // v5.2: DSP_listed_memcpy service - stage the vendor
-                // bodies and queue the lane-5 program placements
-                // (adrs law: seg42 adrs 32 = byte 0x40 in the vendor
-                // PRG view; seg1458 adrs 0xA000 = byte 0x14000).
-                // Result cell (peek-visible): 0xA301 acked, 0xA300 timeout.
-                self.replay(&gen::PROG42_WORDS, STAGE42);
-                self.replay(&gen::PROG1458_WORDS, STAGE1458);
-                let mut n = 0usize;
-                n = self.dsplist_queue(
-                    hw.prg_base + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
-                n = self.dsplist_queue(
-                    hw.prg_base + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
-                let acked = self.dsplist_kick(n);
-                mmio::reg_write(ARENA_BASE + 0x0F08, if acked { 0xA301 } else { 0xA300 });
             }
             if TICK_SET_LEGS && Self::vendor_boot_armed() {
                 self.write_pair_page();
@@ -251,6 +237,31 @@ impl WetTasking {
                 if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
                     mmio::reg_write(mst.ctl_run, 0x3000_0000); // seg 3 runs
                 }
+                // Settle: let seg 3's boot walk (its own loader pass)
+                // complete before we place programs - v5.2 boot showed
+                // the boot walk overwriting earlier placements.
+                for _ in 0..50_000u32 {
+                    dsb();
+                }
+                // v5.2 listed-memcpy service, ARM-executed: stage the
+                // vendor bodies, queue the lane-5 placements (adrs
+                // law: seg42 adrs 32 = byte 0x40, seg1458 adrs 0xA000
+                // = byte 0x14000) in BOTH views, copy, doorbell.
+                // Result cell (peek-visible): 0xA301 acked, 0xA300 timeout.
+                let legacy = crate::dsp_runtime::DSP_PRG_BASE
+                    + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
+                self.replay(&gen::PROG42_WORDS, STAGE42);
+                self.replay(&gen::PROG1458_WORDS, STAGE1458);
+                let mut n = 0usize;
+                n = self.dsplist_queue(hw.prg_base + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
+                n = self.dsplist_queue(legacy + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
+                n = self.dsplist_queue(
+                    hw.prg_base + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
+                n = self.dsplist_queue(
+                    legacy + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
+                self.dsplist_copy(n);
+                let acked = self.dsplist_kick(n);
+                mmio::reg_write(ARENA_BASE + 0x0F08, if acked { 0xA301 } else { 0xA300 });
             }
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
@@ -404,6 +415,25 @@ impl WetTasking {
         mmio::reg_write(DSL_STATE, 0);
         dsb();
         acked
+    }
+
+    /// Execute the queued span copies ARM-side (the listed memcpy
+    /// worker: the ARM owns bus writes to the lane PRG windows; the
+    /// mailbox kick then notifies the DSP engine the programs are
+    /// resident). dst 0 entries (kick-flagged) are skipped.
+    unsafe fn dsplist_copy(&self, count: usize) {
+        for i in 0..count {
+            let dst = mmio::reg_read(DSL_TABLE + i * 0x10) as usize;
+            let src = (mmio::reg_read(DSL_TABLE + i * 0x10 + 4) & 0x7FFF_FFFF) as usize;
+            let n = (mmio::reg_read(DSL_TABLE + i * 0x10 + 0x0C) & 0xFFF) as usize;
+            if dst == 0 || src == 0 {
+                continue;
+            }
+            for w in 0..n {
+                mmio::reg_write(dst + w * 4, mmio::reg_read(src + w * 4));
+            }
+        }
+        dsb();
     }
 
     /// Pair flag page: bank-0 mirror law (`dt0_raw + cell*4`).
