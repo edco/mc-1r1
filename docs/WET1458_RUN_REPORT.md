@@ -68,3 +68,39 @@ boot required -- gate is in SDRAM): one MSC paste, power cycle,
 DELAY insert + multi-FX toggle, power cycle back to mc1r1, exfil
 0x6142_0000. Output = the vendor arming script (flag writes + EDM
 streams + mailbox cmd words) mc1r1 must replay for the triple.
+
+## Session 2 addendum (2026-12-18): publish law, scan-pin boot, V15-V18
+
+**Console-publish FAT law (measured, rig = 6c56660):** buffered `send`
+is safe ONLY in the root dir (large CREATE + delete+recreate proven);
+subdirectory writes go invisible after a multi-cluster write
+(/firmware), and /firmware/mc1r1 iteration stalls. `msc on` inert
+(DEV_MODE=1, no MSC iface). Boot-reader diagnostic: mc-101-boot
+`INI_BUF` = 0x2000_0120 (nm), SRAM0 peek-allowlisted, zeroed by the
+stub before the read => residue proves which ini boot actually read.
+
+**Publish path that WORKS (fully console, no card):** images -> root
+(`/MC1R1A.C0A`, `/MC1R1A.C1A`, sizes verified in ls); ONE ini rewrite
+`/firmware/firmware.ini` (52B, no comments) -> entry VISIBLE to
+BootFs (INI_BUF residue = new content) -> boot loads root C0A +
+PRELD-preloads root C1A. Rig booted the scan-pin build (git-0777c1e,
+sha stamp shows 6c56660: build-time env staleness in core0/build.rs —
+presence test = `dspscanpin` answers, old fw returns `ERR ?`).
+k845 BIT-EXACT pre and post on the new build.
+
+**V15/V16 (prev session) and V17 (store-program pair words, this
+session): null.** V18 (scan pins, this session): pins ON st=0 x7
+(310/004/318 x3 + consumer 310 x2), 24 waves, detector static x3,
+post-k845 BIT-EXACT, pins OFF clean. **Null.** New laws from readback:
+- `310_6 = 0xF000_2010` every wave: adrs(2010) survives (write-through
+  law), ref field RE-PUBLISHED to F = scheduler-owned at frame rate;
+  the 1 ms pin publishes ref3 between overwrites, wave reads sample
+  post-overwrite. Connect-activation requires ref3 to survive the
+  scheduler's frame publish — 1 ms cadence is necessary, not proven
+  sufficient.
+- `318_6/318_4 ~= sys04-1` counting every wave = the scan WALK runs
+  (same rotation family as V11b); consumer `318_5` = pinned value
+  (never walks) = tapreq service path inactive.
+- Net: mc1r1 scan engine walks; WET consumer service never engages.
+  Next lever: publish ref3 at FRAME rate from Core1 (audio-tick
+  cadence, racing the hardware overwrite) and/or mode3 standalone path.

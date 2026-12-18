@@ -331,3 +331,22 @@ reimplementation, THE product) | mc101-firmware-re (ref) |
 mc707-toolbox (MIDI/tone structure ref) | roland-plugout-reveng
 (BMC ISA: disasm/asm/sched + our new compiler/sched) | tkernel_2
 (Core0 kernel source ref).
+
+## 12. Frame-publish ownership law + working console publish (2026-12-18)
+
+V18 pins (Core1 1 ms owner writes, all gates st=0) produced
+`0x310 = 0xF000_2010` at every wave read: the scan scheduler
+re-publishes the REF field (F = idle) at FRAME rate; adrs is
+write-through, ref is scheduler-owned (s10 law, now quantized:
+ref-decay period = one scan frame ~5.8 ms, so an owner connect needs
+>= frame-rate publication; 1 ms pin cadence keeps adrs/mode written
+but wave-sampled ref = F0). `0x318` walks (sys04-1) = the engine
+walks; consumer `0x318` stays pinned = no tapreq service. Energize
+hypothesis space now reduces to: ref3 surviving a frame boundary
+(frame-rate pin from the Core1 audio tick), and mode3 (mc1r1
+standalone extension).
+
+Publish (console-only, rig-verified): root-dir images + 1-line ini
+rewrite = boot-visible (INI_BUF 0x2000_0120 residue diagnostic;
+mc-101-boot .bss head, SRAM0 peek-allowlisted). Subdirectory
+device-side writes are FORBIDDEN by the FAT law (BOOT.md s9).
