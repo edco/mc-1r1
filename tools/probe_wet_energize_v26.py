@@ -78,9 +78,36 @@ def main() -> int:
         res["feed075"] = late
         print("rail re-feed 0.75:", tuple(f"{v:g}" for v in late))
 
-        print("V26:", "RAIL CONTINUOUS (module = small service cmd)"
-              if tracked else "RAIL ONE-SHOT (module = full service loop)")
-        return 0 if tracked else 2
+        # E: RE-POKE cadence - the minimal service-task hypothesis:
+        # re-issue the tasking connect every ~5 ms (host-rate). If P9
+        # now TRACKS the feed, the sustained law = periodic connect
+        # re-issue (Phase-2c = a Core1 tick task, tiny); if stale,
+        # the full mailbox/EDM protocol is required.
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.25))
+        t0 = time.time()
+        while time.time() - t0 < 10.0:
+            h.poke(M5.DSPM_RUN, M5.CONNECT3)
+            time.sleep(0.005)
+        e = [(p9(h, 0x4014), p9(h, 0x401a))]
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.75))
+        t0 = time.time()
+        while time.time() - t0 < 6.0:
+            h.poke(M5.DSPM_RUN, M5.CONNECT3)
+            time.sleep(0.005)
+        e.append((p9(h, 0x4014), p9(h, 0x401a)))
+        res["repoke"] = e
+        rep = abs(e[0][0] - 0.25) < 1e-6 or abs(e[0][1] - 0.25) < 1e-6 \
+            or abs(e[1][0] - 0.75) < 1e-6 or abs(e[1][1] - 0.75) < 1e-6
+        res["repoke_tracked"] = rep
+        print("V26-REPOKE P9:", [(f"{a:g}", f"{b:g}") for a, b in e],
+              "TRACK" if rep else "STALE")
+
+        verdict = tracked or rep
+        print("V26:", "SERVICE LAW = CONNECT RE-ISSUE (module = Core1 tick task)"
+              if (rep and not tracked) else
+              ("RAIL CONTINUOUS (module = small service cmd)" if tracked else
+               "RAIL ONE-SHOT (module = full service loop)"))
+        return 0 if verdict else 2
     finally:
         with open(os.path.join(OUTDIR, "v26.json"), "w") as f:
             json.dump(res, f, indent=1)
