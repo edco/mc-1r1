@@ -1,29 +1,34 @@
 #!/usr/bin/env python3
-"""seg 1458 WET-OBS Phase-3 V28: Phase-2c lane-5 decomposition.
+"""WET-1458 Phase-3 V28: vendor-graph energize witness (armed boot).
 
-V27 laws (measured): the Phase-2c program is INSTALLED (PRG5[0]
-readback = prologue word0 0x0C03_5FE0 at boot) and passive (V27 B/C)
-is STATIC. V28 decomposes the two remaining links on the production
-Fx lane (chan 5), console-only:
+Session-8b law: on a console-armed vendor boot (gate 0x602C_BFFC =
+0x56523001) the scheduler (seg 3, lane 6) runs, the listed-memcpy
+service places seg 42 (BASE) at word 16 + seg 1458 (WET) at word
+0x5000, the CONNECT adrs survives (ctl5 = 0xF000_0010), lane 5
+executes the BASE program per wave, and `tone 440` streams REAL
+signal on the FX bus (feed cells 0x0300 live in SD31). Open: does
+the WET slot body execute - do the WET out cells (0x200A/B) and the
+bus mirror (0x6020/1) go live and decay?
 
-  A PAYLOAD: feed poke 1.25/0.75, then `dsprun 5` ONE sample with
-     leave_running (restore production run state): 0x2008/0x2009 must
-     show 1.25/0.75 (relay prologue + chan maps good) and 0x6020/
-     0x6021 non-zero (body + epilogue executed). Live rail = the
-     program itself is good; V27's static is a SERVICE gap.
-  B SERVICE STATE: lane-5 scheduler words: ctl 0x310 (connect/status
-     - production law expected mode 0), task mask 0x318, global sys
-     flags (0x4110_0004, SRAM DSP_FLAG_WORD), and the 0x6020/21
-     producers' state; plus DSPM (chan 6) 0x310 for the scan owner.
-  C PASSIVE: re-poke feed and poll 0x2008 for 10 s (fine 1 s cadence).
+Witness legs:
+  A STATE: ctl/mask rails, dsl keeper cell, placement heads
+     (V5/L5 word 16 = 0x3604FF75, word 0x5000 = 0x0A02FF71).
+  B TONE: `tone 440` (real audio through the graph); sample the WET
+     relay cells (0x2008/9), WET out (0x200A/B), bus (0x6020/1),
+     bank-3 tail (0x60A0+i), and sweep the three data-bank windows
+     for ANY nonzero cell (the discovery leg).
+  C DECAY: tone off; WET out + bus sampled 5 s - nonzero-then-decay
+     = reverb tank executing = ENERGIZE CERTIFIED.
 
-Interpretation: A live + C static = installed-not-serviced -> the
-service law for lane 5 (production scan wave) is the single missing
-mechanism; B's words locate it (mode-0 idle walk vs armed).
-Run: `python3 tools/probe_wet_energize_v28.py` (live mc1r1 boot).
+Ends disarmed: gate poked to 0, reboot, plain-boot sanity
+(relay word 0 resident). JSON log: /tmp/opencode/wet1458_p2/v28.json
+
+Usage: python3 tools/probe_wet_energize_v28.py [--tone 440]
+       [--seconds 6] [--runs 1]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -36,76 +41,143 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-FEED = [0x0300, 0x0301]
-RELAY = [0x2008, 0x2009]
-OUT_CELLS = [0x200a, 0x200b]
-BUS = [0x6020, 0x6021]
+
+GATE = 0x602C_BFFC
+MAGIC = 0x5652_3001
+V5 = 0x4196_0000            # vendor PRG view, chan 5
+L5 = 0x4187_8000           # legacy executor PRG window, chan 5
+HEAD42 = 0x3604_FF75        # seg-42 word 16 head (V33-certified)
+HEAD1458 = 0x0A02_FF71      # seg-1458 slot head
+CTL5, CTL6 = 0x4110_9310, 0x4110_2310
+MASK5, MASK6 = 0x4110_9318, 0x4110_2318
+KEEPER = 0x2008_8F08        # dsl result cell (0xA301 acked / A300)
+STAMP = 0x2008_8F00         # Core1 1 ms liveness stamp
+
+# Witness cells (harness cell law: bank<<13 | off, chan 5)
+CELLS = {
+    "feed0": 0x0300, "feed1": 0x0301,          # bank 0: FX bus in
+    "relay0": 0x2008, "relay1": 0x2009,        # bank 1: program in
+    "wet_out0": 0x200A, "wet_out1": 0x200B,    # bank 1: WET out
+    "bus0": 0x6020, "bus1": 0x6021,            # bank 3: production bus
+    "tail0": 0x60A0, "tail1": 0x60A1, "tail2": 0x60A2, "tail3": 0x60A3,
+}
+SCAN_WINDOWS = [("bank0", 0x4190_0000, 0x800),
+                ("bank1", 0x4191_0000, 0x800),
+                ("bank3", 0x4113_E000, 0x2000)]
 
 
-def rd(h: H.Mc101Harness, chan: int, cell: int) -> float:
-    return H.raw_to_float(h.peek(
-        H.cell_arm_addr(chan, cell, raw_view=True), 1)[0])
+def arm(h: H.Mc101Harness) -> None:
+    h.poke(GATE, MAGIC)
+    h.ser.write(b"reboot\r\n")
+    time.sleep(25)
 
 
-def poke_feed(h: H.Mc101Harness, a: float, b: float) -> None:
-    h.poke(H.cell_arm_addr(5, FEED[0], raw_view=True), H.f32_to_u32(a))
-    h.poke(H.cell_arm_addr(5, FEED[1], raw_view=True), H.f32_to_u32(b))
+def reconnect() -> H.Mc101Harness:
+    for _ in range(8):
+        try:
+            return H.Mc101Harness()
+        except Exception:
+            time.sleep(8)
+    raise RuntimeError("no console after reboot")
+
+
+def state(h: H.Mc101Harness) -> dict:
+    s = {
+        "ctl5": h.peek(CTL5, 1)[0], "ctl6": h.peek(CTL6, 1)[0],
+        "mask5": h.peek(MASK5, 1)[0], "mask6": h.peek(MASK6, 1)[0],
+        "keeper": h.peek(KEEPER, 1)[0],
+        "v5_w16": h.peek(V5 + 0x40, 1)[0], "l5_w16": h.peek(L5 + 0x40, 1)[0],
+        "v5_slot": h.peek(V5 + 0x5000 * 4, 1)[0],
+        "l5_slot": h.peek(L5 + 0x5000 * 4, 1)[0],
+    }
+    s["stamp"] = h.peek(STAMP, 1)[0]
+    return s
+
+
+def cell_sample(h: H.Mc101Harness) -> dict:
+    return {k: h.peek(H.cell_arm_addr(5, c, raw_view=True), 1)[0]
+            for k, c in CELLS.items()}
+
+
+def bank_scan(h: H.Mc101Harness) -> dict:
+    """Sweep the ARM-mirrored data banks; report nonzero (addr, val)."""
+    hits = {}
+    for _, base, words in SCAN_WINDOWS:
+        off = 0
+        while off < words:
+            n = min(0x100, words - off)
+            try:
+                vals = h.peek(base + off * 4, n)
+            except RuntimeError:
+                off += n
+                continue
+            for i, v in enumerate(vals):
+                if v:
+                    hits[hex(base + (off + i) * 4)] = v
+            off += n
+    return hits
 
 
 def main() -> int:
-    h = H.Mc101Harness()
-    res: dict = {}
-    try:
-        # A: payload rail via dsprun ONE sample (leave running).
-        poke_feed(h, 1.25, 0.75)
-        r = h.dsprun(5, 1, leave_running=True)
-        time.sleep(0.2)
-        relay = [rd(h, 5, c) for c in RELAY]
-        outc = [rd(h, 5, c) for c in OUT_CELLS]
-        bus = [rd(h, 5, c) for c in BUS]
-        res["dsprun"] = r
-        res["relay"] = relay
-        res["out_cells"] = outc
-        res["bus"] = bus
-        payload = abs(relay[0] - 1.25) < 1e-6 and abs(relay[1] - 0.75) < 1e-6
-        print(f"A dsprun(5,1): relay={relay} out={outc} bus={bus} "
-              f"{'PAYLOAD LIVE' if payload else 'relay STALE'}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tone", type=int, default=440)
+    ap.add_argument("--seconds", type=float, default=6.0)
+    ap.add_argument("--runs", type=int, default=1)
+    args = ap.parse_args()
+    log = {"tone_hz": args.tone, "runs": []}
 
-        # B: scheduler state words (lane 5 + scan owner).
-        state = {}
-        for ch in (5, 6):
-            hw = H.DSP_HW_MAPS[ch]
-            state[f"ctl{ch}_310"] = hex(h.peek(hw.ctl_base + 0x310, 1)[0])
-            state[f"ctl{ch}_318"] = hex(h.peek(hw.ctl_base + 0x318, 1)[0])
-        state["sys_4110_0004"] = hex(h.peek(0x4110_0004, 1)[0])
-        res["state"] = state
-        print("B state:", state)
+    for run in range(args.runs):
+        h = H.Mc101Harness()
+        arm(h)
+        h = reconnect()
+        rec = {"run": run, "ver": h.ver()[:40], "state0": state(h)}
+        h.cmd("tone 440", "OK tone")
+        t0 = time.time()
+        samples, scans = [], []
+        while time.time() - t0 < args.seconds:
+            samples.append({"t": round(time.time() - t0, 2),
+                            **cell_sample(h)})
+            if len(scans) < 4 and int((time.time() - t0) * 2) > len(scans):
+                scans.append({"t": round(time.time() - t0, 2),
+                              "nonzero": bank_scan(h)})
+            time.sleep(0.08)
+        rec["state1"] = state(h)
+        rec["samples"] = samples
+        rec["scans"] = scans
+        h.cmd("tone off", "OK tone")
+        decay = []
+        t0 = time.time()
+        while time.time() - t0 < 5.0:
+            decay.append({"t": round(time.time() - t0, 2), **cell_sample(h)})
+            time.sleep(0.25)
+        rec["decay"] = decay
+        log["runs"].append(rec)
+        print(f"run {run}: state0={rec['state0']}")
+        for s in samples:
+            nz = {k: hex(v) for k, v in s.items() if k != "t" and v}
+            print(f"  t={s['t']}: {nz if nz else 'all zero'}")
+        for sc in scans:
+            print(f"  scan t={sc['t']}: {sc['nonzero']}")
+        for d in decay:
+            nz = {k: hex(v) for k, v in d.items() if k != "t" and v}
+            if nz:
+                print(f"  decay t={d['t']}: {nz}")
 
-        # C: passive poll - does the bus cell follow a fresh feed?
-        poke_feed(h, 0.5, 0.25)
-        seen = []
-        for _ in range(10):
-            time.sleep(1.0)
-            seen.append(rd(h, 5, RELAY[0]))
-        res["passive"] = seen
-        moved = any(abs(v - 0.5) < 1e-6 for v in seen)
-        print("C passive 0x2008:", [f"{v:g}" for v in seen],
-              "SERVICED" if moved else "NOT SERVICED")
+    # restore: disarm + plain boot sanity
+    h.poke(GATE, 0)
+    h.ser.write(b"reboot\r\n")
+    time.sleep(25)
+    h = reconnect()
+    plain = {"ver": h.ver()[:40], "gate": h.peek(GATE, 1)[0],
+             "l5_w0": h.peek(L5, 1)[0]}
+    log["plain_restore"] = plain
+    print("plain restore:", plain)
 
-        verdict = payload and moved
-        print("V28:", "ENERGIZED+SERVICED" if verdict else
-              ("INSTALLED, NOT SERVICED (service law = gap)"
-               if payload else "PAYLOAD DEAD"))
-        return 0 if verdict else 2
-    finally:
-        try:
-            poke_feed(h, 0.0, 0.0)
-            h.dsprun(5, 1, leave_running=True)
-        except Exception as e:  # noqa: BLE001
-            print(f"restore skipped: {e}")
-        with open(os.path.join(OUTDIR, "v28.json"), "w") as f:
-            json.dump(res, f, indent=1)
-        print("restored: feed 0, lane 5 running")
+    path = os.path.join(OUTDIR, "v28.json")
+    with open(path, "w") as f:
+        json.dump(log, f)
+    print("wrote", path)
+    return 0
 
 
 if __name__ == "__main__":

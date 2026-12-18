@@ -139,6 +139,9 @@ pub const WORD_WET_SLOT: usize = 0x5000;
 pub struct WetTasking {
     installed: bool,
     ticks: u32,
+    /// v5.3: number of listed-memcpy spans queued at boot (program
+    /// placements kept resident by the tick keeper).
+    nspans: usize,
 }
 
 impl WetTasking {
@@ -146,6 +149,7 @@ impl WetTasking {
         Self {
             installed: false,
             ticks: 0,
+            nspans: 0,
         }
     }
 
@@ -241,7 +245,7 @@ impl WetTasking {
                 // Settle: let seg 3's boot walk (its own loader pass)
                 // complete before we place programs - v5.2 boot showed
                 // the boot walk overwriting earlier placements.
-                for _ in 0..50_000u32 {
+                for _ in 0..500_000u32 {
                     dsb();
                 }
                 // v5.2 listed-memcpy service, ARM-executed: stage the
@@ -262,6 +266,7 @@ impl WetTasking {
                     legacy + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
                 self.dsplist_copy(n);
                 let acked = self.dsplist_kick(n);
+                self.nspans = n;
                 mmio::reg_write(ARENA_BASE + 0x0F08, if acked { 0xA301 } else { 0xA300 });
             }
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
@@ -302,6 +307,11 @@ impl WetTasking {
                 mmio::reg_write(wet.ctl_base + 0x318, MASK_WET);
                 mmio::reg_write(mst.ctl_base + 0x318, MASK_DSPM);
                 self.write_pair_page();
+                // v5.3 PLACEMENT KEEPER: seg 3's loader pass races our
+                // placements (Session 8b nondeterminism - graph live in
+                // one boot, static in the next). Head-probe each queued
+                // span every tick; full re-copy only on mismatch.
+                self.place_keep();
             }
         }
         self.ticks = self.ticks.wrapping_add(1);
@@ -435,6 +445,28 @@ impl WetTasking {
             }
         }
         dsb();
+    }
+
+    /// Head-probe each queued span (first word) and re-copy the full
+    /// span only when the resident first word differs from the stage
+    /// (seg 3's loader pass rewriting program heads). Bounded, no
+    /// allocation, safe to call every tick.
+    unsafe fn place_keep(&self) {
+        for i in 0..self.nspans {
+            let dst = mmio::reg_read(DSL_TABLE + i * 0x10) as usize;
+            let src = (mmio::reg_read(DSL_TABLE + i * 0x10 + 4) & 0x7FFF_FFFF) as usize;
+            if dst == 0 || src == 0 {
+                continue;
+            }
+            if mmio::reg_read(dst) == mmio::reg_read(src) {
+                continue;
+            }
+            let n = (mmio::reg_read(DSL_TABLE + i * 0x10 + 0x0C) & 0xFFF) as usize;
+            for w in 0..n {
+                mmio::reg_write(dst + w * 4, mmio::reg_read(src + w * 4));
+            }
+            dsb();
+        }
     }
 
     /// Pair flag page: bank-0 mirror law (`dt0_raw + cell*4`).
