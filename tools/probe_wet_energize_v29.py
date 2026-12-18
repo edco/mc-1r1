@@ -63,9 +63,9 @@ CELLS = {
 # the console readline = every chunk skipped + resync); IOMD (bank3)
 # window reads return PRG transaction residue (slot-head words) -
 # single-word peeks of specific cells are the reliable shape.
-BANKS = [("bank0", 0x4190_0000, 0x900, 16),
-         ("bank1", 0x4191_0000, 0x800, 16),
-         ("bank3", 0x4113_E000, 0x400, 16)]
+BANKS = [("bank0", 0x4190_0000, 0x240, 16),
+         ("bank1", 0x4191_0000, 0x100, 16),
+         ("tank", 0x4191_0DE0, 0x40, 16)]
 
 
 def arm(h: H.Mc101Harness) -> None:
@@ -140,12 +140,17 @@ def main() -> int:
     skipped = []
     cam_at = []
     scan_at = [2.0]
+    BAND0 = [0x4190_017C + 4 * i for i in range(16)]
     while time.time() - t0 < args.seconds:
         t = round(time.time() - t0, 2)
         s = cells(h)
         for k, v in s.items():
             if v:
                 series.setdefault(k, []).append((t, v))
+        for a in BAND0:
+            v = h.peek(a, 1)[0]
+            if v:
+                series.setdefault(f"band0@{hex(a)}", []).append((t, v))
         if len(cam_at) < len(scan_at) and t >= scan_at[len(cam_at)]:
             cam_at.append(t)
             hits, skipped, h = cam(h)
@@ -160,19 +165,27 @@ def main() -> int:
     print("tone off:", h.cmd("tone off", "OK tone"))
 
     tail_series = {}
+    # DECAY WITNESS (v5.3 law: production-bus IOMD mirror is read-dead
+    # on mc1r1 = PRG residue; the FX lane DATA banks are the witness):
+    # sample the dt0 pair/audio band (cells 0x5C-0x90) at 2 Hz for
+    # tail seconds after tone-off + CAM snapshots at 2/12/22 s.
+    BAND0 = [0x4190_017C + 4 * i for i in range(16)]
     t0 = time.time()
-    hits, skipped, h = cam(h)
-    t = round(time.time() - t0, 2)
-    for name, addr, v in hits:
-        tail_series.setdefault(f"{name}@{hex(addr)}", []).append((t, v))
-    print(f"  tail cam t={t}: {len(hits)} hits")
+    tail_cams = [2.0, 12.0, 22.0]
+    done_cams = []
     while time.time() - t0 < args.tail:
         t = round(time.time() - t0, 2)
-        s = cells(h)
-        for k, v in s.items():
+        if len(done_cams) < len(tail_cams) and t >= tail_cams[len(done_cams)]:
+            done_cams.append(t)
+            hits, skipped, h = cam(h)
+            print(f"  tail cam t={t}: {len(hits)} hits")
+            for name, addr, v in hits:
+                tail_series.setdefault(f"{name}@{hex(addr)}", []).append((t, v))
+        for a in BAND0:
+            v = h.peek(a, 1)[0]
             if v:
-                tail_series.setdefault(k, []).append((t, v))
-        time.sleep(0.2)
+                tail_series.setdefault(f"band0@{hex(a)}", []).append((t, v))
+        time.sleep(0.45)
     log["tail_sweeps"] = sweep
 
     def ser(s: dict) -> dict:
