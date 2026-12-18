@@ -125,3 +125,31 @@ BIT-EXACT).** Readback laws:
   1 ms cadence. Next step = Core1 scan-servicing module (slot-table
   publisher, planned Phase-2c firmware work; primitives:
   core1/src/idm_edm.rs, page-map law FUN_6103293E spec s9).
+
+**V20 (ChainA slot-content publication): NULL, gates green.** 19
+entries {adrs 0x4020+0x700i, value 0x0700} (s8.2a vendor law) written
+into master PRG RAM (words 0x2010+0x380i, pages 4-6, identity-mapped
+by init_dsp_chan_maps) via the slot-offset loader `dspload 6 @4020`
+(16129 words, st=0 readback-verified). Walk bit-identical to V19, P9
+static. Law: the scan walk does NOT consume page-4 PRG slot entries
+written by ARM -> chainA adrs is not a plain PRG slot table read by
+the walk; vendor chainA lives in the Core1-OS registry arena (SDRAM
+0x610A_xxxx), consumed by OS tasking, not by the scheduler walk.
+
+**V21 (V20 + vendor lane bring-up s9.5): NULL, gates green.**
+dspbringup 6/4/5 (FUN_6103293E lane-config region +0x00..0x40, the
+config mc1r1 boot skips) added before boot-arm replay: walk pattern
+loosened (318_4/318_6 diverge at several waves vs V19/V20 lockstep)
+and ONE transient non-F ref observed (wave 19: 310_6=0x2000_2010) =
+bringup perturbs scheduler state, no liveness. Cleanup re-issues
+boot arms after clearing chainA.
+
+CONCLUSION: every probe-addressable leg is now published AND probed
+- connect/arms (V10-V16), pins at 1 ms (V18), pair flags (V17), boot
+mode set (V19), slot content (V20), lane config (V21). The liveness
+leg is vendor Core1-OS tasking (registry-driven mailboxing): the
+remaining implementation is a Core1 Rust task that owns the registry
+(OBJTBL/SLOTREC/chain analogues) and drives the mailbox protocol
+(s9.2: cmd reg 0x4110_0044 bit31 busy, class<<28 payload; s9.3 EDM
+aperture 0x4110_0040 index + 0x4115_8000 data ports). That is the
+Phase-2c servicing module, firmware scope, publish path proven.
