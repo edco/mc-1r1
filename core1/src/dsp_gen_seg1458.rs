@@ -8,8 +8,9 @@
 
 #![allow(dead_code)]
 
-/// Merged production FX program (1282 halfwords = 641 words).
-pub const SEG1458_FX_MICROCODE: [u16; 1282] = [
+/// Merged production FX program (1294 halfwords = 647 words).
+pub const SEG1458_FX_MICROCODE: [u16; 1294] = [
+    0x0C03, 0x5FE0, 0x01FC, 0x0C03, 0xDFE0, 0x0300, 0x0C03, 0x6FE0, 0x01FC, 0x0C03, 0xEFE0, 0x0301, 
     0x0C03, 0x5FE0, 0x0300, 0x0C03, 0xDFE0, 0x2008, 0x0C03, 0x6FE0, 0x0301, 0x0C03, 0xEFE0, 0x2009, 
     0xE40B, 0x2FE0, 0x3FE2, 0x0FE4, 0x1FE6, 0x4FE8, 0xC2D2, 0x2008, 0x2009, 0x0353, 0x0355, 0x5F07, 
     0x74C2, 0x6402, 0x0FE0, 0x3FE2, 0x0361, 0x0363, 0x2E09, 0x1472, 0x2436, 0x0FE0, 0x0355, 0x3000, 
@@ -120,10 +121,10 @@ pub const SEG1458_FX_MICROCODE: [u16; 1282] = [
 ];
 
 /// CRC32-IEEE over the little-endian halfword stream (manifest entry law).
-pub const SEG1458_FX_CRC32: u32 = 0xD2895523;
+pub const SEG1458_FX_CRC32: u32 = 0x5E912BDF;
 
 /// Halfword count (manifest `word_len`).
-pub const SEG1458_FX_LEN: usize = 1282;
+pub const SEG1458_FX_LEN: usize = 1294;
 
 /// Vendor FX-lane BASE program (stock seg 42, chan 5): the production
 /// layout places it at adrs 32 = u32 word 16 (the 0x310 adrs-field

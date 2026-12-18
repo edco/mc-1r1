@@ -349,6 +349,16 @@ impl WetTasking {
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
+        // v7.2 FEED GATE: the relay's feed-inject stage copies dt0
+        // cell 0x01FC into the FX feed cells 0x0300/1 every wave.
+        // Plain boots keep 0 (feed = mix-owned zero, today's
+        // behaviour); vendor boots inject DC 1.0 = signal-dependent
+        // energize witness on 0x2008/9 (inputs) and 0x200A/B (the
+        // WET program's DC response, dt1-readable).
+        unsafe {
+            mmio::reg_write(hw.dt0_raw + 0x01FC * 4,
+                            if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
+        }
         self.installed = true;
     }
 
