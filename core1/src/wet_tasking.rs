@@ -88,8 +88,17 @@ pub const TICK_SET_LEGS: bool = false;
 pub const OBJ_STAMP: u32 = 0x4D43_3152;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
+/// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
+/// space - the vendor layout (base program at word 16) OVERLAPS a
+/// 641-word relay at word 0 (16 < 641), which is why the V33 vendor
+/// stack publish and the v3/v3.1 installs went inert: seg 42 at
+/// word 16 punched through the relay body. The live layout keeps
+/// the spaces disjoint: relay at word 0 (the boot-armed dispatch
+/// law, V27-green on v1), seg 42 at legacy word 7168 (past the
+/// relay, inside the 0x6000-word stride), WET slot at word 0x5000
+/// (past the stride: lands in the vendor view, V33-certified).
 pub const WORD_RELAY: usize = 0;
-pub const WORD_FX_BASE: usize = 16;
+pub const WORD_FX_BASE: usize = 7168;
 pub const WORD_WET_SLOT: usize = 0x5000;
 
 /// Owner-side tasking state (no allocation; boot + 1 ms tick only).
