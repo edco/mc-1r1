@@ -90,15 +90,16 @@ def main() -> int:
               ("BOTH LANES EXECUTE" if t4 and t5 else
                "BOTH STATIC - dsprun-k845 path is register-mode "
                "special; Core1 registry module remains the only leg"))
-        return 0 if t4 else 2
+        rc = 0 if t4 else 2
+        with open(os.path.join(OUTDIR, "v35.json"), "w") as f:
+            json.dump(res, f, indent=1)
+        return rc
     finally:
         print("reboot to restore all lane state (V34 restore law)")
         try:
             h.cmd("reboot", timeout=5.0)
         except Exception as e:  # noqa: BLE001
             print(f"reboot skipped: {e}")
-        with open(os.path.join(OUTDIR, "v35.json"), "w") as f:
-            json.dump(res, f, indent=1)
 
 
 if __name__ == "__main__":
