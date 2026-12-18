@@ -50,10 +50,10 @@ def acc_program() -> list[int]:
     return words + [0x0C03, 0x8FE0, 0x6020, 0x0C03, 0xEFE0, 0x6021]
 
 
-def read_cell(h: H.Mc101Harness) -> int:
+def read_cell(h: H.Mc101Harness, chan: int) -> int:
     """Witness = ARM mirror of the bank-3 mirror cell (m5 law: bank-2
     P9 cells have no direct mirror; programs copy taps to 0x60Ax)."""
-    return h.peek(H.cell_arm_addr(5, MIRROR, raw_view=True), 1)[0]
+    return h.peek(H.cell_arm_addr(chan, MIRROR, raw_view=True), 1)[0]
 
 
 def main() -> int:
@@ -65,19 +65,20 @@ def main() -> int:
         (5, 0x318, 0x2000_3FFF), (4, 0x310, 0x3000_0000),
         (5, 0x310, 0x3000_0000)]
     try:
-        # Phase A: positive control (proven dsprun execution).
+        # Phase A: positive control on lane 6 = m5 standalone mechanics
+        # (dspload + dsprun + IOMD mirror read: the proven trio).
         acc = acc_program()
         print("acc program:", len(acc), "words")
-        H.zero_dt_cells_on_dsp(h, 5, [0x0300], [CELL], [MIRROR])
-        lp = h.dspload(5, acc, zero_dt=False)
-        print("load acc lane5:", lp)
-        c0 = read_cell(h)
-        h.dsprun(5, 1)
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
+        lp = h.dspload(6, acc, zero_dt=False)
+        print("load acc lane6:", lp)
+        c0 = read_cell(h, 6)
+        h.dsprun(6, 1)
         time.sleep(0.2)
-        c1 = read_cell(h)
-        h.dsprun(5, 1)
+        c1 = read_cell(h, 6)
+        h.dsprun(6, 1)
         time.sleep(0.2)
-        c2 = read_cell(h)
+        c2 = read_cell(h, 6)
         res["control"] = {"c0": c0, "c1": c1, "c2": c2,
                           "live": c1 != c0 and c2 != c1}
         print(f"CONTROL: cell {CELL:04X} {c0:#x} -> {c1:#x} -> {c2:#x}  "
@@ -94,7 +95,7 @@ def main() -> int:
         b = []
         for i in range(6):
             time.sleep(3.0)
-            b.append(read_cell(h))
+            b.append(read_cell(h, 5))
         res["passive"] = b
         moved = any(v != b[0] for v in b[1:])
         print("PASSIVE reads:", [hex(v) for v in b],
@@ -117,7 +118,7 @@ def main() -> int:
         c = []
         for i in range(6):
             time.sleep(3.0)
-            c.append(read_cell(h))
+            c.append(read_cell(h, 5))
         moved_c = any(v != c[0] for v in c[1:])
         res["full"] = c
         res["full_moved"] = moved_c
