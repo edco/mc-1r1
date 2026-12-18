@@ -65,6 +65,25 @@ def main() -> int:
         (5, 0x318, 0x2000_3FFF), (4, 0x310, 0x3000_0000),
         (5, 0x310, 0x3000_0000)]
     try:
+        # Phase A0 (debug): p9_state program verbatim through the SAME
+        # trio (its build IS the proven shape) to certify the harness.
+        lines = ["ld r0, [0300]", f"st r0, [{MIRROR:04x}]"]
+        words = G.build("\n".join(lines))
+        body = H.wrap_for_standalone(words, [0x0300], strip_slot_gate=True)
+        pad = max(0, H.DEFUSE_TARGET_CYCLES - H.count_image_cycles(body))
+        img = body + [0x0001] * pad
+        H.zero_dt_cells_on_dsp(h, 6, [0x0300], None, [MIRROR])
+        h.dspload(6, img, zero_dt=False)
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(1.5))
+        h.dsprun(6, 64, leave_running=True)
+        time.sleep(0.5)
+        a0 = read_cell(h, 6)
+        res["a0"] = {"feed": 1.5, "mirror": a0,
+                     "expect": H.f32_to_u32(1.5),
+                     "ok": a0 == H.f32_to_u32(1.5)}
+        print(f"A0 p9-shape control: mirror={a0:#x} expect "
+              f"{H.f32_to_u32(1.5):#x} -> {'OK' if res['a0']['ok'] else 'FAIL'}")
+
         # Phase A: positive control on lane 6 = m5 standalone mechanics
         # (dspload + dsprun + IOMD mirror read: the proven trio).
         acc = acc_program()
