@@ -151,6 +151,21 @@ impl WetTasking {
             mmio::reg_write(hw.ctl_run, 0x2000_0000); // halt lane
             dsb();
             crate::audio_poc::init_dsp_chan_maps(WET_CHAN);
+            // NOP-fill law (dspload bring-up, production): the v1 rig
+            // window was NOP-filled (0x0001_0001) at boot by the
+            // DspLoad word_off-0 path; v3 windows read 0x0 behind the
+            // program (v3.2 cert w641=0), and the per-wave walk dies
+            // on zero words = static witness. Fill the executor stride
+            // window AND the vendor view before placement.
+            let legacy = crate::dsp_runtime::DSP_PRG_BASE
+                + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
+            for w in 0..(crate::dsp_runtime::DSP_PRG_STRIDE / 4) {
+                mmio::reg_write(legacy + w * 4, 0x0001_0001);
+            }
+            for w in 0..4096 {
+                mmio::reg_write(hw.prg_base + w * 4, 0x0001_0001);
+            }
+            dsb();
             self.write_prg_chunked(&gen::SEG1458_FX_MICROCODE, WORD_RELAY);
             self.write_prg_chunked(&gen::SEG42_MICROCODE, WORD_FX_BASE);
             self.write_prg_chunked(&gen::SEG1458_SLOT_MICROCODE, WORD_WET_SLOT);
