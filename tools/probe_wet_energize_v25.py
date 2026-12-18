@@ -93,10 +93,31 @@ def main() -> int:
         res["climbing"] = climbing
         print("V25-CLIMB P9[4013]:", [f"{v:g}" for v in climb],
               "CLIMBING" if climbing else "constant (one-shot)")
-        print("V25:", "ENERGIZED+CONTINUOUS" if (ctl_live and climbing) else
+
+        # D: FEED-TRACK - change the feed (0.25) with NO reload and NO
+        # re-arm: if P9 0x4014/0x401A follow the new value, passive
+        # service is LIVE and continuous (the WET parameter law runs
+        # per-frame); if P9 keeps 0.5, the earlier stores were one-shot.
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.25))
+        track = []
+        for _ in range(6):
+            time.sleep(2.0)
+            track.append((
+                H.raw_to_float(h.peek(
+                    H.cell_arm_addr(6, MIRRORS[0x4014], raw_view=True), 1)[0]),
+                H.raw_to_float(h.peek(
+                    H.cell_arm_addr(6, MIRRORS[0x401A], raw_view=True), 1)[0])))
+        res["feed_track"] = track
+        tracked = any(abs(a - 0.25) < 1e-6 or abs(b - 0.25) < 1e-6
+                      for a, b in track)
+        res["feed_tracked"] = tracked
+        print("V25-TRACK P9[4014,401A]:", [(f"{a:g}", f"{b:g}") for a, b in track],
+              "FOLLOW FEED" if tracked else "stale (one-shot confirmed)")
+        continuous = climbing or res.get("feed_tracked", False)
+        print("V25:", "ENERGIZED+CONTINUOUS" if (ctl_live and continuous) else
               ("ENERGIZED (one-shot)" if (ctl_live and moved) else
                ("control dead - inconclusive" if not ctl_live else "null")))
-        return 0 if (ctl_live and climbing) else 2
+        return 0 if (ctl_live and continuous) else 2
     finally:
         with open(os.path.join(OUTDIR, "v25.json"), "w") as f:
             json.dump(res, f, indent=1)
