@@ -41,11 +41,14 @@ use crate::dsp_runtime::DspDriver;
 pub const WET_CHAN: u8 = 5;
 pub const DSPM_CHAN: u8 = 6;
 
-/// Connect word for the WET lane: ref3, mode0, adrs 32 halfwords =
-/// word 16 = the seg-42 BASE program (V34 ARM16 law; mode0-adrs0 =
-/// proven NOT to execute). The base program walks the slot grid
-/// (WET body resident at word 0x5000).
-pub const CONNECT_WET: u32 = 0x3000_0010;
+/// Connect word for the WET lane: ref3, mode0, adrs = the WET slot
+/// dispatch adrs 0xA220 (= body word 0x5110; slot-14 grid law,
+/// Session 8b: dispatch adrs = seg adrs 0xA000 + 0x220). V34 adrs
+/// law: the adrs field survives and the program executes per wave
+/// (mode0-adrs0 = proven inert). v5.3 test: dispatch WET directly
+/// (BASE adrs 0x10 kept the graph alive - dt1 floats - but WET out
+/// stayed zero = the scheduler never SET lane 5 to the slot adrs).
+pub const CONNECT_WET: u32 = 0x3000_A220;
 /// Lane-6 task rail: mode2, adrs 324 (PROVEN burst rail, m5 law).
 pub const RAIL_DSPM: u32 = 0x3200_0144;
 /// Global DSP sys flag (boot value, owner-owned via the 0x004 pin).

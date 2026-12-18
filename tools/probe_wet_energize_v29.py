@@ -58,8 +58,13 @@ CELLS = {
 }
 # CAM bands, chunked at 16 words (multi-word IOMD peeks can stall the
 # console: TimeoutError - the sweep skips the chunk and resyncs).
-BANKS = [("bank0", 0x4190_0000, 0x900, 64),
-         ("bank1", 0x4191_0000, 0x800, 64),
+# PEEK LAWS (measured v5.3): console peek max 64 words; dt-bank
+# window peeks are safe ONLY at 16-word chunks (64-word peeks stall
+# the console readline = every chunk skipped + resync); IOMD (bank3)
+# window reads return PRG transaction residue (slot-head words) -
+# single-word peeks of specific cells are the reliable shape.
+BANKS = [("bank0", 0x4190_0000, 0x900, 16),
+         ("bank1", 0x4191_0000, 0x800, 16),
          ("bank3", 0x4113_E000, 0x400, 16)]
 
 
@@ -134,19 +139,20 @@ def main() -> int:
     sweep = 0
     skipped = []
     cam_at = []
+    scan_at = [2.0]
     while time.time() - t0 < args.seconds:
         t = round(time.time() - t0, 2)
         s = cells(h)
         for k, v in s.items():
             if v:
                 series.setdefault(k, []).append((t, v))
-        if t - (cam_at[-1] if cam_at else -20.0) >= 20.0:
+        if len(cam_at) < len(scan_at) and t >= scan_at[len(cam_at)]:
             cam_at.append(t)
             hits, skipped, h = cam(h)
             sweep += 1
             print(f"  cam t={t}: {len(hits)} hits, {len(skipped)} skipped"
                   f" {skipped[:4]}")
-            for name, addr, v in hits[:12]:
+            for name, addr, v in hits:
                 series.setdefault(f"{name}@{hex(addr)}", []).append((t, v))
         time.sleep(0.4)
     log["tone_sweeps"] = sweep
@@ -155,6 +161,11 @@ def main() -> int:
 
     tail_series = {}
     t0 = time.time()
+    hits, skipped, h = cam(h)
+    t = round(time.time() - t0, 2)
+    for name, addr, v in hits:
+        tail_series.setdefault(f"{name}@{hex(addr)}", []).append((t, v))
+    print(f"  tail cam t={t}: {len(hits)} hits")
     while time.time() - t0 < args.tail:
         t = round(time.time() - t0, 2)
         s = cells(h)
