@@ -121,7 +121,7 @@ def bank_scan(h: H.Mc101Harness) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tone", type=int, default=440)
-    ap.add_argument("--seconds", type=float, default=6.0)
+    ap.add_argument("--seconds", type=float, default=100.0)
     ap.add_argument("--runs", type=int, default=1)
     args = ap.parse_args()
     log = {"tone_hz": args.tone, "runs": []}
@@ -134,13 +134,18 @@ def main() -> int:
         h.cmd("tone 440", "OK tone")
         t0 = time.time()
         samples, scans = [], []
+        # scheduler settle law (v5.3): the graph can come alive
+        # MINUTES into the same boot - sample the full timeline:
+        # 2 Hz cell samples, bank sweeps at 10/30/60/90 s.
+        next_scan = 0
+        scan_at = [10.0, 30.0, 60.0, 90.0]
         while time.time() - t0 < args.seconds:
-            samples.append({"t": round(time.time() - t0, 2),
-                            **cell_sample(h)})
-            if len(scans) < 4 and int((time.time() - t0) * 2) > len(scans):
-                scans.append({"t": round(time.time() - t0, 2),
-                              "nonzero": bank_scan(h)})
-            time.sleep(0.08)
+            t = time.time() - t0
+            samples.append({"t": round(t, 2), **cell_sample(h)})
+            if next_scan < len(scan_at) and t >= scan_at[next_scan]:
+                next_scan += 1
+                scans.append({"t": round(t, 2), "nonzero": bank_scan(h)})
+            time.sleep(0.45)
         rec["state1"] = state(h)
         rec["samples"] = samples
         rec["scans"] = scans
@@ -153,11 +158,14 @@ def main() -> int:
         rec["decay"] = decay
         log["runs"].append(rec)
         print(f"run {run}: state0={rec['state0']}")
-        for s in samples:
-            nz = {k: hex(v) for k, v in s.items() if k != "t" and v}
-            print(f"  t={s['t']}: {nz if nz else 'all zero'}")
+        nzlines = [s for s in samples
+                   if any(v for k, v in s.items() if k != "t")]
+        print(f"  tone samples: {len(nzlines)} nonzero of {len(samples)}")
+        for s in nzlines[:16]:
+            print(f"  t={s['t']}: "
+                  f"{ {k: hex(v) for k, v in s.items() if k != 't' and v} }")
         for sc in scans:
-            print(f"  scan t={sc['t']}: {sc['nonzero']}")
+            print(f"  scan t={sc['t']}: {len(sc['nonzero'])} hits")
         for d in decay:
             nz = {k: hex(v) for k, v in d.items() if k != "t" and v}
             if nz:

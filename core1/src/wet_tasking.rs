@@ -186,17 +186,17 @@ impl WetTasking {
     /// vendor-replay boot (ARENA_CMD marker). Plain mc1r1 boots keep
     /// the scan-body lane 6 untouched.
     ///
-    /// v5.3 RAIL LAW (measured bistability): the per-wave `0x3200_
-    /// 0144` burst is a ONE-SHOT EXECUTION RESTART (m5: starts the
-    /// lane at adrs 324 per write) - right for the short boot scan
-    /// body, fatal for seg 3 (19,524 hw free-run master): every wave
-    /// resets the scheduler walk = boot-to-boot live/static
-    /// bistability. On the vendor boot the lane-6 rail pin is DROPPED
-    /// (seg 3 free-runs from `ctl_run`; only the lane-5 connect and
-    /// the lane-6 sys-flag pins ride).
+    /// v5.3 RAIL LAW (measured): the per-wave `0x3200_0144` burst IS
+    /// how seg 3 runs (scan-type: one execution burst from adrs 324
+    /// per wave, m5). Dropping the rail pin (v5.3 test) left the
+    /// lane-6 rail UNCONSUMED (ctl6 = 0xF000_0000) = seg 3 inert -
+    /// restored. The live/static boundary is NOT per-boot bistable:
+    /// the graph came alive minutes into the SAME boot (feed
+    /// streaming after ~40 s) = scheduler settle on the minute
+    /// scale; witnesses must sample the full boot timeline.
     pub fn pins_live(&self) -> [(u8, u16, u32); 3] {
         if self.installed && unsafe { Self::vendor_boot_armed() } {
-            self.pins().map(|p| if p.0 == DSPM_CHAN && p.1 == 0x310 { (0, 0xFFFF, 0) } else { p })
+            self.pins()
         } else {
             [(0, 0xFFFF, 0); 3]
         }
