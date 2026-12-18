@@ -104,3 +104,24 @@ post-k845 BIT-EXACT, pins OFF clean. **Null.** New laws from readback:
 - Net: mc1r1 scan engine walks; WET consumer service never engages.
   Next lever: publish ref3 at FRAME rate from Core1 (audio-tick
   cadence, racing the hardware overwrite) and/or mode3 standalone path.
+
+**V19 (boot-arm replay, spec s13): NULL, gates green (post-k845
+BIT-EXACT).** Readback laws:
+- Boot arms (0:2,1:0,2:2,3:0,6:2 ref3/adrs0) UNLOCKED the consumer
+  walk: 318_5 now WALKS (0x08..0x81); V18 (tasking-only arms) left
+  318_5 pinned. Consumer scan service requires the full boot arm set.
+- 310_6 = 0xF000_2010 stable: tasking adrs 0x2010 HOLDS (adrs law
+  confirmed again); only ref decays (F = idle status, scheduler-
+  published per s13). mc1r1 has NO per-frame 0x310 writer
+  (set_chan_run fires at manifest load only, core1/dsp_manifest.rs).
+- 318 inter-lane pattern: 318_4=318_6, 318_5=318_3=318_0,
+  318_2=318_4+5 = one global walk clock with fixed lane phases.
+- P9 static / carries=[] / dt2={} across all 24 waves x3 rounds:
+  the walk scans, slot-table CONTENT is the missing leg. chainA
+  {0x4020+0x700i, 0x0700} entries (vendor registry) are never
+  populated on mc1r1 (no registry; probe loads program DRAM, not the
+  scan slot table). REGISTER-LEVEL ARMING IS EXHAUSTED: V10-V19
+  cover connect values, arms, flags, pairs, boot-mode sets, pins at
+  1 ms cadence. Next step = Core1 scan-servicing module (slot-table
+  publisher, planned Phase-2c firmware work; primitives:
+  core1/src/idm_edm.rs, page-map law FUN_6103293E spec s9).
