@@ -39,7 +39,7 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-PRG5 = 0x4180_0000 + 5 * 0x1_8000
+PRG5 = 0x4196_0000  # authoritative vendor window (alias law, Session 5)
 WORD0 = 0x0C03_5FE0          # prologue word0: ld r5,[0300] (packed hi<<16|lo)
 FEED = [0x0300, 0x0301]
 RELAY_IN = [0x2008, 0x2009]

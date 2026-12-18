@@ -126,9 +126,9 @@ impl WetTasking {
             mmio::reg_write(hw.ctl_run, 0x2000_0000); // halt lane
             dsb();
             crate::audio_poc::init_dsp_chan_maps(WET_CHAN);
-            self.write_prg_chunked(dsp, WORD_RELAY, &gen::SEG1458_FX_MICROCODE);
-            self.write_prg_chunked(dsp, WORD_FX_BASE, &gen::SEG42_MICROCODE);
-            self.write_prg_chunked(dsp, WORD_WET_SLOT, &gen::SEG1458_SLOT_MICROCODE);
+            self.write_prg_chunked(&gen::SEG1458_FX_MICROCODE, WORD_RELAY);
+            self.write_prg_chunked(&gen::SEG42_MICROCODE, WORD_FX_BASE);
+            self.write_prg_chunked(&gen::SEG1458_SLOT_MICROCODE, WORD_WET_SLOT);
             self.write_pair_page();
             self.write_arena();
             dsb();
@@ -163,18 +163,22 @@ impl WetTasking {
         }
     }
 
-    /// Write `mc` as u32 PRG words starting at u32 word `base`.
-    unsafe fn write_prg_chunked(&self, dsp: &DspDriver, base: usize, mc: &[u16]) {
-        let mut off = 0usize;
+    /// Write `mc` as u32 PRG words starting at u32 word `base`, via
+    /// the AUTHORITATIVE vendor window `DSP_HW_MAPS[chan].prg_base`
+    /// (Session-5 alias law: the legacy 0x4180+chan*0x18000 window
+    /// write-aliases only at some offsets and self-reads DT cells;
+    /// V33 certified 0x4196 publishes).
+    unsafe fn write_prg_chunked(&self, mc: &[u16], base: usize) {
+        let Some(hw) = dsp_hw_map(WET_CHAN) else {
+            return;
+        };
         let total = mc.len() / 2;
+        let mut off = 0usize;
         while off < total {
-            let mut words = [0u32; 64];
-            let n = 64.min(total - off);
-            for (i, w) in words.iter_mut().enumerate().take(n) {
-                *w = ((mc[(off + i) * 2] as u32) << 16) | (mc[(off + i) * 2 + 1] as u32);
-            }
-            dsp.load_microcode_at(WET_CHAN, base + off, &words[..n]);
-            off += n;
+            let w = mc[(off + 0) * 2] as u32;
+            let v = mc[(off + 0) * 2 + 1] as u32;
+            mmio::reg_write(hw.prg_base + (base + off) * 4, (w << 16) | v);
+            off += 1;
         }
     }
 
