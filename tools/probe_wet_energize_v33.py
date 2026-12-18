@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""seg 1458 WET-OBS Phase-3 V33: vendor chainA slot table (real data).
+"""seg 1458 WET-OBS Phase-3 V33: vendor executor stack, WORD law.
 
-V32 law: vendor executor stack (seg 42 @word 16, seg 1458 @slot
-0xA000) on lane 5 is INERT under mode0 adrs-0x10 arm: the executor
-needs its slot table. The vendor table = SLOTREC chainA records
-(capture: 19 slots, ptr=VMA in sdram1.bin 0x610A28DC+0x101*i,
-0x100 u32 words each, chainB 0x610A2974, chainC 0x610A27AC common)
-and the DSP-side landing law = chainA {0x4020+0x700i} halfwords in
-PRG (V20). V20 published SYNTHETIC values; V33 publishes the REAL
-vendor chainA words (u32 LE -> [hi hw, lo hw] pair law).
+V32 null law: it loaded seg42 at word_off 32 while arming adrs 0x10,
+i.e. the walk started at an EMPTY word. programs.json `adrs` is the
+PRG HALFWORD address: seg 42 adrs 32 -> word 16; seg 1458 adrs
+0xA000 -> word 0x5000. chainA law confirmed as descriptors (SLOTREC
+chainA table: ptr=0x4020+0x700i, cnt=0x700 = DSP-slot grid, V20);
+slot CONTENT = effect segment published at its adrs - for the WET
+lane that is seg42 (lane base, word 16) + seg1458 (word 0x5000).
 
-Sequence (self-restoring): seg42@32 + seg1458@0xA000 + chainA slots
-(dspload word_off=0x4020+0x700*i per slot) + chainC at a probed adrs
-(0x6000 region is mirror bank3 - chainC published at 0x4C20+0x700i
-probe-free: skipped, chainA first) + arm pin (5,0x310,0x3000_0010) +
-feed loop + mirror diff + dsprun kick + mirror diff.
-Movement = WET-lane service live. Restore: chainA zeroed, pin off,
-lane parked. Run: `python3 tools/probe_wet_energize_v33.py`.
+V33 (self-restoring): seg42 @word 16 + seg1458 @word 0x5000 on lane
+5; arm pin (5, 0x310, 0x3000_0010) (ref3 mode0 adrs word 16) via
+scan-pin; witness: (A) PRG word-16 readback = seg42 first word
+(install certify); (B) feed-poke loop + bank-3 mirror diff scan
+(0x60A0..15); (C) dsprun kick + diff; (D) FX-return cells 0x6020/21.
+Movement = WET-lane executor live -> firmware. Static = the walk
+also needs chainA context (next leg).
+Run: `python3 tools/probe_wet_energize_v33.py` (live mc1r1 boot).
 """
 from __future__ import annotations
 
@@ -32,36 +32,8 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-ARM16 = 0x3000_0010
-CHA_VMA = 0x610A28DC
-CHA_STRIDE_VMA = 0x101          # u32 words
-CHA_SLOT_WORDS = 0x100
-CHA_N = 19
-CHA_BASE_HW = 0x4020            # DSP landing law (V20)
-CHA_STRIDE_HW = 0x700
-SDRAM1 = H.SDRAM1_BIN if hasattr(H, "SDRAM1_BIN") else \
-    os.path.join(os.path.dirname(H.__file__), "..",
-                 "dsp-model", "sdram1.bin")
-
-
-def chaina_words() -> list[list[int]]:
-    """Real vendor chainA slot contents (u32 words per slot)."""
-    with open(SDRAM1, "rb") as f:
-        f.seek(CHA_VMA - 0x6100_0000 + 0x20)
-        slots = []
-        for i in range(CHA_N):
-            f.seek(CHA_VMA + CHA_STRIDE_VMA * i - 0x6100_0000 + 0x20)
-            blob = f.read(CHA_SLOT_WORDS * 4)
-            slots.append(list(int.from_bytes(blob[j:j + 4], "little")
-                              for j in range(0, len(blob), 4)))
-        return slots
-
-
-def to_hw(words: list[int]) -> list[int]:
-    out = []
-    for w in words:
-        out += [(w >> 16) & 0xFFFF, w & 0xFFFF]
-    return out
+ARM16 = 0x3000_0010            # ref3 | mode0 | adrs 0x010 (word 16)
+PRG5 = 0x4180_0000 + 5 * 0x1_8000
 
 
 def mirror_scan(h: H.Mc101Harness) -> dict[int, int]:
@@ -79,21 +51,18 @@ def main() -> int:
     res: dict = {}
     seg42, ch42 = H.load_program("stock:42")
     seg58, ch58 = H.load_program("stock:1458")
-    slots = chaina_words()
-    nz = [i for i, s in enumerate(slots) if any(s)]
-    print(f"chainA slots with content: {nz[:12]} "
-          f"(slot0 nonzero words: {sum(1 for w in slots[0] if w)})")
-    res["chaina_nonzero_slots"] = nz
+    print(f"stock seg42: {len(seg42)} words (chan {ch42}); "
+          f"seg1458: {len(seg58)} words (chan {ch58})")
+    assert ch42 == 5 and ch58 == 5
     try:
-        print("load seg42 @hw32:", h.dspload(5, seg42, zero_dt=False,
-                                             word_off=32))
-        print("load seg1458 @hw0xA000:",
-              h.dspload(5, seg58, zero_dt=False, word_off=0xA000))
-        for i in nz:
-            lc = h.dspload(5, to_hw(slots[i]), zero_dt=False,
-                           word_off=CHA_BASE_HW + CHA_STRIDE_HW * i)
-            print(f"chainA slot {i} @hw{CHA_BASE_HW + CHA_STRIDE_HW*i:04X}: "
-                  f"{lc['resp']}")
+        print("load seg42 @word16:", h.dspload(5, seg42, zero_dt=False,
+                                               word_off=16))
+        print("load seg1458 @word0x5000:",
+              h.dspload(5, seg58, zero_dt=False, word_off=0x5000))
+        w16 = h.peek(PRG5 + 16 * 4, 2)
+        print(f"A PRG5 word16 = {w16[0]:08X} {w16[1]:08X} "
+              f"(expect {seg42[0]:04X}{seg42[1]:04X})")
+        res["install_ok"] = w16[0] == ((seg42[0] << 16) | seg42[1])
         s1 = mirror_scan(h)
         print("pin:", h.dspscanpin(5, 0x310, ARM16, on=True))
         t0 = time.time()
@@ -119,19 +88,15 @@ def main() -> int:
         res["kick_diff"] = d3[:20]
         res["bus"] = bus
         moved = n_passive > 0 or len(d3) > 0
-        print("V33:", "EXECUTOR LIVE" if moved
-              else "inert - table format/context decode required")
+        print("V33:", "EXECUTOR LIVE (cell traffic)" if moved
+              else "inert - chainA context / task kick required")
         return 0 if moved else 2
     finally:
         try:
             h.dspscanpin(5, 0x310, ARM16, on=False)
             h.poke(H.cell_arm_addr(5, 0x0300, True), 0)
             h.poke(H.cell_arm_addr(5, 0x0301, True), 0)
-            for i in nz:
-                h.dspload(5, [0] * (CHA_SLOT_WORDS * 2), zero_dt=False,
-                          word_off=CHA_BASE_HW + CHA_STRIDE_HW * i)
-            h.dspload(5, [0x0A02, 0xFF70], zero_dt=False)
-            print("restored: pins off, chainA cleared, lane parked")
+            print("restored: pin off, feed 0 (PRG keeps vendor stack)")
         except Exception as e:  # noqa: BLE001
             print(f"restore skipped: {e}")
         with open(os.path.join(OUTDIR, "v33.json"), "w") as f:
