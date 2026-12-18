@@ -350,3 +350,36 @@ Publish (console-only, rig-verified): root-dir images + 1-line ini
 rewrite = boot-visible (INI_BUF 0x2000_0120 residue diagnostic;
 mc-101-boot .bss head, SRAM0 peek-allowlisted). Subdirectory
 device-side writes are FORBIDDEN by the FAT law (BOOT.md s9).
+
+## 13. Stock firmware connect-word semantics, Ghidra-decoded (2026-12-18)
+
+Q: does stock publish ref=3 at frame cadence? A: NO.
+
+- `SetExeMode` (idm1 0x0112D9BC) body = assert gates then ONE
+  full-word store: `ref<<28 | mode<<24 | adrs` -> `[ctl_table[chan]]`
+  (= lane ctl_base + 0x310), `bx lr`. No loop, no timer, no frame
+  task writes 0x310. (Gate asserts decoded: ref>8 -> 0x5CC,
+  mode>3 -> 0x5CD, (chan4|5 & mode2) -> 0x5CE, adrs&0x1FFFE==0 ->
+  0x5CF, ref>=9 -> 0x5D0; assert handler = 0x01131768, 269 xrefs.)
+- The ONLY vendor writers of 0x310: (1) boot arm `CORE1_DSPEnable`
+  (FUN_61001EE8): sysflag `thunk_FUN_0112C2F6(0x45C5)` [SRAM
+  0x2008_5BA0 |= then MMIO 0x4110_0004, dual-write] then
+  SetExeMode(0,2,0,3),(1,0,0,3),(2,2,0,3),(3,0),(6,2,0,3) —
+  MASTER arm = 0x3000_0000 (adrs 0!); lanes BOOTED = 0,1,2,3 + 6
+  (not 4/5); consumers 4/5 armed at runtime via mailbox vtbl
+  (computed-call thunk 0x6107D4C0); (2) mailbox-dispatched task
+  commands (runtime effect tasking).
+- `GetExeMode` (0x0112DA36) = reads [ctl] and `ubfx r0,r0,#0x18,#2`
+  = bits 24-25 are a STATUS readback: the scheduler writes engine
+  state INTO the connect word (mc1r1 0x310 = 0x2010..0x2710 walk =
+  that status). => the F0-ref re-publish observed on mc1r1 (vendor
+  code absent) is the HARDWARE scheduler publishing status into
+  0x310. ref is a status field, not an owner field: nobody "publishes
+  ref=3"; the ARM write lands, and ongoing scheduler status-publish
+  rewrites ref (F = idle walk state).
+- Consequence: stock's mechanism = ONE-SHOT ARM into a register the
+  engine mutates as its state word, under boot-armed conditions
+  (boot-page tapreq pair tables, slot table, bring-up). mc1r1
+  equivalents needed: master arm 0x3000_0000 (not 0x3200_2010),
+  sysflag |= 0x45C5 dual-write, pair table on the MASTER boot page
+  (V17 wrote consumers only), then mode0 consumer arms.
