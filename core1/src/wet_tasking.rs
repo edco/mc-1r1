@@ -102,6 +102,9 @@ pub const DSL_EVENT_TAG: u32 = 0x0112_C27D;
 /// Staging workspace for program bodies (free SDRAM).
 pub const STAGE42: usize = 0x6130_0000;
 pub const STAGE1458: usize = 0x6130_8000;
+/// v7 straddle: eDSL body staging for the slot-15 placement
+/// (window word 0x5490 = adrs 0xA920; eDSL executes from word 0).
+pub const STAGE_EDSL: usize = 0x6131_0000;
 /// v3.1 BISECT gate (Session 6): the live-lane SET legs - connect/
 /// rail/sys-flag pins + mask writes + pair page - are OFF while the
 /// PRG-view fix (dual-window write) is witnessed against the green
@@ -128,6 +131,12 @@ pub const VENDOR_BOOT_MAGIC: u32 = 0x5652_3001;
 /// eDSL WET (`SEG1458_FX_MICROCODE`, entry word 0) and the connect
 /// adrs = 0xA000 (word 0x5000) per the per-build entry law.
 pub const VENDOR_BOOT_EDSL: u32 = 0x5652_3002;
+/// v7 STRADDLE: vendor body in slot 14 (connect 0xA220) AND the
+/// eDSL body in slot 15 (window word 0x5490 = adrs 0xA920, pair
+/// flag cell 0x7E armed by the pair page) - both bodies in ONE
+/// graph, so per-boot timing noise is common-mode and cancels in
+/// the vendor-vs-eDSL footprint comparison.
+pub const VENDOR_BOOT_STRADDLE: u32 = 0x5652_3003;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
 /// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
@@ -311,6 +320,18 @@ impl WetTasking {
                 n = self.dsplist_queue(legacy + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
                 n = self.dsplist_queue(hw.prg_base + 0x5000 * 4, STAGE1458, slot_words, n);
                 n = self.dsplist_queue(legacy + 0x5000 * 4, STAGE1458, slot_words, n);
+                // v7 STRADDLE: the eDSL body joins slot 15 (window
+                // word 0x5490, disjoint below-slot 14 top; 641 words
+                // < 0x380 window) - vendor slot 14 + eDSL slot 15
+                // execute in ONE graph (pair flag cell 0x7E is armed
+                // by the pair page); per-boot timing noise becomes
+                // common-mode between the two bodies.
+                if unsafe { mmio::reg_read(ARENA_CMD) } == VENDOR_BOOT_STRADDLE {
+                    Self::stage_prg(STAGE_EDSL, &gen::SEG1458_FX_MICROCODE);
+                    let n5 = gen::SEG1458_FX_MICROCODE.len() / 2;
+                    n = self.dsplist_queue(hw.prg_base + 0x5490 * 4, STAGE_EDSL, n5, n);
+                    n = self.dsplist_queue(legacy + 0x5490 * 4, STAGE_EDSL, n5, n);
+                }
                 self.dsplist_copy(n);
                 let acked = self.dsplist_kick(n);
                 self.nspans = n;
@@ -336,7 +357,7 @@ impl WetTasking {
     /// both vendor (MAGIC) and eDSL-swap (MAGIC+1) boots.
     pub unsafe fn vendor_boot_armed() -> bool {
         let v = mmio::reg_read(ARENA_CMD);
-        v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL
+        v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL || v == VENDOR_BOOT_STRADDLE
     }
 
     /// True on the v6 Phase-1b eDSL-swap boot (slot body = our eDSL

@@ -41,6 +41,9 @@ os.makedirs(OUTDIR, exist_ok=True)
 GATE = 0x602C_BFFC
 MAGIC_VENDOR = 0x5652_3001
 MAGIC_EDSL = 0x5652_3002
+MAGIC_STRADDLE = 0x5652_3003
+MAGIC = {"vendor": MAGIC_VENDOR, "edsl": MAGIC_EDSL,
+         "straddle": MAGIC_STRADDLE}
 V5 = 0x4196_0000
 L5 = 0x4187_8000
 CTL5, CTL6 = 0x4110_9310, 0x4110_2310
@@ -117,8 +120,7 @@ def main() -> int:
     ap.add_argument("--tail", type=float, default=40.0)
     ap.add_argument("--runs", default="vendor,edsl")
     args = ap.parse_args()
-    runs = [(r, MAGIC_VENDOR if r == "vendor" else MAGIC_EDSL)
-            for r in args.runs.split(",")]
+    runs = [(r, MAGIC[r]) for r in args.runs.split(",")]
     log = {"protocol": {"seconds": args.seconds, "tail": args.tail},
            "boots": []}
 
@@ -132,9 +134,11 @@ def main() -> int:
                "ctl5": h.peek(CTL5, 1)[0], "ctl6": h.peek(CTL6, 1)[0],
                "keeper": h.peek(KEEPER, 1)[0],
                "v5_slot": h.peek(V5 + 0x5000 * 4, 1)[0],
+               "v5_s15": h.peek(V5 + 0x5490 * 4, 1)[0],
                "l5_w16": h.peek(L5 + 0x40, 1)[0]}
         print(f"== BOOT {name}: ctl5={hex(rec['ctl5'])} "
-              f"ctl6={hex(rec['ctl6'])} slot-head={hex(rec['v5_slot'])}")
+              f"ctl6={hex(rec['ctl6'])} slot-head={hex(rec['v5_slot'])} "
+              f"s15-head={hex(rec['v5_s15'])}")
         tone = h.cmd("tone 440", "OK tone")
         rec["tone"] = tone
         tone_rows = {}
