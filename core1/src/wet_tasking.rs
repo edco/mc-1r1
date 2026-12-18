@@ -78,6 +78,11 @@ pub const WET_SLOT_ADRS: u32 = 0xA000;
 /// Pair flag page: bank-0 cells {0x60 + 2i}, value 0x0002 (s8.4).
 pub const PAIR_PAGE_CELL: u32 = 0x0060;
 pub const PAIR_VALUE: u32 = 0x0002;
+/// v3.1 BISECT gate (Session 6): the live-lane SET legs - connect/
+/// rail/sys-flag pins + mask writes + pair page - are OFF while the
+/// PRG-view fix (dual-window write) is witnessed against the green
+/// v1 law. Flip to true to re-arm the full SET, one leg per run.
+pub const TICK_SET_LEGS: bool = false;
 /// Engine-object stamp ("MC1R"): replaces the vendor vtable pointer
 /// (0x612BF964) with a mc1r1-identifying marker at the same slot.
 pub const OBJ_STAMP: u32 = 0x4D43_3152;
@@ -103,12 +108,23 @@ impl WetTasking {
 
     /// Scan-pin entries to register at boot (published every wave by
     /// the owner-publish loop; gates in `main::scanpin_gate`).
+    ///
+    /// v3.1 BISECT (Session 6): legs gated by `TICK_SET_LEGS`. The
+    /// v3 rail pin (per-wave `0x3200_0144`) bursts INTO the lane-6
+    /// boot scheduler code page every wave - prime suspect for
+    /// killing the boot-armed frame dispatch that made the v1
+    /// witness (V27-B) go green. Disabled entries carry reg_off
+    /// 0xFFFF, rejected by `scanpin_gate`, so they never register.
     pub const fn pins(&self) -> [(u8, u16, u32); 3] {
-        [
-            (WET_CHAN, 0x310, CONNECT_WET),
-            (DSPM_CHAN, 0x310, RAIL_DSPM),
-            (DSPM_CHAN, 0x004, SYS_FLAG),
-        ]
+        if TICK_SET_LEGS {
+            [
+                (WET_CHAN, 0x310, CONNECT_WET),
+                (DSPM_CHAN, 0x310, RAIL_DSPM),
+                (DSPM_CHAN, 0x004, SYS_FLAG),
+            ]
+        } else {
+            [(0, 0xFFFF, 0); 3]
+        }
     }
 
     /// Boot install: production PRG layout on the WET lane + pair
@@ -129,7 +145,9 @@ impl WetTasking {
             self.write_prg_chunked(&gen::SEG1458_FX_MICROCODE, WORD_RELAY);
             self.write_prg_chunked(&gen::SEG42_MICROCODE, WORD_FX_BASE);
             self.write_prg_chunked(&gen::SEG1458_SLOT_MICROCODE, WORD_WET_SLOT);
-            self.write_pair_page();
+            if TICK_SET_LEGS {
+                self.write_pair_page();
+            }
             self.write_arena();
             dsb();
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane
@@ -146,40 +164,57 @@ impl WetTasking {
     /// Per-frame owner re-issue of the tasking SET (rides the 1 ms
     /// tick; the connect/rail/sys-flag legs ride the scan-pin
     /// publish loop registered from `pins()`).
+    ///
+    /// v3.1 BISECT: masks + pair page gated OFF (Session-6 live
+    /// verify: both words are scan-OWNED - reclaimed to 0x49 / cells
+    /// rewritten - so the writes are inert at best, and lane-5 DT0
+    /// cell traffic is a live-lane variable the green v1 witness
+    /// never had). The stamp (inert SRAM) stays on: liveness witness.
     pub fn tick_1ms(&mut self) {
         if !self.installed {
             return;
         }
-        let (Some(wet), Some(mst)) = (dsp_hw_map(WET_CHAN), dsp_hw_map(DSPM_CHAN)) else {
-            return;
-        };
+        if TICK_SET_LEGS {
+            let (Some(wet), Some(mst)) = (dsp_hw_map(WET_CHAN), dsp_hw_map(DSPM_CHAN)) else {
+                return;
+            };
+            unsafe {
+                mmio::reg_write(wet.ctl_base + 0x318, MASK_WET);
+                mmio::reg_write(mst.ctl_base + 0x318, MASK_DSPM);
+                self.write_pair_page();
+            }
+        }
+        self.ticks = self.ticks.wrapping_add(1);
         unsafe {
-            mmio::reg_write(wet.ctl_base + 0x318, MASK_WET);
-            mmio::reg_write(mst.ctl_base + 0x318, MASK_DSPM);
-            self.write_pair_page();
-            self.ticks = self.ticks.wrapping_add(1);
             mmio::reg_write(ARENA_STAMP, self.ticks);
-            dsb();
         }
     }
 
-    /// Write `mc` as u32 PRG words starting at u32 word `base`, via
-    /// the AUTHORITATIVE vendor window `DSP_HW_MAPS[chan].prg_base`
-    /// (Session-5 alias law: the legacy 0x4180+chan*0x18000 window
-    /// write-aliases only at some offsets and self-reads DT cells;
-    /// V33 certified 0x4196 publishes).
+    /// Write `mc` as u32 PRG words starting at u32 word `base` into
+    /// BOTH windows (v3.1 law): the legacy executor window
+    /// `0x4180_0000 + chan*0x18000` - where the green v1 witness
+    /// program lived and the boot-armed scan scheduler dispatches
+    /// from (V27-B on v1) - AND the vendor view
+    /// `DSP_HW_MAPS[chan].prg_base` (0x4196: v3-boot self-reads of
+    /// writes there certify, but the executor does NOT read it: the
+    /// v3-boot 3x-certified install left the lane static, i.e. the
+    /// program was invisible to the dispatch side).
     unsafe fn write_prg_chunked(&self, mc: &[u16], base: usize) {
         let Some(hw) = dsp_hw_map(WET_CHAN) else {
             return;
         };
+        let legacy = crate::dsp_runtime::DSP_PRG_BASE
+            + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
         let total = mc.len() / 2;
         let mut off = 0usize;
         while off < total {
             let w = mc[(off + 0) * 2] as u32;
             let v = mc[(off + 0) * 2 + 1] as u32;
+            mmio::reg_write(legacy + (base + off) * 4, (w << 16) | v);
             mmio::reg_write(hw.prg_base + (base + off) * 4, (w << 16) | v);
             off += 1;
         }
+        dsb();
     }
 
     /// Pair flag page: bank-0 mirror law (`dt0_raw + cell*4`).
