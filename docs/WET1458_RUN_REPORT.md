@@ -153,3 +153,13 @@ remaining implementation is a Core1 Rust task that owns the registry
 (s9.2: cmd reg 0x4110_0044 bit31 busy, class<<28 payload; s9.3 EDM
 aperture 0x4110_0040 index + 0x4115_8000 data ports). That is the
 Phase-2c servicing module, firmware scope, publish path proven.
+
+**V22 (certified seg1458 body in consumer lane 5, mode0 boot arm,
+continuous run): NULL, gates green** (k845 post BIT-EXACT; one
+aborted early run self-restored clean). P9 delta empty, carries [],
+dt2 {} x3. Consumer-model falsification completes the V-series:
+V10-V22 cover every register-addressable leg (connects, arms, mode
+sets, flags, pairs, pins@1ms, chainA content, lane config, live
+effect body). Liveness requires the vendor Core1 OS DT-servicing
+task (spec s14 law set; primitives = kernel_ctl.rs mailbox +
+dram_io windows). Phase-2c = Rust service-loop module.

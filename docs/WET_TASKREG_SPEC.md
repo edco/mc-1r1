@@ -383,3 +383,45 @@ Q: does stock publish ref=3 at frame cadence? A: NO.
   equivalents needed: master arm 0x3000_0000 (not 0x3200_2010),
   sysflag |= 0x45C5 dual-write, pair table on the MASTER boot page
   (V17 wrote consumers only), then mode0 consumer arms.
+
+## 14. Vendor tasking-time law set, Ghidra-decoded (2026-12-18)
+
+Full effect-graph boot sequence (SDRAM `FUN_6101CACC`, the effect-app
+init, on Core1): registry ctor `FUN_61025D94` (OBJTBL 19x{engineObj,
+0x2009DA00, SLOTREC+0x48i, 0, self} + tkernel_ObjStart x12+2) -> per
+slot `vtbl+0x64` AddEffect (task numbers `DAT_610A689C[i]`) ->
+`vtbl+0x58` ChangeDspMemoryAdrs(0,0x400,0,0) -> SetParam streams
+`vtbl+0xc0/0xc4` -> FUN_6102a53a/FUN_61031396 (graph start).
+
+Engine vtable `sdram1 @0x612BF964` (61 slots) key entries:
++0x58=0x0112F420, +0x64=0x0112F554, +0xc0=0x01131997 (thunk ->
+EDM family FUN_0112EDE6/0112EFA2/0112F0D8), +0xbc read.
+
+Driver primitives (exact):
+- `CBmcDspDrv::SetDramIOProgPage` (0x0112CCEE): gates chan<=5,
+  offs 1K-aligned <0x3000; page table entry
+  `DAT_01138234[chan][(dst>>10)*4] = src | 0x8000_0000`
+  (= the ctl+0x100 page-map words; mc1r1 boot identity-maps k->k).
+- `CBmcDspDrv::CopyDramIOProgPage` (0x0112CC10): DMA window
+  `DAT_01138218[chan]`: `[0]=dstPage|0x10000`, `[4]=srcPage|0x10000`,
+  `[8]=busy` (spin !=0), loop per 1K block = the program-stream path
+  (mc1r1 `dspload` replicates).
+- `TriggerDramIOProgPage` (0x0112CD62): `ctl+0x140 = 2<<28 (2K) |
+  8<<28 (8K)` (mc1r1 boot writes 2<<28 = 0x2000_0000, matches).
+- `KernDataXfer_tail` (0x01121F2C): lane word shadow `obj+0x30 =
+  prio<<28 | SUM(prio_i << task_i)` -> MMIO lane+0x318: task bits
+  carry PRIORITY-NIBBLE values, not a plain mask.
+- Mailbox `FUN_0112D664`: spin cmd bit31, write
+  `0xC000_0000 | class<<28 | payload` (+ index port lane A/B),
+  completion clears to 0xC000_0000 (mc1r1 kernel_ctl.rs mirrors).
+
+V22 field result `[measured]`: certified seg1458 body (k1458_fx,
+1251 words) in consumer lane 5, mode0 boot arm + continuous run +
+full V21 config + chainA: P9 delta EMPTY, carries [], dt2 {} x3,
+walk unchanged. MODE0-FRAME-EXECUTED-CONSUMER IS FALSIFIED at
+register level: no register-visible arm makes the scheduler execute
+lane programs and service DTs. Remaining vendor leg = the Core1
+CBmcDspMgr object graph + tkernel task loop (DT servicing is an OS
+service, not an engine register). Phase-2c scope = implement that
+service loop (drivers above are the primitives; mc1r1 kernel_ctl.rs
+has the mailbox law).
