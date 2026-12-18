@@ -447,3 +447,11 @@ for .rodata embed; targeted per-seg install is the path.
 
 **State:** rig plain-boot healthy (gate=0, relay@0, stamp TICKING,
 mask5 idle 0x4a); k845 BIT-EXACT green on plain boot; lint 156 PASS.
+
+**v5 seed clue (offline):** the garbage word 0x3D06004E seg3 loaded
+into lane-5 w16 occurs (LE) in RPG69_C1A_up.bin at file offsets
+0xBF80..0xC04E = the Core1-code region (ITCM1-vicinity), while
+0x0090F9C2 is absent = seg3's loader is reading a mixed bus-visible
+region (not SDRAM-only). First armed-boot action: snapshot-diff the
+bus regions (ITCM1/SDRAM 0x6100_xxxx) around boot to pin the loader
+source addresses.
