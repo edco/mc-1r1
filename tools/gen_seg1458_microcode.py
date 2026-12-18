@@ -104,6 +104,17 @@ def main() -> int:
     slotrec = words32("slot_full.bin")
     objt = words32("objt_full.bin")
 
+    # v5.2: vendor program bodies staged to SDRAM workspace 0x6130_0000
+    # for DSP_listed_memcpy service (FUN_0112c0e0 law: {dst,src,...,
+    # chunk|0x4000000} entries -> mailbox 0x4003_1120..30 kick).
+    def to_words(hw: list[int]) -> list[int]:
+        if len(hw) % 2:
+            hw = hw + [1]
+        return [(hw[2 * i] << 16) | hw[2 * i + 1] for i in range(len(hw) // 2)]
+
+    prog42 = to_words(seg42)
+    prog1458 = to_words(seg1458)
+
     # v5: vendor SDRAM workspace slices (mc-101-re sdram1.bin,
     # file_off = 0x20 + VMA - 0x6100_0000). The OBJTBL engine vtable
     # lives at 0x612BF964; on v4-boot it was residue, and seg3's
@@ -227,6 +238,17 @@ pub const KSHDW_WORDS: [(usize, u32); {len(KSHDW)}] = [
 
 pub const VENDOR_SLICES: [(usize, &[u32]); {len(slices)}] = [
 {chr(10).join(f"    (0x{vma:08X}, &VSLICE_{i})," for i, (vma, ws) in enumerate(slices))}
+];
+
+/// v5.2 vendor program bodies as u32 words (staged to SDRAM for
+/// DSP_listed_memcpy service): seg 42 ({len(prog42)} words),
+/// seg 1458 ({len(prog1458)} words).
+pub const PROG42_WORDS: [u32; {len(prog42)}] = [
+{fmt(prog42)}
+];
+
+pub const PROG1458_WORDS: [u32; {len(prog1458)}] = [
+{fmt(prog1458)}
 ];
 """
     with open(OUT_RS, "w") as f:

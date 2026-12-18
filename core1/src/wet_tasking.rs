@@ -78,6 +78,26 @@ pub const WET_SLOT_ADRS: u32 = 0xA000;
 /// Pair flag page: bank-0 cells {0x60 + 2i}, value 0x0002 (s8.4).
 pub const PAIR_PAGE_CELL: u32 = 0x0060;
 pub const PAIR_VALUE: u32 = 0x0002;
+
+// ---- DspList service (v5.2, decoded from vendor 0x0112C0E0
+// `DSP_listed_memcpy` / 0x0112C20A kick / 0x0112C4F4 flush /
+// 0x0112D46C ack; cells match the sram.rs law set + the live
+// ground-truth capture: ctl=0x8001, event=0x0112C27D) ----
+/// Entry table base (w0=dst, w1=src, w2=data, w3=len|flags; stride
+/// 0x10, 32 entries max, chunks <= 0xFFF words).
+pub const DSL_TABLE: usize = 0x200A_78A4;
+pub const DSL_DATA: usize = 0x200A_78B4;
+pub const DSL_EVENT: usize = 0x2008_5B84;
+pub const DSL_COUNT: usize = 0x2008_5B8C;
+pub const DSL_CTL: usize = 0x2008_5B90;
+pub const DSL_STATE: usize = 0x2008_5B94;
+pub const DSL_ACK: usize = 0x2008_5B9C;
+pub const DSL_MB: usize = 0x4003_1120;
+pub const DSL_CTL_VALUE: u32 = 0x8001;
+pub const DSL_EVENT_TAG: u32 = 0x0112_C27D;
+/// Staging workspace for program bodies (free SDRAM).
+pub const STAGE42: usize = 0x6130_0000;
+pub const STAGE1458: usize = 0x6130_8000;
 /// v3.1 BISECT gate (Session 6): the live-lane SET legs - connect/
 /// rail/sys-flag pins + mask writes + pair page - are OFF while the
 /// PRG-view fix (dual-window write) is witnessed against the green
@@ -207,6 +227,20 @@ impl WetTasking {
                 for (vma, words) in gen::VENDOR_SLICES {
                     self.replay(words, vma);
                 }
+                // v5.2: DSP_listed_memcpy service - stage the vendor
+                // bodies and queue the lane-5 program placements
+                // (adrs law: seg42 adrs 32 = byte 0x40 in the vendor
+                // PRG view; seg1458 adrs 0xA000 = byte 0x14000).
+                // Result cell (peek-visible): 0xA301 acked, 0xA300 timeout.
+                self.replay(&gen::PROG42_WORDS, STAGE42);
+                self.replay(&gen::PROG1458_WORDS, STAGE1458);
+                let mut n = 0usize;
+                n = self.dsplist_queue(
+                    hw.prg_base + 0x40, STAGE42, gen::PROG42_WORDS.len(), n);
+                n = self.dsplist_queue(
+                    hw.prg_base + 0x5000 * 4, STAGE1458, gen::PROG1458_WORDS.len(), n);
+                let acked = self.dsplist_kick(n);
+                mmio::reg_write(ARENA_BASE + 0x0F08, if acked { 0xA301 } else { 0xA300 });
             }
             if TICK_SET_LEGS && Self::vendor_boot_armed() {
                 self.write_pair_page();
@@ -312,6 +346,64 @@ impl WetTasking {
             mmio::reg_write(adrs + i * 4, *w);
         }
         dsb();
+    }
+
+    /// Queue a `DSP_listed_memcpy` span (vendor FUN_0112c0e0 law:
+    /// chunks of <=0xFFF words, entries {dst, src, data, len|0x4000000},
+    /// data = DSL_DATA + idx*4, count cell = entries used). Returns
+    /// the new entry count.
+    unsafe fn dsplist_queue(&self, mut dst: usize, mut src: usize, nwords: usize, count: usize) -> usize {
+        let mut idx = count;
+        let mut left = nwords;
+        while left > 0 {
+            let chunk = 0xFFF.min(left);
+            mmio::reg_write(DSL_TABLE + idx * 0x10, dst as u32);
+            mmio::reg_write(DSL_TABLE + idx * 0x10 + 4, src as u32);
+            mmio::reg_write(DSL_TABLE + idx * 0x10 + 8, (DSL_DATA + idx * 4) as u32);
+            mmio::reg_write(
+                DSL_TABLE + idx * 0x10 + 0x0C,
+                (mmio::reg_read(DSL_TABLE + idx * 0x10 + 0x0C) & 0x7FFF_F000)
+                    | (chunk as u32 & 0xFFF)
+                    | 0x0400_0000,
+            );
+            dst += chunk * 4;
+            src += chunk * 4;
+            left -= chunk;
+            idx += 1;
+        }
+        mmio::reg_write(DSL_COUNT, idx as u32);
+        idx
+    }
+
+    /// Kick + service + ack (vendor FUN_0112c20a/0x0112c4f4 law:
+    /// last entry src |= 0x8000_0000, head entry words + ctl to the
+    /// mailbox, state 1->2, spin ack bit2 (bounded - never hangs the
+    /// boot), clear, state 0). Returns true on ack.
+    unsafe fn dsplist_kick(&self, count: usize) -> bool {
+        if count == 0 {
+            return false;
+        }
+        mmio::reg_write(DSL_CTL, DSL_CTL_VALUE);
+        mmio::reg_write(DSL_EVENT, DSL_EVENT_TAG);
+        let last = (count - 1) * 0x10;
+        mmio::reg_write(DSL_TABLE + last, 0);
+        mmio::reg_write(DSL_TABLE + last + 4, mmio::reg_read(DSL_TABLE + last + 4) | 0x8000_0000);
+        for (i, off) in [0usize, 4, 8, 0x0C].iter().enumerate() {
+            mmio::reg_write(DSL_MB + i * 4, mmio::reg_read(DSL_TABLE + *off));
+        }
+        mmio::reg_write(DSL_MB + 0x10, DSL_CTL_VALUE);
+        mmio::reg_write(DSL_STATE, 2);
+        dsb();
+        for _ in 0..200_000 {
+            if mmio::reg_read(DSL_ACK) & 4 != 0 {
+                break;
+            }
+        }
+        let acked = mmio::reg_read(DSL_ACK) & 4 != 0;
+        mmio::reg_write(DSL_ACK, mmio::reg_read(DSL_ACK) & !4);
+        mmio::reg_write(DSL_STATE, 0);
+        dsb();
+        acked
     }
 
     /// Pair flag page: bank-0 mirror law (`dt0_raw + cell*4`).
