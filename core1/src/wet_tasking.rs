@@ -201,6 +201,12 @@ impl WetTasking {
                 for (a, v) in gen::KSHDW_WORDS {
                     mmio::reg_write(a, v);
                 }
+                // v5: vendor workspace slices (engine vtable
+                // neighborhood) so the registry pointer chain
+                // resolves to vendor objects, not residue.
+                for (vma, words) in gen::VENDOR_SLICES {
+                    self.replay(words, vma);
+                }
             }
             if TICK_SET_LEGS && Self::vendor_boot_armed() {
                 self.write_pair_page();

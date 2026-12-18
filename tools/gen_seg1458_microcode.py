@@ -103,6 +103,25 @@ def main() -> int:
     cluster = words32("cluster.bin")
     slotrec = words32("slot_full.bin")
     objt = words32("objt_full.bin")
+
+    # v5: vendor SDRAM workspace slices (mc-101-re sdram1.bin,
+    # file_off = 0x20 + VMA - 0x6100_0000). The OBJTBL engine vtable
+    # lives at 0x612BF964; on v4-boot it was residue, and seg3's
+    # pointer chain ran off into Core1 code (lane-5 PRG filled with
+    # mc1r1 code bytes). Install the real vendor objects.
+    sd1 = os.path.join(ROOT, "..", "mc-101-re", "vendor", "mc101_sys_v182",
+                       "extracts", "RPG69_C1A", "sdram1.bin")
+    with open(sd1, "rb") as f:
+        sd1b = f.read()
+
+    def slice32(vma: int, nwords: int) -> list[int]:
+        off = 0x20 + (vma - 0x6100_0000)
+        return list(struct.unpack("<%dI" % nwords, sd1b[off:off + 4 * nwords]))
+
+    SLICES = [
+        (0x612B_F000, 4096),  # engine vtable 0x612BF964 neighborhood
+    ]
+    slices = [(vma, slice32(vma, n)) for vma, n in SLICES]
     KSHDW = [
         (0x2008_5B80, 0x2009_DA00), (0x2008_5B84, 0x0112_C27D),
         (0x2008_5B8C, 0x0000_0001), (0x2008_5B90, 0x0000_8001),
@@ -200,6 +219,14 @@ pub const OBJT_WORDS: [u32; {len(objt)}] = [
 /// engine pointers / sys-flag mirror / DspList state cells.
 pub const KSHDW_WORDS: [(usize, u32); {len(KSHDW)}] = [
 {chr(10).join(f"    (0x{a:08X}, 0x{v:08X})," for a, v in KSHDW)}
+];
+
+/// v5 vendor SDRAM workspace slices (verbatim from mc-101-re
+/// sdram1.bin): vma/words pairs replayed before seg 3 runs.
+{chr(10).join(f"pub const VSLICE_{i}: [u32; {len(ws)}] = [\n{fmt(ws)}\n];" for i, (vma, ws) in enumerate(slices))}
+
+pub const VENDOR_SLICES: [(usize, &[u32]); {len(slices)}] = [
+{chr(10).join(f"    (0x{vma:08X}, &VSLICE_{i})," for i, (vma, ws) in enumerate(slices))}
 ];
 """
     with open(OUT_RS, "w") as f:
