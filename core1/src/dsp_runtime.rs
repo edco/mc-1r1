@@ -58,6 +58,19 @@ impl DspDriver {
         dsb();
     }
 
+    /// Like `load_microcode`, writing from u32 program word offset `word_off`
+    /// (manifest `word_offset / 2` convention).
+    pub unsafe fn load_microcode_at(&self, chan: u8, word_off: usize, words: &[u32]) {
+        if chan >= NUM_DSP_CHANS {
+            return;
+        }
+        let base = DSP_PRG_BASE + (chan as usize) * DSP_PRG_STRIDE;
+        for (i, &w) in words.iter().enumerate() {
+            mmio::reg_write(base + (word_off + i) * 4, w);
+        }
+        dsb();
+    }
+
     /// Start or stop a DSP channel (`0x4110_4310 + chan * 0x1000`).
     pub unsafe fn set_chan_run(&self, chan: u8, run: bool) {
         if chan >= NUM_DSP_CHANS {
