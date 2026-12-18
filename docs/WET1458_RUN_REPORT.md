@@ -637,3 +637,75 @@ fingerprint is boot-CONDITIONAL. Single-boot decay quantification
 is unreliable; the band must be sampled across boots (v30 A/B
 protocol already logs populations + trajectories per boot = the
 distribution surface). Rig restored plain; k845 green.
+
+## Session 11: v7 fix-first program (wipe / consumption-lock / feed gate)
+
+**Fix-first premise (user-directed):** boot statistics certify a
+broken boot; the vendor rig is deterministic at boot, so the
+distribution is OUR defect and the fix precedes certification.
+
+**v7 wipe (falsified, law banked):** zeroing dt0/dt1 banks at boot
+did NOT collapse the boot-to-boot population distribution, and it
+STARVES the graph (banks carry graph-loaded coefficients/state:
+live cells 66->32 vendor, 79->20 eDSL). Not reboot residue.
+
+**v7.1 CONSUMPTION-LOCK law:** scanpin frame-rate pins +
+unconditional tick publishes race DSP wave consumption (independent
+clocks). Pins now land once at boot_install; the tick re-arms ONLY
+on a consumption edge (readback != pin). Measured: within-side
+boot-population diffs 68->60 / 73->60 - improved, NOT collapsed.
+Residual nondeterminism = free-running ARM loop timing (sub-wave
+phase at placement); absolute determinism needs an ARM<->DSP shared
+frame lock (deep leg).
+
+**Determinism measurement law:** CAM populations are PHASE
+SENSITIVE - single-instant CAM is a phase sample of moving signals;
+compare only AGGREGATED populations (v30 protocol, 100 s windows).
+Measured: within-side agg diffs ~= cross-side agg diffs =
+single-boot "fingerprints" (Session 10's 36 eDSL-only cells, the
++/-2.439682 series) are TRANSIENT SAMPLING NOISE (the +/-2.44 pair
+appeared in a vendor boot too) - NOT program signatures.
+
+**v7 STRADDLE (VR03, shipped, resident-verified):** vendor body
+slot 14 (connect 0xA220) + eDSL body slot 15 (window word 0x5490 =
+adrs 0xA920, pair flag 0x7E; 641 words < 0x380 window): s15 head
+0x0C035FE0 resident on straddle boots, 0x1FE45FE6 (NOP) on vendor
+boots. Footprint comparison remains noise-limited (see above).
+
+**v7.2 FEED GATE (energize chain PROVEN live):** the relay (word 0)
+gains a feed-inject stage: dt1 gate cell 0x21FC -> FX feed
+0x0300/1 per wave; boot_install injects 1.0 (vendor boots), 0
+(plain = today's mix-zero feed, plain-safe). MEASURED (probe 1):
+gate 1.9688 -> feed0/feed1 1.9688 (99/99 samples) -> wet_in
+0x2008/9 1.9688 (99/99): the injected signal propagates TWO HOPS
+through the live graph on the production lane. wet_out1 showed
+1.9688 (the pass-through dry value) = the first signal-dependent
+WET output sample on the lane.
+
+**dt1 pool law (v7.2b):** dt1 cells are graph-pool-owned -
+boot_install's 1.0 was hijacked to 1.9688 (probe 1) / 0x21FD to
+512.0 (probe 2): graph pool constants occupy our gate cells; the
+feed VALUE is pool-driven, the CHAIN is proven. Flag stage (v7.2c,
+V37 cond 0,15,8 = bit 8 of cell 15; harness law: the vendor body's
+output store is that bundle and STANDALONE segments wedge in it):
+relay copies dt1 0x21FD -> cell 15 per wave; source hijacked to
+512.0 (float, bit8=0) = cond stays closed = vendor store site
+armed via pool-proof cell is the open leg.
+
+**Relay-liveness distribution law (probe 2):** wet_in 0/99 on the
+probe-2 boot vs 99/99 on probe 1 = word-0 relay execution is
+boot-DISTRIBUTIONAL (settle law) - the same nondeterminism wall
+now witnessed on the relay itself; a per-wave-guaranteed lane-5
+word-0 dispatch (or scheduler-dispatched feed program) is the
+precondition for the energize certificate.
+
+**State:** v7.2c published; plain boot healthy (gate 0, feed 0,
+flag15 0, relay@0 0x0C035FE0); k845 BIT-EXACT green; lint 156 PASS.
+
+**Next legs:** (1) pool-proof feed+flag cells (bank 6 - the
+harness seeding bank, outside the dt0/dt1 graph pool) and a
+guaranteed per-wave lane-5 dispatch of the relay (scheduler pair
+flag for word 0, not boot-armed luck); (2) then the decay
+certificate (V27 law C) and the straddle compare on a
+signal-moving surface; (3) ARM<->DSP frame-lock leg for absolute
+determinism.
