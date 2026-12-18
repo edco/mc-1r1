@@ -99,6 +99,9 @@ def main() -> int:
             h.dspscanpin(5, 0x310, ARM16, on=False)
             h.poke(H.cell_arm_addr(5, 0x0300, True), 0)
             h.poke(H.cell_arm_addr(5, 0x0301, True), 0)
+            # NO dspload park: word_off=0 is the bring-up path = full
+            # NOP-fill (0x00010001) of the PRG window - V32's "park"
+            # erased the vendor stack and produced its word-16 NOPs.
             print("restored: pin off, feed 0 (PRG keeps vendor stack)")
         except Exception as e:  # noqa: BLE001
             print(f"restore skipped: {e}")
