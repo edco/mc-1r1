@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""seg 1458 WET-OBS Phase-3 V33: vendor executor stack, WORD law.
+"""seg 1458 WET-OBS Phase-3 V33: vendor executor stack + certify.
 
-V32 null law: it loaded seg42 at word_off 32 while arming adrs 0x10,
-i.e. the walk started at an EMPTY word. programs.json `adrs` is the
-PRG HALFWORD address: seg 42 adrs 32 -> word 16; seg 1458 adrs
-0xA000 -> word 0x5000. chainA law confirmed as descriptors (SLOTREC
-chainA table: ptr=0x4020+0x700i, cnt=0x700 = DSP-slot grid, V20);
-slot CONTENT = effect segment published at its adrs - for the WET
-lane that is seg42 (lane base, word 16) + seg1458 (word 0x5000).
+Asset map: programs.json `adrs` is the PRG HALFWORD address - seg 42
+adrs 32 = u32 word 16 (lane base, 0x310 adrs-field law); seg 1458
+adrs 0xA000 = u32 word 0x5000 (WET slot). chainA law = slot
+descriptors {0x4020+0x700i, cnt 0x700} (SLOTREC table, this
+session) - content = effect segments published at their adrs.
 
-V33 (self-restoring): seg42 @word 16 + seg1458 @word 0x5000 on lane
-5; arm pin (5, 0x310, 0x3000_0010) (ref3 mode0 adrs word 16) via
-scan-pin; witness: (A) PRG word-16 readback = seg42 first word
-(install certify); (B) feed-poke loop + bank-3 mirror diff scan
-(0x60A0..15); (C) dsprun kick + diff; (D) FX-return cells 0x6020/21.
-Movement = WET-lane executor live -> firmware. Static = the walk
-also needs chainA context (next leg).
+Address law (core1 main.rs): console `word_off` = vendor slot
+HALFWORD adrs; u32 word base = adrs/2. So seg42 (adrs 32) publishes
+at word_off 32 = u32 word 16 = the 0x310 adrs-0x10 walk start - V32
+addressing was consistent; V32 never CERTIFIED the install. V33
+replays V32 exactly plus install readback: if word 16 != seg42 head,
+the V32 null was a silent load failure, not context.
+
+V33 (self-restoring): seg42 @adrs 32 + seg1458 @adrs 0xA000 on lane
+5; arm pin (5, 0x310, 0x3000_0010); witness: (A) PRG u32-word-16
+readback = seg42 first word (install certify); (B) feed-poke loop +
+bank-3 mirror diff scan (0x60A0..15); (C) dsprun kick + diff;
+(D) FX-return cells 0x6020/21. Movement = WET-lane executor live.
 Run: `python3 tools/probe_wet_energize_v33.py` (live mc1r1 boot).
 """
 from __future__ import annotations
@@ -55,10 +58,10 @@ def main() -> int:
           f"seg1458: {len(seg58)} words (chan {ch58})")
     assert ch42 == 5 and ch58 == 5
     try:
-        print("load seg42 @word16:", h.dspload(5, seg42, zero_dt=False,
-                                               word_off=16))
-        print("load seg1458 @word0x5000:",
-              h.dspload(5, seg58, zero_dt=False, word_off=0x5000))
+        print("load seg42 @adrs32:", h.dspload(5, seg42, zero_dt=False,
+                                               word_off=32))
+        print("load seg1458 @adrs0xA000:",
+              h.dspload(5, seg58, zero_dt=False, word_off=0xA000))
         w16 = h.peek(PRG5 + 16 * 4, 2)
         print(f"A PRG5 word16 = {w16[0]:08X} {w16[1]:08X} "
               f"(expect {seg42[0]:04X}{seg42[1]:04X})")
