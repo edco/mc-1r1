@@ -39,19 +39,20 @@ os.makedirs(OUTDIR, exist_ok=True)
 CELL, MIRROR = 0x4014, 0x60A0
 TASK_ADRS = 0x144               # m5 task address (word 324)
 DSPM_RUN = 0x4110_2310
-CONNECT3 = 0x3200_0144          # m5 law: ref3 | mode2 | adrs 0x144
+CONNECT3 = 0x3200_0000          # ref3 | mode2 | adrs 0 (boot law)
 PARK = [0x0A02, 0xFF70]
 BOOT_ARMS = [(0, 0x3200_0000), (1, 0x3000_0000), (2, 0x3200_0000),
              (3, 0x3000_0000), (6, 0x3200_0000)]
 
 
 def acc_image() -> list[int]:
-    """NOP pad to TASK_ADRS, then accumulate-once + production tail."""
+    """m5 standalone shape: wrap_for_standalone + defuse pad (s: p9/m5
+    proven); accumulate-once cell 0x4014 + mirror store 0x60A0."""
     body = G.build(f"ld r0, [{CELL:04x}]\nadd3 r0, r0, #1\n"
                    f"st r0, [{CELL:04x}]\nst r0, [{MIRROR:04x}]")
-    tail = [0x0C03, 0x8FE0, 0x6020, 0x0C03, 0xEFE0, 0x6021]
-    pad = [0x0001] * (TASK_ADRS - 0)
-    return pad + body + tail
+    wrapped = H.wrap_for_standalone(body, [0x0300], strip_slot_gate=True)
+    pad = max(0, H.DEFUSE_TARGET_CYCLES - H.count_image_cycles(wrapped))
+    return wrapped + [0x0001] * pad
 
 
 def zero_cells(h: H.Mc101Harness) -> None:
@@ -71,8 +72,9 @@ def main() -> int:
         # A: m5 control - proven continuous-execution sequence.
         zero_cells(h)
         h.dspload(6, img, zero_dt=False)
-        h.dsprun(6, 1, leave_running=True)
+        h.dsprun(6, 64, leave_running=True)
         h.poke(DSPM_RUN, CONNECT3)
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.5))
         a = [read_mirror(h)]
         for _ in range(3):
             time.sleep(1.0)
@@ -87,6 +89,7 @@ def main() -> int:
         time.sleep(0.2)
         zero_cells(h)
         h.dspload(6, img, zero_dt=False)
+        h.poke(H.cell_arm_addr(6, 0x0300, raw_view=True), H.f32_to_u32(0.5))
         for ch, w in BOOT_ARMS:
             h.dspslotctl(ch, 0x310, w)
         b = []
