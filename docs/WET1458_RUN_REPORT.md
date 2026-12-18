@@ -732,3 +732,17 @@ word-0. Next: pair-flag arm slot 14 (cell 0x7E) so the scheduler
 SETs lane 5 to slot-14 adrs 0xA220 per wave (production frame); the
 body's gated store (cond 0,15,8, armed via relay flag copy to cell
 15) then writes 0x200A/B = signal-dependent WET output.
+
+**v7.2f cond/cell-15 law (measured):** the pool value at cell 15
+(0xBD9A1742 = -0.1505) has bit8=1 = `cond 0,15,8` ALREADY TRUE at
+runtime - the vendor scheduler arms it; our relay flag-copy (gate
+bit8=0) OVERWROTE it = killed the cond = stage removed. Pool law
+finalized: dt1 pool init overwrites ALL injected values with its
+constants (gate 0x3F800100 -> 0x3FFC0008); "stable" pool-free cells
+are stable POOL CONSTANTS (1.9688 everywhere), not our values -
+the feed chain rides pool constants (value-agnostic, chain proven).
+FINAL MEASURE (v7.2f): gate/flag15/feed0/wet_in0 = 83/83 samples
+sustained = relay per-wave live, chain gate->feed->WET-in fully
+armed; wet_out 0 = k1458 body output store is POST-FRAME-YIELD
+(V37 multi-block law) - boot-armed word-0 is linear, scheduler
+per-wave SET cadence (pair-flag slot dispatch) is the wet_out leg.

@@ -40,13 +40,11 @@ OUT_RS = os.path.join(ROOT, "core1", "src", "dsp_gen_seg1458.rs")
 
 PROLOGUE = [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x0300,
             0x0C03, 0x6FE0, 0x2110, 0x0C03, 0xEFE0, 0x0301,
-            # V37 law: the eDSL output store site is `cond 0,15,8`
-            # = bit 8 of cell 15 - the vendor tasking SET arms it;
-            # our boots never do = store site skipped = WET out
-            # dead. Flag source = dt1 cell 0x21FD (boot_install:
-            # 0x100 on vendor boots, 0 plain); the relay re-arms
-            # cell 15 per wave (graph bank, reclaim-proof).
-            0x0C03, 0x5FE0, 0x21FF, 0x0C03, 0xDFE0, 0x000F] + \
+            # (flag-copy stage REMOVED v7.2f: the pool value at
+            # cell 15 = 0xBD9A1742 has bit8=1 = `cond 0,15,8`
+            # ALREADY TRUE; copying our gate (bit8=0) overwrote it
+            # = killed the cond. Pool owns cell 15 - hands off.)
+            ] + \
            [0x0C03, 0x5FE0, 0x0300, 0x0C03, 0xDFE0, 0x2008,
             0x0C03, 0x6FE0, 0x0301, 0x0C03, 0xEFE0, 0x2009]
 EPILOGUE = [0x0C03, 0x5FE0, 0x200A, 0x0C03, 0xDFE0, 0x6020,

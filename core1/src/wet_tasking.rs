@@ -354,8 +354,6 @@ impl WetTasking {
             // boots write 0 (feed = mix-zero = today's behaviour).
             mmio::reg_write(hw.dt1_raw + 0x110 * 4,
                             if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
-            mmio::reg_write(hw.dt1_raw + 0x1FF * 4,
-                            if Self::vendor_boot_armed() { 0x100 } else { 0 });
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
