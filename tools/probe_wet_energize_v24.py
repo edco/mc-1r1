@@ -55,8 +55,11 @@ def acc_image() -> list[int]:
     tapreq = [0x1D04, 0x4050, 0x0C02, 0x3A90]        # m5 verified encoding
     acc = G.build(f"ld r0, [{CELL:04x}]\nadd3 r0, r0, #1\n"
                   f"st r0, [{CELL:04x}]\nst r0, [{MIRROR:04x}]")
+    # m5 prefix law: NOP pad to 324, 24 tapreq pairs IMMEDIATELY after
+    # the task base (they execute every serviced frame), then the
+    # accumulator blocks follow within the executed window.
     assert len(head) <= 324, len(head)
-    body = head + [0x0001] * (324 - len(head)) + (tapreq * 3 + acc) * 8
+    body = head + [0x0001] * (324 - len(head)) + tapreq * 24 + acc * 8
     wrapped = H.wrap_for_standalone(body, [0x0300], strip_slot_gate=True)
     pad = max(0, H.DEFUSE_TARGET_CYCLES - H.count_image_cycles(wrapped))
     return wrapped + [0x0001] * pad
