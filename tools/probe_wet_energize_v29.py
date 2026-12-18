@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
-"""seg 1458 WET-OBS Phase-3 V29: lane-5 arm law (mode0 adrs0).
+"""WET-1458 Phase-3 V29: production-bus activity CAM (armed boot).
 
-V27/V28 laws: Phase-2c program INSTALLED on lane 5 (PRG readback),
-passive STATIC; V28 state: ctl5_310 = 0xF000_0000 = idle walk - lane 5
-is NOT in the scan wave, while boot-armed lanes 0..3 carry
-0x3000_0000 (refType3 | mode0 | adrs0 = the production service arm).
-The vendor arms the FX lane when the effect graph boots (s14 FUN_
-6101CACC -> SetExeMode); mc1r1 boots with the lane idle.
+V28 law: WET out cell 0x200A read 0x16000000 at one 2 Hz sample and
+0 elsewhere = the graph writes the production bus in FRAME-BURSTS
+(microsecond-scale waves, console-rate sampling aliases them to
+zero). This probe is the fine comb: it sweeps the three ARM-mirrored
+data banks (bank0 dt0, bank1 dt1, bank3 IOMD-RAW) as fast as the
+console allows and keeps a per-cell TIME SERIES, so a cell written
+even once during the run is reported with its sample timestamps and
+its trajectory (transient vs decaying = the reverb-tank law).
 
-V29 (console-only): dspslotctl(5, 0x310, 0x3000_0000) (the HOLDing
-path, V19 law), then a 3 s poke-loop of the FX feed 0x0300/0x0301 =
-1.25/0.75 sampling the relay cell 0x2008 and the arm word:
-  ARM HOLDS (0x310 stays armed) + relay tracks feed = lane 5 SERVICED
-     per wave = the WET segment runs per frame on production boot;
-     the Phase-2c module adds the boot arm + 1 ms publish.
-  ARM RECLAIMED (0x310 back to 0xF0..) = the arm must be re-issued at
-     frame rate = scan-pin 1 ms publish (module does that via the
-     existing Core1 pin table).
-  relay never tracks (both cases) = program execution gap.
-Ends by re-issuing boot arms for lanes 0..3+6 (restores their arms);
-lane 5 stays armed (FX content = WET reverb until reboot; k845/lane 4
-untouched). Run: `python3 tools/probe_wet_energize_v29.py`.
+Legs:
+  A arm + reboot (gate 0x602C_BFFC = 0x56523001), verify placement
+    heads + rails.
+  B tone 440 ON; CAM sweep for `--seconds`, collecting every
+    nonzero (addr, value) per sample index.
+  C tone OFF; CAM sweep `--tail` seconds: WET decay = nonzero cells
+    that shrink over time = energize certified.
+  D disarm + plain-boot sanity.
+
+JSON: /tmp/opencode/wet1458_p2/v29.json
+
+Usage: python3 tools/probe_wet_energize_v29.py [--seconds 60]
+       [--tail 10] [--words 0x1000]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -36,68 +39,156 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-ARM5 = 0x3000_0000
-BOOT_ARMS = [(0, 0x3200_0000), (1, 0x3000_0000), (2, 0x3200_0000),
-             (3, 0x3000_0000), (6, 0x3200_0000)]
-FEED = [0x0300, 0x0301]
+
+GATE = 0x602C_BFFC
+MAGIC = 0x5652_3001
+V5 = 0x4196_0000
+L5 = 0x4187_8000
+CTL5, CTL6 = 0x4110_9310, 0x4110_2310
+KEEPER = 0x2008_8F08
+STAMP = 0x2008_8F00
+# Witness cells (cell_arm_addr law): feed, relay in, WET out, bus, tail
+CELLS = {
+    "feed0": 0x0300, "feed1": 0x0301,          # bank 0: FX bus in
+    "relay0": 0x2008, "relay1": 0x2009,        # bank 1: program in
+    "wet_out0": 0x200A, "wet_out1": 0x200B,    # bank 1: WET out
+    "bus0": 0x6020, "bus1": 0x6021,            # bank 3: production bus
+    "tail0": 0x60A0, "tail1": 0x60A1,
+    "tail2": 0x60A2, "tail3": 0x60A3,
+}
+# CAM bands, chunked at 16 words (multi-word IOMD peeks can stall the
+# console: TimeoutError - the sweep skips the chunk and resyncs).
+BANKS = [("bank0", 0x4190_0000, 0x900, 64),
+         ("bank1", 0x4191_0000, 0x800, 64),
+         ("bank3", 0x4113_E000, 0x400, 16)]
 
 
-def rd(h: H.Mc101Harness, cell: int) -> float:
-    return H.raw_to_float(h.peek(
-        H.cell_arm_addr(5, cell, raw_view=True), 1)[0])
+def arm(h: H.Mc101Harness) -> None:
+    h.poke(GATE, MAGIC)
+    h.ser.write(b"reboot\r\n")
+    time.sleep(25)
 
 
-def poke_feed(h: H.Mc101Harness, a: float, b: float) -> None:
-    h.poke(H.cell_arm_addr(5, FEED[0], raw_view=True), H.f32_to_u32(a))
-    h.poke(H.cell_arm_addr(5, FEED[1], raw_view=True), H.f32_to_u32(b))
+def reconnect() -> H.Mc101Harness:
+    for _ in range(8):
+        try:
+            return H.Mc101Harness()
+        except Exception:
+            time.sleep(8)
+    raise RuntimeError("no console after reboot")
+
+
+def cells(h: H.Mc101Harness) -> dict:
+    """Fast witness-cell sample (single-word peeks = proven-safe)."""
+    return {k: h.peek(H.cell_arm_addr(5, c, raw_view=True), 1)[0]
+            for k, c in CELLS.items()}
+
+
+def cam(h: H.Mc101Harness) -> tuple:
+    """One coarse CAM sweep: (hits, harness). Chunk peeks of 16; a
+    stalled chunk (serial timeout) is skipped and the console
+    reconnected."""
+    hits, skipped = [], []
+    for name, base, span, chunk in BANKS:
+        off = 0
+        while off < span:
+            n = min(chunk, span - off)
+            try:
+                vals = h.peek(base + off * 4, n)
+            except Exception:
+                skipped.append(hex(base + off * 4))
+                h = reconnect()
+                off += n
+                continue
+            for i, v in enumerate(vals):
+                if v:
+                    hits.append((name, base + (off + i) * 4, v))
+            off += n
+    return hits, skipped, h
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seconds", type=float, default=60.0)
+    ap.add_argument("--tail", type=float, default=10.0)
+    args = ap.parse_args()
+    log = {}
+
     h = H.Mc101Harness()
-    res: dict = {}
-    hw5 = H.DSP_HW_MAPS[5]
-    try:
-        # Baseline: idle state, no service (V27 law).
-        r0 = h.peek(hw5.ctl_base + 0x310, 1)[0]
-        print(f"pre arm5 0x310 = 0x{r0:08X}")
+    arm(h)
+    h = reconnect()
+    log["state"] = {
+        "ctl5": h.peek(CTL5, 1)[0], "ctl6": h.peek(CTL6, 1)[0],
+        "keeper": h.peek(KEEPER, 1)[0],
+        "v5_w16": h.peek(V5 + 0x40, 1)[0],
+        "v5_slot": h.peek(V5 + 0x5000 * 4, 1)[0],
+        "stamp": h.peek(STAMP, 1)[0],
+    }
+    print("state:", {k: hex(v) for k, v in log["state"].items()})
+    tone = h.cmd("tone 440", "OK tone")
+    log["tone"] = tone
+    print("tone:", tone)
 
-        r = h.dspslotctl(5, 0x310, ARM5)
-        print("arm:", r)
-        time.sleep(0.05)
-        armed = h.peek(hw5.ctl_base + 0x310, 1)[0]
-        print(f"post arm5 0x310 = 0x{armed:08X}")
+    series = {}
+    t0 = time.time()
+    sweep = 0
+    skipped = []
+    cam_at = []
+    while time.time() - t0 < args.seconds:
+        t = round(time.time() - t0, 2)
+        s = cells(h)
+        for k, v in s.items():
+            if v:
+                series.setdefault(k, []).append((t, v))
+        if t - (cam_at[-1] if cam_at else -20.0) >= 20.0:
+            cam_at.append(t)
+            hits, skipped, h = cam(h)
+            sweep += 1
+            print(f"  cam t={t}: {len(hits)} hits, {len(skipped)} skipped"
+                  f" {skipped[:4]}")
+            for name, addr, v in hits[:12]:
+                series.setdefault(f"{name}@{hex(addr)}", []).append((t, v))
+        time.sleep(0.4)
+    log["tone_sweeps"] = sweep
+    log["tone_cam_skips"] = skipped
+    print("tone off:", h.cmd("tone off", "OK tone"))
 
-        # Feed loop: poke + relay sample (the wave, if servicing lane 5,
-        # copies the bus cell into 0x2008 between samples).
-        seen = []
-        state = []
-        t0 = time.time()
-        while time.time() - t0 < 3.0:
-            poke_feed(h, 1.25, 0.75)
-            seen.append(rd(h, 0x2008))
-            state.append(hex(h.peek(hw5.ctl_base + 0x310, 1)[0]))
-        res["relay"] = seen[:16]
-        res["arm_states"] = state[:16]
-        tracks = any(abs(v - 1.25) < 1e-6 for v in seen)
-        holds = any(int(s, 16) == ARM5 for s in state)
-        print("relay:", [f"{v:g}" for v in seen[:16]],
-              "TRACKS" if tracks else "static")
-        print("arm states:", state[:8], "HOLDS" if holds else "RECLAIMED")
+    tail_series = {}
+    t0 = time.time()
+    while time.time() - t0 < args.tail:
+        t = round(time.time() - t0, 2)
+        s = cells(h)
+        for k, v in s.items():
+            if v:
+                tail_series.setdefault(k, []).append((t, v))
+        time.sleep(0.2)
+    log["tail_sweeps"] = sweep
 
-        print("V29:", "LANE5 SERVICED (arm holds)" if (tracks and holds)
-              else ("LANE5 SERVICED (1ms publish needed)" if tracks
-                    else "relay static - service gap remains"))
-        return 0 if tracks else 2
-    finally:
-        try:
-            poke_feed(h, 0.0, 0.0)
-            for ch, w in BOOT_ARMS:
-                h.dspslotctl(ch, 0x310, w)
-            print("restored: feed 0; boot arms re-issued (lane 5 stays armed)")
-        except Exception as e:  # noqa: BLE001
-            print(f"restore skipped: {e}")
-        with open(os.path.join(OUTDIR, "v29.json"), "w") as f:
-            json.dump(res, f, indent=1)
+    def ser(s: dict) -> dict:
+        return {k: vals[:12] for k, vals in s.items()}
+
+    log["tone_cells"] = ser(series)
+    log["tail_cells"] = ser(tail_series)
+    print(f"\nTONE cells ({len(series)} distinct, {sweep} sweeps):")
+    for k, vals in ser(series).items():
+        print(f"  {k}: {vals}")
+    print(f"TAIL cells ({len(tail_series)} distinct):")
+    for k, vals in ser(tail_series).items():
+        print(f"  {k}: {vals}")
+
+    h.poke(GATE, 0)
+    h.ser.write(b"reboot\r\n")
+    time.sleep(25)
+    h = reconnect()
+    log["plain_restore"] = {"gate": h.peek(GATE, 1)[0],
+                            "l5_w0": h.peek(L5, 1)[0]}
+    print("plain restore:", log["plain_restore"])
+
+    path = os.path.join(OUTDIR, "v29.json")
+    with open(path, "w") as f:
+        json.dump(log, f)
+    print("wrote", path)
+    return 0
 
 
 if __name__ == "__main__":

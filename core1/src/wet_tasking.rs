@@ -372,7 +372,10 @@ impl WetTasking {
         for w in 0..(crate::dsp_runtime::DSP_PRG_STRIDE / 4) {
             mmio::reg_write(legacy + w * 4, 0x0001_0001);
         }
-        for w in 0..4096 {
+        // v5.3: fill the FULL vendor view (the slot grid walks live
+        // at words 0x5110+ - filling only 4096 words left the walk
+        // path zeroed = NOP-fill law).
+        for w in 0..(crate::dsp_runtime::DSP_PRG_STRIDE / 4) {
             mmio::reg_write(hw.prg_base + w * 4, 0x0001_0001);
         }
         dsb();

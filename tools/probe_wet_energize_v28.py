@@ -100,21 +100,20 @@ def cell_sample(h: H.Mc101Harness) -> dict:
 
 
 def bank_scan(h: H.Mc101Harness) -> dict:
-    """Sweep the ARM-mirrored data banks; report nonzero (addr, val)."""
+    """Sweep the ARM-mirrored data banks; report nonzero (addr, val).
+
+    PEEK LAW: the console peek takes at most 64 words - the v28
+    0x100-word peeks all raised and were swallowed = fake zero-hit
+    scans; chunk at 64.
+    """
     hits = {}
     for _, base, words in SCAN_WINDOWS:
-        off = 0
-        while off < words:
-            n = min(0x100, words - off)
-            try:
-                vals = h.peek(base + off * 4, n)
-            except RuntimeError:
-                off += n
-                continue
+        for off in range(0, words, 64):
+            n = min(64, words - off)
+            vals = h.peek(base + off * 4, n)
             for i, v in enumerate(vals):
                 if v:
                     hits[hex(base + (off + i) * 4)] = v
-            off += n
     return hits
 
 
