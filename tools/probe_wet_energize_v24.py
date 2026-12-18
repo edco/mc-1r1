@@ -53,7 +53,7 @@ def acc_program() -> list[int]:
 def read_cell(h: H.Mc101Harness) -> int:
     """Witness = ARM mirror of the bank-3 mirror cell (m5 law: bank-2
     P9 cells have no direct mirror; programs copy taps to 0x60Ax)."""
-    return h.peek(H.cell_arm_addr(6, MIRROR, raw_view=True), 1)[0]
+    return h.peek(H.cell_arm_addr(5, MIRROR, raw_view=True), 1)[0]
 
 
 def main() -> int:
@@ -68,7 +68,7 @@ def main() -> int:
         # Phase A: positive control (proven dsprun execution).
         acc = acc_program()
         print("acc program:", len(acc), "words")
-        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 5, [0x0300], [CELL], [MIRROR])
         lp = h.dspload(5, acc, zero_dt=False)
         print("load acc lane5:", lp)
         c0 = read_cell(h)
@@ -87,7 +87,7 @@ def main() -> int:
             return 3
 
         # Phase B: passive frame-executed consumer (no dsprun).
-        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 5, [0x0300], [CELL], [MIRROR])
         h.dspload(5, acc, zero_dt=False)
         for ch, w in BOOT_ARMS:
             h.dspslotctl(ch, 0x310, w)
@@ -110,7 +110,7 @@ def main() -> int:
         for ch, off, w in pins_on:
             h.dspscanpin(ch, off, w, True)
         print("pins ON")
-        H.zero_dt_cells_on_dsp(h, 6, [0x0300], [CELL], [MIRROR])
+        H.zero_dt_cells_on_dsp(h, 5, [0x0300], [CELL], [MIRROR])
         h.dspload(5, acc, zero_dt=False)
         for ch, w in BOOT_ARMS:
             h.dspslotctl(ch, 0x310, w)
