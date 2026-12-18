@@ -235,6 +235,15 @@ impl WetTasking {
             // Vendor replay (console-armed, see ARENA_CMD): lane-6
             // seg 3 boot page + captured registry at vendor addresses.
             if Self::vendor_boot_armed() {
+                // v7 COLD-BOOT WIPE: a soft reboot restarts the ARM
+                // only - the DSP data banks (pair flags, tanks,
+                // graph state) carry the last boot's residue, so
+                // the scheduler settles into a history-dependent
+                // state (measured: boot-to-boot fingerprint
+                // distribution). Zero the lane data banks BEFORE
+                // replay/placement = a power-on-like start.
+                self.wipe_banks(WET_CHAN);
+                self.wipe_banks(DSPM_CHAN);
                 // Lane 6 boot page = vendor scheduler body (V34):
                 // halt, NOP-fill, seg 3 at word 0.
                 if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
@@ -560,6 +569,21 @@ impl WetTasking {
                 PAIR_VALUE,
             );
         }
+    }
+
+    /// v7: zero a lane's dt0/dt1 data-bank windows (0x800 words
+    /// each, harness bank-mirror law). Soft reboot does not clear
+    /// DSP data banks - the wipe gives the graph a defined initial
+    /// state so boot-to-boot behaviour stops being history-based.
+    unsafe fn wipe_banks(&self, chan: u8) {
+        let Some(hw) = dsp_hw_map(chan) else {
+            return;
+        };
+        for w in 0..0x800usize {
+            mmio::reg_write(hw.dt0_raw + w * 4, 0);
+            mmio::reg_write(hw.dt1_raw + w * 4, 0);
+        }
+        dsb();
     }
 
     /// Materialize the SLOTREC/OBJTBL arena (vendor strides; chainA
