@@ -207,3 +207,43 @@ alone does NOT sustain task service - fully consistent with the
 V-series; the only per-frame task-execution law on mc1r1 remains
 m5's dsprun + DSPM_RUN connect. Phase-2c (Core1 service-loop module)
 is the confirmed path to continuous WET service.
+
+## Session 4: Phase-2c module v1 shipped, service law fully located
+
+**Phase-2c deployed (console publish, git-539b862 C1A only):** Core1
+boot energize installs the CERTIFIED seg-1458 program on lane 5
+(gen tool = k1458_fx.asm.json body + relay prologue/epilogue + yield
+tail + poked-slot pass-through seeding; DspLoad-law load sequence).
+V27 A: PRG5[0] = 0x0C03_5FE0 readback = INSTALLED. Boot clean
+(dspscanpin answers, INI_BUF residue = root ini); rollback banked
+(ROLLBACK_MC1R1.C1A = git-43d5cd3). k845 BIT-EXACT post-deploy.
+
+**Service law set (V27-V29 + lane-1 test, all measured):**
+- `SetExeMode(chan,mode,adrs,ref)` CORE1_DSPEnable (FUN_61001ee8)
+  decodes EXACTLY to the V19 boot arms: (0,2,0,3) (1,0,0,3)
+  (2,2,0,3) (3,0,*,*) (6,2,0,3); lanes 4/5 are NOT armed by the boot -
+  the vendor FX-graph boot (FUN_6101bb2a/6101da42 -> FUN_6101CACC ->
+  engine vtable) arms them. DspFlagOrStore(0x45C5) precedes the arms.
+- On mc1r1 ALL lane 0x310 words read 0xF000_0000 at steady state,
+  lanes 0..6 inclusive (lane-1 test): every owner write (dspslotctl,
+  scan-pin) is reclaimed by the scan HW at wave time; V19's boot-arm
+  readings are transient post-boot values. mc1r1 has NO owner task
+  re-issuing arms (vendor Core1 engine task = absent; fx_engine.rs =
+  DPC coeffs only) -> NO lane executes on scan-pin boot; production
+  audio runs on the Core1-side synth/bypass path.
+- mode0-adrs0 scan-pin (0x3000_0000, st=0, 1 ms publish, arm visible
+  in wave gaps) does NOT execute the installed lane-5 program; ref2
+  pin (0x3200_0000) is gate-rejected (st=4). dsprun(5,64) + pin = no
+  relay. Sustained service = (lane connect + task-mask 0x318 +
+  master mask 0x4110_0004/0x318 + engine re-issue) as a SET, written
+  by the vendor engine task (0x4110x318 values drift = engine-owned).
+
+**V28 law:** dsprun/arms with feed-poke races = relay witness needs
+the poke-loop sampling shape (V27 B). V29 law: dspslotctl 0x310 arm
+on lane 5 RECLAIMED (HOLD law has an idle-lane exception).
+
+**Verdict:** program+install+witness rails are ALL live and
+certified; the single gap = the vendor tasking-service SET (owner
+re-issue). Phase-2c v3 = Core1 tasking module: decode the engine
+graph-boot SetExeMode/task-mask sequence (FUN_6101CACC callees +
+vtable 0x612BF964 entries) and re-issue the SET at frame rate.
