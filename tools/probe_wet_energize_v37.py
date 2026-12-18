@@ -43,8 +43,8 @@ CMD = [
     sys.executable, os.path.join(HERE, "dsp_silicon_harness.py"), "compare",
     "--dsp", "5", "--prog-a", "stock:1458", "--prog-b", PROG_B,
     "--in-cells", "2008,2009", "--out-cells", "200A,200B",
-    "--samples", "8", "--seed-poked-auto", "--seed-bank6-auto",
-    "--stimulus", "sustained",
+    "--samples", "4096", "--seed-poked-auto", "--seed-bank6-auto",
+    "--stimulus", "sustained", "--no-delay-zero",
 ]
 
 
