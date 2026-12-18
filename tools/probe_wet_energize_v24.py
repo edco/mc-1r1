@@ -48,9 +48,18 @@ BOOT_ARMS = [(0, 0x3200_0000), (1, 0x3000_0000), (2, 0x3200_0000),
 def acc_image() -> list[int]:
     """m5 standalone shape: wrap_for_standalone + defuse pad (s: p9/m5
     proven); accumulate-once cell 0x4014 + mirror store 0x60A0."""
-    body = G.build("ld r2, [0300]\nst r2, [4014]\n"
-                   f"ld r0, [{CELL:04x}]\nadd3 r0, r0, #1\n"
+    # m5 shape: head (feed->P9 cells, sets up tapreq ring cell 0x4050)
+    # + 24 native tapreq pairs (s9.1: >=24 requests/sample keeps the
+    # scheduler servicing = continuous execution) + accumulator tail.
+    head = G.build("ld r2, [0300]\nst r2, [4014]\nst r2, [401a]\nst r2, [4050]\n"
+                   "st r2, [400a]\nst r2, [400b]\nbic r3, r1, #1.0")
+    tapreq = [0x1D04, 0x4050, 0x0C02, 0x3A90]        # m5 verified encoding
+    tail = G.build(f"ld r0, [{CELL:04x}]\nadd3 r0, r0, #1\n"
                    f"st r0, [{CELL:04x}]\nst r0, [{MIRROR:04x}]")
+    prefix = head + tapreq * 24
+    assert len(prefix) <= 324, len(prefix)
+    prefix += [0x0001] * (324 - len(prefix))
+    body = prefix + tail
     wrapped = H.wrap_for_standalone(body, [0x0300], strip_slot_gate=True)
     # m5 task law: standalone images execute at word 0x144; ensure the
     # padded image keeps a valid landing pad there (NOP pad does).
