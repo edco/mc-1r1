@@ -121,7 +121,6 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WS = os.path.dirname(ROOT)
-REPO = HERE
 sys.path.insert(0, HERE)
 
 import dsp_silicon_harness as H  # noqa: E402
@@ -270,8 +269,9 @@ def main() -> int:
         # law: mode0 boot arm = frame-executed program, adrs 0/page 0).
         # k1458_fx.asm.json = certified WET-1458 body (1251 words,
         # P9 cells 0x4014..0x4065, in 0x2008/9, out 0x200a/b).
-        fx_path = os.path.join(REPO, "..", "roland-plugout-reveng", "sdk",
+        fx_path = os.path.join(HERE, "..", "..", "roland-plugout-reveng", "sdk",
                                "bmc_edsl", "target", "e2e", "k1458_fx.asm.json")
+        fx_path = os.path.normpath(fx_path)
         with open(fx_path) as f:
             fx_words = json.load(f)["words"]
         lf = h.dspload(5, fx_words, zero_dt=False)
@@ -453,8 +453,10 @@ def main() -> int:
         h.dspload(6, PARK, zero_dt=False)
         h.dspload(4, PARK, zero_dt=False)
         h.dspload(5, PARK, zero_dt=False)
+        n_words = locals().get("n_words", 0)
         try:  # V22: clear chainA slot entries, re-issue boot arms
-            h.dspload(6, [0] * n_words, zero_dt=False, word_off=CHA_BASE_HW)
+            if n_words:
+                h.dspload(6, [0] * n_words, zero_dt=False, word_off=CHA_BASE_HW)
             for bch, bw in bootarms:
                 h.dspslotctl(bch, 0x310, bw)
             print("chainA cleared, boot arms re-issued")
