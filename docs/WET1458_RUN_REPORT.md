@@ -247,3 +247,61 @@ certified; the single gap = the vendor tasking-service SET (owner
 re-issue). Phase-2c v3 = Core1 tasking module: decode the engine
 graph-boot SetExeMode/task-mask sequence (FUN_6101CACC callees +
 vtable 0x612BF964 entries) and re-issue the SET at frame rate.
+
+## Session 5: asset map, window alias law, full-stack nulls (V31-V34)
+
+**Asset map (vendor QSPI archives + programs.json).** `adrs` in
+programs.json = PRG **halfword** address (word = adrs/2). The FX
+executor kit: seg 3 = DSPM master (chan 6, adrs 0, 19,523 hw);
+seg 42 = FX-lane BASE program (chan 5, adrs 32 = word 16, 15,683
+hw); seg 1458 = WET slot (chan 5, adrs 0xA000 = word 0x5000, 1,316
+hw). Every FX lane carries its base at word 16; effect segs live at
+their slot adrs. `init.lzs` (C0C) = LZS-compressed PRJ5 seed; SPF/WPF
+= instrument assets (not DSP segs). SLOTREC chainA table = slot
+DESCRIPTORS (ptr=0x4020+0x700i, cnt=0x700) = V20 chainA grid law;
+content = effect segments at their adrs (e.g. segs 313-316 at
+0x4020..0x5520 stride 0x700).
+
+**Window alias law (measured).** Lane PRG has two views: the old
+law `0x4180_0000+chan*0x1_8000` (lane 5 = 0x418A_0000) WRITES land
+in the lane PRG (peer-visible at `DSP_HW_MAPS[5].prg_base` =
+0x4196_0000), but its self-READ returns chan-4 DT0 IEEE data cells
+(poke 0x3604FF75 -> readback 0x3EB07000). `0x4196_0000` (vendor map)
+is the authoritative PRG view. Consequence: V27 A install certification
+IS valid (boot write 0x418A.. -> readback echo matched), and readback
+must use 0x4196_0000.
+
+**dspload laws.** `word_off` = halfword adrs, u32 base = adrs/2.
+`word_off==0` = bring-up path: chan-map init + **NOP-fill (0x00010001)
+of the whole 0x4000-word window** - V32's final "park" (`[0x0A02,
+0xFF70]` @0) erased the whole PRG and faked the word-16 NOPs; NEVER
+park after publishing. `st=1` = image exceeds the window guard
+(MAX_SEG_HALFWORDS 0x8000): seg1458 @word 0x5000 exceeds it ->
+publish slots via raw pokes into 0x4196_0000.
+
+**V31** mailbox ports 0x4110_0040-54 (FUN_0112D664 service law):
+boot values ARM-owned, kicks never DSP-acked (bit31 pattern
+unchanged at 20 ms) = no executor consumes the mailbox. **Null.**
+
+**V32/V33** vendor executor stack on lane 5 (seg42 @adrs32,
+seg1458 @word 0x5000, PRG-certified via 0x4196 readback: word16 =
+0x3604FF75, slot = 0x0A02FF71) + mode0 adrs-16 scan-pin + dsprun
+kick: relay/mirror/bus ALL static. Full certified program stack +
+connect = inert walk. **Null.**
+
+**V34** vendor DSPM on its own lane: seg3 (19,523 hw) loaded on
+lane 6 (st=0) + PROVEN rail pin 0x3200_0144 (mode2 adrs 324) +
+lane-5 task set (stack, pin 0x3000_0010, 0x318 bit5): relay static,
+mirror drift 0. The vendor master program in PRG with NO Core1-OS
+registry context (SLOTREC/OBJTBL arena 0x610A_xxxx, engine obj
+0x612BF964, SRAM 0x2009DA00 - all built by vendor Core1 code at
+boot) walks nothing. Reboot-restore law: `reboot` restores ALL lane
+state (Core1 re-install + scan HW); k845 post-BIT-EXACT. **Null.**
+
+**Tasking SET closure.** The direct-console legs are exhausted:
+program presence (certified), connect word, task masks, sys flag,
+rail kick, mailbox, and the vendor DSPM program itself are all
+inert without the vendor Core1-OS boot context (registry arena +
+engine task + tkernel loop). Phase-2c v3 scope = a Core1
+tasking/registry module (SLOTREC/OBJTBL arena + graph-boot arming +
+per-frame owner re-issue); pure-MMIO tasking is conclusively dead.
