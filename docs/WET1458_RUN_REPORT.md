@@ -589,3 +589,43 @@ session; k845 BIT-EXACT green; lint 156 PASS; rig plain healthy.
 law) and run vendor-vs-eDSL CAM compares over the lane data banks
 (same boots, same tone protocol; the IOMD bus mirror is dead per
 law, the banks are the compare surface).
+
+## Session 10: v6 = eDSL WET boots on the production lane (Phase-1b swap LIVE)
+
+**v6 gate VR02 (0x5652_3002):** same vendor graph boot, slot-14 body
+= the certified eDSL WET build (packed stage_prg), connect adrs =
+0xA000 (entry word 0 law; vendor body = 0xA220 slot-entry law).
+Measured: ctl5 = 0xF000_A000 (adrs survives), word 0x5000 head =
+0x0C035FE0 (eDSL prologue) - the eDSL program dispatches on the
+production lane.
+
+**A/B CAM compare (v30, identical tone protocol):**
+- vendor boot: 66 live cells; eDSL boot: 79; intersection 43.
+- **36 eDSL-ONLY cells** (vendor boots NEVER show them), incl. a
+  sign-flipping +/-2.439682 series at dt0 cells 0x2E-0x30
+  (0x4190_00B8-0x00C0) = the eDSL program's state signature in the
+  graph pair/flag band; 23 vendor-only cells (e.g. 0.085938 at
+  0x01B8/0x200B) = the vendor body's footprint.
+- The swap CHANGES the lane data footprint = the body in the slot
+  slot executes (this is the Phase-1b compare surface: per-cell
+  populations + trajectories, NOT the read-dead IOMD bus).
+
+**Feed law (v6, measured):** on vendor-graph boots the FX feed
+cells 0x0300/1 = mix-owned ZERO + flag transients (0x80000002/0x2):
+`tone` streams the Core1 audio path but NOT the FX bus; console
+feed pokes read back 0 (reclaimed). The eDSL interface cells
+0x2008-0x200B carry graph-pool values (0x3DB02000 = 0.0344
+everywhere) = upstream graph writes dominate them; program
+execution is witnessed by the ONLY-CELLS delta, not by those four.
+
+**Witness discipline:** identical protocol per boot (tone 60 s, CAM
+2/12/22 s, tail 40 s) - the only variable = the slot body.
+
+**State:** rig plain (gate 0), relay@0 resident, k845 BIT-EXACT
+green, lint 156 PASS.
+
+**Next legs:** (1) decay quantification: 2 Hz x 60 s tail on the
+sign-flip band = amplitude trajectory = the reverb-decay
+certification; (2) straddle: vendor body in slot 14 + eDSL body in
+slot 15 (adrs 0x9900 = word 0x4C80, dispatch 0x9B20) = both
+footprints in ONE boot.
