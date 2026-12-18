@@ -336,3 +336,54 @@ requires the Core1 tasking/registry module (SLOTREC/OBJTBL arena +
 graph-boot arming + per-frame owner re-issue, spec s13/s8.4) - the
 sole remaining implementation leg; k845 post-gates BIT-EXACT
 throughout.
+
+## Session 6: Phase-2c v3 shipped (wet_tasking owner module)
+
+Module `core1/src/wet_tasking.rs` (with gen-tool embedded vendor stack
+consts; C1A 63 KB): boot installs the production PRG layout (relay
+program word 0, seg 42 word 16, WET slot word 0x5000), materializes
+the SLOTREC/OBJTBL arena (type-4 records, chainA descriptors
+{0x4020+0x700i, 0x700}, WET slot 14 = adrs 0xA000 len 0x524, chainC
+descriptors, MC1R engine stamp), and the 1 ms tick re-issues the
+tasking SET (masks 0x318(5)=prio2|E6-bit5, 0x318(6)=prio2|task2,
+pair page {0x60+2i}=2, arena stamp) while the scan-pin loop carries
+connect 0x310(5)=0x3000_0000, rail 0x310(6)=0x3200_0144, sys flag.
+
+**Alias law (refined):** the legacy 0x4180+chan*0x18000 window
+write-aliases at SOME offsets (word 16 probe matched) but NOT at
+word 0 - v3-boot PRG read 0x0 at the authoritative window; writing
+via `DSP_HW_MAPS[chan].prg_base` (0x4196) certified ALL THREE
+placements (word0 0x0C035FE0, word16 0x3604FF75, slot 0x0A02FF71).
+V27 A-certify now reads 0x4196. Arena lives at 0x2008_8000 (Core0
+peek window; clear of the control cells and the vendor kernel-shadow
+block 0x2008_5B80.. - which the ground-truth capture confirms as the
+vendor DspList shadow region, sram.rs DSP_ACK_WORD law).
+
+**SET live-verification (console, v3 boot):** arena stamp TICKING
+(13620->14122 in 0.5 s), OBJTBL/SLOTREC records correct, pair page
+= 2/2, ctl6 = 0xF000_0144 (rail adrs 144 SURVIVES the wave reclaim
+- the mode2 rail is retained by the scan HW!), ctl5 = 0xF000_0000
+(connect reclaimed every wave), sysflag 0x1D (mix-state bit set,
+0x2700_7FFF pin not visible), masks read 0x49 (module writes
+0x2000_0020 reclaimed to idle 0x49 = mask words are scan-owned too).
+
+**V27 witness on v3: PARTIAL** (installed 3x-certified; relay/bus
+legs static). Full ARM-side SET + certified production layout does
+NOT execute the lane: 0x310/0x318 are scan-OWNED (reclaimed every
+wave to F0/0x49) - the vendor ARM only ever wrote these through the
+Core1-OS engine whose per-wave ownership lives in DSP-side walk code
+(seg 3 pair-table legs), i.e. the executor leg is DSP-program-side,
+not ARM-MMIO-side. V34 null (seg3 inert) + V37 law (multi-block
+bodies un-kickable) bound the remaining gap: reproducing the walk
+requires the vendor DSPM program's boot context (vendor engine
+binaries), not reachable from mc1r1 by MMIO.
+
+**Verdict:** Phase-2c v3 is the complete ARM-side tasking surface,
+every layer console-certified live. The WET-segment execution gap
+is now provably INSIDE the DSP-side scheduler program. Next
+candidates: (a) pair-table WRITE-AND-KICK replay at the m5 rail
+adrs 324 in lane-6 boot page (V20 pair law is vendor scan-body,
+mc1r1 id-3 has no pair table - extend mc1r1's own scan body with a
+pair-walk leg for lane 5 = firmware scan-body edit); (b) accept
+harness-path-only WET certification (V37 seeding law) for
+Phase-1b, deferring live-bus energize to a vendor-engine port.
