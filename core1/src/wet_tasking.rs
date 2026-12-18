@@ -88,13 +88,16 @@ pub const TICK_SET_LEGS: bool = true;
 /// Engine-object stamp ("MC1R"): replaces the vendor vtable pointer
 /// (0x612BF964) with a mc1r1-identifying marker at the same slot.
 pub const OBJ_STAMP: u32 = 0x4D43_3152;
-/// Vendor-replay boot gate cell (console-pokeable, in the Core0 peek
-/// window, never written by boot): poke 0x5652_3001 ("VR01") before
-/// `reboot` to boot with the lane-6 seg-3 scheduler + registry
-/// replay; poke 0 to restore the plain mc1r1 scan-body boot. Gates
-/// the replay because replacing the lane-6 boot scan body may cut
-/// the capture/plan machinery the harness gates ride.
-pub const ARENA_CMD: usize = ARENA_BASE + 0x0F04;
+/// Vendor-replay boot gate cell (CONSOLE-POKEABLE law: Core0 poke
+/// allowlist = SRAM0/SDRAM 0x6000_0000..0x602C_C000/ITCM0/BMC/PPB -
+/// SARAM 0x2008 is peek-only). Lives at the far tail of Core0's
+/// SDRAM_RW linker region (link.x: 0x6010_0000+0x1CC000), thousands
+/// of KB past Core0's .bss, Core1-readable. Poke 0x5652_3001
+/// ("VR01") before `reboot` to boot with the lane-6 seg-3 scheduler
+/// + registry replay; poke 0 to restore the plain mc1r1 scan-body
+/// boot. Gates the replay because replacing the lane-6 boot scan
+/// body may cut the capture/plan machinery the harness gates ride.
+pub const ARENA_CMD: usize = 0x602C_BFFC;
 pub const VENDOR_BOOT_MAGIC: u32 = 0x5652_3001;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
