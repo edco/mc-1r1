@@ -38,14 +38,15 @@ import dsp_silicon_harness as H  # noqa: E402
 
 OUTDIR = "/tmp/opencode/wet1458_p2"
 os.makedirs(OUTDIR, exist_ok=True)
-MIRROR_BASE = 0x6000
-N_MIRROR = 64
+MIRROR_BASE = 0x60A0
+N_MIRROR = 16
 ARM16 = 0x3000_0010         # ref3 | mode0 | adrs 0x010 (= word 16)
 
 
 def mirror_scan(h: H.Mc101Harness) -> dict[int, int]:
     base = H.cell_arm_addr(5, MIRROR_BASE, raw_view=True)
     return dict(enumerate(h.peek(base, N_MIRROR)))
+
 
 
 def diff(a: dict[int, int], b: dict[int, int]) -> list[str]:
