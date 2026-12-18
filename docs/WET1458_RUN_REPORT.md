@@ -163,3 +163,39 @@ sets, flags, pairs, pins@1ms, chainA content, lane config, live
 effect body). Liveness requires the vendor Core1 OS DT-servicing
 task (spec s14 law set; primitives = kernel_ctl.rs mailbox +
 dram_io windows). Phase-2c = Rust service-loop module.
+
+## Session 3: detector truth, m5 rail, first positive (V24/V25)
+
+**Detector control (probe_wet_detector_control): DETECTOR BLIND.**
+The V10-V23 liveness triple (P9-static/carries/dt2) stays static
+through DEMONSTRATED execution (160 continuous k845 runs on lane 4):
+dt2 addresses and P9 taps do not react. All 14 V-nulls are
+non-conclusive w.r.t. this triple; P9-static means "P9 cells not
+written", carries/dt2 measure a domain the probe lane never enters.
+
+**The live rail (m5, re-verified green x3 on scan-pin build):**
+standalone image on lane 6 + `dsprun` + poke DSPM_RUN(0x4110_2310)
+= 0x3200_0144 (ref3|mode2|TASK adrs 0x144). P9 mirror cells update;
+the tapreq service counter P9[4013] saturates 511 (0x1FF) in BOTH
+control and passive = ONE burst of service per load, not a live
+counter. Task-region law: the word window at/after 0x144 is executed
+per serviced frame; NOPs at the task base execute and stall (V24's
+flat controls: layout, not mechanism).
+
+**V25 (m5 rails verbatim; control + passive boot-arms-only):
+ENERGIZED (one-shot), reproduced x3, k845 BIT-EXACT pre+post.**
+Passive = load + feed + V19 boot arm set, NO dsprun, NO connect
+poke: P9 cells 0x4014/0x401A CARRY THE 0.5 FEED at +0.1/0.4/1.2 s
+- the first positive energize signal of the campaign: boot arming
+alone drives task-region execution (the WET parameter law, P9 = the
+WET param domain, is achieved). CLIMB phase: P9[4013] constant 511
+over 24 s = service is ONE-SHOT per load, not per-frame; audio
+carries/dt2 remain the untouched domain.
+Scope: ENERGIZED = P9-feed-tracking under boot arms (the witness
+must be REDEFINED: P9 tracks feed = energized; carries/dt2 demoted -
+they never witnessed anything, even demonstrated execution).
+OPEN: per-frame continuous passive service (climb) and audio carry.
+
+Tools: probe_wet_detector_control (control), probe_wet_energize_v24
+(task-region layout law, negative), probe_wet_energize_v25 (m5-rail
+passive, POSITIVE x3).
