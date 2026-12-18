@@ -709,3 +709,26 @@ flag for word 0, not boot-armed luck); (2) then the decay
 certificate (V27 law C) and the straddle compare on a
 signal-moving surface; (3) ARM<->DSP frame-lock leg for absolute
 determinism.
+
+**v7.2d/e feed-gate cells (pool law, measured):** dt1 is graph-pool
+owned in bands - WET interface 0x08-0x2C + pools at 0x1C0/0x1D8 +
+0x1FC-0x1FF hijack boot_install writes (1.0->1.9688, 0x100->0x0).
+A live-boot zero-scan of dt1 (two passes, 0x800 words) finds the
+POOL-FREE set (offsets 0x100-0x7FF, n=1772 live-quiet). Gate at
+dt1 0x110 + flag source 0x1FF land there: MEASURED gate cell reads
++1.9688 STABLE across the boot, feed0/feed1 79/78 samples,
+wet_in0/1 21/67 samples = injected signal propagates gate->FX feed
+0x0300/1->WET input 0x2008/9 through the live graph.
+
+**wet_out OPEN (frame-yield law, not a seeding gap):** the relay at
+word 0 (boot-armed) is a LINEAR program: its feed-inject + prologue
+store stages run (feed/wet_in live), but the k1458 body's OUTPUT
+store is AFTER the production frame-yield tail (V37 multi-block
+law) - boot-armed word-0 yields to PC=0, never reaching the body's
+post-yield output store = wet_out 0. wet_in live + wet_out 0 is the
+signature. The wet_out certificate requires the SCHEDULER's per-wave
+SET cadence (vendor tasking) driving the body, not boot-armed
+word-0. Next: pair-flag arm slot 14 (cell 0x7E) so the scheduler
+SETs lane 5 to slot-14 adrs 0xA220 per wave (production frame); the
+body's gated store (cond 0,15,8, armed via relay flag copy to cell
+15) then writes 0x200A/B = signal-dependent WET output.

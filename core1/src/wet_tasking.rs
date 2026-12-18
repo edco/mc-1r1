@@ -346,28 +346,20 @@ impl WetTasking {
                     mmio::reg_write(mst.ctl_base + 0x310, RAIL_DSPM);
                 }
             }
+            // v7.2d: feed-gate cells written BEFORE lane release
+            // (lane running = dt1 pool wipes post-run writes:
+            // gate read 0/75 samples when written after ctl_run).
+            // Gate dt1 0x1F0 = 1.0; cond-flag source 0x1F4 = 0x100
+            // (bit 8 = `cond 0,15,8`, V37 harness law); plain
+            // boots write 0 (feed = mix-zero = today's behaviour).
+            mmio::reg_write(hw.dt1_raw + 0x110 * 4,
+                            if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
+            mmio::reg_write(hw.dt1_raw + 0x1FF * 4,
+                            if Self::vendor_boot_armed() { 0x100 } else { 0 });
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
-        // v7.2 FEED GATE: the relay's feed-inject stage copies dt0
-        // cell 0x01FC into the FX feed cells 0x0300/1 every wave.
-        // Plain boots keep 0 (feed = mix-owned zero, today's
-        // behaviour); vendor boots inject DC 1.0 = signal-dependent
-        // energize witness on 0x2008/9 (inputs) and 0x200A/B (the
-        // WET program's DC response, dt1-readable).
-        // v7.2b: gate lives in dt1 (cell 0x21FC = bank-1 offset
-        // 0x1FC; dt0 is the graph bank - boot_install's 1.0 read
-        // 0.0 in-wave, measured).
-        unsafe {
-            mmio::reg_write(hw.dt1_raw + 0x1FC * 4,
-                            if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
-            // v7.2c: cond-flag source cell (bit 8 = `cond 0,15,8`,
-            // harness V37 law) - relay copies it into cell 15 per
-            // wave so the vendor body's gated output store runs.
-            mmio::reg_write(hw.dt1_raw + 0x1FD * 4,
-                            if Self::vendor_boot_armed() { 0x100 } else { 0 });
-        }
-        self.installed = true;
+self.installed = true;
     }
 
     /// True when the console-armed vendor-replay marker is set
