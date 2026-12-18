@@ -142,6 +142,12 @@ pub struct WetTasking {
     /// v5.3: number of listed-memcpy spans queued at boot (program
     /// placements kept resident by the tick keeper).
     nspans: usize,
+    /// v5.3 SHADOW HEADS: the FIRST-READ readback of each span's
+    /// first resident PRG word (measured AFTER our copy). PRG words
+    /// read back in a form that differs from the staged word
+    /// (write 0x3604FF01 reads 0x3604FF75), so the keeper compares
+    /// dst readback vs this shadow, never vs the stage.
+    want: [u32; 8],
 }
 
 impl WetTasking {
@@ -150,6 +156,7 @@ impl WetTasking {
             installed: false,
             ticks: 0,
             nspans: 0,
+            want: [0; 8],
         }
     }
 
@@ -448,17 +455,24 @@ impl WetTasking {
     }
 
     /// Head-probe each queued span (first word) and re-copy the full
-    /// span only when the resident first word differs from the stage
-    /// (seg 3's loader pass rewriting program heads). Bounded, no
-    /// allocation, safe to call every tick.
-    unsafe fn place_keep(&self) {
-        for i in 0..self.nspans {
+    /// span only when the resident readback differs from the shadow
+    /// captured after the last copy (seg 3's loader pass rewriting
+    /// program heads). Self-calibrating: PRG writes read back in a
+    /// lane form that differs from the staged word (0x3604FF01 reads
+    /// 0x3604FF75), so the stage is never the comparison base -
+    /// comparing against it keeps a re-copy storm (9.3K words/ms)
+    /// that rewrites the live program under the running lane
+    /// (measured v5.3 first run: graph went static).
+    unsafe fn place_keep(&mut self) {
+        for i in 0..self.nspans.min(self.want.len()) {
             let dst = mmio::reg_read(DSL_TABLE + i * 0x10) as usize;
             let src = (mmio::reg_read(DSL_TABLE + i * 0x10 + 4) & 0x7FFF_FFFF) as usize;
             if dst == 0 || src == 0 {
                 continue;
             }
-            if mmio::reg_read(dst) == mmio::reg_read(src) {
+            let head = mmio::reg_read(dst);
+            if self.want[i] == 0 || head == self.want[i] {
+                self.want[i] = head;
                 continue;
             }
             let n = (mmio::reg_read(DSL_TABLE + i * 0x10 + 0x0C) & 0xFFF) as usize;
@@ -466,6 +480,7 @@ impl WetTasking {
                 mmio::reg_write(dst + w * 4, mmio::reg_read(src + w * 4));
             }
             dsb();
+            self.want[i] = mmio::reg_read(dst);
         }
     }
 
