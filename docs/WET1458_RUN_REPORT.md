@@ -199,3 +199,11 @@ OPEN: per-frame continuous passive service (climb) and audio carry.
 Tools: probe_wet_detector_control (control), probe_wet_energize_v24
 (task-region layout law, negative), probe_wet_energize_v25 (m5-rail
 passive, POSITIVE x3).
+
+**V25 phase D (feed-track, decisive): P9 STALE.** Re-feed 0.25 with
+no reload: P9 0x4014/0x401A stay 0.5 through 12 s => the passive P9
+stores are ONE-SHOT (post-load pass), not per-frame. Boot arming
+alone does NOT sustain task service - fully consistent with the
+V-series; the only per-frame task-execution law on mc1r1 remains
+m5's dsprun + DSPM_RUN connect. Phase-2c (Core1 service-loop module)
+is the confirmed path to continuous WET service.
