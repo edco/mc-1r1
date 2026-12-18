@@ -629,3 +629,11 @@ sign-flip band = amplitude trajectory = the reverb-decay
 certification; (2) straddle: vendor body in slot 14 + eDSL body in
 slot 15 (adrs 0x9900 = word 0x4C80, dispatch 0x9B20) = both
 footprints in ONE boot.
+
+**Decay-leg boundary law (measured, eDSL boot #2):** the +/-2.44
+state band read ~0 on a fresh eDSL boot (was live on boot #1) -
+graph state at boot is DISTRIBUTIONAL (settle law), the swap
+fingerprint is boot-CONDITIONAL. Single-boot decay quantification
+is unreliable; the band must be sampled across boots (v30 A/B
+protocol already logs populations + trajectories per boot = the
+distribution surface). Rig restored plain; k845 green.
