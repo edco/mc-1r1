@@ -491,3 +491,38 @@ DSP_FILL_SRC/DSP_LIST_CTL semantics per 0x0112C20A/0x0112C4F4) is
 the decode target - Ghidra App1_Main_decrypted.bin (Core1 base
 0x6000_0000) + ground_truth_notes kernel-shadow values are the
 inputs. On service, slot 14 receives seg 1458 = WET energize.
+
+## Session 8b: v5.2 listed-memcpy = vendor BASE program EXECUTES on lane 5
+
+**DspList decode (Ghidra, vendor Core0):** FUN_0112c0e0 =
+`DSP_listed_memcpy(dst,src,len)`: chunked (<=0xFFF words) entries
+{dst, src, data=0x200A_78B4+i*4, len|0x0400_0000} stride 0x10 at
+0x200A_78A4 (32 max), count -> 0x2008_5B8C; FUN_0112c20a kick: ctl
+0x2008_5B90=0x8001, event 0x2008_5B84=&LAB_0112c27c (0x0112C27D =
+the ground-truth capture value at @5B84 - law confirmed), last-entry
+src |= 0x8000_0000, entry-0 words + ctl -> mailbox 0x4003_1120..30;
+FUN_0112c4f4 flush + FUN_0112d46c ack: state 0x2008_5B94 1->2->0,
+ack bit2 @0x2008_5B9C. Semantics on mc1r1: the ARM (us) EXECUTES
+the copies - we own PRG-window writes; the mailbox is a DSP
+doorbell (no acker on mc1r1 = bounded spin, non-fatal, cell 0xA300).
+
+**v5.2b placement law (measured):** seg 3's boot walk overwrites
+earlier placements -> stage + copy AFTER lane-6 start + settle
+(50k dsb loop); result: seg42 head 0x3604FF75 @word16 AND seg1458
+head 0x0A02FF71 @word0x5000 SURVIVE in BOTH views. Staging:
+0x6130_0000/0x6130_8000 (free SDRAM).
+
+**CONNECT law (measured):** CONNECT_WET=0x3000_0010 (mode0 adrs 32
+halfwords = word 16 = BASE program): the adrs field SURVIVES
+(ctl5=0xF000_0010, first time) and **lane 5 executes the vendor
+BASE program per wave** (dt1 cell 0x2008 transient 0x0B010000 =
+lane-side writes; the mode0-adrs0 record was proven inert, V34).
+
+**WET witness status:** WET slot resident + BASE live, bus 0x6020
+= 0 with silent mix (no energy in graph; dt0 feed pokes reclaimed =
+mix owns the bus). Next witness leg: drive REAL audio (C0Cmd
+NoteOn -> Core1 synth -> FX bus) on an armed vendor boot and sample
+0x6020/1 + bank-3 0x60A0+i = WET decay = energize certification.
+
+**Plain-boot discipline:** gate disarmed after every armed session;
+k845 BIT-EXACT green.
