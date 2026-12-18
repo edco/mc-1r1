@@ -54,9 +54,11 @@ pub const MASK_WET: u32 = (2 << 28) | 0x20;
 /// Scan-master task mask: vendor prio 2 enable + task2 bit2.
 pub const MASK_DSPM: u32 = (2 << 28) | 0x04;
 
-/// Registry arena base in shared SRAM (above the Core0->1 command
-/// ring, which ends at 0x200B_0130).
-pub const ARENA_BASE: usize = 0x200B_4000;
+/// Registry arena base in shared SARAM: peek-visible (Core0 window
+/// 0x2008_0000..0x2008_C000), clear of the mc1r1 control cells
+/// (0x2008_00xx-0x2008_20xx) and the vendor kernel-shadow block
+/// (0x2008_5B80.., ground-truth capture region).
+pub const ARENA_BASE: usize = 0x2008_8000;
 pub const ARENA_OBJTBL: usize = ARENA_BASE;
 pub const ARENA_SLOTREC: usize = ARENA_BASE + 0x0400;
 pub const ARENA_CHAINC: usize = ARENA_BASE + 0x0A00;
