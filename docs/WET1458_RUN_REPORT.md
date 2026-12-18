@@ -526,3 +526,16 @@ NoteOn -> Core1 synth -> FX bus) on an armed vendor boot and sample
 
 **Plain-boot discipline:** gate disarmed after every armed session;
 k845 BIT-EXACT green.
+
+**Audio-feed witness (armed boot, tone 440):** the production graph
+runs REAL signal: FX-bus feed cells 0x0300 stream live (0x30000000/
+0x30800000/0xB0000000/0xB0800000 raw SD31 alternation) and lane-5
+dt1 0x2008 is written (0x0B000000) - first end-to-end data flow on
+the production FX lane. WET output cells (0x200A/B, bus 0x6020/1)
+stay zero; slot-14 dispatch adrs = 0xA220 = body word 0x110
+(resident, 0x2207148B) - WET entry is the MID-BODY word (slot header
+law: dispatch adrs = seg adrs + 0x220 hw). Run-to-run nondeterminism
+observed (cells live in one armed boot, static in the next): the
+graph-boot timing window vs our settle loop is the tuning knob;
+pair page for slot 14 (grid 0xA220 window vs body adrs 0xA000) and
+chainC state are the open legs.
