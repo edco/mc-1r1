@@ -305,3 +305,34 @@ inert without the vendor Core1-OS boot context (registry arena +
 engine task + tkernel loop). Phase-2c v3 scope = a Core1
 tasking/registry module (SLOTREC/OBJTBL arena + graph-boot arming +
 per-frame owner re-issue); pure-MMIO tasking is conclusively dead.
+
+**V35 law:** raw-poke install @word0 + dsprun on BOTH lanes = relay
+static; cause = install path skips `dspload` bring-up (register-mode
+ctl20 + chan-maps), not the lane.
+
+**V36 law:** certified SEG1458_FX_MICROCODE (1282 hw, relay
+prologue/epilogue) on the EXACT k845 bring-up path (dspload word_off
+0 + dsprun 16) = relay/mirror static on BOTH lanes. The k845 path
+executes k845_comp (3/3 non-zero) and NOTHING of the production-shape
+program.
+
+**V37 law (WET e2e compare on silicon):** `compare --dsp 5
+--prog-a stock:1458 --prog-b k1458_fx.asm.json --out-cells 200A,200B
+--seed-poked-auto` = full seeding works (48 poked relocation pairs
+tank1..5_ka/kb, wet_gate, ca_cb_gate; harness splices the `cond
+0,15,8` store site -> unconditional st [200A],[200B]) and the run
+executes clean, but 0 output frames across all seed shapes (8s with
+delay-zero, 8 + bank6, 1024 + no-delay-zero @ DSP_CAP_MAX_SAMPLES).
+Consolidated interpretation: k845_comp = SINGLE-BLOCK jump-free
+program (executes under the plan kick); k1458 = production multi-
+block program (jump_target_block + frame law) - the plan kick does
+not run multi-block production programs; the store site never
+executes. Frame cadence (the vendor tasking SET) is the precondition
+for ANY production-shape program on silicon.
+
+**Phase-3 conclusion (Session 5):** the harness/plan kick is a
+single-block e2e witness ONLY. Repeatable WET-segment energize
+requires the Core1 tasking/registry module (SLOTREC/OBJTBL arena +
+graph-boot arming + per-frame owner re-issue, spec s13/s8.4) - the
+sole remaining implementation leg; k845 post-gates BIT-EXACT
+throughout.
