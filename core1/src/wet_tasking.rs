@@ -82,10 +82,20 @@ pub const PAIR_VALUE: u32 = 0x0002;
 /// rail/sys-flag pins + mask writes + pair page - are OFF while the
 /// PRG-view fix (dual-window write) is witnessed against the green
 /// v1 law. Flip to true to re-arm the full SET, one leg per run.
-pub const TICK_SET_LEGS: bool = false;
+/// v4: ON - the registry replay (vendor seg 3 + captured registry at
+/// vendor addresses) is the scheduler context the SET rides on.
+pub const TICK_SET_LEGS: bool = true;
 /// Engine-object stamp ("MC1R"): replaces the vendor vtable pointer
 /// (0x612BF964) with a mc1r1-identifying marker at the same slot.
 pub const OBJ_STAMP: u32 = 0x4D43_3152;
+/// Vendor-replay boot gate cell (console-pokeable, in the Core0 peek
+/// window, never written by boot): poke 0x5652_3001 ("VR01") before
+/// `reboot` to boot with the lane-6 seg-3 scheduler + registry
+/// replay; poke 0 to restore the plain mc1r1 scan-body boot. Gates
+/// the replay because replacing the lane-6 boot scan body may cut
+/// the capture/plan machinery the harness gates ride.
+pub const ARENA_CMD: usize = ARENA_BASE + 0x0F04;
+pub const VENDOR_BOOT_MAGIC: u32 = 0x5652_3001;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
 /// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
@@ -136,12 +146,25 @@ impl WetTasking {
         }
     }
 
-    /// Boot install: production PRG layout on the WET lane + pair
-    /// page + registry arena. Mirrors the `DspLoad` bring-up order
-    /// (sys flag, halt, chan maps, pairs, run) chunked for the boot
-    /// stack. Never spins; pure MMIO/SRAM writes.
+    /// Runtime-gated pins (v4): the SET pins (rail burst into lane 6
+    /// in particular) only make sense - and are only safe - on a
+    /// vendor-replay boot (ARENA_CMD marker). Plain mc1r1 boots keep
+    /// the scan-body lane 6 untouched.
+    pub fn pins_live(&self) -> [(u8, u16, u32); 3] {
+        if self.installed && unsafe { Self::vendor_boot_armed() } {
+            self.pins()
+        } else {
+            [(0, 0xFFFF, 0); 3]
+        }
+    }
+
+    /// Boot install: production PRG layout on the WET lane + seg 3
+    /// vendor scheduler on the lane-6 boot page (V34 recipe) +
+    /// verbatim registry replay at vendor addresses + pair page +
+    /// synthetic arena (liveness stamp). Mirrors the `DspLoad`
+    /// bring-up order (sys flag, halt, chan maps, program, run).
+    /// Never spins; pure MMIO/SRAM/SDRAM writes.
     pub fn boot_install(&mut self, dsp: &mut DspDriver) {
-        const CHUNK: usize = 64;
         let Some(hw) = dsp_hw_map(WET_CHAN) else {
             return;
         };
@@ -151,33 +174,51 @@ impl WetTasking {
             mmio::reg_write(hw.ctl_run, 0x2000_0000); // halt lane
             dsb();
             crate::audio_poc::init_dsp_chan_maps(WET_CHAN);
-            // NOP-fill law (dspload bring-up, production): the v1 rig
-            // window was NOP-filled (0x0001_0001) at boot by the
-            // DspLoad word_off-0 path; v3 windows read 0x0 behind the
-            // program (v3.2 cert w641=0), and the per-wave walk dies
-            // on zero words = static witness. Fill the executor stride
-            // window AND the vendor view before placement.
-            let legacy = crate::dsp_runtime::DSP_PRG_BASE
-                + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
-            for w in 0..(crate::dsp_runtime::DSP_PRG_STRIDE / 4) {
-                mmio::reg_write(legacy + w * 4, 0x0001_0001);
+            self.nop_fill(WET_CHAN);
+            self.write_prg(WET_CHAN, &gen::SEG1458_FX_MICROCODE, WORD_RELAY);
+            self.write_prg(WET_CHAN, &gen::SEG42_MICROCODE, WORD_FX_BASE);
+            self.write_prg(WET_CHAN, &gen::SEG1458_SLOT_MICROCODE, WORD_WET_SLOT);
+            // Vendor replay (console-armed, see ARENA_CMD): lane-6
+            // seg 3 boot page + captured registry at vendor addresses.
+            if Self::vendor_boot_armed() {
+                // Lane 6 boot page = vendor scheduler body (V34):
+                // halt, NOP-fill, seg 3 at word 0.
+                if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
+                    mmio::reg_write(mst.ctl_run, 0x2000_0000);
+                    dsb();
+                    self.nop_fill(DSPM_CHAN);
+                    self.write_prg(DSPM_CHAN, &gen::SEG3_MICROCODE, 0);
+                }
+                // Registry replay (mc-107-capture verbatim, vendor
+                // addresses): CLUSTER/SLOTREC in SDRAM, OBJTBL in
+                // SRAM, kernel-shadow words in Core0 SARAM.
+                self.replay(&gen::CLUSTER_WORDS, gen::CLUSTER_ADRS);
+                self.replay(&gen::SLOTREC_WORDS, gen::SLOTREC_ADRS);
+                self.replay(&gen::OBJT_WORDS, gen::OBJT_ADRS);
+                for (a, v) in gen::KSHDW_WORDS {
+                    mmio::reg_write(a, v);
+                }
             }
-            for w in 0..4096 {
-                mmio::reg_write(hw.prg_base + w * 4, 0x0001_0001);
-            }
-            dsb();
-            self.write_prg_chunked(&gen::SEG1458_FX_MICROCODE, WORD_RELAY);
-            self.write_prg_chunked(&gen::SEG42_MICROCODE, WORD_FX_BASE);
-            self.write_prg_chunked(&gen::SEG1458_SLOT_MICROCODE, WORD_WET_SLOT);
-            if TICK_SET_LEGS {
+            if TICK_SET_LEGS && Self::vendor_boot_armed() {
                 self.write_pair_page();
             }
             self.write_arena();
             dsb();
-            mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane
+            if Self::vendor_boot_armed() {
+                if let Some(mst) = dsp_hw_map(DSPM_CHAN) {
+                    mmio::reg_write(mst.ctl_run, 0x3000_0000); // seg 3 runs
+                }
+            }
+            mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
         self.installed = true;
+    }
+
+    /// True when the console-armed vendor-replay marker is set
+    /// (ARENA_CMD, survives `reboot`; boot never writes it).
+    pub unsafe fn vendor_boot_armed() -> bool {
+        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_MAGIC
     }
 
     /// True once boot install completed (module armed).
@@ -198,7 +239,7 @@ impl WetTasking {
         if !self.installed {
             return;
         }
-        if TICK_SET_LEGS {
+        if TICK_SET_LEGS && unsafe { Self::vendor_boot_armed() } {
             let (Some(wet), Some(mst)) = (dsp_hw_map(WET_CHAN), dsp_hw_map(DSPM_CHAN)) else {
                 return;
             };
@@ -216,19 +257,15 @@ impl WetTasking {
 
     /// Write `mc` as u32 PRG words starting at u32 word `base` into
     /// BOTH windows (v3.1 law): the legacy executor window
-    /// `0x4180_0000 + chan*0x18000` - where the green v1 witness
-    /// program lived and the boot-armed scan scheduler dispatches
-    /// from (V27-B on v1) - AND the vendor view
-    /// `DSP_HW_MAPS[chan].prg_base` (0x4196: v3-boot self-reads of
-    /// writes there certify, but the executor does NOT read it: the
-    /// v3-boot 3x-certified install left the lane static, i.e. the
-    /// program was invisible to the dispatch side).
-    unsafe fn write_prg_chunked(&self, mc: &[u16], base: usize) {
-        let Some(hw) = dsp_hw_map(WET_CHAN) else {
+    /// `0x4180_0000 + chan*0x18000` - the address space the boot-armed
+    /// dispatch reads (V27-A + v1 program law) - AND the vendor view
+    /// `DSP_HW_MAPS[chan].prg_base` (self-read-certified, V33 law).
+    unsafe fn write_prg(&self, chan: u8, mc: &[u16], base: usize) {
+        let Some(hw) = dsp_hw_map(chan) else {
             return;
         };
         let legacy = crate::dsp_runtime::DSP_PRG_BASE
-            + (WET_CHAN as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
+            + (chan as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
         let total = mc.len() / 2;
         let mut off = 0usize;
         while off < total {
@@ -237,6 +274,33 @@ impl WetTasking {
             mmio::reg_write(legacy + (base + off) * 4, (w << 16) | v);
             mmio::reg_write(hw.prg_base + (base + off) * 4, (w << 16) | v);
             off += 1;
+        }
+        dsb();
+    }
+
+    /// NOP-fill law (dspload bring-up, production): fill the executor
+    /// stride window and the vendor view with 0x0001_0001 so the
+    /// per-wave walk survives past program tails (v3 zero windows =
+    /// static walk, v3.2 cert).
+    unsafe fn nop_fill(&self, chan: u8) {
+        let Some(hw) = dsp_hw_map(chan) else {
+            return;
+        };
+        let legacy = crate::dsp_runtime::DSP_PRG_BASE
+            + (chan as usize) * crate::dsp_runtime::DSP_PRG_STRIDE;
+        for w in 0..(crate::dsp_runtime::DSP_PRG_STRIDE / 4) {
+            mmio::reg_write(legacy + w * 4, 0x0001_0001);
+        }
+        for w in 0..4096 {
+            mmio::reg_write(hw.prg_base + w * 4, 0x0001_0001);
+        }
+        dsb();
+    }
+
+    /// Write a captured word block verbatim at `adrs` (registry replay).
+    unsafe fn replay(&self, words: &[u32], adrs: usize) {
+        for (i, w) in words.iter().enumerate() {
+            mmio::reg_write(adrs + i * 4, *w);
         }
         dsb();
     }

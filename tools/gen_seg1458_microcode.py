@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +84,39 @@ def main() -> int:
     if len(seg1458) % 2:
         seg1458.append(0x0001)
 
+    # Phase-2c v4 (registry replay): seg 3 = vendor DSPM master /
+    # scheduler body (chan 6, adrs 0; V34 lane-6 boot-page recipe),
+    # plus the VERBATIM mc-107-capture registry (multi-FX-ON live
+    # state): CLUSTER @0x610A27A0, SLOTREC @0x610A2DB4, OBJTBL
+    # @0x2009F62C, kernel-shadow words @0x2008_5B80..
+    seg3, chan3 = H.load_program("stock:3")
+    assert chan3 == 6, chan3
+    if len(seg3) % 2:
+        seg3.append(0x0001)
+    cap = os.path.join(ROOT, "..", "mc-107-capture", "data")
+
+    def words32(name: str) -> list[int]:
+        with open(os.path.join(cap, name), "rb") as f:
+            b = f.read()
+        return list(struct.unpack("<%dI" % (len(b) // 4), b))
+
+    cluster = words32("cluster.bin")
+    slotrec = words32("slot_full.bin")
+    objt = words32("objt_full.bin")
+    KSHDW = [
+        (0x2008_5B80, 0x2009_DA00), (0x2008_5B84, 0x0112_C27D),
+        (0x2008_5B8C, 0x0000_0001), (0x2008_5B90, 0x0000_8001),
+        (0x2008_5BA0, 0x2700_7FFF), (0x2008_5BA4, 0x0000_0003),
+        (0x2008_5BA8, 0x0000_0001), (0x2008_5BAC, 0x3FFF_FFFF),
+        (0x2008_5BBC, 0x0112_04F8), (0x2008_5BC0, 0x0112_023C),
+        (0x2008_5BC4, 0x0112_0EC0), (0x2008_5BC8, 0x0112_0B38),
+        (0x2008_5BCC, 0x0111_CC4C), (0x2008_5BD0, 0x0110_B0EC),
+        (0x2008_5BD4, 0x0112_8CF8), (0x2008_5BD8, 0x0110_DDF8),
+        (0x2008_5BDC, 0x6101_BBC0), (0x2008_5BE0, 0x0112_1D2C),
+        (0x2008_5BE4, 0x6100_41FC), (0x2008_5BE8, 0x6107_5228),
+        (0x2008_5BFC, 0x0000_0010),
+    ]
+
     def fmt(chunk: list[int]) -> str:
         lines, cur = [], ""
         for w in chunk:
@@ -133,6 +167,40 @@ pub const SEG1458_SLOT_MICROCODE: [u16; {len(seg1458)}] = [
 /// Halfword counts of the embedded vendor stack.
 pub const SEG42_LEN: usize = {len(seg42)};
 pub const SEG1458_SLOT_LEN: usize = {len(seg1458)};
+
+/// Vendor DSPM master / scheduler body (stock seg 3, chan 6, adrs 0):
+/// the V34 lane-6 boot-page recipe program. {len(seg3)} halfwords.
+pub const SEG3_MICROCODE: [u16; {len(seg3)}] = [
+{fmt(seg3)}
+];
+
+/// Halfword count of seg 3.
+pub const SEG3_LEN: usize = {len(seg3)};
+
+/// Vendor registry replay (mc-107-capture verbatim, multi-FX-ON
+/// live state): CLUSTER @0x610A27A0 ({len(cluster)} words).
+pub const CLUSTER_ADRS: usize = 0x610A_27A0;
+pub const CLUSTER_WORDS: [u32; {len(cluster)}] = [
+{fmt(cluster)}
+];
+
+/// SLOTREC @0x610A2DB4 ({len(slotrec)} words).
+pub const SLOTREC_ADRS: usize = 0x610A_2DB4;
+pub const SLOTREC_WORDS: [u32; {len(slotrec)}] = [
+{fmt(slotrec)}
+];
+
+/// OBJTBL @0x2009F62C ({len(objt)} words).
+pub const OBJT_ADRS: usize = 0x2009_F62C;
+pub const OBJT_WORDS: [u32; {len(objt)}] = [
+{fmt(objt)}
+];
+
+/// Core0 kernel-shadow words (ground_truth_notes capture):
+/// engine pointers / sys-flag mirror / DspList state cells.
+pub const KSHDW_WORDS: [(usize, u32); {len(KSHDW)}] = [
+{chr(10).join(f"    (0x{a:08X}, 0x{v:08X})," for a, v in KSHDW)}
+];
 """
     with open(OUT_RS, "w") as f:
         f.write(src)

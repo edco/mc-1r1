@@ -323,7 +323,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
     // and re-issues the masks + pair page every 1 ms tick below.
     let mut wet_tasking = wet_tasking::WetTasking::new();
     wet_tasking.boot_install(&mut dsp);
-    for (chan, reg_off, word) in wet_tasking.pins() {
+    for (chan, reg_off, word) in wet_tasking.pins_live() {
         if n_pins < scan_pins.len() && scanpin_gate(chan, reg_off, word) {
             scan_pins[n_pins] = (chan, reg_off, word);
             n_pins += 1;
