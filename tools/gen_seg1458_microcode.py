@@ -180,6 +180,20 @@ def main() -> int:
     seg1458n, notes1458 = H.neutralize_cond_gates(list(seg1458))
     assert len(notes1458) == 1, notes1458
     assert len(seg1458n) == len(seg1458), "normalize is length 1:1"
+    # Witness remap (symmetric with the eDSL side, whose wet
+    # stores TAIL4 targets pool-free dt0 0x0100/0x0101): the
+    # neutralized vendor stores land in dt1 0x200A/0x200B =
+    # pool-window = INVISIBLE (dt0-witness law). Re-point them to
+    # pool-free dt0 0x0102/0x0103 = the vendor-side certificate
+    # cells, so the vendor-vs-eDSL compare runs on two VISIBLE,
+    # signal-dependent output streams in ONE boot.
+    for i in range(len(seg1458n) - 1):
+        if seg1458n[i] == 0x0C03 and seg1458n[i + 1] == 0x8FE0 \
+                and seg1458n[i + 2] == 0x200A:
+            seg1458n[i + 2] = 0x0102
+        elif seg1458n[i] == 0x0C03 and seg1458n[i + 1] == 0xCFE0 \
+                and seg1458n[i + 2] == 0x200B:
+            seg1458n[i + 2] = 0x0103
     prog1458n = to_words(seg1458n)
 
     # v5: vendor SDRAM workspace slices (mc-101-re sdram1.bin,
