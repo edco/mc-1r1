@@ -830,3 +830,32 @@ wet 0 (decorrelated FX normalization), transients excite it.
 Session 10's "+-2.439682 eDSL fingerprint series" (boot-
 conditional) is now EXPLAINED: it is body output-store traffic -
 the body was executing in those boots.
+
+**Aggregated A/B (vendor x2 / straddle x2, v30 CAM span 0x400):**
+the energized surface (feed 0x0300/1, dry store 0x03BC/BE =
++1.9688) is live in EVERY vendor-family boot (word-0 dispatch
+carries the merged program) - the straddle-ONLY signature is the
+wet witness dt0 0x0100/0x0101: 8 CAM hits in straddle boot 1
+with real FX values (+-2.4717, -32.9932, 35.4649, sign-alternate
+pattern), 0 hits in both vendor boots, 0 in straddle boot 2 =
+wet excitation is BOOT-CONDITIONAL (state distribution law), the
+surface itself is real. Population diff: 68 straddle-only vs 67
+vendor-only cells (noise-limited per Session 11 law).
+
+**v7.5 Phase-1b normalized straddle (VR04, MEASURED):** vendor
+body with its single cond 0,15,8 bundle neutralized (V37 law,
+hw 0x051C verified) + store cells remapped to pool-free dt0
+0x0102/0x0103 (vendor wet pair r0/r4) = visible vendor-side
+certificate, symmetric with eDSL wet pair (r15/r11 -> 0x0100/
+0x0101). Resident: slot-14 head 0x0A02FF71 (vendor) + s15 head
+0x0C035FE0 (eDSL) in ONE boot, cadence 0xF000_A220 42 /
+0xF000_A920 50. EDGE PROTOCOL (gate 1.0/0 fast-poll 1.9 ms):
+BOTH bodies' wet stores fire at statistically equal density
+across steady/OFF/ON/OFF2 (eDSL 19/32/34/38, vendor 26/38/44/33
+hits per phase) with IDENTICAL value sets (+-0 sign-alternation:
+decorrelated FX wet sums cancel at flat input). Phase-1b
+comparison surface = ESTABLISHED on live silicon (both images
+visible, symmetric, cadence-locked); value-level discrimination
+(+-2.44/+-33 transients) needs transient-rich boots (1 of 2
+boots fired) = the known state-distribution leg, not a surface
+defect. k845 BIT-EXACT after v7.5 publish; rig plain.
