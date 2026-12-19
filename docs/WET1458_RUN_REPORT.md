@@ -803,3 +803,30 @@ every wave, per-wave cadence-driven.
 
 **State:** v7.4 published; rig restored plain (gate 0, witA 0);
 k845 BIT-EXACT green; lint 156 PASS; make test OK.
+
+**Runtime-write law (v7.4, measured):** pool-free dt1 cells accept
+ARM writes AT RUNTIME and they stick: gate poke 0 held 132/132
+samples; re-poke 1.0 reads back +1.0000 = OUR value, not the pool
+constant. Pool init is BOOT-ONLY; boot writes get hijacked,
+runtime writes to pool-free cells land (console dt pokes to
+graph-OWNED cells are reclaimed - ownership is the discriminator).
+
+**CONTROL CERTIFICATE (feed on/off/on in one boot):** gate
+1.9688 -> 0 -> 1.0 maps THROUGH the chain to the body's dry
+output stores dt0 0x03BC/0x03BE: 0/132 live when off, +1.0000
+63/65 when re-armed = the WET body's output EQUALS the injected
+value (value-tracking, not just liveness). Chain is
+host-controlled end-to-end: ARM cell -> feed -> body inputs ->
+body compute -> dt0 stores.
+
+**Decay/ringdown (V27 law-C on the witness stream):** fast-polling
+(1.9 ms) across the gate edge: steady-on wet witness dt0
+0x0100/0x0101 streams REAL FX-computed values - the +-2.4397
+coefficient series and +-32.9932 FX sums (sign alternates with
+delay-line phase); at the OFF edge the dry stream collapses
+(2036 -> 165 hits/3942 polls) while wet transients CONTINUE for
+>4.5 s = delay-line state draining. Steady-state flat input =
+wet 0 (decorrelated FX normalization), transients excite it.
+Session 10's "+-2.439682 eDSL fingerprint series" (boot-
+conditional) is now EXPLAINED: it is body output-store traffic -
+the body was executing in those boots.

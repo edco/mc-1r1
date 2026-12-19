@@ -169,6 +169,18 @@ def main() -> int:
 
     prog42 = to_words(seg42)
     prog1458 = to_words(seg1458)
+    # v7.5 Phase-1b NORMALIZED vendor body: the vendor 1458 body's
+    # single `cond 0,15,8` store bundle (hw 0x051C = `3d06 00f8
+    # 8fe0 cfe2 200a cfe2...` = the 200A/B output store) never
+    # turns true under our dispatch = the vendor side of a
+    # vendor-vs-eDSL compare produces nothing. Harness law (V37,
+    # live-verified): "an A/B compare normalizes both images the
+    # same way" - neutralize the vendor bundle to unconditional
+    # stores, exactly as the e2e k845 runs do in the harness.
+    seg1458n, notes1458 = H.neutralize_cond_gates(list(seg1458))
+    assert len(notes1458) == 1, notes1458
+    assert len(seg1458n) == len(seg1458), "normalize is length 1:1"
+    prog1458n = to_words(seg1458n)
 
     # v5: vendor SDRAM workspace slices (mc-101-re sdram1.bin,
     # file_off = 0x20 + VMA - 0x6100_0000). The OBJTBL engine vtable
@@ -304,6 +316,14 @@ pub const PROG42_WORDS: [u32; {len(prog42)}] = [
 
 pub const PROG1458_WORDS: [u32; {len(prog1458)}] = [
 {fmt(prog1458)}
+];
+
+/// v7.5 Phase-1b: vendor 1458 body with the `cond 0,15,8`
+/// output-store bundle neutralized to unconditional stores
+/// (harness V37 law, length 1:1) = the normalized vendor image
+/// for the vendor-vs-eDSL straddle compare (VR04).
+pub const PROG1458_NEUT_WORDS: [u32; {len(prog1458n)}] = [
+{fmt(prog1458n)}
 ];
 """
     with open(OUT_RS, "w") as f:

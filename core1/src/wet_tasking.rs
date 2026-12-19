@@ -137,6 +137,12 @@ pub const VENDOR_BOOT_EDSL: u32 = 0x5652_3002;
 /// graph, so per-boot timing noise is common-mode and cancels in
 /// the vendor-vs-eDSL footprint comparison.
 pub const VENDOR_BOOT_STRADDLE: u32 = 0x5652_3003;
+/// v7.5 PHASE-1b NORMALIZED straddle: the vendor body in slot 14
+/// is the cond-NEUTRALIZED image (PROG1458_NEUT_WORDS, harness
+/// V37 law) so BOTH bodies store unconditionally per wave, and
+/// the vendor-vs-eDSL footprints are comparable on the signal-
+/// moving surface (raw vendor stores nothing: cond never true).
+pub const VENDOR_BOOT_NEUT: u32 = 0x5652_3004;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
 /// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
@@ -316,6 +322,11 @@ impl WetTasking {
                 if edsl {
                     Self::stage_prg(STAGE1458, &gen::SEG1458_FX_MICROCODE);
                     slot_words = gen::SEG1458_FX_MICROCODE.len() / 2;
+                } else if unsafe { mmio::reg_read(ARENA_CMD) } == VENDOR_BOOT_NEUT {
+                    // v7.5 Phase-1b: normalized vendor body (cond
+                    // store bundle -> unconditional stores, V37 law).
+                    self.replay(&gen::PROG1458_NEUT_WORDS, STAGE1458);
+                    slot_words = gen::PROG1458_NEUT_WORDS.len();
                 } else {
                     self.replay(&gen::PROG1458_WORDS, STAGE1458);
                     slot_words = gen::PROG1458_WORDS.len();
@@ -331,7 +342,7 @@ impl WetTasking {
                 // execute in ONE graph (pair flag cell 0x7E is armed
                 // by the pair page); per-boot timing noise becomes
                 // common-mode between the two bodies.
-                if unsafe { mmio::reg_read(ARENA_CMD) } == VENDOR_BOOT_STRADDLE {
+                if Self::straddle_armed() {
                     Self::stage_prg(STAGE_EDSL, &gen::SEG1458_FX_MICROCODE);
                     let n5 = gen::SEG1458_FX_MICROCODE.len() / 2;
                     n = self.dsplist_queue(hw.prg_base + 0x5490 * 4, STAGE_EDSL, n5, n);
@@ -375,7 +386,8 @@ self.installed = true;
     /// both vendor (MAGIC) and eDSL-swap (MAGIC+1) boots.
     pub unsafe fn vendor_boot_armed() -> bool {
         let v = mmio::reg_read(ARENA_CMD);
-        v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL || v == VENDOR_BOOT_STRADDLE
+        v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL
+            || v == VENDOR_BOOT_STRADDLE || v == VENDOR_BOOT_NEUT
     }
 
     /// True on the v6 Phase-1b eDSL-swap boot (slot body = our eDSL
@@ -384,10 +396,12 @@ self.installed = true;
         mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_EDSL
     }
 
-    /// True on the v7 straddle boot (vendor body slot 14 + eDSL
-    /// body slot 15 in ONE graph).
+    /// True on the v7 straddle boots (vendor body slot 14 + eDSL
+    /// body slot 15 in ONE graph; VR04 = the vendor body is the
+    /// cond-neutralized normalized image, v7.5 Phase-1b).
     pub unsafe fn straddle_armed() -> bool {
-        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_STRADDLE
+        let v = mmio::reg_read(ARENA_CMD);
+        v == VENDOR_BOOT_STRADDLE || v == VENDOR_BOOT_NEUT
     }
 
     /// v6: the lane-5 connect word follows the body's entry law:

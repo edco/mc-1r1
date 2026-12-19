@@ -42,8 +42,9 @@ GATE = 0x602C_BFFC
 MAGIC_VENDOR = 0x5652_3001
 MAGIC_EDSL = 0x5652_3002
 MAGIC_STRADDLE = 0x5652_3003
+MAGIC_NEUT = 0x5652_3004
 MAGIC = {"vendor": MAGIC_VENDOR, "edsl": MAGIC_EDSL,
-         "straddle": MAGIC_STRADDLE}
+         "straddle": MAGIC_STRADDLE, "neut": MAGIC_NEUT}
 V5 = 0x4196_0000
 L5 = 0x4187_8000
 CTL5, CTL6 = 0x4110_9310, 0x4110_2310
@@ -56,7 +57,9 @@ CELLS = {
 }
 BAND0 = [0x4190_017C + 4 * i for i in range(16)]   # pair/audio band
 WETC = [0x4191_0020, 0x4191_0024, 0x4191_0028, 0x4191_002C]
-BANKS = [("bank0", 0x4190_0000, 0x240, 16),
+BANKS = [("bank0", 0x4190_0000, 0x400, 16),   # v7.4: span 0x240->0x400
+         # covers the energized surface: witness 0x0100/0x0101,
+         # feed 0x0300/0x0301, body dry store 0x03BC/0x03BE
          ("bank1", 0x4191_0000, 0x100, 16),
          ("tank", 0x4191_0DE0, 0x40, 16)]
 
