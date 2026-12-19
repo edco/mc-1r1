@@ -892,3 +892,25 @@ witA/B AND witC/D = shared-state events, not body divergence).
 The residual distribution (WHICH pool constant fires per boot)
 is graph-side, symmetric across bodies, and does NOT affect the
 compare. k845 BIT-EXACT after v7.6 publish; rig plain.
+
+**CORRECTION - wet state anatomy (the "stock bridge" question):**
+the e2e body's cell map shows its 96 delay-line STATE operands
+0x0352-0x03BB live in dt0, NOT dt1 (dt1 operands = 28 interface/
+coefficient constants). The dt1-write-law sever is therefore
+IRRELEVANT to state, and the stock bridge is the GRAPH'S OWN
+FRAME ROUTING: the tank band carries graph write traffic
+continuously (v30: cells 0x0352+ stream the pool constant 1.9688
+at boot = pool init fills the tank; live CAM hits on all 16
+scanned cells during any session). Stock fills the tank with
+panel audio through the graph's input routing; the FX body reads
+tank per frame. Wet is NOT architecturally severed - it is
+QUIESCENT on our boots because they carry no panel audio.
+ARM race law (measured): ARM pokes to TANK cells 0x0352-0x0361
+land (0-writes read back 0/32) but 1.0-writes NEVER read back
+1.0 (0/48) - graph per-frame rewrites beat the next read =
+ownership race lost. Relay cells 0x2008/9 (graph WET interface,
+live 1.0 in v30 boots) do NOT route to the FX tank: relay poke
+sticks only 9/20, tank under relay=1.0 shows ONLY +-0 traffic
+(graph sums), no 1.0 - the host cannot inject the tank remotely.
+Wet excitation = panel audio = PHYSICAL leg. (Wet witnesses here
+fired sparsely, all +-0: quiet tank = decorrelated sums.)
