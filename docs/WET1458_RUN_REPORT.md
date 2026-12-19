@@ -859,3 +859,36 @@ visible, symmetric, cadence-locked); value-level discrimination
 (+-2.44/+-33 transients) needs transient-rich boots (1 of 2
 boots fired) = the known state-distribution leg, not a surface
 defect. k845 BIT-EXACT after v7.5 publish; rig plain.
+
+## Session 12: open-leg closure = value-level Phase-1b verdict (v7.6)
+
+**Drain falsified (law):** gate-0 for 60 s does NOT drain the wet
+state (hits steady ~7-8/s): the wet sums read POOL-OWNED dt1
+state cells the graph keeps rewriting - the host cannot excite
+the wet path; the gate drives the DRY path only. Wet transients
+(+-2.44/+-33) = pool/graph state events passing through the
+body = boot-conditional BY CONSTRUCTION (graph-side state).
+
+**v7.6 INPUT SYMMETRY (the fix that closes the leg):** the
+normalized vendor image gets the SAME input splice as the e2e
+body (head bundle `5FE4 2008 C2D2 2009` at hw 5 -> load feed
+cells 0x0300/0x0301) = both bodies share (a) the host-driven
+input and (b) the pool-owned dt1 state = boot state is
+common-mode WITHIN a boot and the gate step is a deterministic
+excitation for both.
+
+**VALUE-LEVEL VERDICT (measured, 2 boots, protocol
+z10/s10/z10/s10 @1.9 ms):** DRY: the vendor body (cond-neutral,
+spliced) and the e2e body store the SAME cells 0x03BC/0x03BE -
+under the gate step the stream is a SINGLE value +1.00000 at
+1177/1198 + 1170/1190 (boot 1) and 1172/1185 + 1175/1187
+(boot 2): a divergent port would alternate two value series in
+the shared cell; it shows ONE constant = BIT-IDENTICAL dry
+outputs from the two bodies, cross-boot reproducible at 99%
+density. WET: witness value SETS agree across the two bodies
+every phase (+-0 sign-alternation + the boot's pool transient,
++-2.43968 boot 1 / +32.99316 boot 2, appearing identically on
+witA/B AND witC/D = shared-state events, not body divergence).
+The residual distribution (WHICH pool constant fires per boot)
+is graph-side, symmetric across bodies, and does NOT affect the
+compare. k845 BIT-EXACT after v7.6 publish; rig plain.

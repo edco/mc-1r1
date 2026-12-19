@@ -194,6 +194,22 @@ def main() -> int:
         elif seg1458n[i] == 0x0C03 and seg1458n[i + 1] == 0xCFE0 \
                 and seg1458n[i + 2] == 0x200B:
             seg1458n[i + 2] = 0x0103
+    # v7.6 INPUT SYMMETRY (value-level Phase-1b): the vendor head
+    # bundle `3E07 1FE0 7FE2 5FE4 2008 C2D2 2009` loads the WET
+    # interface (graph-owned, race-lost); the e2e body got the
+    # input splice to the host-driven feed cells (v7.4). Splice
+    # the vendor loads the SAME way (hw 6/8: 0x2008/0x2009 ->
+    # 0x0300/0x0301) = both bodies see the identical host-driven
+    # input AND the identical pool-owned dt1 state = boot state is
+    # common-mode WITHIN the boot and the gate step excites both
+    # bodies deterministically: the response pair (witC/D vs
+    # witA/B) is a value-level bit-exactness test of the port.
+    INSP = [0x5FE4, 0x2008, 0xC2D2, 0x2009]
+    pos = next(i for i in range(len(seg1458n) - 3)
+               if seg1458n[i:i + 4] == INSP)
+    seg1458n[pos + 1] = 0x0300
+    seg1458n[pos + 3] = 0x0301
+    print(f"vendor input splice at hw {pos}")
     prog1458n = to_words(seg1458n)
 
     # v5: vendor SDRAM workspace slices (mc-101-re sdram1.bin,
