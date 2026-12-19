@@ -165,6 +165,10 @@ pub struct WetTasking {
     /// (write 0x3604FF01 reads 0x3604FF75), so the keeper compares
     /// dst readback vs this shadow, never vs the stage.
     want: [u32; 8],
+    /// v7.3 CADENCE phase: on straddle boots the WET connect flips
+    /// the slot dispatch adrs (0xA220 vendor slot 14 <-> 0xA920
+    /// eDSL slot 15) on each consumption edge.
+    cad_phase: bool,
 }
 
 impl WetTasking {
@@ -174,6 +178,7 @@ impl WetTasking {
             ticks: 0,
             nspans: 0,
             want: [0; 8],
+            cad_phase: false,
         }
     }
 
@@ -352,6 +357,11 @@ impl WetTasking {
             // Gate dt1 0x1F0 = 1.0; cond-flag source 0x1F4 = 0x100
             // (bit 8 = `cond 0,15,8`, V37 harness law); plain
             // boots write 0 (feed = mix-zero = today's behaviour).
+            // v7.4 law: NO other boot dt seeds - dt0 pool init
+            // zeroes boot writes too (dt0 0x103 seed read back
+            // -0.0/0.0 at runtime) = dt cell values can only be
+            // produced by lane programs (program dt0 writes land:
+            // busout 105/106), never seeded by ARM.
             mmio::reg_write(hw.dt1_raw + 0x110 * 4,
                             if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
@@ -374,10 +384,26 @@ self.installed = true;
         mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_EDSL
     }
 
+    /// True on the v7 straddle boot (vendor body slot 14 + eDSL
+    /// body slot 15 in ONE graph).
+    pub unsafe fn straddle_armed() -> bool {
+        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_STRADDLE
+    }
+
     /// v6: the lane-5 connect word follows the body's entry law:
     /// vendor slot body = slot dispatch adrs 0xA220 (body + 0x220
     /// header law); eDSL build executes from word 0 = adrs 0xA000.
     pub const CONNECT_WET_EDSL: u32 = 0x3000_A000;
+    /// v7.3 CADENCE: slot-15 dispatch adrs (grid law 0x4020 +
+    /// 0x700*15 = 0xA920 = window word 0x5490, the straddle eDSL
+    /// placement). The scheduler pair walk does NOT service pairs
+    /// it did not register itself (V14 law; measured v7.2f straddle
+    /// boot: s15 head resident 111/111, pair15 band graph-consumed,
+    /// ctl5 frozen 0xF000_A220, wet_out 0/111 = slot 15 never SET).
+    /// The consumption-locked connect re-arm IS our SET mechanism,
+    /// so `cadence_rearm` flips adrs 0xA220 <-> 0xA920 per
+    /// consumption edge = per-wave SET cadence for both bodies.
+    pub const CONNECT_EDSL15: u32 = 0x3000_A920;
 
     pub unsafe fn connect_wet() -> u32 {
         if Self::edsl_boot_armed() {
@@ -416,7 +442,7 @@ self.installed = true;
                 // drift state). Free-running unconditional publishes
                 // raced consumption on the independent DSP clock =
                 // per-boot dispatch phase = the graph distribution.
-                self.gated_rearm(wet.ctl_base + 0x310, Self::connect_wet());
+                self.cadence_rearm(wet.ctl_base + 0x310);
                 self.gated_rearm(mst.ctl_base + 0x310, RAIL_DSPM);
                 self.gated_rearm(wet.ctl_base + 0x318, MASK_WET);
                 self.gated_rearm(mst.ctl_base + 0x318, MASK_DSPM);
@@ -628,6 +654,35 @@ self.installed = true;
     unsafe fn gated_rearm(&self, addr: usize, pin: u32) {
         if mmio::reg_read(addr) != pin {
             mmio::reg_write(addr, pin);
+        }
+    }
+
+    /// v7.3 CADENCE: the WET connect leg with the slot-15 flip.
+    /// Non-straddle boots: plain consumption-locked re-arm (v7.1).
+    /// Straddle boots: on each consumption edge, flip the dispatch
+    /// adrs 0xA220 (vendor slot 14) <-> 0xA920 (eDSL slot 15) =
+    /// pair-flag-style per-wave SET cadence driving BOTH bodies
+    /// (the eDSL build is linear - its 0x200A/B output store is
+    /// PRE its frame-yield tail - so dispatching slot 15 writes
+    /// the wet_out witness; slot-15 dispatch is unreachable via
+    /// the scheduler pair walk, V14 law).
+    unsafe fn cadence_rearm(&mut self, addr: usize) {
+        if !Self::straddle_armed() {
+            self.gated_rearm(addr, Self::connect_wet());
+            return;
+        }
+        let pin = if self.cad_phase {
+            Self::CONNECT_EDSL15
+        } else {
+            CONNECT_WET
+        };
+        if mmio::reg_read(addr) != pin {
+            self.cad_phase = !self.cad_phase;
+            mmio::reg_write(addr, if self.cad_phase {
+                Self::CONNECT_EDSL15
+            } else {
+                CONNECT_WET
+            });
         }
     }
 

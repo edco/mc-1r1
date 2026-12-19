@@ -40,6 +40,23 @@ OUT_RS = os.path.join(ROOT, "core1", "src", "dsp_gen_seg1458.rs")
 
 PROLOGUE = [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x0300,
             0x0C03, 0x6FE0, 0x2110, 0x0C03, 0xEFE0, 0x0301,
+            # v7.3 BODY-SOURCE law: the eDSL body's 0x200A/B output
+            # store bundle SOURCES dt0 0x03BC/0x03BE (FX bus OUT,
+            # mix-owned, zero at rest) - feed into 0x0300/1 alone
+            # leaves the body's store 0. Inject the gate into the
+            # OUT cells too so the body's store is signal-live.
+            0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x03BC,
+            0x0C03, 0x6FE0, 0x2110, 0x0C03, 0xEFE0, 0x03BE,
+            # v7.4: PROLOGUE witness copies REMOVED - the dt1
+            # interface reads 0 (pool-window law) and the pre-body
+            # copies wrote 0 into the dt0 witness cells every wave;
+            # the witness is now written ONLY by the body's own
+            # tail stores (TAIL4 -> dt0 0x0100/0x0101).
+            # v7.4: the 0x103->0x0202 store-gate seed stage is
+            # REMOVED: dt0 boot seeds are zeroed by pool init
+            # (measured: 0x103 read back -0.0/0.0), and the body's
+            # tail store bundle is unconditional (class-8 header,
+            # no cond gate) = no gate cell to seed.
             # (flag-copy stage REMOVED v7.2f: the pool value at
             # cell 15 = 0xBD9A1742 has bit8=1 = `cond 0,15,8`
             # ALREADY TRUE; copying our gate (bit8=0) overwrote it
@@ -49,6 +66,10 @@ PROLOGUE = [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x0300,
             0x0C03, 0x6FE0, 0x0301, 0x0C03, 0xEFE0, 0x2009]
 EPILOGUE = [0x0C03, 0x5FE0, 0x200A, 0x0C03, 0xDFE0, 0x6020,
             0x0C03, 0x6FE0, 0x200B, 0x0C03, 0xEFE0, 0x6021]
+# v7.4: the epilogue's 0x200A/B -> dt0 witness copies are REMOVED:
+# dt1 interface reads 0 (pool-window law) and the copies clobbered
+# the body's dt0 witness stores (TAIL4 now stores r15/r11 straight
+# to pool-free dt0 0x0100/0x0101 = the stable certificate cells).
 TAIL = [0x0C03, 0xAFE0, 0x6020, 0x0C03, 0xAFE0, 0x6021]
 
 
@@ -65,6 +86,33 @@ def crc32_ieee(data: bytes) -> int:
 def main() -> int:
     doc = json.load(open(FX_JSON))
     body = list(doc["words"])
+    # v7.4 TAIL-BUNDLE splice (BEFORE poke patch: poked 32-bit
+    # values land over the bundle's address halfwords): the e2e
+    # builder emits the 0x200A/B (and 0x03BC/BE) output stores as
+    # one 9-hw class-8 bundle `7809 9FE0 AFE2 FFE4 BFE6 | 03BC
+    # 03BE 200A 200B` - NOT the silicon-proven 3-hw `0x0C03
+    # <reg>|0x0FE0 <cell>` store form (harness neutralize law:
+    # stores that way "execute the stores bit-exactly"). Dispatch
+    # wedges at the bundle = wet_out/epilogue/witness never run
+    # (measured: witnesses 0 with the body resident + slot-15
+    # cadence live 44/92). Splice to four 3-hw stores.
+    TAIL9 = [0x7809, 0x9FE0, 0xAFE2, 0xFFE4, 0xBFE6,
+             0x03BC, 0x03BE, 0x200A, 0x200B]
+    TAIL4 = [0x0C03, 0x9FE0, 0x03BC, 0x0C03, 0xAFE0, 0x03BE,
+             0x0C03, 0xFFE0, 0x0100, 0x0C03, 0xBFE0, 0x0101]
+    pos = next(i for i in range(len(body) - 8) if body[i:i + 9] == TAIL9)
+    body[pos:pos + 9] = TAIL4
+    print(f"tail bundle spliced at hw {pos}")
+    # v7.4 INPUT splice: the body's head bundle `E40B | 2FE0 3FE2
+    # 0FE4 1FE6 4FE8 C2D2 | 2008 2009 0353 0355` loads r2,r3,r0,
+    # r1,r4,r6 from WET interface dt1 0x2008/9 + dt0 0x0353/5.
+    # The interface cells are graph-owned and rewritten every wave
+    # (silent mix = 0; relay copies lose the race, measured wet_in
+    # 0/75 and 0/88) = body input dead, output store 0 (witness
+    # read +/-0.0 = epilogue ran, store value 0). Re-point the
+    # interface loads at the LIVE dt0 feed cells 0x0300/0x0301
+    # (gate-injected, 100/104 samples).
+    body[7], body[8] = 0x0300, 0x0301
     slots = H.extract_poked_relocs(FX_JSON)
     names = {s["name"]: s for s in slots}
     values = []

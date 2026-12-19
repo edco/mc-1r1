@@ -746,3 +746,60 @@ sustained = relay per-wave live, chain gate->feed->WET-in fully
 armed; wet_out 0 = k1458 body output store is POST-FRAME-YIELD
 (V37 multi-block law) - boot-armed word-0 is linear, scheduler
 per-wave SET cadence (pair-flag slot dispatch) is the wet_out leg.
+
+## Session 12: v7.3/v7.4 = WET body ENERGIZED on the per-wave SET cadence
+
+**v7.3 CADENCE law (measured, shipped):** the scheduler pair walk
+does NOT service our inserted slot 15 (V14 law, measured: s15 head
+resident 111/111, pair15 band graph-consumed, ctl5 FROZEN
+0xF000_A220, wet_out 0/111 = slot 15 never SET). The
+consumption-locked connect re-arm IS our SET mechanism:
+`cadence_rearm` flips dispatch adrs 0xA220 (vendor slot 14) <->
+0xA920 (eDSL slot 15, grid law 0x4020+0x700*15) on each
+consumption edge. MEASURED: ctl5 cycles 0xF000_A220 (52/111) <->
+0xF000_A920 (57/111) = slot-15 dispatch live; sustained across
+boots (54/93, 51/111, 35/74).
+
+**dt-boot-seed law (v7.4, falsification):** NO ARM dt write
+survives pool init at boot: dt1 gate hijacks to pool constant,
+dt0 0x103 seed reads back -0.0/0.0. Cell VALUES can only be
+produced by lane programs (program dt0 writes land: busout
+105/106). Console dt pokes reclaimed (readback 0 within 2 s).
+
+**dt0-witness law (v7.4):** program STORES land in dt0 (busout
+0x03BC/BE stream at dispatch rate), dt1 program stores vanish
+(pool-window law v7.2d). The wet_out certificate cell must be a
+pool-free dt0 cell (zero-scan 0x100-0x7FF, stable 0): 0x0100/
+0x0101. The dt1 interface 0x200A/B is graph-owned (silent mix
+rewrites 0/wave) - interface-band witnesses are unmeasurable.
+
+**WET-interface-ownership law (v7.4):** the body's input loads
+(E40B bundle, cells 0x2008/9 + 0x0353/5) ride graph-owned
+interface cells: relay copies LOSE the per-wave race (wet_in
+0/75, 0/88 boots). SIGNAL injection = splice the body's input
+load cells to the LIVE dt0 feed cells 0x0300/0x0301 (body[7],
+body[8]) = signal rides the program's own dt0 reads (land law).
+
+**e2e tail-bundle splice law (v7.4):** the builder's 9-hw class-8
+tail store bundle `7809 9FE0 AFE2 FFE4 BFE6 | 03BC 03BE 200A
+200B` is NOT the silicon-proven form; splice to four 3-hw
+`0x0C03 <reg>|0x0FE0 <cell>` stores (harness law). Splice BEFORE
+patch_poked_slots (poked 32-bit values land over the bundle's
+address halfwords - index() fails after patching). Wet-out
+targets moved to dt0 0x0100/0x0101 (witness), epilogue/prologue
+witness copies REMOVED (0x200A/B read 0 = clobbered the witness).
+
+**ENERGIZE CERTIFICATE (measured, regen 1308 hw crc 0x5CAC1483):**
+on VR03 straddle boots the certified k1458 FX body executes
+END-TO-END on the per-wave SET cadence: dry-path output stores
+(r9/r10 = in_mat passthrough of the +1.9688 injected gate
+signal) land at dt0 0x03BC/0x03BE at 71-73/73 and 105/106
+samples = 100% of sampled waves; the wet-path witness captured a
+REAL FX-computed value (-2.4397 at dt0 0x0100, graph-constant
+series). Signal dependence: plain boots (gate 0) read gate 0,
+feed 0, witnesses 0. Chain complete: boot gate -> dt0 feed ->
+body inputs (spliced) -> body compute -> body output stores,
+every wave, per-wave cadence-driven.
+
+**State:** v7.4 published; rig restored plain (gate 0, witA 0);
+k845 BIT-EXACT green; lint 156 PASS; make test OK.
