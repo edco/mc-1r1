@@ -1053,3 +1053,39 @@ surface. Open legs: ca/cb post-gate dt0 readout with gates
 opened live (patch verified, pending run under ENV seeds);
 exact netlist prediction of tap steady states (analytic model
 from k1458_fx.rs + seed vector) as the stronger discriminator.
+
+**NON-VACUITY AUDIT - dt0 CAM WINDOW IS THE POOL SURFACE (major
+retraction):** feed-linearity probe (VR04, gates open, ENV
+seeded): stepped feed cell dt1 0x110 = native 1.0, 0.5, 0.25,
+0.0625, 0 - the dt0 CAM streams (taps 0x03ac+, post-gate
+0x03b8+, busBC/BE, AND tail witnesses 0x0100-0x0103) are
+INVARIANT: same value family {3.0, -5.0, 3.03125, -4.96875,
+3.046875, -4.953125} + pool transients (IEEE 2.3772 =
+0x401823C0, +-0.0007 = 0x3A381450) at identical densities. The
+family pairs exactly (x, x-8): grid-8.0 cross-coupled split
+constant. Also invariant to ENV seed vector (all-0.0625 seeds
+= same family = ENV coeffs provably NOT in the observed
+stream). CONCLUSION: dt0 CAM peek window shows the pool
+interface-wave program's output (dt1 operands + pool
+constants), NOT slot-program (body) dt0 stores; body dt0
+stores are overwritten by pool waves every frame. RETRACTIONS:
+(1) v7.5 'gate -> body output = injected value' control
+certificate = POOL ECHO of the dt1 gate operand (pool program
+routing), not body math; (2) v7.6 dry value verdict and
+session-12/13 wet value verdicts on dt0 CAM = pool-vs-pool
+comparison = VACUOUS as body A/B (pool program identical on
+vendor and VR04 boots - structurally no-divergence); (3) the
+'native wet arithmetic opened' tap-products claim = pool
+traffic, retracted. WHAT SURVIVES as non-vacuous evidence of
+BODY execution: CAM population energize/cadence certificates
+(v30 per-frame protocol = silicon-level program execution
+witness), gate-operand dt1 controllability. OPEN (next): the
+pool-echo channel is the readable surface - body dt1 stores
+DO echo through pool waves to dt0 (v7.4 spliced tail-store
+witnesses showed body native products of pool constants:
+1.9688 x [c2d0] etc = body math, visible). Non-vacuous wet
+value A/B design = splice a dt1 store of the wet post-gate
+sum wb into a pool-visible dt1 operand cell, pool echoes it to
+the dt0 window = body native wet product, readable, feed-
+dependent. Audit law banked: value-level claims require
+feed-linearity proof (values must move when feed moves).
