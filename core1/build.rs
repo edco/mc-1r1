@@ -6,7 +6,9 @@ fn main() {
     let dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     println!("cargo:rustc-link-search={}", dir.display());
     println!("cargo:rustc-link-arg=-Tlink.x");
-    println!("cargo:rerun-if-changed=link.x");
+    // NOTE: Do NOT emit `cargo:rerun-if-changed=link.x` alone — that suppresses
+    // Cargo's default package-wide rerun check and leaves MC1R1_CORE1_GIT_SHA
+    // frozen across commits.
 
     // Per-core build identity: Core 1 (DSP/firmware side) stamps its
     // OWN git sha so the console `ver` and the harness can pin Core 1

@@ -988,12 +988,15 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                                     core::hint::spin_loop();
                                                 }
 
+                                                // Group all BMC reads tightly into a stack snapshot
+                                                // before writing to SDRAM `out_base`.
+                                                let mut snap = [0u32; DSP_CAP_MAX_OUT];
                                                 for k in 0..n_out {
-                                                    let v = mmio::reg_read(out_addrs[k]);
-                                                    mmio::reg_write(
-                                                        out_base + (t * n_out + k) * 4,
-                                                        v,
-                                                    );
+                                                    snap[k] = mmio::reg_read(out_addrs[k]);
+                                                }
+                                                let dst = out_base + (t * n_out) * 4;
+                                                for k in 0..n_out {
+                                                    mmio::reg_write(dst + k * 4, snap[k]);
                                                 }
 
                                                 if t + 1 < samples {
@@ -1002,6 +1005,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                                         let v = mmio::reg_read(next_in + k * 4);
                                                         mmio::reg_write(hw.dpc_ieee + k * 4, v);
                                                     }
+                                                    dsb();
                                                 }
                                                 done_samples = t + 1;
                                             }

@@ -635,6 +635,70 @@ def raw_to_float(w: int) -> float:
     return -v if (w >> 31) else v
 
 
+DRAM_IO1_BASE = 0x4144_0000
+DRAM_IO_CHAN_STRIDE = 0x10_0000
+
+
+def load_dram_io_packet(seg_id: int) -> tuple[int, list[tuple[int, int, list[int]]]]:
+    """Locate the `mode=1` DRAM-IO table adjacent (`pkt_vma + 8`) to `stock:<seg_id>` in `sdram1.bin`.
+
+    Returns `(chan, entries)` where each entry is `(adrs_byte_off, sz_bytes, u32_words)`.
+    Raises `KeyError` if `seg_id` has no matching `mode=1` packet.
+    """
+    progs = json.loads(PROGRAMS_JSON.read_text(encoding="utf-8"))
+    rec = next((p for p in progs if p["id"] == seg_id), None)
+    if rec is None:
+        raise KeyError(f"segment {seg_id} not found in {PROGRAMS_JSON}")
+    raw = SDRAM1_BIN.read_bytes()
+    img_off = 0x20
+    vma_base = 0x6100_0000
+    vma_end = vma_base + len(raw) - img_off
+    pkt_vma = rec["pkt_vma"] + 8
+    off = img_off + (pkt_vma - vma_base)
+    if off < img_off or off + 8 > len(raw):
+        raise KeyError(f"segment {seg_id}: no adjacent mode=1 DRAM-IO packet at 0x{pkt_vma:08X}")
+    w0, p_ents = struct.unpack_from("<2I", raw, off)
+    mode, chan, cnt = w0 & 0xFF, (w0 >> 8) & 0xFF, (w0 >> 16) & 0xFFFF
+    if mode != 1 or chan > 6 or not (1 <= cnt <= 256) or not (vma_base <= p_ents < vma_end) or (p_ents & 3):
+        raise KeyError(f"segment {seg_id}: no valid mode=1 DRAM-IO packet at 0x{pkt_vma:08X}")
+    eoff = img_off + (p_ents - vma_base)
+    entries: list[tuple[int, int, list[int]]] = []
+    for i in range(cnt):
+        adrs, sz, maxsz, data = struct.unpack_from("<4I", raw, eoff + 16 * i)
+        if not (vma_base <= data < vma_end) or sz == 0 or sz > maxsz or (sz & 7) or (adrs & 7):
+            raise KeyError(f"segment {seg_id}: invalid DRAM-IO descriptor entry {i}")
+        doff = img_off + (data - vma_base)
+        u32s = list(struct.unpack_from(f"<{sz // 4}I", raw, doff))
+        entries.append((adrs, sz, u32s))
+    return chan, entries
+
+
+def write_dram_io_table(
+    h: Mc101Harness, chan: int, entries: list[tuple[int, int, list[int]]]
+) -> int:
+    """Write `mode=1` DRAM-IO descriptor entries into `DRAM_IO1` (`0x4144_0000 + chan*0x10_0000`)."""
+    if chan >= 6:
+        raise ValueError(f"DSP{chan} has no DRAM_IO1 window (only DSP0..DSP5)")
+    base = DRAM_IO1_BASE + chan * DRAM_IO_CHAN_STRIDE
+    total_u32 = 0
+    for adrs, _sz, u32s in entries:
+        for i, w in enumerate(u32s):
+            h.poke(base + adrs + i * 4, w)
+        # Terminate table with a zero descriptor pair so stale entries cannot alias.
+        end_addr = base + adrs + len(u32s) * 4
+        h.poke(end_addr, 0)
+        h.poke(end_addr + 4, 0)
+        total_u32 += len(u32s)
+    if entries and entries[0][2]:
+        rb = h.peek(base + entries[0][0], 1)[0]
+        if rb != entries[0][2][0]:
+            raise RuntimeError(
+                f"DRAM_IO1 readback mismatch at 0x{base + entries[0][0]:08X}: "
+                f"got 0x{rb:08X}, want 0x{entries[0][2][0]:08X}"
+            )
+    return total_u32
+
+
 def load_stock_segment(seg_id: int) -> tuple[list[int], int]:
     """Extract a stock vendor DSP segment's 16-bit halfwords and native DSP channel."""
     progs = json.loads(PROGRAMS_JSON.read_text(encoding="utf-8"))
@@ -1241,6 +1305,13 @@ def main() -> int:
              "non-zero output on the SD31 RAW grid",
     )
     p_cmp.add_argument(
+        "--load-dram-io",
+        action="store_true",
+        help="Load prog-a's adjacent `mode=1` DRAM-IO descriptor table from `sdram1.bin` into "
+             "the target DSP's `DRAM_IO1` window (`0x4144_0000 + chan*0x10_0000`) so native "
+             "Bank-2 (`4nnn`) delay lines shift in hardware (zero firmware/scheduler changes)",
+    )
+    p_cmp.add_argument(
         "--remap-delay-to-bank0",
         action="store_true",
         help="Remap Bank-2 (4nnn) memory-reference address halfwords identically in both "
@@ -1465,6 +1536,17 @@ def main() -> int:
                     else:
                         words_b = norm
 
+            if args.load_dram_io:
+                if not args.prog_a.startswith("stock:"):
+                    raise SystemExit("--load-dram-io requires --prog-a stock:<id>")
+                seg_id = int(args.prog_a.split(":", 1)[1])
+                io_chan, io_entries = load_dram_io_packet(seg_id)
+                n_u32 = write_dram_io_table(h, chan, io_entries)
+                print(
+                    f"Loaded DRAM_IO1 on DSP{chan} from stock:{seg_id} "
+                    f"(pkt chan={io_chan}, {len(io_entries)} entry, {n_u32 // 2} descriptors)"
+                )
+
             if args.remap_delay_to_bank0:
                 words_a, na, sa = remap_bank2_to_bank0(words_a)
                 words_b, nb, sb = remap_bank2_to_bank0(words_b)
@@ -1475,7 +1557,7 @@ def main() -> int:
 
             ring_mirrors: dict[int, int] | None = None
             if args.defuse_ring:
-                ring_cells = [c for c in out_cells if (c >> 13) & 7 in (0, 1)]
+                ring_cells = [c for c in out_cells if (c >> 13) & 7 in (0, 1, 2)]
                 if ring_cells:
                     taken = (
                         set(out_cells)
