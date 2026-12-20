@@ -1752,3 +1752,45 @@ buffer would corrupt exactly the late overwrite pattern above.
   live on Core1). Trees: mc-1r1 HEAD this entry, reveng `64270b7` /
   mc-107 `ebac7e4` / mc-101-boot `6b94139` untouched. No DSP-code change;
   k845 BIT-EXACT; no leg closed, no queue change.
+
+## Serial-publish fix audit (Manager, 2026-12-20) — worker `db550dc`/`1823cb9`/`8d8bce2`
+
+- **Audit verdict: APPROVED.** Trees clean: mc-1r1 `8d8bce2`, reveng
+  `64270b7` (ZERO edits), mc-107 `ebac7e4` (READ-ONLY honored), mc-101-boot
+  `6b94139` untouched. Diff = core0 `console.rs` + `shared/console.rs` + docs;
+  **NO** `dsp/`/`dsp-model/`/`dsp_gen_seg1458.rs` (Rule 1 footprint clean).
+  `make lint` 156 PASS; `make test` green (xtask 19 + shared **121** +
+  dsp-model 12/3 + program 1591 + probe-lib 7); package tags `git-db550dc`.
+- **Fix shipped + disciplined root-cause.** Legacy `write_new_file` REMOVED;
+  `send_file` routes EVERY size through `send_file_buffered` (SDRAM window,
+  single final write; `window_plan` for >5 MiB, host-tested coverage law). The
+  investigation SELF-CORRECTED on silicon: first "write-ordering" theory
+  (`1823cb9`) DISPROVEN by the SCR1 canary, replaced by **localized FAT damage
+  inside `/firmware/mc1r1`** (dir cluster chain corrupted; §9 S5 stall live) —
+  writes to entries in that dir are unreachable to `ls` AND the loader, which
+  finds a surviving OLD entry => "serves OLD bytes". No embedded-sdmmc/SD
+  driver/mc-101-boot edit (Hard Rule 1); probe plan P-A..P-E proposed, not
+  speculatively implemented.
+- **GO-A physical bootstrap RETIRED — serial publish is self-serve.** Live
+  evidence (card in place, serial only): publish via the **root+ini law**
+  (unique per-build root CREATE `C0AD550D.BIN`/`C1AD550D.BIN` + `firmware.ini`
+  rewrite) => reboot => `ver` **core0 sha db550dc, core1 sha eef92f4, mc1r
+  ok**; `peek 20088f04` = `4D433152 / 0000A300 / 0EEF92F4`; **k845 BIT-EXACT**.
+  The loader served the NEW build over serial. The per-core `ver` is
+  **demonstrated live**: core0 moved to db550dc, core1 stayed eef92f4
+  (Core1 not recompiled by a core0-only fix) — exactly the per-core design.
+- **Caveats (honest):** harness `flash` law (delete+recreate in the dead
+  `/firmware/mc1r1`) is the POISONED path and still fails => must adopt the
+  root law (unique per-build root names + ini). Owner card repair recommended
+  (`dosfsck`/rebuild `mc1r1` dir) to restore the shipping layout; name
+  discipline meanwhile (fresh-name root CREATEs only; never delete+recreate in
+  the dead dir).
+- **GO-A runbook REWRITTEN (step 1 physical retired):** (1) serial root+ini
+  publish of HEAD; (2) `ver`+`peek` per-core identity; (3) harness `flash`
+  adopt root law; (4) Core1-only-change identity micro-probe; (5) k845
+  BIT-EXACT; (6) task-1 vendor-vs-eDSL chain agreement on verifiably-current
+  Core1 (`eef92f4`, wet_tasking live, peek-confirmed) + stock-vs-stock control.
+- **State:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench);
+  `stock:1/2/42` BLOCKED (Rule 11) — UNCHANGED (no leg closed, queue
+  unchanged; this is a capability win, not a verdict). task-1 + Core1-identity
+  micro-probe now UNBLOCKED on silicon. Baseline `8d8bce2`.
