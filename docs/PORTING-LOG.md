@@ -1397,3 +1397,42 @@ before any compiler attribution (see the Phase-2 verdict above).
 - **State:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench);
   `stock:1/2/42` BLOCKED (Rule 11); queue UNBLOCK is Manager's call, unchanged.
   Baseline `c31753d`.
+
+## Tooling finding (Manager, 2026-12-20): the console `ver` sha is NOT a Core1 fingerprint
+
+- **Question posed:** is the rig truly an outdated build, or is the fingerprint
+  stale when only Core1 changes? Answer: the fingerprint is the unreliable
+  signal. `ver` (console) reports `MC1R1_GIT_SHA` = the **Core0** compile-time
+  sha, baked by `core0/build.rs:14-23` via `git rev-parse --short HEAD` with
+  `cargo:rerun-if-changed=../.git/HEAD`. `.git/HEAD` is the symbolic branch ref
+  (mtime **2026-12-11**, changes only on branch switch), NOT the per-commit ref
+  `.git/refs/heads/main`. So `build.rs` has NOT rerun on any commit since
+  ~2026-12-11 => the baked sha is **frozen at `6c56660`** (a 2026-12-11 commit;
+  mtime match). `wet_tasking.rs` / `dsp_gen_seg1458.rs` are **Core1**; a
+  Core1-only change recompiles C1A, NOT Core0, so `ver` never moves.
+- **Implication (audit correction):** the worker's headline "rig boots sha
+  6c56660 => pre-wet-tasking build" is **NOT sound as stated** — `ver`=6c56660
+  is the frozen Core0 sha and would print 6c56660 on ANY build whose Core0
+  source is unchanged, including a fresh-Core1 build. The rig being old is
+  proven by an **independent path**: BOOT.md §9 FAT publish law (console `send`
+  of full images => invisible dir entries, boot serves OLD bytes; `msc on`
+  unavailable, DEV_MODE=1) + the 0/933 result. The package-time **container
+  build tags** (`xtask main.rs:814` git_short_sha) ARE fresh per package
+  (`git-c31753d` in both C0A and C1A) — so package tags and the console `ver`
+  sha can and do disagree.
+- **GO-A publish verification MUST NOT trust `ver`.** After publishing
+  `c31753d`, `ver` will likely STILL print `6c56660` (frozen Core0). Confirm
+  **Core1** liveness directly: (1) ARENA_STAMP `"MC1R"` engine stamp + Core1
+  heartbeat (main.rs core1_ipc_task S/U/R/G, stock-queue stamp word); (2) the
+  VR05 feed boot-mode (VENDOR_BOOT_FEED) arms; (3) the energize witnesses
+  (chain cells feed-tracking under fxdrive) as positive proof wet_tasking is
+  live. Optionally pin the fresh C1A container tag `git-c31753d` from the
+  loaded C1A image offset. ver=6c56660 + witnesses LIVE => Core1 is current
+  (do not misread as "old build"); ver=6c56660 + 0/933 + publish confirmed =>
+  Core1-specific load/publish problem (a DIFFERENT diagnosis than "old card").
+- **Tooling defect to fix (Hard Rule 1: micro-verify before toolchain change):**
+  the `ver` fingerprint should be (a) made fresh (rerun build.rs on the branch
+  ref / every build) and (b) made **Core1-visible** (Core1 embeds + reports its
+  own build sha via IPC/ARENA stamp), so device identity for wet-tasking
+  (a Core1 feature) is checkable in one console line. Log as a tooling ticket;
+  not urgent, not a verdict input.
