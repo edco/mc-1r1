@@ -183,7 +183,15 @@ image: appended at end of file — §3). Tags are stamped by `xtask package`
 `xtask validate-dist` (G9.4 req. 1, done 2026-12-09). The Core 0 console
 `Ver` command reports the same sha (`env!("MC1R1_GIT_SHA")` from
 `core0/build.rs`), so a device pins to an exact build over one console
-line. **Device gate (G8.2):** the `DISPLAY` version screen showing the
+line. **Per-core (2026-12-20, publish pending):** `ver` is now
+`core0 sha <c0> core1 sha <c1> mc1r <ok|MISSING>` — Core 1 stamps its
+own sha at boot into inert SRAM (`0x2008_8F04` magic `"MC1R"` +
+`0x2008_8F0C` packed sha, `core1/src/wet_tasking.rs`) and Core 0
+PEEKS it live (never bakes it), so a Core1-only rebuild moves
+`core1 sha` with `core0 sha` fixed; `core0/build.rs` dropped the
+frozen-sha `rerun-if-changed=../.git/HEAD` trigger. Harness identity
+check without the console: `peek 20088f04 3` (AUDIO_AND_DSP.md law 23).
+**Device gate (G8.2):** the `DISPLAY` version screen showing the
 tag needs the footer delivered past handoff — the C0A footer is **not
 loaded into RAM** by the boot chain (only the payload is streamed to
 `0x6000_0000`), so a footer-tag readout requires an mc-101-boot handoff

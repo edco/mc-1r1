@@ -1436,3 +1436,44 @@ before any compiler attribution (see the Phase-2 verdict above).
   own build sha via IPC/ARENA stamp), so device identity for wet-tasking
   (a Core1 feature) is checkable in one console line. Log as a tooling ticket;
   not urgent, not a verdict input.
+
+## Fix (worker, 2026-12-20): per-core version hashes over the serial console (implements the eef92f4 tooling ticket)
+
+- **Design as built (peek word, not IPC):** Core 1 now stamps its OWN build identity.
+  `core1/build.rs` (had no stamp) bakes `MC1R1_CORE1_GIT_SHA` via
+  `git rev-parse --short HEAD`; NO `rerun-if-changed=../.git/HEAD` (same frozen-sha
+  trap) — Core1 rebuilds on Core1 source changes (inherent) refresh the stamp.
+  `wet_tasking::write_arena` (boot, alongside the ARENA_STAMP/OBJ "MC1R" liveness
+  writes) publishes a tag pair in owner-inert SARAM: **`ARENA_CORE1_SHA =
+  0x2008_8F04` = magic 0x4D43_3152 "MC1R"**, **`ARENA_CORE1_SHA32 =
+  0x2008_8F0C` = packed short sha** (28-bit hex value of the 7-char sha;
+  `shared::console::sha32_pack`/`sha32_hex` round-trip unit-tested). Address law:
+  +0x0F00 = liveness stamp, +0x0F08 = dsl result cell (probe KEEPERS) — the tag
+  pair avoids both, the engine live-status region (+0x310/0x318/0x31C), and all
+  tick-tracking words.
+- **Core0 `ver` PEEKS, never bakes:** both `Ver` handlers (ASCII dispatch +
+  sysex banner) read the two words (inside the #856 readable-SARAM allowlist,
+  bounded, non-faulting) and print
+  `MC1R1 core0 v<ver> sha <core0> core1 sha <core1> mc1r <ok|MISSING> ...`;
+  magic missing (Core1 not booted) → `core1 sha ----  mc1r MISSING`,
+  non-hex stamp → `nogit`. No IPC added (peek is simpler + harness-readable:
+  `peek 20088f04 3` = `4D433152 <sha32> …`, no console verb needed).
+- **Core0 frozen-sha fix:** `core0/build.rs` removed
+  `cargo:rerun-if-changed=../.git/HEAD` AND the `link.x` directive — with NO
+  rerun-if-changed directives cargo tracks the whole package, so the script (and
+  the baked `MC1R1_GIT_SHA`) is fresh on every Core0 rebuild; Core0 recompiles
+  only when Core0 source changes. Container build-tag validation (xtask
+  `git_short_sha`) untouched.
+- **Hard Rule 1:** telemetry only — no DSP program code (`dsp_gen_seg1458.rs`
+  untouched), no scheduler/pin/queue/leg change; two added boot-time writes are
+  owner-inert SRAM. DSP-code non-regression = gates + k845 BIT-EXACT at publish.
+- **Host gates (all green pre-publish):** `make lint` 156 PASS · `make test`:
+  xtask 19, shared 118 (117 + new `sha32_pack_decode_roundtrip`), dsp-model
+  12/3, program 1591, probe-lib 7 · `make package` OK (C0A/C1A containers tag
+  `git-eef92f4`, build-tag checks pass).
+- **Publish + silicon (STOP: owner GO-A):** touches both cores → host-card
+  publish only (BOOT.md §9). After publish: (a) `ver` prints BOTH shas matching
+  the built tree; (b) micro-probe: touch Core1 source only → rebuild → reflash
+  → `core1 sha` moves, `core0 sha` fixed, Core0 NOT recompiled; (c) k845
+  Control A/B BIT-EXACT; (d) before = `ver` frozen `6c56660`, after = true
+  Core0 sha + live Core1 sha.
