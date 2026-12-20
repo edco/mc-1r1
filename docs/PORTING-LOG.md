@@ -1518,3 +1518,38 @@ before any compiler attribution (see the Phase-2 verdict above).
 - **State:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench);
   `stock:1/2/42` BLOCKED (Rule 11). No leg closed / queue change / compiler
   touched / mc-107 written. Baseline `2fecd8e`.
+
+## Tooling finding (Manager, 2026-12-20, owner correction): `send` has two buffer paths — the small-only one is why serial publish "failed"
+
+- **Owner ruling (authoritative):** there are two buffer types for console
+  `send`; one works for ALL file sizes, the other only for small files and
+  should be **deprecated/removed**. Confirmed in code:
+  `send_file` (`core0/src/console.rs:1617`) dispatches
+  - **`send_file_buffered` (`:1527`) = the GOOD path**: frames -> free SDRAM
+    (`SEND_SDRAM_BUF 0x6040_0000`, 5 MiB) -> verify len+CRC in RAM -> write ONCE
+    to the final file in 64 KiB chunks, no `.NEW` temp, 128x fewer FAT dir
+    updates. Selected for `len <= SEND_SDRAM_MAX (5 MiB)` (`:1634`) -> covers
+    MC1R1.C0A (148 KB) + MC1R1.C1A (159 KB).
+  - **`write_new_file` (`:1428`) = the legacy SMALL-ONLY path**: streams to
+    `<BASE>.NEW` in 512-BYTE **stack-chunk** `file.write` calls + rename.
+    Matches BOOT.md §9 (small CREATE persists; larger / delete+recreate ->
+    invisible dir entries, dir-iteration stalls, boot serves OLD bytes).
+- **This supersedes the Manager "Route 1: fix the FAT write path" framing.**
+  The capability to publish images over serial EXISTS (the SDRAM-buffered
+  path); the failure signature is the legacy small-only path. Fix = route
+  ALL sizes through `send_file_buffered` and remove/deprecate
+  `write_new_file` (and the >5 MiB fallback to it). => serial publish of
+  firmware becomes self-serve (no card in hand), removing the "physical
+  publish" bootstrap from the campaign.
+- **Verify, do not assume (Hard Rule 1 — driver change):** rig build 6c56660
+  already *contains* `send_file_buffered` (intro `c47970d` 2026-12-06, an
+  ancestor of 6c56660 2026-12-11), yet the worker's `flash --reboot` served OLD
+  bytes. So the worker MUST confirm the good path is genuinely all-sizes on the
+  flashed build (the fix), not assume it. Micro-probe: `send` full
+  MC1R1.C0A + MC1R1.C1A over serial -> `reboot` -> `ver`/`peek 20088f04` shows
+  the NEW build tag -> `k845` Control A/B **BIT-EXACT**. If serial publish
+  passes, GO-A stops being a physical card act; all future publishes are over
+  serial.
+- **GO (tooling ticket):** remove/deprecate the small-only send buffer path;
+  route all `send` through the all-sizes SDRAM-buffered path; prove by the
+  serial-publish micro-probe above + k845. No DSP-code/leg/queue change.
