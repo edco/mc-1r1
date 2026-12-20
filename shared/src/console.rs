@@ -46,6 +46,43 @@ impl Crc32 {
     }
 }
 
+// ---- Per-core build tags (console `ver`, peek-readable) ---------------------
+//
+// Core 1 stamps its own git sha at boot into inert SARAM
+// (`ARENA_CORE1_SHA` = magic "MC1R", `ARENA_CORE1_SHA+4` = packed
+// sha word; see `core1/src/wet_tasking.rs`), and the Core 0 console
+// `ver` PEEKS it live — Core 0 never bakes Core 1's sha, so a
+// Core1-only rebuild moves `core1 sha` while `core0 sha` stays put.
+// The harness can also `peek 20088f04 3` directly.
+
+/// Magic word published beside Core 1's sha word ("MC1R"); the
+/// console prints `mc1r ok` only when the word matches (Core 1 has
+/// booted the wet-tasking module).
+pub const CORE1_SHA_MAGIC: u32 = 0x4D43_3152;
+
+/// Pack a short git sha (all hex, ≤ 7 chars, as `git rev-parse
+/// --short` emits) into the 28-bit sha word; `sha32_hex` decodes it
+/// back. Returns `None` for non-hex tokens (e.g. the `nogit`
+/// no-repo build fallback) or shas that cannot round-trip.
+pub fn sha32_pack(sha: &str) -> Option<u32> {
+    if sha.is_empty() || sha.len() > 7 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    u32::from_str_radix(sha, 16).ok()
+}
+
+/// Render a packed sha word as 7 lowercase hex chars into `buf`
+/// (no_std, no allocation). Always returns a 7-char `&str` slice.
+pub fn sha32_hex(word: u32, buf: &mut [u8; 7]) -> &str {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut w = word;
+    for i in (0..7).rev() {
+        buf[i] = HEX[(w & 0xF) as usize];
+        w >>= 4;
+    }
+    core::str::from_utf8(buf).unwrap_or("???????")
+}
+
 /// Sub-commands for `led` debug CLI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LedCmd {
@@ -593,6 +630,7 @@ pub fn reply_data_req<W: Write>(w: &mut W, offset: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::format;
 
     #[test]
     fn crc32_known_vectors() {
@@ -603,6 +641,27 @@ mod tests {
         acc.update(b"1234");
         acc.update(b"56789");
         assert_eq!(acc.finish(), 0xCBF4_3926);
+    }
+
+    #[test]
+    fn sha32_pack_decode_roundtrip() {
+        // The frozen-sha-era value + leading-zero + all-hex edges.
+        let cases = ["6c56660", "0abcdef", "eef92f4", "0000000", "deadbee", "0", "f", "1234567"];
+        for s in cases {
+            let w = sha32_pack(s).expect("packable short sha");
+            let mut buf = [0u8; 7];
+            let back = sha32_hex(w, &mut buf);
+            // Padded to the 7-char grid (git short shas >= 7 chars).
+            let want = format!("{s:0>7}");
+            assert_eq!(back, want.as_str(), "round-trip of {s}");
+        }
+        assert_eq!(sha32_pack("6c56660"), Some(0x06C5_6660));
+        // Rejects the no-git fallback, non-hex, over-long (no
+        // round-trip), empty.
+        assert_eq!(sha32_pack("nogit"), None);
+        assert_eq!(sha32_pack("6c5666g"), None);
+        assert_eq!(sha32_pack("12345678"), None);
+        assert_eq!(sha32_pack(""), None);
     }
 
     #[test]

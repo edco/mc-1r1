@@ -67,6 +67,19 @@ pub const ARENA_OBJTBL: usize = ARENA_BASE;
 pub const ARENA_SLOTREC: usize = ARENA_BASE + 0x0400;
 pub const ARENA_CHAINC: usize = ARENA_BASE + 0x0A00;
 pub const ARENA_STAMP: usize = ARENA_BASE + 0x0F00;
+/// Per-core build tag (telemetry; inert owner-owned SRAM, NOT a
+/// scheduler control register and clear of the engine live-status
+/// words `+0x310/+0x318/+0x31C` and the read-replicated tick words):
+/// `ARENA_CORE1_SHA` = magic "MC1R" (0x4D43_3152),
+/// `ARENA_CORE1_SHA + 4` = packed short-sha word (28-bit hex value,
+/// `shared::console::sha32_pack`; 0 = non-hex stamp, e.g. `nogit`).
+/// Written ONCE at boot install, next to the ARENA_STAMP liveness
+/// writes; Core0's console `ver` peeks it live (never baked) and the
+/// harness can `peek 20088f04 3` directly. Layout law: +0x0F00 =
+/// stamp, +0x0F08 = dsl result cell (probe KEEPERS), so this tag
+/// pair lives at +0x0F04/+0x0F0C.
+pub const ARENA_CORE1_SHA: usize = ARENA_BASE + 0x0F04;
+pub const ARENA_CORE1_SHA32: usize = ARENA_BASE + 0x0F0C;
 /// Vendor strides/counts (registry_decoded capture law).
 pub const N_SLOTS: usize = 19;
 pub const SLOTREC_STRIDE: usize = 0x48;
@@ -811,5 +824,16 @@ self.installed = true;
         for (i, v) in chainc.iter().enumerate() {
             mmio::reg_write(ARENA_CHAINC + i * 4, *v);
         }
+        // Per-core build tag (telemetry, inert SRAM): Core 1 stamps
+        // its OWN git sha (MC1R1_CORE1_GIT_SHA from core1/build.rs,
+        // refreshed on every Core1 rebuild) so the Core0 console `ver`
+        // and the harness can pin Core 1 without Core 0 ever baking
+        // it (PORTING-LOG.md eef92f4). Non-hex stamps (`nogit`)
+        // publish magic + sha32 0.
+        mmio::reg_write(ARENA_CORE1_SHA, mc1r1_shared::console::CORE1_SHA_MAGIC);
+        mmio::reg_write(
+            ARENA_CORE1_SHA32,
+            mc1r1_shared::console::sha32_pack(env!("MC1R1_CORE1_GIT_SHA")).unwrap_or(0),
+        );
     }
 }

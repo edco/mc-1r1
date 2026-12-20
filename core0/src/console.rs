@@ -458,10 +458,26 @@ pub(crate) fn dispatch_sysex_cmd(cmd_bytes: &[u8]) {
         }
         Ok(line) => match proto::parse_line(line) {
             proto::Cmd::Ver => {
-                let s = concat!("MC1R1 core0 v0.3.9 sha ", env!("MC1R1_GIT_SHA"));
-                let s = s.as_bytes();
-                reply_ascii[..s.len()].copy_from_slice(s);
-                s.len()
+                let (c1ok, c1w) = core1_sha_tag();
+                let mut c1buf = [0u8; 7];
+                let c1sha = if !c1ok {
+                    "----"
+                } else if c1w == 0 {
+                    "nogit"
+                } else {
+                    proto::sha32_hex(c1w, &mut c1buf)
+                };
+                let mut s = Sink::new();
+                let _ = write!(
+                    s,
+                    "MC1R1 core0 v0.3.9 sha {} core1 sha {} mc1r {}",
+                    env!("MC1R1_GIT_SHA"),
+                    c1sha,
+                    if c1ok { "ok" } else { "MISSING" }
+                );
+                let n = s.n.min(reply_ascii.len());
+                reply_ascii[..n].copy_from_slice(&s.buf[..n]);
+                n
             }
             proto::Cmd::Ping { .. } => {
                 let s = b"PONG";
@@ -597,11 +613,22 @@ async fn dispatch(
         }
         proto::Cmd::Ver => {
             let mut s = Sink::new();
+            let (c1ok, c1w) = core1_sha_tag();
+            let mut c1buf = [0u8; 7];
+            let c1sha = if !c1ok {
+                "----"
+            } else if c1w == 0 {
+                "nogit"
+            } else {
+                proto::sha32_hex(c1w, &mut c1buf)
+            };
             let _ = write!(
                 s,
-                "MC1R1 core0 v{} sha {} up {}ms usb {} batt={} led4v={} q0={:08X}/{:08X} q1={:08X}/{:08X}\r\n",
+                "MC1R1 core0 v{} sha {} core1 sha {} mc1r {} up {}ms usb {} batt={} led4v={} q0={:08X}/{:08X} q1={:08X}/{:08X}\r\n",
                 env!("CARGO_PKG_VERSION"),
                 env!("MC1R1_GIT_SHA"),
+                c1sha,
+                if c1ok { "ok" } else { "MISSING" },
                 time::now_ms(),
                 if usb::is_high_speed() { "HS" } else { "FS" },
                 crate::BATT_ADC.load(Ordering::Relaxed),
@@ -1201,6 +1228,29 @@ async fn msc_run_task(sd: &'static SharedSd, mut ep_out: BmcEndpointOut, mut ep_
 }
 
 // ---- Small console I/O helpers -------------------------------------------------
+
+/// Core1's per-core build tag, peeked LIVE from the Core1-owned inert
+/// SARAM words written at Core1 boot (`core1/src/wet_tasking.rs::write_arena`:
+/// magic "MC1R" at `ARENA_BASE+0x0F04`, packed short-sha word at
+/// `ARENA_BASE+0x0F0C`; Core1 layout law — +0x0F00 = liveness stamp,
+/// +0x0F08 = dsl result cell). Core0 NEVER bakes Core1's sha: a
+/// Core1-only rebuild moves `core1 sha` with `core0 sha` fixed. Both
+/// words sit inside Core0's readable SARAM window
+/// 0x2008_0000..0x2008_C000 (the #856 read-guard allowlist), so the
+/// reads are bounded and cannot BusFault. The harness can also
+/// `peek 20088f04 3` directly — no console verb needed.
+const C1_SHA_MAGIC_ADDR: u32 = 0x2008_8F04;
+const C1_SHA_WORD_ADDR: u32 = 0x2008_8F0C;
+
+/// `(magic_ok, packed_sha32)`; magic_ok = false when Core1 has not
+/// booted the stamping firmware (word absent/residue) — never blocks.
+fn core1_sha_tag() -> (bool, u32) {
+    let magic = unsafe { mmio::reg_read(C1_SHA_MAGIC_ADDR as usize) };
+    if magic != proto::CORE1_SHA_MAGIC {
+        return (false, 0);
+    }
+    (true, unsafe { mmio::reg_read(C1_SHA_WORD_ADDR as usize) })
+}
 
 struct Sink {
     buf: [u8; 1024],
