@@ -1553,3 +1553,30 @@ before any compiler attribution (see the Phase-2 verdict above).
 - **GO (tooling ticket):** remove/deprecate the small-only send buffer path;
   route all `send` through the all-sizes SDRAM-buffered path; prove by the
   serial-publish micro-probe above + k845. No DSP-code/leg/queue change.
+
+## GO-A consolidated owner-publish runbook (Manager, 2026-12-20)
+
+One owner session lands the send-path fix + validates per-core `ver` + runs
+the task-1 chain test. Pre-req: worker ships the send-path fix (ticket
+`32ede96`) on mc-1r1 HEAD, host-gated. **Only step 1 is physical (card in
+hand); 2-6 are serial/self-serve once the fix is flashed.** Rig boots frozen
+`6c56660` (pre-wet_tasking, legacy send) => first publish is a physical
+bootstrap.
+1. **PHYSICAL (owner):** `make package` (tags git-<HEAD>) -> mount card ->
+   `python3 tools/push_firmware.py` -> re-insert -> power-cycle. Lands
+   send-fix + per-core-ver + wet_tasking.
+2. **Per-core ver validation:** console `ver` -> `core0 sha <HEAD>  core1
+   sha <HEAD>  mc1r ok`; harness `peek 20088f04 3` -> `4D433152` + packed sha.
+3. **Send-fix self-serve micro-probe:** `flash --reboot` over SERIAL, card NOT
+   removed -> reboot -> `ver`/`peek` show the flashed tag (loader serves NEW
+   bytes, not old). Pass => serial publish is self-serve from now on. Fail =>
+   report embedded-sdmmc dir-entry/flush cause, do not ship (Hard Rule 1).
+4. **Core1-identity micro-probe:** touch a Core1 source only, rebuild, reflash
+   (serial) -> `core1 sha` moves, `core0 sha` fixed, Core0 not recompiled.
+5. **k845 Control A/B BIT-EXACT** (DSP4 compare) after publishes.
+6. **task-1 chain agreement** on verifiably-current Core1: `fxdrive` energized
+   witnesses stream (wet_tasking live) => vendor-vs-eDSL chain cells
+   0x0302-0x030A value-for-value per-cadence, + stock-vs-stock energized
+   control (Rule-2 sufficiency). Verdicts from per-cell per-run totals.
+Recovery = console `reboot`; power-cycle only if recovery fails (owner). State
+unchanged: seg 1458 CONDITIONAL, wet-outlet leg OPEN, stock:1/2/42 BLOCKED.
