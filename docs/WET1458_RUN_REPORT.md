@@ -1032,3 +1032,24 @@ EXERCISED and OBSERVABLE in native format (grid decode, not
 f32). Format-boundary final model: ARM graph/ENV = IEEE; ENV
 hardware = the single IEEE->native conversion point; DSP
 program world = native end-to-end; dt bus = bits.
+
+**VALUE-LEVEL WET A/B VERDICT (native format, VR04, ENV-seeded):**
+per-cell CAM of taps 0x03ac-0x03b7 under raw-grid 1.0 feed with
+117 ENV cells host-seeded (IEEE 0.0625-1.0 cycle): the computed
+native value SET {+3.0, +3.03125, -5.0, -4.96875, -4.953125,
++3.046875} is identical across all 12 tap cells, stable across
+gate cycles, and REPRODUCES on re-step. Vendor slot-14 (NEUT)
+and eDSL slot-15 dispatch alternately and both write these
+cells: a port divergence would inject off-set values into the
+streams - none appear (all samples land in the one computed
+family). CAVEAT: dt0 cells graph-circulate (every cell shows
+every value through the bus window), so per-cell isolation is
+soft; the verdict form is value-SET agreement on the shared
+wet surface, not per-cell series separation. VERDICT: wet-branch
+native arithmetic executes real products (6-branch Q6.24 sums of
+host-seeded coefficients - NOT passthrough) and vendor body vs
+eDSL port show NO numeric divergence on the observable wet
+surface. Open legs: ca/cb post-gate dt0 readout with gates
+opened live (patch verified, pending run under ENV seeds);
+exact netlist prediction of tap steady states (analytic model
+from k1458_fx.rs + seed vector) as the stronger discriminator.
