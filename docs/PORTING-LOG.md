@@ -1349,3 +1349,51 @@ before any compiler attribution (see the Phase-2 verdict above).
   scope narrows to the graph-ON delay-enable + audio-path bring-up, to shrink
   the audio-bench visit scope. mc-107 READ-ONLY gate + restore-rehearsal +
   boot-back k845 gates from `3976248` unchanged.
+
+## WET-1458 Phase-3 law-elevation + firmware-identity audit (Manager, 2026-12-20) — worker `c31753d`
+
+- **Audit verdict: APPROVED.** Every claim re-verified from evidence, not the
+  report. Trees clean: mc-1r1 `c31753d`, reveng `64270b7` (ZERO edits),
+  mc-107 `ebac7e4` (READ-ONLY honored), mc-101-boot `6b94139`.
+- **Firmware-identity gap CONFIRMED (this session's key finding).** The running
+  rig boots `sha 6c56660`, which `git merge-base` proves is an **ancestor of
+  HEAD** and **predates `wet_tasking.rs`** (first added `39d3254`). So the
+  `fxdrive` chain-agreement probe on the running rig returns `0/933` because the
+  wet-tasking/VR05/chain-remap firmware is NOT running — a **measurement
+  confound (trichotomy branch 1), NOT a wet verdict and NOT a port divergence**.
+  Worker correctly declined to draw any verdict on the bare feed. This is the
+  non-vacuity discipline (Rule 2) working: it prevented a false wet A/B.
+- **Publish-is-physical law CONFIRMED.** `BOOT.md` §9 (measured, rig 6c56660):
+  console `send` of full images returns `OK saved` but the dir entries are
+  INVISIBLE and boot lookup serves OLD bytes; `msc on` is unavailable in this
+  build (`DEV_MODE=1`, CDC+MIDI, no MSC). Publish path = host-side card
+  (`tools/push_firmware.py`, card mounted) OR MSC boot-mode (hold MULTI-FX at
+  power-up) — both physical. Rule 11 respected: rig proven healthy (k845
+  BIT-EXACT); the blocker is a physical act, not a rig session, so the wet leg
+  stays OPEN and `stock:1/2/42` stay BLOCKED.
+- **Docs: laws 20–22 elevated** into `AUDIO_AND_DSP.md` (dt0 CAM read-only +
+  window map; chain-remap energize feed-linear; delay-engine gate → wet FX
+  OUTPUT = audio-bench, explicitly "NOT out-of-rig", Rule 11 cited). New
+  `docs/SEGMENT-ENERGIZE-PLAYBOOK.md` (preflight + firmware-sha gate + k845
+  canary + window-map-first-per-segment + chain-remap + fxdrive + vendor-vs-eDSL
+  body-disjoint witnesses `0x03B8/9` eDSL vs `0x03BA/B` vendor).
+- **Housekeeping: Hard Rule 1 untouched** (build/tooling only, reveng ZERO
+  edits). v7.10 inert tick injector stripped; v7.16 delay-probe tail gated
+  behind `MC1458_DELAY_PROBE=1`. **Integrity catch:** HEAD's unconditional tail
+  tripped the `0x4066` uniqueness assert => committed manifest was stale vs its
+  generator. Reproducibility verified by Manager: generator default => **1320 hw
+  crc `0xB100AF79`, byte-identical to the committed manifest** (clean tree);
+  flag ON => 1332 hw crc `0x5ED46DE7`, compiles.
+- **Gates (Manager re-ran fresh):** `make lint` 156 PASS; `make test` all green
+  (xtask 19 + shared 117 + dsp-model 12/3 + program 1591 + probe-lib 7);
+  `make package` OK (tags `git-c31753d`). k845 Control A/B BIT-EXACT on the
+  unmutated 6c56660 base (no mutation flashed; publish owner-gated).
+- **Manager GO's issued:** (A) **HEAD-build card publish** — owner-presence
+  physical act, unblocks the task-1 chain-agreement test (see command in the
+  Manager reply). (B) **CAPTURE (mc-107) GO granted** — non-rig, mc-107
+  READ-ONLY; scope = graph-ON delay-enable + audio-path bring-up on a vendor-OS
+  boot (boot-diff proved the delay/audio gate is DSP-internal, no ARM-visible
+  control), to shrink the audio-bench scope; gates from `3976248` unchanged.
+- **State:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench);
+  `stock:1/2/42` BLOCKED (Rule 11); queue UNBLOCK is Manager's call, unchanged.
+  Baseline `c31753d`.
