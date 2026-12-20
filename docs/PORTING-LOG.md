@@ -1580,3 +1580,118 @@ bootstrap.
    control (Rule-2 sufficiency). Verdicts from per-cell per-run totals.
 Recovery = console `reboot`; power-cycle only if recovery fails (owner). State
 unchanged: seg 1458 CONDITIONAL, wet-outlet leg OPEN, stock:1/2/42 BLOCKED.
+
+## Send-path fix SHIPPED + serial-publish micro-probe VERDICT (worker, 2026-12-20, tooling ticket `32ede96`)
+
+- **Fix (`db550dc`, mc-1r1 core0+shared only):** `send_file` now routes **ALL
+  sizes** through `send_file_buffered`; the legacy `write_new_file`
+  (`.NEW`-temp, 512-byte stack-chunk writes + rename) and its publish copy
+  pass are **removed**. New shape: destination entry opened ONCE before
+  streaming (delete old entry + create-truncate), frames land in the free
+  SDRAM window (`SEND_SDRAM_BUF 0x6040_0000`), each full window flushes to
+  the FINAL file in ONE `write` (dir entry touched create+flush only),
+  `len > SEND_SDRAM_MAX (5 MiB)` streams in bounded SDRAM windows
+  (windowed single-pass — never a stack-chunk temp). Length+CRC verified in
+  RAM; on mismatch the partial file is DELETED (never published) and the
+  received prefix kept as `<BASE>.NEW` only when fully RAM-resident
+  (single-window = every firmware image). Happy path writes the final name
+  directly, no temp rename.
+- **Pure logic host-tested** (`shared/src/console.rs`, PLAN §8 law 7(c)):
+  `parse_send_path`/`PathParts` (moved from core0; #831 peekable law, #840
+  LFN law), `send_tmp_name` (#844 slice-OOB law, base ≤ 80 + caller buffer
+  bound), `window_plan` (window = min(len, cap); full/tail coverage,
+  `full*window + tail == len`; len-0/cap-0 edges). 3 new tests; no legacy
+  path tests existed in shared (nothing to delete).
+- **Host gates (fresh, `db550dc`):** `make lint` 156 PASS · `make test` all
+  green (xtask 19 · **shared 121** = 118 + 3 new · dsp-model 12/3 ·
+  program 1591 · probe-lib 7) · `make package` OK, tags
+  `MC1R1-C0A/C1A git-db550dc 2026-12-20`.
+- **Serial-publish micro-probe (the acceptance test) — ON SILICON, rig
+  frozen `6c56660` (contains the buffered path since `c47970d`; images
+  ≤ 5 MiB already used it):**
+  - PRE: console `ver` → `MC1R1 core0 v0.3.9 sha 6c56660`; `peek 20088f04 3`
+    → `CFBC1C4B 0000A300 706B3EBB` (no `4D433152` magic — build predates
+    per-core `ver`).
+  - `python3 tools/dsp_silicon_harness.py flash --reboot` (serial only, card
+    NOT removed): `OK saved /firmware/mc1r1/MC1R1.C0A` · `OK saved
+    /firmware/mc1r1/MC1R1.C1A` · `Rebooting into mc-101-boot...`
+  - POST (15 s later): `ver` → `... sha 6c56660` with `up 16124ms` (the
+    reboot happened) and `peek 20088f04 3` → `CFBC1C4B 0000A300 706B3EBB`
+    (unchanged). **The loader served OLD bytes. MICRO-PROBE FAILED.**
+  - k845 control on the (unchanged, frozen) rig:
+    `compare --dsp 4 --prog-a stock:845 --prog-b ../roland-plugout-reveng/
+    sdk/bmc_edsl/target/e2e/k845_comp.asm.json --in-cells 2030,2031
+    --out-cells 2032,2033 --samples 16 --seed-bank6-auto` →
+    `BIT-EXACT MATCH on DSP4: 16 samples x 2 output cells (0 mismatches,
+    non-zero frames A/B per cell: 0x2032:3/3, 0x2033:3/3)`.
+- **Verdict per the ticket:** the fix is necessary (it removes the legacy
+  small-only path and makes the good path universal) but **NOT sufficient**.
+  The residual is NOT buffer selection — the GOOD path (single open, 64 KiB
+  window writes, flush) reproduces BOOT.md §9 exactly: `OK saved`, entry
+  does not surface, boot serves OLD bytes. Residual lives in the FAT
+  dir-entry/flush layer (embedded-sdmmc over the mc-1r1 SD driver).
+  **Hard Rule 1: no embedded-sdmmc / SD-driver edit shipped.**
+
+### Written cause + probe plan for Manager approval (residual FAT layer)
+
+Code audit of `embedded-sdmmc 0.10.0` (cargo registry source) exonerates the
+library logic on its own terms: `write_new_directory_entry` writes the slot
++ `write_back` immediately; `flush_file` → `update_info_sector` +
+`write_entry_to_disk` (serializes size + start cluster, writes the dir
+block); `update_fat` mirrors the second FAT (`write_back_with_duplicate`);
+all writes are synchronous through `BlockCache::write_back` (no deferred
+caching). Loader side (`mc-101-boot`, READ-ONLY audit): same crate, reads
+`firmware/firmware.ini` then `open_file_in_dir(ReadOnly)` + LFN fallback —
+it would open a surfaced new entry.
+
+The single model consistent with **every** §9 row on the rig:
+**writes to a sector that the device has written EARLIER in the same
+session get lost/stale on the card.**
+- Small CREATE = one write per sector → persists, visible ✔.
+- Multi-cluster CREATE = FAT sector rewritten per cluster alloc + dir slot
+  written twice (create, flush): flush/late-FAT updates lost → entry with
+  stale size/cluster = invisible/incoherent ✔; stale FAT mid-chain makes
+  `next_cluster` walk off-chain → **dir-iteration stalls** ✔.
+- DELETE+recreate = the dir sector written 3x (0xE5, create, flush); all
+  late writes lost → on-disk dir stays the ORIGINAL entries → **boot reads
+  the old entry's cluster chain = OLD bytes** ✔ (delete does not free the
+  chain, so old data is intact on card).
+Prime suspect = mc-1r1 `core0/src/sd.rs` sync/DMA write path
+(`write_blocks_sync_dma`, CMD25 0x0019 auto-CMD12, shared `FS_DMA_BUF`
+bounce): a completion/soft-reset (`SD_STOP 0x0100`) ordering that lets a
+subsequent transfer start while the card/SDHI is still draining the bounce
+buffer would corrupt exactly the late overwrite pattern above.
+
+**Probe plan (isolated micro-probes, NO speculative driver edit):**
+- P-A (host, zero silicon): loopback rig of `embedded-sdmmc 0.10.0` over a
+  RAM block device seeded with a FAT image of the rig card; replay the exact
+  send sequence (mkdir /firmware/mc1r1, 147 KB create+flush, iterate,
+  delete+recreate). If entries surface on host (expected: yes), the library
+  logic is exonerated and the device write path is confirmed as the
+  residual.
+- P-B (silicon, no driver change): write-overwrite micro-probe — send N KB
+  to name X, `ls`; send to name Y, `ls`; then a dedicated console
+  diagnostic `rdsec <lba> <n>` (raw read via the EXISTING
+  `read_blocks_sync_dma`; read-only, no driver edit) to dump the
+  `/firmware/mc1r1` dir cluster after each step (delete / create / flush)
+  and the FAT sector after each cluster alloc. Pinpoints which write
+  generation fails to land.
+- P-C (owner, card in hand): MSC boot mode (MULTI-FX at power-up) → host
+  reads the card bytes directly = ground truth vs the device-side view.
+- P-D (silicon): targeted micro-test of the suspect: write sector S pattern
+  A → readback → write S pattern B → readback, single- then multi-sector
+  (CMD24 vs CMD25), via the existing driver APIs. If B-readback = A, the
+  driver write-ordering bug is proven; targeted fix proposal = per-transfer
+  completion drain/busy-check ordering in `write_blocks_sync_dma`
+  (mc-1r1 code, allowed) — **pending probe verdict, nothing shipped blind.**
+- P-E (owner GO-A step 1): physical card publish of `db550dc` (lands
+  send-fix + per-core `ver`), then re-run this serial-publish micro-probe
+  on the FIXED build: `ver` must move to the flashed sha. The rig cannot
+  self-publish the fix (its current build hits the same residual) — the
+  bootstrap note stands: first publish is physical.
+
+- **State:** send fix SHIPPED on mc-1r1 HEAD `db550dc` (host-gated; GO-A
+  runbook pre-req met). Serial self-serve publish stays BLOCKED on the FAT
+  write-ordering residual pending P-A..P-D approval. No leg closed, no
+  queue change. `roland-plugout-reveng` `64270b7` · `mc-107` `ebac7e4` ·
+  `mc-101-boot` `6b94139` untouched. Baseline `3968a85` → `db550dc`.

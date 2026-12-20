@@ -255,3 +255,28 @@ mc-101-boot main.rs:216) is the ONLY publish path. Boot law cross-check:
 custom C0A from SD (len < 0x000B_0000) => `is_stock=false` => boot takes the
 PRELD-C1A branch (Core1 from `[c1a] image` on SD, skips QSPI load_core1),
 so both images ride the SD path once the card is healthy.
+
+### §9 addendum — send-path law update (2026-12-20, worker, ticket `32ede96`, fix `db550dc`)
+
+**Buffer-selection law RESOLVED: all sizes via the SDRAM-buffered path.**
+`send_file` now routes EVERY length through `send_file_buffered` (SDRAM
+window, final-name writes, dir entry touched create+flush only, windowed
+single-pass above 5 MiB); the legacy `write_new_file` `.NEW`-temp
+512-byte stack-chunk path is REMOVED. The measured small-files-only law
+above is now historical (it characterized that legacy path).
+
+**Measured addendum (silicon, rig frozen `6c56660`, same day):** the
+buffered path ALONE does not make console publish self-serve. Rig
+`flash --reboot` of `MC1R1.C0A`+`.C1A` (148/159 KB, buffered path, card
+in place) → both `OK saved`, reboot happened (`up 16124ms`), loader still
+served OLD bytes (`ver sha 6c56660` unchanged, `peek 20088f04`
+unchanged). The residual is the FAT dir-entry/flush WRITE-ORDERING layer
+(embedded-sdmmc over the mc-1r1 SD driver): the §9 row pattern is fully
+explained by "writes to a sector the device wrote EARLIER in the session
+get lost on the card" (single-write sectors persist; the delete/create/
+flush re-writes of the same dir sector, and late FAT-sector updates, do
+not land). Cause write-up + isolated probe plan P-A..P-E in
+`docs/PORTING-LOG.md`; Hard Rule 1 = no embedded-sdmmc/SD-driver edit
+shipped blind. Until the probe plan lands, **card publish remains the
+only publish path**, and the first publish of `db550dc` is the physical
+GO-A bootstrap.
