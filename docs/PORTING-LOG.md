@@ -24,6 +24,86 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## WET-1458 task-A: energize + chain feed-tracking liveness on Core1 `eef92f4` (2026-12-20, Worker)
+
+- **Scope:** the Phase-3 law-21 **energize/liveness gate** — is the wet_tasking
+  engine live and does the seg-1458 wet **RAM** chain stream a host feed,
+  bit-exactly, on the now-verifiably-current Core1? This is NOT the wet-outlet
+  verdict (law 22 stays at the audio bench). No publish: `fxdrive` loads
+  microcode at runtime over serial; the card stays in place.
+- **Rig identity gate (PASS, both readings):** console
+  `dsp_silicon_harness.py --port /dev/ttyACM0 ver` →
+  `MC1R1 core0 v0.3.9 sha db550dc core1 sha eef92f4 mc1r ok`; SRAM stamp
+  `peek 20088f04 3` → `4D433152 0000A300 0EEF92F4` (magic `"MC1R"` + Core1
+  packed sha `eef92f4`). Core1 is **current** (not `6c56660`, `mc1r ok`) = the
+  wet_tasking/chain-remap firmware is on the running boot (law 23, BOOT.md §10).
+- **Firmware content confirmed on this Core1:** the v7.15 chain remap is baked
+  into `core1/src/dsp_gen_seg1458.rs` (prologue tail-copy
+  `[0C03 5FE0 2110 | 0C03 DFE0 0300]` = copy live gate `dt1 0x110`→`dt0 0x0300`,
+  chain cells remapped to pool-SILENT `0x0302+`) and compiled into Core1
+  (`core1/src/main.rs:19 mod dsp_gen_seg1458`; `core1/src/wet_tasking.rs:37
+  use crate::dsp_gen_seg1458 as gen`). So a chain read of 0 is **not** a
+  firmware-absent gap — it is a live-boot measurement.
+- **Certifying command (verbatim, drive run):**
+  `python3 mc-1r1/tools/dsp_silicon_harness.py --port /dev/ttyACM0 fxdrive --dsp 5
+   --wave "square:0.5,-0.5,4" --secs 12 --out-cells 0302,0303,0304,0305,0306,
+   0307,0308,030A --enable-addr 0x41910008 --enable-value 0.5 --dump
+   /tmp/opencode/wet1458_p3/taskA_chain_1957abd.json`
+- **Boot/flag state (recorded for the log):** VR05 FEED-INJECT armed
+  (`FX_ARENA_CMD 0x602C_BFFC` ← `0x5652_3005`), wet-block gate
+  `--enable-addr 0x41910008` (`dt1 0x2008` CAM, `w7`) wrote `0x3F000000`
+  (= +0.5, readback `0x3F000000`), feed/gate aperture `0x41904440` armed
+  reads `0x00000000`; harness **auto-restored plain** (poke `ARENA_CMD 0` +
+  reboot; post-restore `ver` sha unchanged, feed cell reads `0x00000000`).
+  No scheduler-register pokes; harness arms boot + CAM feed aperture only.
+- **Per-cell per-run TOTALS (raw `--dump`, checklist #7):** exact-match =
+  chain-cell word == the driven feed sample bit pattern (drive uniques
+  `0x3F000000`(+0.5)×481, `0xBF000000`(-0.5)×480).
+  - **DRIVE `square:0.5,-0.5,4` (961 samples):** every chain cell
+    `0x0302/0303/0304/0305/0306/0307/0308/030A` = **exact-match 0/961 (0.0%)**;
+    zeros 948–954/961 (~99%); non-zero 7–13/961 (~1%), and the non-zero values
+    are denormal integers (`0x00000002/0x00000004/0x80000002/0x80000004`),
+    **not** feed values. Driven feed values `0x3F000000`/`0xBF000000` appear
+    **0 times in every chain cell.**
+  - **REST `dc:0` (972 samples, 0-at-rest control):** chain cells ≈ 0 —
+    exact-match-to-0 959–966/972 (98.7–99.4%), zeros 959–966/972; non-zero
+    residues 6–13/972 are the same denormal integers (gate `0x41910008`
+    readback `0x00000000` this run = the gate read did not latch, a feed-path
+    observation, not a scheduler poke).
+- **Non-vacuity (Rule 2, explicit):** the feed-tracking signature observable
+  is **VACUOUS** — 0/961 exact drive-value matches, ~99% zeros, drive values
+  absent from every cell, and the chain reads ~0 under BOTH drive and rest
+  (no feed-tracking transition, the §4-sufficiency "both transitions" control).
+- **Verdict: liveness FINDING (NOT a PASS, NOT a wet verdict, NOT attributed
+  to the port).** On the verifiably-current Core1 `eef92f4` with wet gate
+  enabled and VR05 armed, the wet **RAM** chain `0x0302–0x030A` does **NOT**
+  feed-track a host drive (0/961, ~99% zeros) = the wet_tasking chain-energize
+  path is **NOT live** on this boot. This is the same wet-tasking-not-energizing
+  signature recorded 0/933 on the `6c56660` firmware gap; here the firmware IS
+  present (identity + chain-remap confirmed) yet the chain still reads 0, so
+  the liveness of the chain feed on `eef92f4` is a **finding to audit**, not a
+  wet-outlet result.
+- **Contrast to Phase-3 baseline:** the published v7.16 chain streamed
+  **1209–1222 / ~1247 (~98%)** at exact drive values (`3E800000`/`BE800000`),
+  0 at rest. Here: 0/961 exact drive values, ~99% zeros → the Phase-3
+  chain-stream result is **not reproducing** on Core1 `eef92f4`.
+- **Restore + rig health:** plain boot restored, feed/gate cell `0x41904440`
+  reads `0x00000000`; identity `eef92f4`/`mc1r ok` intact after.
+  **k845 Control A/B BIT-EXACT** on DSP4, 16 samples × 2 cells, 0 mismatches,
+  non-zero frames A/B per cell `0x2032:3/3`, `0x2033:3/3`
+  (recorded cert: `compare --dsp 4 --prog-a stock:845 --prog-b
+  roland-plugout-reveng/sdk/bmc_edsl/target/e2e/k845_comp.asm.json
+  --in-cells 2030,2031 --out-cells 2032,2033 --samples 16 --seed-bank6-auto`).
+- **Trees (clean):** mc-1r1 `1957abd` (this entry), reveng `64270b7` **ZERO
+  edits**, mc-107 `ebac7e4` READ-ONLY, mc-101-boot `6b94139` untouched. No
+  publish; no compiler/ISA/scheduler/DSP-code change.
+- **No leg closed:** seg 1458 stays **CONDITIONAL**; wet-outlet leg (FX past the
+  delay line, law 22) stays **OPEN** at the audio bench; `stock:1/2/42` stay
+  **BLOCKED** (Rule 11). This is an energize/liveness result on the wet-RAM
+  surface (law 21) only.
+- **State:** liveness FINDING for Manager audit — wet chain 0/961 (not
+  energizing) on Core1 `eef92f4`; queue unchanged, no verdict rendered.
+
 ## WET-1458 host-scope hardening — Phase-3 law elevation + segment playbook + housekeeping (2026-12-20, Worker)
 
 - **Scope:** the three host-side deliverables that need no audio bench and no
@@ -1794,3 +1874,42 @@ buffer would corrupt exactly the late overwrite pattern above.
   `stock:1/2/42` BLOCKED (Rule 11) — UNCHANGED (no leg closed, queue
   unchanged; this is a capability win, not a verdict). task-1 + Core1-identity
   micro-probe now UNBLOCKED on silicon. Baseline `8d8bce2`.
+
+## task A energize-liveness audit (Manager, 2026-12-20) — worker `1957abd` run
+
+- **Audit verdict: APPROVED (disciplined negative).** Identity gate PASS:
+  `ver` core0 db550dc / core1 eef92f4 / mc1r ok; `peek 20088f04` = magic +
+  `0EEF92F4`; chain remap compiled in (dsp_gen_seg1458 mod + tail-copy).
+  Per-cell per-run totals re-verified from raw `--dump`: chain `0x0302–0x030A`
+  exact-drive **0/961**, drive values (`3F000000/BF000000`) absent, non-zero =
+  denormal residues (7–13); 0-at-rest ~98.7–99.4% zeros. Worker correctly
+  reports a **liveness FINDING**, NOT a wet verdict, NOT blamed on the port;
+  k845 BIT-EXACT; plain restored; no leg closed. Correct trichotomy posture.
+- **Classification: measurement/setup CONFOUND (trichotomy branch 1), leading
+  hypothesis — not a liveness-law failure, not a port defect, not a
+  firmware-identity gap.** fxdrive arms VR05 + feed + gate but does NOT
+  `dspload`/register the seg1458 body. The Phase-3 chain-remap baseline
+  (law 21, 1209–1222/1247 ~98%) ran with the **energize state established**:
+  wet-connect + task mask `sys+0x04` + `+0x310/+0x318` set + scan engine
+  DISPATCHING the slot body (preflight §0.5 `probe_wet_fingerprint.py full`
+  baseline, per `WET_TASKREG_SPEC` registration + `WET_CONNECT_RECIPE` connect).
+  With the scan not walking / body not dispatched, the chain cells have nothing
+  to echo => 0. fxdrive ALONE is not sufficient energize.
+- **GO (re-run, full energize preflight):** establish the energize state BEFORE
+  driving — (1) registration (WET_TASKREG_SPEC direct slot-table writes) +
+  connect (WET_CONNECT_RECIPE) + task mask `sys+0x04` + `+0x310/+0x318`;
+  (2) confirm the scan is DISPATCHING seg1458 (liveness triple: P9 tap map,
+  DT2 floats, ring counter `0x4110_0030` advancing, per-wave SET cadence);
+  (3) THEN fxdrive drive on the same boot. Outcome: streams ~98% => confound
+  RESOLVED (energize live; fxdrive-alone insufficient, add a one-shot energize
+  wrapper to the playbook); STILL 0 with body confirmed dispatched => genuine
+  energize-regression on eef92f4 vs the Phase-3 published build => bisect the
+  delta (rig-tooling/energize finding, NOT a port defect). Verdicts from raw
+  per-cell totals.
+- **Doc hygiene (flag):** `SEGMENT-ENERGIZE-PLAYBOOK.md` §0.3 still says
+  "publish is a physical op / owner-presence" — STALE, superseded by serial
+  self-serve publish (root+ini, `1957abd`). Update §0.3 + fxdrive protocol to
+  require the energize-state preflight. Not a verdict input.
+- **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
+  law 22); `stock:1/2/42` BLOCKED (Rule 11). task A is a wet-RAM energize
+  liveness result (law 21) only.
