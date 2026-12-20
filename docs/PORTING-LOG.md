@@ -24,6 +24,91 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## WET-1458 task-A RE-RUN: energize-state preflight → dispatch gate (2026-12-20, Worker)
+
+- **Scope:** resolve the task-A `0/961` finding (`fb29adb`) — test the **setup-
+  confound hypothesis** that `fxdrive` alone (arena VR05 boot + CAM `w7` enable +
+  drive, **no** slot registration/connect/arm) is insufficient to register +
+  dispatch the seg-1458 body. Establish the **full energize state** (registration
+  as a slot consumer + connect + task-mask/flag, PLAYBOOK §0/§4, WET_TASKREG_SPEC
+  registration = direct slot-table writes, WET_CONNECT_RECIPE connect) and
+  **confirm dispatch (liveness triple) as the gate BEFORE any drive.** Not a wet
+  verdict (law 21 wet-RAM surface only). No publish (runtime serial; card in place).
+- **Rig identity gate (PASS):** `--port /dev/ttyACM1 ver` →
+  `MC1R1 core0 v0.3.9 sha db550dc core1 sha eef92f4 mc1r ok`; SRAM stamp
+  `peek 20088f04 3` → `4D433152 0000A300 0EEF92F4` (magic `MC1R` + Core1 packed
+  sha `eef92f4`). Core1 current (`eef92f4`, not `6c56660`), `mc1r ok`.
+- **Step-1 energize sequence run (owner ops, snapshot→restore; new tool
+  `tools/probe_wet_energize_oneshot.py`):** snapshot `+0x310/+0x318` (7 slots) +
+  sys set; **REHEARSAL** (poke-restore cycle + run-shaped mutation + chan-6 park,
+  static set CLEAN) = gate 1. Registration **load order id-3 first, offset path
+  second:** `dspload 6 stock:3` (19523 hw slot scheduler) `st=0`, then
+  `dspload 5 stock:1458 @0xA000` (1316 hw, seg1458 native adrs) **`st=1`**
+  (accepted, non-zero status). `dspbringup 5` `st=0`. Connect owner write +
+  frame-rate pin: `dspslotctl 5 310 0x3000A000` (ref3|mode0|adrs 0xA000) `st=0`
+  + `dspscanpin 5 310 0x3000A000 on` `st=0`. Task mask (prio-2 DspFlagBitStore):
+  `dspslotctl 5 318 0x20000078` (prio2|bit5) `st=0`. Sys-flag slot bit:
+  `dspslotctl 6 004 0x20000058` **`st=4` GATE-REJECTED**. `dsprun 5 keep` +
+  re-assert arms per wave (×6).
+- **OBSERVED dispatch state (the gate):**
+  - **Connect NOT held:** readback `+0x310[5] = 0x20000000` — the scheduler
+    republished its own state (adrs 0xA000 write-through decayed; the brief's
+    `F000_2010` hold NOT achieved). Connect ref/adrs are scheduler-owned
+    (WET_TASKREG_SPEC §10/§12/§13: ref-decay = one ~5.8 ms frame; status publish
+    overwrites the word).
+  - **Mask NOT held:** `+0x318[5]` readback `0x77` (engine walk), not the
+    `0x20000078` written. `sys04 = 0x77` (engine walk; sys-flag bit rejected st=4).
+  - **DT2 floats:** ALL `0.0` (lane A scan `0x0/144/145/146/1000/2000/8000/400b`
+    + lane B) → no DT2 service.
+  - **P9 tap map:** `state="static"` — `0x4014/0x401A` echo the feed (store-forward
+    +0, boot state), `0x4018 = 0.0` (the `pair+4` carry absent) → **window NOT
+    shifting**, no body content flowing.
+  - **Ring counter `0x4110_0030`:** free-runs (`2280192→2261838→2243578→2225322→
+    2207155→2188897`) = the global 44.1 kHz tick; its advancement is NOT body
+    consumption (no P9 shift, no DT2).
+  - **Baseline `probe_wet_fingerprint.py full`** (plain boot, for contrast): same
+    signature — masks `sys04=0x58`/`+0x318=0x58`/`+0x310=0xF0000000` (connect not
+    established), DT2 all `0.0`, P9 `static`, rehearsal+park restore CLEAN.
+  - **M5 master-slot bank-2 connect energize** (`probe_wet_m5_energize.py 3`, the
+    documented recipe M1 once shifted on): ×3 runs, P9 taps **no-shift** every run
+    (`0x4014/0x401A` echo only, all results `400C–4011=0`), **DT2 all 0.0**,
+    `shifted=[]` → **energize STABLE=False** (restore CLEAN every run).
+- **Liveness-triple verdict → DISPATCH NOT CONFIRMED** (`dispatch_confirmed=false`):
+  P9 static, DT2 all 0, connect/mask not held, sys-flag gate-rejected. Ring
+  counter advancing = global tick only. The gate is NOT met.
+- **Step-3 drive:** **NOT run** — per the brief the drive is gated on dispatch
+  confirmed, and "Do not interpret any chain readout until dispatch is confirmed
+  live." The `fxdrive` chain readout (`0/961`, taskA_chain_1957abd.json) is
+  **VACUOUS on this boot** (not energized), and is **NOT** a wet verdict.
+- **CLASSIFICATION (one of three): #2 — energize state CANNOT be established on
+  `eef92f4`** (dispatch NOT confirmed: liveness triple static/stalled, DT2 0, P9
+  static, connect/mask NOT held by the scheduler, sys-flag gate-rejected). This
+  is the Phase-2c **"registration inert"** territory (WET_TASKREG_SPEC §5 V9
+  stone-stable, §13 scheduler-owned ref, V22 mode0-consumer falsified): the live
+  scan state ignores direct writes and no register-visible arm services the
+  consumer DTs. **Rig-tooling / engine finding — NOT a port defect.** The task-A
+  `0/961` setup-confound cannot be resolved toward a live chain because the
+  energize state is not reachable via mc1r1 owner ops on this Core1.
+- **Restore + rig health:** `dspscanpin 5 310 off` + chan-6 park `[0x0A02,0xFF70]`
+  + `restore_all` **static set CLEAN, `restore_ok=true`**; identity `eef92f4`/
+  `mc1r ok` intact; feed cell `0x41904440` reads `0x00000000`.
+  **k845 Control A/B BIT-EXACT** on DSP4, 16 samples × 2 cells, **0 mismatches**,
+  non-zero frames A/B `0x2032:3/3`, `0x2033:3/3` (recorded cert: `compare --dsp 4
+  --prog-a stock:845 --prog-b roland-plugout-reveng/sdk/bmc_edsl/target/e2e/
+  k845_comp.asm.json --in-cells 2030,2031 --out-cells 2032,2033 --samples 16
+  --seed-bank6-auto`).
+- **Trees (clean):** mc-1r1 `fb29adb` (adds `tools/probe_wet_energize_oneshot.py`
+  = the register+connect+arm+probe wrapper documenting the energize attempt),
+  reveng `64270b7` **ZERO edits**, mc-107 `ebac7e4` READ-ONLY, mc-101-boot
+  `6b94139` untouched. No publish; no compiler/ISA/scheduler/DSP-code change.
+- **No leg closed:** seg 1458 stays **CONDITIONAL**; wet-outlet leg (FX past the
+  delay line, law 22) stays **OPEN** at the audio bench; `stock:1/2/42` stay
+  **BLOCKED** (Rule 11). This is an energize-state result on the wet-RAM surface
+  (law 21) only.
+- **State:** task-A `0/961` re-run → **dispatch NOT confirmed = setup-confound
+  INDETERMINATE** (energize unreachable on `eef92f4` via owner ops;
+  registration-inert). Queued for Manager audit; no wet verdict rendered.
+
 ## WET-1458 task-A: energize + chain feed-tracking liveness on Core1 `eef92f4` (2026-12-20, Worker)
 
 - **Scope:** the Phase-3 law-21 **energize/liveness gate** — is the wet_tasking
