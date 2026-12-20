@@ -1239,3 +1239,29 @@ Probe-chain retractions: v7.11 dt3 tap round trip (dt3 stores inert
 = wb 0 at AC = dt3 = const-side aperture) and v7.12 dt0 taps
 (taps = 0 = value 0, store-land not provable at 0-valued stores;
 window law explains) superseded by chain remap.
+
+## Session 16b: DELAY-ENGINE GATE LAW proven (v7.16) + control-diff sweep
+
+**BOOT CONTROL DIFF (plain graph-FX-ON vs VR05 graph-OFF):** chan5 ctl
+(0x4110_9000, 256w), dpc_raw/ieee (0x4112_A000/8000, 512w each), ENV
+RAM (0x419A, 4096w) = ZERO stable diffs. The FX on/off state has NO
+ARM-visible control word: any delay gate is DSP-internal hardware.
+
+**v7.16 DELAY-WRITE probe (crc republished, tail pair store feed ->
+bank2 0x4066, copy 0x4066 -> silent dt0 0x03BD):** witness 0x03BD =
+0/2203 while feed + chain cells stream 2138-2145/2203 = PROGRAM
+STORES INTO THE DELAY WINDOW ARE KILLED AT GRAPH-OFF BOOTS. The
+harness delay-clear program proves bank2 stores work in the halted/
+dspload regime; under tasking with graph FX off they do not land.
+
+**FINAL PHASE-3 WET BOUNDARY (measured, closed):**
+- graph OFF (VR05): host feed wins the aperture, dt RAM chain LIVE,
+  delay window DEAD -> wet sums (all taps = delay reads) = 0.
+- graph ON (plain/3004): delay engine LIVE, audio input drives FX,
+  feed aperture graph-owned (host pokes killed, sentinel 0/112) and
+  dt0 witnesses = pool echo (session-15 vacuity law).
+= NO boot gives host feed + delay engine + readable body witnesses
+simultaneously. Wet FX OUTPUT value A/B = audio-bench territory
+(physical audio source + graph-owned state); certifiable from the
+host: dry-path value identity PASS + wet-chain RAM energize/
+feed-linearity PASS. This closes the Phase-3 value scope.

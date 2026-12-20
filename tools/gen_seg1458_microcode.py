@@ -122,6 +122,13 @@ def main() -> int:
     PROBES = [0x0010, 0x0110]  # dead controls (must read 0)
     for c in PROBES:
         TAIL4 += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, c]
+    # v7.16 DELAY-WRITE probe: store feed into free bank2 (delay
+    # window) 0x4066, copy it BACK to silent dt0 witness 0x03BD.
+    # Echo at 0x03BD = bank2 program stores LAND at VR05 (delay
+    # engine live; taps=0 explained elsewhere). 0 = bank2 stores
+    # killed at graph-off boots = delay-engine gate law.
+    TAIL4 += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x4066,
+              0x0C03, 0x5FE0, 0x4066, 0x0C03, 0xDFE0, 0x03BD]
     pos = next(i for i in range(len(body) - 8) if body[i:i + 9] == TAIL9)
     body[pos:pos + 9] = TAIL4
     print(f"tail bundle spliced at hw {pos}")
