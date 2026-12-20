@@ -1695,3 +1695,60 @@ buffer would corrupt exactly the late overwrite pattern above.
   write-ordering residual pending P-A..P-D approval. No leg closed, no
   queue change. `roland-plugout-reveng` `64270b7` · `mc-107` `ebac7e4` ·
   `mc-101-boot` `6b94139` untouched. Baseline `3968a85` → `db550dc`.
+
+## Serial publish RESTORED — root+ini law proven self-serve on silicon (worker, 2026-12-20, Manager Q "is serial publish still possible?")
+
+- **Answer: YES.** A staged micro-probe published the day's build (`db550dc`)
+  over **serial only, card never removed**, and the loader served the NEW
+  bytes. The historical law from Sessions ~12 (`af07099` "working console
+  publish path = root images + ini rewrite", `64fb573` "send_file root law")
+  is confirmed alive; the harness `flash` law (delete+recreate
+  `/firmware/mc1r1/MC1R1.C0A`) is the poisoned path.
+- **Staged probe (verbatim, port `/dev/ttyACM0`):**
+  - S0 `ls`: root shows the §9-era root creates `MC1R1A.C0A 147744B` +
+    `MC1R1A.C1A 159232B` — **persisted days later at flushed sizes** (root
+    multi-cluster CREATE + flush is durable on this card). The
+    `/firmware/mc1r1:` header NEVER prints in 60 s → dir iteration
+    STALLED live; corruption is **localized to that one subdirectory**.
+  - S1 root CREATE fresh 8.3 names: `OK saved /C0AD550D.BIN` +
+    `/C1AD550D.BIN`; `ls` → `C0AD550D.BIN 145696B`, `C1AD550D.BIN 159232B`
+    (exact, visible).
+  - S2 `/firmware` delete+recreate canary (scratch `SCR1.BIN` 96→100 B):
+    `ls` → `SCR1.BIN 100B` → **recreate lands today**; §9's "small
+    delete+recreate invisible" row was measured while the console was in a
+    stalled-`ls` state (artifact). SCR1 success = the ini rewrite is safe.
+  - S3 `send /firmware/firmware.ini` = `[c0a] image=/C0AD550D.BIN` +
+    `[c1a] image=/C1AD550D.BIN` (52 B, loader schema `firmware_cfg.rs`) →
+    `OK saved` → console `reboot`.
+  - POST: `ver` → **`MC1R1 core0 v0.3.9 sha db550dc core1 sha eef92f4 mc1r
+    ok`**; `peek 20088f04 3` → **`4D433152 0000A300 0EEF92F4`** (magic
+    "MC1R" + Core1's packed sha — per-core identity working; Core1 binary
+    is the `eef92f4` build, Core0 is `db550dc`, exactly as designed).
+  - k845 Control A/B after the serial publish: **BIT-EXACT MATCH on DSP4:
+    16 samples x 2 output cells (0 mismatches, 0x2032:3/3, 0x2033:3/3)**.
+- **CAUSE CORRECTION (supersedes the cause note in the entry above):** the
+  "late rewrites of an already-written sector get lost" model is
+  DISPROVEN by S2 (SCR1's dir sector rewrites all landed). Corrected cause
+  = **localized FAT/dir damage inside `/firmware/mc1r1`** (its directory
+  cluster-chain is corrupted/looping — the §9 S5 delete+recreate stall,
+  still live): writes to entries in that dir land in a chain iteration
+  cannot traverse → invisible to `ls` and to the loader, which keeps
+  finding a surviving OLD entry there = "serves OLD bytes". All other dirs
+  (root, `/firmware`) write correctly, small AND multi-cluster.
+- **Consequences:**
+  1. **GO-A step 1 is NO LONGER physical** — serial self-serve publish is
+     proven (root law). The physical bootstrap is retired.
+  2. Harness `flash` targets the dead dir → it will keep serving old bytes
+     until repaired. Recommendation (Manager GO, tooling): `flash` adopts
+     the root law (unique per-build 8.3 root names + ini rewrite, e.g.
+     `C0A<sha>.BIN`/`C1A<sha>.BIN`), matching this probe verbatim.
+  3. Card repair (owner, card-in-hand): rebuild `/firmware/mc1r1`
+     (delete dir + fresh copy of the images, `dosfsck`) to restore the
+     shipping ini layout; until then, root law is the publish path.
+  4. Root-name discipline: every publish writes NEW names (root CREATE =
+     proven law); never delete+recreate an existing image entry in the
+     dead dir.
+- **State:** rig now runs `db550dc` Core0 / `eef92f4` Core1 (wet_tasking
+  live on Core1). Trees: mc-1r1 HEAD this entry, reveng `64270b7` /
+  mc-107 `ebac7e4` / mc-101-boot `6b94139` untouched. No DSP-code change;
+  k845 BIT-EXACT; no leg closed, no queue change.

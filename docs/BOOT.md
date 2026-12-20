@@ -270,13 +270,26 @@ buffered path ALONE does not make console publish self-serve. Rig
 `flash --reboot` of `MC1R1.C0A`+`.C1A` (148/159 KB, buffered path, card
 in place) → both `OK saved`, reboot happened (`up 16124ms`), loader still
 served OLD bytes (`ver sha 6c56660` unchanged, `peek 20088f04`
-unchanged). The residual is the FAT dir-entry/flush WRITE-ORDERING layer
-(embedded-sdmmc over the mc-1r1 SD driver): the §9 row pattern is fully
-explained by "writes to a sector the device wrote EARLIER in the session
-get lost on the card" (single-write sectors persist; the delete/create/
-flush re-writes of the same dir sector, and late FAT-sector updates, do
-not land). Cause write-up + isolated probe plan P-A..P-E in
-`docs/PORTING-LOG.md`; Hard Rule 1 = no embedded-sdmmc/SD-driver edit
-shipped blind. Until the probe plan lands, **card publish remains the
-only publish path**, and the first publish of `db550dc` is the physical
-GO-A bootstrap.
+unchanged).
+
+### §9 addendum v2 — cause CORRECTED + serial publish RESTORED (2026-12-20, staged probe, full log in PORTING-LOG)
+
+The write-ordering theory in v1 is **disproven**: a `/firmware`
+delete+recreate canary (`SCR1.BIN` 96→100 B) lands and is visible. The
+damage is **localized to the `/firmware/mc1r1` directory** — its dir
+cluster chain is corrupted (the §9 S5 stall, live: `ls` never reaches
+that header), so entries written there are unreachable; the harness
+`flash` law (delete+recreate `MC1R1.C0A` in that dir) is the poisoned
+path, and the loader keeps finding a surviving OLD entry there.
+
+**Working publish law (proven on silicon, serial only, card in place):**
+send images to the **root** with fresh 8.3 names per build (root
+multi-cluster CREATE + flush is durable — `MC1R1A.*` from the §9 probes
+persist days later at flushed sizes), then rewrite `/firmware/firmware.ini`
+(`[c0a] image=/C0A<sha>.BIN`, `[c1a] image=/C1A<sha>.BIN`) and reboot.
+Verdict on the rig: `ver` → `core0 sha db550dc core1 sha eef92f4 mc1r ok`,
+`peek 20088f04 3` → `4D433152 0000A300 0EEF92F4`, k845 BIT-EXACT.
+**Console serial publish is self-serve via this law.** Until the card's
+`mc1r1` dir is repaired (owner `dosfsck`/rebuild), do NOT publish into
+it; the card-publish paths (`push_firmware.py`, MSC boot mode) remain
+the fallback for the shipping layout.
