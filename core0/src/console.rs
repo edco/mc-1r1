@@ -1230,7 +1230,7 @@ async fn msc_run_task(sd: &'static SharedSd, mut ep_out: BmcEndpointOut, mut ep_
 // ---- Small console I/O helpers -------------------------------------------------
 
 /// Core1's per-core build tag, peeked LIVE from the Core1-owned inert
-/// SARAM words written at Core1 boot (`core1/src/wet_tasking.rs::write_arena`:
+/// SARAM words written at Core1 boot (`core1/src/main.rs`:
 /// magic "MC1R" at `ARENA_BASE+0x0F04`, packed short-sha word at
 /// `ARENA_BASE+0x0F0C`; Core1 layout law — +0x0F00 = liveness stamp,
 /// +0x0F08 = dsl result cell). Core0 NEVER bakes Core1's sha: a

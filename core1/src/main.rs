@@ -16,7 +16,6 @@
 
 mod audio_poc;
 mod dsp_gen;
-mod dsp_gen_seg1458;
 mod dsp_manifest;
 mod dsp_runtime;
 mod eram;
@@ -30,7 +29,6 @@ mod pcm_gen;
 mod routing;
 mod usb_audio_dsp;
 mod voice_mgr;
-mod wet_tasking;
 
 use core::panic::PanicInfo;
 use core::sync::atomic::Ordering;
@@ -316,18 +314,14 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
             }
         }
     }
-    // Phase-2c v3: registry + tasking owner module (wet_tasking) -
-    // installs the production PRG layout (relay word 0, seg42 base
-    // word 16, WET slot word 0x5000), materializes the SLOTREC/
-    // OBJTBL arena, registers the connect/rail/sys-flag owner pins,
-    // and re-issues the masks + pair page every 1 ms tick below.
-    let mut wet_tasking = wet_tasking::WetTasking::new();
-    wet_tasking.boot_install(&mut dsp);
-    for (chan, reg_off, word) in wet_tasking.pins_live() {
-        if n_pins < scan_pins.len() && scanpin_gate(chan, reg_off, word) {
-            scan_pins[n_pins] = (chan, reg_off, word);
-            n_pins += 1;
-        }
+    // Stamp Core 1's own git sha into inert telemetry SARAM so Core 0 `ver`
+    // and the harness can verify Core 1 identity live without baking it in Core 0.
+    unsafe {
+        mmio::reg_write(0x2008_8F04, mc1r1_shared::console::CORE1_SHA_MAGIC);
+        mmio::reg_write(
+            0x2008_8F0C,
+            mc1r1_shared::console::sha32_pack(env!("MC1R1_CORE1_GIT_SHA")).unwrap_or(0),
+        );
     }
     loop {
         unsafe {
@@ -1177,11 +1171,6 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                 scanpin_publish(chan, reg_off, word);
             }
 
-            // WET tasking owner re-issue (Phase-2c v3): masks + pair
-            // page + arena stamp, frame-rate sustained (the pin loop
-            // above carries connect/rail/sys-flag).
-            wet_tasking.tick_1ms();
-
             // Periodic Core 1 -> Core 0 Heartbeat every ~50 ms on Window A.
             beat = beat.wrapping_add(1);
             if beat % 50 == 0 {
@@ -1213,11 +1202,6 @@ pub unsafe extern "C" fn Default_Handler() {
         wfi();
     }
 }
-
-// WET-1458 Phase-2c seg-1458 FX energize (boot): superseded by the
-// Phase-2c v3 owner module (`wet_tasking::WetTasking::boot_install`,
-// wired in `main`) which installs the full production PRG layout,
-// the registry arena, and the per-frame tasking SET.
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {

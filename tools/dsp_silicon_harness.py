@@ -447,6 +447,100 @@ def append_ring_defuse(wrapped: list[int], mirrors: dict[int, int]) -> list[int]
     return out
 
 
+def remap_bank2_to_bank0(
+    words: list[int], base: int = 0x0100
+) -> tuple[list[int], int, int]:
+    """Remap Bank-2 (`4nnn`) memory-reference address halfwords to Bank-0 (`base + nnn`).
+
+    Unlike Bank 1 (`DT1`, which does NOT shift per tick on DSP5), Bank 0 (`DT0`) is a
+    true 2048-word hardware circular delay line that shifts `+1` every 44.1 kHz sample.
+    Only modifies actual memory-reference halfwords parsed via `disasm.py` + `layout.py`
+    (never opcode or immediate words). If a bundle exceeds Bank-0's 2R/2W per-cycle cap
+    after remapping, excess `st` ops are hoisted to a preceding bundle and excess `ld`
+    ops are deferred to a following bundle, preserving pre-bundle snapshot semantics.
+    """
+    import re
+
+    sys.path.insert(0, str(RPR_ASM))
+    import asm as dsp_asm
+    import disasm
+    import isa as dsp_isa
+    import layout as layout_rules
+
+    table = dsp_isa.Table.load(quarantine="off")
+    assembler = dsp_asm.Assembler(table)
+    existing_b0 = {
+        int(m, 16)
+        for m in re.findall(r"\[(0[0-7][0-9a-f]{2})\]", disasm.program(words, table, "check")[0], re.I)
+    }
+    out: list[int] = []
+    i = 0
+    remapped = 0
+    split_bundles = 0
+    while i < len(words):
+        n = words[i] & 0x1F
+        if words[i] == 0x001F or n == 0 or i + n > len(words):
+            out.append(words[i])
+            i += 1
+            continue
+        ins = list(words[i : i + n])
+        cdef = table.classes.get(ins[0] >> 5)
+        prefix = layout_rules.prefix_length(cdef.layout) if cdef else n - 1
+        d = disasm.disassemble_insn(table, ins)
+        b2_refs = {int(m, 16) for m in re.findall(r"\[(4[0-9a-f]{3})\]", d.text, re.I)}
+        if b2_refs:
+            for k in range(1 + prefix, n):
+                old = ins[k]
+                if old in b2_refs:
+                    new = base + (old & 0x0FFF)
+                    if new in existing_b0:
+                        raise ValueError(
+                            f"remap_bank2_to_bank0: target 0x{new:04X} collides with existing Bank-0 ref"
+                        )
+                    ins[k] = new
+                    remapped += 1
+            d2 = disasm.disassemble_insn(table, ins)
+            r0 = [m for m in re.findall(r"ld r\d+, \[([0-9a-f]{4})\]", d2.text, re.I) if int(m, 16) >> 13 == 0]
+            w0 = [m for m in re.findall(r"st r\d+, \[([0-9a-f]{4})\]", d2.text, re.I) if int(m, 16) >> 13 == 0]
+            if len(r0) > 2 or len(w0) > 2:
+                ops = [re.sub(r"@\d+(:\d+)?", "", p.strip()) for p in d2.text.split("|")]
+                keep, extra_st, extra_ld = [], [], []
+                nr = nw = 0
+                for op in ops:
+                    m_ld = re.match(r"ld r\d+, \[([0-9a-f]{4})\]$", op, re.I)
+                    m_st = re.match(r"st r\d+, \[([0-9a-f]{4})\]$", op, re.I)
+                    if m_ld and (int(m_ld.group(1), 16) >> 13) == 0:
+                        if nr < 2:
+                            keep.append(op)
+                            nr += 1
+                        else:
+                            extra_ld.append(op)
+                    elif m_st and (int(m_st.group(1), 16) >> 13) == 0:
+                        if nw < 2:
+                            keep.append(op)
+                            nw += 1
+                        else:
+                            extra_st.append(op)
+                    else:
+                        keep.append(op)
+                seq = []
+                if extra_st:
+                    seq.append(" | ".join(extra_st))
+                seq.append(" | ".join(keep))
+                if extra_ld:
+                    seq.append(" | ".join(extra_ld))
+                res = assembler.assemble("\n".join(seq))
+                if not res.ok:
+                    raise ValueError(f"remap_bank2_to_bank0: split failed for {seq}: {res.errors}")
+                out.extend(res.words)
+                split_bundles += 1
+                i += n
+                continue
+        out.extend(ins)
+        i += n
+    return out, remapped, split_bundles
+
+
 def neutralize_cond_gates(words: list[int]) -> tuple[list[int], list[str]]:
     """Replace `cond 0, 15, 8`-gated store bundles with their unconditional equivalents.
 
@@ -1138,12 +1232,21 @@ def main() -> int:
     )
     p_cmp.add_argument(
         "--stimulus",
-        choices=("impulse", "sustained", "dc"),
+        choices=("impulse", "sustained", "dc", "chirp"),
         default="impulse",
         help="Input stimulus on the RAW grid: `impulse` (0.5/0.25 hit then silence), "
-             "`sustained` (continuous ±0.125 square every 4 samples), or `dc` (constant "
-             "0.5/0.25); long-latency feedback networks need a sustained drive to reach a "
+             "`sustained` (continuous ±0.125 square every 4 samples), `dc` (constant "
+             "0.5/0.25), or `chirp` (44.1 kHz linear sine/cosine chirp 200 Hz -> 10 kHz, amp 0.5); "
+             "long-latency feedback networks need a sustained/AC drive to reach a "
              "non-zero output on the SD31 RAW grid",
+    )
+    p_cmp.add_argument(
+        "--remap-delay-to-bank0",
+        action="store_true",
+        help="Remap Bank-2 (4nnn) memory-reference address halfwords identically in both "
+             "prog-a and prog-b into unused Bank-0 DT0 ring cells (0x0100+offset), splitting "
+             "any bundle that exceeds Bank-0's 2R/2W limit. Exercises the full delay/diffuser/"
+             "tank/output math on live silicon without requiring Bank-2 DRAM-IO bring-up",
     )
     p_cmp.add_argument(
         "--bank6-value",
@@ -1266,21 +1369,38 @@ def main() -> int:
             # reach a non-zero steady state: a 4-sample impulse through a loop gain of 0.25
             # decays below the SD31 RAW grid's flush-to-zero floor before it reaches the taps.
             in_stream: list[list[int]] = []
-            for t in range(args.samples):
-                row = []
-                for idx in range(len(in_cells)):
-                    if args.stimulus == "sustained":
-                        val = 0x2200_0000 if (t // 4 + idx) % 2 == 0 else 0xA200_0000  # ±0.125
-                    elif args.stimulus == "dc":
-                        val = 0x2800_0000 if idx == 0 else 0x2400_0000  # constant 0.5 / 0.25
-                    elif t == 0:
-                        val = 0x2800_0000 if idx == 0 else 0x2400_0000  # 0.5 / 0.25 RAW
-                    elif t < 4:
-                        val = 0x2200_0000 if (t + idx) % 2 == 0 else 0xA200_0000  # ±0.125 RAW
-                    else:
-                        val = 0
-                    row.append(val)
-                in_stream.append(row)
+            if args.stimulus == "chirp":
+                sys.path.insert(0, str(RPR_ASM))
+                import isa as dsp_isa
+
+                _chirp_tbl = dsp_isa.Table.load(quarantine="off")
+                f0, f1, fs = 200.0, 10000.0, 44100.0
+                dur = max(1, args.samples) / fs
+                k = (f1 - f0) / dur
+                for t in range(args.samples):
+                    tt = t / fs
+                    phase = 2.0 * math.pi * (f0 * tt + 0.5 * k * tt * tt)
+                    row = []
+                    for idx in range(len(in_cells)):
+                        s = 0.5 * (math.sin(phase) if idx % 2 == 0 else math.cos(phase))
+                        row.append(_chirp_tbl.raw_encode(s))
+                    in_stream.append(row)
+            else:
+                for t in range(args.samples):
+                    row = []
+                    for idx in range(len(in_cells)):
+                        if args.stimulus == "sustained":
+                            val = 0x2200_0000 if (t // 4 + idx) % 2 == 0 else 0xA200_0000  # ±0.125
+                        elif args.stimulus == "dc":
+                            val = 0x2800_0000 if idx == 0 else 0x2400_0000  # constant 0.5 / 0.25
+                        elif t == 0:
+                            val = 0x2800_0000 if idx == 0 else 0x2400_0000  # 0.5 / 0.25 RAW
+                        elif t < 4:
+                            val = 0x2200_0000 if (t + idx) % 2 == 0 else 0xA200_0000  # ±0.125 RAW
+                        else:
+                            val = 0
+                        row.append(val)
+                    in_stream.append(row)
 
             bank6_seeds: dict[int, float] = {}
             if args.seed_bank6_auto:
@@ -1306,7 +1426,11 @@ def main() -> int:
 
                 table = dsp_isa.Table.load(quarantine="off")
                 slots_a = extract_poked_slots(words_a)
-                slots_b = extract_poked_relocs(args.prog_b)
+                slots_b = (
+                    extract_poked_slots(words_b)
+                    if args.prog_b.startswith("stock:")
+                    else extract_poked_relocs(args.prog_b)
+                )
                 if len(slots_a) != len(slots_b):
                     raise SystemExit(
                         f"poked slot count mismatch: prog-a has {len(slots_a)} "
@@ -1324,7 +1448,7 @@ def main() -> int:
                       f"(prog-a ROM zeros <-> prog-b relocations):")
                 for i, (sa, sb, v) in enumerate(zip(slots_a, slots_b, values)):
                     print(f"  #{i:2d}  A hw 0x{sa['abs_hw']:04X} <-> B hw 0x{sb['abs_hw']:04X} "
-                          f"({sb['name']:<14s}) = {v}")
+                          f"({sb.get('name', 'stock'):<14s}) = {v}")
 
             # A vendor segment's audio-output store is gated by the slot-scheduler condition
             # `cond 0, 15, 8`, which never becomes true for a segment running standalone on a
@@ -1340,6 +1464,14 @@ def main() -> int:
                         words_a = norm
                     else:
                         words_b = norm
+
+            if args.remap_delay_to_bank0:
+                words_a, na, sa = remap_bank2_to_bank0(words_a)
+                words_b, nb, sb = remap_bank2_to_bank0(words_b)
+                print(
+                    f"Remapped Bank-2 (4nnn) -> Bank-0 DT0 (0x0100+): "
+                    f"prog-a={na} refs ({sa} split), prog-b={nb} refs ({sb} split)"
+                )
 
             ring_mirrors: dict[int, int] | None = None
             if args.defuse_ring:

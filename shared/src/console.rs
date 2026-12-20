@@ -50,7 +50,7 @@ impl Crc32 {
 //
 // Core 1 stamps its own git sha at boot into inert SARAM
 // (`ARENA_CORE1_SHA` = magic "MC1R", `ARENA_CORE1_SHA+4` = packed
-// sha word; see `core1/src/wet_tasking.rs`), and the Core 0 console
+// sha word; see `core1/src/main.rs`), and the Core 0 console
 // `ver` PEEKS it live — Core 0 never bakes Core 1's sha, so a
 // Core1-only rebuild moves `core1 sha` while `core0 sha` stays put.
 // The harness can also `peek 20088f04 3` directly.
