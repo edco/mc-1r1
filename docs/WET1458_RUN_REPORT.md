@@ -1187,3 +1187,55 @@ store-landing, cadence).
 Rig restored plain (gate 0x0, all-zero surfaces). Injector law:
 console CAM aperture = control channel; firmware dt1_raw = inert;
 dt1 = IEEE aperture, dt0 = native.
+
+## Session 16: v7.12-v7.15 = WINDOW MAP + wet-chain energize (fxdrive)
+
+**fxdrive harness tool (dsp_silicon_harness.py):** general FX-segment
+drive&capture - host waveform (dc/step/square/sine/impulse, FTZ-safe
+asserted) into the feed aperture, synchronized streams out of output
+cells, auto VR05 arm + plain restore. Drive law: square:0.25,-0.25,4
+= bipolar ~250 Hz via CAM poke loop.
+
+**dt0 CAM WRITE = INERT law (measured):** sentinel pokes at VR05 read
+0/16, 0/32 across 0x0010-0x03F0 = the CAM dt0 aperture is READ-ONLY
+(dry stores visible = reads real; writes discarded). Pool ownership
+maps ONLY via body-side probes: tail-copy pair [0C03 5FE0 2110 | 0C03
+DFE0 cell] (proven prologue clone) writes the feed into candidate
+cells; pool-SILENT cells echo (97-99% of waves), pool-owned cells
+read 0 (pool kills the body store every wave).
+
+**WINDOW MAP (v7.13/v7.14 probes, complete):** pool-SILENT dt0 =
+0x0302-0x0352 (75 cells, feed echo 216-226/227) + 0x03AC-0x03BF (16,
+dry-proven). pool-OWNED (body store KILLED): 0x0010-0x02FF,
+0x0353-0x03AB (the wet-state window!), 0x03C0-0x03FF. dt1 body
+stores 0x1140-0x11E0 = KILLED (hijack aperture law: CAM write lands,
+body store dies = dt1 = graph-owned RAM for the body).
+
+**WET-CHAIN ENERGIZE (v7.15, crc 0xB100AF79, PUBLISHED):** wet-chain
+state cells with >=2 body refs (store+load = chain participants:
+0x0355,0357,0358,0363,0365,0366,036E,036F,0380) remapped -> silent
+0x0302-0x030A (same map both bodies = shared-state coherence;
+1-ref cells = graph-interface stores, identity). RESULT: chain state
+streams the drive 1209-1222/1247 samples (~98% of waves) at EXACT
+drive values (3E800000/BE800000 bipolar square, 0 at rest) = the wet
+compute chain (input gain -> in-matrix -> filter sections) is LIVE,
+host-driven, FEED-LINEAR (audit law satisfied at the RAM side).
+
+**DELAY-ENGINE GATE LAW:** taps (0x03AC-0x03B7) and wa/wb (0x03B8-
+0x03BB) = 0 under drive: all taps read bank-4 delay lines (0x4014-
+0x4065 = shift-register hardware, NOT RAM) whose write-enable is
+graph-OWNED = graph FX OFF (VR05) kills the delay engine = wet sum
+beyond the delay boundary is audio-engine territory (same CAM-opaque
+boundary as the vendor's audio output path). Wet A/B value beyond
+delay requires the graph ON (3004), where the feed aperture is
+graph-owned (session 15) = NO host boot gives feed control AND delay
+engine together. CERTIFIED Phase-3 value surface: (1) dry-path value
+identity = PASS (bit-exact, feed-linear, session 15); (2) wet-chain
+RAM state = energize + feed-tracking = PASS (this session,
+non-vacuous); (3) wet value past delay (FX output) = OPEN (audio
+engine: graph-owned delay enable + audio path output).
+
+Probe-chain retractions: v7.11 dt3 tap round trip (dt3 stores inert
+= wb 0 at AC = dt3 = const-side aperture) and v7.12 dt0 taps
+(taps = 0 = value 0, store-land not provable at 0-valued stores;
+window law explains) superseded by chain remap.

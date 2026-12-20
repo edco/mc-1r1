@@ -918,6 +918,180 @@ def parse_hex_cells(spec: str) -> list[int]:
     return [int(tok.strip(), 16) for tok in spec.split(",") if tok.strip()]
 
 
+# ---------------------------------------------------------------------------
+# fxdrive: FX-segment drive & capture (session-15 aperture laws).
+#
+# Segment-agnostic energize protocol for effect segments: the host drives a
+# waveform into the segment's feed aperture (the dt1 0x110 gate cell under
+# the VR05 boot, where the graph FX engine is off and the console CAM poke
+# wins the aperture) and simultaneously streams the segment's output-store
+# cells (dt0 cells = program-store-land law, bit-transparent RAW). Waveform
+# values are IEEE floats: the dt1 CAM aperture stores normal-float bit
+# patterns bit-transparently and flushes |x| < ~1e-7 to zero, so every
+# driven sample must be FTZ-safe (asserted at build time). The CAM poll
+# loop (~20 ms/sample) sets the drive rate: 1.9 ms peeks reach ~250 Hz
+# square drive = the lower audio band.
+# ---------------------------------------------------------------------------
+
+FX_ARENA_CMD = 0x602C_BFFC
+FX_VR05 = 0x5652_3005
+
+
+def _fx_bits(x: float) -> int:
+    return struct.unpack("I", struct.pack("f", x))[0]
+
+
+def _fx_ftz_ok(bits: int) -> bool:
+    """dt1 CAM aperture law: bits are stored transparently only for normal
+    IEEE floats with |x| >= ~1e-7 (plus exact zero); everything flushes."""
+    if bits == 0:
+        return True
+    mag = bits & 0x7FFF_FFFF
+    return 0x3300_0000 <= mag < 0x7F80_0000
+
+
+def fx_build_wave(spec: str) -> list[int]:
+    """Build one period of a drive waveform as FTZ-safe u32 bit patterns.
+
+    Kinds: dc:V | step:LO,HI[,PRE] | square:HI,LO[,PERIOD] |
+    sine:CENTER_BITS,AMP_BITS,PERIOD (hex ints; body-space linear PCM code) |
+    impulse:V,ZEROS[,REPS]
+    """
+    kind, _, rest = spec.partition(":")
+    toks = [t for t in rest.split(",") if t.strip()]
+    if not toks:
+        raise SystemExit(f"fxdrive: wave '{spec}' missing values")
+    wave: list[int] = []
+    if kind == "dc":
+        wave = [_fx_bits(float(toks[0]))]
+    elif kind == "step":
+        lo, hi = _fx_bits(float(toks[0])), _fx_bits(float(toks[1]))
+        pre = int(toks[2]) if len(toks) > 2 else 8
+        wave = [lo] * pre + [hi] * pre
+    elif kind == "square":
+        hi, lo = _fx_bits(float(toks[0])), _fx_bits(float(toks[1]))
+        period = int(toks[2]) if len(toks) > 2 else 4
+        half = max(1, period // 2)
+        wave = [hi] * half + [lo] * (period - half)
+    elif kind == "sine":
+        center = int(toks[0], 16)
+        amp = int(toks[1], 16)
+        period = int(toks[2]) if len(toks) > 2 else 40
+        for t in range(period):
+            wave.append(center + int(round(amp * math.sin(2 * math.pi * t / period))))
+    elif kind == "impulse":
+        hi = _fx_bits(float(toks[0]))
+        zeros = int(toks[1]) if len(toks) > 1 else 32
+        reps = int(toks[2]) if len(toks) > 2 else 1
+        wave = ([hi] + [0] * zeros) * reps
+    else:
+        raise SystemExit(f"fxdrive: unknown wave kind '{kind}'")
+    for w in wave:
+        if not _fx_ftz_ok(w):
+            raise SystemExit(
+                f"fxdrive: wave sample 0x{w:08X} is not FTZ-safe "
+                "(|x| < ~1e-7 flushes at the dt1 aperture; use dc:0 for silence)"
+            )
+    return wave
+
+
+def fxdrive_cmd(h: "Mc101Harness", args) -> int:
+    """Arm the VR05 feed boot, drive the waveform, capture output streams."""
+    port = args.port
+    chan = args.dsp
+    # Addresses: absolute ARM windows (--in-addr/--out-addrs, e.g. the WET
+    # lane 0x4190_0000/0x4191_0000 apertures) override cell_arm_addr cells.
+    in_addr = int(args.in_addr, 0) if args.in_addr else cell_arm_addr(
+        chan, int(args.in_cell, 16), raw_view=True)
+    if args.out_addrs:
+        out_addrs = [int(tok, 0) for tok in args.out_addrs.split(",") if tok.strip()]
+        out_cells = [(a & 0xFFF) >> 2 for a in out_addrs]
+    else:
+        out_cells = parse_hex_cells(args.out_cells)
+        out_addrs = [cell_arm_addr(chan, c, raw_view=True) for c in out_cells]
+    wave = fx_build_wave(args.wave)
+    mode = int(args.mode, 0)
+
+    print(f"fxdrive: mode=0x{mode:08X} in=0x{in_addr:08X} "
+          f"cells={[f'{c:04X}' for c in out_cells]} wave={args.wave} "
+          f"(period {len(wave)} samples)")
+    h.poke(FX_ARENA_CMD, mode)
+    h.ser.write(b"reboot\r\n")
+    h.ser.flush()
+    time.sleep(25)
+    for attempt in range(8):
+        try:
+            h = Mc101Harness(port)
+            break
+        except Exception:
+            time.sleep(8)
+    else:
+        raise SystemExit("fxdrive: serial did not come back after reboot")
+    time.sleep(20)
+    print(f"fxdrive: armed (feed cell reads 0x{h.peek(in_addr, 1)[0]:08X})")
+
+    # Wet-block enable: FX seg1458 dispatches its 6-branch tap/wa/wb block
+    # under w7, loaded every wave from graph bus cell dt1 0x2008. Under the
+    # VR05 boot the graph is off = that cell is unowned = a constant IEEE
+    # CAM poke enables the wet block for the whole session (0x2008 -> CAM
+    # index 0x008 = aperture base + 0x20).
+    if args.enable_addr:
+        ea = int(args.enable_addr, 0)
+        ev = _fx_bits(float(args.enable_value))
+        h.poke(ea, ev)
+        print(f"fxdrive: enable 0x{ea:08X} wrote 0x{ev:08X} reads 0x{h.peek(ea, 1)[0]:08X}")
+
+    trace: list[tuple[float, int, list[int]]] = []
+    t_end = time.time() + args.secs
+    i = 0
+    while time.time() < t_end:
+        s = wave[i % len(wave)]
+        h.poke(in_addr, s)
+        vals = [h.peek(a, 1)[0] for a in out_addrs]
+        trace.append((time.time(), s, vals))
+        i += 1
+    print(f"fxdrive: {len(trace)} samples driven in {args.secs:.1f} s")
+
+    fam = {3.0, -5.0, 3.03125, -4.96875, 3.046875, -4.953125, 3.9990234375}
+    for cell, vals in zip(out_cells, zip(*[t[2] for t in trace])):
+        n = len(vals)
+        nz = [v for v in vals if v != 0]
+        hist: dict[int, int] = {}
+        for v in nz:
+            hist[v] = hist.get(v, 0) + 1
+        off = [v for v in hist if not any(abs(raw_to_float(v) - f) < 1e-4 for f in fam)]
+        top = sorted(hist.items(), key=lambda x: -x[1])[:8]
+        print(f"  [0x{cell:04X}] n={n} nz={len(nz)} off-family-uniques={len(off)} "
+              + " ".join(f"0x{v:08X}({raw_to_float(v):+.6f})x{c}" for v, c in top))
+    if args.dump:
+        with open(args.dump, "w") as f:
+            json.dump(
+                {
+                    "mode": mode,
+                    "wave": args.wave,
+                    "in_addr": in_addr,
+                    "cells": out_cells,
+                    "trace": [[t, s, v] for t, s, v in trace],
+                },
+                f,
+            )
+        print(f"fxdrive: trace dumped to {args.dump}")
+
+    if not args.no_restore:
+        h.poke(FX_ARENA_CMD, 0)
+        h.ser.write(b"reboot\r\n")
+        h.ser.flush()
+        time.sleep(25)
+        for attempt in range(6):
+            try:
+                h = Mc101Harness(port)
+                print(f"fxdrive: plain boot, feed cell reads 0x{h.peek(in_addr, 1)[0]:08X}")
+                break
+            except Exception:
+                time.sleep(8)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="MC-101 Multi-DSP On-Silicon Test Harness (DSP0..DSP6)")
     ap.add_argument("--port", default="/dev/ttyACM0", help="MC-1R1 USB-CDC serial port")
@@ -1007,6 +1181,34 @@ def main() -> int:
              "are untouched."
     )
 
+    p_fx = sub.add_parser(
+        "fxdrive",
+        help="FX-segment drive & capture: host waveform into the feed aperture, "
+             "synchronized streams out of the segment's output-store cells (VR05)",
+    )
+    p_fx.add_argument("--mode", default="0x56523005", help="Console boot gate magic (default VR05 feed-inject)")
+    p_fx.add_argument("--dsp", type=int, default=5, help="DSP channel for cell_arm_addr addressing (default 5 = WET lane)")
+    p_fx.add_argument("--in-cell", default="1110", help="Feed cell (default dt1 0x1110 = gate)")
+    p_fx.add_argument("--in-addr", default="", help="Absolute ARM aperture address for the feed (overrides --in-cell)")
+    p_fx.add_argument(
+        "--enable-addr",
+        default="",
+        help="Auxiliary aperture held at --enable-value for the whole run "
+             "(FX seg1458: dt1 0x2008 wet-gate cell = w7, the 6-branch tap-block dispatch condition)",
+    )
+    p_fx.add_argument("--enable-value", default="1.0", help="IEEE float to hold at --enable-addr (0 = disable)")
+    p_fx.add_argument("--out-cells", default="", help="Comma-separated 16-bit hex output cells")
+    p_fx.add_argument("--out-addrs", default="", help="Absolute ARM aperture addresses for outputs (overrides --out-cells)")
+    p_fx.add_argument(
+        "--wave",
+        required=True,
+        help="dc:V | step:LO,HI[,PRE] | square:HI,LO[,PERIOD] | "
+             "sine:CENTER_BITS,AMP_BITS,PERIOD | impulse:V,ZEROS[,REPS]",
+    )
+    p_fx.add_argument("--secs", type=float, default=12.0, help="Drive+capture duration")
+    p_fx.add_argument("--dump", default=None, help="Write the raw trace (t, in, outs) to this JSON file")
+    p_fx.add_argument("--no-restore", action="store_true", help="Do not restore the plain boot afterwards")
+
     args = ap.parse_args()
     h = Mc101Harness(args.port)
     try:
@@ -1016,6 +1218,8 @@ def main() -> int:
         if args.subcmd == "selftest":
             run_selftest(h)
             return 0
+        if args.subcmd == "fxdrive":
+            return fxdrive_cmd(h, args)
         if args.subcmd == "flash":
             dist = Path(args.dist)
             for local_name, remote_path in (

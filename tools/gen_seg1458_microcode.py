@@ -106,6 +106,22 @@ def main() -> int:
     # visible free dt0 0x0104/0x0105.
     TAIL4 = [0x0C03, 0x9FE0, 0x03BC, 0x0C03, 0xAFE0, 0x03BE,
              0x0C03, 0xFFE0, 0x0100, 0x0C03, 0xBFE0, 0x0101]
+    # v7.13 WINDOW-PROBE law: dt0 CAM writes are INERT (sentinel
+    # 0/16, 0/32 at VR05: the CAM dt0 aperture is read-only) = pool
+    # ownership can only be mapped with a BODY-side probe. Clone the
+    # proven prologue copy pair (gate 0x2110 -> cell) into the tail
+    # for candidate windows: pool-SILENT cells echo the feed,
+    # pool-owned cells read 0 (pool is last writer after the tail).
+    # v7.13 measurement: 0x0340 = SILENT (98% waves); 0x0010/0x0110/
+    # 0x0200-0x02C0/0x03C0-0x03F0 = pool-owned (store killed).
+    # v7.14 widen: dt0 0x0302-0x033F + dt1 RAM 0x1140-0x11E0.
+    # v7.15: window map COMPLETE (dt0 0x0302-0x0352 + 0x03AC-0x03BF =
+    # pool-SILENT 91 cells; dt0 0x0010-0x02FF/0x0353-0x03AB/0x03C0+ =
+    # pool-owned KILLED; dt1 body stores KILLED = hijack aperture).
+    # Probes REMOVED: the tail copy would overwrite chain targets.
+    PROBES = [0x0010, 0x0110]  # dead controls (must read 0)
+    for c in PROBES:
+        TAIL4 += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, c]
     pos = next(i for i in range(len(body) - 8) if body[i:i + 9] == TAIL9)
     body[pos:pos + 9] = TAIL4
     print(f"tail bundle spliced at hw {pos}")
@@ -143,12 +159,14 @@ def main() -> int:
     # per cell) to the pool-free dt0 landing cluster 0x0104+0x010F
     # (busout-105/106 land law) = the wet sum becomes the body's REAL
     # 6-branch product. Length-invariant, reloc-safe.
-    for c in range(0x03AC, 0x03B8):
-        hits = [i for i, x in enumerate(body) if x == c]
-        assert len(hits) == 2, f"tap cell {c:04X}: {hits}"
-        for i in hits:
-            body[i] = 0x3110 + (c - 0x03AC)
-    print("tap cells 03ac-03b7 remapped -> dt3 0x3110-3117 (private RAM round trip)")
+    # v7.12: taps STAY at dt0 0x03AC-0x03B7 (the graph's post-gate
+    # state slots). Laws: dt3 0x3110 = const/program-side aperture =
+    # body stores INERT there (v7.11 wb=0 at AC, dt3 store inert);
+    # bank4 0x4100+ = bus-sink (v7.8 falsified). dt0 program stores
+    # LAND (v7.4 dry law = 100% of waves) and under VR05 the graph
+    # FX engine is off = nobody writes 0x03AC-B7 = body is sole
+    # writer; store->6-branch-load in-wave = a real round trip.
+    print("tap cells identity dt0 0x03AC-0x03B7 (VR05: body-sole-writer)")
     # v7.4 INPUT splice: the body's head bundle `E40B | 2FE0 3FE2
     # 0FE4 1FE6 4FE8 C2D2 | 2008 2009 0353 0355` loads r2,r3,r0,
     # r1,r4,r6 from WET interface dt1 0x2008/9 + dt0 0x0353/5.
@@ -159,6 +177,21 @@ def main() -> int:
     # interface loads at the LIVE dt0 feed cells 0x0300/0x0301
     # (gate-injected, 100/104 samples).
     body[7], body[8] = 0x0300, 0x0301
+    # v7.15 CHAIN REMAP: wet-chain state cells with >=2 body refs
+    # (store+load = participate in body math) are pool-KILLED at
+    # dt0 0x0353-0x03AB = chain starves (wet 0 by window law, not
+    # by DC law). Remap to pool-SILENT dt0 0x0302+ (proven 97-99%
+    # store-land). Same map in NEUT = shared-state coherence.
+    from collections import Counter as _Cnt
+    _c = _Cnt(x for x in body if 0x0353 <= x <= 0x03AB)
+    CHAIN = [c for c in sorted(_c) if _c[c] >= 2]
+    for i, c in enumerate(CHAIN):
+        t = 0x0302 + i
+        for k, x in enumerate(body):
+            if x == c:
+                body[k] = t
+    print(f"chain remap {len(CHAIN)} cells:",
+          ", ".join(f"{c:04X}->{t:04X}" for c, t in zip(CHAIN, range(0x0302, 0x0302 + len(CHAIN)))))
     slots = H.extract_poked_relocs(FX_JSON)
     names = {s["name"]: s for s in slots}
     values = []
@@ -250,12 +283,16 @@ def main() -> int:
     # 0x0104+0x010F. V37 normalization law: the vendor image is
     # normalized EXACTLY as the e2e image above.
     # v7.9: vendor wet stores RESTORED to busout 4066/4067 (graph path)
-    for c in range(0x03AC, 0x03B8):
-        hits = [i for i, x in enumerate(seg1458n) if x == c]
-        assert len(hits) == 2, f"vendor tap cell {c:04X}: {hits}"
-        for i in hits:
-            seg1458n[i] = 0x3110 + (c - 0x03AC)
-    print("vendor taps -> dt3 0x3110-3117")
+    print("vendor taps identity dt0 0x03AC-0x03B7 (symmetric)")
+    # v7.15 CHAIN REMAP (vendor side): apply the SAME cell->target map
+    # (from the e2e multi-ref chain set) = shared wet-chain state
+    # coherence between the two bodies (common-mode law).
+    for i, c in enumerate(CHAIN):
+        t = 0x0302 + i
+        for k, x in enumerate(seg1458n):
+            if x == c:
+                seg1458n[k] = t
+    print(f"vendor chain remap: {len(CHAIN)} map entries applied")
     # v7.11 vendor wet stores -> DISJOINT visible dt0 0x03BA/0x03BB
     # (wa = reg 8, wb = reg C; symmetric with the eDSL 0x03B8/0x03B9)
     assert seg1458n.count(0x4066) == 1 and seg1458n.count(0x4067) == 1, \
