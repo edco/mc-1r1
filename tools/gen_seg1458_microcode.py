@@ -122,13 +122,10 @@ def main() -> int:
     PROBES = [0x0010, 0x0110]  # dead controls (must read 0)
     for c in PROBES:
         TAIL4 += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, c]
-    # v7.16 DELAY-WRITE probe: store feed into free bank2 (delay
-    # window) 0x4066, copy it BACK to silent dt0 witness 0x03BD.
-    # Echo at 0x03BD = bank2 program stores LAND at VR05 (delay
-    # engine live; taps=0 explained elsewhere). 0 = bank2 stores
-    # killed at graph-off boots = delay-engine gate law.
-    TAIL4 += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x4066,
-              0x0C03, 0x5FE0, 0x4066, 0x0C03, 0xDFE0, 0x03BD]
+    # v7.16 DELAY-WRITE probe (ENERGIZE CERTIFICATE) is gated behind
+    # MC1458_DELAY_PROBE=1 and appended to `body` AFTER the wet-sum
+    # 4066->03B8 remap (see below), so its bank2 0x4066 stores cannot
+    # collide with the wet-cell uniqueness assert.
     pos = next(i for i in range(len(body) - 8) if body[i:i + 9] == TAIL9)
     body[pos:pos + 9] = TAIL4
     print(f"tail bundle spliced at hw {pos}")
@@ -158,6 +155,22 @@ def main() -> int:
     body[body.index(0x4066)] = 0x03B8
     body[body.index(0x4067)] = 0x03B9
     print("wet-sum stores 4066/4067 -> dt0 0x03B8/0x03B9 (visible)")
+    # v7.16 DELAY-WRITE probe (ENERGIZE CERTIFICATE, gated behind
+    # MC1458_DELAY_PROBE=1): store the feed into free bank2 (delay window)
+    # 0x4066, then copy 0x4066 BACK to the silent dt0 witness 0x03BD.
+    # Witness 0 at 0x03BD while the feed + chain cells stream = bank2
+    # program stores KILLED at graph-off boots = the DELAY-ENGINE GATE LAW
+    # (AUDIO_AND_DSP.md law 22; measured 0/2203 vs feed/chain 2138-2145).
+    # DIAGNOSTIC witness, NOT production math: the shipping (default) image
+    # omits it (keeps the tail minimal and frees 0x03BD for the chain
+    # remap). `MC1458_DELAY_PROBE=1 python3 tools/gen_seg1458_microcode.py`
+    # regenerates the certificate build for a delay-gate re-verification.
+    # Appended AFTER the wet-sum 4066->03B8 remap so the native-wet
+    # uniqueness assert above is unaffected.
+    if os.environ.get("MC1458_DELAY_PROBE") == "1":
+        body += [0x0C03, 0x5FE0, 0x2110, 0x0C03, 0xDFE0, 0x4066,
+                 0x0C03, 0x5FE0, 0x4066, 0x0C03, 0xDFE0, 0x03BD]
+        print("v7.16 DELAY-PROBE tail INCLUDED (certificate build)")
     # v7.7 TAP-SURFACE splice: the taps 0x03ac-0x03b7 are pool-owned
     # dt0 (silent-mix law: pool writes 0 during body waves) - the body's
     # tap store -> 6-branch-sum-load round trip reads 0, wb = 0 by

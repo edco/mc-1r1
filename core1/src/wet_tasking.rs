@@ -143,22 +143,23 @@ pub const VENDOR_BOOT_STRADDLE: u32 = 0x5652_3003;
 /// the vendor-vs-eDSL footprints are comparable on the signal-
 /// moving surface (raw vendor stores nothing: cond never true).
 pub const VENDOR_BOOT_NEUT: u32 = 0x5652_3004;
-/// v7.10 FEED-INJECT (Session 15): normalized straddle PLUS a
-/// per-tick firmware write of the console-poked feed word
-/// (`ARENA_FEED`) into the gate cell dt1 0x110. Session-15 law:
-/// in normalized straddle the vendor graph rewrites dt1 0x110
-/// EVERY wave (gate = 0x3FFC0000 const) and every CAM/ENV/gate-
-/// word poke loses the race (sentinel survivors 0/112, 0/144,
-/// 0/32; ENV targets inert) - the ONLY proven winner-timing cell
-/// writer is the firmware at the consumption edge (v7.2d feed-
-/// gate law: written BEFORE lane release = wins). 1 ms tick vs
-/// ~20 ms waves = the cell is host-owned in ~95% of the time,
-/// the body prologue copy (dt1 0x110 -> dt0 0x0300/1, DSP-side
-/// winner law) carries it into BOTH bodies' spliced feed.
+/// v7.10 FEED-INJECT (Session 15): normalized straddle PLUS the boot-time
+/// gate-seed SUPPRESSION that leaves dt1 0x110 UNOWNED so the CONSOLE CAM
+/// feed wins the aperture. The graph FX engine is OFF on this boot (boot
+/// gate seed suppressed), so dt1 0x110 is unowned = console IEEE CAM pokes
+/// stick (sentinel FFFFFFFF survived 20/20 peeks) and the body prologue
+/// copy (dt1 0x110 -> dt0 0x0300/1, DSP-side winner law) carries the feed
+/// into BOTH bodies' spliced loads. The original v7.10 per-tick firmware
+/// injector (`ARENA_FEED` -> dt1 0x110) is REMOVED as inert
+/// (WET1458_RUN_REPORT.md §1110-1113: the 1 kHz mmio write is killed by the
+/// PRG-aperture hijack law; the console CAM aperture is the winner feed
+/// path, driven by `fxdrive`'s `h.poke`).
 pub const VENDOR_BOOT_FEED: u32 = 0x5652_3005;
-/// Host feed word (console-POKEABLE, inside the Core0 poke
-/// allowlist 0x6000_0000..0x602C_C000): native dt value
-/// (0x1000_0000 = +1.0 grid). Read by the tick injector.
+/// Historical host feed-word aperture (console-POKEABLE, inside the Core0
+/// poke allowlist 0x6000_0000..0x602C_C000): native dt value
+/// (0x1000_0000 = +1.0 grid). Kept for the console contract; the live feed
+/// is the dt1 CAM aperture `fxdrive` pokes directly (the firmware injector
+/// that read this word is inert, see VENDOR_BOOT_FEED).
 pub const ARENA_FEED: usize = ARENA_CMD - 4;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
@@ -487,20 +488,20 @@ self.installed = true;
                 self.gated_rearm(wet.ctl_base + 0x318, MASK_WET);
                 self.gated_rearm(mst.ctl_base + 0x318, MASK_DSPM);
                 self.gated_pair_page();
-                // v7.10 FEED-INJECT: mirror the console feed word
-                // into the gate cell dt1 0x110 on the 1 ms tick.
-                // Session-15 law: the normalized vendor graph
-                // rewrites 0x110 per wave (const 0x3FFC0000) and
-                // CAM/ENV/gate-word host pokes ALL lose; firmware
-                // at the consumption edge is the proven winner
-                // (v7.2d). 1 kHz tick vs ~50 Hz waves = the cell
-                // is host-owned most of the time; the body
-                // prologue copy (dt1 0x110 -> dt0 0x0300/1) feeds
-                // BOTH bodies' spliced loads.
-                if Self::feed_inject_armed() {
-                    let f = mmio::reg_read(ARENA_FEED);
-                    mmio::reg_write(wet.dt1_raw + 0x110 * 4, f);
-                }
+                // v7.10 FEED-INJECT tick injector: REMOVED (housekeeping,
+                // 2026-12-20). The 1 kHz mmio write to the dt1_raw gate
+                // cell is INERT at runtime - WET1458_RUN_REPORT.md
+                // §1110-1113/§1159-1161 measured it (injector wrote feed
+                // 0x10000000, ticks alive 2002/2 s via ARENA_STAMP, gate
+                // cell stayed 0 = PRG-aperture hijack law). The WINNER
+                // feed aperture is the CONSOLE CAM poke that `fxdrive`
+                // drives directly (harness `h.poke(in_addr, s)`); the
+                // body prologue copy (dt1 0x110 -> dt0 0x0300/1) carries
+                // it into BOTH bodies' spliced loads. The boot-time gate
+                // seed suppression in `boot_install` (graph FX off =
+                // dt1 0x110 unowned) is UNCHANGED and is what makes
+                // VR05 feed-inject work; only the per-tick write was dead.
+                // `feed_inject_armed()` stays (used by boot_install).
                 // v5.3 PLACEMENT KEEPER: seg 3's loader pass races our
                 // placements (Session 8b nondeterminism - graph live in
                 // one boot, static in the next). Head-probe each queued

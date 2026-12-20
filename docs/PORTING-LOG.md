@@ -24,6 +24,106 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## WET-1458 host-scope hardening — Phase-3 law elevation + segment playbook + housekeeping (2026-12-20, Worker)
+
+- **Scope:** the three host-side deliverables that need no audio bench and no
+  new wet-tasking firmware publish. Baseline HEAD `0604289` (clean). reveng
+  `bmc_edsl` **ZERO edits** (HEAD `64270b7`, confirmed clean); mc-107 READ-ONLY
+  honored (HEAD `ebac7e4`, clean).
+- **(1) Phase-3 laws ELEVATED** from `WET1458_RUN_REPORT.md` §1191-1267 into
+  `AUDIO_AND_DSP.md` as **laws 20-22**: (20) the `dt0` CAM aperture is
+  READ-ONLY + the complete per-lane silent/owned window map; (21) the
+  chain-remap energize law (wet-chain RAM streams a host feed 1209-1222/1247
+  at exact drive values, feed-linear, shared-state coherence across both
+  bodies); (22) the delay-engine gate law (bank-2/4 delay lines are graph-OWNED
+  hardware, boot-control-diff = ZERO ARM-visible control, wet FX OUTPUT past the
+  delay = audio-bench territory, NOT out-of-rig).
+- **(2) `SEGMENT-ENERGIZE-PLAYBOOK.md` CREATED** — the per-segment energize
+  recipe: preflight (port re-enumeration + firmware-sha gate + k845 canary +
+  fingerprint); the boot-regime table (VR01..VR05, straddle cadence); the
+  **window-map probe as the standard FIRST run per segment** (cached per lane
+  per boot-regime, body-side tail-copy pair because the CAM is read-only); the
+  **chain-remap generator pattern** (>=2-ref cells → pool-SILENT, identical map
+  in both bodies, body-disjoint wet witnesses 0x03B8/9 vs 0x03BA/B); the
+  `fxdrive` drive-and-capture protocol; and the **vendor-vs-eDSL value-for-value
+  agreement test on the shared chain state** (per-cadence writer attribution via
+  the body-disjoint wet witnesses), with the graph-state cells the host cannot
+  supply recorded as trichotomy measurement causes, not port defects.
+- **(3) HOUSEKEEPING (build/tooling, NOT compiler/scheduler/ISA — Hard Rule 1
+  untouched):**
+  - Stripped the **inert v7.10 tick injector** from `core1/src/wet_tasking.rs`
+    (`tick_1ms` mmio write `ARENA_FEED -> dt1 0x110`). Measured inert
+    (`WET1458_RUN_REPORT.md` §1110-1113/§1159-1161: the 1 kHz mmio write is
+    killed by the PRG-aperture hijack law; the CONSOLE CAM aperture that
+    `fxdrive` pokes is the winner feed path). Boot-time gate-seed suppression in
+    `boot_install` (graph FX off → dt1 0x110 unowned) is UNCHANGED and is what
+    makes VR05 feed-inject work. Doc comments updated to match.
+  - Gated the **v7.16 delay-probe tail** behind `MC1458_DELAY_PROBE=1` in
+    `tools/gen_seg1458_microcode.py`, appended AFTER the wet-sum 4066→03B8
+    remap. This also fixes a **latent generator break**: HEAD's unconditional
+    delay tail added extra `0x4066` refs that tripped the wet-cell uniqueness
+    assert, so the committed manifest was stale relative to its own generator.
+    Now: default (flag OFF) reproduces the committed shipping manifest **byte-
+    identical** (1320 hw, crc `0xB100AF79`); the certificate build (flag ON)
+    compiles cleanly (1332 hw, crc `0x5ED46DE7`, +12 = the delay witness) as
+    the preserved energize certificate.
+- **Commands (verbatim):**
+  - Preflight (rig `/dev/ttyACM0` after reboot re-enumeration): `dsp_silicon_harness.py
+    --port /dev/ttyACM0 ver` → `MC1R1 core0 v0.3.9 sha 6c56660` (rig boots the
+    PRE-wet-tasking build: wet_tasking.rs/dsp_gen_seg1458.rs/harness fxdrive were
+    all added after 6c56660; a console `flash --reboot` of the HEAD build
+    reported `OK saved` but boot served the OLD bytes = the BOOT.md §9 FAT law).
+  - Capability probe: `dsp_silicon_harness.py --port /dev/ttyACM0 fxdrive --dsp 5
+    --wave "square:0.5,-0.5,4" --secs 10 --out-cells 0302,0303,0304,03b8,03b9,
+    03ba,03bb --enable-addr 0x4191_0008 --enable-value 0.5 --dump
+    /tmp/opencode/wet1458_p3/cap_probe.json`
+  - k845 Control A/B: `dsp_silicon_harness.py --port /dev/ttyACM0 compare --dsp 4
+    --prog-a stock:845 --prog-b roland-plugout-reveng/sdk/bmc_edsl/target/e2e/
+    k845_comp.asm.json --in-cells 2030,2031 --out-cells 2032,2033 --samples 16
+    --seed-bank6-auto`
+- **Per-cell per-run TOTALS (raw capture, checklist #7):**
+  - fxdrive capability probe (933 samples driven, 10 s): every chain witness
+    `0x0302/0x0303/0x0304` and every body-disjoint wet witness
+    `0x03B8/0x03B9/0x03BA/0x03BB` = **nz 0/933** (feed cell reads 0x00000000).
+    = **VACUOUS (exit-2 class)**: the wet-tasking/VR05/chain-remap firmware is
+    NOT running on this rig boot → this is the wet-tasking-absent signature,
+    NOT a wet verdict and NOT a port divergence. The Phase-3 report's chain
+    witnesses streamed 1209-1222/1247 on the published v7.16 image; 0/933 here
+    is the firmware-identity gap, not silicon physics.
+  - k845 Control A/B: **BIT-EXACT, 16 samples × 2 cells, 0 mismatches**,
+    non-zero frames A/B per cell `0x2032:3/3`, `0x2033:3/3`.
+- **Verdicts + non-vacuity:**
+  - The **on-rig vendor-vs-eDSL chain-agreement test (task 1) is BLOCKED on an
+    owner-presence SD-card publish** (BOOT.md §9: console `send` of full
+    C0A/C1A images does not surface; boot serves old bytes; a console `reboot`
+    re-runs Core1/BMC, not the Core0 mc-101-boot loader; publishing = host-side
+    card publish card-in-hand or MSC boot mode). This is a PHYSICAL act
+    (brief §1 owner-presence list), NOT a "rig session" (Rule 11: the rig is
+    on-demand and healthy — proven by k845 BIT-EXACT). No wet verdict was made
+    on a bare feed; the seg-1458 wet-outlet leg stays **OPEN** (audio-bench per
+    Phase-3 audit + the publish gate). `stock:1/2/42` stay **BLOCKED** (Rule 11).
+  - The host-scope deliverables (law elevation, playbook, housekeeping) are
+    **host-complete and gate-green**: lint 156 PASS, `make test` (xtask 19 +
+    shared 117 + dsp-model 12/3 + program 1591 + probe-lib 7) all OK,
+    `make package` clean (core1 compiles with the tick-injector strip),
+    shipping manifest byte-identical to HEAD.
+- **Gates:** `make lint` 156 PASS; `make test` all green; `make package` OK
+  (tag git-0604289); k845 Control A/B BIT-EXACT (session-start; **no mutation
+  flashed** — the HEAD-build publish is owner-gated, so the rig runs the
+  unmutated 6c56660 base and the k845 confirmation stands).
+- **`git status` (all four trees, after commit):** mc-1r1 clean (this entry +
+  laws + playbook + wet_tasking.rs + gen gate); roland-plugout-reveng
+  `64270b7` **clean (ZERO edits)**; mc-107 `ebac7e4` clean (READ-ONLY);
+  mc-101-boot `6b94139` clean.
+- **Deferred / bench-flagged (report, not forced):** audio-bench wet-FX A/B
+  (physical source, graph-ON, owner+bench); **HEAD-build card publish**
+  (owner-presence, unblocks the task-1 chain-agreement test); card repair
+  (`dosfsck`); CAPTURE (mc-107 vendor-OS graph-ON bring-up trace) — **no GO**
+  this session; queue unblock (Manager call).
+- **Commit(s):** `mc-1r1` (this session). **`git status`:** see gates.
+
+---
+
 ## seg 1458 — `k1458_fx`  (native DSP 5)
 - **WET-OUTLET LEG: Step-2 CONTROL RAN, GATE-4 DIVERGENCE ATTRIBUTED TO
   HYPOTHESIS (1) MEASUREMENT CONFOUND (2026-12-17, Worker, `9133b1c` baseline):
