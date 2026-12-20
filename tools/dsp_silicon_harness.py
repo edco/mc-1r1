@@ -421,6 +421,11 @@ def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: 
 # which exhibits a -2/+2 frame hardware ping-pong beat across 64-frame captures),
 # Bank 1 (`DT1`) does NOT shift per tick on DSP5 and gives 0 skips across 3/3
 # 64-frame captures at `pad >= 600` (measured 2026-12-21).
+# Static DT1 cell used by `compare --frame-tag` as an independent harness-only
+# frame-index tag channel (never passes through the segment under test).
+FRAME_TAG_CELL = 0x27FF
+FRAME_TAG_DENOM = 1024
+
 RING_MIRROR_BASE = 0x2700
 RING_MIRROR_SLOTS = 0x20
 DEFUSE_TARGET_CYCLES = 864  # snapshot lands at ~870 cyc: proven stable zone (P7i pad=860)
@@ -1370,6 +1375,15 @@ def main() -> int:
         help="Print the raw captured RAW words of every out-cell for both runs (non-vacuity evidence)",
     )
     p_cmp.add_argument(
+        "--frame-tag",
+        action="store_true",
+        help="Inject an independent monotonic frame-index tag via an unused DPC channel "
+             "copied to static DT1 `0x27FF` in the harness wrapper (never passes through "
+             "the segment under test). Asserts strict +1 monotonicity (catches any skipped "
+             "or repeated frame) and aligns A/B solely on the tag so a 0..2 frame arm-tick "
+             "offset is removed WITHOUT ever masking a 1-sample delay bug in the segment.",
+    )
+    p_cmp.add_argument(
         "--defuse-ring",
         action="store_true",
         help="Make Bank-0/1 (DT ring) out-cell reads deterministic: append a frame-tail "
@@ -1580,6 +1594,18 @@ def main() -> int:
                     f"prog-a={na} refs ({sa} split), prog-b={nb} refs ({sb} split)"
                 )
 
+            if args.frame_tag:
+                if len(in_cells) >= 8:
+                    raise SystemExit(
+                        "--frame-tag needs 1 free DPC input slot (max 7 user --in-cells)"
+                    )
+                if FRAME_TAG_CELL in set(out_cells) | set(extract_dt_cells(words_a)) | set(extract_dt_cells(words_b)):
+                    raise SystemExit(
+                        f"--frame-tag cell 0x{FRAME_TAG_CELL:04X} collides with an out cell or DT ref"
+                    )
+                in_cells = list(in_cells) + [FRAME_TAG_CELL]
+                out_cells = list(out_cells) + [FRAME_TAG_CELL]
+
             ring_mirrors: dict[int, int] | None = None
             if args.defuse_ring:
                 ring_cells = [c for c in out_cells if (c >> 13) & 7 in (0, 1, 2)]
@@ -1616,6 +1642,22 @@ def main() -> int:
                         + ", ".join(f"0x{c:04X}->0x{m:04X}" for c, m in sorted(ring_mirrors.items()))
                     )
 
+            if args.frame_tag:
+                # Assign every frame (including warmup rows) a unique exact dyadic RAW tag
+                # `(i + 1) / 1024.0` so both monotonicity and A/B alignment are unambiguous.
+                sys.path.insert(0, str(RPR_ASM))
+                import isa as dsp_isa
+
+                _tag_tbl = dsp_isa.Table.load(quarantine="off")
+                in_stream = [
+                    list(row) + [_tag_tbl.raw_encode((i + 1) / float(FRAME_TAG_DENOM))]
+                    for i, row in enumerate(in_stream)
+                ]
+                print(
+                    f"Frame-tag enabled: DPC[{len(in_cells) - 1}] -> 0x{FRAME_TAG_CELL:04X} "
+                    f"(strict +1 monotonicity check + tag-only A/B alignment)"
+                )
+
             dt_zero = sorted(set(extract_dt_cells(words_a)) | set(extract_dt_cells(words_b)) | set(out_cells))
             delay_zero = [] if args.no_delay_zero else sorted(
                 set(extract_delay_cells(words_a)) | set(extract_delay_cells(words_b))
@@ -1631,6 +1673,41 @@ def main() -> int:
                 trace_a = trace_a[DEFUSE_WARMUP_FRAMES:]
                 trace_b = trace_b[DEFUSE_WARMUP_FRAMES:]
 
+            compare_samples = args.samples
+            if args.frame_tag:
+                def _decode_tags(tr: list[list[int]], label: str) -> list[int]:
+                    tags = [round(raw_to_float(row[-1]) * FRAME_TAG_DENOM) - 1 for row in tr]
+                    skips = [
+                        (i, tags[i - 1], tags[i])
+                        for i in range(1, len(tags))
+                        if tags[i] - tags[i - 1] != 1
+                    ]
+                    if skips:
+                        print(f"FRAME-TAG ERROR on {label}: non-monotonic capture (skips={skips[:8]})")
+                        raise SystemExit(3)
+                    return tags
+
+                tags_a = _decode_tags(trace_a, "A")
+                tags_b = _decode_tags(trace_b, "B")
+                common_lo = max(tags_a[0], tags_b[0])
+                common_hi = min(tags_a[-1], tags_b[-1])
+                if common_hi < common_lo:
+                    print(
+                        f"FRAME-TAG ERROR: no overlapping tag range between "
+                        f"A=[{tags_a[0]}..{tags_a[-1]}] and B=[{tags_b[0]}..{tags_b[-1]}]"
+                    )
+                    raise SystemExit(3)
+                off_a = common_lo - tags_a[0]
+                off_b = common_lo - tags_b[0]
+                compare_samples = common_hi - common_lo + 1
+                print(
+                    f"Frame-tag alignment: A=[{tags_a[0]}..{tags_a[-1]}] B=[{tags_b[0]}..{tags_b[-1]}] "
+                    f"(arm offset={tags_b[0] - tags_a[0]:+d}) -> comparing {compare_samples} aligned frames"
+                )
+                trace_a = [row[:-1] for row in trace_a[off_a : off_a + compare_samples]]
+                trace_b = [row[:-1] for row in trace_b[off_b : off_b + compare_samples]]
+                out_cells = out_cells[:-1]
+
             if args.show_trace:
                 hdr = "  ".join(f"0x{c:04X}" for c in out_cells)
                 print(f"Trace A (stock, RAW words):  {hdr}")
@@ -1643,7 +1720,7 @@ def main() -> int:
             nonzero_a = sum(1 for row in trace_a for w in row if w != 0)
             nonzero_b = sum(1 for row in trace_b for w in row if w != 0)
             mismatches = 0
-            for t in range(args.samples):
+            for t in range(compare_samples):
                 for c_idx, cell in enumerate(out_cells):
                     wa, wb = trace_a[t][c_idx], trace_b[t][c_idx]
                     if wa != wb:
@@ -1677,7 +1754,7 @@ def main() -> int:
                     for idx, cell in enumerate(out_cells)
                 )
                 print(
-                    f"BIT-EXACT MATCH on DSP{chan}: {args.samples} samples x "
+                    f"BIT-EXACT MATCH on DSP{chan}: {compare_samples} samples x "
                     f"{len(out_cells)} output cells (0 mismatches, non-zero frames A/B per cell: {per_cell})"
                 )
                 return 0
