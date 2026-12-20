@@ -1089,3 +1089,101 @@ sum wb into a pool-visible dt1 operand cell, pool echoes it to
 the dt0 window = body native wet product, readable, feed-
 dependent. Audit law banked: value-level claims require
 feed-linearity proof (values must move when feed moves).
+
+## Session 15: v7.7-v7.11 = THE APERTURE LAW + host-controlled value tracking (VR05)
+
+**Campaign:** open a readable, feed-responsive wet-sum surface. Five
+image revisions, one verdict: the CAM apertures decide everything.
+
+**APERTURE LAW (measured, session 15):**
+(1) Under VR04 (normalized straddle) EVERY ARM-visible dt window is
+graph-owned per wave: dt0 0x4190 = pool family (x, x-8) + transients,
+dt1 0x4191 = graph rewrites gate 0x110 = 0x3FFC0000 EVERY wave, dt2
+0x4192 = silent 0, dt3 0x4193 = program space (garbage 0C035FE0).
+Sentinel poke-survival under VR04: dt2 0x120-0x18F 0/112, dt0
+0x0100-0x011F 0/32, dt1 const zones 7 regions 0/112. Body stores
+(mid-program, tail-appended, ANY dt cell) NEVER surface on VR04.
+(2) Under VR05 (see below) the graph FX engine is OFF (boot gate seed
+suppressed) = dt1 0x110 is UNOWNED = console CAM pokes stick
+(sentinel FFFFFFFF survived 20/20 peeks, dt1 aperture transform
+FFFFFFFF -> C3FFFFFF = IEEE -NaN -> native).
+(3) Firmware mmio dt1_raw aperture = INERT at runtime (injector wrote
+feed 0x10000000 at 1 kHz, ticks alive 2002/2s via ARENA_STAMP, gate
+cell stayed 0 = PRG-aperture hijack law). The CONSOLE CAM aperture is
+the winner aperture. v7.10 injector code = documented inert.
+
+**FORMAT-BOUNDARY CONFIRMED at the dt1 CAM aperture:** dt1 pokes of
+native-grid bit patterns (0x04000000 = 0.25 grid) = IEEE denormals =
+FLUSH to 0 (the 117/117 flush law, live). IEEE float bit patterns
+pass BIT-TRANSPARENT (0x3E800000 = IEEE 0.25 reads back verbatim,
+converts to native grid 3.90625 = the IEEE bit view of grid = the
+ENV-conversion semantics). dt0 = bit-transparent native (prologue
+copy carried IEEE bits unmodified = dt bus format-blind law).
+dt0 0x0100-0x0106 = pool ACTIVE window (family); 0x03B8-0x03BF =
+post-gate feedforward state stores = pool-SILENT = program-store-land
+(dry stores 0x03BC/BE landed 100% of dispatch waves).
+
+**GATE-WORD IMM CORRECTION:** w600/w601 + w621/w618 imm = the FX
+COND-GATE BUNDLE imm, NOT the feed: gate cell = 0x3FFC0000 constant
+across imm 0x0000/0x0400/0x1000/0x2000 (pokes verified in-window).
+v7.7-v7.9 'gate imm = feed scale' reading = RETRACTED. The feed
+channel = dt1 0x110 gate cell (IEEE aperture), carried by the body
+prologue copy to dt0 0x0300/1 (DSP-side copy = per-wave winner,
+CONFIRMED: CAM gate 3E800000/3F800000/40000000 echoed at 0x0300/1
+~1000/1130 samples = 100% of waves).
+
+**ENV RAM (0x419A) scan (1024 entries):** ARM writes to tgt (+C)
+PERSIST (tgt 3F800000 readback OK, +8 ctl, +0 cur semantics intact),
+but the graph gate is NOT ENV-driven this boot (1 nonzero entry:
+e2F8 cur 0.375977; gate 3FFC0000 = graph-code constant, not an ENV
+cur). ENV = parameter window, not this feed channel.
+
+**BANK4 = hardware delay/buss window, NOT RAM:** tap stores to free
+0x4100-0x4107 read back 0 at the 6-branch loads = bus-sink (delay
+slots 0x4014-0x4065 are shift-register hardware; 0x4100+ unbacked).
+v7.8 'bank4 body-private round trip' FALSIFIED. v7.11 taps -> dt3
+0x3110-0x3117 = const-bank RAM (graph writes boot-ONLY, CAM
+unmapped) = legal body-private store->load round trip. v7.8 tail
+register copies = DEAD (regs clobbered between the wet stores at hw
+1198/1211 and the tail at 1242; removed v7.11).
+
+**IMAGE v7.11 (crc 0x42561B16, 1308 hw, PUBLISHED, k845 BIT-EXACT,
+lint 156 PASS, make test OK):** taps -> dt3 0x3110-0x3117 (both
+bodies); e2e wet wa/wb (regs D/A) -> visible dt0 0x03B8/0x03B9;
+vendor wa/wb (regs 8/C) -> 0x03BA/0x03BB (disjoint, one-boot
+comparison); witnesses 0x0100-0x0103 kept; TAIL4 = 4 stores.
+
+**VR05 = 0x5652_3005 FEED mode (firmware, published):** straddle
+staging + boot gate seed SUPPRESSED (graph FX off = dt1 0x110
+unowned = console IEEE feed wins the aperture). Host feed = console
+poke of 0x4191_0440 = IEEE float. ARENA_FEED 0x602C_BFF8 = console-
+pokeable, Core1-readable (readback verified; the 1 kHz mmio injector
+is inert by the aperture law above, kept documented).
+
+**VALUE-LEVEL RESULT (VR05, v7.11, NON-VACUOUS):** body dispatch
+alive (dry stores land ~50/1130 samples = 100% of slot-15 waves);
+dry passthrough 0x03BC/0x03BE = the EXACT IEEE feed bit pattern,
+feed-linear: feed IEEE {0.25, 1.0, 2.0, 4.0} -> dry
+{3E800000, 3F800000, 40000000, 40800000} (44-66 hits each), 0 at
+feed 0, = ARM IEEE input -> body compute -> body store, bit-
+transparent, host-controlled, moves when the feed moves (audit law
+SATISFIED). = the v7.4 control certificate reproduced on the
+v7.11 topology.
+
+**WET = 0 AT DC (both bodies, law-C silicon truth):** wa/wb
+(0x03B8-BB), wet_out witnesses (0x0100-0x0103) = 0 at EVERY DC
+feed level incl. step-edge sampling (1.9 ms poll from the edge,
+20 s streams) = the FX wet sum is a TRANSIENT/AC engine
+("steady-state flat input = wet 0 = decorrelated FX
+normalization", v7.4 law-C, now confirmed on both bodies). A
+value-level WET A/B requires AC (audio) drive: the host has no
+audio path (panel-audio retraction, session 12) -> on the host-
+DC surface, wet A/B = 0-vs-0 = VACUOUS BY DESIGN; do not certify
+wet value agreement from DC. Phase-3b value verdict available on
+the DC surface: DRY-path value identity = PASS (bit-exact, feed-
+linear); wet = liveness + structure only (source-proven topology,
+store-landing, cadence).
+
+Rig restored plain (gate 0x0, all-zero surfaces). Injector law:
+console CAM aperture = control channel; firmware dt1_raw = inert;
+dt1 = IEEE aperture, dt0 = native.

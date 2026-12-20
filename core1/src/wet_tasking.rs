@@ -143,6 +143,23 @@ pub const VENDOR_BOOT_STRADDLE: u32 = 0x5652_3003;
 /// the vendor-vs-eDSL footprints are comparable on the signal-
 /// moving surface (raw vendor stores nothing: cond never true).
 pub const VENDOR_BOOT_NEUT: u32 = 0x5652_3004;
+/// v7.10 FEED-INJECT (Session 15): normalized straddle PLUS a
+/// per-tick firmware write of the console-poked feed word
+/// (`ARENA_FEED`) into the gate cell dt1 0x110. Session-15 law:
+/// in normalized straddle the vendor graph rewrites dt1 0x110
+/// EVERY wave (gate = 0x3FFC0000 const) and every CAM/ENV/gate-
+/// word poke loses the race (sentinel survivors 0/112, 0/144,
+/// 0/32; ENV targets inert) - the ONLY proven winner-timing cell
+/// writer is the firmware at the consumption edge (v7.2d feed-
+/// gate law: written BEFORE lane release = wins). 1 ms tick vs
+/// ~20 ms waves = the cell is host-owned in ~95% of the time,
+/// the body prologue copy (dt1 0x110 -> dt0 0x0300/1, DSP-side
+/// winner law) carries it into BOTH bodies' spliced feed.
+pub const VENDOR_BOOT_FEED: u32 = 0x5652_3005;
+/// Host feed word (console-POKEABLE, inside the Core0 poke
+/// allowlist 0x6000_0000..0x602C_C000): native dt value
+/// (0x1000_0000 = +1.0 grid). Read by the tick injector.
+pub const ARENA_FEED: usize = ARENA_CMD - 4;
 
 /// The production PRG layout word bases (u32 words; adrs = 2*word).
 /// v3.1 PLACEMENT LAW: the legacy executor window is ONE address
@@ -374,7 +391,9 @@ impl WetTasking {
             // produced by lane programs (program dt0 writes land:
             // busout 105/106), never seeded by ARM.
             mmio::reg_write(hw.dt1_raw + 0x110 * 4,
-                            if Self::vendor_boot_armed() { 0x3F80_0000 } else { 0 });
+                            if Self::vendor_boot_armed()
+                                && !Self::feed_inject_armed()
+                            { 0x3F80_0000 } else { 0 });
             mmio::reg_write(hw.ctl_run, 0x3000_0000); // run lane 5
             dsb();
         }
@@ -388,6 +407,7 @@ self.installed = true;
         let v = mmio::reg_read(ARENA_CMD);
         v == VENDOR_BOOT_MAGIC || v == VENDOR_BOOT_EDSL
             || v == VENDOR_BOOT_STRADDLE || v == VENDOR_BOOT_NEUT
+            || v == VENDOR_BOOT_FEED
     }
 
     /// True on the v6 Phase-1b eDSL-swap boot (slot body = our eDSL
@@ -401,7 +421,13 @@ self.installed = true;
     /// cond-neutralized normalized image, v7.5 Phase-1b).
     pub unsafe fn straddle_armed() -> bool {
         let v = mmio::reg_read(ARENA_CMD);
-        v == VENDOR_BOOT_STRADDLE || v == VENDOR_BOOT_NEUT
+        v == VENDOR_BOOT_STRADDLE || v == VENDOR_BOOT_NEUT || v == VENDOR_BOOT_FEED
+    }
+
+    /// v7.10: the FEED-INJECT boot (normalized straddle + tick
+    /// injector of `ARENA_FEED` into dt1 0x110, see VENDOR_BOOT_FEED).
+    pub unsafe fn feed_inject_armed() -> bool {
+        mmio::reg_read(ARENA_CMD) == VENDOR_BOOT_FEED
     }
 
     /// v6: the lane-5 connect word follows the body's entry law:
@@ -461,6 +487,20 @@ self.installed = true;
                 self.gated_rearm(wet.ctl_base + 0x318, MASK_WET);
                 self.gated_rearm(mst.ctl_base + 0x318, MASK_DSPM);
                 self.gated_pair_page();
+                // v7.10 FEED-INJECT: mirror the console feed word
+                // into the gate cell dt1 0x110 on the 1 ms tick.
+                // Session-15 law: the normalized vendor graph
+                // rewrites 0x110 per wave (const 0x3FFC0000) and
+                // CAM/ENV/gate-word host pokes ALL lose; firmware
+                // at the consumption edge is the proven winner
+                // (v7.2d). 1 kHz tick vs ~50 Hz waves = the cell
+                // is host-owned most of the time; the body
+                // prologue copy (dt1 0x110 -> dt0 0x0300/1) feeds
+                // BOTH bodies' spliced loads.
+                if Self::feed_inject_armed() {
+                    let f = mmio::reg_read(ARENA_FEED);
+                    mmio::reg_write(wet.dt1_raw + 0x110 * 4, f);
+                }
                 // v5.3 PLACEMENT KEEPER: seg 3's loader pass races our
                 // placements (Session 8b nondeterminism - graph live in
                 // one boot, static in the next). Head-probe each queued

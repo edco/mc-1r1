@@ -98,11 +98,57 @@ def main() -> int:
     # cadence live 44/92). Splice to four 3-hw stores.
     TAIL9 = [0x7809, 0x9FE0, 0xAFE2, 0xFFE4, 0xBFE6,
              0x03BC, 0x03BE, 0x200A, 0x200B]
+    # v7.8 LAST-WRITER law: pool waves overwrite dt0 AFTER mid-program
+    # stores (measured: wa/wb landing cells show ONLY pool-family values
+    # = pool is last writer; TAIL witnesses are visible because the
+    # body writes them LAST). Append wet-sum register copies to the tail
+    # bundle: wa = reg D (bundle DFE0|4066), wb = reg A (AFE0|4067) ->
+    # visible free dt0 0x0104/0x0105.
     TAIL4 = [0x0C03, 0x9FE0, 0x03BC, 0x0C03, 0xAFE0, 0x03BE,
              0x0C03, 0xFFE0, 0x0100, 0x0C03, 0xBFE0, 0x0101]
     pos = next(i for i in range(len(body) - 8) if body[i:i + 9] == TAIL9)
     body[pos:pos + 9] = TAIL4
     print(f"tail bundle spliced at hw {pos}")
+    # v7.7 WET-SUM SURFACE: the gated wet stores wa->0x4066/wb->0x4067
+    # land in the bank-2 delay window = ARM peek UNMAPPED (program-space
+    # garbage). The mac_p1 stage reads wa/wb from REGISTERS (r0/r4,
+    # source-proven), NOT from 4066/4067, so re-point the store cell
+    # halfwords to pool-free dt0 0x0105/0x0106 (busout 105/106 landing
+    # law) = the post-gate wet sum becomes remotely readable. Downstream
+    # math is untouched; length is invariant (no reloc shift).
+    # v7.9 GRAPH-PATH law (session 15): in 3004 straddle EVERY CAM
+    # window (dt0 0x4190, dt2 0x4191 incl. gate survivor, dt1/dt3,
+    # bank-4) is graph/pool-owned and the pool wave is LAST WRITER
+    # every frame - body stores (mid-PROGRAM, tail, sentinel
+    # survivors 0/112, 0/144, 0/32) NEVER surface. The body's wet
+    # sum surfaces ONLY through the graph's own wet path: wa/wb ->
+    # 0x4066/0x4067 = the silicon busout slots -> hardware mix ->
+    # graph wet_in (2008/9) -> graph mix -> wet_out (200A/B, dt2
+    # window, graph-written = readable). Store cells RESTORED; the
+    # tail copies to 0x0104/0x0105 are kept as (invisible) probes.
+    # v7.11: wa (reg D) / wb (reg A) stores land at pool-silent dt0
+    # 0x03B8/0x03B9 (the post-gate feedforward state stores, 1 ref
+    # each): program-store-land law = visible under FEED-INJECT
+    # (graph FX off = window silent). The state-store function moves
+    # with the cell = common-mode (identical remap in NEUT law below).
+    assert body.count(0x4066) == 1 and body.count(0x4067) == 1, "wet cells not unique"
+    body[body.index(0x4066)] = 0x03B8
+    body[body.index(0x4067)] = 0x03B9
+    print("wet-sum stores 4066/4067 -> dt0 0x03B8/0x03B9 (visible)")
+    # v7.7 TAP-SURFACE splice: the taps 0x03ac-0x03b7 are pool-owned
+    # dt0 (silent-mix law: pool writes 0 during body waves) - the body's
+    # tap store -> 6-branch-sum-load round trip reads 0, wb = 0 by
+    # construction (measured: wa/wb = 0x00000000 at all feeds/gates).
+    # Re-point BOTH tap references (branch store + sum load, exactly 2
+    # per cell) to the pool-free dt0 landing cluster 0x0104+0x010F
+    # (busout-105/106 land law) = the wet sum becomes the body's REAL
+    # 6-branch product. Length-invariant, reloc-safe.
+    for c in range(0x03AC, 0x03B8):
+        hits = [i for i, x in enumerate(body) if x == c]
+        assert len(hits) == 2, f"tap cell {c:04X}: {hits}"
+        for i in hits:
+            body[i] = 0x3110 + (c - 0x03AC)
+    print("tap cells 03ac-03b7 remapped -> dt3 0x3110-3117 (private RAM round trip)")
     # v7.4 INPUT splice: the body's head bundle `E40B | 2FE0 3FE2
     # 0FE4 1FE6 4FE8 C2D2 | 2008 2009 0353 0355` loads r2,r3,r0,
     # r1,r4,r6 from WET interface dt1 0x2008/9 + dt0 0x0353/5.
@@ -194,6 +240,30 @@ def main() -> int:
         elif seg1458n[i] == 0x0C03 and seg1458n[i + 1] == 0xCFE0 \
                 and seg1458n[i + 2] == 0x200B:
             seg1458n[i + 2] = 0x0103
+    # v7.7 WET-SUM + TAP SURFACE (symmetric with the eDSL side): the
+    # vendor store bundle `C70C 2078 8FE0 CFE2 1FE4 5FE6 | 4066 4067
+    # 4069 4068` puts gated wet wa/wb into the invisible bank-2 window;
+    # re-point the wa/wb cell halfwords to pool-free dt0 0x0110/0x0111
+    # (fb 4069/4068 stores keep their bank-2 feedforward targets). And
+    # the taps 0x03ac-0x03b7 (pool-owned, silent-mix = body tap reads
+    # 0): re-point both references per cell to pool-free dt0
+    # 0x0104+0x010F. V37 normalization law: the vendor image is
+    # normalized EXACTLY as the e2e image above.
+    # v7.9: vendor wet stores RESTORED to busout 4066/4067 (graph path)
+    for c in range(0x03AC, 0x03B8):
+        hits = [i for i, x in enumerate(seg1458n) if x == c]
+        assert len(hits) == 2, f"vendor tap cell {c:04X}: {hits}"
+        for i in hits:
+            seg1458n[i] = 0x3110 + (c - 0x03AC)
+    print("vendor taps -> dt3 0x3110-3117")
+    # v7.11 vendor wet stores -> DISJOINT visible dt0 0x03BA/0x03BB
+    # (wa = reg 8, wb = reg C; symmetric with the eDSL 0x03B8/0x03B9)
+    assert seg1458n.count(0x4066) == 1 and seg1458n.count(0x4067) == 1, \
+        "vendor wet cells not unique"
+    seg1458n[seg1458n.index(0x4066)] = 0x03BA
+    seg1458n[seg1458n.index(0x4067)] = 0x03BB
+    print("vendor wet-sum 4066/4067 -> dt0 0x03BA/0x03BB (visible)")
+
     # v7.6 INPUT SYMMETRY (value-level Phase-1b): the vendor head
     # bundle `3E07 1FE0 7FE2 5FE4 2008 C2D2 2009` loads the WET
     # interface (graph-owned, race-lost); the e2e body got the
