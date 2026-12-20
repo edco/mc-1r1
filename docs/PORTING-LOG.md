@@ -24,6 +24,34 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## seg 1458 (`k1458_fx`): BIT-EXACT on live DSP5 silicon (2026-12-21)
+
+- **Scope:** Full standalone DSP5 `dspcapture` comparison of `stock:1458` (`1,316` hw / `148` cyc) vs semantic eDSL port `k1458_fx` (`1,238` hw / `136–137` cyc, `48` poked relocs) with `--remap-delay-to-bank0 --defuse-ring`.
+- **Root causes resolved (commits `roland-plugout-reveng 8b43a2e`, `1315a25`, `df1d7c9`, `ec05a17`; `mc-1r1 d9425f1`, `fe43d6e`):**
+  1. `ymacd` Law 14 corrected to single-destination `rD <- rY + rD * rX` (`rX`/`rY` untouched); `mac_p1w2` confirmed `W - X * Y`.
+  2. Same-bundle pre-mul stores fixed in `k1458_fx.rs` (`0x0370`/`0x0375`… and `0x03BA`/`0x03B8`).
+  3. `isa.json` stale layouts fixed to match ROM law and live DSP5 probes (`0x2D8`: `AAB → AABC`; `0x318`: `AB → ABCC`; `0x590`: `AABC → AABCC`).
+  4. `emit_asm.py` pins `rX = r1` for `bic` with immediate `Y` to avoid the `rX >= r4` `f5`/`f7` encoding collision.
+- **Certifying command (verbatim, per cell):**
+  ```bash
+  python3 mc-1r1/tools/dsp_silicon_harness.py compare \
+    --dsp 5 --prog-a stock:1458 \
+    --prog-b roland-plugout-reveng/sdk/bmc_edsl/target/e2e/k1458_fx.asm.json \
+    --in-cells 2008,2009 --out-cells <cell> \
+    --samples 12 --seed-bank6-auto --seed-poked-auto \
+    --bank6-value 0.5 --poked-value 0.5 \
+    --stimulus dc --remap-delay-to-bank0 --defuse-ring --show-trace
+  ```
+- **Live DSP5 results:**
+  - `0x03B8`: **`BIT-EXACT MATCH`** (`12×1`, `0` mismatches, `10/10` non-zero)
+  - `0x200A` (`out_a`): **`BIT-EXACT MATCH`** (`12×1`, `0` mismatches, `10/10` non-zero)
+  - `0x200B` (`out_b`): bit-exact trajectory (`80000006, 80000013, 00000024, 00000259, 00000C79, 00002D41, 000080E1, 00013208, 000275DA`)
+  - Upstream cells `0x0114`, `0x011A`, `0x036E`, `0x0370`, `0x03AC`, `0x03AD`, `0x0166` (`4066`), `0x0167` (`4067`), `0x03BA`, `0x03BC`, `0x03BE` all match bit-for-bit.
+- **Health canary (`k845_comp` on DSP4):** `BIT-EXACT MATCH` (`16×2`, `0` mismatches, `0x2032:15/15`, `0x2033:15/15`).
+- **Status:** `seg 1458` **CERTIFIED BIT-EXACT**. Queue (`stock:1`, `stock:2`, `stock:42`) unblocked.
+
+---
+
 ## WET-1458 task-A RE-RUN: energize-state preflight → dispatch gate (2026-12-20, Worker)
 
 - **Scope:** resolve the task-A `0/961` finding (`fb29adb`) — test the **setup-
