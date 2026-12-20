@@ -1477,3 +1477,44 @@ before any compiler attribution (see the Phase-2 verdict above).
   → `core1 sha` moves, `core0 sha` fixed, Core0 NOT recompiled; (c) k845
   Control A/B BIT-EXACT; (d) before = `ver` frozen `6c56660`, after = true
   Core0 sha + live Core1 sha.
+
+## Per-core `ver` capability audit (Manager, 2026-12-20) — worker `d93d757`/`2fecd8e`
+
+- **Audit verdict: APPROVED (host side).** Verified against code, not report.
+  Trees clean: mc-1r1 `2fecd8e`, reveng `64270b7` (ZERO edits), mc-107
+  `ebac7e4` (READ-ONLY honored), mc-101-boot `6b94139`. Diff = **8 files**,
+  NONE under `dsp/`/`dsp-model/`/`dsp_gen_seg1458.rs` => generated DSP code
+  byte-untouched (Hard Rule 1 footprint clean; telemetry only).
+- **Design as built (matches ticket `eef92f4`).** Core1 stamps its own sha
+  (`core1/build.rs` `MC1R1_CORE1_GIT_SHA`, NO `.git/HEAD` rerun trap), writes
+  it at boot to owner SRAM `ARENA_CORE1_SHA=0x2008_8F04` (magic "MC1R"
+  `0x4D433152`) + `ARENA_CORE1_SHA32=0x2008_8F0C` (28-bit packed sha) —
+  layout law respected (`+0x0F00` stamp, `+0x0F08` dsl-ack written at
+  `wet_tasking.rs:385`, so the pair is free between them). Core0 `ver` **peeks**
+  live (both handlers, `core1_sha_tag()` bounded/non-faulting, magic-missing =>
+  `----`/MISSING, never blocks) => `core0 sha X core1 sha Y mc1r ok|MISSING`.
+  Encoding round-trip unit-tested (`sha32_pack_decode_roundtrip`, + edge cases
+  nogit/non-hex/>7/empty). Core0 `build.rs` drops BOTH `.git/HEAD` and `link.x`
+  rerun directives => whole-package tracking => Core0 sha fresh per Core0 build,
+  and Core0 does NOT recompile on Core1-only changes (the requirement).
+- **Gates (Manager re-ran fresh):** lint 156 PASS; `make test` all green
+  (xtask 19 + **shared 118** + dsp-model 12/3 + program 1591 + probe-lib 7);
+  `make package` OK, tags `git-2fecd8e`. Container build-tag checks intact.
+- **Pending owner GO-A (silicon) — this is a physical publish.** The
+  capability touches both cores, so it validates only at a publish
+  (`BOOT.md` §9: console `send` can't publish). Sequence for the owner publish
+  of HEAD `2fecd8e`:
+  1. `make package` (tags `git-2fecd8e`) → mount card → `python3
+     tools/push_firmware.py` → re-insert → power-cycle.
+  2. Console `ver` post-publish: `core0 sha 2fecd8e`, `core1 sha 2fecd8e`,
+     `mc1r ok`; harness `peek 20088f04 3` → `4D433152` + packed sha.
+     (Pre-publish `ver` = frozen `6c56660` — record before/after.)
+  3. **Micro-probe (the acceptance test):** touch a Core1 source only → rebuild
+     → reflash → confirm `core1 sha` moves while `core0 sha` stays fixed and
+     Core0 is NOT recompiled.
+  4. `k845` Control A/B **BIT-EXACT** (proves no DSP semantics moved).
+  5. Then the **task-1 chain-agreement test** on the now-verifiably-current
+     Core1 (wet_tasking live = witnesses stream under `fxdrive`).
+- **State:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench);
+  `stock:1/2/42` BLOCKED (Rule 11). No leg closed / queue change / compiler
+  touched / mc-107 written. Baseline `2fecd8e`.
