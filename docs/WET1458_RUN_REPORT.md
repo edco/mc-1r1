@@ -984,3 +984,29 @@ ca_cb_gate, matrix, pre-filter = IEEE 0.5/1.0/1.9688), then
 tap/cb/ca = real computed values (predicted cb = -0.1196 at
 all-taps 1.0) = value-level vendor-vs-eDSL wet discrimination on
 the shared dt0 cells.
+
+**FORMAT-BOUNDARY LAW (corrected model - native-only DSP):**
+the DSP program world is NATIVE RAW end-to-end (Q6.24 pack
+per mac, RAW-grid immediates, bit-transparent transport: ARM
+poke bits == body store bits, no conversion at dt load/store/
+routing/graph). The ARM-side graph is IEEE float (pool
+constants provably OFF-GRID: 0x3FFFC000, 0x4203F5C3 low-24
+nonzero). The dt bus carries BITS; format mismatch = the
+garbage law (graph float 1.96875 reads natively as grid
+3.99994 = near-4; grid products CAM-decode as denormal hex =
+our observed +-0 micros). RETRACT: "witnesses show float
+products on the rig" = decode coincidence (fixed products of
+stable constants decode as stable floats) - NO float-mac
+hardware assumed by ANY banked law. Consequences: (1) value-
+level A/B = BIT-comparison of store values in the native
+world, not float decode; (2) harness raw-grid seeds = CORRECT
+format for the DSP (not the defect); (3) live wet arithmetic
+underflows because graph-owned coeff cells ([c2d2] etc) carry
+IEEE bits = grid 3.99994-scale operands, pack >>32 -> denormals
+(measured Q6.24 law reproduces the +-0); (4) next build =
+NATIVE-ISOLATION: regenerate so the body's coeff loads from
+graph cells (c2cd/c2cf/c2d0/c2d1/c2d2/c2cb/c2cc/c2ce...) read
+program RAW immediates instead (k.slot -> poked32), feed the
+chain a RAW-grid step (0x10000000 = native 1.0): taps/stores =
+real native products (bit-comparable vendor-vs-eDSL), no graph
+float contamination.
