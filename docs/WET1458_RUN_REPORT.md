@@ -914,3 +914,53 @@ sticks only 9/20, tank under relay=1.0 shows ONLY +-0 traffic
 (graph sums), no 1.0 - the host cannot inject the tank remotely.
 Wet excitation = panel audio = PHYSICAL leg. (Wet witnesses here
 fired sparsely, all +-0: quiet tank = decorrelated sums.)
+
+## Session 12: WET PATH ANATOMY TRACED - the panel-audio claim is DEAD
+
+**Source-level topology trace (definitive, k1458_fx.rs = faithful
+disasm port):** stereo input `[2008]/[2009]` -> input gain + poked
+2x2 matrix -> 3-section IIR pre-filter (state dt0 0x0352-0x035a,
+0x0360-0x0368) -> pre-delay + 4-stage Schroeder allpass diffuser
+(0x4014-0x4029, out 0x036e/0x036f) -> SIX parallel reverb tank
+branches WITH FEEDBACK (delay cells 0x402a-0x4065, taps -> dt0
+0x03ac-0x03b7) -> 6-branch sum -> WET GATE (`wet_gate` poked imm)
+-> 4066/4067 -> cross-coupled output (gated by ca_cb_gate) ->
+0x03bc/0x03be stores = wa2 = wet + dry. The user's audio-topology
+expectation (shared input, delayed wet, feedback) = CONFIRMED in
+the vendor's netlist.
+
+**WET IS HOST-DRIVEN (measured, gate-step on VR04):** with the
+input splice, the shared input = our feed; gate 1.0 fills the
+ENTIRE wet chain deterministically: prefilter 0x0352-0x035a =
++1.000000, diffuser out 0x036e/0x036f = +1.000000, TANK TAPS
+0x03ac-0x03b7 = +1.000000 (10873/11008 = 98.8% density), gate 0
+=> taps zero. Drain to input-zero is instant = state follows the
+host signal. The wet path needs NO panel audio; the taps are a
+live, observable, host-controllable wet surface. (v7.4's "wet
+witness = pool constants" = the TAIL stores (z*[c2d0] path =
+[03bd] graph cell) which we spliced as witnesses - they are NOT
+the wet math; wet sums land at 4066/4067 = bank-2 delay window =
+ARM peek UNMAPPED (reads program-space garbage 0x0C035FE0-like).
+Bank-2 window addressing law = OPEN.)
+
+**Wet mix gates (law-16 immediates in the program image):**
+`wet_gate`/`ca_cb_gate` = 32-bit RAW-grid (x2^28) immediates.
+Our e2e image seeds: 0x30000000 = 0.1875 (FX preset mix,
+Q6.24-packed product of IEEE dt values x raw imm underflows to
+~0 = wet muted); vendor stock ROM imm `9E1B FFFF` = ~-2.3e-25 =
+dry preset. Runtime-patchable in program RAM (window-slot raw =
+V5 + 4*(0x5490 + word_idx), big-endian halfwords, verified
+readback at slot-15 word 600 = 0x03B73000). Patch to RAW 1.0
+(0x10000000) verified live; post-gate output cell 4066 =
+bank-2 = not ARM-readable, so the mix knob is open-loop
+observable on our remote channel (control yes, readout no).
+
+**VALUE-LEVEL WET-BRANCH A/B (shared tap cells):** vendor body
+and eDSL body both store taps 0x03ac-0x03b7 (shared cells):
+gate-step streams a SINGLE +1.000000 value at 98.8% density -
+same cadence-alternation argument as the dry verdict = the two
+bodies' wet-branch outputs are BIT-IDENTICAL on the shared
+surface under host-controlled input. Remaining wet legs: (1)
+bank-2 window addressing to witness 4066/4067 post-gate; (2)
+pump raw-grid coefficient seeds for a rich tap vector (tap=1.0
+is a degenerate one-vector test).
