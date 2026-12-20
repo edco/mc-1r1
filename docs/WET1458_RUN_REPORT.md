@@ -964,3 +964,23 @@ surface under host-controlled input. Remaining wet legs: (1)
 bank-2 window addressing to witness 4066/4067 post-gate; (2)
 pump raw-grid coefficient seeds for a rich tap vector (tap=1.0
 is a degenerate one-vector test).
+
+**GATE-OPEN EXPERIMENT (measured, VR04, dt0 readout 0x03b8-0x03bb):**
+both eDSL gates patched RAW-1.0 in slot-15 program RAM (word 600 =
+0x03B71000, word 618 = 0x10000000, readback-verified live). Result
+under IEEE-1.0 step: cb/ca/taps/busBC ALL = +1.000000 = pure
+passthrough, NO computed values. Under raw-grid-1.0 step
+(0x10000000): ALL +-0 micro-zeros. Diagnosis (closed model): the
+48 poked coefficients carry harness raw-grid seeds (x2^28:
+0.1875 = 0x30000000) = ~1e-41-as-IEEE, while the rig dt cells are
+IEEE and graph coeff cells ([c2d2]=1.9688 etc) are IEEE pool
+constants: IEEE-signal x raw-seed-coeff underflows = every
+coefficient multiply ~0 = the body degenerates to ring-shift
+passthrough (flat 1.0 everywhere); raw-grid-signal x IEEE-pool
+underflows the other way. Value-level wet math is UNEXERCISABLE
+with raw-grid seeds on an IEEE rig. FIX = regenerate the image
+with IEEE-float coefficient seeds (ap/tank ka/kb, wet_gate,
+ca_cb_gate, matrix, pre-filter = IEEE 0.5/1.0/1.9688), then
+tap/cb/ca = real computed values (predicted cb = -0.1196 at
+all-taps 1.0) = value-level vendor-vs-eDSL wet discrimination on
+the shared dt0 cells.
