@@ -1998,3 +1998,54 @@ buffer would corrupt exactly the late overwrite pattern above.
 - **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
   law 22); `stock:1/2/42` BLOCKED (Rule 11). task A is a wet-RAM energize
   liveness result (law 21) only.
+
+## task A re-run energize-state audit (Manager, 2026-12-20) — worker `3b60f8c`
+
+- **Audit verdict: APPROVED (disciplined negative, gate held).** Identity gate
+  PASS (core0 db550dc / core1 eef92f4 / mc1r ok; peek `4D433152/0000A300/
+  0EEF92F4`). Gate-1 REHEARSAL (poke-restore over full snapshot set) passed
+  BEFORE energize. The worker **withheld the step-3 drive** because the
+  dispatch gate failed — so task-A's `0/961` is explicitly VACUOUS, not a wet
+  verdict. Classification **#2: energize state not reachable via live owner-ops
+  on `eef92f4`** = Phase-2c registration-inert, **NOT** a port defect, **NOT**
+  a wet verdict. k845 BIT-EXACT; restore static-set CLEAN, restore_ok=true;
+  trees clean; no leg closed. Textbook discipline.
+- **Raw grounding (from energize_oneshot.log / m5_energize.log):**
+  `sysflag_w off=0x004 word=0x20000058 -> st=4` (sys-flag write GATE-REJECTED);
+  `run310` readback `0xF0000000` (connect word `0x3000A000` did NOT hold —
+  scheduler republished the park); `masks318`/`sys04` = `0x77` (mask write did
+  NOT hold); DT2 all `0.0`; P9 `state=static` (0x4018 carry absent, no shift);
+  ring `0x4110_0030` advancing = **global 44.1 kHz tick only**, not scan cadence.
+  M5 x3: P9 no-shift, DT2 all 0, energize STABLE=False.
+- **MECHANISM (existing law, not a new defect):** the running master
+  RE-PUBLISHES `0x310/0x318/sys04` at the frame rate (scheduler-owned) and
+  mc1r1 has **NO per-frame writer** for these (RUN_REPORT lines 96/115). So
+  owner-op connect/mask/sys-flag writes decay back to the scheduler's values
+  within a frame; live owner-op energize cannot HOLD => dispatch never
+  establishes. This is the registration-inert law, now re-confirmed on the
+  current Core1. It is an ENGINE OWNERSHIP constraint, not `eef92f4`-specific.
+- **ENERGIZE OF RECORD = the PUBLISHED-diagnostic path, not live owner-ops.**
+  The Phase-3 wet-chain RAM energize PASS (law 21, chain `0x0302-0x030A`
+  streams ~98%, 1209-1222/1247 at EXACT drive values) was certified via a
+  **PUBLISHED diagnostic image (v7.15, crc `0xB100AF79`)** — RUN_REPORT:1214/
+  1219 — where the energize (chain remap + feed + straddle) is baked into the
+  DSP body under its own published dispatch. The live owner-op energize route
+  is a DIFFERENT mechanism and is inert. => to re-run the energized wet-RAM
+  surface / task-1 chain agreement ON DEMAND, use the published-diagnostic
+  path (as Phase-3 did), NOT live `fxdrive`-plus-owner-ops. Live owner-op
+  energize is a **dead tooling route** on the running scheduler.
+- **Consequence for the plan (no scope change):** wet **RAM** energize stays a
+  certified Phase-3 result (published path). The wet **outlet** leg (law 22,
+  FX past the delay line) is graph-ENABLE-gated hardware => gated at the
+  **audio bench / GO-B mc-107 graph-ON capture**, not reachable by owner-ops.
+  task-1 chain agreement (vendor vs eDSL on the shared chain) needs the
+  published-diagnostic energize, not live fxdrive. GO-B (mc-107 graph-ON) is
+  the path to shrink the audio-bench scope.
+- **Doc hygiene (now DONE, was flagged fb29adb):** `SEGMENT-ENERGIZE-PLAYBOOK.md`
+  §0.3 "publish is physical / owner-presence" is STALE (superseded by serial
+  self-serve root+ini, `1957abd`) and §4/§0 must state energize-of-record =
+  published-diagnostic path (live owner-op energize inert, frame-rate-ownership
+  law). Update committed as housekeeping in this audit.
+- **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
+  law 22); `stock:1/2/42` BLOCKED (Rule 11). task A/A-re-run are wet-RAM
+  energize-liveness results (law 21), no leg closed. Baseline `3b60f8c`.

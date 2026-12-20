@@ -23,17 +23,34 @@
 1. **Port discovery:** the rig USB-CDC node re-enumerates after every reboot
    (`/dev/ttyACM0` … `ACM2`). Resolve it (`ls /dev/ttyACM*`) and pass
    `--port` to EVERY harness/probe call; a stale node opens `FileNotFoundError`.
-2. **Firmware identity:** `harness ver` prints `sha <git-sha>`. It MUST match the
-   build carrying this segment's wet-tasking (wet_tasking.rs + generated
-   `dsp_gen_<id>.rs`). A rig booting an OLD sha has **no wet-tasking**: VR05 does
-   not arm the feed injector / straddle / chain remap, and `fxdrive` chain
-   witnesses read `0/N` (a bare feed, not a wet verdict). Confirm before trusting
-   any energize.
-3. **Publish is a physical op (BOOT.md §9):** console `send` of full C0A/C1A
-   images reports `OK saved` but the FAT entry does NOT surface and boot serves
-   the OLD bytes; a console `reboot` re-runs Core1/BMC bring-up only, NOT the
-   Core0 mc-101-boot loader. **Publishing a new build = host-side card publish
-   (card in hand) or MSC boot mode (MULTI_FX held at power-up).** Owner-presence.
+2. **Firmware identity (per-core `ver`):** `harness ver` prints
+   `core0 sha <sha> core1 sha <sha> mc1r ok|MISSING`. **Core1** is the engine
+   running this segment's wet-tasking (wet_tasking.rs + generated
+   `dsp_gen_<id>.rs`); confirm `core1 sha` is the wet-tasking build and `mc1r
+   ok`. Harness pin: `peek 20088f04 3` -> magic `4D433152` + Core1 packed sha. A
+   rig booting an OLD Core1 sha has **no wet-tasking**: VR05 does not arm the
+   feed injector / straddle / chain remap, and `fxdrive` chain witnesses read
+   `0/N` (a bare feed, not a wet verdict). Confirm before trusting any energize.
+3. **Publish is SERIAL self-serve (BOOT.md §9, law v2 `1957abd`):** console
+   `send` of full C0A/C1A over serial publishes -- route is the **root+ini law**
+   (unique per-build **root** CREATE `C0A<sha>.BIN`/`C1A<sha>.BIN` + rewrite
+   `firmware.ini` to point at them) -> console `reboot` -> mc-101-boot loader
+   serves the NEW bytes. **NO card-in-hand, NO owner-presence.** Do NOT
+   delete+recreate inside `/firmware/mc1r1` (FAT-damaged dir: entries written
+   there are unreachable to `ls` AND the loader => serves OLD bytes); fresh-name
+   root CREATEs only. Owner-presence is needed only for power-cycle after a
+   failed recovery, and card repair (`dosfsck`/rebuild `mc1r1` dir).
+2b. **Energize of record = the PUBLISHED-diagnostic path, NOT live owner-ops:**
+   the certified wet-chain RAM energize (law 21, chain streams ~98%) was a
+   PUBLISHED diagnostic image (v7.15, crc `0xB100AF79`) where chain remap + feed
+   + straddle are baked into the DSP body under its own dispatch. Live owner-op
+   energize (`dspslotctl`/`dspscanpin` connect/mask/sys-flag) is **INERT**: the
+   running master RE-PUBLISHES `0x310/0x318/sys04` at the frame rate
+   (scheduler-owned) and mc1r1 has NO per-frame writer, so owner writes decay
+   within one frame (sys-flag write gate-rejects `st=4`; connect word does not
+   hold). => to energize the wet-RAM surface on demand, use the
+   published-diagnostic path, NOT `fxdrive` + owner-ops. Live owner-op energize
+   is a dead tooling route on the running scheduler (`3b60f8c`).
 4. **Health canary:** `k845` Control A/B (recorded cert command,
    `PORTING-LOG.md`) must be BIT-EXACT (0 mismatches + non-zero outlets,
    `--seed-bank6-auto`). This runs on the base dspload/dsprun/dspcapture path and
