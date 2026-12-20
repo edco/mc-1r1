@@ -2049,3 +2049,114 @@ buffer would corrupt exactly the late overwrite pattern above.
 - **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
   law 22); `stock:1/2/42` BLOCKED (Rule 11). task A/A-re-run are wet-RAM
   energize-liveness results (law 21), no leg closed. Baseline `3b60f8c`.
+
+## task 1: vendor-vs-eDSL energized chain-agreement (worker, 2026-12-21) — published-diagnostic energize, DSP5
+
+**Scope:** on the published-diagnostic energize (VR05 firmware cadence, chain-remap
+crc `0xB100AF79` compiled into Core1 `eef92f4`), capture seg-1458 shared wet chain
+`0x0302–0x030A` and test vendor-body vs eDSL-body value-for-value on the shared
+cells. NOT a wet-outlet verdict (law 22 stays OPEN).
+
+- **Identity gate PASS:** `ver` = `core0 db550dc / core1 eef92f4 / mc1r ok`;
+  `peek 20088f04 3` = `4D433152 / 0000A300 / 0EEF92F4`. Published build carries
+  the chain-remap; no publish needed; card in place. Port `/dev/ttyACM1`.
+- **Step-1 fingerprint triple** (`probe_wet_fingerprint.py full`, rehearsal PASS,
+  restore_ok=true, static-set CLEAN): the firmware-cadence liveness triple is
+  **NOT met** — P9 `state=static` (only `0x4014`/`0x401A` carry 0.5, `0x4018`
+  carry ABSENT = no window shift), DT2 floats **all `0.0`** (lane A 8 addrs +
+  lane B 4 addrs), ring `0x4110_0030` advancing at the **global 44.1 kHz tick**
+  (restore drift `0x006775D8->0x0066FCD4`), masks `sys04=0x77` / `masks318=[0x77×7]`
+  / `run310=[0xF0000000×7]`. Identical to the task-A re-run signature (`3b60f8c`).
+- **Step-2 fxdrive VR05 drive** (wave `square:0.25,-0.25,4`, enable `0x41910008`
+  =0.5, `--dsp 5`), TWO boots (repeat control, playbook §4). Feed genuinely
+  driven: run-1 298× `0x3E800000` + 298× `0xBE800000`; run-2 400 + 399.
+  Per-cell per-run TOTALS from the raw `--dump` (exact-match to driven feed IEEE):
+  - **Chain `0x0302,0303,0304,0305,0306,0307,0308,030A`:** feed-IEEE match
+    **0/596** (run-1) and **0/799** (run-2) for EVERY cell = **0.00% drive-tracking**.
+    Non-zero counts 1–12/n, all dt0 raw LSB-floor (±4.66e-10 / ±9.31e-10), NOT
+    drive values. (Phase-3 v7.15 baseline: 1209–1222/1247 ≈98% at EXACT drive.)
+  - **Dry passthrough `0x03BC`/`0x03BE` (the dispatch gate):** exact feed-IEEE
+    bits **0/596** and **0/799** = **0.00%**. Phase-3 v7.11 baseline: dry stores
+    land ~100% of slot-15 waves. **Dispatch NOT confirmed.**
+  - **Wet-sum witnesses `0x03B8,03B9,03BA,03BB`** (wa/wb): ~0 (0% feed-tracking,
+    LSB-floor only) = the OPEN wet-outlet edge (law 22, delay window graph-OFF
+    under VR05). Recorded 0 as expected; NOT used as agreement witnesses.
+- **enable-addr observation (tooling, honest):** `--enable-addr 0x41910008`
+  `wrote 0x3F000000 reads 0x00000000` — the w7 wet-gate word does NOT hold at
+  that aperture (dt1 `0x2008` CAM aperture = base+0x20 = `0x41910020`; `0x…008`
+  = base+0x08). The dry-passthrough gate is w7-independent (feed→prologue-copy→
+  body-store), so this does NOT change the classification; the dispatch gate
+  failed independently. Not owner-op-poked (dead route, law: frame-rate ownership).
+- **Classification = #3 (dispatch NOT confirmed).** Dry passthrough does not land
+  on `eef92f4` under the VR05 firmware cadence, and the fingerprint triple is not
+  met => the slot-14↔slot-15 straddle cadence is NOT established by `boot_install`
+  /`cadence_rearm` on this boot (Phase-2c registration territory: the connect
+  cadence needs a per-frame Core1 writer mc1r1 lacks). **Engine/rig-tooling
+  finding, NOT a port defect, NOT a wet verdict.** Reproduced across two boots
+  (Rule 10 repeat control), so it is not a boot-distribution fluke.
+- **vendor↔eDSL cross-agreement = NOT well-posed.** Zero dispatch waves carry
+  the feed, so no shared-chain sample is attributable to slot-14 (vendor) vs
+  slot-15 (eDSL), and no shared-chain value exists to compare value-for-value;
+  wet-sum witnesses read ~0 => no body produced a shared-chain write. No RAM-side
+  port agreement asserted (and none falsified) — the energize that would make the
+  test well-posed (published-diagnostic body dispatch, as Phase-3 v7.15) is not
+  live on this boot.
+- **Sufficiency/health:** k845 Control A/B after all runs = **BIT-EXACT on DSP4**
+  (16×2, 0 mismatches, non-zero outlets `0x2032:3/3`,`0x2033:3/3`,
+  `--seed-bank6-auto`). Plain restore verified: `ARENA_CMD 0x602C_BFFC=0x0`,
+  feed cell `0x41904440=0x0`, `ver` core1 `eef92f4` mc1r ok. chan-6 parked
+  `[0x0A02,0xFF70]` by the fingerprint run. No scheduler-register pokes under the
+  running scheduler; no image mutation; reveng ZERO edits; mc-107 READ-ONLY.
+- **Trees clean:** mc-1r1 `ee0645c`, reveng `64270b7` (ZERO edits), mc-107
+  `ebac7e4` (READ-ONLY), mc-101-boot `6b94139`.
+- **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
+  law 22); `stock:1/2/42` BLOCKED (Rule 11). No leg closed. task-1 is a
+  dispatch-liveness finding (law 21 surface). Raw dumps:
+  `/tmp/opencode/wet1458_p3/task1_chain_ee0645c.json`,
+  `/tmp/opencode/wet1458_p3/task1_repeat_ee0645c.json`. STOP for Manager audit.
+
+## task 1 chain-agreement audit (Manager, 2026-12-21) — worker run on `ee0645c`
+
+- **Audit verdict: APPROVED (third converging disciplined negative; gate held).**
+  Start gate PASS (core1 eef92f4 / mc1r ok / peek 4D433152, chain-remap crc
+  0xB100AF79 compiled in). Worker ran `probe_wet_fingerprint.py full` (rehearsal
+  PASS, restore_ok) -> liveness triple NOT met; **withheld** the vendor-vs-eDSL
+  cross-agreement as NOT WELL-POSED (no dispatch waves => no attributable
+  shared-chain value) rather than assert a vacuous 0-vs-0. Rule-10 two-boot
+  reproduction. Raw totals re-verified from BOTH dumps: chain `0x0302-0x030A`
+  **0/596, 0/799**; **dry-passthrough gate `0x03BC/0x03BE` 0/596, 0/799**; feed
+  genuinely driven (298+298 / 400+399); non-zero = dt0 LSB floor. k845
+  BIT-EXACT; plain restored; trees clean.
+- **Classification #3 (dispatch NOT established) CONFIRMED, and the mechanism is
+  the Phase-2c registration-inert law, pinned in code:** `core1/dsp_manifest.rs`
+  "mc1r1 has NO per-frame `0x310` writer (set_chan_run fires at manifest load
+  only)"; the scheduler RE-PUBLISHES `0x310` each frame and the connect `ref`
+  decays to idle `F`; `boot_install`/`cadence_rearm` re-arm ONLY on observed
+  consumption (RUN_REPORT V18/V19). Chicken-and-egg: consumption needs the
+  connect active; the connect cannot survive the scheduler's per-frame
+  overwrite => slot-14<->slot-15 straddle never engages => slot-15 eDSL body
+  never dispatches => dry-passthrough 0, chain 0. This is an ENGINE/firmware
+  capability gap, **NOT** a port defect, **NOT** a wet verdict.
+- **MANAGER BRIEF DEFECT (owned):** the task-1 brief said "no publish needed -
+  chain-remap crc 0xB100AF79 compiled into eef92f4." **Wrong framing.** Being
+  COMPILED into `dsp_gen_seg1458.rs` is NOT the energize. The energize-of-record
+  (v7.15 ~98%, dry ~100%) is a boot where the diagnostic IS THE FRAME BODY (no
+  competing mc1r1-scan `0x310` republish to starve the connect). On the
+  production mc1r1 boot the connect is structurally starved. So "energize on the
+  production boot" is NOT well-posed; the worker correctly reported the
+  production boot's reality.
+- **Two real paths to reproduce the energize on demand (for Manager GO):**
+  (a) **PUBLISH the v7.15 diagnostic as the boot body** (serial self-serve root+ini
+  law now, NO card-in-hand) -> reproduces the Phase-3 energize -> run task-1 on
+  it. This is the faithful Phase-3 mechanism, now self-serve.
+  (b) **Close the Phase-2c engine gap** (a per-frame `0x310` ref publisher on
+  Core1 audio-tick cadence, racing the hardware overwrite, RUN_REPORT "next
+  lever") -> makes energize live on the PRODUCTION boot. Firmware scope, gated
+  by Hard Rule 1 (isolated micro-probe first). Larger, engine-side.
+- **Doc correction:** the energize is a PUBLISHED-diagnostic boot body, not
+  compiled-in microcode. Playbook §2b already says energize-of-record = published
+  path; reinforce that the PUBLISH (not mere compile) is the energize precondition.
+- **State UNCHANGED:** seg 1458 CONDITIONAL; wet-outlet leg OPEN (audio-bench,
+  law 22); `stock:1/2/42` BLOCKED (Rule 11). task 1 is a wet-RAM dispatch-
+  liveness result (law 21), no leg closed. Wet-RAM energize of record stays the
+  certified Phase-3 PUBLISHED result. Baseline `ee0645c`.
