@@ -6,8 +6,8 @@
 //!
 //! Wire: composite USB device (MSC if0 + CDC-ACM if1/if2). ASCII command
 //! lines on the data interface; `send` switches to binary frames
-//! (8-byte header + payload, ≤ 512 B chunks per frame) until the
-//! terminator frame, then the line mode resumes.
+//! (8-byte header + payload, ≤ 4096 B per frame) until the terminator
+//! frame, then the line mode resumes.
 //!
 //! USB-layer law (vendor ground truth, kernel `UsbApplyDescRecords`
 //! `0x60023190`): the BMC is endpoint-centric — `USB_IFACE_CFG` is an
@@ -1358,87 +1358,47 @@ fn emit_entry(out: &mut Sink, e: &embedded_sdmmc::DirEntry) {
 }
 
 // ---- `send <path> <len> <crc32>` frame stream ------------------------------------
+//
+// ONE path for ALL sizes (tooling ticket 32ede96): frames land in the free
+// SDRAM staging window, each full window flushes to the FINAL SD file
+// (no `.NEW` temp, no rename on the happy path), and length + CRC-32 are
+// verified over the received bytes. The legacy `write_new_file`
+// (`.NEW`-temp streaming with 512-byte stack-chunk writes + rename) is
+// REMOVED: BOOT.md §9 measured it as the small-files-only path whose FAT
+// behaviour made published image entries invisible ("boot serves OLD
+// bytes"). Path parsing and the window plan are pure in
+// `mc1r1_shared::console` (host-tested).
 
-/// Validate `/dir.../FILE[.EXT]` into components (dirs ≤ 12 chars, base
-/// 1..=60, ext ≤ 3 — vfat-LFN shape; the loader and vendor firmware
-/// both accept long names, so 8.3 is NOT imposed, ledger #840). The
-/// returned `PathParts` borrows `path`.
-struct PathParts<'a> {
-    dirs: [&'a str; 3],
-    ndirs: usize,
-    file: &'a str,
-}
+/// Free SDRAM staging buffer for fast USB-HS `send` (`0x6040_0000..0x6090_0000`,
+/// 5 MiB): strictly above resident `mc-101-boot` (`0x6035_65B0`) and strictly
+/// below `g_abDispBuf0` (`0x6096_2A34`) and the IPC pool (`0x60F0_0000`).
+const SEND_SDRAM_BUF: usize = 0x6040_0000;
+const SEND_SDRAM_MAX: usize = 0x0050_0000;
 
-fn parse_path(path: &str) -> Option<PathParts<'_>> {
-    let mut parts = PathParts {
-        dirs: [""; 3],
-        ndirs: 0,
-        file: "",
-    };
-    // Peekable: the "is this the final component?" test must NOT consume
-    // the next segment. Plain `it.next()` did — `/firmware/mc1r1/X.BIN`
-    // swallowed `mc1r1`, streamed into `/firmware` (observed, #831 load).
-    let mut it = path.split('/').filter(|s| !s.is_empty()).peekable();
-    loop {
-        let Some(seg) = it.next() else { return None };
-        let valid = seg
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'!' | b'#' | b'-' | b'_' | b'~' | b'.'));
-        if !valid || seg.len() > 84 {
-            return None;
-        }
-        if it.peek().is_none() {
-            // Final component: FILE[.EXT], LFN shape (#840: mc-101-boot
-            // and the vendor firmware accept long names, e.g. the
-            // 12-char base `RPG69_C0A_up.bin`).
-            let (base, ext) = match seg.rsplit_once('.') {
-                Some((b, e)) => (b, e),
-                None => (seg, ""),
-            };
-            if base.is_empty()
-                || base.len() > 80
-                || ext.len() > 8
-                || base.contains('.')
-                || ext.contains('.')
-            {
-                return None;
-            }
-            parts.file = seg;
-            return Some(parts);
-        }
-        if seg.contains('.') || seg.len() > 12 || parts.ndirs >= 3 {
-            return None;
-        }
-        parts.dirs[parts.ndirs] = seg;
-        parts.ndirs += 1;
-    }
-}
-
-/// Stream one file: frames to `<BASE>.NEW`, publish to the final name only
-/// Result of one `send` streaming pass over the SD card.
-struct SendResult {
-    ok: bool,
-    written: u32,
-    crc_ok: bool,
-}
-
-/// Open `<BASE>.NEW` (creating missing directories), stream frames to it,
-/// and flush. All volume handles die before the guard is released, so the
-/// publish pass can re-open the volume cleanly.
-async fn write_new_file(
+/// The sole `send` path. The final destination entry is opened once,
+/// BEFORE streaming (delete any old entry, create-with-truncate). Frames
+/// land in the SDRAM window (`proto::window_plan`: one window for every
+/// firmware image; windowed flushes for larger files); each full window
+/// flushes to SD in ONE `write` — the FAT dir entry is touched twice
+/// total (create + flush), the law §9 says the 512-byte stack-chunk
+/// `.NEW` path violates. On a verified transfer the final name is
+/// already published. On a length/CRC mismatch the partial file is
+/// DELETED (not published); the received prefix is preserved as
+/// `<BASE>.NEW` for forensics when fully RAM-resident.
+async fn send_file_buffered(
     tx: &mut Sender<'_, UsbDevice>,
     rx: &mut Receiver<'_, UsbDevice>,
     sd: &'static SharedSd,
-    pp: &PathParts<'_>,
-    tmp: &str,
+    path: &str,
+    pp: &proto::PathParts<'_>,
     len: u32,
     crc: u32,
-) -> Result<SendResult, ()> {
-    let mut g = sd.lock().await;
-    let vm = VolumeManager::new(ArbitratedSd(&mut *g), Mc1r1TimeSource);
-    // Consume the open result in this statement: `file` then borrows only
+) {
+    let g = sd.lock().await;
+    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+    // Consume the open result in this statement: `dst` then borrows only
     // the guard, so `vm` releases at the statement end (drop-later NLL).
-    let file = open_vol_ok(&vm)
+    let dst = open_vol_ok(&vm)
         .and_then(|vol| {
             let mut dir = vol.open_root_dir()?;
             for d in pp.dirs.iter().take(pp.ndirs) {
@@ -1448,96 +1408,25 @@ async fn write_new_file(
                 }
                 dir = dir.open_dir(d)?;
             }
-            let _ = dir.delete_entry_in_dir(tmp);
-            dir.open_file_in_dir(tmp, Mode::ReadWriteCreateOrTruncate)
+            let _ = dir.delete_entry_in_dir(pp.file);
+            dir.open_file_in_dir(pp.file, Mode::ReadWriteCreateOrTruncate)
         })
-        .map_err(|_| ())?;
+        .map_err(|_| ());
+    let dst = match dst {
+        Ok(f) => f,
+        Err(_) => {
+            reply(tx, "ERR open\r\n").await; // guard drops at scope end
+            return;
+        }
+    };
     reply(tx, "DATA 0\r\n").await;
 
+    // Window streaming: `parse_line` guarantees len >= 1, so window >= 1.
+    let plan = proto::window_plan(len as usize, SEND_SDRAM_MAX);
+    let buf = unsafe { core::slice::from_raw_parts_mut(SEND_SDRAM_BUF as *mut u8, plan.window) };
     let mut crc_acc = Crc32::new();
     let mut written: u32 = 0;
-    let mut ok = true;
-    let mut stream = PktStream::new(rx);
-    'stream: loop {
-        crate::time::wd_pet(); // stream frames: pet per frame
-        // Frame header (8 bytes, may straddle packets; #828 stream law).
-        let mut hdr = [0u8; FRAME_HDR];
-        if !stream.read_exact(&mut hdr).await {
-            ok = false;
-            break 'stream;
-        }
-        match proto::frame_decode(hdr, len) {
-            Frame::End => break 'stream,
-            Frame::Bad => {
-                ok = false;
-                break 'stream;
-            }
-            Frame::Data { offset, len: flen } => {
-                if offset != written {
-                    // Resync hint; drop this frame's payload.
-                    let mut s = Sink::new();
-                    let _ = write!(s, "DATA {written}\r\n");
-                    wtx(tx, s.bytes()).await;
-                    if !stream.skip(flen).await {
-                        ok = false;
-                        break 'stream;
-                    }
-                    continue;
-                }
-                let mut rem = flen;
-                let mut chunk = [0u8; 512];
-                while rem > 0 {
-                    let want = rem.min(chunk.len() as u32);
-                    if !stream.read_exact(&mut chunk[..want as usize]).await {
-                        ok = false;
-                        break 'stream;
-                    }
-                    crc_acc.update(&chunk[..want as usize]);
-                    if file.write(&chunk[..want as usize]).is_err() {
-                        ok = false;
-                        break 'stream;
-                    }
-                    written += want;
-                    rem -= want;
-                }
-            }
-        }
-    }
-
-    let _ = file.flush();
-    drop(file);
-    drop(g);
-    Ok(SendResult {
-        ok,
-        written,
-        crc_ok: crc_acc.finish() == crc,
-    })
-}
-
-/// Free SDRAM staging buffer for fast USB-HS `send` (`0x6040_0000..0x6090_0000`,
-/// 5 MiB): strictly above resident `mc-101-boot` (`0x6035_65B0`) and strictly
-/// below `g_abDispBuf0` (`0x6096_2A34`) and the IPC pool (`0x60F0_0000`).
-const SEND_SDRAM_BUF: usize = 0x6040_0000;
-const SEND_SDRAM_MAX: usize = 0x0050_0000;
-
-/// Fast path for `send`: receive all frames directly into SDRAM at USB HS
-/// speed (zero SD stalls), verify length + CRC-32 in RAM, then write once to
-/// the final SD file in 64 KiB chunks (no `.NEW` temp copy, 128x fewer FAT
-/// directory updates).
-async fn send_file_buffered(
-    tx: &mut Sender<'_, UsbDevice>,
-    rx: &mut Receiver<'_, UsbDevice>,
-    sd: &'static SharedSd,
-    path: &str,
-    pp: &PathParts<'_>,
-    len: u32,
-    crc: u32,
-) {
-    reply(tx, "DATA 0\r\n").await;
-
-    let buf = unsafe { core::slice::from_raw_parts_mut(SEND_SDRAM_BUF as *mut u8, len as usize) };
-    let mut crc_acc = Crc32::new();
-    let mut written: u32 = 0;
+    let mut inw: usize = 0; // bytes staged in the current window
     let mut ok = true;
     let mut stream = PktStream::new(rx);
 
@@ -1565,53 +1454,73 @@ async fn send_file_buffered(
                     }
                     continue;
                 }
-                let start = written as usize;
-                let end = start + flen as usize;
-                if !stream.read_exact(&mut buf[start..end]).await {
-                    ok = false;
-                    break 'stream;
+                // Frames arrive strictly sequentially (offset == written),
+                // so a frame may straddle a window boundary: fill, flush,
+                // continue in the next window.
+                let mut rem = flen;
+                while rem > 0 {
+                    let want = rem.min((plan.window - inw) as u32);
+                    if !stream.read_exact(&mut buf[inw..inw + want as usize]).await {
+                        ok = false;
+                        break 'stream;
+                    }
+                    crc_acc.update(&buf[inw..inw + want as usize]);
+                    written += want;
+                    inw += want as usize;
+                    rem -= want;
+                    if inw == plan.window {
+                        crate::time::wd_pet(); // SD flush: pet per window
+                        if dst.write(&buf[..inw]).is_err() {
+                            ok = false;
+                            break 'stream;
+                        }
+                        inw = 0;
+                    }
                 }
-                crc_acc.update(&buf[start..end]);
-                written += flen;
             }
         }
     }
+    if ok && inw > 0 {
+        crate::time::wd_pet();
+        ok = dst.write(&buf[..inw]).is_ok();
+    }
+    // Flush updates the dir entry (size + first cluster) — the surface
+    // step the loader's lookup depends on (§9).
+    if ok {
+        ok = dst.flush().is_ok();
+    }
+    drop(dst);
 
     if !ok || written != len || crc_acc.finish() != crc {
-        reply(tx, "ERR transfer\r\n").await;
+        // Do NOT publish: delete the partial file; keep `<BASE>.NEW`
+        // only when the whole received prefix is RAM-resident (the
+        // single-window case — every firmware image fits there).
+        let vm2 = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+        let _ = open_vol_ok(&vm2).and_then(|vol| {
+            let mut dir = vol.open_root_dir()?;
+            for d in pp.dirs.iter().take(pp.ndirs) {
+                dir = dir.open_dir(*d)?;
+            }
+            let _ = dir.delete_entry_in_dir(pp.file);
+            if plan.window == len as usize {
+                let mut tmpb = [0u8; 84];
+                if let Some(tmp) = proto::send_tmp_name(pp.file, &mut tmpb) {
+                    let _ = dir.delete_entry_in_dir(tmp);
+                    let f = dir.open_file_in_dir(tmp, Mode::ReadWriteCreateOrTruncate)?;
+                    f.write(&buf[..written as usize])?;
+                    f.flush()?;
+                    drop(f);
+                }
+            }
+            Ok(())
+        });
+        reply(tx, "ERR transfer\r\n").await; // guard drops at scope end
         return;
     }
 
-    reply(tx, "OK verify (saving)\r\n").await;
-    let g = sd.lock().await;
-    let vm = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
-    let saved = open_vol_ok(&vm).and_then(|vol| {
-        let mut dir = vol.open_root_dir()?;
-        for d in pp.dirs.iter().take(pp.ndirs) {
-            let d: &str = *d;
-            if dir.open_dir(d).is_err() {
-                let _ = dir.make_dir_in_dir(d);
-            }
-            dir = dir.open_dir(d)?;
-        }
-        let _ = dir.delete_entry_in_dir(pp.file);
-        let dst = dir.open_file_in_dir(pp.file, Mode::ReadWriteCreateOrTruncate)?;
-        for chunk in buf.chunks(65536) {
-            crate::time::wd_pet();
-            dst.write(chunk)?;
-        }
-        dst.flush()?;
-        Ok(())
-    });
-    drop(g);
-    match saved {
-        Ok(()) => {
-            let mut s = Sink::new();
-            let _ = write!(s, "OK saved {path}\r\n");
-            wtx(tx, s.bytes()).await;
-        }
-        Err(_) => reply(tx, "ERR save\r\n").await,
-    }
+    let mut s = Sink::new();
+    let _ = write!(s, "OK saved {path}\r\n"); // guard drops at scope end
+    wtx(tx, s.bytes()).await;
 }
 
 async fn send_file(
@@ -1622,7 +1531,7 @@ async fn send_file(
     len: u32,
     crc: u32,
 ) {
-    let Some(pp) = parse_path(path) else {
+    let Some(pp) = proto::parse_send_path(path) else {
         reply(tx, "ERR path (/dir.../FILE.ext)\r\n").await;
         return;
     };
@@ -1630,83 +1539,8 @@ async fn send_file(
         reply(tx, "ERR SD busy (msc)\r\n").await;
         return;
     }
-
-    if (len as usize) <= SEND_SDRAM_MAX {
-        send_file_buffered(tx, rx, sd, path, &pp, len, crc).await;
-        return;
-    }
-
-    // "<BASE>.NEW" in a fixed buffer (no alloc). Sized for the #840 LFN
-    // law (base <= 80): the old [0u8; 12] matched 8.3 (8+4) and panicked
-    // slice-OOB on a 12-char base (`RPG69_C0A_up` + ".NEW" = 16 > 12),
-    // observed as FAULT: PANIC on the panel during a natural-name send
-    // (ledger #844).
-    let (base, _) = pp.file.rsplit_once('.').unwrap_or((pp.file, ""));
-    if base.len() > 80 {
-        reply(tx, "ERR name too long\r\n").await;
-        return;
-    }
-    let mut tmpb = [0u8; 84];
-    let bl = base.len();
-    tmpb[..bl].copy_from_slice(base.as_bytes());
-    tmpb[bl..bl + 4].copy_from_slice(b".NEW");
-    let tmp = core::str::from_utf8(&tmpb[..bl + 4]).unwrap();
-
-    match write_new_file(tx, rx, sd, &pp, tmp, len, crc).await {
-        Err(()) => {
-            reply(tx, "ERR open .NEW\r\n").await;
-            return;
-        }
-        Ok(r) if !r.ok || r.written != len || !r.crc_ok => {
-            // Keep .NEW for forensics; it is not published.
-            reply(tx, "ERR transfer\r\n").await;
-            return;
-        }
-        Ok(_) => {}
-    }
-    // Publish: re-open the volume for the copy pass (the streaming `vm`
-    // and its guard borrow are gone). The copy runs at SD write speed
-    // (seconds for a multi-MiB image), so announce it: the host tool's
-    // final read must stay patient (#829).
-    reply(tx, "OK verify (publishing)\r\n").await;
-    let g2 = sd.lock().await;
-    let vm2 = VolumeManager::new(ArbitratedSd(&*g2), Mc1r1TimeSource);
-    let publish = open_vol_ok(&vm2)
-        .and_then(|vol| {
-            // (all handles die when this closure returns: `Ok` carries no
-            // borrow, so `vm2` releases at the statement end.)
-            let mut dir = vol.open_root_dir()?;
-            for d in pp.dirs.iter().take(pp.ndirs) {
-                let d: &str = *d;
-                dir = dir.open_dir(d)?;
-            }
-            let _ = dir.delete_entry_in_dir(pp.file);
-            let src = dir.open_file_in_dir(tmp, Mode::ReadOnly)?;
-            let dst = dir.open_file_in_dir(pp.file, Mode::ReadWriteCreate)?;
-            let mut buf = [0u8; 512];
-            loop {
-                crate::time::wd_pet(); // SD copies can run minutes
-                let n = src.read(&mut buf)?;
-                if n == 0 {
-                    break;
-                }
-                dst.write(&buf[..n])?;
-            }
-            dst.flush()?;
-            drop(dst);
-            drop(src);
-            let _ = dir.delete_entry_in_dir(tmp);
-            Ok(())
-        });
-    drop(g2);
-    match publish {
-        Ok(()) => {
-            let mut s = Sink::new();
-            let _ = write!(s, "OK saved {path}\r\n");
-            wtx(tx, s.bytes()).await;
-        }
-        Err(_) => reply(tx, "ERR publish\r\n").await,
-    }
+    // Single path, all sizes (#858): the SDRAM-windowed buffered writer.
+    send_file_buffered(tx, rx, sd, path, &pp, len, crc).await;
 }
 
 /// Drain `n` payload bytes (frame resync path).

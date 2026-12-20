@@ -616,6 +616,113 @@ pub fn frame_encode(offset: u32, len: u32) -> [u8; FRAME_HDR] {
     h
 }
 
+// ---- `send` path parse + SDRAM window plan (pure; core0 is the I/O glue) ----
+
+/// Max path components kept as directories (loader search path depth).
+pub const SEND_MAX_DIRS: usize = 3;
+
+/// Validated `/dir.../FILE[.EXT]` split into components (dirs ≤ 12 chars,
+/// base 1..=80, ext ≤ 8 — vfat-LFN shape; the loader and the vendor
+/// firmware both accept long names, so 8.3 is NOT imposed, ledger #840).
+/// The returned `PathParts` borrows `path`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PathParts<'a> {
+    pub dirs: [&'a str; SEND_MAX_DIRS],
+    pub ndirs: usize,
+    pub file: &'a str,
+}
+
+/// Validate a `send` target path (see [`PathParts`]). The peekable iterator
+/// is load-bearing: the "is this the final component?" test must NOT
+/// consume the next segment — plain `next()` swallowed `mc1r1` in
+/// `/firmware/mc1r1/X.BIN` (observed, #831 load).
+pub fn parse_send_path(path: &str) -> Option<PathParts<'_>> {
+    let mut parts = PathParts {
+        dirs: [""; SEND_MAX_DIRS],
+        ndirs: 0,
+        file: "",
+    };
+    let mut it = path.split('/').filter(|s| !s.is_empty()).peekable();
+    loop {
+        let Some(seg) = it.next() else { return None };
+        let valid = seg
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'!' | b'#' | b'-' | b'_' | b'~' | b'.'));
+        if !valid || seg.len() > 84 {
+            return None;
+        }
+        if it.peek().is_none() {
+            // Final component: FILE[.EXT], LFN shape (#840: mc-101-boot
+            // and the vendor firmware accept long names, e.g. the
+            // 12-char base `RPG69_C0A_up.bin`).
+            let (base, ext) = match seg.rsplit_once('.') {
+                Some((b, e)) => (b, e),
+                None => (seg, ""),
+            };
+            if base.is_empty()
+                || base.len() > 80
+                || ext.len() > 8
+                || base.contains('.')
+                || ext.contains('.')
+            {
+                return None;
+            }
+            parts.file = seg;
+            return Some(parts);
+        }
+        if seg.contains('.') || seg.len() > 12 || parts.ndirs >= SEND_MAX_DIRS {
+            return None;
+        }
+        parts.dirs[parts.ndirs] = seg;
+        parts.ndirs += 1;
+    }
+}
+
+/// The `<BASE>.NEW` forensic temp name for `file` (transfer-mismatch
+/// keeps only), written into `buf` (≥ 84 bytes). Sized for the #840 LFN
+/// law (base ≤ 80): the old `[0u8; 12]` matched 8.3 (8+4) and panicked
+/// slice-OOB on a 12-char base (`RPG69_C0A_up` + ".NEW" = 16 > 12),
+/// observed as FAULT: PANIC on the panel during a natural-name send
+/// (ledger #844). Returns `None` when the base exceeds 80 chars.
+pub fn send_tmp_name<'a>(file: &'a str, buf: &'a mut [u8]) -> Option<&'a str> {
+    let (base, _) = file.rsplit_once('.').unwrap_or((file, ""));
+    if base.len() > 80 {
+        return None;
+    }
+    let bl = base.len();
+    if buf.len() < bl + 4 {
+        return None;
+    }
+    buf[..bl].copy_from_slice(base.as_bytes());
+    buf[bl..bl + 4].copy_from_slice(b".NEW");
+    core::str::from_utf8(&buf[..bl + 4]).ok()
+}
+
+/// Streaming plan for pushing `len` bytes through a fixed SDRAM staging
+/// window of capacity `cap` (the all-sizes `send` path, #858): frames
+/// arrive strictly sequentially, so the window flushes to SD on fill —
+/// `full` flushes of `window` bytes plus one `tail` flush of `rem`,
+/// covering `[0, len)` exactly. `len <= cap` (every firmware image) is
+/// the single-flush case. `cap == 0` yields an empty plan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WindowPlan {
+    pub window: usize,
+    pub full: usize,
+    pub tail: usize,
+}
+
+pub fn window_plan(len: usize, cap: usize) -> WindowPlan {
+    let window = len.min(cap);
+    if window == 0 {
+        return WindowPlan { window: 0, full: 0, tail: 0 };
+    }
+    WindowPlan {
+        window,
+        full: len / window,
+        tail: len % window,
+    }
+}
+
 /// Console reply line builders (bounded writes).
 pub fn reply_ok<W: Write>(w: &mut W) {
     let _ = w.write_str("OK\n");
@@ -695,6 +802,86 @@ mod tests {
             parse_line("send /firmware/mc1r1/RPG69_C0A_up.bin 68480 ABBACABB"),
             Cmd::Send { path: "/firmware/mc1r1/RPG69_C0A_up.bin", len: 68480, crc: 0xABBACABB }
         );
+    }
+
+    #[test]
+    fn parse_send_path_laws() {
+        // Root and the loader search path; the peekable walk must NOT
+        // swallow `mc1r1` (#831: plain next() streamed into /firmware).
+        let p = parse_send_path("/MC1R1.C0A").unwrap();
+        assert_eq!((p.ndirs, p.file), (0, "MC1R1.C0A"));
+        let p = parse_send_path("/firmware/mc1r1/MC1R1.C0A").unwrap();
+        assert_eq!((p.ndirs, p.dirs[0], p.dirs[1], p.file), (2, "firmware", "mc1r1", "MC1R1.C0A"));
+        // LFN base is legal (#840).
+        let p = parse_send_path("/firmware/mc1r1/RPG69_C0A_up.bin").unwrap();
+        assert_eq!(p.file, "RPG69_C0A_up.bin");
+        // No extension is legal.
+        let p = parse_send_path("/firmware/NOTES").unwrap();
+        assert_eq!((p.ndirs, p.file), (1, "NOTES"));
+        // Reject: empty, 4 dirs, dotted dir, over-long dir/segment,
+        // over-long base/ext, dotted base/ext, bad chars, leading junk.
+        assert_eq!(parse_send_path(""), None);
+        assert_eq!(parse_send_path("/a/b/c/d/F"), None);
+        assert_eq!(parse_send_path("/firm.ware/F"), None);
+        assert_eq!(parse_send_path("/toolongdirname123/F"), None);
+        // Trailing slash: empty segments are filtered, so this is just file `c`.
+        assert_eq!(parse_send_path("/a/b/c/").map(|p| (p.ndirs, p.file)), Some((2, "c")));
+        let long80 = "x".repeat(80);
+        let s80 = format!("/{long80}");
+        let s81 = format!("/{}", "x".repeat(81));
+        assert_eq!(parse_send_path(&s80).map(|p| p.file), Some(long80.as_str()));
+        assert_eq!(parse_send_path(&s81), None);
+        assert_eq!(parse_send_path("/F.123456789"), None); // ext 9
+        assert_eq!(parse_send_path("/F.12345678"), Some(PathParts {
+            dirs: [""; 3],
+            ndirs: 0,
+            file: "F.12345678",
+        })); // ext 8 is the cap
+        assert_eq!(parse_send_path("/a.b/c"), None);
+        assert_eq!(parse_send_path("/F.a.b"), None);
+        assert_eq!(parse_send_path("/.hidden"), None); // empty base
+        assert_eq!(parse_send_path("/sp ace"), None);
+        assert_eq!(parse_send_path("/a\x24b/F"), None);
+    }
+
+    #[test]
+    fn send_tmp_name_laws() {
+        let mut buf = [0u8; 84];
+        // 8.3 name: base swap only.
+        assert_eq!(send_tmp_name("MC1R1.C0A", &mut buf), Some("MC1R1.NEW"));
+        // LFN base (#840/#844: the 12-char vendor base must NOT slice-OOB).
+        assert_eq!(send_tmp_name("RPG69_C0A_up.bin", &mut buf), Some("RPG69_C0A_up.NEW"));
+        // No extension: whole name is the base.
+        assert_eq!(send_tmp_name("NOTES", &mut buf), Some("NOTES.NEW"));
+        // Base cap 80 OK, 81 rejected.
+        let base80 = "x".repeat(80);
+        let exp = format!("{base80}.NEW");
+        assert_eq!(send_tmp_name(&format!("{base80}.BIN"), &mut buf), Some(exp.as_str()));
+        assert_eq!(send_tmp_name(&format!("{}.BIN", "x".repeat(81)), &mut buf), None);
+        // Undersized caller buffer is rejected, never overflows.
+        let mut small = [0u8; 3];
+        assert_eq!(send_tmp_name("MC1R1.C0A", &mut small), None);
+    }
+
+    #[test]
+    fn window_plan_laws() {
+        let cap = 0x0050_0000; // SEND_SDRAM_MAX (5 MiB)
+        // Images (<= 5 MiB) are the single-flush case.
+        assert_eq!(window_plan(159 * 1024, cap), WindowPlan { window: 159 * 1024, full: 1, tail: 0 });
+        assert_eq!(window_plan(cap, cap), WindowPlan { window: cap, full: 1, tail: 0 });
+        // Windowed: cap+1 streams full window + 1-byte tail.
+        assert_eq!(window_plan(cap + 1, cap), WindowPlan { window: cap, full: 1, tail: 1 });
+        assert_eq!(window_plan(2 * cap, cap), WindowPlan { window: cap, full: 2, tail: 0 });
+        assert_eq!(window_plan(2 * cap + 4096, cap), WindowPlan { window: cap, full: 2, tail: 4096 });
+        // Degenerate: zero len / zero cap => empty plan (no division).
+        assert_eq!(window_plan(0, cap), WindowPlan { window: 0, full: 0, tail: 0 });
+        assert_eq!(window_plan(1024, 0), WindowPlan { window: 0, full: 0, tail: 0 });
+        // Coverage: full*window + tail == len, window never exceeds cap.
+        for len in [1usize, 511, 4096, cap - 1, cap, cap + 1, 3 * cap + 17] {
+            let p = window_plan(len, cap);
+            assert_eq!(p.full * p.window + p.tail, len, "coverage of {len}");
+            assert!(p.window <= cap && p.tail < p.window.max(1), "bounds of {len}");
+        }
     }
 
     #[test]
