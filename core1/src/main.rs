@@ -969,8 +969,10 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                                 }
                                                 cur_tick = next_tick;
 
-                                                // Wait ~10 us (~1840 ticks @ 184.4 MHz) so DSP finishes
-                                                // sample `t` cleanly with >12 us margin before `t+1`.
+                                                // Wait ~16.3 us (~3000 ticks @ 184.4 MHz) so BOTH
+                                                // DSP execution (0..~13 us) and any DPC_IEEE latch
+                                                // around ~10 us have cleanly settled before reading
+                                                // `out_addrs` and writing `DPC_IEEE` for `t+1`.
                                                 let us0 = mmio::reg_read(
                                                     mc1r1_shared::memmap::DSP_MICROS_CNT,
                                                 );
@@ -978,7 +980,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                                     mc1r1_shared::memmap::DSP_MICROS_CNT,
                                                 )
                                                 .wrapping_sub(us0)
-                                                    < 1840
+                                                    < 3000
                                                 {
                                                     if (mmio::reg_read(SAMPLE_CNT) & MASK)
                                                         != cur_tick

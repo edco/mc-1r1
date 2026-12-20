@@ -428,7 +428,7 @@ FRAME_TAG_DENOM = 1024
 
 RING_MIRROR_BASE = 0x2700
 RING_MIRROR_SLOTS = 0x20
-DEFUSE_TARGET_CYCLES = 864  # snapshot lands at ~870 cyc: proven stable zone (P7i pad=860)
+DEFUSE_TARGET_CYCLES = 500  # snapshot lands at ~11 us, safely before DspCapture's 3000-tick (~16.3 us) read
 DEFUSE_WARMUP_FRAMES = 4  # arm transient (frames 0..3) can lag one frame per run
 FRAME_CYCLES = 1024
 
