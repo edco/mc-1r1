@@ -1,6 +1,3 @@
-// Playbook worked example (`mc-1r1/docs/DECOMPILE-PLAYBOOK.md` Step 2): copy of
-// `roland-plugout-reveng/sdk/bmc_edsl/examples/k1458_fx.rs` (the `cargo test`
-// fixture) — edit the reveng copy first, then sync this one.
 // SEG_1458 — Largest 100%-certified audio DSP segment in the MC-101 firmware
 // (chan 5 = DSP5; 1,316 halfwords / 148 VLIW instructions / 612 unit ops;
 // 123 exact + 25 measured, 0 inferred, 0 raw; sig {delay: 86, param: 130}).
@@ -104,6 +101,11 @@ pub fn seg1458() -> Kernel {
         s_b[5].set(yb);
 
         // 3. Pre-delay + cross-diffuser + 4-stage Schroeder allpass (lines 16..36)
+        // Law 17 (probe P6, `mc-1r1/tools/probe_l17_latency.py`): stock's
+        // `mac_p1p2 r0, r0, r3, -r1, r3, r1` reads `rX*Y + W*C + Z` (the W
+        // field FACTORS the C field), i.e. the textbook allpass
+        // `(d0 - d1)*rc + d1` below; the scheduler binds the swapped flat
+        // `(W, C, Z)` for `w_mul_c` rules (isa_bridge.toml).
         let g2 = master_scale.get();
         k.slot(0x4014).set((ya * g2).round());
         k.slot(0x4015).set((yb * g2).round());
@@ -122,8 +124,10 @@ pub fn seg1458() -> Kernel {
             let kb = (dg * k.poked32(&format!("ap{stage}_kb"), 0.5)).round();
             let tap_a = k.slot(0x4022 + 2 * stage).get();
             let tap_b = k.slot(0x4023 + 2 * stage).get();
-            let w_a = ((da + ka * tap_a) * g2).round();
-            let w_b = ((db + kb * tap_b) * g2).round();
+            // Stock: `mac_p1w2 r0, r2, r1, r0` -> r0 = da - ka * tap_a (live-verified DSP5),
+            // then `mul r0, r0, r3` -> w_a, then `ymacd r0, r2, r1` -> r0 = tap_a + w_a * ka.
+            let w_a = ((da - ka * tap_a) * g2).round();
+            let w_b = ((db - kb * tap_b) * g2).round();
             k.slot(0x401a + 2 * stage).set(w_a);
             k.slot(0x401b + 2 * stage).set(w_b);
             da = (tap_a + ka * w_a).round();
@@ -160,19 +164,23 @@ pub fn seg1458() -> Kernel {
 
             let f2a = (z4a * k.slot(filt_base + 10).get()).round();
             let f2b = (z4b * k.slot(filt_base + 11).get()).round();
-            ta = (ta + f2a * k.slot(filt_base + 8).get()
-                + k.slot(st_a_base + 2).get() * k.slot(filt_base + 6).get())
-                .round();
-            tb = (tb + f2b * k.slot(filt_base + 9).get()
-                + k.slot(st_b_base + 2).get() * k.slot(filt_base + 7).get())
-                .round();
+            // Stock: `ymacd r1, r3, r2` -> r1 = r2 + r1 * r3 = f2a + ta * [filt_base + 8]
+            // (live-verified DSP5: ymacd rD, rX, rY computes rD <- rY + rD * rX),
+            // then `mac_p1` adds [st_a_base + 2] * [filt_base + 6].
+            ta = (f2a + ta * k.slot(filt_base + 8).get()).round();
+            tb = (f2b + tb * k.slot(filt_base + 9).get()).round();
+            ta = (ta + k.slot(st_a_base + 2).get() * k.slot(filt_base + 6).get()).round();
+            tb = (tb + k.slot(st_b_base + 2).get() * k.slot(filt_base + 7).get()).round();
 
             let z1a = k.slot(st_a_base + 1).get();
             let z1b = k.slot(st_b_base + 1).get();
-            ta = ((ta + z1a * k.slot(filt_base + 4).get()) * k.slot(filt_base).get()).round();
-            tb = ((tb + z1b * k.slot(filt_base + 5).get()) * k.slot(filt_base + 1).get()).round();
-            k.slot(st_a_base).set(ta);
-            k.slot(st_b_base).set(tb);
+            // Stock `A[068]`: `mul r1, r1, r3 | st r1, [0370]` stores pre-mul `r1` (same bundle as mul).
+            let st0a = (ta + z1a * k.slot(filt_base + 4).get()).round();
+            let st0b = (tb + z1b * k.slot(filt_base + 5).get()).round();
+            k.slot(st_a_base).set(st0a);
+            k.slot(st_b_base).set(st0b);
+            ta = (st0a * k.slot(filt_base).get()).round();
+            tb = (st0b * k.slot(filt_base + 1).get()).round();
 
             ta = (ta + z1a * k.slot(filt_base + 2).get()).round();
             tb = (tb + z1b * k.slot(filt_base + 3).get()).round();
@@ -184,8 +192,10 @@ pub fn seg1458() -> Kernel {
             let ap_in_a = k.slot(dly_base + 2).get();
             let ap_in_b = k.slot(dly_base + 3).get();
             let gs = master_scale.get();
-            let ap_w_a = ((ta + tka * ap_in_a) * gs).round();
-            let ap_w_b = ((tb + tkb * ap_in_b) * gs).round();
+            // Stock: `mac_p1w2 r1, r2, r0, r1` -> r1 = ta - ap_in_a * tka (live-verified DSP5),
+            // then `mul r1, r1, r3` -> ap_w_a, then `ymacd r1, r0, r2` -> ap_in_a + ap_w_a * tka.
+            let ap_w_a = ((ta - tka * ap_in_a) * gs).round();
+            let ap_w_b = ((tb - tkb * ap_in_b) * gs).round();
             k.slot(dly_base).set(ap_w_a);
             k.slot(dly_base + 1).set(ap_w_b);
             let ap_out_a = (ap_in_a + tka * ap_w_a).round();
@@ -242,13 +252,14 @@ pub fn seg1458() -> Kernel {
         let ca0 = (fb_r * c_neg).round();
         let ca1 = (ca0 + wb * c_mid).round();
         let ca2 = (ca1 + bb * c_hi).round();
-        let ca = (ca2 * c_gate).round();
         let cb0 = (fb_l * c_neg).round();
         let cb1 = (cb0 + wa * c_mid).round();
         let cb2 = (cb1 + b9 * c_hi).round();
+        // Stock `A[233]`: `mul r1, r1, r3 | st r1, [03ba] | st r5, [03b8]` stores pre-mul `ca2`/`cb2`.
+        k.slot(0x03ba).set(ca2);
+        k.slot(0x03b8).set(cb2);
+        let ca = (ca2 * c_gate).round();
         let cb = (cb2 * c_gate).round();
-        k.slot(0x03ba).set(ca);
-        k.slot(0x03b8).set(cb);
 
         // Two `mac_p1` accumulate steps, each rounding (Q6.24 pack), then the
         // 03bc/03be stores.
@@ -265,17 +276,13 @@ pub fn seg1458() -> Kernel {
         k.slot(0x03bc).set(wa2);
         k.slot(0x03be).set(wb2);
 
-        // Tail: `mul r1, r1, r3` (q = z*[c2d0]) then law-14
-        // `ymacd r0, r2, r1 | ymacd r4, r2, r5` (r2 = [c2cf], probe P4
-        // `0902 0842`): rD <- rX*rY — the wa accumulator is DISCARDED, not
-        // accumulated (the old port's `wa + q*p_b1` was the 0x200A/0x200B
-        // mismatch), and the r1 side-write is dead (r1 is reloaded with
-        // [c2cd] in the next stock bundle). The law-14 D result is X*Y, i.e.
-        // plain mul — eDSL `mac()` now binds only true-accumulate mac rules.
+        // Tail: `mul r1, r1, r3` (q = z*[c2d0]) then `ymacd r0, r2, r1 | ymacd r4, r2, r5`
+        // (r2 = [c2cf]): live-verified DSP5 proves `ymacd rD, rX, rY` computes
+        // rD <- rY + rD * rX (rX, rY untouched) => r0 = q_a + wa2 * [c2cf].
         let q_a = (z_a * p_a2).round();
         let q_b = (z_b * p_a2).round();
         let og = out_gain.get();
-        out_a.set((q_a * p_b1).round() * og);
-        out_b.set((q_b * p_b1).round() * og);
+        out_a.set((q_a + wa2 * p_b1).round() * og);
+        out_b.set((q_b + wb2 * p_b1).round() * og);
     })
 }
