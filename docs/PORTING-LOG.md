@@ -1195,3 +1195,57 @@ before any compiler attribution (see the Phase-2 verdict above).
   = success). **STOP for Manager** per gate: no compiler edits (hard
   constraint); cert stays CONDITIONAL (divergence on non-zero wet bars
   CERTIFIED); Rule 11 queue block stays.
+
+## WET-1458 Phase-3 sessions 15/16/16b — Manager AUDIT (2026-12-20)
+
+- **Scope delivered:** reusable drive-and-capture harness command `fxdrive`
+  (`tools/dsp_silicon_harness.py`) — host waveform (dc/step/square/sine/
+  impulse, FTZ-safe asserted at build) into the console CAM feed aperture,
+  synchronized output-cell streams, auto VR05 arm + plain restore. Plus the
+  body-side window-probe technique in `tools/gen_seg1458_microcode.py`
+  (v7.11..v7.16 diagnostic image). This is the requested energize capability,
+  built as tooling (Hard Rule 1 satisfied: NO compiler/scheduler/ISA edits —
+  reveng `bmc_edsl` ZERO edits, confirmed HEAD `64270b7`).
+- **Audit verdict: APPROVED.** Non-vacuity verified from per-cell per-run
+  TOTALS in raw captures (`/tmp/opencode/wet1458_p2/`, checklist #7, not
+  display lines): chain-remap witnesses `0x0302-0x030A` stream the drive
+  **bit-exactly** 1209-1222/1247 (~97-98%) at exact drive values, 0 at rest
+  (`fxdrive_chain715.json`); delay-engine probe witness `0/2203` while
+  feed+chain stream 2138-2145/2203 (`fxdrive_delay716.json`). Dry-path value
+  identity bit-exact + feed-linear (session 15). Rig restored plain (feed cell
+  0x0). Gates: lint 156 PASS, `make test` OK (117 shared + 1591 golden/program
+  + xtask 19 + dsp-model 12/3 + probe-lib 7), k845 Control A/B BIT-EXACT at
+  every publish. mc-107 READ-ONLY honored (HEAD `ebac7e4` clean).
+- **Measured laws banked** (in `WET1458_RUN_REPORT.md` §1191-1267, TO ELEVATE
+  into `AUDIO_AND_DSP.md` per next-step): dt0 CAM aperture = READ-ONLY (host
+  writes discarded 0/16,0/32; reads truthful); complete dt0 window map
+  (pool-SILENT `0x0302-0x0352`+`0x03AC-0x03BF`; pool-OWNED `0x0010-0x02FF`,
+  wet-state `0x0353-0x03AB`, `0x03C0+`; dt1 body stores killed); wet-chain
+  input bus `0x2008/9` (bus hardware, CAM-inert); chain-remap energize law
+  (>=2-body-ref chain cells remapped to silent zone => chain streams host
+  drive); **delay-engine gate law** (all FX taps read bank-2/4 delay lines
+  `0x4014-0x4065` = shift-register HW, write-enable graph-OWNED; program
+  stores killed at graph-off boots; boot control diff plain-vs-VR05 = ZERO
+  ARM-visible diffs => gate is DSP-internal hardware).
+- **Phase-3 host value scope CLOSED (honest, non-vacuous):** (1) dry-path
+  value identity = PASS (bit-exact, feed-linear); (2) wet-chain RAM energize
+  + feed-tracking = PASS; (3) **wet FX OUTPUT past the delay line = OPEN
+  (audio-engine territory)** — no host boot yields host feed + live delay
+  engine + non-vacuous body witnesses simultaneously (graph-off kills delay,
+  graph-on kills host feed 0/112 + pool-echo witnesses). NOT an out-of-rig
+  closure (Rule 11): the wet-outlet leg (the Gate-4 masked 200A/200B
+  divergence) is re-scoped from "build host energizer" to the measured
+  hardware/audio-bench boundary, with the host route exhausted by evidence.
+- **State (authoritative):** seg 1458 stays **CERTIFIED (CONDITIONAL)**;
+  wet-outlet leg **OPEN** (audio-bench: physical source + graph-ON delay
+  enable); `stock:1/2/42` stay **BLOCKED** (Rule 11). Phase 1b straddle and
+  Phase 3 pairing protocol remain gated behind the energized wet state, which
+  is now established to require the audio bench, not a host tool. Baseline
+  `07d5925`; trees clean (reveng `64270b7` zero edits, mc-107 `ebac7e4`).
+- **CAPTURE GO (mc-107) remains OPEN, re-scoped:** boot-diff-zero proves the
+  delay/audio gate is DSP-internal with no ARM-visible control, so the
+  vendor-OS runtime trace is the tool to learn HOW the OS enables the delay
+  engine + audio output routing = the DSP-internal control word. Capture
+  scope narrows to the graph-ON delay-enable + audio-path bring-up, to shrink
+  the audio-bench visit scope. mc-107 READ-ONLY gate + restore-rehearsal +
+  boot-back k845 gates from `3976248` unchanged.
