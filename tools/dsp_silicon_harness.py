@@ -294,6 +294,26 @@ def patch_poked_slots(
 POKED_SEED_VALUES = (0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5)
 
 
+def clear_idm_hardware(h: Mc101Harness, words: int = 0x2_0000, timeout_s: float = 2.0) -> None:
+    """Zero `words` of internal delay memory (`IDM`) via the BMC hardware fill port.
+
+    Uses the verified `audio_poc.rs` sequence (`0x4110_0040 = 0`, `0x4110_0044 = 0xC000_0000 | words`),
+    polling bit 31 until clear. Clears `0x20000` (128K) words in ~10 ms so back-to-back
+    `--load-dram-io` runs start from exact zero delay state.
+    """
+    deadline = time.time() + timeout_s
+    while h.peek(0x4110_0044, 1)[0] & 0x8000_0000:
+        if time.time() > deadline:
+            raise TimeoutError("IDM clear port busy timeout (pre)")
+        time.sleep(0.002)
+    h.poke(0x4110_0040, 0)
+    h.poke(0x4110_0044, 0xC000_0000 | (words & 0x00FF_FFFF))
+    while h.peek(0x4110_0044, 1)[0] & 0x8000_0000:
+        if time.time() > deadline:
+            raise TimeoutError("IDM clear port busy timeout (post)")
+        time.sleep(0.002)
+
+
 def zero_dt_cells_on_dsp(
     h: Mc101Harness, chan: int, cells: list[int], delay_cells: list[int] | None = None,
     mirror_cells: list[int] | None = None,
@@ -334,6 +354,7 @@ def zero_dt_cells_on_dsp(
     for addr in range(0x2000, 0x2000 + 2048, 2):
         prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
     if delay_cells:
+        clear_idm_hardware(h)
         for addr in range(0x4000, 0x4000 + DELAY_CLEAR_CELLS, 2):
             prog += [0x1E05, 0x8FE0, 0x9FE2, addr, addr + 1]
     for cell in cells:
@@ -396,8 +417,12 @@ def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: 
 # epilogue is NOP-padded to land at frame end. Bank 3 takes <=1 store/cycle
 # (P5i: a 2-store bundle to IOMD drops BOTH stores), so each snapshot is its
 # own 3-halfword `st`.
-RING_MIRROR_BASE = 0x60A0  # spare IOMD0 slots (IOMD0 = 6000..60BF; 6020/6021 are DAC)
-RING_MIRROR_SLOTS = 0x60C0 - RING_MIRROR_BASE
+# Static DT1 (Bank 1) mirror slots (`0x2700..0x271F`): unlike Bank 3 (`IOMD0`,
+# which exhibits a -2/+2 frame hardware ping-pong beat across 64-frame captures),
+# Bank 1 (`DT1`) does NOT shift per tick on DSP5 and gives 0 skips across 3/3
+# 64-frame captures at `pad >= 600` (measured 2026-12-21).
+RING_MIRROR_BASE = 0x2700
+RING_MIRROR_SLOTS = 0x20
 DEFUSE_TARGET_CYCLES = 864  # snapshot lands at ~870 cyc: proven stable zone (P7i pad=860)
 DEFUSE_WARMUP_FRAMES = 4  # arm transient (frames 0..3) can lag one frame per run
 FRAME_CYCLES = 1024
@@ -1561,8 +1586,8 @@ def main() -> int:
                 if ring_cells:
                     taken = (
                         set(out_cells)
-                        | set(extract_bank3_cells(words_a))
-                        | set(extract_bank3_cells(words_b))
+                        | set(extract_dt_cells(words_a))
+                        | set(extract_dt_cells(words_b))
                     )
                     ring_mirrors = {}
                     for i, cell in enumerate(ring_cells):
@@ -1574,9 +1599,9 @@ def main() -> int:
                             )
                         if mirror in taken:
                             raise SystemExit(
-                                f"--defuse-ring: IOMD0 mirror slot 0x{mirror:04X} collides with "
-                                "an out cell or a Bank-3 cell the programs touch; move the probe "
-                                "set off the IOMD0 slots"
+                                f"--defuse-ring: DT1 mirror slot 0x{mirror:04X} collides with "
+                                "an out cell or a DT cell the programs touch; move the probe "
+                                "set off the DT1 mirror slots"
                             )
                         ring_mirrors[cell] = mirror
                     # Warm up the defused frame phase: the first frames after the
@@ -1585,8 +1610,8 @@ def main() -> int:
                     if in_stream:
                         in_stream = [list(in_stream[0])] * DEFUSE_WARMUP_FRAMES + in_stream
                     print(
-                        f"Ring-defuse on DSP{chan}: {len(ring_mirrors)} Bank-0/1 out cells snapshot "
-                        f"to IOMD0 mirrors at frame tail (target {DEFUSE_TARGET_CYCLES} cyc, "
+                        f"Ring-defuse on DSP{chan}: {len(ring_mirrors)} cells snapshot "
+                        f"to static DT1 mirrors at frame tail (target {DEFUSE_TARGET_CYCLES} cyc, "
                         f"warmup {DEFUSE_WARMUP_FRAMES} frames): "
                         + ", ".join(f"0x{c:04X}->0x{m:04X}" for c, m in sorted(ring_mirrors.items()))
                     )
