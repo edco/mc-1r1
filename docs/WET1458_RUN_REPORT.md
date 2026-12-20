@@ -1010,3 +1010,25 @@ program RAW immediates instead (k.slot -> poked32), feed the
 chain a RAW-grid step (0x10000000 = native 1.0): taps/stores =
 real native products (bit-comparable vendor-vs-eDSL), no graph
 float contamination.
+
+**NATIVE WET ARITHMETIC OPENED (ENV law + grid decode):** Bank-6
+ENV RAM (0x419A_0000, 16B stride: +0 cur IEEE, +8 ramp ctl, +C
+target) is the ARM-side IEEE parameter window; the DSP reads
+bank-6 cells as NATIVE GRID - the ENV hardware converts at the
+DSP boundary (THE conversion point the user predicted). Proof:
+seed c2d2 with grid bits 0x20000000 -> read back 0x0 (flushed by
+the hardware normalizer); seed IEEE 0.125/1.0 -> bits persist
+(0x3F800000), 117 cells verified. Decoding law correction: all
+prior "+-0.000000 micro-zeros" = NATIVE GRID VALUES under f32
+decode (0x20000000 = grid 0.125 = IEEE 1.08e-19 = prints
++0.000000; sign-of-zero pairs = sign of native value). With
+ENV cells host-seeded (IEEE audio values) + raw-grid 1.0 feed
+step, taps 0x03ac+ stream REAL COMPUTED NATIVE PRODUCTS:
+grid +3.000000 (0x30000000), -5.000000 (0xB0000000),
++3.031250, -4.968750, -4.953125, +3.046875 - Q6.24 sums of the
+6-branch tank, sub-1/16 granularity (product law), stable
+across gate cycles and boots. Value-level wet math is now
+EXERCISED and OBSERVABLE in native format (grid decode, not
+f32). Format-boundary final model: ARM graph/ENV = IEEE; ENV
+hardware = the single IEEE->native conversion point; DSP
+program world = native end-to-end; dt bus = bits.
