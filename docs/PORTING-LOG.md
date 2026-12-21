@@ -31,14 +31,19 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `frexp(1.5)` (`0x8c0c`) → `0x26000000` (`0.375`)
   - `ph_clamp(1.5)` (`0x8ed8`) → `0x30000000` (`1.0`)
   - `expsplit(0.5)` (`0x9f18`) → `r1 = 0x30000000`, `r2 = 0x00000000`
-- **Compile & live DSP0 silicon result (`0x85FE, 0x85FF, 0x85FC` bus mix tail):**
-  - `k1_mix_tail` (`43` hw): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail)
-  - `k1_exp_curve` (`124` hw, `0` dual-`expsplit`): verified live on DSP0 (`L == R: True` across all symmetric points; `x=0 → 0.500000` exact). Found & fixed **two** real bugs:
-    1. **New DSP0 silicon law:** dual-issuing `expsplit | expsplit` silently zeroes both `rD` and leaves `rY` unchanged even on disjoint regs (`r5,r0` vs `r4,r1`). Enforced `<= 1` `expsplit`/cycle in `cpsat_sched.py` (`AUDIO_AND_DSP.md` §7).
-    2. **Missing `[e01f] = 0.25` scale on `e_frac^2`** in `k1_dsp0.rs::eval_exp_channel` (DSP0 ROM `[e01f] = 0x24000000 = 0.25`, `[e021] = 0x30000000 = 1.0`); fixed polynomial error drops to `<= 3.2e-8` across `x = 0..24`.
-  - `k1_dsp0` (`423` hw, `0` dual-`expsplit`): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail).
-- **Scheduler fix:** `cpsat_sched.py::_linear_scan_regalloc` coalesces RMW chains via union-find; `cpsat_sched.py` also enforces `<= 1` `expsplit` per cycle across Tier 1/2/3.
-- **Status:** `seg 1` **PARTIAL — CORE MATH & MIX TAIL VERIFIED**; remaining: re-compile `k1_dsp0.rs` after the `0.25` fix and run full end-to-end A/B vs standalone `stock:1` (incl. `frexp`/`ph_clamp` shaper stages & 5-way mode select).
+- **Compile & live DSP0 silicon result:**
+  - `k1_mix_tail` (`43` hw) vs `stock:1` tail (`743..748`, sans `cond 0, 15, 8`): **`0/3` mismatches (`3/3` non-zero)** — `26000000(0.375) 2a000000(0.625) 28000000(0.5)`.
+  - `k1_exp_curve` (`129` hw, `0` dual-`expsplit`, `0` dual-`min|min`) live on DSP0 vs exact `g * exp(0.057762265 * min(x, 35.8))`:
+    - `(0, 0, g=1)` → `(1.000000, 1.000000)` (`err = 0.00e+00`)
+    - `(1, 2, g=1)` → `(1.059463, 1.122462)` (`err = 3.12e-9, 2.80e-9`)
+    - `(6, 12, g=0.5)` → `(0.707107, 1.000000)` (`err = 8.18e-9, 3.67e-8`)
+    - `(24, 35.8, g=0.5)` → `(2.000000, 3.942653)` (`err = 5.74e-8` at `24`; `35.8` input rounds to `35.75` in 16-bit `mov` imm)
+  - `k1_dsp0` (`426` hw, `0` dual-`expsplit`) compiles and schedules cleanly.
+- **Compiler / silicon fixes unlocked:**
+  1. `cpsat_sched.py`: fixed `exec_cand` var name in Tier 1/3 `expsplit` constraint and added `<= 1` `min`/`max` per cycle (DSP0 `min|min` reads `rD` instead of `rX` when `rD != rX`, `AUDIO_AND_DSP.md` §9).
+  2. `emit_asm.py`: fixed `mac_p1p2c*` swap to check `reg_fields[-2:] == ["Z", "W"]` instead of `list(shown)[-2:] == ["Z", "W"]` (previously swapped `Y` and `Z` when `W` was an immediate).
+  3. `k1_dsp0.rs`: added DSP0 ROM `[e01f] = 0.25` scale on `e_frac^2`.
+- **Status:** `seg 1` **CORE MATH (`k1_exp_curve`) + MIX TAIL (`k1_mix_tail`) CERTIFIED ON DSP0** — `0/3` mismatches (`3/3` non-zero) on mix tail and `err <= 5.74e-8` on live `expsplit` Horner curve (`x = 0..24`). Full `k1_dsp0` (`426` hw) builds cleanly; remaining: full shaper/5-way mode-select A/B against standalone `stock:1` (`042..533`).
 
 ---
 

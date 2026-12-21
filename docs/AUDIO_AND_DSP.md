@@ -327,3 +327,13 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
   - `addxy ; st` (`Δt = 1`): observes **`0.625`**.
   - `mac_p1 ; mac_p1 | stidx` (`014–015` shape): `stidx` observes **`0.1875`**, `r3_final = -0.125`.
 - **Correction:** The earlier `M→T` extra-latency hypothesis is **retracted** — all units (`M→T`, `M→M`, `M→B`, `B→T`) have standard strict read-before-write at `Δt = 0` and full visibility at `Δt = 1`. No `sched_export.rs` / `cpsat_sched.py` change is needed.
+
+---
+
+## 9. Dual-Issue `min|min` / `max|max` & `mac_p1p2c*` Operand Order (2026-12-21, DSP0 silicon-verified)
+
+- **Dual-issue `min | min` (`0x1905`):**
+  - `min r6, r6, #35.8 | min r5, r5, #35.8` (`rD == rX`) → `(12, 24)` (works).
+  - `min r6, r7, #35.8 | min r5, r3, #35.8`, `min r2, r4, #35.8 | min r3, r5, #35.8`, `min r4, r0, #35.8 | min r5, r1, #35.8` (`rD != rX`) → `(0, 0)` (reads `rD` instead of `rX`).
+  - Sequential `min; min` and single `min` work for `rD != rX`. Enforced `<= 1` `min`/`max` per cycle across Tier 1/2/3 in `roland-plugout-reveng/sdk/bmc_edsl/sched/cpsat_sched.py`.
+- **`emit_asm.py` `mac_p1p2c*` swap fix:** Swapping the last two inputs only applies when `reg_fields[-2:] == ["Z", "W"]` (both registers), never when `W` is an immediate (which previously swapped `Y` and `Z`). Verified on live DSP0 `k1_exp_curve` (`err <= 5.74e-8` across `x = 0..24`).
