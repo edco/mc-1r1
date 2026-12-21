@@ -72,7 +72,8 @@ fn eval_exp_channel(k: &mut KernelBuilder, x_in: bmc_edsl::edsl::Sig) -> bmc_eds
     let c8 = imm16(2.0);
     let c9 = imm16(1.0);
 
-    let r2 = (e_frac * e_frac).round();
+    // `stock:1` lines 562..563 multiply `e_frac^2` by ROM `[e01f] = 0.25`.
+    let r2 = (imm16(0.25) * (e_frac * e_frac).round()).round();
     let mut acc = (c0 * e_frac + c1).round();
     acc = (acc * r2 + c2 * e_frac + c3).round();
     acc = (acc * r2 + c4 * e_frac + c5).round();

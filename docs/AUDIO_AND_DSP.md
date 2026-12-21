@@ -301,3 +301,15 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
 - **`hset` imm16 (`0x40T0`, `T = 0..3`):** `imm16 = 0x0001` → `0x00040000` (1 word slot, verified via `f5 r3, -r1`); `imm16 = 0x4000` → `0x30000000` (`1.0`). Note: `asm.py` silently assembles `hset h5, #raw.0004` to `[]` (open bug).
 - **Stock corpus usage:** `stb2_8c` (`0xf8c0`, `stb2_8c r7, 0`) appears 4× each in `stock:4, 25, 28, 42` in the trailing `.words 001f / raw 0001` block (not in the audio body). `stb2_8a` appears 4× each in `stock:24, 27, 41, 48` (`Y=0..3`) alongside `stidx` and `stb1idx_h6`. `ldb2_8a` appears in 0 stock segments.
 - **Model & bridge status:** Modeled in `roland-plugout-reveng/sdk/bmc_edsl/` via `post_inc: bool` on `Op::LoadIndexed` / `Op::StoreIndexed` (`store_indexed_post_inc` / `load_indexed_post_inc`); `ldb2_8a` (`h6`), `stb2_8a` (`h6`), and `stb2_8c` (`h4`, `post_inc = true`) are promoted to `policy = "both"` in `isa_bridge.toml` with regression test `bank2_indexed_post_inc_matches_dsp5_silicon`.
+
+---
+
+## 7. `expsplit` Silicon Laws (2026-12-21, DSP0 silicon-verified)
+
+- **Exact register writes (`expsplit r4, r0` with `r0 = 1.5`, all `r0..r7` distinct):**
+  - `r4` (`D`) ← `0x42b7e151` (`2.71828` = $e^1$); `r0` (`Y`) ← `0x28000000` (`0.5` = $\mathrm{frac}(1.5)$); `r5` (`D+1`) untouched (`6`). Matches `isa.json` (`D` + `operand_write(Y)`).
+- **Single-issue per cycle (`expsplit | expsplit` forbidden):**
+  - Dual-issuing `expsplit r5, r0 | expsplit r4, r1` (`r0 = 1.5, r1 = 2.5`) silently zeroes both `rD` (`r5 = 0, r4 = 0`) and leaves both `rY` unchanged (`1.5, 2.5`), even on disjoint registers.
+  - Sequential issue produces exact outputs (`r5 = 2.71828, r0 = 0.5, r4 = 7.38906, r1 = 0.5`).
+  - Enforced across Tier 1/2/3 in `roland-plugout-reveng/sdk/bmc_edsl/sched/cpsat_sched.py` (`n_expsplit <= 1`).
+- **`stock:1` Horner constants (DSP0 ROM):** `[e01f] = 0x24000000` (`0.25`), `[e021] = 0x30000000` (`1.0`). With `r2 = 0.25 * e_frac^2`, the Horner polynomial matches exact `exp(0.057762265 * x)` to `<= 3.2e-8`.
