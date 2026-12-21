@@ -187,3 +187,170 @@ pub fn build_k42_band_bank() -> Kernel {
         k.slot(0x212b).set(s_r);
     })
 }
+
+/// Stage 1 stereo pre-filter tail (`stock:42` `L120..L187`):
+/// Completes the opening stereo biquad cascade from `0x2149..0x2150`, `0x8272/73`
+/// using Bank-6 coeffs `0xc185..0xc19b`, writing `0x212f..0x2134`, `0x2139..0x213c`,
+/// `0x2145..0x2154`, and `0x217e..0x217f`.
+pub fn build_k42_stage1_tail() -> Kernel {
+    build_kernel("k42_stage1_tail", |k: &mut KernelBuilder| {
+        // Section A (`L129..L136`): 2149/214a + 214b/214c with c186, c187, c188
+        let a_x0_l = k.slot(0x2149).get();
+        let a_x0_r = k.slot(0x214a).get();
+        let a_x1_l = k.slot(0x214b).get();
+        let a_x1_r = k.slot(0x214c).get();
+        let c186 = k.slot(0xc186).get();
+        let c187 = k.slot(0xc187).get();
+        let c188 = k.slot(0xc188).get();
+
+        let ya_l = ((a_x0_l - a_x0_l * c186).round() + a_x1_l * c186).round();
+        let ya_r = ((a_x0_r - a_x0_r * c186).round() + a_x1_r * c186).round();
+        k.slot(0x2139).set(ya_l);
+        k.slot(0x213a).set(ya_r);
+        let s1_l = (ya_l * c187).round();
+        let s1_r = (ya_r * c187).round();
+        let s2_l = (ya_l * c188).round();
+        let s2_r = (ya_r * c188).round();
+        k.slot(0x2131).set(s1_l);
+        k.slot(0x2132).set(s1_r);
+        k.slot(0x2133).set(s2_l);
+        k.slot(0x2134).set(s2_r);
+
+        // Section B (`L137..L149`): 2x2 cross-mix on 0x8272/0x8273 -> 0x2145/0x2146
+        let b_l = k.slot(0x8272).get();
+        let b_r = k.slot(0x8273).get();
+        k.slot(0x217e).set(b_l);
+        k.slot(0x217f).set(b_r);
+        let c18c = k.slot(0xc18c).get();
+        let c18d = k.slot(0xc18d).get();
+        let c18e = k.slot(0xc18e).get();
+        let c18f = k.slot(0xc18f).get();
+        let c18b = k.slot(0xc18b).get();
+        let c189 = k.slot(0xc189).get();
+        let c18a = k.slot(0xc18a).get();
+        let m_l = (b_l * c18c + b_r * c18e).round();
+        let m_r = (b_r * c18f + b_l * c18d).round();
+        let o_l = (m_l * c18b * c189).round();
+        let o_r = (m_r * c18b * c189).round();
+        let w_l = (o_l + m_l * c18b).round();
+        let w_r = (o_r + m_r * c18b).round();
+        k.slot(0x2145).set(w_l);
+        k.slot(0x2146).set(w_r);
+        k.slot(0x214d).set((w_l * c18a).round());
+        k.slot(0x214e).set((w_r * c18a).round());
+
+        // Section C (`L157..L167`): 214d/214e + 214f/2150 with c191, c192, c193 -> 2131..2134
+        let c_x0_l = k.slot(0x214d).get();
+        let c_x0_r = k.slot(0x214e).get();
+        let c_x1_l = k.slot(0x214f).get();
+        let c_x1_r = k.slot(0x2150).get();
+        let c191 = k.slot(0xc191).get();
+        let c192 = k.slot(0xc192).get();
+        let c193 = k.slot(0xc193).get();
+        let yc_l = ((c_x0_l - c_x0_l * c191).round() + c_x1_l * c191).round();
+        let yc_r = ((c_x0_r - c_x0_r * c191).round() + c_x1_r * c191).round();
+        k.slot(0x213b).set(yc_l);
+        k.slot(0x213c).set(yc_r);
+        let acc1_l = (s1_l + yc_l * c192).round();
+        let acc1_r = (s1_r + yc_r * c192).round();
+        let acc2_l = (s2_l + yc_l * c193).round();
+        let acc2_r = (s2_r + yc_r * c193).round();
+        k.slot(0x2131).set(acc1_l);
+        k.slot(0x2132).set(acc1_r);
+        k.slot(0x2133).set(acc2_l);
+        k.slot(0x2134).set(acc2_r);
+    })
+}
+
+/// 16-channel resonator 2x2 rotation & gain matrix (`stock:42` `L1848..L1928`):
+/// For `i in 0..16`: reads `0x20b0+i` (L) and `0x20c0+i` (R), multiplies by
+/// `c017+i`/`c047+i` -> `0x2400+i`/`0x2410+i`, then applies cross-mix
+/// `c037+i`/`c027+i` and post-gain `c057+i` -> `0x23c0+i`/`0x23d0+i`.
+pub fn build_k42_resonator_gain() -> Kernel {
+    build_kernel("k42_resonator_gain", |k: &mut KernelBuilder| {
+        for i in 0..16u16 {
+            let x_l = k.slot(0x20b0 + i).get();
+            let x_r = k.slot(0x20c0 + i).get();
+            let c1 = k.slot(0xc017 + i).get();
+            let c2 = k.slot(0xc027 + i).get();
+            let c3 = k.slot(0xc037 + i).get();
+            let c4 = k.slot(0xc047 + i).get();
+            let c5 = k.slot(0xc057 + i).get();
+
+            let p_l = (x_l * c1).round();
+            let p_r = (x_r * c4).round();
+            k.slot(0x2400 + i).set(p_l);
+            k.slot(0x2410 + i).set(p_r);
+
+            let m_l = (p_l + x_r * c3).round();
+            let m_r = (p_r + x_l * c2).round();
+            k.slot(0x23c0 + i).set((m_l * c5).round());
+            k.slot(0x23d0 + i).set((m_r * c5).round());
+        }
+    })
+}
+
+/// 16-channel synthesis sum/feedback bank (`stock:42` `L2070..L2180`):
+/// Combines `0x23c0+i`/`0x23d0+i` and `0x23e0+i`/`0x23f0+i` with `c1b6..`/`c06f..`,
+/// updates state `0x2440+i..0x249f`, and accumulates into `0x2114`/`0x2115`.
+pub fn build_k42_synth_bank() -> Kernel {
+    build_kernel("k42_synth_bank", |k: &mut KernelBuilder| {
+        let mut acc_l = k.slot(0x2114).get();
+        let mut acc_r = k.slot(0x2115).get();
+        for i in 0..8u16 {
+            let a_l = k.slot(0x23c0 + i).get();
+            let a_r = k.slot(0x23d0 + i).get();
+            let b_l = k.slot(0x23e0 + i).get();
+            let b_r = k.slot(0x23f0 + i).get();
+            let cb = k.slot(0xc1b6 + i).get();
+            let cg = k.slot(0xc06f + i).get();
+            let cd = k.slot(0xc1bd + i).get();
+
+            let s_l = ((a_l * cb + b_l * cb) * cg).round();
+            let s_r = ((a_r * cb + b_r * cb) * cg).round();
+            let y0_l = k.slot(0x2400 + i).get();
+            let y0_r = k.slot(0x2410 + i).get();
+            let y1_l = k.slot(0x2420 + i).get();
+            let y1_r = k.slot(0x2430 + i).get();
+
+            k.slot(0x2480 + i).set(s_l);
+            k.slot(0x2490 + i).set(s_r);
+            k.slot(0x2440 + i).set((y0_l - y0_l * cd).round());
+            k.slot(0x2450 + i).set((y0_r - y0_r * cd).round());
+            k.slot(0x2460 + i).set((y1_l - y1_l * cd).round());
+            k.slot(0x2470 + i).set((y1_r - y1_r * cd).round());
+
+            acc_l = (acc_l + s_l).round();
+            acc_r = (acc_r + s_r).round();
+        }
+        k.slot(0x2114).set(acc_l);
+        k.slot(0x2115).set(acc_r);
+    })
+}
+
+/// 16-channel output sum/filter bank (`stock:42` `L2372..L2516`):
+/// Accumulates `0x2520+i`/`0x2530+i` weighted by `c127+i` (sum) and `c147+i` (feedback)
+/// into `0x2131`/`0x2132`/`0x2133`/`0x2134`.
+pub fn build_k42_output_sum() -> Kernel {
+    build_kernel("k42_output_sum", |k: &mut KernelBuilder| {
+        let mut s1_l = k.slot(0x2131).get();
+        let mut s1_r = k.slot(0x2132).get();
+        let mut s2_l = k.slot(0x2133).get();
+        let mut s2_r = k.slot(0x2134).get();
+        for i in 0..16u16 {
+            let x_l = k.slot(0x2520 + i).get();
+            let x_r = k.slot(0x2530 + i).get();
+            let c_a = k.slot(0xc127 + i).get();
+            let c_b = k.slot(0xc147 + i).get();
+
+            s1_l = (s1_l + x_l * c_b).round();
+            s1_r = (s1_r + x_r * c_b).round();
+            s2_l = (s2_l + x_l * c_a).round();
+            s2_r = (s2_r + x_r * c_a).round();
+        }
+        k.slot(0x2131).set(s1_l);
+        k.slot(0x2132).set(s1_r);
+        k.slot(0x2133).set(s2_l);
+        k.slot(0x2134).set(s2_r);
+    })
+}

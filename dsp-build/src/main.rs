@@ -45,6 +45,10 @@ const TARGETS: &[Target] = &[
     Target { name: "k42_mix_loop", build: k42_dsp5::build_k42_mix_loop },
     Target { name: "k42_tail", build: k42_dsp5::build_k42_tail },
     Target { name: "k42_band_bank", build: k42_dsp5::build_k42_band_bank },
+    Target { name: "k42_stage1_tail", build: k42_dsp5::build_k42_stage1_tail },
+    Target { name: "k42_resonator_gain", build: k42_dsp5::build_k42_resonator_gain },
+    Target { name: "k42_synth_bank", build: k42_dsp5::build_k42_synth_bank },
+    Target { name: "k42_output_sum", build: k42_dsp5::build_k42_output_sum },
 ];
 
 fn python_bin(edsl_root: &Path) -> PathBuf {
