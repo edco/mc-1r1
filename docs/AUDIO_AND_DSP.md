@@ -313,3 +313,13 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
   - Sequential issue produces exact outputs (`r5 = 2.71828, r0 = 0.5, r4 = 7.38906, r1 = 0.5`).
   - Enforced across Tier 1/2/3 in `roland-plugout-reveng/sdk/bmc_edsl/sched/cpsat_sched.py` (`n_expsplit <= 1`).
 - **`stock:1` Horner constants (DSP0 ROM):** `[e01f] = 0x24000000` (`0.25`), `[e021] = 0x30000000` (`1.0`). With `r2 = 0.25 * e_frac^2`, the Horner polynomial matches exact `exp(0.057762265 * x)` to `<= 3.2e-8`.
+
+---
+
+## 8. `mac_p1` → `stidx` Pipeline Latency (2026-12-21, DSP2 silicon-verified)
+
+- On DSP2 (`stock:2` lines `013..015`, `B0[4]=B0[5]=0.125`, `a68e=a6ce=0.5`):
+  - Bundle `014`: `mac_p1 r3, r2, r6, r3` computes `r3 = 0.1875`.
+  - Bundle `015`: `mac_p1 r3, r2, r7, -r3 | stidx r3, 5` — **`r3` after `015` is `-0.125` (`M`-to-`M` sees `0.1875`), but `B0[5]` receives `0.125` (pre-`014` value).**
+  - Same-bundle `mac_p1 | stidx` (`r3 = 0.1875` pre-bundle) stores `0.1875` into `B0[5]` while updating `r3` to `-0.125`.
+  - Consequence: `M`-unit `mac_p1` writes take an extra cycle to become visible to `T`-unit `stidx`/`stb1idx_h6` stores compared to `M`-to-`M` ALU consumers.

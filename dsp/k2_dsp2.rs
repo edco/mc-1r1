@@ -155,10 +155,11 @@ pub fn build_k2_voice_strip() -> Kernel {
 
         let ya0 = (a_x2 + a_x1 * c68).round();
         let yb0 = (b_x2 + b_x1 * c68).round();
+        // `stock:2` bundle 015: `stidx r3, 5 | stb1idx_h6 r5, 8` execute pre-bundle (`ya0`/`yb0`).
+        k.store_indexed(MemBank::Bank0, HReg::H6, 5, ya0);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 8, yb0);
         let ya1 = (a_x1 * c6c - ya0).round();
         let yb1 = (b_x1 * c6c - yb0).round();
-        k.store_indexed(MemBank::Bank0, HReg::H6, 5, ya1);
-        k.store_indexed(MemBank::Bank1, HReg::H6, 8, yb1);
 
         let a_s0 = k.load_indexed(MemBank::Bank0, HReg::H6, 3);
         let b_s0 = k.load_indexed(MemBank::Bank1, HReg::H6, 6);
@@ -172,16 +173,17 @@ pub fn build_k2_voice_strip() -> Kernel {
         let b6_6 = k.load_indexed(MemBank::Bank6, HReg::H7, 6);
         let c74 = k.slot(0xa74e).get();
         let c78 = k.slot(0xa78e).get();
-        k.slot(0x2303).set(a_x1);
-        k.slot(0x2304).set(b_s0);
+        k.slot(0x2303).set(b6_4);
+        k.slot(0x2304).set(b6_6);
 
-        let s2_a_pre = (s1_a * c68 + b6_4).round();
-        let s2_b_pre = (s1_b * c68 + b6_6).round();
+        let s2_a_pre = (s1_a * c68 + a_x1).round();
+        let s2_b_pre = (s1_b * c68 + b_x1).round();
+        // `stock:2` bundle 019: `stidx r2, 4 | stb1idx_h6 r4, 7` execute pre-bundle (`s2_a_pre`/`s2_b_pre`).
+        k.store_indexed(MemBank::Bank0, HReg::H6, 4, s2_a_pre);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 7, s2_b_pre);
         let s2_a = (s2_a_pre * c74 + a_s0).round();
         let s2_b = (b_s0 + s2_b_pre * c74).round();
         let h7_base = k.add_h_mod512(c78, HReg::H7);
-        k.store_indexed(MemBank::Bank0, HReg::H6, 4, s2_a_pre);
-        k.store_indexed(MemBank::Bank1, HReg::H6, 7, s2_b_pre);
         k.slot(0x0301).set(h7_base);
 
         // Stage 3 (lines 020..027): Bank-0 `[0..2]` (A), Bank-1 `[3..5]` (B).
@@ -193,12 +195,13 @@ pub fn build_k2_voice_strip() -> Kernel {
         let c60 = k.slot(0xa60e).get();
         let c48 = k.slot(0xa48e).get();
 
-        let mut x_a = (s2_a * c4c).round();
-        let mut x_b = (s2_b * c4c).round();
+        // `stock:2` bundle 020: `stidx r0, 0 | stb1idx_h6 r4, 3` execute pre-bundle (`s2_a`/`s2_b`).
         let z0_a = k.load_indexed(MemBank::Bank0, HReg::H6, 0);
         let z0_b = k.load_indexed(MemBank::Bank1, HReg::H6, 3);
-        k.store_indexed(MemBank::Bank0, HReg::H6, 0, x_a);
-        k.store_indexed(MemBank::Bank1, HReg::H6, 3, x_b);
+        k.store_indexed(MemBank::Bank0, HReg::H6, 0, s2_a);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 3, s2_b);
+        let mut x_a = (s2_a * c4c).round();
+        let mut x_b = (s2_b * c4c).round();
 
         x_a = (z0_a * c50 + x_a).round();
         x_b = (z0_b * c50 + x_b).round();
