@@ -37,7 +37,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **ALL 14 MODULAR SECTIONS LIVE-VERIFIED** — 14 loop-based semantic sections (`5,446` total emitted hw) built cleanly and verified non-zero on live DSP5 silicon. Ready for multi-entry packing (`pack_dsp_system.py --dispatch-header`) and full bit-exact A/B `compare` against the complete `15,683`-hw `stock:42` image.
+- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; `k42_resonator_gain` BIT-EXACT A/B** — 14 loop-based semantic sections (`5,446` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`). A/B `compare` on `k42_resonator_gain` (`L1848..L1853`) is **`BIT-EXACT` (`0/4` mismatches, `4/4` non-zero)**. Open follow-up: confirm exact `mac_p1w2` operand semantics in `k42_stage1` (`L101`) and run A/B compares on remaining slices.
 - **Native core:** DSP5 (`adrs=0x0020`, `15,683` hw / `1,608` bundles / `8,003` ops)
 - **Built & live-verified DSP5 sections (`14` sections, `5,446` hw):**
   - `k42_param_stage` (`L12..L84`, `296` hw): `B5` `0xac10..0xac61` → `DT1` parameter staging (`5/6` non-zero).
