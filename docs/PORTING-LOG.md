@@ -58,8 +58,10 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `stock:2` tail (`180..187`, raw with `cond 0, 15, 8` in bundle 186): `REPRODUCIBLE` (`0/0` — suppressed/gated by `cond 0, 15, 8`, same class as `stock:1458` Law 8).
   - `stock:2` tail (`180..187`, without `cond 0, 15, 8`): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)`
   - `k2_dsp2` (`314` hw): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)` (**`0/4` mismatches, `4/4` non-zero**)
-- **Disassembly diff (voice strip `005..039`):** `stock:2` lines `013..039` also include `a74e`/`a78e` coeff stages, `0x2303`/`0x2304` feedback, `0x8480..0x8483` send matrix, `shr1`, `mac_p1p2wc1`, and `cond`-gated fade blocks (`041..056`, `086..108`, `127..149`) not yet mirrored 1:1 in `k2_dsp2.rs`.
-- **Status:** `seg 2` **TAIL BIT-EXACT / VOICE STRIP PARTIAL** — stereo bus mix tail verified bit-exact (`0/4`, `4/4` non-zero) on DSP2 against `stock:2` (sans `cond 0, 15, 8`); full 1:1 voice-strip port + A/B remains open.
+- **1:1 voice strip 0 port (`k2_voice_strip`, `217` hw, `stock:2` lines `013..039`):**
+  - Ported in `mc-1r1/dsp/k2_dsp2.rs::build_k2_voice_strip`: 3-stage cascaded stereo biquad (`Bank-0[0..5]`, `Bank-1[3..8]`), `a44e..a78e` coeff stages, `0x2303`/`0x2304` feedback, `0x0301` indirect base (`f6` + `0.00055`), `shr1` mono sum, `0x8480..0x8483` 2×2 stereo send matrix, and `cmp`/`setflags` mute gate.
+  - Compiles & schedules cleanly (`217` hw) and executes live on DSP2 (`8/9` non-zero observables: `0x2303=0.125`, `0x2304=0.125`, `0x0301=0.5`, `0x8001=0.5`, `0x8480..0x8483=0.0625`).
+- **Status:** `seg 2` **TAIL BIT-EXACT + 1:1 VOICE STRIP PORTED** — stereo bus mix tail verified bit-exact (`0/4`, `4/4` non-zero) on DSP2 against `stock:2` (sans `cond 0, 15, 8`), and 1:1 `k2_voice_strip` (`217` hw) runs live on DSP2; remaining: neutralized `stock:2` `013..039` vs `k2_voice_strip` bit-exact A/B + `cond`-gated fade blocks (`041..056`, `086..108`, `127..149`).
 
 ---
 

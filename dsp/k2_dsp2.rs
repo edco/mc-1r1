@@ -133,6 +133,144 @@ fn run_biquad_strip(k: &mut KernelBuilder, with_post_gain: bool) {
     k.store_indexed_if(zero_cond, MemBank::Bank1, HReg::H6, 0, z);
 }
 
+/// Faithful 1:1 port of `stock:2` voice strip 0 (lines `013..039`):
+/// - 3-stage cascaded stereo biquad (`Bank-0[0..5]`, `Bank-1[3..8]`)
+/// - `a64e`/`a68e`/`a6ce`/`a74e`/`a78e`/`a4ce`/`a50e`/`a54e`/`a58e`/`a5ce`/`a60e`/`a48e`/`a44e`
+/// - `0x2303`/`0x2304` feedback state & `0x0301` indirect base (`f6` + `bic #0.00055`)
+/// - `shr1` mono sum + `Bank-4[0x8480..0x8483]` 2×2 stereo send matrix
+/// - `cmp`/`setflags` mute gate clearing `Bank-1[h6 + 0]`
+pub fn build_k2_voice_strip() -> Kernel {
+    build_kernel("k2_voice_strip", |k: &mut KernelBuilder| {
+        let in_a = k.slot(0x2030).get();
+        let in_b = k.slot(0x2031).get();
+
+        // Stage 1 (lines 013..016): Bank-0 `[3..5]` (A), Bank-1 `[6..8]` (B).
+        let a_x1 = k.load_indexed(MemBank::Bank0, HReg::H6, 4);
+        let a_x2 = k.load_indexed(MemBank::Bank0, HReg::H6, 5);
+        let b_x1 = k.load_indexed(MemBank::Bank1, HReg::H6, 7);
+        let b_x2 = k.load_indexed(MemBank::Bank1, HReg::H6, 8);
+        let c68 = k.slot(0xa68e).get();
+        let c6c = k.slot(0xa6ce).get();
+        let c64 = k.slot(0xa64e).get();
+
+        let ya0 = (a_x2 + a_x1 * c68).round();
+        let yb0 = (b_x2 + b_x1 * c68).round();
+        let ya1 = (a_x1 * c6c - ya0).round();
+        let yb1 = (b_x1 * c6c - yb0).round();
+        k.store_indexed(MemBank::Bank0, HReg::H6, 5, ya1);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 8, yb1);
+
+        let a_s0 = k.load_indexed(MemBank::Bank0, HReg::H6, 3);
+        let b_s0 = k.load_indexed(MemBank::Bank1, HReg::H6, 6);
+        let s1_a = (in_a * c64 + a_s0 * c64 + ya1).round();
+        let s1_b = (in_b * c64 + b_s0 * c64 + yb1).round();
+        k.store_indexed(MemBank::Bank0, HReg::H6, 3, in_a);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 6, in_b);
+
+        // Stage 2 (lines 016..019): `a68e`/`a74e`/`a78e` + `0x2303`/`0x2304` feedback + `0x0301`.
+        let b6_4 = k.load_indexed(MemBank::Bank6, HReg::H7, 4);
+        let b6_6 = k.load_indexed(MemBank::Bank6, HReg::H7, 6);
+        let c74 = k.slot(0xa74e).get();
+        let c78 = k.slot(0xa78e).get();
+        k.slot(0x2303).set(a_x1);
+        k.slot(0x2304).set(b_s0);
+
+        let s2_a_pre = (s1_a * c68 + b6_4).round();
+        let s2_b_pre = (s1_b * c68 + b6_6).round();
+        let s2_a = (s2_a_pre * c74 + a_s0).round();
+        let s2_b = (b_s0 + s2_b_pre * c74).round();
+        let h7_base = k.add_h_mod512(c78, HReg::H7);
+        k.store_indexed(MemBank::Bank0, HReg::H6, 4, s2_a_pre);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 7, s2_b_pre);
+        k.slot(0x0301).set(h7_base);
+
+        // Stage 3 (lines 020..027): Bank-0 `[0..2]` (A), Bank-1 `[3..5]` (B).
+        let c4c = k.slot(0xa4ce).get();
+        let c50 = k.slot(0xa50e).get();
+        let c54 = k.slot(0xa54e).get();
+        let c5c = k.slot(0xa5ce).get();
+        let c58 = k.slot(0xa58e).get();
+        let c60 = k.slot(0xa60e).get();
+        let c48 = k.slot(0xa48e).get();
+
+        let mut x_a = (s2_a * c4c).round();
+        let mut x_b = (s2_b * c4c).round();
+        let z0_a = k.load_indexed(MemBank::Bank0, HReg::H6, 0);
+        let z0_b = k.load_indexed(MemBank::Bank1, HReg::H6, 3);
+        k.store_indexed(MemBank::Bank0, HReg::H6, 0, x_a);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 3, x_b);
+
+        x_a = (z0_a * c50 + x_a).round();
+        x_b = (z0_b * c50 + x_b).round();
+        let z1_a = k.load_indexed(MemBank::Bank0, HReg::H6, 1);
+        let z1_b = k.load_indexed(MemBank::Bank1, HReg::H6, 4);
+        x_a = (z1_a * c54 + x_a).round();
+        x_b = (z1_b * c54 + x_b).round();
+
+        let t_a = (z1_a * c5c).round();
+        let t_b = (z1_b * c5c).round();
+        k.store_indexed(MemBank::Bank0, HReg::H6, 1, x_a);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 4, x_b);
+
+        x_a = (t_a + x_a * c58).round();
+        x_b = (t_b + x_b * c58).round();
+        let z2_a = k.load_indexed(MemBank::Bank0, HReg::H6, 2);
+        let z2_b = k.load_indexed(MemBank::Bank1, HReg::H6, 5);
+        x_a = (z2_a * c60 + x_a).round();
+        x_b = (z2_b * c60 + x_b).round();
+        k.store_indexed(MemBank::Bank0, HReg::H6, 2, x_a);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 5, x_b);
+
+        // Gain smoother (lines 025..028): `Bank-1[h6+2] += (B6[h7+8] - Bank-1[h6+2]) * a48e`.
+        let g_prev = k.load_indexed(MemBank::Bank1, HReg::H6, 2);
+        let g_tgt = k.load_indexed(MemBank::Bank6, HReg::H7, 8);
+        let g_cur = (g_tgt * c48 - g_prev * c48 + g_prev).round();
+        k.store_indexed(MemBank::Bank1, HReg::H6, 2, g_cur);
+
+        let pan_idx = (h7_base + imm16(0.00055)).round();
+        let g_pan = k.load_reg_indirect(MemBank::Bank6, pan_idx);
+        let oa = ((x_a * g_cur).round() * g_pan).round();
+        let ob = ((x_b * g_cur).round() * g_pan).round();
+
+        // Output Bank-4 writeback (`a44e`), mono sum (`shr1` -> `0.5 * (oa + ob)`).
+        let fb_ptr = k.slot(0xa44e).get();
+        k.set_hreg(HReg::H4, fb_ptr);
+        let dst_l = k.load_indexed(MemBank::Bank4, HReg::H4, 0);
+        let dst_r = k.load_indexed(MemBank::Bank4, HReg::H4, 1);
+        k.store_indexed(MemBank::Bank4, HReg::H4, 0, (dst_l + oa).round());
+        k.store_indexed(MemBank::Bank4, HReg::H4, 1, (dst_r + ob).round());
+
+        // Cross-feed + `0x8480..0x8483` 2×2 stereo send matrix (lines 031..038).
+        let mono_ptr = k.add_h_mod512(imm16(0.08777), HReg::H7);
+        let mono = ((oa + ob).round() * imm16(0.5)).round();
+        k.store_reg_indirect(MemBank::Bank4, mono_ptr, mono);
+
+        let fb_l = k.slot(0x2303).get();
+        let fb_r = k.slot(0x2304).get();
+        let s_l = k.load_indexed(MemBank::Bank6, HReg::H7, 5);
+        let s_r = k.load_indexed(MemBank::Bank6, HReg::H7, 7);
+        let mx_l = (oa * s_l + ob * fb_r).round();
+        let mx_r = (ob * fb_l + oa * s_r).round();
+
+        let send_a = k.load_indexed(MemBank::Bank6, HReg::H7, 2);
+        let send_b = k.load_indexed(MemBank::Bank6, HReg::H7, 3);
+        let a0 = k.slot(0x8480).get();
+        let a1 = k.slot(0x8481).get();
+        let a2 = k.slot(0x8482).get();
+        let a3 = k.slot(0x8483).get();
+        k.slot(0x8480).set((a0 + mx_l * send_a).round());
+        k.slot(0x8481).set((a1 + mx_r * send_a).round());
+        k.slot(0x8482).set((a2 + mx_l * send_b).round());
+        k.slot(0x8483).set((a3 + mx_r * send_b).round());
+
+        // Mute gate (lines 037..039): clear `Bank-1[h6 + 0]` when `B6[h7 + 0] == 0`.
+        let active = k.load_indexed(MemBank::Bank6, HReg::H7, 0);
+        let zero_cond = active.eq(imm16(0.0));
+        let z = imm16(0.0).round();
+        k.store_indexed_if(zero_cond, MemBank::Bank1, HReg::H6, 0, z);
+    })
+}
+
 /// Full semantic port of `stock:2` (DSP2 BASE voice strip + state zero + stereo mix tail).
 pub fn build_k2_dsp2() -> Kernel {
     build_kernel("k2_dsp2", |k: &mut KernelBuilder| {
