@@ -622,6 +622,26 @@ def neutralize_cond_gates(words: list[int]) -> tuple[list[int], list[str]]:
                 out += stores
                 i += n
                 continue
+        # `cond 0,10,0 | cond 0,10,2 | cond 4,1,2` (`00a0 00a2 0812`) wrapping
+        # `.slot @0 3d33` delay-ring descriptor requests (e.g. `stock:42` b1404/1418/1468/1477):
+        # stalls the standalone core just like `cond 0,15,8`. Neutralizing `00a0` & `0812`
+        # to always-pass `00e8` in place preserves bundle length and executes the stores.
+        if (
+            n in (6, 8, 10)
+            and words[i] in (0x3B06, 0x7508, 0xE10A)
+            and i + n <= len(words)
+            and words[i + 1] == 0x00A0
+            and words[i + 2] == 0x00A2
+            and words[i + 3] == 0x0812
+        ):
+            notes.append(
+                f"hw 0x{i:04X}: `cond 0,10,0 | 0,10,2 | 4,1,2` bundle ({n} hw) -> always-pass `00e8`"
+            )
+            out.append(words[i])
+            out.extend([0x00E8, 0x00E8, 0x00E8])
+            out.extend(words[i + 4 : i + n])
+            i += n
+            continue
         out.append(words[i])
         i += 1
     return out, notes
