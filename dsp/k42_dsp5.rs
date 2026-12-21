@@ -65,3 +65,39 @@ pub fn build_k42_stage1() -> Kernel {
         k.slot(0x2138).set((out_b1_r * c17c).round());
     })
 }
+
+/// Bank-5 peak-meter bank (`stock:42` `L2809..L2830`):
+/// Tracks peak amplitude `max(|sample|, prev)` across `0x2169`, `0x216b`,
+/// `0x215d`, `0x215e`, and the 16-channel bus `0x2584..0x2593`, storing into
+/// `0xa006..0xa019`.
+pub fn build_k42_meters() -> Kernel {
+    build_kernel("k42_meters", |k: &mut KernelBuilder| {
+        let pairs: &[(u16, u16)] = &[
+            (0x2169, 0xa006),
+            (0x216b, 0xa007),
+            (0x215d, 0xa008),
+            (0x215e, 0xa009),
+            (0x2584, 0xa00a),
+            (0x2585, 0xa00b),
+            (0x2586, 0xa00c),
+            (0x2587, 0xa00d),
+            (0x2588, 0xa00e),
+            (0x2589, 0xa00f),
+            (0x258a, 0xa010),
+            (0x258b, 0xa011),
+            (0x258c, 0xa012),
+            (0x258d, 0xa013),
+            (0x258e, 0xa014),
+            (0x258f, 0xa015),
+            (0x2590, 0xa016),
+            (0x2591, 0xa017),
+            (0x2592, 0xa018),
+            (0x2593, 0xa019),
+        ];
+        for &(src, dst) in pairs {
+            let x = k.slot(src).get();
+            let prev = k.slot(dst).get();
+            k.slot(dst).set(x.abs().max(prev));
+        }
+    })
+}
