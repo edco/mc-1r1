@@ -37,7 +37,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **15 SEMANTIC SECTIONS (`13,670` hw vs `15,683` hw stock); ALL PORTED SECTIONS BIT-EXACT ON LIVE DSP5 (`--post-halt`)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`), with zero mechanical lifting.
+- **Status:** **17 `sec0` SEMANTIC SECTIONS (`14,515` hw) + `k42_tail` (`sec1`, `15` hw) = `14,530` hw vs `15,683` hw stock; ALL 17 `sec0` SECTIONS BIT-EXACT ON LIVE DSP5 (`--post-halt`)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`), with zero mechanical lifting.
 - **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
   - `k42_param_stage` (`L14..L86`, `296` hw): **`BIT-EXACT` (`0/8`, `8/8` nz)**
   - `k42_stage1` (`b85..b106`, `77` hw): **`BIT-EXACT` (`0/6`, `0x2178/2179, 0x213f/2140, 0x2135/2136`)**
@@ -52,8 +52,12 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
   - `k42_synth_bank_ext` (`b1123..b1254`, `1,595` hw): **`BIT-EXACT` (`0/8` at `s=4` with `b1123` stray `st r1, [0x246f]` boundary store neutralized)**
   - `k42_output_sum` (`b1253..b1351`, `435` hw): **`BIT-EXACT` (`0/4` at `s=1`: `0x2131..0x2134`)**
   - `k42_mix_loop` (`b1349..b1399`, `491` hw): **`BIT-EXACT` (`0/6` at `s=1, 4`: `0x20f0/2100, 0x20f1/2101, 0x2110/2111`)**
+  - `k42_final_mix` (`b1425..b1464`, `282` hw): **`BIT-EXACT` (`0/16` at `s=1`: `0x215b..0x2162, 0x2580..0x2583, 0x212d..0x2130`)**
+  - `k42_wet_dry_mix` (`b1483..b1507`, `196` hw): **`BIT-EXACT` (`0/10` at `s=1`, `c00c=0`: `0x2163..0x216e, 0x2172/2174`; captured `b1493` `cond !4` skipping `ld r3, [c1f0]`)**
   - `k42_meters` (`b1554..b1575`, `122` hw): **`BIT-EXACT` (`0/7` at `s=1`: `0xa006..0xa00b, 0xa019`)**
+  - `k42_output_tail` (`b1508..b1553 + b1576..b1597`, `382` hw): **`BIT-EXACT` (`0/4` at `s=1`: `0x2584/2585` nz, `0x6020/6021`)**
   - `k42_tail` (`sec1`, post-`0x001F` barrier, `15` hw): verified clean (4 frames, 4× `stb2_8c` post-inc).
+  - **Only unported `stock:42` `sec0` blocks:** `b1400..b1425` and `b1465..b1481` (`43` bundles: 4× conditional delay-ring taps `0x2002..0x201d`, containing the `b1404` standalone cliff).
   - **Known `stock:42` `sec0` standalone cliff:** bundle `b1404` (`wo=14223`, `cls=0x3a8`: `cond 0,10,0 | cond 0,10,2 | cond 4,1,2 | st r1, [2002]`) causes full `15,649`-hw `sec0` to return all zeros standalone; removing `b1404` (`15,641` hw) restores normal execution.
   - **Compiler/toolchain fixes landed during `k42`:** `cpsat_sched.py` (`<= 1` `hset`/cycle `dec4533`, prefix-only class caps `dd39988`, `rmw_pairs`/`fixed_regs` enforcement in `_apply_boundary_renames` `e6ed55c`), `sched_export.rs` (MAC legalization + strict opt-out `42a7f2d`), `emit_asm.py` (`ymsubd` `edb49c1`, `pow2`/`pow2_lo` + `hset` 16→24-bit bump `dd39988`), `lift.rs` (`f6` shadow-reg law `dd39988`), and `dsp_silicon_harness.py` (`--post-halt` capture `c80df10`).
 - **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stidx_h7`), `f6` `Y=0..7` per-register shadow bank, `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`/`mac_p1p2wp2c0`, Bank-0/1/3(`IOMD0`)/4(`MXM`)/5/6/7, `1` `0x001F` barrier.

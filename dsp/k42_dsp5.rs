@@ -913,3 +913,85 @@ pub fn build_k42_final_mix() -> Kernel {
         k.slot(0x2130).set(o3_r);
     })
 }
+
+/// Wet/dry mix and output scaling (`stock:42` `b1482..b1507`):
+/// Combines `0x2126/2128`, `0x20a8/20a9`, `0x0001/0002`, `0x2135..0x2138`,
+/// and `0x215d..0x2162` into `0x2163..0x2174`.
+pub fn build_k42_wet_dry_mix() -> Kernel {
+    build_kernel("k42_wet_dry_mix", |k: &mut KernelBuilder| {
+        let scale = imm24(0.0625); // `0x10000000`
+        let qtr = imm24(0.25); // `0x24000000`
+        let c00b = k.slot(0xc00b).get();
+        let c00c = k.slot(0xc00c).get();
+        let c00d = k.slot(0xc00d).get();
+        let c00e = k.slot(0xc00e).get();
+        let c00f = k.slot(0xc00f).get();
+        let c010 = k.slot(0xc010).get();
+        let c011 = k.slot(0xc011).get();
+        let c177 = k.slot(0xc177).get();
+        let c1eb = k.slot(0xc1eb).get();
+        let c1ec = k.slot(0xc1ec).get();
+        let c1ee = k.slot(0xc1ee).get();
+        let c1ef = k.slot(0xc1ef).get();
+        let c1f0 = k.slot(0xc1f0).get();
+        let c1f1 = k.slot(0xc1f1).get();
+
+        let v24_l = k.slot(0x2124).get();
+        let v24_r = k.slot(0x2125).get();
+        let v26_l = (v24_l * c00b).round();
+        let v26_r = (v24_r * c00b).round();
+        k.slot(0x2126).set(v26_l);
+        k.slot(0x2128).set(v26_r);
+
+        let a8_l = k.slot(0x20a8).get();
+        let a8_r = k.slot(0x20a9).get();
+        let a_l = ((v26_l * c00c).round() + a8_l * c1eb).round();
+        let a_r = ((v26_r * c00c).round() + a8_r * c1eb).round();
+        let d0_l = k.slot(0x0001).get();
+        let d0_r = k.slot(0x0002).get();
+        let b_l = ((a_l + d0_l * c177).round() + a8_l * c1ec).round();
+        let b_r = ((a_r + d0_r * c177).round() + a8_r * c1ec).round();
+        let c_l = ((k.slot(0x2135).get() + (b_l * c1ee).round()).round()
+            + k.slot(0x2137).get() * c1ef)
+        .round();
+        let c_r = ((k.slot(0x2136).get() + (b_r * c1ee).round()).round()
+            + k.slot(0x2138).get() * c1ef)
+        .round();
+
+        let p63_l = (c_l * scale).round();
+        let p63_r = (c_r * scale).round();
+        k.slot(0x2163).set(p63_l);
+        k.slot(0x2164).set(p63_r);
+        k.slot(0x2169).set((p63_l * c00d).round());
+        k.slot(0x216b).set((p63_r * c00d).round());
+
+        // `b1493`: `cond !4, 5, 0` skips `ld r3, [c1f0]` when `c_l >= 0`, reusing `c00d`.
+        let _ = c1f0;
+        let p65_l = ((a_l * scale).round() * c00d).round();
+        let p65_r = ((a_r * scale).round() * c00d).round();
+        k.slot(0x2165).set(p65_l);
+        k.slot(0x2167).set(p65_r);
+
+        let d_l = ((k.slot(0x215d).get() * c00b).round() * scale).round();
+        let d_r = ((k.slot(0x215e).get() * c00b).round() * scale).round();
+        let y_l = (p63_l + d_l * c00f).round();
+        let y_r = (p63_r + d_r * c00f).round();
+        let w_l = (y_l - p63_l * c00f).round();
+        let w_r = (y_r - p63_r * c00f).round();
+        let e_l = (w_l + (a8_l * scale).round() * c1f1).round();
+        let e_r = (w_r + (a8_r * scale).round() * c1f1).round();
+        k.slot(0x216d).set((e_l * c00e).round());
+        k.slot(0x216e).set((e_r * c00e).round());
+
+        k.slot(0x216f)
+            .set(((k.slot(0x215f).get() * scale).round() * c010).round());
+        k.slot(0x2170)
+            .set(((k.slot(0x2160).get() * scale).round() * c010).round());
+
+        let o71_l = ((k.slot(0x2161).get() * qtr).round() * c011).round();
+        let o71_r = ((k.slot(0x2162).get() * qtr).round() * c011).round();
+        k.slot(0x2172).set(o71_l);
+        k.slot(0x2174).set(o71_r);
+        k.slot(0x2171).set(o71_l);
+    })
+}
