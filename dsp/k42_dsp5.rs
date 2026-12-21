@@ -1056,3 +1056,74 @@ pub fn build_k42_tap_filters() -> Kernel {
         emit_tap_sum(k, (0x201c, 0x201d), (0x2122, 0x2123), 0xc005, (0x2124, 0x2125));
     })
 }
+
+/// Shared delay-ring tap descriptor & feedback envelope (`stock:42` `b1400..1405`,
+/// `b1414..1419`). Updates `0x212a`/`0x212b`, writes tap inputs `out_pair` and
+/// mono sum `0.5 * (l + r)` to `out_mono`, and sets `h7..h4` to the descriptor words.
+fn emit_tap_envelope(
+    k: &mut KernelBuilder,
+    in_lr: (u16, u16),
+    c_in: u16,
+    c_lp: u16,
+    out_pair: (u16, u16),
+    out_mono: u16,
+    h_desc: (f64, f64, f64, f64),
+) {
+    let half = imm24(0.5);
+    let c0 = k.slot(c_in).get();
+    let clp = k.slot(c_lp).get();
+    let x_l = (k.slot(in_lr.0).get() * c0).round();
+    let x_r = (k.slot(in_lr.1).get() * c0).round();
+    k.slot(out_pair.0).set(x_l);
+    k.slot(out_pair.1).set(x_r);
+
+    let s_l = k.slot(0x212a).get();
+    let s_r = k.slot(0x212b).get();
+    let n_l = (s_l + x_l * clp).round();
+    let n_r = (s_r + x_r * clp).round();
+    k.slot(0x212a).set(n_l);
+    k.slot(0x212b).set(n_r);
+    k.slot(out_mono).set(((x_l + x_r).round() * half).round());
+
+    k.set_hreg(HReg::H7, imm24(h_desc.0));
+    k.set_hreg(HReg::H6, imm24(h_desc.1));
+    k.set_hreg(HReg::H5, imm24(h_desc.2));
+    k.set_hreg(HReg::H4, imm24(h_desc.3));
+}
+
+/// All 4 delay-ring control envelopes (`stock:42` `b1400..1405`, `b1414..1419`,
+/// `b1465..1469`, `b1474..1478`). The undecoded `.slot @0 0x3d33` pair was
+/// micro-probed on live DSP5 as a standalone no-op on `DT1` once `0x00A0/00A2/0812`
+/// are neutralized.
+pub fn build_k42_tap_envelopes() -> Kernel {
+    build_kernel("k42_tap_envelopes", |k: &mut KernelBuilder| {
+        // `b1400..1405`: feeds `0x2003/2004`, mono `0x2002` (from `0x211e/211f` placeholder via `0x2005/2006`)
+        emit_tap_envelope(
+            k,
+            (0x2005, 0x2006),
+            0xc000,
+            0xc1e5,
+            (0x2003, 0x2004),
+            0x2002,
+            (0.0, 0.0, 0.0, 0.0),
+        );
+        // `b1414..1419`: feeds `0x2008/2009`, mono `0x2007`
+        emit_tap_envelope(
+            k,
+            (0x200a, 0x200b),
+            0xc001,
+            0xc1e6,
+            (0x2008, 0x2009),
+            0x2007,
+            (0.0, 0.0, 0.0, 0.0),
+        );
+        // `b1465..1469`: `0x2582/2583 * c002 -> 0x200c/200d`
+        let c002 = k.slot(0xc002).get();
+        k.slot(0x200c).set((k.slot(0x2582).get() * c002).round());
+        k.slot(0x200d).set((k.slot(0x2583).get() * c002).round());
+        // `b1474..1478`: `0x2122/2123 * c003 -> 0x201a/201b`
+        let c003 = k.slot(0xc003).get();
+        k.slot(0x201a).set((k.slot(0x2122).get() * c003).round());
+        k.slot(0x201b).set((k.slot(0x2123).get() * c003).round());
+    })
+}
