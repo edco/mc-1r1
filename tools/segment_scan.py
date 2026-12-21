@@ -48,6 +48,7 @@ BANK_NAMES = {
 }
 
 MEM_ADDR_RE = re.compile(r"\[([0-9a-fA-F]{4})\](?:@\d+)?")
+CALL_TARGET_RE = re.compile(r"\bcall\s+0x([0-9a-fA-F]{1,4})(?:@\d+)?")
 JMP_ABS_RE = re.compile(r"\bjmp_abs\s+0x([0-9a-fA-F]{1,4})(?:@\d+)?")
 HREG_RE = re.compile(r"\b(h[4-7])\b")
 STATUS_COMMENT_RE = re.compile(r";\s*\((exact|measured|inferred|raw)\)\s*(.*)$")
@@ -131,6 +132,7 @@ def scan_segment(seg_id: int) -> str:
     inferred_class_hits: list[tuple[int, str]] = []
     indexed_mnems = Counter()
     ctrl_mnems = Counter()
+    call_targets: list[tuple[int, int]] = []
     jmp_abs_targets: list[tuple[int, int]] = []
     hw_cursor = 0
     first_barrier_hw: int | None = None
@@ -170,8 +172,11 @@ def scan_segment(seg_id: int) -> str:
 
             if mnem == "raw":
                 raw_hits.append((bundles - 1, line_no, hex_tail))
-            if mnem in ("cond", "jmp", "jmp_abs", "setflags", "cmp"):
+            if mnem in ("cond", "jmp", "jmp_abs", "call", "ret", "setflags", "cmp"):
                 ctrl_mnems[mnem] += 1
+            if mnem == "call":
+                for cm in CALL_TARGET_RE.findall(slot):
+                    call_targets.append((bundles - 1, int(cm, 16)))
             if mnem == "jmp_abs":
                 for jm in JMP_ABS_RE.findall(slot):
                     jmp_abs_targets.append((bundles - 1, int(jm, 16)))
@@ -251,6 +256,14 @@ def scan_segment(seg_id: int) -> str:
         lines.append("- **Indexed/indirect ops:** " + ", ".join(f"`{k}` ({v}x)" for k, v in indexed_mnems.most_common()))
     if ctrl_mnems:
         lines.append("- **Control ops:** " + ", ".join(f"`{k}` ({v}x)" for k, v in ctrl_mnems.most_common()))
+    if call_targets:
+        cross = [
+            (b, t) for b, t in call_targets
+            if first_barrier_hw is not None and t >= first_barrier_hw
+        ]
+        uniq = ", ".join(f"0x{t:04x}" for t in sorted({t for _, t in call_targets}))
+        tag = f" ({len(cross)} cross-`0x001F` barrier)" if cross else ""
+        lines.append(f"- **`call` targets ({len(call_targets)} call(s){tag}):** {uniq}")
     if jmp_abs_targets:
         cross = [
             (b, t) for b, t in jmp_abs_targets
@@ -258,7 +271,7 @@ def scan_segment(seg_id: int) -> str:
         ]
         uniq = ", ".join(f"0x{t:04x}" for t in sorted({t for _, t in jmp_abs_targets}))
         tag = f" ({len(cross)} cross-`0x001F` barrier)" if cross else ""
-        lines.append(f"- **`jmp_abs` targets ({len(jmp_abs_targets)} call(s){tag}):** {uniq}")
+        lines.append(f"- **`jmp_abs` targets ({len(jmp_abs_targets)} jump(s){tag}):** {uniq}")
     if bank3_addrs or bank4_addrs or hregs or indexed_mnems or ctrl_mnems:
         lines.append("")
 
