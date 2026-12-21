@@ -37,31 +37,26 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **IN PROGRESS (18 `sec0` math sections + `DT1` arithmetic of `k42_tap_envelopes` verified bit-exact standalone on live DSP5 via `--post-halt`; `0x3d33` undecoded, full single-image A/B and `sec1` A/B still open)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (`14,911` hw `sec0` + `15` hw `sec1` = `14,926` hw vs `15,683` hw stock; shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`, `emit_tap_blend`, `emit_tap_sum`, `emit_tap_envelope`), with zero mechanical lifting.
-- **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
-  - `k42_param_stage` (`L14..L86`, `296` hw): **`BIT-EXACT` (`0/8`, `8/8` nz)**
-  - `k42_stage1` (`b85..b106`, `77` hw): **`BIT-EXACT` (`0/6`, `0x2178/2179, 0x213f/2140, 0x2135/2136`)**
-  - `k42_stage1_tail` (`b107..b150`, `278` hw): **`BIT-EXACT` (`0/16` chained with `k42_stage1` vs `b0..b150`: `0x2143..0x214e, 0x2139..0x213c, 0x2131..0x2134`)**
-  - `k42_band_bank` (`b151..b301`, `1,666` hw): **`BIT-EXACT` (`0/8`: `0x21c0/21d0, 0x21e0/21f0, 0x21c1/21d1, 0x212a/212b`)**
-  - `k42_band_bank2` (`b302..b452`, `1,682` hw): **`BIT-EXACT` (`0/8`: `0x2200/2210, 0x2220/2230, 0x2201/2211, 0x212d/212e`)**
-  - `k42_resonator_bank` (`b451..b693`, `2,491` hw): **`BIT-EXACT` (`0/10` ch0 `s=1`, `0/6` ch15)**
-  - `k42_resonator_bank_ext` (`b693..b933`, `2,490` hw): **`BIT-EXACT` (`0/6` ch0 vs `b691..b708`)**
-  - `k42_resonator_gain` (`b931..b980`, `499` hw): **`BIT-EXACT` (`0/6`)**
-  - `k42_resonator_gain_ext` (`b979..b1028`, `499` hw): **`BIT-EXACT` (`0/6`)**
-  - `k42_synth_bank` (`b1027..b1125`, `1,034` hw): **`BIT-EXACT` (`0/8` at `s=1, 4` with `b1027/b1028` stray ch15 boundary stores neutralized)**
-  - `k42_synth_bank_ext` (`b1123..b1254`, `1,595` hw): **`BIT-EXACT` (`0/8` at `s=4` with `b1123` stray `st r1, [0x246f]` boundary store neutralized)**
-  - `k42_output_sum` (`b1253..b1351`, `610` hw): **`BIT-EXACT` (`0/8` chained with `k42_mix_loop` vs `b1253..b1399`: `0x2131..0x2134, 0x20f0/2100, 0x2110/2111`; fixed missing `0x2540+i`/`0x2550+i` terms)**
-  - `k42_mix_loop` (`b1349..b1399`, `491` hw): **`BIT-EXACT` (`0/6` at `s=1, 4`: `0x20f0/2100, 0x20f1/2101, 0x2110/2111`)**
-  - `k42_tap_filters` (`b1406..1412 + b1420..1426 + b1470..1473 + b1479..1482`, `114` hw): **`BIT-EXACT` (`0/8` at `s=1`: `0x211e..0x2125`)**
-  - `k42_final_mix` (`b1425..b1464`, `282` hw): **`BIT-EXACT` (`0/16` at `s=1`: `0x215b..0x2162, 0x2580..0x2583, 0x212d..0x2130`)**
-  - `k42_wet_dry_mix` (`b1483..b1507`, `196` hw): **`BIT-EXACT` (`0/10` at `s=1`, `c00c=0`: `0x2163..0x216e, 0x2172/2174`; captured `b1493` `cond !4` skipping `ld r3, [c1f0]`)**
-  - `k42_meters` (`b1554..b1575`, `122` hw): **`BIT-EXACT` (`0/7` at `s=1`: `0xa006..0xa00b, 0xa019`)**
-  - `k42_output_tail` (`b1508..b1553 + b1576..b1597`, `382` hw): **`BIT-EXACT` (`0/4` at `s=1`: `0x2584/2585` nz, `0x6020/6021`)**
-  - `k42_tail` (`sec1`, post-`0x001F` barrier, `15` hw): verified clean (4 frames, 4× `stb2_8c` post-inc).
-  - `k42_tap_envelopes` (`b1400..1405 + b1414..1419 + b1465..1469 + b1474..1478`, `107` hw): **`DT1` arithmetic `0/4` at `s=1` (`0x200c/200d, 0x201a/201b`) vs neutralized `stock:42`** — **INCOMPLETE as a full port**: writes placeholder `h_desc = (0, 0, 0, 0)` instead of real `h7..h4` descriptors and omits the `0x00a0/0x00a2` call. **Solved:** `0x3d33` is **not** an opcode — it is the absolute hw target `sec0_len + 18` (`0x3d21 + 0x12 = 0x3d33`, matching `seg4`'s `0x0e95 + 0x12 = 0x0ea7`) calling the byte-for-byte identical shared `sec1` delay-ring subroutine (`f5`, `stidx_h7`, `hset h5, r4`, 4× `stb2_8c`). Neutralizing `0x00A0 0x00A2 0x0812` to `0x00E8` (`dsp_silicon_harness.py` `2f96019`) skips that call so standalone `15,649`-hw `stock42_sec0` executes live (`6/10` nz at `s=2`).
-  - **Known `stock:42` `sec0` standalone cliff:** bundle `b1404` (`wo=14223`, `cls=0x3a8`: `cond 0,10,0 | cond 0,10,2 | cond 4,1,2 | st r1, [2002]`) causes full `15,649`-hw `sec0` to return all zeros standalone; removing `b1404` (`15,641` hw) restores normal execution.
-  - **Compiler/toolchain fixes landed during `k42`:** `cpsat_sched.py` (`<= 1` `hset`/cycle `dec4533`, prefix-only class caps `dd39988`, `rmw_pairs`/`fixed_regs` enforcement in `_apply_boundary_renames` `e6ed55c`), `sched_export.rs` (MAC legalization + strict opt-out `42a7f2d`), `emit_asm.py` (`ymsubd` `edb49c1`, `pow2`/`pow2_lo` + `hset` 16→24-bit bump `dd39988`), `lift.rs` (`f6` shadow-reg law `dd39988`), and `dsp_silicon_harness.py` (`--post-halt` capture `c80df10`).
-- **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stidx_h7`), `f6` `Y=0..7` per-register shadow bank, `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`/`mac_p1p2wp2c0`, Bank-0/1/3(`IOMD0`)/4(`MXM`)/5/6/7, `1` `0x001F` barrier.
+- **Status:** **CERTIFIED BIT-EXACT (full single-image multi-section `k42_dsp5`: `sec0 + f7 r7,r0 + 0x001F, 0x0001 + sec1`, ZERO call neutralization)** on live MC-101 DSP5 silicon (`/dev/ttyACM0`).
+- **Native core:** DSP5 (`adrs=0`, `prg_base=0x0010` standalone with 2 `in_cells`)
+- **Size:** `15,683` halfwords / `1,608` bundles (`8,003` ops) stock → **`14,968` halfwords / `1,732` bundles (`7,959` ops, `0` spills)** (`−715` hw / `−4.6%` size, `−44` ops / `−0.5%`, fits comfortably within DSP5's live-measured `2,048`-cycle sample budget including all 4 live `sec1` subroutine calls).
+- **Authoring:** Original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (`build_k42_dsp5_program() -> Program`, shared `emit_*` stage helpers + pure-eDSL `define_sec1_delay_clear` 16/4/1-unrolled subroutine + preserved per-section standalone builders and `build_k42_taps_prog`), with zero mechanical lifting.
+- **Full single-image live DSP5 A/B certification (`stock:42` with `f7 r7,r0` halt before `0x001F` vs `k42_dsp5`, ZERO call neutralization):**
+  - **Full 19-stage pipeline excitation (Bank-5 double-buffer pages `0x0400`/`0x0464` + 479 Bank-6 ENV cells + `in_cells=[0x2119, 0x211b]` + all 4 live `sec1` calls):**
+    - `samples=1`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 clear match = **`True`** (`0, 19, 20, 117, 118, 129 -> 0x0`, `130 -> 0x2a000000`)
+    - `samples=2`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 clear match = **`True`**
+    - `samples=4`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 clear match = **`True`**
+    - Covers preamble Bank-5 de-interleave (`2066..211d`), `stage1`/`stage1_tail` (`212f..2178`), `band_bank` 1 & 2 (`212a..2230`), `resonator_bank` 1 & 2 (`20b0..20ef`, ch0 & ch15), `resonator_gain` 1 & 2 (`2400..243f`), `synth_bank` 1 & 2 (`2440..2480`), `output_sum` (`2520..2540`), `mix_loop` (`20f0..2111`), all 4 delay-ring tap envelopes & blend filters (`2002..201a`, `211e..2124`), `final_mix` (`215b..2162`, `2580..2582`), `wet_dry_mix` (`2163..2174`), all 18 `output_tail` channels (`2584..2595`), and all 20 Bank-5 peak meters (`a006..a019`) + `e043 -> a01a` forwarding.
+  - **Cold-start Bank-6 + `in_cells` + live `sec1` (`samples = 1, 2, 4`):** **`0/115` diffs**, `sec1` Bank-2 clear match = **`True`**.
+  - **Focused multi-section slice `k42_taps_prog` (`b1399..b1426` + `sec1`, ZERO call neutralization):** **`0/23` diffs (`13/23` non-zero)** including both `sec1` Bank-0 clears (`0x0320`, `0x0352`) and exact `Bank2[0..117]` clear / `Bank2[118]` untouched.
+  - **All 18 standalone per-section builders (`k42_param_stage`..`k42_output_tail`):** also individually verified **`0` mismatches** on live DSP5 (including Bank-4 MXM feeds in `k42_stage1`, `k42_stage1_tail`, and `k42_output_tail`).
+- **Compiler / toolchain & silicon fixes landed during `k42`:**
+  - `cpsat_sched.py`: Bank-5 `1W/cycle` port cap (`_bank_port_cap`); filter phantom 3-pipe classes (`a_cnt + m_cnt >= 3 or b_cnt >= 3`, live-proven on `0x56c` `AAACCTT`) and 3-compute+1-`C` silicon-trap classes (`(a_cnt + b_cnt + m_cnt) >= 3 and c_cnt == 1`); forbid `hset` + `setflags` co-scheduling (`b3ce`/`a50c` drop `hset`); extend single-issue comparator constraint (`<= 1/cycle`) from `min`/`max` to `absy`/`absx`/`absxy` (live-proven: `absy|absy` zeroes outputs on DSP5); exact `AddMaxEquality` for `need_cc`; OR-Tools 9.15 `presolve=False` fallback on `IndexError` with `NewFixedSizeIntervalVar` clobbers; `<= 1` `hset`/cycle; prefix-only class caps; `rmw_pairs`/`fixed_regs` enforcement in `_apply_boundary_renames`.
+  - `emit_asm.py`: compute exact 1-based hardware unit slot for `setflags` via `flag_src_by_dst` (replacing hardcoded `setflags 1, 1`); field-name binding for `mac_p1p2c0y`/`mac_p1p2wp2c0y`; `ymsubd`; `pow2`/`pow2_lo` + `hset` 16→24-bit bump.
+  - `isa_bridge.toml`: mark ambiguous `ldb5` (`mode=222`) and `ldb5h7` (`mode=223`) stores as `lift_only` and promote unambiguous DSP5-verified `stb5h7_db` (`mode=219, R>=8`) to `both`.
+  - `link_program.py`: `--mode` (`auto|rolling|list|cpsat`), `--window-time`, and `flag_src_by_dst` forwarding.
+  - `sched_export.rs` & `dsp_silicon_harness.py`: MAC legalization + strict opt-out, `--post-halt` capture, and multi-section `0x001F` preservation.
+- **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stb5h7_db`, `stidx_h7`), `f5`/`f6`/`f7` (`f7 r7, r0` halt), `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`/`mac_p1p2wp2c0`, Bank-0/1/2/3(`IOMD0`)/4(`MXM`)/5/6/7, multi-section `0x001F, 0x0001` barrier with live `call_if_else` subroutine dispatch.
 
 ---
 

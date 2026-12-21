@@ -24,6 +24,31 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## seg 42 (`k42_dsp5`): FULL SINGLE-IMAGE BIT-EXACT on live DSP5 silicon (2026-12-22)
+
+- **Scope:** Complete single-image multi-section semantic eDSL port of `stock:42` (`DSP5`, `15,683` hw / `1,608` bundles / `8,003` ops) in `mc-1r1/dsp/k42_dsp5.rs::build_k42_dsp5_program()` (`sec0 + f7 r7,r0 + 0x001F, 0x0001 + sec1`, linked via `dsp-build` -> `link_program.py`, **ZERO call neutralization**).
+- **Compile (Rung 1):** `14,968` halfwords / `1,732` bundles (`7,959` ops, `−715` hw / `−4.6%` vs stock, `0` spills, `0` dst collisions, `0` dual-`absy`, fits cleanly under DSP5's live-measured `2,048`-cycle sample budget including all 4 live `sec1` subroutine calls).
+- **Build command:**
+  ```bash
+  cargo run --manifest-path mc-1r1/dsp-build/Cargo.toml -- --prg-base 0x0010 k42_dsp5
+  ```
+- **Artifact digest (pinned `k42_dsp5.asm.json`):** `sha256(words)`=`369cc46a4c4180f3fdc60739599e6c049c3f11c9a91f6c344fdac82521f88304`
+- **Live DSP5 silicon results (vs `stock:42` with `f7 r7,r0` halt inserted before `0x001F` and `0x3d33 -> 0x3d35`, ZERO call neutralization):**
+  - **Full 19-stage Bank-5 double-buffer excitation (`0x0400`/`0x0464` seeded non-zero) + 479 Bank-6 ENV cells + `in_cells=[0x2119, 0x211b]` + all 4 live `sec1` calls:**
+    - `samples=1`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 `[0, 19, 20, 117, 118, 129, 130*]` = `['0x0', '0x0', '0x0', '0x0', '0x0', '0x0', '0x2a000000']` (`match=True`)
+    - `samples=2`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 `match=True`
+    - `samples=4`: **`0/115` diffs (`103/115` non-zero)**, `sec1` Bank-2 `match=True`
+  - **Clean cold-start Bank-6 + `in_cells` + live `sec1` (`samples=1, 2, 4`):** **`0/115` diffs**, `sec1` Bank-2 `match=True`.
+  - **Focused slice `k42_taps_prog` (`b1399..b1426` + `sec1`, ZERO call neutralization):** **`0/23` diffs (`13/23` non-zero)** including `sec1` Bank-0 clears (`0x0320`, `0x0352`) and exact `Bank2[0..117]` cleared / `Bank2[118]` untouched.
+- **Compiler & silicon fixes unlocked (`roland-plugout-reveng/`):**
+  1. `cpsat_sched.py`: Bank-5 `1W/cycle` port cap (`_bank_port_cap`); filter phantom 3-pipe classes (`a_cnt+m_cnt>=3 || b_cnt>=3`, live-confirmed on `0x56c` `AAACCTT`) and 3-compute+1-`C` classes; forbid `hset`+`setflags` co-scheduling (`b3ce`/`a50c`); extend single-issue comparator rule (`<= 1/cycle`) to `absy`/`absx`/`absxy` (live-confirmed: `absy|absy` zeroes outputs on DSP5); exact `AddMaxEquality` for `need_cc`; OR-Tools 9.15 `presolve=False` fallback on `IndexError` with `NewFixedSizeIntervalVar` clobbers.
+  2. `emit_asm.py`: exact 1-based hardware unit slot for `setflags` via `flag_src_by_dst`; field-name binding for `mac_p1p2c0y`/`mac_p1p2wp2c0y`.
+  3. `isa_bridge.toml`: mark ambiguous `ldb5` (`mode=222`) / `ldb5h7` (`mode=223`) stores as `lift_only` and promote DSP5-verified `stb5h7_db` (`mode=219, R>=8`) to `both`.
+  4. `link_program.py`: `--mode` (`auto|rolling|list|cpsat`), `--window-time`, and `flag_src_by_dst` forwarding.
+- **Status:** `seg 42` **CERTIFIED BIT-EXACT END-TO-END**.
+
+---
+
 ## seg 1 (`k1_dsp0`): initial semantic eDSL port + DSP0 mix-tail verified (2026-12-21)
 
 - **Scope:** Initial semantic eDSL port of `stock:1` (`DSP0`, `adrs=0`, `3,494` hw, `751` bundles) written solely in `mc-1r1/dsp/k1_dsp0.rs` (zero edits to `roland-plugout-reveng/`).

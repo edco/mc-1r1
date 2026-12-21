@@ -25,12 +25,35 @@ use std::process::Command;
 use bmc_edsl::bridge::BridgeSpec;
 use bmc_edsl::bridge_validate::{IsaDoc, validate_bridge};
 use bmc_edsl::ir::Kernel;
+use bmc_edsl::program::Program;
 use bmc_edsl::sched_export::{ExportConfig, export_kernel_bundle};
 
 struct Target {
     name: &'static str,
     build: fn() -> Kernel,
 }
+
+struct ProgramTarget {
+    name: &'static str,
+    build: fn() -> Program,
+    mode: &'static str,
+    window_time: Option<&'static str>,
+}
+
+const PROGRAM_TARGETS: &[ProgramTarget] = &[
+    ProgramTarget {
+        name: "k42_taps_prog",
+        build: k42_dsp5::build_k42_taps_prog,
+        mode: "auto",
+        window_time: None,
+    },
+    ProgramTarget {
+        name: "k42_dsp5",
+        build: k42_dsp5::build_k42_dsp5_program,
+        mode: "rolling",
+        window_time: Some("0.85"),
+    },
+];
 
 const TARGETS: &[Target] = &[
     Target { name: "k845_comp", build: k845_comp::seg0845 },
@@ -141,6 +164,66 @@ fn build_one(
     println!("built {}: {} halfwords -> {}", target.name, words, asm_path.display());
 }
 
+fn build_program(
+    target: &ProgramTarget,
+    isa: &IsaDoc,
+    bridge: &BridgeSpec,
+    validated: &bmc_edsl::bridge_validate::ValidatedIsa,
+    edsl_root: &Path,
+    out_dir: &Path,
+    prg_base: u16,
+    mode_override: Option<&str>,
+) {
+    let prog = (target.build)();
+    let exported = prog
+        .export_bundles(isa, bridge, validated, &ExportConfig::default())
+        .unwrap_or_else(|e| panic!("export program {} failed: {e:?}", target.name));
+
+    let prog_path = out_dir.join(format!("{}.prog.json", target.name));
+    let asm_path = out_dir.join(format!("{}.asm.json", target.name));
+    std::fs::write(&prog_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
+
+    let py = python_bin(edsl_root);
+    let mode = mode_override.unwrap_or(target.mode);
+    let mut cmd = Command::new(&py);
+    cmd.arg(edsl_root.join("sched/link_program.py")).args([
+        "--program",
+        prog_path.to_str().unwrap(),
+        "--prg-base",
+        &prg_base.to_string(),
+        "--mode",
+        mode,
+        "--out",
+        asm_path.to_str().unwrap(),
+    ]);
+    if let Some(wt) = target.window_time {
+        cmd.args(["--window-time", wt]);
+    }
+    let out = cmd.output().unwrap();
+    assert!(
+        out.status.success(),
+        "link_program failed for {}:\n{}",
+        target.name,
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let asm_json: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&asm_path).unwrap()).unwrap();
+    let words = asm_json["word_count"].as_u64().unwrap_or(0);
+    let entries = asm_json["entries"].as_array().map(|a| a.len()).unwrap_or(0);
+    let relocs = asm_json["call_relocations"].as_array().map(|a| a.len()).unwrap_or(0);
+    println!(
+        "linked {}: {} halfwords ({} entries, {} relocs, base=0x{:04x}, mode={}) -> {}",
+        target.name,
+        words,
+        entries,
+        relocs,
+        prg_base,
+        mode,
+        asm_path.display()
+    );
+}
+
 fn main() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let mc1r1 = manifest_dir.parent().unwrap();
@@ -150,7 +233,24 @@ fn main() {
     let out_dir = mc1r1.join("target/dsp-edsl");
     std::fs::create_dir_all(&out_dir).unwrap();
 
-    let requested: Vec<String> = std::env::args().skip(1).collect();
+    let mut prg_base: u16 = 0;
+    let mut mode_override: Option<String> = None;
+    let mut requested: Vec<String> = Vec::new();
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--prg-base" {
+            let v = args.next().expect("--prg-base requires an integer");
+            prg_base = if let Some(hex) = v.strip_prefix("0x") {
+                u16::from_str_radix(hex, 16).expect("invalid hex --prg-base")
+            } else {
+                v.parse().expect("invalid --prg-base")
+            };
+        } else if arg == "--mode" {
+            mode_override = Some(args.next().expect("--mode requires a value"));
+        } else {
+            requested.push(arg);
+        }
+    }
     let isa_path = reveng.join("asm/isa.json");
     let isa: IsaDoc = serde_json::from_str(&std::fs::read_to_string(&isa_path).unwrap()).unwrap();
     let bridge: BridgeSpec =
@@ -165,12 +265,28 @@ fn main() {
             matched += 1;
         }
     }
+    for pt in PROGRAM_TARGETS {
+        if requested.is_empty() || requested.iter().any(|r| r == pt.name) {
+            build_program(
+                pt,
+                &isa,
+                &bridge,
+                &validated,
+                &edsl_root,
+                &out_dir,
+                prg_base,
+                mode_override.as_deref(),
+            );
+            matched += 1;
+        }
+    }
     if matched == 0 {
-        eprintln!(
-            "No matching targets for {:?}. Available: {}",
-            requested,
-            TARGETS.iter().map(|t| t.name).collect::<Vec<_>>().join(", ")
-        );
+        let names: Vec<_> = TARGETS
+            .iter()
+            .map(|t| t.name)
+            .chain(PROGRAM_TARGETS.iter().map(|t| t.name))
+            .collect();
+        eprintln!("No matching targets for {:?}. Available: {}", requested, names.join(", "));
         std::process::exit(1);
     }
 }
