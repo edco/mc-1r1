@@ -106,20 +106,17 @@ pub fn build_k42_meters() -> Kernel {
     })
 }
 
-/// 16-channel stereo mixer + indexed Bank-1 accumulator (`stock:42` `L2517..L2596`):
+/// 16-channel stereo mixer + accumulator (`stock:42` `b1349..b1399`):
 /// For `i in 0..16`:
 /// - `sum_l = [0x2520+i] + [0x2540+i] -> [0x20f0+i]`
 /// - `sum_r = [0x2530+i] + [0x2550+i] -> [0x2100+i]`
-/// - Accumulates `sum_l * c[i%8]` into `B1[0x0110]` (alternating `h4`/`h6`) and
-///   `sum_r * c[i%8]` into `B1[0x0111]` (`h5`), where `c[k] = [0xc167 + k]`.
+/// - Accumulates `sum_l * c[i%8]` into `0x2110` and `sum_r * c[i%8]` into `0x2111`,
+///   where `c[k] = [0xc167 + k]`. (Stock addresses `0x2110`/`0x2111` indirectly via
+///   fixed `h4`/`h6 = 0x110` and `h5 = 0x111`.)
 pub fn build_k42_mix_loop() -> Kernel {
     build_kernel("k42_mix_loop", |k: &mut KernelBuilder| {
-        let p_l = k.slot(0x2110).get();
-        let p_r = k.slot(0x2111).get();
-        k.set_hreg(HReg::H4, p_l);
-        k.set_hreg(HReg::H5, p_r);
-        let mut acc_l = k.load_indexed(MemBank::Bank1, HReg::H4, 0);
-        let mut acc_r = k.load_indexed(MemBank::Bank1, HReg::H5, 0);
+        let mut acc_l = k.slot(0x2110).get();
+        let mut acc_r = k.slot(0x2111).get();
 
         for i in 0..16u16 {
             let sl = (k.slot(0x2520 + i).get() + k.slot(0x2540 + i).get()).round();
@@ -131,8 +128,8 @@ pub fn build_k42_mix_loop() -> Kernel {
             acc_r = (acc_r + sr * c).round();
         }
 
-        k.store_indexed(MemBank::Bank1, HReg::H4, 0, acc_l);
-        k.store_indexed(MemBank::Bank1, HReg::H5, 0, acc_r);
+        k.slot(0x2110).set(acc_l);
+        k.slot(0x2111).set(acc_r);
     })
 }
 
