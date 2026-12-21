@@ -403,8 +403,9 @@ pub fn build_k42_band_bank2() -> Kernel {
 
             let e_l = (a_l - a_l * c).round();
             let e_r = (a_r - a_r * c).round();
-            let y_l = (k.slot(0x21c0 + i).get() + e_l * c).round();
-            let y_r = (k.slot(0x21d0 + i).get() + e_r * c).round();
+            // `L414`: `ymacd r1, r3, r0` computes `e + prev * c` (Law 14).
+            let y_l = (e_l + k.slot(0x21c0 + i).get() * c).round();
+            let y_r = (e_r + k.slot(0x21d0 + i).get() * c).round();
             let f_l = (b_l - b_l * c).round();
             let f_r = (b_r - b_r * c).round();
 

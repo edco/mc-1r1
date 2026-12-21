@@ -37,9 +37,16 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; `k42_stage1` & `k42_resonator_gain` BIT-EXACT A/B** — 14 loop-based semantic sections (`5,444` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`). A/B `compare` on live DSP5: **`k42_stage1` (`L95..L110`, `77` hw vs `89` hw stock) `BIT-EXACT` (`0/10` mismatches, `10/10` non-zero)** and **`k42_resonator_gain` (`L1848..L1853`) `BIT-EXACT` (`0/4` mismatches, `4/4` non-zero)**. Fixed `emit_asm.py` `ymsubd` operand-order rewrite (`rD <- rY - rD * rX`, DSP5-verified) and `k42_stage1`/`k42_stage1_tail` `mac_p1w2` (`W - X * Y`) + pre-bundle store order.
-- **Native core:** DSP5 (`adrs=0x0020`, `15,683` hw / `1,608` bundles / `8,003` ops)
-- **Built & live-verified DSP5 sections (`14` sections, `5,446` hw):**
+- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; 6 SECTIONS `BIT-EXACT` A/B ON DSP5** — 14 loop-based semantic sections (`5,444` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`).
+- **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
+  - `k42_stage1` (`L95..L110`, `77` hw vs `89` hw stock): **`BIT-EXACT` (`0/10`, `10/10` nz)**
+  - `k42_stage1_tail` (sec A `L129..L136`, `137` hw): **`BIT-EXACT` (`0/2`, `2/2` nz)**
+  - `k42_band_bank2` (`L412..L415`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)** (fixed `ymacd` Law 14 order `e + prev * c`)
+  - `k42_resonator_gain` (`L1848..L1853`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
+  - `k42_resonator_gain_ext` (`L1928..L1933`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
+  - `k42_meters` (`L2809..L2813`, `122` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
+  - Compiler bug fixed along the way: `emit_asm.py` `ymsubd` operand-order rewrite (`rD <- rY - rD * rX`, `edb49c1`).
+- **Built & live-verified DSP5 sections (full list, `14` sections, `5,444` hw):**
   - `k42_param_stage` (`L12..L84`, `296` hw): `B5` `0xac10..0xac61` → `DT1` parameter staging (`5/6` non-zero).
   - `k42_stage1` (`L95..L112`, `77` hw): opening stereo gain/filter pairs (`10/10` non-zero, exact).
   - `k42_stage1_tail` (`L120..L187`, `138` hw): stereo pre-filter cascade completion (`6/6` non-zero).
