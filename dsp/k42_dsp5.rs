@@ -145,3 +145,45 @@ pub fn build_k42_tail() -> Kernel {
         }
     })
 }
+
+/// 16-band stereo allpass/filter bank (`stock:42` `L199..L370`):
+/// Each band `i in 0..16` combines `0x2066+i` + `0x2086+i` (L) and `0x2076+i` + `0x2096+i` (R)
+/// with Bank-6 coeff `0xc19d+i` and shared inputs `0x2157`/`0x2158` + state `0x212a`/`0x212b`,
+/// writing the 4 per-band outputs `0x21c0+i`, `0x21d0+i`, `0x21e0+i`, `0x21f0+i`.
+pub fn build_k42_band_bank() -> Kernel {
+    build_kernel("k42_band_bank", |k: &mut KernelBuilder| {
+        let mut s_l = k.slot(0x212a).get();
+        let mut s_r = k.slot(0x212b).get();
+        let in_l = k.slot(0x2157).get();
+        let in_r = k.slot(0x2158).get();
+
+        for i in 0..16u16 {
+            let a_l = k.slot(0x2066 + i).get();
+            let b_l = k.slot(0x2086 + i).get();
+            let a_r = k.slot(0x2076 + i).get();
+            let b_r = k.slot(0x2096 + i).get();
+            let c = k.slot(0xc19d + i).get();
+
+            let sum_l = (a_l + b_l).round();
+            let sum_r = (a_r + b_r).round();
+            let y_l = (sum_l + s_l * c).round();
+            let e_l = (b_l - c * b_l).round();
+            let y_r = (sum_r + s_r * c).round();
+            let e_r = (b_r - c * b_r).round();
+
+            let o_c = (in_l + y_l * c + s_l * c).round();
+            let o_d = (in_r + y_r * c + s_r * c).round();
+
+            k.slot(0x21c0 + i).set(o_c);
+            k.slot(0x21d0 + i).set(o_d);
+            k.slot(0x21e0 + i).set(e_l);
+            k.slot(0x21f0 + i).set(e_r);
+
+            s_l = y_l;
+            s_r = y_r;
+        }
+
+        k.slot(0x212a).set(s_l);
+        k.slot(0x212b).set(s_r);
+    })
+}
