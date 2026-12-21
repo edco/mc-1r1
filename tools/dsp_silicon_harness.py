@@ -381,10 +381,15 @@ def wrap_for_standalone(words: list[int], in_cells: list[int], strip_slot_gate: 
             body = body[2:]
         if body[-2:] == [0x0A02, 0xFF70]:
             body = body[:-2]
-        if body[-2:] == [0x0B02, 0x00F8]:
-            body = body[:-2]
-        while body and body[-1] == 0x0001:
-            body.pop()
+        # Only strip trailing slot-scheduler `0b02 00f8` + NOPs on single-section images;
+        # multi-section images with `0x001F` barriers end with an outlined subroutine's
+        # `ret` (`0b02 00f8`) + 1-bundle delay slot (`0001`) which must stay intact!
+        has_barrier = 0x001F in body
+        if not has_barrier:
+            if body[-2:] == [0x0B02, 0x00F8]:
+                body = body[:-2]
+            while body and body[-1] == 0x0001:
+                body.pop()
     if not in_cells:
         return body
     if len(in_cells) > 8:

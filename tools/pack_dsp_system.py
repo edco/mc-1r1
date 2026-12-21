@@ -121,12 +121,18 @@ def split_to_dir(words: list[int], chan: int, out_dir: Path, label_prefix: str) 
     return manifest
 
 
-def load_words(path: Path) -> list[int]:
+def load_section_data(path: Path) -> tuple[list[int], list[dict]]:
     data = json.loads(path.read_text())
     raw_words = data.get("words")
     if not isinstance(raw_words, list):
         raise ValueError(f"{path}: missing integer list field 'words'")
-    return [int(w, 16) if isinstance(w, str) else int(w) & 0xFFFF for w in raw_words]
+    words = [int(w, 16) if isinstance(w, str) else int(w) & 0xFFFF for w in raw_words]
+    call_relocs = list(data.get("call_relocations", []))
+    return words, call_relocs
+
+
+def load_words(path: Path) -> list[int]:
+    return load_section_data(path)[0]
 
 
 def pack_sections(
@@ -134,6 +140,7 @@ def pack_sections(
     chan: int,
     adrs: int,
     dispatch_header: bool = False,
+    section_call_relocs: dict[str, list[dict]] | None = None,
 ) -> dict:
     if not (0 <= chan <= 6):
         raise ValueError(f"chan must be 0..6, got {chan}")
@@ -144,6 +151,8 @@ def pack_sections(
 
     words: list[int] = []
     entries: list[dict] = []
+    entry_prg_hw: dict[str, int] = {}
+    entry_off_hw: dict[str, int] = {}
     base_hw = adrs // 2
 
     if dispatch_header:
@@ -156,6 +165,8 @@ def pack_sections(
         words.extend(sec_words)
         if dispatch_header and not (len(sec_words) >= 2 and sec_words[-2:] == SECTION_HALT):
             words.extend(SECTION_HALT)
+        entry_prg_hw[name] = base_hw + off_hw
+        entry_off_hw[name] = off_hw
         entries.append(
             {
                 "name": name,
@@ -167,6 +178,27 @@ def pack_sections(
             }
         )
 
+    resolved_calls: list[dict] = []
+    if section_call_relocs:
+        for caller, relocs in section_call_relocs.items():
+            caller_off = entry_off_hw[caller]
+            for cr in relocs:
+                tgt = cr["target"]
+                if tgt not in entry_prg_hw:
+                    raise ValueError(f"unresolved call relocation target {tgt!r} from section {caller!r}")
+                word_idx = caller_off + int(cr["prg_word_offset"])
+                tgt_hw = entry_prg_hw[tgt] & 0xFFFF
+                words[word_idx] = tgt_hw
+                resolved_calls.append(
+                    {
+                        "caller": caller,
+                        "target": tgt,
+                        "kind": cr.get("kind", "call"),
+                        "prg_word_offset": base_hw + word_idx,
+                        "resolved_prg_hw": tgt_hw,
+                    }
+                )
+
     return {
         "schema": "mc1r1-dsp-packed/v1",
         "chan": chan,
@@ -177,6 +209,7 @@ def pack_sections(
         "word_count": len(words),
         "byte_count": len(words) * 2,
         "entries": entries,
+        "call_relocations": resolved_calls,
         "words": words,
     }
 
@@ -246,6 +279,19 @@ def run_selftest() -> int:
     assert split_secs[0] == sec_a + SECTION_HALT
     assert split_secs[1] == sec_b + SECTION_HALT
 
+    # Verify cross-0x001F symbolic call relocation patching.
+    caller_w = [0x0B03, 0x00A0, 0x0000, 0x0001]  # call 0x0000@0; noop
+    callee_w = [0x0B02, 0x00F8, 0x0001]          # ret; noop
+    rel_packed = pack_sections(
+        [("main", caller_w), ("helper", callee_w)],
+        chan=5,
+        adrs=0,
+        section_call_relocs={"main": [{"target": "helper", "kind": "call", "prg_word_offset": 2}]},
+    )
+    helper_hw = rel_packed["entries"][1]["prg_hw"]
+    assert rel_packed["words"][2] == helper_hw, (rel_packed["words"], helper_hw)
+    assert rel_packed["call_relocations"][0]["resolved_prg_hw"] == helper_hw
+
     print("PACK-DSP-SYSTEM SELFTEST: PASS")
     return 0
 
@@ -282,8 +328,20 @@ def main() -> int:
     if not args.out:
         ap.error("--out is required")
 
-    sections = [(name, load_words(path)) for name, path in args.section]
-    packed = pack_sections(sections, chan=args.chan, adrs=args.adrs, dispatch_header=args.dispatch_header)
+    sections: list[tuple[str, list[int]]] = []
+    call_relocs: dict[str, list[dict]] = {}
+    for name, path in args.section:
+        sec_words, sec_relocs = load_section_data(path)
+        sections.append((name, sec_words))
+        if sec_relocs:
+            call_relocs[name] = sec_relocs
+    packed = pack_sections(
+        sections,
+        chan=args.chan,
+        adrs=args.adrs,
+        dispatch_header=args.dispatch_header,
+        section_call_relocs=call_relocs or None,
+    )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(packed, indent=2) + "\n")
