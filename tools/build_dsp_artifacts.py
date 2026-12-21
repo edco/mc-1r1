@@ -70,6 +70,11 @@ SEMANTIC_TARGETS: list[tuple[str, int, str]] = [
     ("k42_resonator_gain", 42, "dsp/k42_dsp5.rs"),
     ("k42_synth_bank", 42, "dsp/k42_dsp5.rs"),
     ("k42_output_sum", 42, "dsp/k42_dsp5.rs"),
+    ("k42_param_stage", 42, "dsp/k42_dsp5.rs"),
+    ("k42_band_bank2", 42, "dsp/k42_dsp5.rs"),
+    ("k42_resonator_bank", 42, "dsp/k42_dsp5.rs"),
+    ("k42_resonator_gain_ext", 42, "dsp/k42_dsp5.rs"),
+    ("k42_synth_bank_ext", 42, "dsp/k42_dsp5.rs"),
 ]
 
 

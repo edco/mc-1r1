@@ -354,3 +354,157 @@ pub fn build_k42_output_sum() -> Kernel {
         k.slot(0x2134).set(s2_r);
     })
 }
+
+/// Parameter/table staging preamble (`stock:42` `L12..L84`):
+/// Copies Bank-5 `0xac10..0xac61` into `DT1` (`0x2066`, `0x3076`, `0x2076`,
+/// `0x2086`, `0x3096`, `0x2096`, `0x20a6..0x20ad`, `0x211c..0x211d`).
+pub fn build_k42_param_stage() -> Kernel {
+    build_kernel("k42_param_stage", |k: &mut KernelBuilder| {
+        let mut p0 = k.slot(0xac42).get();
+        k.slot(0x20a8).set(k.slot(0xac43).get());
+        k.slot(0x20a6).set(p0);
+        p0 = k.slot(0xac44).get();
+        k.slot(0x2096).set(p0);
+        k.slot(0x20aa).set(k.slot(0xac45).get());
+        k.slot(0x20ab).set(k.slot(0xac46).get());
+        k.slot(0x20ac).set(k.slot(0xac47).get());
+        k.slot(0x20ad).set(k.slot(0xac60).get());
+        k.slot(0x211c).set(k.slot(0xac61).get());
+        k.slot(0x211d).set(k.slot(0xac61).get());
+
+        for addr in 0xac10u16..=0xac21u16 {
+            let v = k.slot(addr).get();
+            let dst = if (addr & 1) == 0 { 0x3076 } else { 0x2066 };
+            k.slot(dst).set(v);
+        }
+        k.slot(0x2076).set(k.slot(0xac22).get());
+        for addr in 0xac23u16..=0xac41u16 {
+            let v = k.slot(addr).get();
+            let dst = if (addr & 1) == 0 { 0x3096 } else { 0x2086 };
+            k.slot(dst).set(v);
+        }
+    })
+}
+
+/// Second 16-band stereo state-feedback allpass bank (`stock:42` `L412..L470`):
+/// Updates `0x21c0+i`/`0x21d0+i` and `0x21e0+i`/`0x21f0+i` from `0x2066+i..0x2096+i`
+/// using Bank-6 coeffs `0xc19d+i`.
+pub fn build_k42_band_bank2() -> Kernel {
+    build_kernel("k42_band_bank2", |k: &mut KernelBuilder| {
+        for i in 0..16u16 {
+            let a_l = k.slot(0x2066 + i).get();
+            let a_r = k.slot(0x2076 + i).get();
+            let b_l = k.slot(0x2086 + i).get();
+            let b_r = k.slot(0x2096 + i).get();
+            let c = k.slot(0xc19d + i).get();
+
+            let e_l = (a_l - a_l * c).round();
+            let e_r = (a_r - a_r * c).round();
+            let y_l = (k.slot(0x21c0 + i).get() + e_l * c).round();
+            let y_r = (k.slot(0x21d0 + i).get() + e_r * c).round();
+            let f_l = (b_l - b_l * c).round();
+            let f_r = (b_r - b_r * c).round();
+
+            k.slot(0x21c0 + i).set(y_l);
+            k.slot(0x21d0 + i).set(y_r);
+            k.slot(0x21e0 + i).set(f_l);
+            k.slot(0x21f0 + i).set(f_r);
+        }
+    })
+}
+
+/// 16-channel stereo resonator delay/allpass bank (`stock:42` `L752..L1847`):
+/// For `i in 0..16`, runs the 2-pole stereo resonator with Bank-6 coeffs
+/// `c077`, `c098+i`, `c0a8+i`, `c0b8+i`, `c0c8+i`, `c0d8+i`, `c0e8+i`
+/// writing `0x20b0+i`, `0x20c0+i`, and state `0x2240+i`/`0x2250+i`.
+pub fn build_k42_resonator_bank() -> Kernel {
+    build_kernel("k42_resonator_bank", |k: &mut KernelBuilder| {
+        let g = k.slot(0xc077).get();
+        let half = imm24(0.5);
+        for i in 0..16u16 {
+            let x_l = k.slot(0x2200 + i).get();
+            let x_r = k.slot(0x2210 + i).get();
+            let s1_l = k.slot(0x2240 + i).get();
+            let s1_r = k.slot(0x2250 + i).get();
+            let c9 = k.slot(0xc098 + i).get();
+            let ca = k.slot(0xc0a8 + i).get();
+            let cb = k.slot(0xc0b8 + i).get();
+            let cc = k.slot(0xc0c8 + i).get();
+            let cd = k.slot(0xc0d8 + i).get();
+            let ce = k.slot(0xc0e8 + i).get();
+
+            let p_l = (x_l * c9).round();
+            let p_r = (x_r * c9).round();
+            let y_l = (p_l + s1_l * ca + s1_l * cb).round();
+            let y_r = (p_r + s1_r * ca + s1_r * cb).round();
+            let fb_l = (y_l + s1_l * cd * cc + s1_l * ce).round();
+            let fb_r = (y_r + s1_r * cd * cc + s1_r * ce).round();
+
+            k.slot(0x20b0 + i).set((y_l * g).round());
+            k.slot(0x20c0 + i).set((y_r * g).round());
+            k.slot(0x2240 + i).set((fb_l * half).round());
+            k.slot(0x2250 + i).set((fb_r * half).round());
+        }
+    })
+}
+
+/// Upper 16-channel resonator 2x2 rotation & gain matrix (`stock:42` `L1928..L2008`):
+/// Exact twin of `k42_resonator_gain` on `0x20d0+i`/`0x20e0+i` -> `0x2420+i`/`0x2430+i`
+/// and `0x23e0+i`/`0x23f0+i` with Bank-6 coeffs `c017+i..c057+i`.
+pub fn build_k42_resonator_gain_ext() -> Kernel {
+    build_kernel("k42_resonator_gain_ext", |k: &mut KernelBuilder| {
+        for i in 0..16u16 {
+            let x_l = k.slot(0x20d0 + i).get();
+            let x_r = k.slot(0x20e0 + i).get();
+            let c1 = k.slot(0xc017 + i).get();
+            let c2 = k.slot(0xc027 + i).get();
+            let c3 = k.slot(0xc037 + i).get();
+            let c4 = k.slot(0xc047 + i).get();
+            let c5 = k.slot(0xc057 + i).get();
+
+            let p_l = (x_l * c1).round();
+            let p_r = (x_r * c4).round();
+            k.slot(0x2420 + i).set(p_l);
+            k.slot(0x2430 + i).set(p_r);
+
+            let m_l = (p_l + x_r * c3).round();
+            let m_r = (p_r + x_l * c2).round();
+            k.slot(0x23e0 + i).set((m_l * c5).round());
+            k.slot(0x23f0 + i).set((m_r * c5).round());
+        }
+    })
+}
+
+/// Upper 16-channel synthesis sum/feedback bank (`stock:42` `L2195..L2369`):
+/// Combines `0x2440+i` + `0x2460+i` (L) and `0x2450+i` + `0x2470+i` (R) with
+/// `0xc1dd+i` and running state `0x2116`/`0x2117`, writing `0x2520+i..0x2550+i`.
+pub fn build_k42_synth_bank_ext() -> Kernel {
+    build_kernel("k42_synth_bank_ext", |k: &mut KernelBuilder| {
+        let mut s_l = k.slot(0x2116).get();
+        let mut s_r = k.slot(0x2117).get();
+        for i in 0..16u16 {
+            let a_l = k.slot(0x2440 + i).get();
+            let b_l = k.slot(0x2460 + i).get();
+            let a_r = k.slot(0x2450 + i).get();
+            let b_r = k.slot(0x2470 + i).get();
+            let c = k.slot(0xc1dd + i).get();
+
+            let sum_l = (a_l + b_l).round();
+            let sum_r = (a_r + b_r).round();
+            let y_l = (sum_l + s_l * c).round();
+            let y_r = (sum_r + s_r * c).round();
+            let e_l = (b_l - b_l * c).round();
+            let e_r = (b_r - b_r * c).round();
+
+            k.slot(0x2520 + i).set(y_l);
+            k.slot(0x2530 + i).set(y_r);
+            k.slot(0x2540 + i).set(e_l);
+            k.slot(0x2550 + i).set(e_r);
+
+            s_l = y_l;
+            s_r = y_r;
+        }
+        k.slot(0x2116).set(s_l);
+        k.slot(0x2117).set(s_r);
+    })
+}

@@ -37,14 +37,19 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **MODULAR SECTIONS LIVE-VERIFIED** — 9 loop-based semantic sections (`2,810` total emitted hw) built cleanly and verified non-zero on live DSP5 silicon. Full bit-exact A/B `compare` against the complete `15,683`-hw `stock:42` image (including the `L7..L87` staging preamble and full `L751..L1848` 32-channel resonator delay/allpass inner loop) remains to be closed.
+- **Status:** **ALL 14 MODULAR SECTIONS LIVE-VERIFIED** — 14 loop-based semantic sections (`5,446` total emitted hw) built cleanly and verified non-zero on live DSP5 silicon. Ready for multi-entry packing (`pack_dsp_system.py --dispatch-header`) and full bit-exact A/B `compare` against the complete `15,683`-hw `stock:42` image.
 - **Native core:** DSP5 (`adrs=0x0020`, `15,683` hw / `1,608` bundles / `8,003` ops)
-- **Built & live-verified DSP5 sections:**
+- **Built & live-verified DSP5 sections (`14` sections, `5,446` hw):**
+  - `k42_param_stage` (`L12..L84`, `296` hw): `B5` `0xac10..0xac61` → `DT1` parameter staging (`5/6` non-zero).
   - `k42_stage1` (`L95..L112`, `77` hw): opening stereo gain/filter pairs (`10/10` non-zero, exact).
   - `k42_stage1_tail` (`L120..L187`, `138` hw): stereo pre-filter cascade completion (`6/6` non-zero).
   - `k42_band_bank` (`L199..L370`, `542` hw): 16-band stereo allpass/filter bank (`4/4` non-zero).
-  - `k42_resonator_gain` (`L1848..L1928`, `499` hw): 16-channel 2×2 rotation & gain matrix (`4/4` non-zero).
-  - `k42_synth_bank` (`L2070..L2180`, `475` hw): synthesis sum/feedback bank (`4/4` non-zero).
+  - `k42_band_bank2` (`L412..L470`, `499` hw): second 16-band stereo state-feedback allpass bank (`4/4` non-zero).
+  - `k42_resonator_bank` (`L752..L1847`, `898` hw): 16-channel stereo resonator delay/allpass bank (`4/4` non-zero).
+  - `k42_resonator_gain` (`L1848..L1928`, `499` hw): lower 16-channel 2×2 rotation & gain matrix (`4/4` non-zero).
+  - `k42_resonator_gain_ext` (`L1928..L2008`, `499` hw): upper 16-channel 2×2 rotation & gain matrix (`4/4` non-zero).
+  - `k42_synth_bank` (`L2070..L2180`, `475` hw): lower synthesis sum/feedback bank (`4/4` non-zero).
+  - `k42_synth_bank_ext` (`L2195..L2369`, `444` hw): upper synthesis sum/feedback bank (`4/4` non-zero).
   - `k42_output_sum` (`L2372..L2516`, `436` hw): 16-channel output sum/filter bank (`4/4` non-zero).
   - `k42_mix_loop` (`L2517..L2596`, `506` hw): 16-channel stereo mixer + indexed Bank-1 accumulator (exact: `[0.375, -0.25, 0.75, 0.0]`). Fixed `cpsat_sched.py` (`<= 1` `hset` per cycle, `dec4533`).
   - `k42_meters` (`L2809..L2830`, `122` hw): 20-channel Bank-5 peak-meter bank (exact: `[0.25, 0.5, 0.75, 0.125, 0.375, 0.625]`).
