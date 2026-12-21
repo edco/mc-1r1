@@ -20,6 +20,7 @@
 - `gen_crosslock_vectors.py` — Python `isa.py` <-> Rust `DspWord` gauge-law cross-lock generator.
 - `py_tool_lint.py` / `test_probe_lib.py` / `mod_decl_lint.py` — Fast static lint & tool regression tests (`make lint` / `make test`).
 - `build_dsp.py` — Compile `mc-1r1/dsp/*.rs` DSP kernels via `s1cc`.
+- `segment_stats.py` — Generate untracked per-segment stock vs semantic eDSL stats Markdown under `target/dsp-stats/seg<id>_<name>.md` (halfwords, bundles/cycles, op breakdown, loads/stores, poked relocations, raw/NOPs).
 
 ## Active Promotion Protocol & Corpus Refresh
 - `promote_gate.py` — Full promotion-protocol orchestrator (zero weakening; runs all gates in ~25–30 s).
