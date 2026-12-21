@@ -167,3 +167,13 @@ Established on silicon over the seg-1458 wet-leg campaign (PORTING-LOG rulings 1
 | 6 | `0x0358` non-reproducible (stock-vs-stock 62/64, grows 2.6→54) | **Stock-program behavior under harness seeding**: uniform 0.5 seeds are out-of-range excitation for a recirculating reverb net; unstable pole (non-converging) amplifies phase offsets across the full capture = the phase family's worst case. Observed on STOCK words → not port-unique. | "Undiscovered port/compiler bug"; treating it as evidence in any A/B. | Rule-10 non-observable, excluded from all cert sets. Loop-gain audit (static, stock disasm) is the open classification ticket — a stock-reference question, never a port verdict input. |
 
 **Meta-lessons baked in:** (a) determinism claims are per-regime (static-window vs energized); (b) "not reproducible in A/B" ≠ "nondeterministic" — run the stock-vs-stock control before attributing anything (Rule 10 first, always); (c) runtime-identity questions (who runs on Core1?) are answered by `BOOT.md`, not by inferring from register behavior; (d) a capability gated behind software we own is a tooling gap, never "out-of-rig" (Rule 11).
+
+---
+
+## 5. Quick-Start & Tool Reference (merged from `DECOMPILE-PLAYBOOK.md`)
+
+- **Tool index:** `mc-1r1/tools/README.md` (active tools, incl. `dsp_silicon_harness.py`, `silicon_recovery.py`, `build_dsp.py`) and `mc-1r1/tools/REVENG-API.md` (`roland-plugout-reveng/asm` API cheat-sheet). Check these before writing any new helper.
+- **Native DSP unit lookup:** Look up a segment's `"chan"` (`0..6`, matching `DSP0..DSP5` and slot 6 = `DSPM`) in `mc-1r1/docs/kernels/programs.json` (or `mc-1r1/dsp-model/kernels/programs.json`).
+- **Stuck silicon recovery:** Run `python3 mc-1r1/tools/silicon_recovery.py` (`0a02 ff70` poison cure) before retrying hardware commands.
+- **Progress summaries:** Plain-English completed-segment summaries live in `mc-1r1/docs/DSP-SEGMENTS.md`; per-segment evidence/cert records live in `mc-1r1/docs/PORTING-LOG.md`.
+- **Single-agent workflow:** One agent may run both Worker (§2) and Manager (§3) loops sequentially for a single segment, still obeying all Hard Rules and Rungs 0–4.

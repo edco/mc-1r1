@@ -548,7 +548,7 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                         } => {
                             // Owner-side write of the slot-scheduler control word
                             // (the ONLY way these survive — M4 law). Gate validation
-                            // mirrors the vendor drivers (WET_CONNECT_RECIPE §2):
+                            // mirrors the vendor drivers:
                             // SetExeMode 0x0112D9BC (+0x310) / SetDspFlag 0x0112C30A
                             // (+0x318). mode 3 is the mc1r1 standalone-run extension.
                             let ok = dsp.cold_boot_init();

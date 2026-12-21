@@ -162,7 +162,7 @@ pub enum C0Cmd {
     /// `IPC_STAGING_BASE + DSP_STAGE_PRG_OFF` into any DSP `chan` (`0..=6`) PRG RAM (`0x0027`).
     /// Leaves the DSP halted so the host can seed DT0/DT1/DPC/ENV/IOMD deterministically.
     /// `word_off == 0`: the bring-up path (chan-map init + NOP fill of the slot).
-    /// `word_off > 0`: slot-offset task load (wet-energize, WET_OBS_PHASE0_MEMO §4) —
+    /// `word_off > 0`: slot-offset task load —
     /// `word_off` is the vendor slot **halfword** address (`adrs`, like the effect
     /// programs' `0x4020`; Core 1 writes u32 words from `word_off / 2`, same
     /// convention as `DspProgEntry::word_offset`); writes ONLY the image words,
@@ -192,7 +192,7 @@ pub enum C0Cmd {
     /// Write ONE word to a slot-scheduler control register `ctl_base + reg_off`
     /// (`0x002A`), by the register's OWNER (the Core 1 IPC loop) — the only way a
     /// connect/task-mask value survives, since every later command re-issues the
-    /// owner writes and reclaims external pokes (M4 law, `WET_CONNECT_RECIPE.md` §2).
+    /// owner writes and reclaims external pokes (M4 law).
     /// `reg_off` is `0x310` (run/connect) or `0x318` (task mask). Core 1 validates
     /// against the vendor drivers before writing:
     ///   `+0x310` (`SetExeMode @0x0112D9BC`): `refType = w>>28 <= 8`,

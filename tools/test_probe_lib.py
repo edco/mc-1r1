@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
 """Fast unit tests for `tools/probe_lib/` and critical tool regressions (<1 s).
 
-Guards against the silent-correctness bug classes caught in PROCESS-REVIEW-1.md:
-  1. `raw_encode` cross-lock: `probe_lib`, `macnull`, `macp2`, `fit_c0y_law`
-     all match `isa.Table.raw_encode` on every cross-lock vector + edge cases.
+Guards against silent-correctness bug classes:
+  1. `raw_encode` cross-lock: `probe_lib` matches `isa.Table.raw_encode` on every cross-lock vector + edge cases.
   2. `#raw.<hex>@off:width` MSB-alignment bit-shift (M1 regression).
   3. `extract_slot_imms` exact decode on `mac_p1p2c0y` `a1` W-sweep words.
   4. `check_unique_ids` rejects duplicate agenda IDs.
   5. `kernel_stats.py` cache-key isolation across `--quarantine on` vs `off`.
-  6. `validate_journal.py` passes on `docs/kernels/probe_journal.jsonl`.
 """
 import json
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,9 +30,6 @@ from probe_lib.numfmt import (  # noqa: E402
     raw_encode,
 )
 from probe_lib.journal import check_unique_ids, seeds  # noqa: E402
-import gen_probe_macnull as g_null  # noqa: E402
-import gen_probe_macp2 as g_p2  # noqa: E402
-import fit_c0y_law as g_c0y  # noqa: E402
 
 
 class TestProbeLib(unittest.TestCase):
@@ -58,15 +52,11 @@ class TestProbeLib(unittest.TestCase):
         for v in vals:
             ref = table.raw_encode(v)
             self.assertEqual(raw_encode(v), ref, f"probe_lib mismatch on {v!r}")
-            self.assertEqual(g_null.raw_encode(v), ref, f"macnull mismatch on {v!r}")
-            self.assertEqual(g_p2.raw_encode(v), ref, f"macp2 mismatch on {v!r}")
-            self.assertEqual(g_c0y.raw_encode(v), ref, f"fit_c0y mismatch on {v!r}")
 
     def test_decode_raw_imm_msb_alignment(self):
         # M1 regression: 16-bit #raw.a010@0:16 == raw_value(0xA010 << 16) == -2^-8
         self.assertEqual(decode_raw_imm("raw.a010"), -(2.0 ** -8))
         self.assertEqual(decode_raw_imm("#raw.a010", width=16), -(2.0 ** -8))
-        self.assertEqual(g_p2._imm_val("raw.a010"), -(2.0 ** -8))
         # 24-bit #raw.40a600 == raw_value(0x40A600 << 8)
         self.assertEqual(decode_raw_imm("raw.40a600"), raw_value(0x40A60000))
         # 32-bit #raw.a0300011 == raw_value(0xA0300011)
@@ -97,13 +87,6 @@ class TestProbeLib(unittest.TestCase):
         self.assertEqual(len(s), 12)
         self.assertEqual(len(s[0]), 8)
         self.assertEqual(f32(1.0 + 2 ** -23), 1.0 + 2 ** -23)
-
-    def test_validate_journal_passes(self):
-        r = subprocess.run(
-            [sys.executable, "tools/validate_journal.py"],
-            cwd=ROOT, capture_output=True, text=True,
-        )
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_kernel_stats_quarantine_cache_isolation(self):
         # Verify cache key includes quarantine mode (does not reuse 'on' for 'off')

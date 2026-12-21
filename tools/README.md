@@ -11,7 +11,7 @@
 - `run_agenda_bench.py` — Unified live agenda bench driver (idempotent ID-skip, `--limit` validation slice, pre-populated `store_map`, duplicate-ID guard).
 - `run_window.py` — Two-phase window runner (`prepare` with SHA-256 pre-registration barrier -> `execute`).
 - `probe_g9_5.py` — Live `Mc101Probe` serial rig substrate + `raw_value` decoder.
-- `dsp_silicon_harness.py` — **Multi-DSP on-silicon segment harness** (`ver` / `selftest` / `flash` / `run` / `compare`): loads any full program (up to 32,768 halfwords / 64 KiB) onto **any** DSP core `chan 0..6` (DSP0..DSP5 + DSP6/DSPM) and A/B-compares two programs bit-for-bit on real silicon. Programs are compiler-agnostic: `stock:<id>`, `.asm.json`, `.s`/`.asm`, `.bin`, `.hex`. This is the tool for hardware verification of a DSP segment on any unit — see `docs/DECOMPILE-PLAYBOOK.md` Step 4 and `docs/EDSL-PORTING-PLAYBOOK.md` Rung 2.
+- `dsp_silicon_harness.py` — **Multi-DSP on-silicon segment harness** (`ver` / `selftest` / `flash` / `run` / `compare`): loads any full program (up to 32,768 halfwords / 64 KiB) onto **any** DSP core `chan 0..6` (DSP0..DSP5 + DSP6/DSPM) and A/B-compares two programs bit-for-bit on real silicon. Programs are compiler-agnostic: `stock:<id>`, `.asm.json`, `.s`/`.asm`, `.bin`, `.hex`. This is the tool for hardware verification of a DSP segment on any unit — see `docs/EDSL-PORTING-PLAYBOOK.md` Rung 2.
 - `recover.py` / `silicon_recovery.py` — One-command stuck-silicon recovery registry (`0a02 ff70` poison cure -> reboot -> Wave-Bus detect).
 - `journal_to_vectors.py` / `joint_bridge.py` — Journal -> `dsp-profile-solver` trace CSV bridges.
 - `solver_probes_to_agenda.py` — Solver probe CSV -> bench agenda (deduplicates `(words, regs)` against `probe_journal.jsonl`).

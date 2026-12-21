@@ -1,8 +1,0 @@
-{
- "law": "two_product_XY_KC: dest = rX*Y + rK*C",
- "measured_gate (m1+m2+m3, 12/12 one law, inert+accum refuted)": "PASS",
- "m4_rounding_saturation (8/8 custom regs)": "PASS",
- "m5_field_sweep": "K in {0..6}: law fits every probe; K=7 (0x7f00, all-ones): 10 of 24 probes deviate - silicon SPECIAL MODE (coefficient = post-write r7; observable r7 self-write)",
- "stale_preload_artifact (harness bug, fixed by restore patch)": 10,
- "promotion": "WORD floor inferred->MEASURED (two_product law, 12/12 every stage incl. m4); FAMILY law measured for K in {0..6}; K=7 recorded as special mode (NOT promoted)"
-}

@@ -137,7 +137,7 @@ pub enum Cmd<'a> {
     /// (up to 65,536 bytes = 32,768 halfwords, big-endian halfwords) into SDRAM staging (and PRG RAM unless `stage`).
     /// `@word_off_hex` (default 0) selects the slot-offset task load: PRG RAM
     /// `[word_off, ...)` only — word 0, the chan maps, and the rest of the slot
-    /// are left untouched (WET_OBS_PHASE0_MEMO §4).
+    /// are left untouched.
     DspLoad {
         chan: u8,
         len: u32,

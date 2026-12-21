@@ -1,9 +1,0 @@
-{
- "entries_planned": 528,
- "to_run": 508,
- "skipped": 20,
- "done": 508,
- "crash": 0,
- "prediction_hits": 105,
- "journal": "docs/kernels/probe_journal.jsonl"
-}

@@ -1,4 +1,4 @@
-// Playbook worked example (`mc-1r1/docs/DECOMPILE-PLAYBOOK.md` Step 2): copy of
+// Playbook worked example (`mc-1r1/docs/EDSL-PORTING-PLAYBOOK.md` Rung 0): copy of
 // `roland-plugout-reveng/sdk/bmc_edsl/examples/k845_comp.rs` (the `cargo test`
 // fixture) — edit the reveng copy first, then sync this one.
 // SEG_0845 — Faithful semantic Rust eDSL port of stock MC-101 DSP4 segment 845
