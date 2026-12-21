@@ -125,12 +125,18 @@ def scan_segment(seg_id: int) -> str:
     bank4_addrs = Counter()
     hregs = Counter()
     raw_hits: list[tuple[int, int, str]] = []
+    barrier_hits: list[tuple[int, int]] = []
+    section_bundles: list[int] = [0]
     inferred_class_hits: list[tuple[int, str]] = []
     indexed_mnems = Counter()
     ctrl_mnems = Counter()
 
     for line_no, raw_line in enumerate(txt.splitlines(), start=1):
         s = raw_line.strip()
+        if s.lower() == ".words 001f":
+            barrier_hits.append((bundles, line_no))
+            section_bundles.append(0)
+            continue
         if not s or s.startswith(";") or s.startswith(".") or s.endswith(":"):
             continue
         m_st = STATUS_COMMENT_RE.search(s)
@@ -141,6 +147,7 @@ def scan_segment(seg_id: int) -> str:
             continue
 
         bundles += 1
+        section_bundles[-1] += 1
         class_status[c_status] += 1
         if c_status == "inferred" and len(inferred_class_hits) < 12:
             inferred_class_hits.append((bundles - 1, code))
@@ -186,6 +193,9 @@ def scan_segment(seg_id: int) -> str:
     lines.append(f"- **Total ops:** {total_ops:,} (avg {total_ops / bundles:.2f} ops/cycle)" if bundles else "- **Total ops:** 0")
     st_summary = ", ".join(f"{k} {class_status[k]:,}" for k in ("exact", "measured", "inferred", "raw", "?") if class_status[k])
     lines.append(f"- **Bundle class status:** {st_summary}")
+    if barrier_hits:
+        sec_desc = ", ".join(f"sec{i}: {cnt} bundles" for i, cnt in enumerate(section_bundles))
+        lines.append(f"- **Sections (`0x001F` barriers):** {len(section_bundles)} ({sec_desc})")
     lines.append("")
 
     # Opcode readiness table (blockers first)
@@ -234,15 +244,19 @@ def scan_segment(seg_id: int) -> str:
         lines.append("")
 
     # Raw & inferred class locations
-    lines.append(f"## Anomalies / split cues (`raw`: {len(raw_hits)}, `inferred`-class bundles: {class_status['inferred']})")
+    lines.append(
+        f"## Anomalies / split cues (`0x001F` barriers: {len(barrier_hits)}, `raw`: {len(raw_hits)}, `inferred`-class bundles: {class_status['inferred']})"
+    )
     lines.append("")
+    if barrier_hits:
+        lines.append("- **`0x001F` barriers:** " + ", ".join(f"before bundle {b} (L{ln})" for b, ln in barrier_hits))
     if raw_hits:
         lines.append("- **`raw` bundles:** " + ", ".join(f"bundle {b} (L{ln}: `{hx}`)" for b, ln, hx in raw_hits[:20]))
     if inferred_class_hits:
         lines.append("- **Sample `inferred`-class bundles:**")
         for b, code in inferred_class_hits:
             lines.append(f"  - bundle {b}: `{code}`")
-    if not raw_hits and not inferred_class_hits:
+    if not barrier_hits and not raw_hits and not inferred_class_hits:
         lines.append("- None.")
     lines.append("")
     return "\n".join(lines)
