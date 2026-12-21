@@ -58,11 +58,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `stock:2` tail (`180..187`, raw with `cond 0, 15, 8` in bundle 186): `REPRODUCIBLE` (`0/0` — suppressed/gated by `cond 0, 15, 8`, same class as `stock:1458` Law 8).
   - `stock:2` tail (`180..187`, without `cond 0, 15, 8`): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)`
   - `k2_dsp2` (`314` hw): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)` (**`0/4` mismatches, `4/4` non-zero**)
-- **1:1 voice strip 0 port (`k2_voice_strip`, `219` hw, `stock:2` lines `013..039`):**
-  - Ported in `mc-1r1/dsp/k2_dsp2.rs::build_k2_voice_strip`: 3-stage cascaded stereo biquad (`Bank-0[0..5]`, `Bank-1[3..8]`), `a44e..a78e` coeff stages, `0x2303`/`0x2304` feedback (`b6_4`/`b6_6`), `s2_a_pre`/`s2_b_pre` (`a_x1`/`b_x1`), `0x0301` indirect base (`f6` + `0.00055`), `shr1` mono sum, `0x8480..0x8483` 2×2 stereo send matrix, and `cmp`/`setflags` mute gate.
-  - 22-cell live DSP2 A/B vs re-assembled `stock:2` `013..039` (`sans cond`): **`0x2303`, `0x2304`, `0x8000`, `0x8481`, `0x8483`, `B0_3`, `B1_6` all `OK` (7/22 exact; `15/22` diffs)**.
-  - Follow-up DSP2 micro-probe (`AUDIO_AND_DSP.md` §8) **retracted** the `M→T` extra-latency hypothesis: `mac_p1`/`mul`/`addxy` → `st`/`stidx`/`addxy`/`mac_p1` are all strict read-before-write at `Δt = 0` and visible at `Δt = 1` (no `sched_export.rs`/`cpsat_sched.py` change needed).
-- **Status:** `seg 2` **TAIL BIT-EXACT / VOICE STRIP A/B OPEN** — stereo bus mix tail verified bit-exact (`0/4`, `4/4` non-zero) on DSP2 against `stock:2` (sans `cond 0, 15, 8`); `k2_voice_strip` (`219` hw) matches `7/22` cells verbatim. Remaining: trace the `ldidx`→`mac_p1`→`stidx` cycle offset in `013..015` (and remaining `013..039` bundles) + `cond`-gated fade blocks (`041..056`, `086..108`, `127..149`) to reach 22/22 on DSP2.
+- **1:1 voice strip 0 port (`k2_voice_strip`, `218` hw, `stock:2` lines `013..039`) — BIT-EXACT ON DSP2:**
+  - Ported in `mc-1r1/dsp/k2_dsp2.rs::build_k2_voice_strip`: 3-stage cascaded stereo biquad (`Bank-0[0..5]`, `Bank-1[3..8]`), `a44e..a78e` coeff stages, `0x2303`/`0x2304` feedback (`b6_4`/`b6_6`), `s2_a_pre`/`s2_b_pre` (`a_x1`/`b_x1`), `s2_a`/`s2_b` (`in_a`/`in_b`), `0x0301` indirect base (`f6` + `0.00055`), `shr1` mono sum, `0x8480..0x8483` 2×2 stereo send matrix, and `cmp`/`setflags` mute gate.
+  - **22-cell live DSP2 A/B vs `stock:2` `013..039` (`Δs = 0`, zero offset allowances, `ld` for DPC2 coeffs since `ldf` reads hardware ENV):** **`0/22` mismatches (`22/22` non-zero)** — `2303`, `2304`, `0301`, `8000`, `8001`, `8480..8483`, `B0_0..B0_5`, `B1_2..B1_8` all bit-exact.
+  - **Real compiler bug caught & fixed (`roland-plugout-reveng` `src/sched_export.rs`):** `LoadIndexed`/`StoreIndexed`/`LoadRegIndirect`/`StoreRegIndirect` exported `mem_bank = None`, blinding `cpsat_sched.py`'s per-bank port cap (caused 3 Bank-1 reads in one bundle, silently zeroing `ld r2, [2030]`). Fixed all 4 arms to emit `Some(*bank as u8)`.
+- **Status:** `seg 2` **CERTIFIED BIT-EXACT** — both voice strip 0 (`013..039`, `0/22` mismatches, `22/22` non-zero) and stereo bus mix tail (`180..187`, `0/4` mismatches, `4/4` non-zero) verified strictly bit-exact (`Δs = 0`) on live DSP2 silicon.
 
 ---
 

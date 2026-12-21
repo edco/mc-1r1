@@ -181,8 +181,10 @@ pub fn build_k2_voice_strip() -> Kernel {
         // `stock:2` bundle 019: `stidx r2, 4 | stb1idx_h6 r4, 7` execute pre-bundle (`s2_a_pre`/`s2_b_pre`).
         k.store_indexed(MemBank::Bank0, HReg::H6, 4, s2_a_pre);
         k.store_indexed(MemBank::Bank1, HReg::H6, 7, s2_b_pre);
-        let s2_a = (s2_a_pre * c74 + a_s0).round();
-        let s2_b = (b_s0 + s2_b_pre * c74).round();
+        // `stock:2` bundle 019: `mac_p1 r0, r2, r7, r0` reads `r0` loaded in 018 (`B0[h6+3]` = `in_a`).
+        let s2_a = (s2_a_pre * c74 + in_a).round();
+        // `stock:2` bundle 019: `ymacd r4, r7, r1` reads `r1` loaded in 018 (`B1[h6+6]` = `in_b`).
+        let s2_b = (in_b + s2_b_pre * c74).round();
         let h7_base = k.add_h_mod512(c78, HReg::H7);
         k.slot(0x0301).set(h7_base);
 
