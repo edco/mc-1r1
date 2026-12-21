@@ -316,10 +316,14 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
 
 ---
 
-## 8. `mac_p1` → `stidx` Pipeline Latency (2026-12-21, DSP2 silicon-verified)
+## 8. `mac_p1` / `mul` / `addxy` → `st`/`stidx` Latency Micro-Probe (2026-12-21, DSP2 silicon-verified)
 
-- On DSP2 (`stock:2` lines `013..015`, `B0[4]=B0[5]=0.125`, `a68e=a6ce=0.5`):
-  - Bundle `014`: `mac_p1 r3, r2, r6, r3` computes `r3 = 0.1875`.
-  - Bundle `015`: `mac_p1 r3, r2, r7, -r3 | stidx r3, 5` — **`r3` after `015` is `-0.125` (`M`-to-`M` sees `0.1875`), but `B0[5]` receives `0.125` (pre-`014` value).**
-  - Same-bundle `mac_p1 | stidx` (`r3 = 0.1875` pre-bundle) stores `0.1875` into `B0[5]` while updating `r3` to `-0.125`.
-  - Consequence: `M`-unit `mac_p1` writes take an extra cycle to become visible to `T`-unit `stidx`/`stb1idx_h6` stores compared to `M`-to-`M` ALU consumers.
+- Isolated DSP2 micro-probe (`r2=0.125, r6=0.5, r3=0.125, r7=0.5`; `mac_p1` → `0.1875`, `mul` → `0.0625`, `addxy` → `0.625`):
+  - `mac_p1 | st` / `mac_p1 | stidx` (`Δt = 0`, same bundle): store observes **`0.125`** (pre-bundle), `r3_final = 0.1875`.
+  - `mac_p1 ; st` / `mac_p1 ; stidx` (`Δt = 1`): store observes **`0.1875`** (exact 1-cycle latency).
+  - `mac_p1 ; mac_p1` (`Δt = 1`, `M→M`): observes **`-0.125`** (`0.125 * 0.5 - 0.1875`).
+  - `mac_p1 ; addxy` (`Δt = 1`, `M→B`): observes **`0.1875`**.
+  - `mul ; st` / `mul ; stidx` (`Δt = 1`): observes **`0.0625`**.
+  - `addxy ; st` (`Δt = 1`): observes **`0.625`**.
+  - `mac_p1 ; mac_p1 | stidx` (`014–015` shape): `stidx` observes **`0.1875`**, `r3_final = -0.125`.
+- **Correction:** The earlier `M→T` extra-latency hypothesis is **retracted** — all units (`M→T`, `M→M`, `M→B`, `B→T`) have standard strict read-before-write at `Δt = 0` and full visibility at `Δt = 1`. No `sched_export.rs` / `cpsat_sched.py` change is needed.
