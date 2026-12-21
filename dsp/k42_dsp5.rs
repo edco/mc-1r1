@@ -735,3 +735,56 @@ pub fn build_k42_synth_bank_ext() -> Kernel {
         k.slot(0x2117).set(s_r);
     })
 }
+
+/// Output routing, 8-channel stereo fold-down, Bank-7 sink, and Bank-3 (`IOMD0`)
+/// output stage (`stock:42` `b1508..b1553` and `b1576..b1597`).
+pub fn build_k42_output_tail() -> Kernel {
+    build_kernel("k42_output_tail", |k: &mut KernelBuilder| {
+        let copies: &[(u16, u16)] = &[
+            (0x2169, 0x6020),
+            (0x216b, 0x6021),
+            (0x216d, 0x60a0),
+            (0x216e, 0x60a1),
+            (0x216f, 0x6080),
+            (0x2170, 0x6081),
+            (0x2173, 0x6090),
+            (0x2175, 0x6091),
+        ];
+        for &(src, dst) in copies {
+            let v = k.slot(src).get();
+            k.slot(dst).set(v);
+        }
+
+        // 8-channel stereo sum (`sum8` = 3-input sum) into 16-cell bus `0x2584..0x2593`.
+        for i in 0..8u16 {
+            let sl = ((k.slot(0x2400 + i).get() + k.slot(0x2420 + i).get()).round()
+                + (k.slot(0x2408 + i).get() + k.slot(0x2428 + i).get()).round())
+            .round();
+            let sr = ((k.slot(0x2410 + i).get() + k.slot(0x2430 + i).get()).round()
+                + (k.slot(0x2418 + i).get() + k.slot(0x2438 + i).get()).round())
+            .round();
+            k.slot(0x2584 + 2 * i).set(sl);
+            k.slot(0x2585 + 2 * i).set(sr);
+        }
+
+        // `b1576..b1585`: scale `0x2584..0x258b` by `0.25` into Bank-7 sink `0xf000`.
+        let qtr = imm24(0.25);
+        for i in 0..8u16 {
+            let v = (k.slot(0x2584 + i).get() * qtr).round();
+            k.slot(0xf000).set(v);
+        }
+
+        // `b1586..b1595`: unit-scale Bank-3 (`IOMD0`) outputs in place.
+        let one = imm24(1.0);
+        for &addr in &[
+            0x6090u16, 0x6091, 0x60a0, 0x60a1, 0x6080, 0x6081, 0x6020, 0x6021,
+        ] {
+            let v = (k.slot(addr).get() * one).round();
+            k.slot(addr).set(v);
+        }
+
+        // `b1596..b1597`: forward `0xe043` -> `0xa01a`.
+        let tag = k.slot(0xe043).get();
+        k.slot(0xa01a).set(tag);
+    })
+}
