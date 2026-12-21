@@ -15,9 +15,9 @@ Tracking future engineering, ISA reverse-engineering, and compiler/toolchain wor
 - [ ] **Support memory-resident `C` cell operands on `coefreg = 1` MACs (`mac_p1wc{2,3}r`, `mac_p1p2c{1,2,3}r`):**
   - In `isa.json`, `coefreg = 1` reads `C` directly from a data memory cell (`C * rZ`) without spending a `ld` slot or register.
   - Extend `Op::Mac` / `MacTerm` in `roland-plugout-reveng/sdk/bmc_edsl/src/ir.rs` (and `sched_export.rs` / `emit_asm.py`) to optionally carry a `MemRef` on `C` and promote these variants from `lift_only` to `both`.
-- [ ] **Promote Bank-2 writes & alternate Bank-1/Bank-5 transfer modes into the eDSL (`stb2_8c`, `ldb1_70`/`stb1_70`, `stb5h7_db`):**
-  - DONE (2026-12-16): silicon semantics are certified — all three are non-quarantined `measured` variants in `roland-plugout-reveng/asm/isa.json` (`stb2_8c` `mode = 140, R >= 8`; `ldb1_70`/`stb1_70` `mode = 112`; `stb5h7_db` `mode = 219, R >= 8`).
-  - REMAINING: all three are still `policy = "lift_only"` (decode-only, not emittable) in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml`; promote to `both` (plus IR / `sched_export.rs` / `cpsat_sched.py` support) when a delay-line-writing or Bank-1/5 kernel needs them.
+- [ ] **Promote alternate Bank-1/Bank-5 transfer modes into the eDSL (`ldb1_70`/`stb1_70`, `stb5h7_db`):**
+  - DONE (2026-12-21): `ldb2_8a`, `stb2_8a` (`h6`-indexed, no post-inc), and `stb2_8c` (`h4`-indexed + `post_inc = true`) are modeled to DSP5 silicon (`Op::LoadIndexed`/`StoreIndexed::post_inc`, `bank2_indexed_post_inc_matches_dsp5_silicon`) and promoted to `policy = "both"` in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml`.
+  - REMAINING: `ldb1_70`/`stb1_70` (`mode = 112`) and `stb5h7_db` (`mode = 219, R >= 8`) are still `policy = "lift_only"` (decode-only, not emittable) in `isa_bridge.toml`.
 
 ### 1.3 Missing ISA Symmetries & Unverified Encodings to Probe on Silicon
 Use `mc-1r1/tools/dsp_silicon_harness.py` (`dspcapture`) on live DSP4/DSP6 hardware to test whether these gaps in `roland-plugout-reveng/asm/isa.json` are valid hardware encodings:
