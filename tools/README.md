@@ -23,7 +23,7 @@
 - `segment_scan.py` — On-demand pre-implementation readiness scan for any stock DSP segment (metadata, opcode readiness vs `isa.json` + `isa_bridge.toml`, Bank 0..7 footprint, `h4..h7`/indexed/control ops, `raw` & `inferred`-class bundle locations).
 - `segment_stats.py` — Generate untracked per-segment stock vs semantic eDSL stats Markdown under `target/dsp-stats/seg<id>_<name>.md` (halfwords, bundles/cycles, op breakdown, loads/stores, poked relocations, raw/NOPs).
 - `build_dsp_artifacts.py` — Incremental 3-stage DSP artifact builder (`make dsp-artifacts`): `target/dsp-artifacts/programs.json` (master list) → `target/dsp-artifacts/disasm/seg<id>.s` (all stock listings) → `mc-1r1/dsp-build/` (`.asm.json`) + `target/dsp-stats/seg<id>_<name>.md`.
-- `pack_dsp_system.py` — Pack multiple independently-scheduled `.asm.json` sections into a single multi-entry DSP PRG RAM image using the vendor `[0x001F, 0x0001]` barrier (emits `.asm.json` with entry offsets and optional `StackWriteDspProg` u32 LE binary).
+- `pack_dsp_system.py` — Pack/split multi-entry DSP PRG RAM images using the vendor `[0x001F, 0x0001]` barrier (`--dispatch-header` emits the 4-hw `core1` `jmp` trampoline + `f7 r7, r0` section halts; `--split-stock` disassembles & splits any stock segment on `0x001F`; optional `--bin-out` emits `StackWriteDspProg` u32 LE bytes).
 
 ## Active Promotion Protocol & Corpus Refresh
 - `promote_gate.py` — Full promotion-protocol orchestrator (zero weakening; runs all gates in ~25–30 s).

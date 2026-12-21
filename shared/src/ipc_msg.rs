@@ -229,6 +229,15 @@ pub enum C0Cmd {
         word: u32,
         on: bool,
     },
+    /// Select the active section entry offset (`entry_hw >= 4`, halfwords from
+    /// PRG RAM base) inside a multi-entry `[0x001F, 0x0001]`-packed DSP image
+    /// (`0x002D`). Writes the silicon-verified 4-halfword `jmp .+(entry_hw - 3);
+    /// nop` dispatch trampoline (`[0x0B03, 0x0090, entry_hw - 3, 0x0001]`) into
+    /// `hw.prg_base[0..2]` without reloading PRG RAM.
+    DspSelectEntry {
+        chan: u8,
+        entry_hw: u16,
+    },
     /// Stage 5a M4F test-tone generator control (`0x0030`).
     SetTestTone {
         enable: bool,
@@ -544,6 +553,11 @@ impl C0Cmd {
                 r[4] = word;
                 r[5] = u32::from(on);
             }
+            Self::DspSelectEntry { chan, entry_hw } => {
+                r[0] = tag(C0_MAGIC_HI, 0x002D);
+                r[2] = chan as u32;
+                r[3] = u32::from(entry_hw);
+            }
             Self::SetTestTone {
                 enable,
                 freq_hz,
@@ -749,6 +763,10 @@ impl C0Cmd {
                 reg_off: r[3] as u16,
                 word: r[4],
                 on: r[5] != 0,
+            },
+            0x002D => Self::DspSelectEntry {
+                chan: r[2] as u8,
+                entry_hw: r[3] as u16,
             },
             0x0030 => Self::SetTestTone {
                 enable: r[2] != 0,

@@ -35,6 +35,81 @@ ROOT = HERE.parent
 RPR = ROOT.parent / "roland-plugout-reveng"
 
 BARRIER = [0x001F, 0x0001]
+SECTION_HALT = [0x0A02, 0xFF70]  # f7 r7, r0 (verified DSP5 halt before 0x001F)
+DISPATCH_HDR_LEN = 4  # [0x0B03, 0x0090, entry_hw - 3, 0x0001]
+
+
+def make_dispatch_header(entry_hw: int) -> list[int]:
+    if entry_hw < DISPATCH_HDR_LEN:
+        raise ValueError(f"entry_hw must be >= {DISPATCH_HDR_LEN}, got {entry_hw}")
+    return [0x0B03, 0x0090, (entry_hw - 3) & 0xFFFF, 0x0001]
+
+
+def split_words_on_barrier(words: list[int]) -> list[list[int]]:
+    """Split a halfword image into sections separated by `0x001F` (and optional trailing `0x0001`)."""
+    sections: list[list[int]] = []
+    cur: list[int] = []
+    i = 0
+    n = len(words)
+    while i < n:
+        if words[i] == 0x001F:
+            sections.append(cur)
+            cur = []
+            i += 1
+            if i < n and words[i] == 0x0001:
+                i += 1
+            continue
+        cur.append(words[i])
+        i += 1
+    if cur or not sections:
+        sections.append(cur)
+    return sections
+
+
+def split_to_dir(words: list[int], chan: int, out_dir: Path, label_prefix: str) -> dict:
+    """Disassemble each `0x001F`-delimited section into its own `.s` file + `manifest.json`."""
+    sys.path.insert(0, str(RPR / "asm"))
+    import disasm  # noqa: E402
+    import isa  # noqa: E402
+
+    table = isa.Table.load(quarantine="off")
+    secs = split_words_on_barrier(words)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest_secs: list[dict] = []
+    offset_hw = 0
+    for idx, sec_words in enumerate(secs):
+        # Record where this section began inside the original image (including skipped barriers)
+        s_name = f"sec{idx}"
+        s_path = out_dir / f"{s_name}.s"
+        if sec_words:
+            txt, _report = disasm.program(sec_words, table, f"{label_prefix}_{s_name} (DSP{chan})")
+            s_path.write_text(txt + "\n")
+        else:
+            s_path.write_text(f"; {label_prefix}_{s_name} (empty)\n")
+        manifest_secs.append(
+            {
+                "name": s_name,
+                "offset_hw": offset_hw,
+                "offset_bytes": offset_hw * 2,
+                "word_count": len(sec_words),
+                "disasm": s_path.name,
+            }
+        )
+        offset_hw += len(sec_words)
+        if offset_hw < len(words) and words[offset_hw] == 0x001F:
+            offset_hw += 1
+            if offset_hw < len(words) and words[offset_hw] == 0x0001:
+                offset_hw += 1
+
+    manifest = {
+        "schema": "mc1r1-dsp-split/v1",
+        "chan": chan,
+        "total_words": len(words),
+        "section_count": len(manifest_secs),
+        "sections": manifest_secs,
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
 
 
 def load_words(path: Path) -> list[int]:
@@ -49,6 +124,7 @@ def pack_sections(
     sections: list[tuple[str, list[int]]],
     chan: int,
     adrs: int,
+    dispatch_header: bool = False,
 ) -> dict:
     if not (0 <= chan <= 6):
         raise ValueError(f"chan must be 0..6, got {chan}")
@@ -61,11 +137,16 @@ def pack_sections(
     entries: list[dict] = []
     base_hw = adrs // 2
 
+    if dispatch_header:
+        words.extend(make_dispatch_header(DISPATCH_HDR_LEN))
+
     for idx, (name, sec_words) in enumerate(sections):
         if idx > 0:
             words.extend(BARRIER)
         off_hw = len(words)
         words.extend(sec_words)
+        if dispatch_header and not (len(sec_words) >= 2 and sec_words[-2:] == SECTION_HALT):
+            words.extend(SECTION_HALT)
         entries.append(
             {
                 "name": name,
@@ -81,7 +162,9 @@ def pack_sections(
         "schema": "mc1r1-dsp-packed/v1",
         "chan": chan,
         "adrs": adrs,
+        "dispatch_header": dispatch_header,
         "barrier": BARRIER,
+        "section_halt": SECTION_HALT if dispatch_header else None,
         "word_count": len(words),
         "byte_count": len(words) * 2,
         "entries": entries,
@@ -140,29 +223,58 @@ def run_selftest() -> int:
     blob2 = encode_stack_write_words([0x0A02, 0xFF75, 0x001F], adrs=2)
     assert struct.unpack("<2I", blob2) == (0x00000A02, 0xFF75001F)
 
+    # Verify dispatch-header packing (4-hw jmp trampoline + f7 r7,r0 halt + 0x001F,0x0001 barrier).
+    dp = pack_sections([("s0", sec_a), ("s1", sec_b)], chan=5, adrs=0, dispatch_header=True)
+    assert dp["words"][:4] == [0x0B03, 0x0090, 1, 0x0001], dp["words"][:4]
+    assert dp["entries"][0]["prg_hw"] == 4
+    s1_hw = dp["entries"][1]["prg_hw"]
+    assert dp["words"][s1_hw - 4 : s1_hw] == [0x0A02, 0xFF70, 0x001F, 0x0001]
+    assert dp["words"][-2:] == [0x0A02, 0xFF70]
+
+    # Verify split_words_on_barrier round-trip (drop 4-hw dispatch header, split on 0x001F,0x0001).
+    split_secs = split_words_on_barrier(dp["words"][DISPATCH_HDR_LEN:])
+    assert len(split_secs) == 2
+    assert split_secs[0] == sec_a + SECTION_HALT
+    assert split_secs[1] == sec_b + SECTION_HALT
+
     print("PACK-DSP-SYSTEM SELFTEST: PASS")
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Pack multi-entry DSP images with 0x001F, 0x0001 barriers.")
-    ap.add_argument("--selftest", action="store_true", help="Run built-in packing/disasm self-test")
+    ap = argparse.ArgumentParser(description="Pack/split multi-entry DSP images with 0x001F, 0x0001 barriers.")
+    ap.add_argument("--selftest", action="store_true", help="Run built-in packing/split/disasm self-test")
     ap.add_argument("--chan", type=int, default=0, help="Target DSP unit (0..6)")
     ap.add_argument("--adrs", type=lambda s: int(s, 0), default=0, help="PRG RAM base byte address (even)")
+    ap.add_argument("--dispatch-header", action="store_true", help="Prepend 4-hw core1 jmp trampoline and halt each section with f7 r7, r0")
     ap.add_argument("--section", type=parse_section_arg, action="append", default=[], help="NAME=ASM_JSON")
     ap.add_argument("--out", type=Path, help="Output packed .asm.json path")
     ap.add_argument("--bin-out", type=Path, help="Optional StackWriteDspProg u32 LE binary output path")
+    ap.add_argument("--split-stock", type=int, help="Disassemble and split a stock segment ID on 0x001F barriers")
+    ap.add_argument("--out-dir", type=Path, help="Output directory for --split-stock")
     args = ap.parse_args()
 
     if args.selftest:
         return run_selftest()
+    if args.split_stock is not None:
+        if not args.out_dir:
+            ap.error("--out-dir is required with --split-stock")
+        sys.path.insert(0, str(HERE))
+        import dsp_silicon_harness as harness  # noqa: E402
+
+        words, chan = harness.load_stock_segment(args.split_stock)
+        manifest = split_to_dir(words, chan, args.out_dir, f"SEG{args.split_stock}")
+        print(f"split stock:{args.split_stock} (DSP{chan}) -> {manifest['section_count']} sections in {args.out_dir}")
+        for sec in manifest["sections"]:
+            print(f"  {sec['name']}: offset_hw={sec['offset_hw']} ({sec['word_count']} hw) -> {sec['disasm']}")
+        return 0
     if not args.section:
         ap.error("at least one --section NAME=PATH is required")
     if not args.out:
         ap.error("--out is required")
 
     sections = [(name, load_words(path)) for name, path in args.section]
-    packed = pack_sections(sections, chan=args.chan, adrs=args.adrs)
+    packed = pack_sections(sections, chan=args.chan, adrs=args.adrs, dispatch_header=args.dispatch_header)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(packed, indent=2) + "\n")

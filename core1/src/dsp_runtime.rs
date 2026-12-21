@@ -81,6 +81,28 @@ impl DspDriver {
         dsb();
     }
 
+    /// Retarget the 4-halfword dispatch trampoline at `prg_base[0..2]` to jump
+    /// straight to `entry_hw` (`>= 4`, `< MAX_SEG_HALFWORDS`) inside a packed
+    /// multi-entry `[0x001F, 0x0001]` DSP image without reloading PRG RAM.
+    ///
+    /// Silicon-verified on DSP5 (`2026-12-21`): `[0x0B03, 0x0090, entry_hw - 3, 0x0001]`
+    /// jumps from PC=0 directly to `prg_hw = entry_hw`; each non-terminal section
+    /// halts with `f7 r7, r0` (`0x0A02, 0xFF70`) before `[0x001F, 0x0001]`.
+    pub unsafe fn select_entry_hw(&self, chan: u8, entry_hw: u16) -> bool {
+        let Some(hw) = mc1r1_shared::dspprobe::dsp_hw_map(chan) else {
+            return false;
+        };
+        let entry = entry_hw as usize;
+        if entry < 4 || entry >= mc1r1_shared::dspprobe::MAX_SEG_HALFWORDS {
+            return false;
+        }
+        let rel = (entry_hw - 3) as u32;
+        mmio::reg_write(hw.prg_base, 0x0B03_0090);
+        mmio::reg_write(hw.prg_base + 4, (rel << 16) | 0x0001);
+        dsb();
+        true
+    }
+
     /// Write `dram_io1` (`prog_idx == 0`) or `dram_io2` (`prog_idx == 1`) program words
     /// using the verified `0x10_0000` per-channel stride.
     pub unsafe fn write_dram_io_prog(

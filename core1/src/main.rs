@@ -700,6 +700,14 @@ pub extern "C" fn sdram1_entry(mbox: &mut HelloMailbox) -> ! {
                                 detail: word,
                             })
                         }
+                        C0Cmd::DspSelectEntry { chan, entry_hw } => {
+                            let ok = dsp.select_entry_hw(chan, entry_hw);
+                            Some(C1Event::CmdAck {
+                                ack_seq: cmd_seq,
+                                status: if ok { 0 } else { 1 },
+                                detail: u32::from(entry_hw),
+                            })
+                        }
                         C0Cmd::DspRun {
                             chan,
                             samples,
