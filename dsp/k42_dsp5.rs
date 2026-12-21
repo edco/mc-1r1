@@ -689,11 +689,31 @@ pub fn build_k42_resonator_gain_ext() -> Kernel {
     })
 }
 
-/// Upper 16-channel synthesis sum/feedback bank (`stock:42` `L2195..L2369`):
-/// Combines `0x2440+i` + `0x2460+i` (L) and `0x2450+i` + `0x2470+i` (R) with
-/// `0xc1dd+i` and running state `0x2116`/`0x2117`, writing `0x2520+i..0x2550+i`.
+/// Upper 16-channel synthesis sum/feedback bank (`stock:42` `b1123..b1254`):
+/// - Pass 1 (`b1123..b1188`): accumulates `(a + b + h * c1cd) * (c1c5 * 4)` into `0x212f`/`0x2130`.
+/// - Pass 2 (`b1188..b1254`): `f6`-saved 16-band state update into `0x2116`/`0x2117` and `0x2520..0x255f`.
 pub fn build_k42_synth_bank_ext() -> Kernel {
     build_kernel("k42_synth_bank_ext", |k: &mut KernelBuilder| {
+        let four = imm24(4.0);
+        let mut p_l = k.slot(0x212f).get();
+        let mut p_r = k.slot(0x2130).get();
+        for i in 0..16u16 {
+            let a_l = k.slot(0x2440 + i).get();
+            let a_r = k.slot(0x2450 + i).get();
+            let b_l = k.slot(0x2460 + i).get();
+            let b_r = k.slot(0x2470 + i).get();
+            let h_l = k.slot(0x2480 + i).get();
+            let h_r = k.slot(0x2490 + i).get();
+            let c1c5 = (k.slot(0xc1c5 + i).get() * four).round();
+            let c1cd = k.slot(0xc1cd + i).get();
+            let t_l = ((a_l + b_l).round() + h_l * c1cd).round();
+            let t_r = ((a_r + b_r).round() + h_r * c1cd).round();
+            p_l = (p_l + t_l * c1c5).round();
+            p_r = (p_r + t_r * c1c5).round();
+        }
+        k.slot(0x212f).set(p_l);
+        k.slot(0x2130).set(p_r);
+
         let mut s_l = k.slot(0x2116).get();
         let mut s_r = k.slot(0x2117).get();
         for i in 0..16u16 {
@@ -703,20 +723,16 @@ pub fn build_k42_synth_bank_ext() -> Kernel {
             let b_r = k.slot(0x2470 + i).get();
             let c = k.slot(0xc1dd + i).get();
 
+            // `f6 r0, 0` / `f6 r4, 0` save PRE-BUNDLE `a_l` / `a_r` across `ymacd` (`s_l` / `s_r`).
             let sum_l = (a_l + b_l).round();
             let sum_r = (a_r + b_r).round();
-            let y_l = (sum_l + s_l * c).round();
-            let y_r = (sum_r + s_r * c).round();
-            let e_l = (b_l - b_l * c).round();
-            let e_r = (b_r - b_r * c).round();
+            s_l = (s_l + sum_l * c).round();
+            s_r = (s_r + sum_r * c).round();
 
-            k.slot(0x2520 + i).set(y_l);
-            k.slot(0x2530 + i).set(y_r);
-            k.slot(0x2540 + i).set(e_l);
-            k.slot(0x2550 + i).set(e_r);
-
-            s_l = y_l;
-            s_r = y_r;
+            k.slot(0x2520 + i).set((a_l - a_l * c).round());
+            k.slot(0x2530 + i).set((a_r - a_r * c).round());
+            k.slot(0x2540 + i).set((b_l - b_l * c).round());
+            k.slot(0x2550 + i).set((b_r - b_r * c).round());
         }
         k.slot(0x2116).set(s_l);
         k.slot(0x2117).set(s_r);
