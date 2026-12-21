@@ -128,7 +128,10 @@ External DAC + Analog Output Stage
      - 2-product MACs (`mac_p1w*`, `mac_p1p2*`) consume **both** hardware multipliers (`mul_units = 2`). Co-issuing them with a 1-multiplier `A`-slot op (`mul`/`mad`/`ymacd`) silently drops the MAC result! Co-issuing them with 0-multiplier `A`-slot ops (`addxy`) or `B`/`T` ops works cleanly.
    - **CRITICAL — Per-bank transfer port limits:**
      - Banks 0/1/3/6 support `<= 2` reads and `<= 2` writes per bank per cycle (`3+` to the same bank silently drops transfers).
-     - Bank 4 (`MXM`, `8000..9FFF`) supports **`<= 1` read AND `<= 1` write per cycle** (live-verified DSP2, `k2_mix_tail`, 2026-12-21: `1R+1W` works, `2R` or `2W` silently drops transfers). Enforced in `cpsat_sched.py::_bank_port_cap`.
+     - Bank 4 (`MXM`, `8000..9FFF`) supports **`<= 1` read AND `<= 1` write per cycle** on all cores that map it (`2R` and `2W` drop both transfers on DSP0–DSP5; `1R+1W` works). Enforced in `cpsat_sched.py::_bank_port_cap`. **Per-core `MXM` aperture (live-verified DSP0..DSP6, 2026-12-21):**
+       - **DSP0–DSP3:** full `1R+1W` on both `0x81fe` (`0x28000000`) and `0x85fc` (`0x2C000000`).
+       - **DSP4–DSP5 (FX pair):** `0x81fe` R/W (`0x28000000`), **`0x85fc` unmapped/0 even on standalone `st`/`ld`** (smaller `MXM` aperture, not a `1R+1W` collision).
+       - **DSP6 (DSPM):** both `0x81fe` and `0x85fc` unmapped/open-bus (`0x7E3BFFF4`).
      - Bank 5 (`DPC`) supports **`<= 1` read per cycle** (`2x` `DPC` reads in one bundle silently drop).
    - **DSP2 indexed / `f5` / `f6` semantics (live-verified DSP2, 2026-12-21):**
      - `h4..h7` index registers scale by **`0x0004_0000`** (`2^-14`) per word slot (`h6 = 0` → `stb1idx_h6 r4, 1` writes `0x2001`; `h6 = 0x0004_0000` → writes `0x2002`).
