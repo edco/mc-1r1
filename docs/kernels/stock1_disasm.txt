@@ -1,0 +1,751 @@
+000: f7 r7, r5                                      ; (measured) 0a02 ff75
+001: raw                                            ; (exact)  0001
+002: raw                                            ; (exact)  0001
+003: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+004: raw                                            ; (exact)  0001
+005: ldf r2, [a58e]@0                               ; (measured) 0c03 2ff0 a58e
+006: hset h4, r2                                    ; (measured) 0b02 4002
+007: ldb4idx_h4 r0, 0                               ; (measured) 0c02 0c80
+008: ldb4idx_h4 r1, 1                               ; (measured) 0c02 1c81
+009: f5 r3, -r1                                     ; (measured) 0a02 bf59
+010: shl r3, r3, 2 | hset h4, #0.0625@0:24          ; (measured) 1a05 bcd2 4020 0004 0000
+011: f6 r3, -r4                                     ; (measured) 0a02 bf6c
+012: hset h4, r3                                    ; (measured) 0b02 4003
+013: cond 0, 15, 13 | stb4idx_h4 r0, 0              ; (measured) 1d03 00fd 8c80
+014: stb4idx_h4 r1, 1                               ; (measured) 0c02 9c81
+015: mov r0, r6 | mov r1, r7 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b807 0046 1047 5ff0 6280 7680 a44e
+016: cond !6, 0, 0 | ldb6idx_h7 r2, 4               ; (inferred) 1d04 cd00 2eb4 0008
+017: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+018: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+019: hset h4, r5 | streg_b4 r6, 13                  ; (measured) 1d03 4005 e94d
+020: stb4idx_h4 r7, 1 | ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 7806 fc81 5ff0 2281 7681 a48e
+021: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0009
+022: ldb6idx_h7 r5, 1 | ldidx r3, 3 | ldidx r4, 4   ; (measured) 3e04 5eb1 3283 4284
+023: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+024: mac_p1 r3, r4, r2, r3 | stidx r0, 6 | stb1idx_h6 r1, 6 | ldb6idx_h7 r6, 8 ; (measured) 5806 350a 8286 9686 6eb8 0003
+025: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 | st r6, [2403]@1 | ldb6idx_h7 r1, 10 ; (measured) ab08 550f b283 3683 efe2 1eba 0003 2403
+026: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | f5 r0, -r1 | ldb1idx_h6 r5, 4 | st r1, [2404]@1 ; (measured) 9808 4c0a 6c0d 8f59 5684 9fe2 d284 2404
+027: mac_p1 r3, r5, r2, r3 | shl r0, r0, 2 | hset h4, #0.0625@2:24 | stidx r6, 5 ; (measured) 5308 354a 8c12 4022 e285 0003 0004 0000
+028: mac_p1 r4, r5, r7, r3 | f6 r0, -r4 | stidx r4, 4 | ldf r7, [a4ce]@1 | ldb1idx_h6 r1, 6 ; (measured) a608 454f 8f6c c284 7ff2 1686 0003 a4ce
+029: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r3, [a58e]@1 ; (measured) 4e07 5c4a 6c4c b683 3ff2 c285 a58e
+030: mov r5, r0 | hset h4, r3 | cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) c508 5040 4003 df40 e685 d684 1321 2f3d
+031: raw                                            ; (exact)  0001
+032: jmp .+66@0 | ldidx r0, 3 | ldidx r7, 5 | ldb1idx_h6 r1, 3 | ldb1idx_h6 r4, 5 | ldb4idx_h4 r6, 0 ; (measured) e348 0090 0283 7285 1683 4685 6c80 0042
+033: addxy r0, r0, -r7 | addxy r1, r1, -r4 | bic r4, r1, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 0 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) b38a 0c0f 1c4c ce50 4005 7c80 2eb9 3fe2 c200 2403
+034: jmp .+50@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0286 1686 6c80 0032
+035: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 0 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c80 2eb9 3fe2 c200 2403
+036: jmp .+36@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0283 1683 6c80 0024
+037: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 0 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c80 2eb9 3fe2 c200 2403
+038: jmp .+22@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0284 1684 6c80 0016
+039: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 0 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c80 2eb9 3fe2 c200 2403
+040: jmp .+8@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0285 1685 6c80 0008
+041: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 0 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c80 2eb9 3fe2 c200 2403
+042: frexp r0, r0, -r4                              ; (measured) 0a02 8c0c
+043: mov r4, -r4 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 ; (measured) 2f04 404c 8ed8 9c4c
+044: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4       ; (measured) 1903 9ed9 8c0c
+045: mul r4, r6, r2 | mul r5, r7, r3 | frexp r1, r1, -r4 | cond 0, 15, 13 | stb4idx_h4 r0, 0 | ldb6idx_h7 r2, 11 | ld r3, [2404]@0 ; (measured) b389 4582 55c3 9c4c 00fd 8c80 2ebb 3fe0 2404
+046: mac_p1 r6, r7, r3, r4 | mac_p1 r7, r6, r2, r5 | stb4idx_h4 r1, 1 ; (measured) 2206 65cb 758a 9c81 0004 0005
+047: mov r0, r6 | mov r1, r7 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b807 0046 1047 5ff0 6280 7680 a44e
+048: cond !6, 0, 0 | ldb6idx_h7 r2, 4               ; (inferred) 1d04 cd00 2eb4 0008
+049: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+050: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+051: hset h4, r5 | streg_b4 r6, 13                  ; (measured) 1d03 4005 e94d
+052: stb4idx_h4 r7, 1 | ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 7806 fc81 5ff0 2281 7681 a48e
+053: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0009
+054: ldb6idx_h7 r5, 1 | ldidx r3, 3 | ldidx r4, 4   ; (measured) 3e04 5eb1 3283 4284
+055: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+056: mac_p1 r3, r4, r2, r3 | stidx r0, 6 | stb1idx_h6 r1, 6 | ldb6idx_h7 r6, 8 ; (measured) 5806 350a 8286 9686 6eb8 0003
+057: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 | st r6, [2403]@1 | ldb6idx_h7 r1, 10 ; (measured) ab08 550f b283 3683 efe2 1eba 0003 2403
+058: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | f5 r0, -r1 | ldb1idx_h6 r5, 4 | st r1, [2404]@1 ; (measured) 9808 4c0a 6c0d 8f59 5684 9fe2 d284 2404
+059: mac_p1 r3, r5, r2, r3 | shl r0, r0, 2 | hset h4, #0.0625@2:24 | stidx r6, 5 ; (measured) 5308 354a 8c12 4022 e285 0003 0004 0000
+060: mac_p1 r4, r5, r7, r3 | f6 r0, -r4 | stidx r4, 4 | ldf r7, [a4ce]@1 | ldb1idx_h6 r1, 6 ; (measured) a608 454f 8f6c c284 7ff2 1686 0003 a4ce
+061: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r3, [a58e]@1 ; (measured) 4e07 5c4a 6c4c b683 3ff2 c285 a58e
+062: mov r5, r0 | hset h4, r3 | cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) c508 5040 4003 df40 e685 d684 1321 2f3d
+063: raw                                            ; (exact)  0001
+064: jmp .+66@0 | ldidx r0, 3 | ldidx r7, 5 | ldb1idx_h6 r1, 3 | ldb1idx_h6 r4, 5 | ldb4idx_h4 r6, 0 ; (measured) e348 0090 0283 7285 1683 4685 6c80 0042
+065: addxy r0, r0, -r7 | addxy r1, r1, -r4 | bic r4, r1, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 1 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) b38a 0c0f 1c4c ce50 4005 7c81 2eb9 3fe2 c200 2403
+066: jmp .+50@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0286 1686 6c80 0032
+067: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 1 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c81 2eb9 3fe2 c200 2403
+068: jmp .+36@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0283 1683 6c80 0024
+069: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 1 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c81 2eb9 3fe2 c200 2403
+070: jmp .+22@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0284 1684 6c80 0016
+071: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 1 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c81 2eb9 3fe2 c200 2403
+072: jmp .+8@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5 | ldb4idx_h4 r6, 0 ; (measured) 7706 0090 0285 1685 6c80 0008
+073: mov r4, #-2@0:16 | hset h4, r5 | ldb4idx_h4 r7, 1 | ldb6idx_h7 r2, 9 | ld r3, [2403]@1 ; (measured) c608 4050 4005 7c81 2eb9 3fe2 c200 2403
+074: frexp r0, r0, -r4                              ; (measured) 0a02 8c0c
+075: mov r4, -r4 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 ; (measured) 2f04 404c 8ed8 9c4c
+076: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4       ; (measured) 1903 9ed9 8c0c
+077: mul r4, r6, r2 | mul r5, r7, r3 | frexp r1, r1, -r4 | cond 0, 15, 13 | stb4idx_h4 r0, 0 | ldb6idx_h7 r2, 11 | ld r3, [2404]@0 ; (measured) b389 4582 55c3 9c4c 00fd 8c80 2ebb 3fe0 2404
+078: mac_p1 r6, r7, r3, r4 | mac_p1 r7, r6, r2, r5 | stb4idx_h4 r1, 1 ; (measured) 2206 65cb 758a 9c81 0004 0005
+079: mov r0, r6 | mov r1, r7 | f5 r4, -r1 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b448 0046 1047 cf59 5ff0 6280 7680 a44e
+080: shl1 r4, r4, 2 | cond !6, 0, 0 | ldb6idx_h7 r2, 4 ; (inferred) 3905 cd12 cd00 2eb4 000b
+081: hset h4, #0.0938720703125@0:24 | ldb5h5 r5, 14 | ldb6idx_h7 r3, 5 ; (measured) 3d06 4020 5d9e 3eb5 0006 0200
+082: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+083: addh4 r4, #0@0:16 | hset h4, r5 | streg_b4 r6, 13 ; (measured) 3305 4110 4005 e94d 0000
+084: hset h4, r4 | stb4idx_h4 r7, 1 | ldreg_b4 r2, 4 | ldb6idx_h7 r6, 14 | ldidx r5, 12 ; (measured) e306 4004 fc81 a944 6ebe 528c
+085: ph_mod2 r5, r3, r5 | ldb4idx_h4 r3, 1 | ldb6idx_h7 r7, 15 ; (measured) 3a04 def5 3c81 7ebf
+086: mul r4, r0, r2 | mul r5, r1, r3 | stidx r5, 12 ; (exact)  2e04 4402 5443 d28c
+087: mac_p1w r0, r0, r6, r2, r7 | ldb6idx_h7 r2, 10 ; (measured) 1404 080e 2eba 23c0
+088: mac_p1w r1, r1, r6, r3, r7 | ldf r7, [cc10]@1  ; (measured) 1405 184e 7ff2 33c0 cc10
+089: mad r0, r4, r7 | mad r1, r5, r7 | bic r4, r1, #0.00037@0:16 | ldb6idx_h7 r6, 11 | ldf r7, [a4ce]@1 | ldidx r5, 12 ; (measured) b449 0707 1747 ce50 6ebb 7ff2 528c 0018 a4ce
+090: addxy r7, r7, -r4 | mul r4, r5, #1.52588e-05@0:32 | ldb6idx_h7 r3, 9 ; (measured) 2e06 7dcc 4570 3eb9 0001 0000
+091: mac_p1w r0, r0, r3, r1, r2 | mov r2, r0 | cond !7, 0, 2 | ldb6idx_h7 r5, 8 ; (inferred) 4d07 080b 2040 cf02 5eb8 1280 00d3
+092: mac_p1w r1, r1, r5, r2, r6 | mov r5, r4 | ldidx r2, 13 | ldb1idx_h6 r3, 12 | ldf r6, [cc11]@1 ; (measured) 9c08 184d 5044 228d 368c 6ff2 2380 cc11
+093: addxy r0, r0, -r2 | addxy r1, r1, -r3 | ldf r7, [cc12]@0 | ldf r4, [a48e]@1 ; (measured) 5f07 0c0a 1c4b 7ff0 4ff2 cc12 a48e
+094: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | cond 6, 0, 4 | ldb6idx_h7 r6, 1 ; (inferred) 4608 240e 344e cc04 6eb1 0002 0003 0013
+095: mac_p1 r0, r7, r0, r5 | mac_p1 r1, r7, r1, r5 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h7 r5, 3 | ldidx r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 8f8a 05c8 15c9 a28d b68c 5eb3 428b 7682 0005 0005
+096: stidx r6, 2 | stb1idx_h6 r5, 2 | ldb6idx_h7 r6, 0 ; (measured) 3e04 e282 d682 6eb0
+097: ldb6idx_h7 r5, 2                               ; (measured) 0c02 5eb2
+098: stidx r6, 1 | stb1idx_h6 r5, 1                 ; (measured) 1e03 e281 d681
+099: ymsubd r4, r7, r0 | ldb1idx_h6 r0, 3 | ldf r7, [a54e]@0 ; (measured) 3405 4bc0 0683 7ff0 a54e
+100: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r0, r3, r7 ; (measured) 2f05 4510 bf2c 8ec7 2800
+101: ph_clamp r4, r3, -r4 | stb1idx_h6 r0, 3 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 8683 6681
+102: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+103: mul r5, r4, r3 | ldidx r2, 3                   ; (exact)  1803 5503 2283
+104: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 3 | ldb1idx_h6 r2, 3 | ldidx r7, 2 ; (measured) b806 3045 4c85 d283 2683 7282
+105: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+106: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 3 | ldidx r2, 4 ; (measured) 4e06 3cce 4c85 d683 2284 53c5
+107: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+108: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 4 | ldb1idx_h6 r2, 4 ; (measured) 4e06 3cce 4c85 d284 2684 53c5
+109: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+110: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 4 | ldidx r2, 5 ; (measured) 4e06 3cce 4c85 d684 2285 53c5
+111: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+112: mac_p1w r3, r3, r6, r5, r7 | stidx r5, 5 | ldb1idx_h6 r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 5806 38ce d285 468b 7682 53c0
+113: ymsubd r4, r7, r1 | stidx r3, 11 | ldb1idx_h6 r1, 7 | ldf r7, [a54e]@0 ; (measured) 6906 4bc1 b28b 1687 7ff0 a54e
+114: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r1, r3, r7 ; (measured) 2f05 4510 bf2c 9ec7 2800
+115: ph_clamp r4, r3, -r4 | stb1idx_h6 r1, 7 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 9687 6681
+116: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+117: mul r5, r4, r3 | ldidx r2, 7                   ; (exact)  1803 5503 2287
+118: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 7 | ldb1idx_h6 r2, 7 | ldidx r7, 2 ; (measured) b806 3045 4c85 d287 2687 7282
+119: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+120: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 7 | ldidx r2, 8 ; (measured) 4e06 3cce 4c85 d687 2288 53c5
+121: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+122: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 8 | ldb1idx_h6 r2, 8 ; (measured) 4e06 3cce 4c85 d288 2688 53c5
+123: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+124: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 8 | ldidx r2, 9 ; (measured) 4e06 3cce 4c85 d688 2289 53c5
+125: mac_p1w r5, r4, r6, r2, r7 | ldf r4, [a50e]@1  ; (measured) 1405 590e 4ff2 23c0 a50e
+126: mac_p1w r3, r3, r6, r5, r7 | cond 14, 3, 4 | stidx r5, 9 | ldb1idx_h6 r6, 2 | ldf r5, [cc16]@1 ; (inferred) aa0a 38ce dc34 d289 6682 5ff2 53c0 cc16 050e 1700
+127: mac_p1 r6, r5, r6, #1@2:16 | stb1idx_h6 r3, 11 ; (measured) 1405 654e b68b 0012 3000
+128: jmp .+243@0 | ldidx r0, 4 | ldidx r1, 8        ; (measured) 3d05 0090 0284 1288 00f3
+129: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+130: jmp .+234@0 | ldb1idx_h6 r0, 4 | ldb1idx_h6 r1, 8 ; (measured) 3d05 0090 0684 1688 00ea
+131: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+132: jmp .+225@0 | ldidx r0, 5 | ldidx r1, 9        ; (measured) 3d05 0090 0285 1289 00e1
+133: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+134: ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 3e05 5ff0 2281 7681 a48e
+135: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0007
+136: ldb6idx_h7 r5, 1                               ; (measured) 0c02 5eb1
+137: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+138: ldidx r3, 3 | ldidx r4, 4 | stidx r0, 6 | stb1idx_h6 r1, 6 ; (measured) 7805 3283 4284 8286 9686
+139: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+140: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 ; (measured) 2b05 550f b283 3683 0003
+141: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 4 ; (measured) 2505 4c0a 6c0d 5684 d284
+142: mac_p1 r3, r5, r2, r3 | stidx r6, 5            ; (exact)  1404 354a e285 0003
+143: mac_p1 r4, r5, r7, r3 | stidx r4, 4            ; (exact)  1404 454f c284 0003
+144: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b683 7ff2 c285 a4ce
+145: cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) 3d06 df40 e685 d684 090f 151b
+146: ldidx r2, 3 | ldidx r5, 5                      ; (exact)  1e03 2283 5285
+147: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+148: raw                                            ; (exact)  0001
+149: jmp .+19@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6    ; (measured) 3d05 0090 0286 1686 0013
+150: raw                                            ; (exact)  0001
+151: jmp .+13@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3    ; (measured) 3d05 0090 0283 1683 000d
+152: raw                                            ; (exact)  0001
+153: jmp .+7@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4     ; (measured) 3d05 0090 0284 1684 0007
+154: raw                                            ; (exact)  0001
+155: jmp .+1@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5     ; (measured) 3d05 0090 0285 1685 0001
+156: raw                                            ; (exact)  0001
+157: ldf r7, [a50e]@0                               ; (measured) 0c03 7ff0 a50e
+158: cond !7, 0, 0                                  ; (inferred) 0b03 cf00 005d
+159: mov r4, #-2@0:16                               ; (exact)  0903 4050 c200
+160: ldf r5, [a48e]@0 | ldidx r2, 2 | ldb1idx_h6 r7, 2 ; (measured) 3e05 5ff0 2282 7682 a48e
+161: cond !6, 0, 0 | ldb6idx_h7 r6, 2               ; (inferred) 1d04 cd00 6eb2 0007
+162: ldb6idx_h7 r5, 3                               ; (measured) 0c02 5eb3
+163: mov r2, r6 | mov r7, r5 | stidx r6, 2 | stb1idx_h6 r5, 2 ; (measured) 5f05 2046 7045 e282 d682
+164: ldidx r3, 7 | ldidx r4, 8 | stidx r0, 10 | stb1idx_h6 r1, 10 ; (measured) 7805 3287 4288 828a 968a
+165: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+166: mac_p1 r5, r4, r7, r3 | stidx r3, 7 | ldb1idx_h6 r3, 7 ; (measured) 2b05 550f b287 3687 0003
+167: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 8 ; (measured) 2505 4c0a 6c0d 5688 d284
+168: mac_p1 r3, r5, r2, r3 | stidx r6, 9            ; (exact)  1404 354a e289 0003
+169: mac_p1 r4, r5, r7, r3 | stidx r4, 8            ; (exact)  1404 454f c288 0003
+170: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 7 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b687 7ff2 c285 a4ce
+171: cond !15, 4, 0 | stb1idx_h6 r6, 9 | stb1idx_h6 r5, 8 ; (inferred) 3d06 df40 e689 d688 0b11 171d
+172: mov r4, #-2@0:16 | ldidx r2, 7 | ldidx r5, 9   ; (exact)  3405 4050 2287 5289 c200
+173: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+174: raw                                            ; (exact)  0001
+175: jmp .+19@0 | ldidx r0, 10 | ldb1idx_h6 r1, 10  ; (measured) 3d05 0090 028a 168a 0013
+176: raw                                            ; (exact)  0001
+177: jmp .+13@0 | ldidx r0, 7 | ldb1idx_h6 r1, 7    ; (measured) 3d05 0090 0287 1687 000d
+178: raw                                            ; (exact)  0001
+179: jmp .+7@0 | ldidx r0, 8 | ldb1idx_h6 r1, 8     ; (measured) 3d05 0090 0288 1688 0007
+180: raw                                            ; (exact)  0001
+181: jmp .+1@0 | ldidx r0, 9 | ldb1idx_h6 r1, 9     ; (measured) 3d05 0090 0289 1689 0001
+182: raw                                            ; (exact)  0001
+183: frexp r0, r0, -r4 | f5 r7, -r1                 ; (measured) 1903 8c0c ff59
+184: mov r4, -r4 | mul r7, r7, #4@0:16 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 | hset h4, #0.0625@2:24 ; (measured) b009 404c 75d0 8ed8 9c4c 4022 4400 0004 0000
+185: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4 | f6 r7, -r4 ; (measured) 3504 9ed9 8c0c ff6c
+186: frexp r1, r1, -r4 | hset h4, r7 | streg_b4 r0, 15 | ldf r2, [a58e]@0 ; (measured) 7206 9c4c 4007 894f 2ff0 a58e
+187: mov r5, #0@0:16 | hset h4, r2 | cond 0, 15, 13 | stb4idx_h4 r1, 1 | ldreg_b4 r6, 2 ; (measured) c507 5050 4002 00fd 9c81 e942 0000
+188: ldb4idx_h4 r7, 0 | stf r5, [a54e]@0            ; (measured) 1e04 7c80 dff0 a54e
+189: raw                                            ; (exact)  0001
+190: mul r7, r7, #4@0:16 | hset h4, #0.0625@2:24    ; (measured) 1706 75d0 4022 4400 0004 0000
+191: f6 r7, -r4 | ldf r2, [a58e]@0                  ; (measured) 1b04 ff6c 2ff0 a58e
+192: addxy r7, r7, #6.104e-05@0:16 | mov r5, #0@2:16 | hset h4, r2 | cond 0, 15, 13 | streg_b4 r0, 15 | ldreg_b4 r6, 2 ; (measured) b649 7dd0 5052 4002 00fd 894f e942 0004 0000
+193: streg_b4 r1, 15 | ldb4idx_h4 r7, 0 | stf r5, [a54e]@0 ; (measured) 3e05 994f 7c80 dff0 a54e
+194: raw                                            ; (exact)  0001
+195: mov r0, r6 | mov r1, r7 | f5 r4, -r1 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b448 0046 1047 cf59 5ff0 6280 7680 a44e
+196: shl1 r4, r4, 2 | cond !6, 0, 0 | ldb6idx_h7 r2, 4 ; (inferred) 3905 cd12 cd00 2eb4 000b
+197: hset h4, #0.0938720703125@0:24 | ldb5h5 r5, 14 | ldb6idx_h7 r3, 5 ; (measured) 3d06 4020 5d9e 3eb5 0006 0200
+198: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+199: addh4 r4, #0@0:16 | hset h4, r5 | streg_b4 r6, 13 ; (measured) 3305 4110 4005 e94d 0000
+200: hset h4, r4 | stb4idx_h4 r7, 1 | ldreg_b4 r2, 4 | ldb6idx_h7 r6, 14 | ldidx r5, 12 ; (measured) e306 4004 fc81 a944 6ebe 528c
+201: ph_mod2 r5, r3, r5 | ldb4idx_h4 r3, 1 | ldb6idx_h7 r7, 15 ; (measured) 3a04 def5 3c81 7ebf
+202: mul r4, r0, r2 | mul r5, r1, r3 | stidx r5, 12 ; (exact)  2e04 4402 5443 d28c
+203: mac_p1w r0, r0, r6, r2, r7 | ldb6idx_h7 r2, 10 ; (measured) 1404 080e 2eba 23c0
+204: mac_p1w r1, r1, r6, r3, r7 | ldf r7, [cc10]@1  ; (measured) 1405 184e 7ff2 33c0 cc10
+205: mad r0, r4, r7 | mad r1, r5, r7 | bic r4, r1, #0.00037@0:16 | ldb6idx_h7 r6, 11 | ldf r7, [a4ce]@1 | ldidx r5, 12 ; (measured) b449 0707 1747 ce50 6ebb 7ff2 528c 0018 a4ce
+206: addxy r7, r7, -r4 | mul r4, r5, #1.52588e-05@0:32 | ldb6idx_h7 r3, 9 ; (measured) 2e06 7dcc 4570 3eb9 0001 0000
+207: mac_p1w r0, r0, r3, r1, r2 | mov r2, r0 | cond !7, 0, 2 | ldb6idx_h7 r5, 8 ; (inferred) 4d07 080b 2040 cf02 5eb8 1280 00d3
+208: mac_p1w r1, r1, r5, r2, r6 | mov r5, r4 | ldidx r2, 13 | ldb1idx_h6 r3, 12 | ldf r6, [cc11]@1 ; (measured) 9c08 184d 5044 228d 368c 6ff2 2380 cc11
+209: addxy r0, r0, -r2 | addxy r1, r1, -r3 | ldf r7, [cc12]@0 | ldf r4, [a48e]@1 ; (measured) 5f07 0c0a 1c4b 7ff0 4ff2 cc12 a48e
+210: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | cond 6, 0, 4 | ldb6idx_h7 r6, 1 ; (inferred) 4608 240e 344e cc04 6eb1 0002 0003 0013
+211: mac_p1 r0, r7, r0, r5 | mac_p1 r1, r7, r1, r5 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h7 r5, 3 | ldidx r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 8f8a 05c8 15c9 a28d b68c 5eb3 428b 7682 0005 0005
+212: stidx r6, 2 | stb1idx_h6 r5, 2 | ldb6idx_h7 r6, 0 ; (measured) 3e04 e282 d682 6eb0
+213: ldb6idx_h7 r5, 2                               ; (measured) 0c02 5eb2
+214: stidx r6, 1 | stb1idx_h6 r5, 1                 ; (measured) 1e03 e281 d681
+215: ymsubd r4, r7, r0 | ldb1idx_h6 r0, 3 | ldf r7, [a54e]@0 ; (measured) 3405 4bc0 0683 7ff0 a54e
+216: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r0, r3, r7 ; (measured) 2f05 4510 bf2c 8ec7 2800
+217: ph_clamp r4, r3, -r4 | stb1idx_h6 r0, 3 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 8683 6681
+218: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+219: mul r5, r4, r3 | ldidx r2, 3                   ; (exact)  1803 5503 2283
+220: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 3 | ldb1idx_h6 r2, 3 | ldidx r7, 2 ; (measured) b806 3045 4c85 d283 2683 7282
+221: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+222: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 3 | ldidx r2, 4 ; (measured) 4e06 3cce 4c85 d683 2284 53c5
+223: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+224: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 4 | ldb1idx_h6 r2, 4 ; (measured) 4e06 3cce 4c85 d284 2684 53c5
+225: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+226: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 4 | ldidx r2, 5 ; (measured) 4e06 3cce 4c85 d684 2285 53c5
+227: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+228: mac_p1w r3, r3, r6, r5, r7 | stidx r5, 5 | ldb1idx_h6 r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 5806 38ce d285 468b 7682 53c0
+229: ymsubd r4, r7, r1 | stidx r3, 11 | ldb1idx_h6 r1, 7 | ldf r7, [a54e]@0 ; (measured) 6906 4bc1 b28b 1687 7ff0 a54e
+230: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r1, r3, r7 ; (measured) 2f05 4510 bf2c 9ec7 2800
+231: ph_clamp r4, r3, -r4 | stb1idx_h6 r1, 7 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 9687 6681
+232: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+233: mul r5, r4, r3 | ldidx r2, 7                   ; (exact)  1803 5503 2287
+234: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 7 | ldb1idx_h6 r2, 7 | ldidx r7, 2 ; (measured) b806 3045 4c85 d287 2687 7282
+235: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+236: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 7 | ldidx r2, 8 ; (measured) 4e06 3cce 4c85 d687 2288 53c5
+237: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+238: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 8 | ldb1idx_h6 r2, 8 ; (measured) 4e06 3cce 4c85 d288 2688 53c5
+239: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+240: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 8 | ldidx r2, 9 ; (measured) 4e06 3cce 4c85 d688 2289 53c5
+241: mac_p1w r5, r4, r6, r2, r7 | ldf r4, [a50e]@1  ; (measured) 1405 590e 4ff2 23c0 a50e
+242: mac_p1w r3, r3, r6, r5, r7 | cond 14, 3, 4 | stidx r5, 9 | ldb1idx_h6 r6, 2 | ldf r5, [cc16]@1 ; (inferred) aa0a 38ce dc34 d289 6682 5ff2 53c0 cc16 050e 1700
+243: mac_p1 r6, r5, r6, #1@2:16 | stb1idx_h6 r3, 11 ; (measured) 1405 654e b68b 0012 3000
+244: jmp .+243@0 | ldidx r0, 4 | ldidx r1, 8        ; (measured) 3d05 0090 0284 1288 00f3
+245: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+246: jmp .+234@0 | ldb1idx_h6 r0, 4 | ldb1idx_h6 r1, 8 ; (measured) 3d05 0090 0684 1688 00ea
+247: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+248: jmp .+225@0 | ldidx r0, 5 | ldidx r1, 9        ; (measured) 3d05 0090 0285 1289 00e1
+249: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+250: ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 3e05 5ff0 2281 7681 a48e
+251: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0007
+252: ldb6idx_h7 r5, 1                               ; (measured) 0c02 5eb1
+253: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+254: ldidx r3, 3 | ldidx r4, 4 | stidx r0, 6 | stb1idx_h6 r1, 6 ; (measured) 7805 3283 4284 8286 9686
+255: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+256: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 ; (measured) 2b05 550f b283 3683 0003
+257: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 4 ; (measured) 2505 4c0a 6c0d 5684 d284
+258: mac_p1 r3, r5, r2, r3 | stidx r6, 5            ; (exact)  1404 354a e285 0003
+259: mac_p1 r4, r5, r7, r3 | stidx r4, 4            ; (exact)  1404 454f c284 0003
+260: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b683 7ff2 c285 a4ce
+261: cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) 3d06 df40 e685 d684 090f 151b
+262: ldidx r2, 3 | ldidx r5, 5                      ; (exact)  1e03 2283 5285
+263: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+264: raw                                            ; (exact)  0001
+265: jmp .+19@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6    ; (measured) 3d05 0090 0286 1686 0013
+266: raw                                            ; (exact)  0001
+267: jmp .+13@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3    ; (measured) 3d05 0090 0283 1683 000d
+268: raw                                            ; (exact)  0001
+269: jmp .+7@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4     ; (measured) 3d05 0090 0284 1684 0007
+270: raw                                            ; (exact)  0001
+271: jmp .+1@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5     ; (measured) 3d05 0090 0285 1685 0001
+272: raw                                            ; (exact)  0001
+273: ldf r7, [a50e]@0                               ; (measured) 0c03 7ff0 a50e
+274: cond !7, 0, 0                                  ; (inferred) 0b03 cf00 005d
+275: mov r4, #-2@0:16                               ; (exact)  0903 4050 c200
+276: ldf r5, [a48e]@0 | ldidx r2, 2 | ldb1idx_h6 r7, 2 ; (measured) 3e05 5ff0 2282 7682 a48e
+277: cond !6, 0, 0 | ldb6idx_h7 r6, 2               ; (inferred) 1d04 cd00 6eb2 0007
+278: ldb6idx_h7 r5, 3                               ; (measured) 0c02 5eb3
+279: mov r2, r6 | mov r7, r5 | stidx r6, 2 | stb1idx_h6 r5, 2 ; (measured) 5f05 2046 7045 e282 d682
+280: ldidx r3, 7 | ldidx r4, 8 | stidx r0, 10 | stb1idx_h6 r1, 10 ; (measured) 7805 3287 4288 828a 968a
+281: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+282: mac_p1 r5, r4, r7, r3 | stidx r3, 7 | ldb1idx_h6 r3, 7 ; (measured) 2b05 550f b287 3687 0003
+283: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 8 ; (measured) 2505 4c0a 6c0d 5688 d284
+284: mac_p1 r3, r5, r2, r3 | stidx r6, 9            ; (exact)  1404 354a e289 0003
+285: mac_p1 r4, r5, r7, r3 | stidx r4, 8            ; (exact)  1404 454f c288 0003
+286: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 7 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b687 7ff2 c285 a4ce
+287: cond !15, 4, 0 | stb1idx_h6 r6, 9 | stb1idx_h6 r5, 8 ; (inferred) 3d06 df40 e689 d688 0b11 171d
+288: mov r4, #-2@0:16 | ldidx r2, 7 | ldidx r5, 9   ; (exact)  3405 4050 2287 5289 c200
+289: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+290: raw                                            ; (exact)  0001
+291: jmp .+19@0 | ldidx r0, 10 | ldb1idx_h6 r1, 10  ; (measured) 3d05 0090 028a 168a 0013
+292: raw                                            ; (exact)  0001
+293: jmp .+13@0 | ldidx r0, 7 | ldb1idx_h6 r1, 7    ; (measured) 3d05 0090 0287 1687 000d
+294: raw                                            ; (exact)  0001
+295: jmp .+7@0 | ldidx r0, 8 | ldb1idx_h6 r1, 8     ; (measured) 3d05 0090 0288 1688 0007
+296: raw                                            ; (exact)  0001
+297: jmp .+1@0 | ldidx r0, 9 | ldb1idx_h6 r1, 9     ; (measured) 3d05 0090 0289 1689 0001
+298: raw                                            ; (exact)  0001
+299: frexp r0, r0, -r4 | f5 r7, -r1                 ; (measured) 1903 8c0c ff59
+300: mov r4, -r4 | mul r7, r7, #4@0:16 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 | hset h4, #0.0625@2:24 ; (measured) b009 404c 75d0 8ed8 9c4c 4022 4400 0004 0000
+301: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4 | f6 r7, -r4 ; (measured) 3504 9ed9 8c0c ff6c
+302: frexp r1, r1, -r4 | hset h4, r7 | streg_b4 r0, 15 | ldf r2, [a58e]@0 ; (measured) 7206 9c4c 4007 894f 2ff0 a58e
+303: mov r5, #0@0:16 | hset h4, r2 | cond 0, 15, 13 | stb4idx_h4 r1, 1 | ldreg_b4 r6, 2 ; (measured) c507 5050 4002 00fd 9c81 e942 0000
+304: ldb4idx_h4 r7, 1 | stf r5, [a54e]@0            ; (measured) 1e04 7c81 dff0 a54e
+305: raw                                            ; (exact)  0001
+306: mul r7, r7, #4@0:16 | hset h4, #0.0625@2:24    ; (measured) 1706 75d0 4022 4400 0004 0000
+307: f6 r7, -r4 | ldf r2, [a58e]@0                  ; (measured) 1b04 ff6c 2ff0 a58e
+308: addxy r7, r7, #6.104e-05@0:16 | mov r5, #0@2:16 | hset h4, r2 | cond 0, 15, 13 | streg_b4 r0, 15 | ldreg_b4 r6, 2 ; (measured) b649 7dd0 5052 4002 00fd 894f e942 0004 0000
+309: streg_b4 r1, 15 | ldb4idx_h4 r7, 1 | stf r5, [a54e]@0 ; (measured) 3e05 994f 7c81 dff0 a54e
+310: raw                                            ; (exact)  0001
+311: mov r0, r6 | mov r1, r7 | f5 r4, -r1 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b448 0046 1047 cf59 5ff0 6280 7680 a44e
+312: shl1 r4, r4, 2 | cond !6, 0, 0 | ldb6idx_h7 r2, 6 ; (inferred) 3905 cd12 cd00 2eb6 000b
+313: hset h4, #0.0938720703125@0:24 | ldb5h5 r5, 14 | ldb6idx_h7 r3, 7 ; (measured) 3d06 4020 5d9e 3eb7 0006 0200
+314: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+315: addh4 r4, #0@0:16 | hset h4, r5 | streg_b4 r6, 13 ; (measured) 3305 4110 4005 e94d 0000
+316: hset h4, r4 | stb4idx_h4 r7, 1 | ldreg_b4 r2, 4 | ldb6idx_h7 r6, 14 | ldidx r5, 12 ; (measured) e306 4004 fc81 a944 6ebe 528c
+317: ph_mod2 r5, r3, r5 | ldb4idx_h4 r3, 1 | ldb6idx_h7 r7, 15 ; (measured) 3a04 def5 3c81 7ebf
+318: mul r4, r0, r2 | mul r5, r1, r3 | stidx r5, 12 ; (exact)  2e04 4402 5443 d28c
+319: mac_p1w r0, r0, r6, r2, r7 | ldb6idx_h7 r2, 10 ; (measured) 1404 080e 2eba 23c0
+320: mac_p1w r1, r1, r6, r3, r7 | ldf r7, [cc10]@1  ; (measured) 1405 184e 7ff2 33c0 cc10
+321: mad r0, r4, r7 | mad r1, r5, r7 | bic r4, r1, #0.00037@0:16 | ldb6idx_h7 r6, 11 | ldf r7, [a4ce]@1 | ldidx r5, 12 ; (measured) b449 0707 1747 ce50 6ebb 7ff2 528c 0018 a4ce
+322: addxy r7, r7, -r4 | mul r4, r5, #1.52588e-05@0:32 | ldb6idx_h7 r3, 9 ; (measured) 2e06 7dcc 4570 3eb9 0001 0000
+323: mac_p1w r0, r0, r3, r1, r2 | mov r2, r0 | cond !7, 0, 2 | ldb6idx_h7 r5, 8 ; (inferred) 4d07 080b 2040 cf02 5eb8 1280 00d3
+324: mac_p1w r1, r1, r5, r2, r6 | mov r5, r4 | ldidx r2, 13 | ldb1idx_h6 r3, 12 | ldf r6, [cc11]@1 ; (measured) 9c08 184d 5044 228d 368c 6ff2 2380 cc11
+325: addxy r0, r0, -r2 | addxy r1, r1, -r3 | ldf r7, [cc12]@0 | ldf r4, [a48e]@1 ; (measured) 5f07 0c0a 1c4b 7ff0 4ff2 cc12 a48e
+326: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | cond 6, 0, 4 | ldb6idx_h7 r6, 1 ; (inferred) 4608 240e 344e cc04 6eb1 0002 0003 0013
+327: mac_p1 r0, r7, r0, r5 | mac_p1 r1, r7, r1, r5 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h7 r5, 3 | ldidx r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 8f8a 05c8 15c9 a28d b68c 5eb3 428b 7682 0005 0005
+328: stidx r6, 2 | stb1idx_h6 r5, 2 | ldb6idx_h7 r6, 0 ; (measured) 3e04 e282 d682 6eb0
+329: ldb6idx_h7 r5, 2                               ; (measured) 0c02 5eb2
+330: stidx r6, 1 | stb1idx_h6 r5, 1                 ; (measured) 1e03 e281 d681
+331: ymsubd r4, r7, r0 | ldb1idx_h6 r0, 3 | ldf r7, [a54e]@0 ; (measured) 3405 4bc0 0683 7ff0 a54e
+332: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r0, r3, r7 ; (measured) 2f05 4510 bf2c 8ec7 2800
+333: ph_clamp r4, r3, -r4 | stb1idx_h6 r0, 3 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 8683 6681
+334: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+335: mul r5, r4, r3 | ldidx r2, 3                   ; (exact)  1803 5503 2283
+336: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 3 | ldb1idx_h6 r2, 3 | ldidx r7, 2 ; (measured) b806 3045 4c85 d283 2683 7282
+337: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+338: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 3 | ldidx r2, 4 ; (measured) 4e06 3cce 4c85 d683 2284 53c5
+339: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+340: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 4 | ldb1idx_h6 r2, 4 ; (measured) 4e06 3cce 4c85 d284 2684 53c5
+341: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+342: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 4 | ldidx r2, 5 ; (measured) 4e06 3cce 4c85 d684 2285 53c5
+343: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+344: mac_p1w r3, r3, r6, r5, r7 | stidx r5, 5 | ldb1idx_h6 r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 5806 38ce d285 468b 7682 53c0
+345: ymsubd r4, r7, r1 | stidx r3, 11 | ldb1idx_h6 r1, 7 | ldf r7, [a54e]@0 ; (measured) 6906 4bc1 b28b 1687 7ff0 a54e
+346: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r1, r3, r7 ; (measured) 2f05 4510 bf2c 9ec7 2800
+347: ph_clamp r4, r3, -r4 | stb1idx_h6 r1, 7 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 9687 6681
+348: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+349: mul r5, r4, r3 | ldidx r2, 7                   ; (exact)  1803 5503 2287
+350: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 7 | ldb1idx_h6 r2, 7 | ldidx r7, 2 ; (measured) b806 3045 4c85 d287 2687 7282
+351: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+352: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 7 | ldidx r2, 8 ; (measured) 4e06 3cce 4c85 d687 2288 53c5
+353: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+354: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 8 | ldb1idx_h6 r2, 8 ; (measured) 4e06 3cce 4c85 d288 2688 53c5
+355: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+356: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 8 | ldidx r2, 9 ; (measured) 4e06 3cce 4c85 d688 2289 53c5
+357: mac_p1w r5, r4, r6, r2, r7 | ldf r4, [a50e]@1  ; (measured) 1405 590e 4ff2 23c0 a50e
+358: mac_p1w r3, r3, r6, r5, r7 | cond 14, 3, 4 | stidx r5, 9 | ldb1idx_h6 r6, 2 | ldf r5, [cc16]@1 ; (inferred) aa0a 38ce dc34 d289 6682 5ff2 53c0 cc16 050e 1700
+359: mac_p1 r6, r5, r6, #1@2:16 | stb1idx_h6 r3, 11 ; (measured) 1405 654e b68b 0012 3000
+360: jmp .+243@0 | ldidx r0, 4 | ldidx r1, 8        ; (measured) 3d05 0090 0284 1288 00f3
+361: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+362: jmp .+234@0 | ldb1idx_h6 r0, 4 | ldb1idx_h6 r1, 8 ; (measured) 3d05 0090 0684 1688 00ea
+363: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+364: jmp .+225@0 | ldidx r0, 5 | ldidx r1, 9        ; (measured) 3d05 0090 0285 1289 00e1
+365: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+366: ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 3e05 5ff0 2281 7681 a48e
+367: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0007
+368: ldb6idx_h7 r5, 1                               ; (measured) 0c02 5eb1
+369: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+370: ldidx r3, 3 | ldidx r4, 4 | stidx r0, 6 | stb1idx_h6 r1, 6 ; (measured) 7805 3283 4284 8286 9686
+371: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+372: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 ; (measured) 2b05 550f b283 3683 0003
+373: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 4 ; (measured) 2505 4c0a 6c0d 5684 d284
+374: mac_p1 r3, r5, r2, r3 | stidx r6, 5            ; (exact)  1404 354a e285 0003
+375: mac_p1 r4, r5, r7, r3 | stidx r4, 4            ; (exact)  1404 454f c284 0003
+376: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b683 7ff2 c285 a4ce
+377: cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) 3d06 df40 e685 d684 090f 151b
+378: ldidx r2, 3 | ldidx r5, 5                      ; (exact)  1e03 2283 5285
+379: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+380: raw                                            ; (exact)  0001
+381: jmp .+19@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6    ; (measured) 3d05 0090 0286 1686 0013
+382: raw                                            ; (exact)  0001
+383: jmp .+13@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3    ; (measured) 3d05 0090 0283 1683 000d
+384: raw                                            ; (exact)  0001
+385: jmp .+7@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4     ; (measured) 3d05 0090 0284 1684 0007
+386: raw                                            ; (exact)  0001
+387: jmp .+1@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5     ; (measured) 3d05 0090 0285 1685 0001
+388: raw                                            ; (exact)  0001
+389: ldf r7, [a50e]@0                               ; (measured) 0c03 7ff0 a50e
+390: cond !7, 0, 0                                  ; (inferred) 0b03 cf00 005d
+391: mov r4, #-2@0:16                               ; (exact)  0903 4050 c200
+392: ldf r5, [a48e]@0 | ldidx r2, 2 | ldb1idx_h6 r7, 2 ; (measured) 3e05 5ff0 2282 7682 a48e
+393: cond !6, 0, 0 | ldb6idx_h7 r6, 2               ; (inferred) 1d04 cd00 6eb2 0007
+394: ldb6idx_h7 r5, 3                               ; (measured) 0c02 5eb3
+395: mov r2, r6 | mov r7, r5 | stidx r6, 2 | stb1idx_h6 r5, 2 ; (measured) 5f05 2046 7045 e282 d682
+396: ldidx r3, 7 | ldidx r4, 8 | stidx r0, 10 | stb1idx_h6 r1, 10 ; (measured) 7805 3287 4288 828a 968a
+397: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+398: mac_p1 r5, r4, r7, r3 | stidx r3, 7 | ldb1idx_h6 r3, 7 ; (measured) 2b05 550f b287 3687 0003
+399: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 8 ; (measured) 2505 4c0a 6c0d 5688 d284
+400: mac_p1 r3, r5, r2, r3 | stidx r6, 9            ; (exact)  1404 354a e289 0003
+401: mac_p1 r4, r5, r7, r3 | stidx r4, 8            ; (exact)  1404 454f c288 0003
+402: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 7 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b687 7ff2 c285 a4ce
+403: cond !15, 4, 0 | stb1idx_h6 r6, 9 | stb1idx_h6 r5, 8 ; (inferred) 3d06 df40 e689 d688 0b11 171d
+404: mov r4, #-2@0:16 | ldidx r2, 7 | ldidx r5, 9   ; (exact)  3405 4050 2287 5289 c200
+405: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+406: raw                                            ; (exact)  0001
+407: jmp .+19@0 | ldidx r0, 10 | ldb1idx_h6 r1, 10  ; (measured) 3d05 0090 028a 168a 0013
+408: raw                                            ; (exact)  0001
+409: jmp .+13@0 | ldidx r0, 7 | ldb1idx_h6 r1, 7    ; (measured) 3d05 0090 0287 1687 000d
+410: raw                                            ; (exact)  0001
+411: jmp .+7@0 | ldidx r0, 8 | ldb1idx_h6 r1, 8     ; (measured) 3d05 0090 0288 1688 0007
+412: raw                                            ; (exact)  0001
+413: jmp .+1@0 | ldidx r0, 9 | ldb1idx_h6 r1, 9     ; (measured) 3d05 0090 0289 1689 0001
+414: raw                                            ; (exact)  0001
+415: frexp r0, r0, -r4 | f5 r7, -r1                 ; (measured) 1903 8c0c ff59
+416: mov r4, -r4 | mul r7, r7, #4@0:16 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 | hset h4, #0.0625@2:24 ; (measured) b009 404c 75d0 8ed8 9c4c 4022 4400 0004 0000
+417: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4 | f6 r7, -r4 ; (measured) 3504 9ed9 8c0c ff6c
+418: frexp r1, r1, -r4 | hset h4, r7 | streg_b4 r0, 15 | ldf r2, [a58e]@0 ; (measured) 7206 9c4c 4007 894f 2ff0 a58e
+419: mov r5, #0@0:16 | hset h4, r2 | cond 0, 15, 13 | stb4idx_h4 r1, 1 | ldreg_b4 r6, 2 ; (measured) c507 5050 4002 00fd 9c81 e942 0000
+420: ldb4idx_h4 r7, 0 | stf r5, [a54e]@0            ; (measured) 1e04 7c80 dff0 a54e
+421: raw                                            ; (exact)  0001
+422: mul r7, r7, #4@0:16 | hset h4, #0.0625@2:24    ; (measured) 1706 75d0 4022 4400 0004 0000
+423: f6 r7, -r4 | ldf r2, [a58e]@0                  ; (measured) 1b04 ff6c 2ff0 a58e
+424: addxy r7, r7, #6.104e-05@0:16 | mov r5, #0@2:16 | hset h4, r2 | cond 0, 15, 13 | streg_b4 r0, 15 | ldreg_b4 r6, 2 ; (measured) b649 7dd0 5052 4002 00fd 894f e942 0004 0000
+425: streg_b4 r1, 15 | ldb4idx_h4 r7, 0 | stf r5, [a54e]@0 ; (measured) 3e05 994f 7c80 dff0 a54e
+426: raw                                            ; (exact)  0001
+427: mov r0, r6 | mov r1, r7 | f5 r4, -r1 | ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) b448 0046 1047 cf59 5ff0 6280 7680 a44e
+428: shl1 r4, r4, 2 | cond !6, 0, 0 | ldb6idx_h7 r2, 6 ; (inferred) 3905 cd12 cd00 2eb6 000b
+429: hset h4, #0.0938720703125@0:24 | ldb5h5 r5, 14 | ldb6idx_h7 r3, 7 ; (measured) 3d06 4020 5d9e 3eb7 0006 0200
+430: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+431: addh4 r4, #0@0:16 | hset h4, r5 | streg_b4 r6, 13 ; (measured) 3305 4110 4005 e94d 0000
+432: hset h4, r4 | stb4idx_h4 r7, 1 | ldreg_b4 r2, 4 | ldb6idx_h7 r6, 14 | ldidx r5, 12 ; (measured) e306 4004 fc81 a944 6ebe 528c
+433: ph_mod2 r5, r3, r5 | ldb4idx_h4 r3, 1 | ldb6idx_h7 r7, 15 ; (measured) 3a04 def5 3c81 7ebf
+434: mul r4, r0, r2 | mul r5, r1, r3 | stidx r5, 12 ; (exact)  2e04 4402 5443 d28c
+435: mac_p1w r0, r0, r6, r2, r7 | ldb6idx_h7 r2, 10 ; (measured) 1404 080e 2eba 23c0
+436: mac_p1w r1, r1, r6, r3, r7 | ldf r7, [cc10]@1  ; (measured) 1405 184e 7ff2 33c0 cc10
+437: mad r0, r4, r7 | mad r1, r5, r7 | bic r4, r1, #0.00037@0:16 | ldb6idx_h7 r6, 11 | ldf r7, [a4ce]@1 | ldidx r5, 12 ; (measured) b449 0707 1747 ce50 6ebb 7ff2 528c 0018 a4ce
+438: addxy r7, r7, -r4 | mul r4, r5, #1.52588e-05@0:32 | ldb6idx_h7 r3, 9 ; (measured) 2e06 7dcc 4570 3eb9 0001 0000
+439: mac_p1w r0, r0, r3, r1, r2 | mov r2, r0 | cond !7, 0, 2 | ldb6idx_h7 r5, 8 ; (inferred) 4d07 080b 2040 cf02 5eb8 1280 00d3
+440: mac_p1w r1, r1, r5, r2, r6 | mov r5, r4 | ldidx r2, 13 | ldb1idx_h6 r3, 12 | ldf r6, [cc11]@1 ; (measured) 9c08 184d 5044 228d 368c 6ff2 2380 cc11
+441: addxy r0, r0, -r2 | addxy r1, r1, -r3 | ldf r7, [cc12]@0 | ldf r4, [a48e]@1 ; (measured) 5f07 0c0a 1c4b 7ff0 4ff2 cc12 a48e
+442: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | cond 6, 0, 4 | ldb6idx_h7 r6, 1 ; (inferred) 4608 240e 344e cc04 6eb1 0002 0003 0013
+443: mac_p1 r0, r7, r0, r5 | mac_p1 r1, r7, r1, r5 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h7 r5, 3 | ldidx r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 8f8a 05c8 15c9 a28d b68c 5eb3 428b 7682 0005 0005
+444: stidx r6, 2 | stb1idx_h6 r5, 2 | ldb6idx_h7 r6, 0 ; (measured) 3e04 e282 d682 6eb0
+445: ldb6idx_h7 r5, 2                               ; (measured) 0c02 5eb2
+446: stidx r6, 1 | stb1idx_h6 r5, 1                 ; (measured) 1e03 e281 d681
+447: ymsubd r4, r7, r0 | ldb1idx_h6 r0, 3 | ldf r7, [a54e]@0 ; (measured) 3405 4bc0 0683 7ff0 a54e
+448: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r0, r3, r7 ; (measured) 2f05 4510 bf2c 8ec7 2800
+449: ph_clamp r4, r3, -r4 | stb1idx_h6 r0, 3 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 8683 6681
+450: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+451: mul r5, r4, r3 | ldidx r2, 3                   ; (exact)  1803 5503 2283
+452: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 3 | ldb1idx_h6 r2, 3 | ldidx r7, 2 ; (measured) b806 3045 4c85 d283 2683 7282
+453: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+454: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 3 | ldidx r2, 4 ; (measured) 4e06 3cce 4c85 d683 2284 53c5
+455: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+456: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 4 | ldb1idx_h6 r2, 4 ; (measured) 4e06 3cce 4c85 d284 2684 53c5
+457: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+458: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 4 | ldidx r2, 5 ; (measured) 4e06 3cce 4c85 d684 2285 53c5
+459: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+460: mac_p1w r3, r3, r6, r5, r7 | stidx r5, 5 | ldb1idx_h6 r4, 11 | ldb1idx_h6 r7, 2 ; (measured) 5806 38ce d285 468b 7682 53c0
+461: ymsubd r4, r7, r1 | stidx r3, 11 | ldb1idx_h6 r1, 7 | ldf r7, [a54e]@0 ; (measured) 6906 4bc1 b28b 1687 7ff0 a54e
+462: mul r4, r4, #0.5@0:16 | sign r3, r4 | ph_add r1, r3, r7 ; (measured) 2f05 4510 bf2c 9ec7 2800
+463: ph_clamp r4, r3, -r4 | stb1idx_h6 r1, 7 | ldb1idx_h6 r6, 1 ; (measured) 3a04 cedc 9687 6681
+464: mac_p1w2 r3, r4, r3, #2@2:16 | mul r4, r4, r6 | ldidx r6, 1 ; (exact)  2506 370b 4506 6281 0012 4200
+465: mul r5, r4, r3 | ldidx r2, 7                   ; (exact)  1803 5503 2287
+466: mov r3, r5 | addxy r4, r2, r5 | stidx r5, 7 | ldb1idx_h6 r2, 7 | ldidx r7, 2 ; (measured) b806 3045 4c85 d287 2687 7282
+467: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+468: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 7 | ldidx r2, 8 ; (measured) 4e06 3cce 4c85 d687 2288 53c5
+469: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+470: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stidx r5, 8 | ldb1idx_h6 r2, 8 ; (measured) 4e06 3cce 4c85 d288 2688 53c5
+471: mac_p1w r5, r4, r6, r2, r7                     ; (measured) 0803 590e 23c0
+472: mac_p1p2 r3, r3, r6, r5, r7, r5 | addxy r4, r2, r5 | stb1idx_h6 r5, 8 | ldidx r2, 9 ; (measured) 4e06 3cce 4c85 d688 2289 53c5
+473: mac_p1w r5, r4, r6, r2, r7 | ldf r4, [a50e]@1  ; (measured) 1405 590e 4ff2 23c0 a50e
+474: mac_p1w r3, r3, r6, r5, r7 | cond 14, 3, 4 | stidx r5, 9 | ldb1idx_h6 r6, 2 | ldf r5, [cc16]@1 ; (inferred) aa0a 38ce dc34 d289 6682 5ff2 53c0 cc16 050e 1700
+475: mac_p1 r6, r5, r6, #1@2:16 | stb1idx_h6 r3, 11 ; (measured) 1405 654e b68b 0012 3000
+476: jmp .+243@0 | ldidx r0, 4 | ldidx r1, 8        ; (measured) 3d05 0090 0284 1288 00f3
+477: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+478: jmp .+234@0 | ldb1idx_h6 r0, 4 | ldb1idx_h6 r1, 8 ; (measured) 3d05 0090 0684 1688 00ea
+479: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+480: jmp .+225@0 | ldidx r0, 5 | ldidx r1, 9        ; (measured) 3d05 0090 0285 1289 00e1
+481: mul r0, r0, r6 | mul r1, r1, r6 | f5 r7, -r1   ; (measured) 2c04 0406 1446 ff59
+482: ldf r5, [a48e]@0 | ldidx r2, 1 | ldb1idx_h6 r7, 1 ; (measured) 3e05 5ff0 2281 7681 a48e
+483: cond !6, 0, 0 | ldb6idx_h7 r6, 0               ; (inferred) 1d04 cd00 6eb0 0007
+484: ldb6idx_h7 r5, 1                               ; (measured) 0c02 5eb1
+485: mov r2, r6 | mov r7, r5 | stidx r6, 1 | stb1idx_h6 r5, 1 ; (measured) 5f05 2046 7045 e281 d681
+486: ldidx r3, 3 | ldidx r4, 4 | stidx r0, 6 | stb1idx_h6 r1, 6 ; (measured) 7805 3283 4284 8286 9686
+487: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+488: mac_p1 r5, r4, r7, r3 | stidx r3, 3 | ldb1idx_h6 r3, 3 ; (measured) 2b05 550f b283 3683 0003
+489: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 4 ; (measured) 2505 4c0a 6c0d 5684 d284
+490: mac_p1 r3, r5, r2, r3 | stidx r6, 5            ; (exact)  1404 354a e285 0003
+491: mac_p1 r4, r5, r7, r3 | stidx r4, 4            ; (exact)  1404 454f c284 0003
+492: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 3 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b683 7ff2 c285 a4ce
+493: cond !15, 4, 0 | stb1idx_h6 r6, 5 | stb1idx_h6 r5, 4 ; (inferred) 3d06 df40 e685 d684 090f 151b
+494: ldidx r2, 3 | ldidx r5, 5                      ; (exact)  1e03 2283 5285
+495: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+496: raw                                            ; (exact)  0001
+497: jmp .+19@0 | ldidx r0, 6 | ldb1idx_h6 r1, 6    ; (measured) 3d05 0090 0286 1686 0013
+498: raw                                            ; (exact)  0001
+499: jmp .+13@0 | ldidx r0, 3 | ldb1idx_h6 r1, 3    ; (measured) 3d05 0090 0283 1683 000d
+500: raw                                            ; (exact)  0001
+501: jmp .+7@0 | ldidx r0, 4 | ldb1idx_h6 r1, 4     ; (measured) 3d05 0090 0284 1684 0007
+502: raw                                            ; (exact)  0001
+503: jmp .+1@0 | ldidx r0, 5 | ldb1idx_h6 r1, 5     ; (measured) 3d05 0090 0285 1685 0001
+504: raw                                            ; (exact)  0001
+505: ldf r7, [a50e]@0                               ; (measured) 0c03 7ff0 a50e
+506: cond !7, 0, 0                                  ; (inferred) 0b03 cf00 005d
+507: mov r4, #-2@0:16                               ; (exact)  0903 4050 c200
+508: ldf r5, [a48e]@0 | ldidx r2, 2 | ldb1idx_h6 r7, 2 ; (measured) 3e05 5ff0 2282 7682 a48e
+509: cond !6, 0, 0 | ldb6idx_h7 r6, 2               ; (inferred) 1d04 cd00 6eb2 0007
+510: ldb6idx_h7 r5, 3                               ; (measured) 0c02 5eb3
+511: mov r2, r6 | mov r7, r5 | stidx r6, 2 | stb1idx_h6 r5, 2 ; (measured) 5f05 2046 7045 e282 d682
+512: ldidx r3, 7 | ldidx r4, 8 | stidx r0, 10 | stb1idx_h6 r1, 10 ; (measured) 7805 3287 4288 828a 968a
+513: mac_p1 r3, r4, r2, r3                          ; (exact)  0803 350a 0003
+514: mac_p1 r5, r4, r7, r3 | stidx r3, 7 | ldb1idx_h6 r3, 7 ; (measured) 2b05 550f b287 3687 0003
+515: mac_p1p2 r4, r0, r2, -r5, r2, r4 | addxy r6, r0, -r5 | ldb1idx_h6 r5, 8 ; (measured) 2505 4c0a 6c0d 5688 d284
+516: mac_p1 r3, r5, r2, r3 | stidx r6, 9            ; (exact)  1404 354a e289 0003
+517: mac_p1 r4, r5, r7, r3 | stidx r4, 8            ; (exact)  1404 454f c288 0003
+518: mac_p1p2 r5, r1, r2, -r4, r2, r5 | addxy r6, r1, -r4 | stb1idx_h6 r3, 7 | ldf r7, [a4ce]@1 ; (measured) 4e07 5c4a 6c4c b687 7ff2 c285 a4ce
+519: cond !15, 4, 0 | stb1idx_h6 r6, 9 | stb1idx_h6 r5, 8 ; (inferred) 3d06 df40 e689 d688 0b11 171d
+520: mov r4, #-2@0:16 | ldidx r2, 7 | ldidx r5, 9   ; (exact)  3405 4050 2287 5289 c200
+521: addxy r0, r2, -r5 | addxy r1, r3, -r6 | jmp .+25@0 ; (measured) 2d05 0c8d 1cce 0090 0019
+522: raw                                            ; (exact)  0001
+523: jmp .+19@0 | ldidx r0, 10 | ldb1idx_h6 r1, 10  ; (measured) 3d05 0090 028a 168a 0013
+524: raw                                            ; (exact)  0001
+525: jmp .+13@0 | ldidx r0, 7 | ldb1idx_h6 r1, 7    ; (measured) 3d05 0090 0287 1687 000d
+526: raw                                            ; (exact)  0001
+527: jmp .+7@0 | ldidx r0, 8 | ldb1idx_h6 r1, 8     ; (measured) 3d05 0090 0288 1688 0007
+528: raw                                            ; (exact)  0001
+529: jmp .+1@0 | ldidx r0, 9 | ldb1idx_h6 r1, 9     ; (measured) 3d05 0090 0289 1689 0001
+530: raw                                            ; (exact)  0001
+531: frexp r0, r0, -r4 | f5 r7, -r1                 ; (measured) 1903 8c0c ff59
+532: mov r4, -r4 | mul r7, r7, #4@0:16 | ph_clamp r0, r3, -r0 | frexp r1, r1, -r4 | hset h4, #0.0625@2:24 ; (measured) b009 404c 75d0 8ed8 9c4c 4022 4400 0004 0000
+533: ph_clamp r1, r3, -r1 | frexp r0, r0, -r4 | f6 r7, -r4 ; (measured) 3504 9ed9 8c0c ff6c
+534: frexp r1, r1, -r4 | hset h4, r7 | streg_b4 r0, 15 | ldf r2, [a58e]@0 ; (measured) 7206 9c4c 4007 894f 2ff0 a58e
+535: mov r5, #0@0:16 | hset h4, r2 | cond 0, 15, 13 | stb4idx_h4 r1, 1 | ldreg_b4 r6, 2 ; (measured) c507 5050 4002 00fd 9c81 e942 0000
+536: ldb4idx_h4 r7, 1 | stf r5, [a54e]@0            ; (measured) 1e04 7c81 dff0 a54e
+537: raw                                            ; (exact)  0001
+538: mul r7, r7, #4@0:16 | hset h4, #0.0625@2:24    ; (measured) 1706 75d0 4022 4400 0004 0000
+539: f6 r7, -r4 | ldf r2, [a58e]@0                  ; (measured) 1b04 ff6c 2ff0 a58e
+540: addxy r7, r7, #6.104e-05@0:16 | mov r5, #0@2:16 | hset h4, r2 | cond 0, 15, 13 | streg_b4 r0, 15 | ldreg_b4 r6, 2 ; (measured) b649 7dd0 5052 4002 00fd 894f e942 0004 0000
+541: streg_b4 r1, 15 | ldb4idx_h4 r7, 1 | stf r5, [a54e]@0 ; (measured) 3e05 994f 7c81 dff0 a54e
+542: raw                                            ; (exact)  0001
+543: ldf r2, [a58e]@0                               ; (measured) 0c03 2ff0 a58e
+544: hset h4, r2                                    ; (measured) 0b02 4002
+545: ldb4idx_h4 r0, 0                               ; (measured) 0c02 0c80
+546: mov r1, r0                                     ; (exact)  0902 1040
+547: f5 r7, -r1 | ldf r4, [a68e]@0                  ; (measured) 1b04 ff59 4ff0 a68e
+548: mul r0, r0, r4 | mul r1, r1, r4 | shl1 r7, r7, 2 | hset h4, #0.0625@0:24 ; (measured) 5b07 0404 1444 fdd2 4020 0004 0000
+549: f6 r7, -r4                                     ; (measured) 0a02 ff6c
+550: hset h4, r7 | streg_b4 r0, 15 | ldf r4, [cc13]@0 | ldf r7, [a60e]@1 ; (measured) 7707 4007 894f 4ff0 7ff2 cc13 a60e
+551: mul r0, r0, r4 | mul r1, r1, r4 | hset h4, r7 | stb4idx_h4 r1, 1 ; (measured) 5e05 0404 1444 4007 9c81
+552: ldb6idx_h4 r2, 0 | ldf r6, [a5ce]@0            ; (measured) 1e04 2e80 6ff0 a5ce
+553: addxy r0, r0, r2 | cond 15, 2, 0 | ldb6idx_h4 r3, 1 ; (inferred) 3305 0c02 de20 3e81 040c
+554: addxy r1, r1, r3 | st r6, [0401]@0             ; (exact)  1804 1c43 efe0 0401
+555: min r0, r0, #35.8@0:16 | jmp .+9@1             ; (measured) 1a05 8010 0092 623c 0009
+556: min r1, r1, #35.8@0:16                         ; (exact)  0a03 9050 623c
+557: min r0, r0, #107.94@0:16                       ; (exact)  0a03 8010 66bf
+558: min r1, r1, #107.94@0:16                       ; (exact)  0a03 9050 66bf
+559: mov r7, #0.057762265@0:32                      ; (exact)  0904 7070 0ec9 81ff
+560: mul r0, r7, r0 | mul r4, r7, r1                ; (exact)  1503 05c0 45c1
+561: mov r6, #2.56533e-05@0:32 | mov r7, #0.0002821868@4:32 | expsplit r1, r0 ; (measured) 2c08 6070 7074 9f18 0001 ae64 0012 7e4f
+562: mac_p1 r3, r6, r0, r7 | mul r2, r0, r0 | ld r7, [e01f]@1 ; (exact)  2506 3588 2400 7fe2 0007 e01f
+563: mul r2, r2, r7 | mov r6, #0.0007054673@0:32 | bic r7, r1, #0.0063492062@4:32 ; (measured) 2c08 2487 6070 fe74 002e 3bc7 01a0 1a01
+564: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.0126984126@5:32 | bic r7, r1, #0.0888889@2:24 ; (measured) 2309 3cca 6075 fe62 6207 16c1 6c03 4034 0300
+565: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.13333321@2:24 | bic r7, r1, #0.66666603@5:24 ; (measured) 2308 3cca 6062 fe65 6207 2222 222a aaaa
+566: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.66666603@4:24 | bic r7, r1, #2@2:16 ; (measured) 2308 3cca 6064 fe52 6207 4200 2aaa aa00
+567: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2 ; (measured) 2507 3cca 6052 7fe4 6207 3000 e021
+568: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r0, r4 | bic r7, r1, #0.0002821868@2:32 ; (measured) 2307 3cca 0044 fe72 6207 0012 7e4f
+569: mul r5, r1, r3 | mov r6, #2.56533e-05@0:32 | expsplit r1, r0 ; (measured) 2c06 5443 6070 9f18 0001 ae64
+570: mac_p1 r3, r6, r0, r7 | mul r2, r0, r0 | ld r7, [e01f]@1 ; (exact)  2506 3588 2400 7fe2 0007 e01f
+571: mul r2, r2, r7 | mov r6, #0.0007054673@0:32 | bic r7, r1, #0.0063492062@4:32 ; (measured) 2c08 2487 6070 fe74 002e 3bc7 01a0 1a01
+572: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.0126984126@5:32 | bic r7, r1, #0.0888889@2:24 ; (measured) 2309 3cca 6075 fe62 6207 16c1 6c03 4034 0300
+573: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.13333321@2:24 | bic r7, r1, #0.66666603@5:24 ; (measured) 2308 3cca 6062 fe65 6207 2222 222a aaaa
+574: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.66666603@4:24 | bic r7, r1, #2@2:16 ; (measured) 2308 3cca 6064 fe52 6207 4200 2aaa aa00
+575: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2 ; (measured) 2507 3cca 6052 7fe4 6207 3000 e021
+576: mac_p1p2 r3, r3, r2, r6, r0, r7 | ldf r4, [a64e]@1 | ld r6, [0401]@2 ; (measured) 2b07 3cca 4ff2 6fe4 6207 a64e 0401
+577: mul r1, r1, r3 | mul r0, r4, r5 | cond 15, 2, 0 ; (inferred) 2d05 1443 0505 de20 0210
+578: mul r1, r4, r1                                 ; (exact)  0902 1501
+579: min r0, r0, #7.9961@0:16                       ; (exact)  0a03 8010 47ff
+580: min r1, r1, #7.9961@0:16                       ; (exact)  0a03 9050 47ff
+581: max r0, r0, #0@0:16 | jmp .+22@1               ; (measured) 1a05 8410 0092 0000 0016
+582: max r1, r1, #0@0:16                            ; (exact)  0a03 9450 0000
+583: addxy r0, r0, #4.768e-07@0:32                  ; (exact)  0904 0c30 0000 0800
+584: addxy r1, r1, #4.768e-07@2:32 | min r0, r0, #0.499@0:16 ; (exact)  1606 1c72 8010 27fb 0000 0800
+585: min r1, r1, #0.499@0:16                        ; (exact)  0a03 9050 27fb
+586: max r0, r0, #-0.499@0:16                       ; (exact)  0a03 8410 a7fb
+587: max r1, r1, #-0.499@0:16                       ; (exact)  0a03 9450 a7fb
+588: stb6idx_h4 r0, 2                               ; (measured) 0c02 8e82
+589: stb6idx_h4 r1, 3                               ; (measured) 0c02 9e83
+590: ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) 3e05 5ff0 6280 7680 a44e
+591: cond !6, 0, 0 | ldb6idx_h7 r2, 4               ; (inferred) 1d04 cd00 2eb4 0008
+592: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+593: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+594: hset h4, r5 | streg_b4 r6, 13                  ; (measured) 1d03 4005 e94d
+595: stb4idx_h4 r7, 1                               ; (measured) 0c02 fc81
+596: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+597: raw                                            ; (exact)  0001
+598: ldf r2, [a58e]@0                               ; (measured) 0c03 2ff0 a58e
+599: hset h4, r2                                    ; (measured) 0b02 4002
+600: ldb4idx_h4 r0, 0                               ; (measured) 0c02 0c80
+601: ldb4idx_h4 r1, 1                               ; (measured) 0c02 1c81
+602: f5 r7, -r1 | ldf r4, [a68e]@0                  ; (measured) 1b04 ff59 4ff0 a68e
+603: mul r0, r0, r4 | mul r1, r1, r4 | shl1 r7, r7, 2 | hset h4, #0.0625@0:24 ; (measured) 5b07 0404 1444 fdd2 4020 0004 0000
+604: f6 r7, -r4                                     ; (measured) 0a02 ff6c
+605: hset h4, r7 | streg_b4 r0, 15 | ldf r4, [cc13]@0 | ldf r7, [a60e]@1 ; (measured) 7707 4007 894f 4ff0 7ff2 cc13 a60e
+606: mul r0, r0, r4 | mul r1, r1, r4 | hset h4, r7 | stb4idx_h4 r1, 1 ; (measured) 5e05 0404 1444 4007 9c81
+607: ldb6idx_h4 r2, 0 | ldf r6, [a5ce]@0            ; (measured) 1e04 2e80 6ff0 a5ce
+608: addxy r0, r0, r2 | cond 15, 2, 0 | ldb6idx_h4 r3, 1 ; (inferred) 3305 0c02 de20 3e81 040c
+609: addxy r1, r1, r3 | st r6, [0401]@0             ; (exact)  1804 1c43 efe0 0401
+610: min r0, r0, #35.8@0:16 | jmp .+9@1             ; (measured) 1a05 8010 0092 623c 0009
+611: min r1, r1, #35.8@0:16                         ; (exact)  0a03 9050 623c
+612: min r0, r0, #107.94@0:16                       ; (exact)  0a03 8010 66bf
+613: min r1, r1, #107.94@0:16                       ; (exact)  0a03 9050 66bf
+614: mov r7, #0.057762265@0:32                      ; (exact)  0904 7070 0ec9 81ff
+615: mul r0, r7, r0 | mul r4, r7, r1                ; (exact)  1503 05c0 45c1
+616: mov r6, #2.56533e-05@0:32 | mov r7, #0.0002821868@4:32 | expsplit r1, r0 ; (measured) 2c08 6070 7074 9f18 0001 ae64 0012 7e4f
+617: mac_p1 r3, r6, r0, r7 | mul r2, r0, r0 | ld r7, [e01f]@1 ; (exact)  2506 3588 2400 7fe2 0007 e01f
+618: mul r2, r2, r7 | mov r6, #0.0007054673@0:32 | bic r7, r1, #0.0063492062@4:32 ; (measured) 2c08 2487 6070 fe74 002e 3bc7 01a0 1a01
+619: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.0126984126@5:32 | bic r7, r1, #0.0888889@2:24 ; (measured) 2309 3cca 6075 fe62 6207 16c1 6c03 4034 0300
+620: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.13333321@2:24 | bic r7, r1, #0.66666603@5:24 ; (measured) 2308 3cca 6062 fe65 6207 2222 222a aaaa
+621: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.66666603@4:24 | bic r7, r1, #2@2:16 ; (measured) 2308 3cca 6064 fe52 6207 4200 2aaa aa00
+622: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2 ; (measured) 2507 3cca 6052 7fe4 6207 3000 e021
+623: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r0, r4 | bic r7, r1, #0.0002821868@2:32 ; (measured) 2307 3cca 0044 fe72 6207 0012 7e4f
+624: mul r5, r1, r3 | mov r6, #2.56533e-05@0:32 | expsplit r1, r0 ; (measured) 2c06 5443 6070 9f18 0001 ae64
+625: mac_p1 r3, r6, r0, r7 | mul r2, r0, r0 | ld r7, [e01f]@1 ; (exact)  2506 3588 2400 7fe2 0007 e01f
+626: mul r2, r2, r7 | mov r6, #0.0007054673@0:32 | bic r7, r1, #0.0063492062@4:32 ; (measured) 2c08 2487 6070 fe74 002e 3bc7 01a0 1a01
+627: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.0126984126@5:32 | bic r7, r1, #0.0888889@2:24 ; (measured) 2309 3cca 6075 fe62 6207 16c1 6c03 4034 0300
+628: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.13333321@2:24 | bic r7, r1, #0.66666603@5:24 ; (measured) 2308 3cca 6062 fe65 6207 2222 222a aaaa
+629: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #0.66666603@4:24 | bic r7, r1, #2@2:16 ; (measured) 2308 3cca 6064 fe52 6207 4200 2aaa aa00
+630: mac_p1p2 r3, r3, r2, r6, r0, r7 | mov r6, #1@2:16 | ld r7, [e021]@2 ; (measured) 2507 3cca 6052 7fe4 6207 3000 e021
+631: mac_p1p2 r3, r3, r2, r6, r0, r7 | ldf r4, [a64e]@1 | ld r6, [0401]@2 ; (measured) 2b07 3cca 4ff2 6fe4 6207 a64e 0401
+632: mul r1, r1, r3 | mul r0, r4, r5 | cond 15, 2, 0 ; (inferred) 2d05 1443 0505 de20 0210
+633: mul r1, r4, r1                                 ; (exact)  0902 1501
+634: min r0, r0, #7.9961@0:16                       ; (exact)  0a03 8010 47ff
+635: min r1, r1, #7.9961@0:16                       ; (exact)  0a03 9050 47ff
+636: max r0, r0, #0@0:16 | jmp .+22@1               ; (measured) 1a05 8410 0092 0000 0016
+637: max r1, r1, #0@0:16                            ; (exact)  0a03 9450 0000
+638: addxy r0, r0, #4.768e-07@0:32                  ; (exact)  0904 0c30 0000 0800
+639: addxy r1, r1, #4.768e-07@2:32 | min r0, r0, #0.499@0:16 ; (exact)  1606 1c72 8010 27fb 0000 0800
+640: min r1, r1, #0.499@0:16                        ; (exact)  0a03 9050 27fb
+641: max r0, r0, #-0.499@0:16                       ; (exact)  0a03 8410 a7fb
+642: max r1, r1, #-0.499@0:16                       ; (exact)  0a03 9450 a7fb
+643: stb6idx_h4 r0, 2                               ; (measured) 0c02 8e82
+644: stb6idx_h4 r1, 3                               ; (measured) 0c02 9e83
+645: ldf r5, [a44e]@0 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) 3e05 5ff0 6280 7680 a44e
+646: cond !6, 0, 0 | ldb6idx_h7 r2, 4               ; (inferred) 1d04 cd00 2eb4 0008
+647: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+648: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+649: hset h4, r5 | streg_b4 r6, 13                  ; (measured) 1d03 4005 e94d
+650: stb4idx_h4 r7, 1                               ; (measured) 0c02 fc81
+651: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+652: raw                                            ; (exact)  0001
+653: ldf r2, [a58e]@0                               ; (measured) 0c03 2ff0 a58e
+654: hset h4, r2 | ldreg_b4 r0, 2                   ; (measured) 1d03 4002 8942
+655: f5 r7, -r1 | ldb4idx_h4 r1, 0 | ldf r4, [a68e]@0 ; (measured) 3a05 ff59 1c80 4ff0 a68e
+656: mul r0, r0, r4 | mul r1, r1, r4 | shl1 r7, r7, 2 | hset h4, #0.0625@0:24 ; (measured) 5b07 0404 1444 fdd2 4020 0004 0000
+657: f6 r7, -r4                                     ; (measured) 0a02 ff6c
+658: mov r6, #0.001@0:32 | hset h4, r7 | streg_b4 r0, 15 | ldidx r2, 13 | ldb1idx_h6 r3, 12 ; (measured) c608 6070 4007 894f 228d 368c 0041 8937
+659: addxy r0, r0, -r2 | addxy r1, r1, -r3 | stb4idx_h4 r1, 1 | ldf r7, [a60e]@0 ; (measured) 5f06 0c0a 1c4b 9c81 7ff0 a60e
+660: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | hset h4, r7 | ldf r4, [cc13]@2 ; (measured) 4608 240e 344e 4007 4ff4 0002 0003 cc13
+661: mul r0, r0, r4 | mul r1, r1, r4 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h4 r2, 0 ; (measured) b806 0404 1444 a28d b68c 2e80
+662: ymacd r0, r2, r2 | ldb6idx_h4 r3, 1            ; (measured) 1803 0882 3e81
+663: ymacd r1, r3, r3 | min r0, r0, #0.499@0:16     ; (exact)  1604 18c3 8010 27fb
+664: min r1, r1, #0.499@0:16                        ; (exact)  0a03 9050 27fb
+665: max r0, r0, #-0.499@0:16                       ; (exact)  0a03 8410 a7fb
+666: max r1, r1, #-0.499@0:16 | stb6idx_h4 r0, 2 | ldf r5, [a44e]@1 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) de08 9450 8e82 5ff2 6280 7680 a7fb a44e
+667: cond !6, 0, 0 | stb6idx_h4 r1, 3 | ldb6idx_h7 r2, 4 ; (inferred) 3d05 cd00 9e83 2eb4 0008
+668: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+669: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+670: hset h4, r5 | cond 0, 15, 13 | streg_b4 r6, 13 ; (measured) 3c04 4005 00fd e94d
+671: stb4idx_h4 r7, 1                               ; (measured) 0c02 fc81
+672: ldf r2, [a58e]@0                               ; (measured) 0c03 2ff0 a58e
+673: hset h4, r2 | ldreg_b4 r0, 2                   ; (measured) 1d03 4002 8942
+674: f5 r7, -r1 | ldb4idx_h4 r1, 1 | ldf r4, [a68e]@0 ; (measured) 3a05 ff59 1c81 4ff0 a68e
+675: mul r0, r0, r4 | mul r1, r1, r4 | shl1 r7, r7, 2 | hset h4, #0.0625@0:24 ; (measured) 5b07 0404 1444 fdd2 4020 0004 0000
+676: f6 r7, -r4                                     ; (measured) 0a02 ff6c
+677: mov r6, #0.001@0:32 | hset h4, r7 | streg_b4 r0, 15 | ldidx r2, 13 | ldb1idx_h6 r3, 12 ; (measured) c608 6070 4007 894f 228d 368c 0041 8937
+678: addxy r0, r0, -r2 | addxy r1, r1, -r3 | stb4idx_h4 r1, 1 | ldf r7, [a60e]@0 ; (measured) 5f06 0c0a 1c4b 9c81 7ff0 a60e
+679: mac_p1 r2, r0, r6, r2 | mac_p1 r3, r1, r6, r3 | hset h4, r7 | ldf r4, [cc13]@2 ; (measured) 4608 240e 344e 4007 4ff4 0002 0003 cc13
+680: mul r0, r0, r4 | mul r1, r1, r4 | stidx r2, 13 | stb1idx_h6 r3, 12 | ldb6idx_h4 r2, 0 ; (measured) b806 0404 1444 a28d b68c 2e80
+681: ymacd r0, r2, r2 | ldb6idx_h4 r3, 1            ; (measured) 1803 0882 3e81
+682: ymacd r1, r3, r3 | min r0, r0, #0.499@0:16     ; (exact)  1604 18c3 8010 27fb
+683: min r1, r1, #0.499@0:16                        ; (exact)  0a03 9050 27fb
+684: max r0, r0, #-0.499@0:16                       ; (exact)  0a03 8410 a7fb
+685: max r1, r1, #-0.499@0:16 | stb6idx_h4 r0, 2 | ldf r5, [a44e]@1 | ldidx r6, 0 | ldb1idx_h6 r7, 0 ; (measured) de08 9450 8e82 5ff2 6280 7680 a7fb a44e
+686: cond !6, 0, 0 | stb6idx_h4 r1, 3 | ldb6idx_h7 r2, 4 ; (inferred) 3d05 cd00 9e83 2eb4 0008
+687: ldb5h5 r5, 14 | ldb6idx_h7 r3, 5               ; (measured) 1e03 5d9e 3eb5
+688: mov r6, r2 | mov r7, r3 | stidx r2, 0 | stb1idx_h6 r3, 0 ; (measured) 5f05 6042 7043 a280 b680
+689: hset h4, r5 | cond 0, 15, 13 | streg_b4 r6, 13 ; (measured) 3c04 4005 00fd e94d
+690: stb4idx_h4 r7, 1                               ; (measured) 0c02 fc81
+691: ldb5h5 r5, 14                                  ; (measured) 0c02 5d9e
+692: hset h4, r5 | ldreg_b4 r6, 5                   ; (measured) 1d03 4005 e945
+693: mov r1, #0.000244141@0:16 | f5 r0, -r3 | ldb4idx_h4 r6, 1 ; (measured) 3105 1050 8f5b 6c81 0010
+694: addxy r0, r0, r1 | mov r2, #0@0:16             ; (exact)  1504 0c01 2050 0000
+695: hset h4, r0 | streg_b6 r2, 8                   ; (measured) 1d03 4000 a968
+696: stb6idx_h4 r2, 1                               ; (measured) 0c02 ae81
+697: stb6idx_h4 r2, 2                               ; (measured) 0c02 ae82
+698: stb6idx_h4 r2, 3                               ; (measured) 0c02 ae83
+699: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+700: raw                                            ; (exact)  0001
+701: ldb5h5 r5, 14                                  ; (measured) 0c02 5d9e
+702: hset h4, r5 | ldreg_b4 r6, 5                   ; (measured) 1d03 4005 e945
+703: ldb4idx_h4 r6, 1                               ; (measured) 0c02 6c81
+704: raw                                            ; (exact)  0001
+705: raw                                            ; (exact)  0001
+706: raw                                            ; (exact)  0001
+707: raw                                            ; (exact)  0001
+708: raw                                            ; (exact)  0001
+709: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+710: raw                                            ; (exact)  0001
+711: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+712: cond 0, 15, 13                                 ; (measured) 0b02 00fd
+713: raw                                            ; (exact)  0001
+714: raw                                            ; (exact)  0001
+715: cond 0, 10, 0                                  ; (measured) 0b03 00a0 0d78
+716: raw                                            ; (exact)  0001
+717: ld r7, [a00c]@0                                ; (exact)  0c03 7fe0 a00c
+718: cond !15, 1, 0                                 ; (inferred) 0b03 df10 1100
+719: raw                                            ; (exact)  0001
+720: cond 0, 10, 0 | ld r6, [a00b]@1                ; (measured) 1d05 00a0 6fe2 0cf5 a00b
+721: hset h5, r6                                    ; (measured) 0b02 4046
+722: jmp .+4@0 | ld r7, [e000]@1                    ; (measured) 1d05 0090 7fe2 0004 e000
+723: st r7, [a00c]@0                                ; (exact)  0c03 ffe0 a00c
+724: raw                                            ; (exact)  0001
+725: cond 0, 15, 13 | ld r7, [e043]@0               ; (measured) 1d04 00fd 7fe0 e043
+726: st r7, [a008]@0                                ; (exact)  0c03 ffe0 a008
+727: raw                                            ; (exact)  0001
+728: raw                                            ; (exact)  0001
+729: mov r1, #16@0:32 | f5 r0, -r1                  ; (measured) 1605 1070 8f59 5000 0000
+730: mov r3, #0@0:16 | mul r2, r0, r1               ; (exact)  1504 3050 2401 0000
+731: hset h6, r2                                    ; (measured) 0b02 4082
+732: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 ; (measured) 5a0d 7070 4cf4 ee78 5cfc 0000 0000 0000 0000 0000 0000 0000 0000
+733: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 | stidx r7, 0 | stidx r6, 1 | stb1idx_h6 r5, 0 | stb1idx_h6 r4, 1 ; (measured) b1d1 7070 4cf4 ee78 5cfc f280 e281 d680 c681 0000 0000 0000 0000 0000 0000 0000 0000
+734: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 | stidx r7, 2 | stidx r6, 3 | stb1idx_h6 r5, 2 | stb1idx_h6 r4, 3 ; (measured) b1d1 7070 4cf4 ee78 5cfc f282 e283 d682 c683 0000 0000 0000 0000 0000 0000 0000 0000
+735: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 | stidx r7, 4 | stidx r6, 5 | stb1idx_h6 r5, 4 | stb1idx_h6 r4, 5 ; (measured) b1d1 7070 4cf4 ee78 5cfc f284 e285 d684 c685 0000 0000 0000 0000 0000 0000 0000 0000
+736: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 | stidx r7, 6 | stidx r6, 7 | stb1idx_h6 r5, 6 | stb1idx_h6 r4, 7 ; (measured) b1d1 7070 4cf4 ee78 5cfc f286 e287 d686 c687 0000 0000 0000 0000 0000 0000 0000 0000
+737: mov r7, #0@0:32 | addxy r4, r3, #0@4:32 | bic r6, r1, #0@8:32 | absadd r5, r3, #0@12:32 | stidx r7, 8 | stidx r6, 9 | stb1idx_h6 r5, 8 | stb1idx_h6 r4, 9 ; (measured) b1d1 7070 4cf4 ee78 5cfc f288 e289 d688 c689 0000 0000 0000 0000 0000 0000 0000 0000
+738: mov r7, #0@0:32 | mov r6, #0@4:32 | absadd r5, r3, #0@8:32 | stidx r7, 10 | stidx r6, 11 | stb1idx_h6 r5, 10 | stb1idx_h6 r4, 11 ; (measured) b48e 7070 6074 5cf8 f28a e28b d68a c68b 0000 0000 0000 0000 0000 0000
+739: cond 0, 15, 8 | stidx r7, 12 | stidx r6, 13 | stb1idx_h6 r5, 12 ; (measured) 7705 00f8 f28c e28d d68c
+740: raw                                            ; (exact)  0001
+741: raw                                            ; (exact)  0001
+742: raw                                            ; (exact)  0001
+743: ld r2, [81fd]@0 | ld r4, [a404]@1              ; (exact)  1e05 2fe0 4fe2 81fd a404
+744: ld r0, [81fe]@0 | ldreg_b0 r5, 4 | ld r4, [a405]@1 ; (measured) 3e06 0fe0 d904 4fe2 81fe a405
+745: addxy r0, r0, r2 | ld r1, [81ff]@0 | st r5, [a400]@1 | ldreg_b0 r5, 4 | ld r4, [a406]@2 ; (measured) c709 0c02 1fe0 dfe2 d904 4fe4 81ff a400 a406
+746: addxy r1, r1, r2 | st r0, [85fe]@0 | st r5, [a401]@1 | ldreg_b1 r5, 4 | ld r4, [a407]@2 ; (measured) c709 1c42 8fe0 dfe2 d914 4fe4 85fe a401 a407
+747: cond 0, 15, 8 | st r1, [85ff]@0 | ld r0, [81fc]@1 | st r5, [a402]@2 | ldreg_b1 r5, 4 ; (measured) e309 00f8 9fe0 0fe2 dfe4 d914 85ff 81fc a402
+748: st r0, [85fc]@0 | st r5, [a403]@1              ; (exact)  1e05 8fe0 dfe2 85fc a403
+749: cond 0, 15, 8                                  ; (measured) 0b02 00f8
+750: raw                                            ; (exact)  0001

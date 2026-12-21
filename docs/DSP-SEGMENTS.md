@@ -48,3 +48,21 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 - **Inputs / outputs:** Bank-4 (`MXM`) bus `0x81FC..0x81FF` → `0x85FC..0x85FF`, Bank-5 (`DPC`) `0xA404..0xA407` → `0xA400..0xA403`, indexed voice buffers in Bank-0/1/4/6.
 - **Parameters / control:** `14` ARM-poked zero-32 immediates, Bank-6 (`ENV`) indexed via `h7`, Bank-5 (`DPC`) via `h5`/`a404..a407`.
 - **Hardware features used:** `h4..h7` hidden index registers (`0x0004_0000` stride/word), `f5` (`rD <- h5`), `f6` (`rD <- rD + h7`), indexed transfers (`ldidx`/`stidx`, `ldb1idx_h6`/`stb1idx_h6`, `ldb4idx_h4`/`stb4idx_h4`, `ldb6idx_h7`), indirect transfers (`ldreg_b0/b1/b4/b6`, `streg_b4`), `cmp`/`setflags`/`cond`, 1 `jmp`, Bank-4 (`MXM`, `<= 1R` and `<= 1W` per cycle).
+
+---
+
+## Segment 1 — DSP0 Wave-Shaper / Limiter & Stereo Bus Mix (`mc-1r1/dsp/k1_dsp0.rs`)
+
+- **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`) verified **bit-exact** (`0/3` mismatches) on live DSP0 silicon; `frexp`, `ph_clamp`, and `expsplit` verified on DSP0; full `k1_dsp0` compiles cleanly (`159` hw) with **zero** `roland-plugout-reveng` edits. The `67`-`jmp` multi-block mode dispatch and full shaper/curve A/B vs standalone `stock:1` remain to be expanded and verified.
+- **Native core:** DSP0 (`adrs=0`)
+- **Size:** `3,494` halfwords / `751` cycles (`stock:1`); current partial port `k1_mix_tail` = `43` hw, `k1_dsp0` = `159` hw.
+- **What it does:** The **DSP0 base/orchestration program** combining:
+  1. **Stereo input routing & filter pair** (`005..031`) indexed via `h4`/`h5`/`h6`.
+  2. **5-way `jmp` dispatch table** (`032..041`) selecting Bank-0/1 tap offsets `3/4/5/6`.
+  3. **4 stereo wave-shaper / soft-clip / limiter stages** (`042..533`) using `frexp`, `ph_clamp`, and `f6` (`h7` offset).
+  4. **`expsplit` exponential curve sections** (`561..624`, constants `2.56533e-05` and `0.0002821868`).
+  5. **Indexed voice state zero-clear** (`721..739`), clearing Bank-0 (`0..13`) and Bank-1 (`0..12`).
+  6. **Stereo bus mix tail** (`743..748`) writing `85fe = 81fe + 81fd`, `85ff = 81ff + 81fd`, `85fc = 81fc`, and forwarding indexed Bank-0/1 values to `0xA400..0xA403`.
+- **Inputs / outputs:** Bank-4 (`MXM`) bus `0x81FC..0x81FF` → `0x85FC..0x85FF`, Bank-5 (`DPC`) `0xA404..0xA407` → `0xA400..0xA403`, indexed voice buffers in Bank-0/1/4/6.
+- **Parameters / control:** `27` ARM-poked zero-32 immediates, Bank-6 (`ENV`) indexed via `h7`, Bank-5 (`DPC`) via `h5`/`a404..a407`.
+- **Hardware features used:** `h4..h7` indexed transfers, `f5`/`f6`, `frexp`, `ph_clamp`, `expsplit`, `ldreg_b0/b1`, `67` `jmp`s, `77` `cond` gates, Bank-4 (`MXM`, `<= 1R` and `<= 1W` per cycle).

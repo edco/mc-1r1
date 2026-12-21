@@ -24,6 +24,20 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## seg 1 (`k1_dsp0`): initial semantic eDSL port + DSP0 mix-tail verified (2026-12-21)
+
+- **Scope:** Initial semantic eDSL port of `stock:1` (`DSP0`, `adrs=0`, `3,494` hw, `751` bundles) written solely in `mc-1r1/dsp/k1_dsp0.rs` (zero edits to `roland-plugout-reveng/`).
+- **Live DSP0 silicon probes:**
+  - `frexp(1.5)` (`0x8c0c`) → `0x26000000` (`0.375`)
+  - `ph_clamp(1.5)` (`0x8ed8`) → `0x30000000` (`1.0`)
+  - `expsplit(0.5)` (`0x9f18`) → `r1 = 0x30000000`, `r2 = 0x00000000`
+- **Compile & live DSP0 silicon result (`0x85FE, 0x85FF, 0x85FC` bus mix tail):**
+  - `k1_mix_tail` (`43` hw): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail)
+  - `k1_dsp0` (`159` hw): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail)
+- **Status:** `seg 1` **PARTIAL / IN PROGRESS** — stereo bus mix tail verified bit-exact on DSP0 and full `k1_dsp0` compiles/assembles cleanly; the `67`-`jmp` multi-block mode dispatch and full shaper/curve A/B vs standalone `stock:1` remain to be expanded and verified.
+
+---
+
 ## seg 2 (`k2_dsp2`): initial semantic eDSL port + DSP2 mix-tail verified (2026-12-21)
 
 - **Scope:** First semantic eDSL port of `stock:2` (`DSP2`, `adrs=0`, `883` hw, `190` bundles) at `mc-1r1/dsp/k2_dsp2.rs` / `roland-plugout-reveng/sdk/bmc_edsl/examples/k2_dsp2.rs` (`k2_mix_tail`: `47` hw; `k2_dsp2`: `314` hw).
