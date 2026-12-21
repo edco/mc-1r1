@@ -788,3 +788,128 @@ pub fn build_k42_output_tail() -> Kernel {
         k.slot(0xa01a).set(tag);
     })
 }
+
+/// Final stereo output mix and 3-stage feedback/filter bank (`stock:42` `b1426..b1464`):
+/// Sums dry/resonator/synth buses into `0x215b..0x2160` (`0x215b/215c -> 0x2118/211a`)
+/// and updates `0x2161/2162`, `0x2580..0x2583`, `0x8268/8269/826c/826d`, and `0x212d..0x2130`.
+pub fn build_k42_final_mix() -> Kernel {
+    build_kernel("k42_final_mix", |k: &mut KernelBuilder| {
+        let a6_l = k.slot(0x20a6).get();
+        let a6_r = k.slot(0x20a7).get();
+        let a8_l = k.slot(0x20a8).get();
+        let a8_r = k.slot(0x20a9).get();
+        let c012 = k.slot(0xc012).get();
+        let c013 = k.slot(0xc013).get();
+        let c014 = k.slot(0xc014).get();
+        let c015 = k.slot(0xc015).get();
+        let c016 = k.slot(0xc016).get();
+        let c177 = k.slot(0xc177).get();
+
+        // `b1425..b1437` -> `0x215b`/`0x215c` (`b1425` loads `0x20a6`/`0x20a7` into `r0`/`r4`).
+        let mut s_l = (a6_l + a8_l * c012).round();
+        let mut s_r = (a6_r + a8_r * c012).round();
+        s_l = (s_l + k.slot(0x213d).get() * c013).round();
+        s_r = (s_r + k.slot(0x213e).get() * c013).round();
+        for &(al, ar) in &[(0x2110u16, 0x2111u16), (0x211e, 0x211f), (0x2120, 0x2121)] {
+            s_l = (s_l + k.slot(al).get()).round();
+            s_r = (s_r + k.slot(ar).get()).round();
+        }
+        s_l = (s_l + k.slot(0x2137).get() * c014).round();
+        s_r = (s_r + k.slot(0x2138).get() * c014).round();
+        for &(al, ar) in &[(0x2139u16, 0x213au16), (0x213b, 0x213c)] {
+            s_l = (s_l + k.slot(al).get()).round();
+            s_r = (s_r + k.slot(ar).get()).round();
+        }
+        let d0_l = k.slot(0x0001).get();
+        let d0_r = k.slot(0x0002).get();
+        s_l = (s_l + (d0_l - d0_l * c177).round()).round();
+        s_r = (s_r + (d0_r - d0_r * c177).round()).round();
+        k.slot(0x215b).set(s_l);
+        k.slot(0x215c).set(s_r);
+
+        // `b1437..b1445` -> `0x215d`/`0x215e`.
+        let mut t_l = (a6_l + k.slot(0x213d).get() * c015).round();
+        let mut t_r = (a6_r + k.slot(0x213e).get() * c015).round();
+        for &(al, ar) in &[
+            (0x2114u16, 0x2115u16),
+            (0x213f, 0x2140),
+            (0x2141, 0x2142),
+            (0x2143, 0x2144),
+            (0x2145, 0x2146),
+            (0x2147, 0x2148),
+        ] {
+            t_l = (t_l + k.slot(al).get()).round();
+            t_r = (t_r + k.slot(ar).get()).round();
+        }
+        k.slot(0x215d).set(t_l);
+        k.slot(0x215e).set(t_r);
+
+        // `b1445..b1449` -> `0x215f`/`0x2160`.
+        let mut u_l = (a6_l + a8_l * c016).round();
+        let mut u_r = (a6_r + a8_r * c016).round();
+        for &(al, ar) in &[(0x2116u16, 0x2117u16), (0x2155, 0x2156)] {
+            u_l = (u_l + k.slot(al).get()).round();
+            u_r = (u_r + k.slot(ar).get()).round();
+        }
+        k.slot(0x215f).set(u_l);
+        k.slot(0x2160).set(u_r);
+
+        // `b1449..b1464`: copy `215b/215c -> 2118/211a` + 3-stage feedback filter.
+        k.slot(0x2118).set(s_l);
+        k.slot(0x211a).set(s_r);
+
+        let c1e7 = k.slot(0xc1e7).get();
+        let c1e8 = k.slot(0xc1e8).get();
+        let c1e9 = k.slot(0xc1e9).get();
+        let c1ea = k.slot(0xc1ea).get();
+        let v1c_l = k.slot(0x211c).get();
+        let v1c_r = k.slot(0x211d).get();
+        let v2a_l = k.slot(0x212a).get();
+        let v2a_r = k.slot(0x212b).get();
+        let v57_l = k.slot(0x2157).get();
+        let v57_r = k.slot(0x2158).get();
+        let f1_l = ((v1c_l * c1e7).round() + v2a_l).round();
+        let f1_r = ((v1c_r * c1e7).round() + v2a_r).round();
+        // `b1453`: same-bundle `st r1, [0x2161]` sees pre-MAC `f1_l`.
+        k.slot(0x2161).set(f1_l);
+        k.slot(0x2162).set(f1_r);
+        let p1_l = (v1c_l + v57_l * c1e7).round();
+        let p1_r = (v1c_r + v57_r * c1e7).round();
+        // `b1454`: `ymsubd r0, r3, r1` -> `p1 - v1c * c1e7`.
+        let g1_l = (p1_l - v1c_l * c1e7).round();
+        let g1_r = (p1_r - v1c_r * c1e7).round();
+        k.slot(0x2580).set(g1_l);
+        k.slot(0x2581).set(g1_r);
+
+        let v2d_l = k.slot(0x212d).get();
+        let v2d_r = k.slot(0x212e).get();
+        let v59_l = k.slot(0x2159).get();
+        let v59_r = k.slot(0x215a).get();
+        let f2_l = ((g1_l * c1e8).round() + v2d_l).round();
+        let f2_r = ((g1_r * c1e8).round() + v2d_r).round();
+        // `b1457`/`b1458`: same-bundle `st` sees pre-`mac_p1w2` `f2_l`/`f2_r`.
+        k.slot(0x826c).set(f2_l);
+        k.slot(0x826d).set(f2_r);
+        k.slot(0x212d).set(f2_l);
+        k.slot(0x212e).set(f2_r);
+
+        let p2_l = (g1_l - g1_l * c1e8).round();
+        let p2_r = (g1_r - g1_r * c1e8).round();
+        let g2_l = (p2_l + v59_l * c1e8).round();
+        let g2_r = (p2_r + v59_r * c1e8).round();
+        // `b1460`: same-bundle `st r0, [0x2582]` sees pre-mul `g2_l`.
+        k.slot(0x2582).set(g2_l);
+        k.slot(0x2583).set(g2_r);
+
+        let v2f_l = k.slot(0x212f).get();
+        let v2f_r = k.slot(0x2130).get();
+        let m_l = ((g2_l * c1e9).round() + k.slot(0x2127).get() * c1ea).round();
+        let m_r = ((g2_r * c1e9).round() + k.slot(0x2129).get() * c1ea).round();
+        let o3_l = (v2f_l + m_l * imm24(4.0)).round();
+        let o3_r = (v2f_r + m_r * imm24(4.0)).round();
+        k.slot(0x8268).set(o3_l);
+        k.slot(0x8269).set(o3_r);
+        k.slot(0x212f).set(o3_l);
+        k.slot(0x2130).set(o3_r);
+    })
+}
