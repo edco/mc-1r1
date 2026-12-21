@@ -1,6 +1,6 @@
 # MC-101 DSP Segments Summary
 
-Plain-English reference for every vendor DSP segment ported to semantic eDSL in `mc-1r1/dsp/`. For per-run certification logs, raw traces, and artifact digests, see [`PORTING-LOG.md`](PORTING-LOG.md).
+Plain-English reference for every vendor DSP segment ported to semantic eDSL in `mc-1r1/dsp/`. New segment ports default to `mc-1r1/dsp/` only; mirror a segment into `roland-plugout-reveng/sdk/bmc_edsl/examples/` only if it proves useful as an end-to-end test fixture. For per-run certification logs, raw traces, and artifact digests, see [`PORTING-LOG.md`](PORTING-LOG.md).
 
 ---
 

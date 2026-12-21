@@ -243,7 +243,9 @@ When compilation fails or hardware I/O diverges:
   ad-hoc hardware loader. Check `tools/README.md` for existing tools first.
 - **Ports live in `mc-1r1/dsp/`:** write each segment as
   `mc-1r1/dsp/k<id>_<name>.rs` (mirrored semantic models in
-  `mc-1r1/dsp-model/kernels/semantics/`); keep `roland-plugout-reveng/` for
+  `mc-1r1/dsp-model/kernels/semantics/`). Only add a copy to
+  `roland-plugout-reveng/sdk/bmc_edsl/examples/` if it proves useful as an
+  end-to-end test fixture; otherwise keep `roland-plugout-reveng/` for
   compiler / scheduler / ISA changes only.
 - **No silent approximations:** Bit-identical I/O means exact 32-bit RAW word
   equality. Never pass a segment on "close" float tolerances (`1e-5`, etc.).
