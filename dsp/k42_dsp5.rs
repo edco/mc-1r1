@@ -439,24 +439,24 @@ pub fn build_k42_resonator_gain() -> Kernel {
     })
 }
 
-/// 16-channel synthesis sum/feedback bank (`stock:42` `L2070..L2180`):
-/// Combines `0x23c0+i`/`0x23d0+i` and `0x23e0+i`/`0x23f0+i` with `c1b6..`/`c06f..`,
-/// updates state `0x2440+i..0x249f`, and accumulates into `0x2114`/`0x2115`.
+/// 16-channel synthesis sum/feedback bank (`stock:42` `b1027..b1123`):
+/// Combines `0x23c0+i`/`0x23d0+i` and `0x23e0+i`/`0x23f0+i` with `c1b5+i`/`c067+i`,
+/// updates damped state `0x2440+i..0x249f` via `c1bd+i`, and accumulates into `0x2114`/`0x2115`.
 pub fn build_k42_synth_bank() -> Kernel {
     build_kernel("k42_synth_bank", |k: &mut KernelBuilder| {
         let mut acc_l = k.slot(0x2114).get();
         let mut acc_r = k.slot(0x2115).get();
-        for i in 0..8u16 {
+        for i in 0..16u16 {
             let a_l = k.slot(0x23c0 + i).get();
             let a_r = k.slot(0x23d0 + i).get();
             let b_l = k.slot(0x23e0 + i).get();
             let b_r = k.slot(0x23f0 + i).get();
-            let cb = k.slot(0xc1b6 + i).get();
-            let cg = k.slot(0xc06f + i).get();
+            let cb = k.slot(0xc1b5 + i).get();
+            let cg = k.slot(0xc067 + i).get();
             let cd = k.slot(0xc1bd + i).get();
 
-            let s_l = ((a_l * cb + b_l * cb) * cg).round();
-            let s_r = ((a_r * cb + b_r * cb) * cg).round();
+            let s_l = (((a_l * cb).round() + b_l * cb).round() * cg).round();
+            let s_r = (((a_r * cb).round() + b_r * cb).round() * cg).round();
             let y0_l = k.slot(0x2400 + i).get();
             let y0_r = k.slot(0x2410 + i).get();
             let y1_l = k.slot(0x2420 + i).get();
