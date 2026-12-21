@@ -1,0 +1,11 @@
+[workspace]
+
+[package]
+name = "mc1r1-dsp-build"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bmc_edsl = { path = "../../roland-plugout-reveng/sdk/bmc_edsl" }
+serde_json = "1"
+toml = "0.8"

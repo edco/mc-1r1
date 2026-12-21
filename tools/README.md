@@ -21,6 +21,7 @@
 - `py_tool_lint.py` / `test_probe_lib.py` / `mod_decl_lint.py` — Fast static lint & tool regression tests (`make lint` / `make test`).
 - `build_dsp.py` — Compile `mc-1r1/dsp/*.rs` DSP kernels via `s1cc`.
 - `segment_stats.py` — Generate untracked per-segment stock vs semantic eDSL stats Markdown under `target/dsp-stats/seg<id>_<name>.md` (halfwords, bundles/cycles, op breakdown, loads/stores, poked relocations, raw/NOPs).
+- `build_dsp_artifacts.py` — Incremental 3-stage DSP artifact builder (`make dsp-artifacts`): `target/dsp-artifacts/programs.json` (master list) → `target/dsp-artifacts/disasm/seg<id>.s` (all stock listings) → `mc-1r1/dsp-build/` (`.asm.json`) + `target/dsp-stats/seg<id>_<name>.md`.
 
 ## Active Promotion Protocol & Corpus Refresh
 - `promote_gate.py` — Full promotion-protocol orchestrator (zero weakening; runs all gates in ~25–30 s).

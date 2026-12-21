@@ -1,0 +1,152 @@
+#[allow(dead_code)]
+#[path = "../../dsp/k845_comp.rs"]
+mod k845_comp;
+
+#[allow(dead_code)]
+#[path = "../../dsp/k1458_fx.rs"]
+mod k1458_fx;
+
+#[allow(dead_code)]
+#[path = "../../dsp/k2_dsp2.rs"]
+mod k2_dsp2;
+
+#[allow(dead_code)]
+#[path = "../../dsp/k1_dsp0.rs"]
+mod k1_dsp0;
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use bmc_edsl::bridge::BridgeSpec;
+use bmc_edsl::bridge_validate::{IsaDoc, validate_bridge};
+use bmc_edsl::ir::Kernel;
+use bmc_edsl::sched_export::{ExportConfig, export_kernel_bundle};
+
+struct Target {
+    name: &'static str,
+    build: fn() -> Kernel,
+}
+
+const TARGETS: &[Target] = &[
+    Target { name: "k845_comp", build: k845_comp::seg0845 },
+    Target { name: "k1458_fx", build: k1458_fx::seg1458 },
+    Target { name: "k2_dsp2", build: k2_dsp2::build_k2_dsp2 },
+    Target { name: "k2_voice_strip", build: k2_dsp2::build_k2_voice_strip },
+    Target { name: "k1_dsp0", build: k1_dsp0::build_k1_dsp0 },
+    Target { name: "k1_exp_curve", build: k1_dsp0::build_k1_exp_curve },
+    Target { name: "k1_mix_tail", build: k1_dsp0::build_k1_mix_tail },
+];
+
+fn python_bin(edsl_root: &Path) -> PathBuf {
+    let venv = edsl_root.join(".venv/bin/python");
+    if venv.exists() {
+        venv
+    } else {
+        PathBuf::from("python3")
+    }
+}
+
+fn build_one(
+    target: &Target,
+    isa_path: &Path,
+    isa: &IsaDoc,
+    bridge: &BridgeSpec,
+    validated: &bmc_edsl::bridge_validate::ValidatedIsa,
+    edsl_root: &Path,
+    out_dir: &Path,
+) {
+    let kernel = (target.build)();
+    let exported = export_kernel_bundle(
+        &kernel,
+        isa,
+        bridge,
+        validated,
+        &ExportConfig::default(),
+        &BTreeMap::new(),
+    )
+    .unwrap_or_else(|e| panic!("export {} failed: {e:?}", target.name));
+
+    let bundle_path = out_dir.join(format!("{}.bundle.json", target.name));
+    let sched_path = out_dir.join(format!("{}.sched.json", target.name));
+    let asm_path = out_dir.join(format!("{}.asm.json", target.name));
+    std::fs::write(&bundle_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
+
+    let py = python_bin(edsl_root);
+    let s = Command::new(&py)
+        .arg(edsl_root.join("sched/cpsat_sched.py"))
+        .args([
+            "--isa",
+            isa_path.to_str().unwrap(),
+            "--block",
+            bundle_path.to_str().unwrap(),
+            "--out",
+            sched_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        s.status.success(),
+        "cpsat_sched failed for {}:\n{}",
+        target.name,
+        String::from_utf8_lossy(&s.stderr)
+    );
+
+    let e = Command::new(&py)
+        .arg(edsl_root.join("sched/emit_asm.py"))
+        .args([
+            "--bundle",
+            bundle_path.to_str().unwrap(),
+            "--schedule",
+            sched_path.to_str().unwrap(),
+            "--out",
+            asm_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        e.status.success(),
+        "emit_asm failed for {}:\n{}",
+        target.name,
+        String::from_utf8_lossy(&e.stderr)
+    );
+
+    let asm_json: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&asm_path).unwrap()).unwrap();
+    let words = asm_json["word_count"].as_u64().unwrap_or(0);
+    println!("built {}: {} halfwords -> {}", target.name, words, asm_path.display());
+}
+
+fn main() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let mc1r1 = manifest_dir.parent().unwrap();
+    let workspace = mc1r1.parent().unwrap();
+    let reveng = workspace.join("roland-plugout-reveng");
+    let edsl_root = reveng.join("sdk/bmc_edsl");
+    let out_dir = mc1r1.join("target/dsp-edsl");
+    std::fs::create_dir_all(&out_dir).unwrap();
+
+    let requested: Vec<String> = std::env::args().skip(1).collect();
+    let isa_path = reveng.join("asm/isa.json");
+    let isa: IsaDoc = serde_json::from_str(&std::fs::read_to_string(&isa_path).unwrap()).unwrap();
+    let bridge: BridgeSpec =
+        toml::from_str(&std::fs::read_to_string(edsl_root.join("isa_bridge.toml")).unwrap())
+            .unwrap();
+    let validated = validate_bridge(&isa, &bridge).unwrap();
+
+    let mut matched = 0usize;
+    for t in TARGETS {
+        if requested.is_empty() || requested.iter().any(|r| r == t.name) {
+            build_one(t, &isa_path, &isa, &bridge, &validated, &edsl_root, &out_dir);
+            matched += 1;
+        }
+    }
+    if matched == 0 {
+        eprintln!(
+            "No matching targets for {:?}. Available: {}",
+            requested,
+            TARGETS.iter().map(|t| t.name).collect::<Vec<_>>().join(", ")
+        );
+        std::process::exit(1);
+    }
+}

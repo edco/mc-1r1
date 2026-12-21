@@ -1,6 +1,7 @@
 target/
 build/
 xtask/target/
+dsp-build/target/
 **/*.rs.bk
 *.bin
 __pycache__/

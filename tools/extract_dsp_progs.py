@@ -179,6 +179,18 @@ def main() -> None:
         else:
             blocked[str(idx)] = f"missing classes {[f'0x{c:03x}' for c in missing_classes]}"
 
+    out_override = None
+    if "--out" in sys.argv:
+        i = sys.argv.index("--out")
+        out_override = sys.argv[i + 1]
+
+    if out_override:
+        os.makedirs(os.path.dirname(os.path.abspath(out_override)), exist_ok=True)
+        with open(out_override, "w") as f:
+            json.dump(programs, f, indent=1)
+        print(f"Extracted {len(programs)} unique mode=0 segments -> {out_override}")
+        return
+
     for out_path in [
         os.path.join(REPO, "mc-1r1", "dsp-model", "kernels", "programs.json"),
         os.path.join(REPO, "mc-1r1", "docs", "kernels", "programs.json"),
