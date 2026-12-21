@@ -1,0 +1,50 @@
+# MC-101 DSP Segments Summary
+
+Plain-English reference for every vendor DSP segment ported to semantic eDSL in `mc-1r1/dsp/`. For per-run certification logs, raw traces, and artifact digests, see [`PORTING-LOG.md`](PORTING-LOG.md).
+
+---
+
+## Segment 845 — Stereo Compressor (`mc-1r1/dsp/k845_comp.rs`)
+
+- **Status:** **BIT-EXACT** on live DSP4 and DSP6 silicon (`0` mismatches, `16×2`, `0x2032:15/15`, `0x2033:15/15`).
+- **Native core:** DSP4 (FX lane)
+- **Size:** `288` halfwords / `80` cycles (`39` active + `41` NOP) → **`209` halfwords / `31` cycles** (`−27.4%` size, `−20.5%` active cycles).
+- **What it does:** A classic **stereo dynamics compressor** with linked peak/envelope detection. On each sample, it reads the stereo input pair, tracks the signal level using attack/release smoothing, computes a shared gain-reduction factor when the level crosses the threshold (shaped by ratio/knee coefficients), and applies that gain reduction plus makeup gain to both left and right outputs.
+- **Inputs:** `DT1` `0x2030` (L), `0x2031` (R)
+- **Outputs:** `DT1` `0x2032` (L), `0x2033` (R)
+- **Parameters / control:** 7 Bank-6 (`ENV`) cells + `18` ARM-poked 32-bit immediates (attack, release, threshold, ratio, makeup gain, etc.).
+- **Hardware features used:** Straight-line `A`/`M`/`B` ALU/MAC (`absy`/`ph_abs`, `divseed`/`newton`, `mul`/`mac`), Bank-1 (`DT1`) I/O, Bank-6 (`ENV`) coefficients. No jumps, no Bank-2 delay lines, no Bank-3 (`IOMD0`) or Bank-4 (`MXM`).
+
+---
+
+## Segment 1458 — Stereo Reverb (`mc-1r1/dsp/k1458_fx.rs`)
+
+- **Status:** **BIT-EXACT** on live DSP5 silicon (`0x03B8` and `0x200A` `0` mismatches; `0x200B` and all internal stages `0x0114`, `0x011A`, `0x036E`, `0x0370`, `0x03AC`, `0x03AD`, `0x4066`, `0x4067`, `0x03BA`, `0x03BC`, `0x03BE` bit-exact).
+- **Native core:** DSP5 (FX lane)
+- **Size:** `1,316` halfwords / `148` cycles → **`1,238` halfwords / `136–137` cycles** (`−5.9%` size, `−8.1%` cycles).
+- **What it does:** A full **stereo algorithmic reverb** with:
+  1. **Stereo input gain & 2×2 input matrix** (`0x0352`/`0x0360`) mixing dry L/R into the reverb send.
+  2. **3-section input pre-filtering** (two biquad-style sections + a 5-tap section) shaping the signal before diffusion.
+  3. **4-stage Schroeder allpass diffuser** (`0x401A..0x4029` → `0x036E`/`0x036F`) smearing transients into a dense wash.
+  4. **6 parallel stereo reverb tank branches** (`0x0370..0x03B7`), each combining a feedback delay line, a 2-section tone/damping filter, and a tank allpass filter.
+  5. **Stereo tank sum, wet gate, cross-coupled feedback network** (`0x03B8`/`0x03BA`/`0x03BC`/`0x03BE`), and **final output gain** into the wet stereo bus.
+- **Inputs:** `DT1` `0x2008` (L), `0x2009` (R)
+- **Outputs:** `DT1` `0x200A` (wet L), `0x200B` (wet R); dry passthrough preserved.
+- **Parameters / control:** `117` Bank-6 (`ENV`) cells + `48` ARM-poked 32-bit immediates (filter/diffuser/tank coefficients and wet/cross-feed gates) + 3 fixed ROM literals (`-0.0964965818`, `-0.1176147459`, `0.585968018`).
+- **Hardware features used:** Straight-line `A`/`M`/`B` ALU/MAC (`ymacd`, `mac_p1`, `mac_p1w`, `mac_p1w2`, `sum8`, `add3`, `bic`), Bank-0 (`DT0`) state ring, Bank-1 (`DT1`) I/O, Bank-2 (`0x4014..0x4069`) delay window (86 refs, driven natively via `DRAM_IO1` `mode=1` descriptors or remapped to Bank-0 `DT0` with `--remap-delay-to-bank0`), Bank-6 (`ENV`) coefficients. No jumps, no Bank-3 or Bank-4.
+
+---
+
+## Segment 2 — DSP2 Voice Strip & Stereo Bus Mix (`mc-1r1/dsp/k2_dsp2.rs`)
+
+- **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`, `0x85FD`) verified **bit-exact** (`0/4` mismatches) on live DSP2 silicon; full `k2_dsp2` compiles cleanly (`314` hw), while conditional reset/fade blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B vs standalone `stock:2` remain to be verified.
+- **Native core:** DSP2 (`adrs=0`)
+- **Size:** `883` halfwords / `190` cycles (`stock:2`); current partial port `k2_mix_tail` = `47` hw, `k2_dsp2` = `314` hw.
+- **What it does:** A **DSP2 base/orchestration program** combining:
+  1. **Two indexed stereo dual-biquad voice strips** (`005..039`, `057..084`) with gain/pan, Bank-4 (`MXM`) feedback/writeback, and a zero/mute gate.
+  2. **Three conditional parameter-fade / state-reset blocks** (`041..056`, `086..108`, `127..149`) driven by slot-scheduler `cond` flags.
+  3. **Indexed voice state zero-clear** (`168..176`), computing `h6 = h5 * 12` to clear Bank-0 (`0..5`) and Bank-1 (`0..8`) state slots.
+  4. **Stereo bus mix tail** (`180..187`) accumulating `0x81FE/0x81FF` into `0x85FE/0x85FF`, copying `0x81FC` to `0x85FC/0x85FD`, and forwarding indexed Bank-0/1 values to `0xA400..0xA403`.
+- **Inputs / outputs:** Bank-4 (`MXM`) bus `0x81FC..0x81FF` → `0x85FC..0x85FF`, Bank-5 (`DPC`) `0xA404..0xA407` → `0xA400..0xA403`, indexed voice buffers in Bank-0/1/4/6.
+- **Parameters / control:** `14` ARM-poked zero-32 immediates, Bank-6 (`ENV`) indexed via `h7`, Bank-5 (`DPC`) via `h5`/`a404..a407`.
+- **Hardware features used:** `h4..h7` hidden index registers (`0x0004_0000` stride/word), `f5` (`rD <- h5`), `f6` (`rD <- rD + h7`), indexed transfers (`ldidx`/`stidx`, `ldb1idx_h6`/`stb1idx_h6`, `ldb4idx_h4`/`stb4idx_h4`, `ldb6idx_h7`), indirect transfers (`ldreg_b0/b1/b4/b6`, `streg_b4`), `cmp`/`setflags`/`cond`, 1 `jmp`, Bank-4 (`MXM`, `<= 1R` and `<= 1W` per cycle).
