@@ -154,78 +154,102 @@ pub fn build_k42_tail() -> Kernel {
 /// Each band `i in 0..16` combines `0x2066+i` + `0x2086+i` (L) and `0x2076+i` + `0x2096+i` (R)
 /// with Bank-6 coeff `0xc19d+i` and shared inputs `0x2157`/`0x2158` + state `0x212a`/`0x212b`,
 /// writing the 4 per-band outputs `0x21c0+i`, `0x21d0+i`, `0x21e0+i`, `0x21f0+i`.
+/// Shared 16-band stereo 3-pass allpass/cross-band filter bank (`stock:42`):
+/// - Pass 1: 16-band stereo cascade with `f6` shadow-saved `a_l`/`a_r` -> `out_c/d/e/f` + `state`
+/// - Pass 2: 8-band lo/hi gain split via `split_c + 0..8`
+/// - Pass 3: 16-band 1-pole blend via `c_base + 0..16`
+#[allow(clippy::too_many_arguments)]
+fn emit_allpass_band_bank(
+    k: &mut KernelBuilder,
+    state: (u16, u16),
+    feed: (u16, u16),
+    in_a: (u16, u16),
+    in_b: (u16, u16),
+    c_base: u16,
+    split_c: u16,
+    out_cdef: (u16, u16, u16, u16),
+) {
+    let mut s_l = k.slot(state.0).get();
+    let mut s_r = k.slot(state.1).get();
+    let in_l = k.slot(feed.0).get();
+    let in_r = k.slot(feed.1).get();
+
+    for i in 0..16u16 {
+        let a_l = k.slot(in_a.0 + i).get();
+        let a_r = k.slot(in_a.1 + i).get();
+        let b_l = k.slot(in_b.0 + i).get();
+        let b_r = k.slot(in_b.1 + i).get();
+        let c = k.slot(c_base + i).get();
+
+        // `f6 r0, 0` / `f6 r4, 0` save PRE-BUNDLE `a_l` / `a_r` across `ymacd` (`y_l` / `y_r`).
+        let sum_l = (a_l + b_l).round();
+        let sum_r = (a_r + b_r).round();
+        let y_l = (s_l + sum_l * c).round();
+        let y_r = (s_r + sum_r * c).round();
+        let e_l = (b_l - b_l * c).round();
+        let e_r = (b_r - b_r * c).round();
+
+        let bp_l = (a_l + in_l * c).round();
+        let bp_r = (a_r + in_r * c).round();
+        let o_c = (bp_l - a_l * c).round();
+        let o_d = (bp_r - a_r * c).round();
+
+        k.slot(out_cdef.0 + i).set(o_c);
+        k.slot(out_cdef.1 + i).set(o_d);
+        k.slot(out_cdef.2 + i).set(e_l);
+        k.slot(out_cdef.3 + i).set(e_r);
+
+        s_l = y_l;
+        s_r = y_r;
+    }
+    k.slot(state.0).set(s_l);
+    k.slot(state.1).set(s_r);
+
+    // Pass 2: 8-band lo/hi gain split via `split_c + i`.
+    for i in 0..8u16 {
+        let c = k.slot(split_c + i).get();
+        let lo_l = k.slot(out_cdef.0 + i).get();
+        let hi_l = k.slot(out_cdef.0 + 8 + i).get();
+        k.slot(out_cdef.0 + i).set((lo_l - lo_l * c).round());
+        k.slot(out_cdef.0 + 8 + i).set((hi_l * c).round());
+
+        let lo_r = k.slot(out_cdef.1 + i).get();
+        let hi_r = k.slot(out_cdef.1 + 8 + i).get();
+        k.slot(out_cdef.1 + i).set((lo_r - lo_r * c).round());
+        k.slot(out_cdef.1 + 8 + i).set((hi_r * c).round());
+    }
+
+    // Pass 3: 16-band 1-pole blend using `c_base + i`.
+    for i in 0..16u16 {
+        let c = k.slot(c_base + i).get();
+        let x0_l = k.slot(in_a.0 + i).get();
+        let x0_r = k.slot(in_a.1 + i).get();
+        let x1_l = k.slot(in_b.0 + i).get();
+        let x1_r = k.slot(in_b.1 + i).get();
+        let o_l = k.slot(out_cdef.0 + i).get();
+        let o_r = k.slot(out_cdef.1 + i).get();
+
+        let v0_l = (x0_l - x0_l * c).round();
+        let v0_r = (x0_r - x0_r * c).round();
+        k.slot(out_cdef.0 + i).set((v0_l + o_l * c).round());
+        k.slot(out_cdef.1 + i).set((v0_r + o_r * c).round());
+        k.slot(out_cdef.2 + i).set((x1_l - x1_l * c).round());
+        k.slot(out_cdef.3 + i).set((x1_r - x1_r * c).round());
+    }
+}
+
 pub fn build_k42_band_bank() -> Kernel {
     build_kernel("k42_band_bank", |k: &mut KernelBuilder| {
-        let mut s_l = k.slot(0x212a).get();
-        let mut s_r = k.slot(0x212b).get();
-        let in_l = k.slot(0x2157).get();
-        let in_r = k.slot(0x2158).get();
-
-        for i in 0..16u16 {
-            let a_l = k.slot(0x2066 + i).get();
-            let b_l = k.slot(0x2086 + i).get();
-            let a_r = k.slot(0x2076 + i).get();
-            let b_r = k.slot(0x2096 + i).get();
-            let c = k.slot(0xc19d + i).get();
-
-            // `L201`: `addxy r0, r0, r1 | f6 r0, 0` saves PRE-BUNDLE `r0` (`a_l`),
-            // and `L205`: `f6 r0, 1` restores `a_l` across `ymacd` (`y_l`).
-            let sum_l = (a_l + b_l).round();
-            let sum_r = (a_r + b_r).round();
-            let y_l = (s_l + sum_l * c).round();
-            let y_r = (s_r + sum_r * c).round();
-            let e_l = (b_l - b_l * c).round();
-            let e_r = (b_r - b_r * c).round();
-
-            // `ymacd r2, r3, r0` computes `a_l + in_l * c`; `mac_p1w2` computes `bp_l - a_l * c`.
-            let bp_l = (a_l + in_l * c).round();
-            let bp_r = (a_r + in_r * c).round();
-            let o_c = (bp_l - a_l * c).round();
-            let o_d = (bp_r - a_r * c).round();
-
-            k.slot(0x21c0 + i).set(o_c);
-            k.slot(0x21d0 + i).set(o_d);
-            k.slot(0x21e0 + i).set(e_l);
-            k.slot(0x21f0 + i).set(e_r);
-
-            s_l = y_l;
-            s_r = y_r;
-        }
-
-        k.slot(0x212a).set(s_l);
-        k.slot(0x212b).set(s_r);
-
-        // Pass 2 (`b234..b251`): 8-band lo/hi gain split via `0xc1a5+i`.
-        for i in 0..8u16 {
-            let c = k.slot(0xc1a5 + i).get();
-            let lo_l = k.slot(0x21c0 + i).get();
-            let hi_l = k.slot(0x21c8 + i).get();
-            k.slot(0x21c0 + i).set((lo_l - lo_l * c).round());
-            k.slot(0x21c8 + i).set((hi_l * c).round());
-
-            let lo_r = k.slot(0x21d0 + i).get();
-            let hi_r = k.slot(0x21d8 + i).get();
-            k.slot(0x21d0 + i).set((lo_r - lo_r * c).round());
-            k.slot(0x21d8 + i).set((hi_r * c).round());
-        }
-
-        // Pass 3 (`b252..b301`): 16-band 1-pole blend using `0xc19d+i`.
-        for i in 0..16u16 {
-            let c = k.slot(0xc19d + i).get();
-            let x0_l = k.slot(0x2066 + i).get();
-            let x0_r = k.slot(0x2076 + i).get();
-            let x1_l = k.slot(0x2086 + i).get();
-            let x1_r = k.slot(0x2096 + i).get();
-            let o_l = k.slot(0x21c0 + i).get();
-            let o_r = k.slot(0x21d0 + i).get();
-
-            let v0_l = (x0_l - x0_l * c).round();
-            let v0_r = (x0_r - x0_r * c).round();
-            k.slot(0x21c0 + i).set((v0_l + o_l * c).round());
-            k.slot(0x21d0 + i).set((v0_r + o_r * c).round());
-            k.slot(0x21e0 + i).set((x1_l - x1_l * c).round());
-            k.slot(0x21f0 + i).set((x1_r - x1_r * c).round());
-        }
+        emit_allpass_band_bank(
+            k,
+            (0x212a, 0x212b),
+            (0x2157, 0x2158),
+            (0x2066, 0x2076),
+            (0x2086, 0x2096),
+            0xc19d,
+            0xc1a5,
+            (0x21c0, 0x21d0, 0x21e0, 0x21f0),
+        );
     })
 }
 
@@ -505,31 +529,21 @@ pub fn build_k42_param_stage() -> Kernel {
     })
 }
 
-/// Second 16-band stereo state-feedback allpass bank (`stock:42` `L412..L470`):
-/// Updates `0x21c0+i`/`0x21d0+i` and `0x21e0+i`/`0x21f0+i` from `0x2066+i..0x2096+i`
-/// using Bank-6 coeffs `0xc19d+i`.
+/// Second 16-band stereo 3-pass allpass bank (`stock:42` `b302..b452`):
+/// Feeds `0x21c0..0x21ff` + `0x2159/215a` + state `0x212d/212e` using Bank-6
+/// coeffs `0xc1ad+i` and split `0xc1a5+i`, writing `0x2200..0x223f`.
 pub fn build_k42_band_bank2() -> Kernel {
     build_kernel("k42_band_bank2", |k: &mut KernelBuilder| {
-        for i in 0..16u16 {
-            let a_l = k.slot(0x2066 + i).get();
-            let a_r = k.slot(0x2076 + i).get();
-            let b_l = k.slot(0x2086 + i).get();
-            let b_r = k.slot(0x2096 + i).get();
-            let c = k.slot(0xc19d + i).get();
-
-            let e_l = (a_l - a_l * c).round();
-            let e_r = (a_r - a_r * c).round();
-            // `L414`: `ymacd r1, r3, r0` computes `e + prev * c` (Law 14).
-            let y_l = (e_l + k.slot(0x21c0 + i).get() * c).round();
-            let y_r = (e_r + k.slot(0x21d0 + i).get() * c).round();
-            let f_l = (b_l - b_l * c).round();
-            let f_r = (b_r - b_r * c).round();
-
-            k.slot(0x21c0 + i).set(y_l);
-            k.slot(0x21d0 + i).set(y_r);
-            k.slot(0x21e0 + i).set(f_l);
-            k.slot(0x21f0 + i).set(f_r);
-        }
+        emit_allpass_band_bank(
+            k,
+            (0x212d, 0x212e),
+            (0x2159, 0x215a),
+            (0x21c0, 0x21d0),
+            (0x21e0, 0x21f0),
+            0xc1ad,
+            0xc1a5,
+            (0x2200, 0x2210, 0x2220, 0x2230),
+        );
     })
 }
 
