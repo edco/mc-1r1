@@ -337,3 +337,15 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
   - `min r6, r7, #35.8 | min r5, r3, #35.8`, `min r2, r4, #35.8 | min r3, r5, #35.8`, `min r4, r0, #35.8 | min r5, r1, #35.8` (`rD != rX`) → `(0, 0)` (reads `rD` instead of `rX`).
   - Sequential `min; min` and single `min` work for `rD != rX`. Enforced `<= 1` `min`/`max` per cycle across Tier 1/2/3 in `roland-plugout-reveng/sdk/bmc_edsl/sched/cpsat_sched.py`.
 - **`emit_asm.py` `mac_p1p2c*` swap fix:** Swapping the last two inputs only applies when `reg_fields[-2:] == ["Z", "W"]` (both registers), never when `W` is an immediate (which previously swapped `Y` and `Z`). Verified on live DSP0 `k1_exp_curve` (`err <= 5.74e-8` across `x = 0..24`).
+
+---
+
+## 10. Low Header Length Boundary (`0x0000..0x0020`) & `0x001F` Barrier (2026-12-21, DSP2/4/5 silicon + Ghidra-verified)
+
+- **Stock firmware loader (`MC101_sys_v182` Ghidra):** `WriteDspProgAllImpl` (`0x0112_EAA2`) → `StackWriteDspProg` (`0x0112_C3D2`) → `DSP_listed_memcpy` (`0x0112_C0E0`) / `WriteLiteralRaw` (`0x0112_C378`) performs a **verbatim copy** into DSP PRG RAM with **no** stripping or rewriting of `0x001F`.
+- **Raw `sdram1.bin` check:** `seg 1` (`0x6108_A510`) and `seg 2` (`0x6108_C18C`) begin with `0a02 ff75 001f 0001 0001 0b02 00fd 0001` (halfword order confirmed).
+- **Live corpus usage (1,567 segments):** `.words 001f` appears **14× across 12 system programs** (`seg 1, 2, 3, 4, 24, 25, 27, 28, 41, 42, 48, 65`; DSP0–DSP6), **always** immediately followed by `0x0001` (1-word NOP), never in the remaining 1,555 FX/synth segments.
+- **Hardware length-field boundary (`w0 & 0x1F`, DSP5 sweep `0x0000..0x0020`):**
+  - `0x0001..0x0013` (`len = 1..19`): **all execute cleanly** (`[0.25, 0.5]`). Exact consumption test on `0x0013`: `16/17` trailing NOPs → `[0.0, 0.0]`; `18/19` trailing NOPs → `[0.25, 0.5]` (19 halfwords = header + 18 operand words).
+  - `0x0000` (`len = 0`), `0x0014..0x001F` (`len = 20..31`), and `0x0020` (`len = 0`): **all stall/abort the frame** (`[0.0, 0.0]`, even stores placed 8–200 NOPs earlier never commit; tested identically on DSP2, DSP4, and DSP5). Loading a clean program afterward recovers immediately.
+- **Porting implication:** `0x001F` is a real subprogram/barrier word copied verbatim into PRG RAM, **not** a runnable 1-word NOP in standalone `dspcapture`. Port sections on either side of `0x001F` as separate eDSL functions and never emit `0x001F` inside a standalone kernel.
