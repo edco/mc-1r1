@@ -346,10 +346,16 @@ pub fn build_k42_output_sum() -> Kernel {
             let c_a = k.slot(0xc127 + i).get();
             let c_b = k.slot(0xc147 + i).get();
 
-            s1_l = (s1_l + x_l * c_b).round();
-            s1_r = (s1_r + x_r * c_b).round();
-            s2_l = (s2_l + x_l * c_a).round();
-            s2_r = (s2_r + x_r * c_a).round();
+            // `L2372..L2374`: `2133/2134` = `prev_2131/2132 + x * c_a`,
+            // `2131/2132` = `prev_2133/2134 + x * c_b` (ping-pong swap).
+            let next_s2_l = (s1_l + x_l * c_a).round();
+            let next_s2_r = (s1_r + x_r * c_a).round();
+            let next_s1_l = (s2_l + x_l * c_b).round();
+            let next_s1_r = (s2_r + x_r * c_b).round();
+            s1_l = next_s1_l;
+            s1_r = next_s1_r;
+            s2_l = next_s2_l;
+            s2_r = next_s2_r;
         }
         k.slot(0x2131).set(s1_l);
         k.slot(0x2132).set(s1_r);

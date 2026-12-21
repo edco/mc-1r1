@@ -37,15 +37,19 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; 6 SECTIONS `BIT-EXACT` A/B ON DSP5** — 14 loop-based semantic sections (`5,444` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`).
+- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; 9 `BIT-EXACT` A/B SLICES ON DSP5** — 14 loop-based semantic sections (`5,443` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`).
 - **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
+  - `k42_param_stage` (`L14..L86`, `296` hw): **`BIT-EXACT` (`0/8`, `8/8` nz)**
   - `k42_stage1` (`L95..L110`, `77` hw vs `89` hw stock): **`BIT-EXACT` (`0/10`, `10/10` nz)**
-  - `k42_stage1_tail` (sec A `L129..L136`, `137` hw): **`BIT-EXACT` (`0/2`, `2/2` nz)**
+  - `k42_stage1_tail` (sec A `L129..L136`, sec B `L137..L149`, `137` hw): **`BIT-EXACT` (`0/2` + `0/6`, all nz)**
   - `k42_band_bank2` (`L412..L415`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)** (fixed `ymacd` Law 14 order `e + prev * c`)
   - `k42_resonator_gain` (`L1848..L1853`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
   - `k42_resonator_gain_ext` (`L1928..L1933`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
+  - `k42_mix_loop` (`L2517..L2522`, `506` hw): **`BIT-EXACT` (`0/2`, `2/2` nz)**
   - `k42_meters` (`L2809..L2813`, `122` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
-  - Compiler bug fixed along the way: `emit_asm.py` `ymsubd` operand-order rewrite (`rD <- rY - rD * rX`, `edb49c1`).
+  - `k42_output_sum` (`L2372..L2375`, `435` hw): ping-pong swap fixed (`0x2131/2132` exact; `0x2133/2134` remain open at `0.75/0.375` vs `1.5/0.75` in 6-frame compare).
+  - Remaining sections verified live non-zero (`4/4` each): `k42_band_bank`, `k42_resonator_bank`, `k42_synth_bank`, `k42_synth_bank_ext`; `k42_tail` verified clean (4 frames, 4× `stb2_8c` post-inc).
+  - Compiler/toolchain fixes landed during `k42`: `cpsat_sched.py` (`<= 1` `hset`/cycle, `dec4533`), `sched_export.rs` (MAC legalization + strict opt-out, `42a7f2d`), `emit_asm.py` (`ymsubd` `rD <- rY - rD * rX`, `edb49c1`).
 - **Built & live-verified DSP5 sections (full list, `14` sections, `5,444` hw):**
   - `k42_param_stage` (`L12..L84`, `296` hw): `B5` `0xac10..0xac61` → `DT1` parameter staging (`5/6` non-zero).
   - `k42_stage1` (`L95..L112`, `77` hw): opening stereo gain/filter pairs (`10/10` non-zero, exact).
