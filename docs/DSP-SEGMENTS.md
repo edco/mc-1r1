@@ -37,35 +37,26 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **14 MODULAR SECTIONS LIVE-VERIFIED; 10 `BIT-EXACT` A/B SLICES ON DSP5** — 14 loop-based semantic sections (`5,443` total emitted hw) packed into `target/dsp-edsl/k42_packed_dispatch.asm.json` (`5,504` hw with 4-hw `core1` jump trampoline + `f7 r7, r0` + `[0x001F, 0x0001]` barriers; live-dispatched on DSP5 for `stage1 @ hw=304` and `meters @ hw=5361`).
+- **Status:** **15 SEMANTIC SECTIONS (`13,670` hw vs `15,683` hw stock); ALL PORTED SECTIONS BIT-EXACT ON LIVE DSP5 (`--post-halt`)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`), with zero mechanical lifting.
 - **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
   - `k42_param_stage` (`L14..L86`, `296` hw): **`BIT-EXACT` (`0/8`, `8/8` nz)**
-  - `k42_stage1` (`L95..L110`, `77` hw vs `89` hw stock): **`BIT-EXACT` (`0/10`, `10/10` nz)**
-  - `k42_stage1_tail` (sec A `L129..L136`, sec B `L137..L149`, `137` hw): **`BIT-EXACT` (`0/2` + `0/6`, all nz)**
-  - `k42_band_bank2` (`L412..L415`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)** (fixed `ymacd` Law 14 order `e + prev * c`)
-  - `k42_resonator_gain` (`L1848..L1853`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
-  - `k42_resonator_gain_ext` (`L1928..L1933`, `499` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
-  - `k42_mix_loop` (`L2517..L2522`, `506` hw): **`BIT-EXACT` (`0/2`, `2/2` nz)**
-  - `k42_meters` (`L2809..L2813`, `122` hw): **`BIT-EXACT` (`0/4`, `4/4` nz)**
-  - `k42_output_sum` (`L2372..L2375`, `435` hw): **`BIT-EXACT` trajectory (`+[0.25, 0.125, 0.125, 0.0625]`/frame on `0x2131..0x2134`)** against even-parity `stock:42` `L2372..L2380` (ping-pong swap fixed; `16` even swaps vs `1`-ch odd swap).
-  - Remaining sections verified live non-zero (`4/4` each): `k42_band_bank`, `k42_resonator_bank`, `k42_synth_bank`, `k42_synth_bank_ext`; `k42_tail` verified clean (4 frames, 4× `stb2_8c` post-inc).
-  - Compiler/toolchain fixes landed during `k42`: `cpsat_sched.py` (`<= 1` `hset`/cycle, `dec4533`), `sched_export.rs` (MAC legalization + strict opt-out, `42a7f2d`), `emit_asm.py` (`ymsubd` `rD <- rY - rD * rX`, `edb49c1`).
-- **Built & live-verified DSP5 sections (full list, `14` sections, `5,444` hw):**
-  - `k42_param_stage` (`L12..L84`, `296` hw): `B5` `0xac10..0xac61` → `DT1` parameter staging (`5/6` non-zero).
-  - `k42_stage1` (`L95..L112`, `77` hw): opening stereo gain/filter pairs (`10/10` non-zero, exact).
-  - `k42_stage1_tail` (`L120..L187`, `138` hw): stereo pre-filter cascade completion (`6/6` non-zero).
-  - `k42_band_bank` (`L199..L370`, `542` hw): 16-band stereo allpass/filter bank (`4/4` non-zero).
-  - `k42_band_bank2` (`L412..L470`, `499` hw): second 16-band stereo state-feedback allpass bank (`4/4` non-zero).
-  - `k42_resonator_bank` (`L752..L1847`, `898` hw): 16-channel stereo resonator delay/allpass bank (`4/4` non-zero).
-  - `k42_resonator_gain` (`L1848..L1928`, `499` hw): lower 16-channel 2×2 rotation & gain matrix (`4/4` non-zero).
-  - `k42_resonator_gain_ext` (`L1928..L2008`, `499` hw): upper 16-channel 2×2 rotation & gain matrix (`4/4` non-zero).
-  - `k42_synth_bank` (`L2070..L2180`, `475` hw): lower synthesis sum/feedback bank (`4/4` non-zero).
-  - `k42_synth_bank_ext` (`L2195..L2369`, `444` hw): upper synthesis sum/feedback bank (`4/4` non-zero).
-  - `k42_output_sum` (`L2372..L2516`, `436` hw): 16-channel output sum/filter bank (`4/4` non-zero).
-  - `k42_mix_loop` (`L2517..L2596`, `506` hw): 16-channel stereo mixer + indexed Bank-1 accumulator (exact: `[0.375, -0.25, 0.75, 0.0]`). Fixed `cpsat_sched.py` (`<= 1` `hset` per cycle, `dec4533`).
-  - `k42_meters` (`L2809..L2830`, `122` hw): 20-channel Bank-5 peak-meter bank (exact: `[0.25, 0.5, 0.75, 0.125, 0.375, 0.625]`).
-  - `k42_tail` (`L2857..L2865`, `15` hw): post-`0x001F` 4× `stb2_8c` post-incrementing Bank-2 stores.
-- **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stidx_h7`), `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`, Bank-0/1/3(`IOMD0`)/4(`MXM`)/5/6/7, `1` `0x001F` barrier.
+  - `k42_stage1` (`b85..b106`, `77` hw): **`BIT-EXACT` (`0/6`, `0x2178/2179, 0x213f/2140, 0x2135/2136`)**
+  - `k42_stage1_tail` (`b107..b150`, `278` hw): **`BIT-EXACT` (`0/16` chained with `k42_stage1` vs `b0..b150`: `0x2143..0x214e, 0x2139..0x213c, 0x2131..0x2134`)**
+  - `k42_band_bank` (`b151..b301`, `1,666` hw): **`BIT-EXACT` (`0/8`: `0x21c0/21d0, 0x21e0/21f0, 0x21c1/21d1, 0x212a/212b`)**
+  - `k42_band_bank2` (`b302..b452`, `1,682` hw): **`BIT-EXACT` (`0/8`: `0x2200/2210, 0x2220/2230, 0x2201/2211, 0x212d/212e`)**
+  - `k42_resonator_bank` (`b451..b693`, `2,491` hw): **`BIT-EXACT` (`0/10` ch0 `s=1`, `0/6` ch15)**
+  - `k42_resonator_bank_ext` (`b693..b933`, `2,490` hw): **`BIT-EXACT` (`0/6` ch0 vs `b691..b708`)**
+  - `k42_resonator_gain` (`b931..b980`, `499` hw): **`BIT-EXACT` (`0/6`)**
+  - `k42_resonator_gain_ext` (`b979..b1028`, `499` hw): **`BIT-EXACT` (`0/6`)**
+  - `k42_synth_bank` (`b1027..b1125`, `1,034` hw): **`BIT-EXACT` (`0/8` at `s=1, 4` with `b1027/b1028` stray ch15 boundary stores neutralized)**
+  - `k42_synth_bank_ext` (`b1123..b1254`, `1,595` hw): **`BIT-EXACT` (`0/8` at `s=4` with `b1123` stray `st r1, [0x246f]` boundary store neutralized)**
+  - `k42_output_sum` (`b1253..b1351`, `435` hw): **`BIT-EXACT` (`0/4` at `s=1`: `0x2131..0x2134`)**
+  - `k42_mix_loop` (`b1349..b1399`, `491` hw): **`BIT-EXACT` (`0/6` at `s=1, 4`: `0x20f0/2100, 0x20f1/2101, 0x2110/2111`)**
+  - `k42_meters` (`b1554..b1575`, `122` hw): **`BIT-EXACT` (`0/7` at `s=1`: `0xa006..0xa00b, 0xa019`)**
+  - `k42_tail` (`sec1`, post-`0x001F` barrier, `15` hw): verified clean (4 frames, 4× `stb2_8c` post-inc).
+  - **Known `stock:42` `sec0` standalone cliff:** bundle `b1404` (`wo=14223`, `cls=0x3a8`: `cond 0,10,0 | cond 0,10,2 | cond 4,1,2 | st r1, [2002]`) causes full `15,649`-hw `sec0` to return all zeros standalone; removing `b1404` (`15,641` hw) restores normal execution.
+  - **Compiler/toolchain fixes landed during `k42`:** `cpsat_sched.py` (`<= 1` `hset`/cycle `dec4533`, prefix-only class caps `dd39988`, `rmw_pairs`/`fixed_regs` enforcement in `_apply_boundary_renames` `e6ed55c`), `sched_export.rs` (MAC legalization + strict opt-out `42a7f2d`), `emit_asm.py` (`ymsubd` `edb49c1`, `pow2`/`pow2_lo` + `hset` 16→24-bit bump `dd39988`), `lift.rs` (`f6` shadow-reg law `dd39988`), and `dsp_silicon_harness.py` (`--post-halt` capture `c80df10`).
+- **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stidx_h7`), `f6` `Y=0..7` per-register shadow bank, `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`/`mac_p1p2wp2c0`, Bank-0/1/3(`IOMD0`)/4(`MXM`)/5/6/7, `1` `0x001F` barrier.
 
 ---
 
