@@ -46,21 +46,30 @@ def make_dispatch_header(entry_hw: int) -> list[int]:
 
 
 def split_words_on_barrier(words: list[int]) -> list[list[int]]:
-    """Split a halfword image into sections separated by `0x001F` (and optional trailing `0x0001`)."""
+    """Split a halfword image into sections separated by true `0x001F` barrier opcodes.
+
+    Walks instruction lengths (`w0 & 0x1F`) so `0x001F` appearing inside an
+    instruction's payload/immediate words never triggers a false split.
+    """
     sections: list[list[int]] = []
     cur: list[int] = []
     i = 0
     n = len(words)
     while i < n:
-        if words[i] == 0x001F:
+        w = words[i]
+        if w == 0x001F:
             sections.append(cur)
             cur = []
             i += 1
             if i < n and words[i] == 0x0001:
                 i += 1
             continue
-        cur.append(words[i])
-        i += 1
+        length = w & 0x1F
+        if length == 0 or i + length > n:
+            cur.extend(words[i:])
+            break
+        cur.extend(words[i : i + length])
+        i += length
     if cur or not sections:
         sections.append(cur)
     return sections
