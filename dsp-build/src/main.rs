@@ -14,6 +14,10 @@ mod k2_dsp2;
 #[path = "../../dsp/k1_dsp0.rs"]
 mod k1_dsp0;
 
+#[allow(dead_code)]
+#[path = "../../dsp/k42_dsp5.rs"]
+mod k42_dsp5;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -36,6 +40,7 @@ const TARGETS: &[Target] = &[
     Target { name: "k1_dsp0", build: k1_dsp0::build_k1_dsp0 },
     Target { name: "k1_exp_curve", build: k1_dsp0::build_k1_exp_curve },
     Target { name: "k1_mix_tail", build: k1_dsp0::build_k1_mix_tail },
+    Target { name: "k42_stage1", build: k42_dsp5::build_k42_stage1 },
 ];
 
 fn python_bin(edsl_root: &Path) -> PathBuf {
