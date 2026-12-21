@@ -55,10 +55,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
      - **`h4..h7` stride**: `0x0004_0000` per word slot.
      - **`stb4idx_h4`/`ldb4idx_h4` and `stb1idx_h6`/`ldb1idx_h6`**: native on DSP2.
 - **Live DSP2 silicon result (`0x85FE, 0x85FF, 0x85FC, 0x85FD` bus mix tail):**
-  - `stock:2` tail: `2A000000 26000000 2C000000 2C000000`
-  - `k2_mix_tail` (`47` hw): `2A000000 26000000 2C000000 2C000000` (**`0/4` mismatches**)
-  - `k2_dsp2` (`314` hw): `2A000000 26000000 2C000000 2C000000` (**`0/4` mismatches**)
-- **Status:** `seg 2` **PARTIAL / IN PROGRESS** — stereo bus mix tail verified bit-exact on DSP2 and full `k2_dsp2` compiles/assembles cleanly; conditional reset blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B vs standalone `stock:2` remain to be verified.
+  - `stock:2` tail (`180..187`, raw with `cond 0, 15, 8` in bundle 186): `REPRODUCIBLE` (`0/0` — suppressed/gated by `cond 0, 15, 8`, same class as `stock:1458` Law 8).
+  - `stock:2` tail (`180..187`, without `cond 0, 15, 8`): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)`
+  - `k2_dsp2` (`314` hw): `26000000(0.375) 24000000(0.25) 28000000(0.5) 28000000(0.5)` (**`0/4` mismatches, `4/4` non-zero**)
+- **Disassembly diff (voice strip `005..039`):** `stock:2` lines `013..039` also include `a74e`/`a78e` coeff stages, `0x2303`/`0x2304` feedback, `0x8480..0x8483` send matrix, `shr1`, `mac_p1p2wc1`, and `cond`-gated fade blocks (`041..056`, `086..108`, `127..149`) not yet mirrored 1:1 in `k2_dsp2.rs`.
+- **Status:** `seg 2` **TAIL BIT-EXACT / VOICE STRIP PARTIAL** — stereo bus mix tail verified bit-exact (`0/4`, `4/4` non-zero) on DSP2 against `stock:2` (sans `cond 0, 15, 8`); full 1:1 voice-strip port + A/B remains open.
 
 ---
 

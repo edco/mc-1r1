@@ -57,7 +57,7 @@ Current `roland-plugout-reveng/asm/isa.json` baseline: `178` certified non-quara
 - [ ] **Expand bit-exact silicon verification:** Reimplement and verify additional certified stock DSP segments across DSP0..DSP6 using `mc-1r1/tools/dsp_silicon_harness.py compare`.
   - Certified so far: `k845_comp` (`seg 845`, DSP4 & DSP6), `k1458_fx` (`seg 1458`, DSP5); harness `selftest` covers DSP0..DSP6 + Segment 3 (`19,523` hw on DSP6).
   - In progress:
-    - **`k2_dsp2` (`seg 2`, native DSP2):** `k2_mix_tail` (`47` hw) and `k2_dsp2` (`314` hw) match `stock:2` tail `0/4` mismatches on DSP2; remaining: conditional reset blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B.
+    - **`k2_dsp2` (`seg 2`, native DSP2):** `k2_dsp2` (`314` hw) matches `stock:2` mix tail (`180..187`, sans `cond 0, 15, 8`) **`0/4` mismatches (`4/4` non-zero)** on live DSP2; remaining: 1:1 voice-strip parity (`013..039`, `0x8480..0x8483` send matrix, `a74e`/`a78e`, `cond`-gated blocks `041..056`, `086..108`, `127..149`) and full voice-strip A/B.
     - **`k1_dsp0` (`seg 1`, native DSP0):** `k1_mix_tail` (`43` hw) and `k1_dsp0` (`423` hw, `0` dual-`expsplit`) match `stock:1` tail `0/3` mismatches on DSP0; fixed dual-`expsplit` silicon law in `cpsat_sched.py` (`<= 1`/cycle) and missing ROM `[e01f] = 0.25` scale on `e_frac^2` (`err <= 3.2e-8`); remaining: full end-to-end A/B vs standalone `stock:1`.
   - REMAINING: full `compare` evidence for `DSP0..DSP3` and remaining queued segments (`stock:42`, etc.).
 - [ ] **Root-cause Bank-3 (`IOMD0`) `-2/+2` frame ping-pong beat in `dspcapture` (2026-12-21 finding, `AUDIO_AND_DSP.md` Law 19):**
