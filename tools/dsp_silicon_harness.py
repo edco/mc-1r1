@@ -1100,6 +1100,51 @@ def capture_run(
     return h.dspcapture(chan, len(wrapped), out_addrs, in_stream_ieee)
 
 
+def capture_post_halt(
+    h: Mc101Harness,
+    chan: int,
+    words: list[int],
+    in_cells: list[int],
+    out_cells: list[int],
+    samples: int,
+    seed_cells: dict[int, int],
+    in_stream: list[list[int]],
+    dt_zero_cells: list[int] | None = None,
+    bank6_seeds: dict[int, float] | None = None,
+    delay_cells: list[int] | None = None,
+    ring_mirrors: dict[int, int] | None = None,
+) -> list[int]:
+    """Run `capture_run` for `samples` frames, then read `out_cells` AFTER the DSP halts.
+
+    For large segments exceeding `DspCapture`'s ~16.3 us (`3000`-tick) mid-frame read
+    window (e.g. `stock:42` `sec0`: `15,649` hw / `1,598` bundles), live ARM reads of
+    `DT1` contend with DSP execution and return transient `0x0000_0000` words. Waiting
+    for `DspCapture` to halt the core and reading the settled `DT1`/`DPC` words afterward
+    produces deterministic, bit-exact snapshots (verified reproducible stock-vs-stock).
+    """
+    dummy = [out_cells[0]] if out_cells else [0x2178]
+    capture_run(
+        h,
+        chan,
+        words,
+        in_cells,
+        dummy,
+        samples,
+        seed_cells,
+        in_stream,
+        dt_zero_cells,
+        bank6_seeds,
+        delay_cells,
+        ring_mirrors,
+    )
+    out: list[int] = []
+    for cell in out_cells:
+        target = (ring_mirrors or {}).get(cell, cell)
+        v = h.peek(cell_arm_addr(chan, target, raw_view=True))
+        out.append(v[0] if isinstance(v, list) else v)
+    return out
+
+
 def parse_hex_cells(spec: str) -> list[int]:
     if not spec:
         return []
@@ -1393,6 +1438,14 @@ def main() -> int:
              "frame-tail stores do not). Off by default; non-ring out cells and zeroing "
              "are untouched."
     )
+    p_cmp.add_argument(
+        "--post-halt",
+        action="store_true",
+        help="Read out_cells AFTER the DSP halts (1 settled snapshot after --samples frames) "
+             "instead of inside DspCapture's ~16.3 us mid-frame read window. Required for large "
+             "segments (e.g. stock:42 sec0: 15,649 hw / 1,598 bundles) where mid-frame ARM DT1 "
+             "reads contend with execution and return transient zeros.",
+    )
 
     p_fx = sub.add_parser(
         "fxdrive",
@@ -1665,15 +1718,21 @@ def main() -> int:
             if delay_zero:
                 print(f"Clearing the DSP{chan} Bank-2 delay window before each run "
                       f"({len(delay_zero)} referenced cells, e.g. 0x{delay_zero[0]:04X}..0x{delay_zero[-1]:04X})...")
-            print(f"Running A ({args.prog_a}, {len(words_a)} hw) on DSP{chan}...")
-            trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
-            print(f"Running B ({args.prog_b}, {len(words_b)} hw) on DSP{chan}...")
-            trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
-            if ring_mirrors:
+            print(f"Running A ({args.prog_a}, {len(words_a)} hw) on DSP{chan}{' [post-halt]' if args.post_halt else ''}...")
+            if args.post_halt:
+                trace_a = [capture_post_halt(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)]
+            else:
+                trace_a = capture_run(h, chan, words_a, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
+            print(f"Running B ({args.prog_b}, {len(words_b)} hw) on DSP{chan}{' [post-halt]' if args.post_halt else ''}...")
+            if args.post_halt:
+                trace_b = [capture_post_halt(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)]
+            else:
+                trace_b = capture_run(h, chan, words_b, in_cells, out_cells, args.samples, {}, in_stream, dt_zero, bank6_seeds, delay_zero, ring_mirrors)
+            if ring_mirrors and not args.post_halt:
                 trace_a = trace_a[DEFUSE_WARMUP_FRAMES:]
                 trace_b = trace_b[DEFUSE_WARMUP_FRAMES:]
 
-            compare_samples = args.samples
+            compare_samples = 1 if args.post_halt else args.samples
             if args.frame_tag:
                 def _decode_tags(tr: list[list[int]], label: str) -> list[int]:
                     tags = [round(raw_to_float(row[-1]) * FRAME_TAG_DENOM) - 1 for row in tr]

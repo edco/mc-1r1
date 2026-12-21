@@ -28,10 +28,12 @@ pub fn build_k42_stage1() -> Kernel {
         let c178 = k.slot(0xc178).get();
         let c179 = k.slot(0xc179).get();
 
+        // `L96`: `st r0, [2178] | st r4, [2179]` is in the same bundle as `mul #4`,
+        // so it stores the pre-multiply input values.
+        k.slot(0x2178).set(in_a_l);
+        k.slot(0x2179).set(in_a_r);
         let a_l = (in_a_l * four).round();
         let a_r = (in_a_r * four).round();
-        k.slot(0x2178).set(a_l);
-        k.slot(0x2179).set(a_r);
 
         let p_a_l = (a_l * c17a).round();
         let p_a_r = (a_r * c17a).round();
@@ -166,15 +168,20 @@ pub fn build_k42_band_bank() -> Kernel {
             let b_r = k.slot(0x2096 + i).get();
             let c = k.slot(0xc19d + i).get();
 
+            // `L201`: `addxy r0, r0, r1 | f6 r0, 0` saves PRE-BUNDLE `r0` (`a_l`),
+            // and `L205`: `f6 r0, 1` restores `a_l` across `ymacd` (`y_l`).
             let sum_l = (a_l + b_l).round();
             let sum_r = (a_r + b_r).round();
-            let y_l = (sum_l + s_l * c).round();
-            let e_l = (b_l - c * b_l).round();
-            let y_r = (sum_r + s_r * c).round();
-            let e_r = (b_r - c * b_r).round();
+            let y_l = (s_l + sum_l * c).round();
+            let y_r = (s_r + sum_r * c).round();
+            let e_l = (b_l - b_l * c).round();
+            let e_r = (b_r - b_r * c).round();
 
-            let o_c = (in_l + y_l * c + s_l * c).round();
-            let o_d = (in_r + y_r * c + s_r * c).round();
+            // `ymacd r2, r3, r0` computes `a_l + in_l * c`; `mac_p1w2` computes `bp_l - a_l * c`.
+            let bp_l = (a_l + in_l * c).round();
+            let bp_r = (a_r + in_r * c).round();
+            let o_c = (bp_l - a_l * c).round();
+            let o_d = (bp_r - a_r * c).round();
 
             k.slot(0x21c0 + i).set(o_c);
             k.slot(0x21d0 + i).set(o_d);
@@ -187,6 +194,38 @@ pub fn build_k42_band_bank() -> Kernel {
 
         k.slot(0x212a).set(s_l);
         k.slot(0x212b).set(s_r);
+
+        // Pass 2 (`b234..b251`): 8-band lo/hi gain split via `0xc1a5+i`.
+        for i in 0..8u16 {
+            let c = k.slot(0xc1a5 + i).get();
+            let lo_l = k.slot(0x21c0 + i).get();
+            let hi_l = k.slot(0x21c8 + i).get();
+            k.slot(0x21c0 + i).set((lo_l - lo_l * c).round());
+            k.slot(0x21c8 + i).set((hi_l * c).round());
+
+            let lo_r = k.slot(0x21d0 + i).get();
+            let hi_r = k.slot(0x21d8 + i).get();
+            k.slot(0x21d0 + i).set((lo_r - lo_r * c).round());
+            k.slot(0x21d8 + i).set((hi_r * c).round());
+        }
+
+        // Pass 3 (`b252..b301`): 16-band 1-pole blend using `0xc19d+i`.
+        for i in 0..16u16 {
+            let c = k.slot(0xc19d + i).get();
+            let x0_l = k.slot(0x2066 + i).get();
+            let x0_r = k.slot(0x2076 + i).get();
+            let x1_l = k.slot(0x2086 + i).get();
+            let x1_r = k.slot(0x2096 + i).get();
+            let o_l = k.slot(0x21c0 + i).get();
+            let o_r = k.slot(0x21d0 + i).get();
+
+            let v0_l = (x0_l - x0_l * c).round();
+            let v0_r = (x0_r - x0_r * c).round();
+            k.slot(0x21c0 + i).set((v0_l + o_l * c).round());
+            k.slot(0x21d0 + i).set((v0_r + o_r * c).round());
+            k.slot(0x21e0 + i).set((x1_l - x1_l * c).round());
+            k.slot(0x21f0 + i).set((x1_r - x1_r * c).round());
+        }
     })
 }
 
@@ -196,17 +235,40 @@ pub fn build_k42_band_bank() -> Kernel {
 /// `0x2145..0x2154`, and `0x217e..0x217f`.
 pub fn build_k42_stage1_tail() -> Kernel {
     build_kernel("k42_stage1_tail", |k: &mut KernelBuilder| {
+        // Section A0 (`L107..L127`): 2x2 cross-mix on 0x8266/0x8267 -> 0x2143/0x2144, 0x2149..0x214c
+        let quarter = imm24(0.25);
+        let a_in_l = (k.slot(0x8266).get() * quarter).round();
+        let a_in_r = (k.slot(0x8267).get() * quarter).round();
+        let c181 = k.slot(0xc181).get();
+        let c182 = k.slot(0xc182).get();
+        let c183 = k.slot(0xc183).get();
+        let c184 = k.slot(0xc184).get();
+        let c180 = k.slot(0xc180).get();
+        let c17e = k.slot(0xc17e).get();
+        let c17f = k.slot(0xc17f).get();
+        let am_l = (a_in_l * c181 + a_in_r * c183).round();
+        let am_r = (a_in_r * c184 + a_in_l * c182).round();
+        let ao_l = ((am_l * c180).round() * c17e).round();
+        let ao_r = ((am_r * c180).round() * c17e).round();
+        // `L120`: `mac_p1w2` computes `m - m * c180`; pre-mul `st` writes `ao_l/ao_r` to `2143/2144`.
+        let aw_l = (am_l - am_l * c180).round();
+        let aw_r = (am_r - am_r * c180).round();
+        k.slot(0x2143).set(ao_l);
+        k.slot(0x2144).set(ao_r);
+        let a_x0_l = (aw_l * c17f).round();
+        let a_x0_r = (aw_r * c17f).round();
+        k.slot(0x2149).set(a_x0_l);
+        k.slot(0x214a).set(a_x0_r);
+        k.slot(0x214b).set(a_x0_l);
+        k.slot(0x214c).set(a_x0_r);
+
         // Section A (`L129..L136`): 2149/214a + 214b/214c with c186, c187, c188
-        let a_x0_l = k.slot(0x2149).get();
-        let a_x0_r = k.slot(0x214a).get();
-        let a_x1_l = k.slot(0x214b).get();
-        let a_x1_r = k.slot(0x214c).get();
         let c186 = k.slot(0xc186).get();
         let c187 = k.slot(0xc187).get();
         let c188 = k.slot(0xc188).get();
 
-        let ya_l = ((a_x0_l - a_x0_l * c186).round() + a_x1_l * c186).round();
-        let ya_r = ((a_x0_r - a_x0_r * c186).round() + a_x1_r * c186).round();
+        let ya_l = ((a_x0_l - a_x0_l * c186).round() + a_x0_l * c186).round();
+        let ya_r = ((a_x0_r - a_x0_r * c186).round() + a_x0_r * c186).round();
         k.slot(0x2139).set(ya_l);
         k.slot(0x213a).set(ya_r);
         let s1_l = (ya_l * c187).round();
@@ -218,7 +280,7 @@ pub fn build_k42_stage1_tail() -> Kernel {
         k.slot(0x2133).set(s2_l);
         k.slot(0x2134).set(s2_r);
 
-        // Section B (`L137..L149`): 2x2 cross-mix on 0x8272/0x8273 -> 0x2145/0x2146
+        // Section B (`L137..L156`): 2x2 cross-mix on 0x8272/0x8273 -> 0x2145/0x2146, 0x214d..0x2150
         let b_l = k.slot(0x8272).get();
         let b_r = k.slot(0x8273).get();
         k.slot(0x217e).set(b_l);
@@ -232,26 +294,26 @@ pub fn build_k42_stage1_tail() -> Kernel {
         let c18a = k.slot(0xc18a).get();
         let m_l = (b_l * c18c + b_r * c18e).round();
         let m_r = (b_r * c18f + b_l * c18d).round();
-        let o_l = (m_l * c18b * c189).round();
-        let o_r = (m_r * c18b * c189).round();
+        let o_l = ((m_l * c18b).round() * c189).round();
+        let o_r = ((m_r * c18b).round() * c189).round();
         // `L149`: `mac_p1w2 r0, r1, r7, r1` computes `m - m * c18b` (`neg_p1 = true`).
         let w_l = (m_l - m_l * c18b).round();
         let w_r = (m_r - m_r * c18b).round();
         k.slot(0x2145).set(o_l);
         k.slot(0x2146).set(o_r);
-        k.slot(0x214d).set((w_l * c18a).round());
-        k.slot(0x214e).set((w_r * c18a).round());
+        let c_x0_l = (w_l * c18a).round();
+        let c_x0_r = (w_r * c18a).round();
+        k.slot(0x214d).set(c_x0_l);
+        k.slot(0x214e).set(c_x0_r);
+        k.slot(0x214f).set(c_x0_l);
+        k.slot(0x2150).set(c_x0_r);
 
         // Section C (`L157..L167`): 214d/214e + 214f/2150 with c191, c192, c193 -> 2131..2134
-        let c_x0_l = k.slot(0x214d).get();
-        let c_x0_r = k.slot(0x214e).get();
-        let c_x1_l = k.slot(0x214f).get();
-        let c_x1_r = k.slot(0x2150).get();
         let c191 = k.slot(0xc191).get();
         let c192 = k.slot(0xc192).get();
         let c193 = k.slot(0xc193).get();
-        let yc_l = ((c_x0_l - c_x0_l * c191).round() + c_x1_l * c191).round();
-        let yc_r = ((c_x0_r - c_x0_r * c191).round() + c_x1_r * c191).round();
+        let yc_l = ((c_x0_l - c_x0_l * c191).round() + c_x0_l * c191).round();
+        let yc_r = ((c_x0_r - c_x0_r * c191).round() + c_x0_r * c191).round();
         k.slot(0x213b).set(yc_l);
         k.slot(0x213c).set(yc_r);
         let acc1_l = (s1_l + yc_l * c192).round();
@@ -262,6 +324,54 @@ pub fn build_k42_stage1_tail() -> Kernel {
         k.slot(0x2132).set(acc1_r);
         k.slot(0x2133).set(acc2_l);
         k.slot(0x2134).set(acc2_r);
+
+        // Section D (`L168..L198`): 3rd 2x2 rotation + 1-pole filter -> 2147/2148, 2151..2156
+        // plus input routing copies (2157..215a, 212a/212b, 213d/213e).
+        let c197 = k.slot(0xc197).get();
+        let c198 = k.slot(0xc198).get();
+        let c199 = k.slot(0xc199).get();
+        let c19a = k.slot(0xc19a).get();
+        let c196 = k.slot(0xc196).get();
+        let c194 = k.slot(0xc194).get();
+        let c195 = k.slot(0xc195).get();
+        let c19b = k.slot(0xc19b).get();
+        let dm_l = (yc_l * c197 + yc_r * c199).round();
+        let dm_r = (yc_r * c19a + yc_l * c198).round();
+        let do_l = ((dm_l * c196).round() * c194).round();
+        let do_r = ((dm_r * c196).round() * c194).round();
+        let dw_l = (dm_l - dm_l * c196).round();
+        let dw_r = (dm_r - dm_r * c196).round();
+        k.slot(0x2147).set(do_l);
+        k.slot(0x2148).set(do_r);
+        let d_x0_l = (dw_l * c195).round();
+        let d_x0_r = (dw_r * c195).round();
+        k.slot(0x2151).set(d_x0_l);
+        k.slot(0x2152).set(d_x0_r);
+        k.slot(0x2153).set(d_x0_l);
+        k.slot(0x2154).set(d_x0_r);
+        let dy_l = ((d_x0_l - d_x0_l * c19b).round() + d_x0_l * c19b).round();
+        let dy_r = ((d_x0_r - d_x0_r * c19b).round() + d_x0_r * c19b).round();
+        k.slot(0x2155).set(dy_l);
+        k.slot(0x2156).set(dy_r);
+
+        // Input routing copies (`L191..L198`)
+        let v2157 = k.slot(0x8270).get();
+        let v2158 = k.slot(0x8271).get();
+        let v2159 = k.slot(0x826e).get();
+        let v215a = k.slot(0x826f).get();
+        let c19c = k.slot(0xc19c).get();
+        let v212a = (k.slot(0x8274).get() * c19c).round();
+        let v212b = (k.slot(0x8275).get() * c19c).round();
+        let v213d = k.slot(0x82b8).get();
+        let v213e = k.slot(0x82b9).get();
+        k.slot(0x2157).set(v2157);
+        k.slot(0x2158).set(v2158);
+        k.slot(0x2159).set(v2159);
+        k.slot(0x215a).set(v215a);
+        k.slot(0x212a).set(v212a);
+        k.slot(0x212b).set(v212b);
+        k.slot(0x213d).set(v213d);
+        k.slot(0x213e).set(v213e);
     })
 }
 
