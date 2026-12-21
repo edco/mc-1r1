@@ -5,7 +5,7 @@
 | --- | --- |
 | Porting a DSP segment to eDSL | `docs/EDSL-PORTING-PLAYBOOK.md`, `docs/DSP-SEGMENTS.md`, `docs/PORTING-LOG.md`, `../roland-plugout-reveng/sdk/bmc_edsl/PROGRAMMING.md` |
 | Probing ISA opcodes / hardware laws | `docs/OPCODE-TO-EVIDENCE-PLAYBOOK.md`, `docs/AUDIO_AND_DSP.md`, `docs/kernels/ISA-GAPS.md` |
-| Using/building tools or running on silicon | `tools/README.md`, `tools/REVENG-API.md` (`tools/dsp_silicon_harness.py` for all DSP `0..6` verification) |
+| Using/building tools or running on silicon | `tools/README.md`, `tools/REVENG-API.md` (`tools/dsp_silicon_harness.py` for all DSP `0..6` verification; `make dsp-artifacts` for `programs.json`, `disasm/seg*.s`, `.asm.json`, and `dsp-stats/`) |
 | Firmware / boot / IPC / peripherals | `docs/BOOT.md`, `docs/CORE0_APP_ARCH.md`, `docs/IPC_SCHEMA.md`, `docs/PANEL_PROTOCOL.md`, `docs/PERIPHERALS.md` |
 | Manager oversight / planning | `docs/MANAGER-PLAYBOOK.md`, `docs/BACKLOG.md` |
 

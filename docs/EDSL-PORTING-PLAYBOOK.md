@@ -172,8 +172,8 @@ Established on silicon over the seg-1458 wet-leg campaign (PORTING-LOG rulings 1
 
 ## 5. Quick-Start & Tool Reference (merged from `DECOMPILE-PLAYBOOK.md`)
 
-- **Tool index:** `mc-1r1/tools/README.md` (active tools, incl. `dsp_silicon_harness.py`, `silicon_recovery.py`, `build_dsp.py`) and `mc-1r1/tools/REVENG-API.md` (`roland-plugout-reveng/asm` API cheat-sheet). Check these before writing any new helper.
-- **Native DSP unit lookup:** Look up a segment's `"chan"` (`0..6`, matching `DSP0..DSP5` and slot 6 = `DSPM`) in `mc-1r1/docs/kernels/programs.json` (or `mc-1r1/dsp-model/kernels/programs.json`).
+- **Tool index:** `mc-1r1/tools/README.md` (active tools, incl. `dsp_silicon_harness.py`, `silicon_recovery.py`, `build_dsp.py`, `build_dsp_artifacts.py`) and `mc-1r1/tools/REVENG-API.md` (`roland-plugout-reveng/asm` API cheat-sheet). Check these before writing any new helper.
+- **Incremental DSP artifacts (`make dsp-artifacts`):** Generates `mc-1r1/target/dsp-artifacts/programs.json` (master segment list with `"chan"` `0..6`, matching `DSP0..DSP5` and slot 6 = `DSPM`), `mc-1r1/target/dsp-artifacts/disasm/seg<id>.s` (all 1,567 stock assembly listings), `mc-1r1/target/dsp-edsl/<name>.asm.json` (semantic eDSL builds via `mc-1r1/dsp-build/`), and `mc-1r1/target/dsp-stats/seg<id>_<name>.md` (stock vs semantic stats tables). Run `python3 mc-1r1/tools/segment_scan.py <seg_id>` for a pre-implementation readiness scan before starting a new segment.
 - **Stuck silicon recovery:** Run `python3 mc-1r1/tools/silicon_recovery.py` (`0a02 ff70` poison cure) before retrying hardware commands.
 - **Progress summaries:** Plain-English completed-segment summaries live in `mc-1r1/docs/DSP-SEGMENTS.md`; per-segment evidence/cert records live in `mc-1r1/docs/PORTING-LOG.md`.
 - **Single-agent workflow:** One agent may run both Worker (§2) and Manager (§3) loops sequentially for a single segment, still obeying all Hard Rules and Rungs 0–4.
