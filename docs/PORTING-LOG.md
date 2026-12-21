@@ -33,8 +33,10 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `expsplit(0.5)` (`0x9f18`) → `r1 = 0x30000000`, `r2 = 0x00000000`
 - **Compile & live DSP0 silicon result (`0x85FE, 0x85FF, 0x85FC` bus mix tail):**
   - `k1_mix_tail` (`43` hw): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail)
-  - `k1_dsp0` (`159` hw): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail)
-- **Status:** `seg 1` **PARTIAL / IN PROGRESS** — stereo bus mix tail verified bit-exact on DSP0 and full `k1_dsp0` compiles/assembles cleanly; the `67`-`jmp` multi-block mode dispatch and full shaper/curve A/B vs standalone `stock:1` remain to be expanded and verified.
+  - `k1_exp_curve` (`123` hw): compiles cleanly with exact Horner `expsplit` ROM literals; caught overlapping `expsplit r5, r0 | expsplit r4, r1` dest-pair emission (to fix in scheduler/lowering next).
+  - `k1_dsp0` (`420` hw, expanded with 5-way mode select + 4 `frexp`/`ph_clamp`/`frexp` + 2×2 cross-mix shaper stages + Horner `expsplit`): `2A000000 26000000 2C000000` (**`0/3` mismatches** vs `stock:1` tail).
+- **Scheduler fix:** `cpsat_sched.py::_linear_scan_regalloc` now coalesces RMW chains via union-find so unrelated intervals can't steal a register needed by a later RMW member (fixed `k1_dsp0` `INFEASIBLE`).
+- **Status:** `seg 1` **PARTIAL / IN PROGRESS** — stereo bus mix tail verified bit-exact on DSP0 and expanded `k1_dsp0` compiles cleanly; next up is fixing the overlapping `expsplit` dest-pair packing and running a non-vacuous `k1_exp_curve` + shaper A/B on DSP0.
 
 ---
 

@@ -3,15 +3,15 @@
 //! Structure of `stock:1` (`mc-1r1/docs/kernels/stock1_disasm.txt`):
 //! - Lines `005..031`: stereo input routing (`a58e`/`h4`/`Bank-4`, `h5`/`f5`/`f6`) + filter pair (`2403`/`2404`)
 //! - Lines `032..041`: 5-way mode dispatch (`jmp` table selecting Bank-0/1 tap offsets `3/4/5/6`)
-//! - Lines `042..533`: 4 stereo wave-shaper / soft-clip / limiter stages (`frexp`, `ph_clamp`, `f6`)
-//! - Lines `561..624`: `expsplit` exponential curve sections (`2.56533e-05`, `0.0002821868`)
+//! - Lines `042..046` (×4 blocks `042..533`): stereo `frexp` → `ph_clamp` → `frexp` soft-clip + 2×2 cross-mix
+//! - Lines `555..587`: exact Horner `expsplit` curve (`ln(2)/12 = 0.057762265`, clamp `[0, 7.9961]`)
 //! - Lines `721..739`: indexed voice state zero-clear (`h6 = h5 * 12`, Bank-0 `0..13`, Bank-1 `0..12`)
 //! - Lines `743..748`: stereo bus mix tail (`85fe = 81fe + 81fd`, `85ff = 81ff + 81fd`, `85fc = 81fc`, `a400..a403`)
 //!
 //! Default location rule: new semantic ports live only in `mc-1r1/dsp/` (mirror into
 //! `roland-plugout-reveng/sdk/bmc_edsl/examples/` only if useful as an e2e test fixture).
 
-use bmc_edsl::edsl::{build_kernel, imm16, imm32, KernelBuilder};
+use bmc_edsl::edsl::{build_kernel, imm16, imm32, select, KernelBuilder};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 
 /// Standalone stereo bus mix tail (`stock:1` lines `743..748`) for isolated DSP0 verification.
@@ -42,32 +42,107 @@ pub fn build_k1_mix_tail() -> Kernel {
     })
 }
 
-/// One stereo soft-clip / wave-shaper stage (`stock:1` lines `042..185` / `184..300` / ...).
-fn run_shaper_stage(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
-    let mut xl = k.load_indexed(MemBank::Bank0, HReg::H6, off_l);
-    let mut xr = k.load_indexed(MemBank::Bank1, HReg::H6, off_r);
-
-    // `frexp` + `ph_clamp` soft-clipping core (live-verified on DSP0 silicon).
-    let (ml, _) = xl.frexp();
-    let (mr, _) = xr.frexp();
-    xl = ml.clamp_unit();
-    xr = mr.clamp_unit();
-
-    k.store_indexed(MemBank::Bank0, HReg::H6, off_l, xl);
-    k.store_indexed(MemBank::Bank1, HReg::H6, off_r, xr);
+/// Standalone Horner `expsplit` curve (`stock:1` lines `559..587`) for isolated DSP0 A/B verification.
+pub fn build_k1_exp_curve() -> Kernel {
+    build_kernel("k1_exp_curve", |k: &mut KernelBuilder| {
+        let xl = k.slot(0x2030).get();
+        let xr = k.slot(0x2031).get();
+        let g = k.slot(0xa64e).get();
+        let (yl, yr) = eval_exp_pair(k, xl, xr, g);
+        k.slot(0x2032).set(yl);
+        k.slot(0x2033).set(yr);
+    })
 }
 
-/// Exponential curve section (`stock:1` lines `561..624`, using `expsplit`).
-fn run_exp_curve(k: &mut KernelBuilder) {
+/// Exact Horner `expsplit` polynomial from `stock:1` lines `555..587`.
+/// Matches `stock:1`'s ROM literals verbatim and clamps to `[0, 7.9961]`.
+fn eval_exp_channel(k: &mut KernelBuilder, x_in: bmc_edsl::edsl::Sig) -> bmc_edsl::edsl::Sig {
+    let x_clamped = x_in.min(imm16(35.8));
+    let x_scaled = (imm32(0.057_762_265) * x_clamped).round();
+    let (e_pow, e_frac) = x_scaled.exp_split();
+
     let c0 = imm32(2.565_33e-05);
     let c1 = imm32(0.000_282_186_8);
-    let x = k.load_indexed(MemBank::Bank0, HReg::H6, 3);
-    let (e_hi, e_lo) = x.exp_split();
-    let y = (e_hi * c0 + e_lo * c1).round();
-    k.store_indexed(MemBank::Bank1, HReg::H6, 3, y);
+    let c2 = imm32(0.000_705_467_3);
+    let c3 = imm32(0.006_349_206_2);
+    let c4 = imm32(0.012_698_412_6);
+    let c5 = imm32(0.088_888_9);
+    let c6 = imm32(0.133_333_21);
+    let c7 = imm32(0.666_666_03);
+    let c8 = imm16(2.0);
+    let c9 = imm16(1.0);
+
+    let r2 = (e_frac * e_frac).round();
+    let mut acc = (c0 * e_frac + c1).round();
+    acc = (acc * r2 + c2 * e_frac + c3).round();
+    acc = (acc * r2 + c4 * e_frac + c5).round();
+    acc = (acc * r2 + c6 * e_frac + c7).round();
+    acc = (acc * r2 + c7 * e_frac + c8).round();
+    acc = (acc * r2 + c9 * e_frac + c9).round();
+    let _ = k;
+    (e_pow * acc).round()
 }
 
-/// Full semantic port of `stock:1` (DSP0 routing + filter + 4 shaper stages + exp curve + mix tail).
+fn eval_exp_pair(
+    k: &mut KernelBuilder,
+    xl: bmc_edsl::edsl::Sig,
+    xr: bmc_edsl::edsl::Sig,
+    out_gain: bmc_edsl::edsl::Sig,
+) -> (bmc_edsl::edsl::Sig, bmc_edsl::edsl::Sig) {
+    let yl = (out_gain * eval_exp_channel(k, xl)).round().min(imm16(7.9961)).max(imm16(0.0));
+    let yr = (out_gain * eval_exp_channel(k, xr)).round().min(imm16(7.9961)).max(imm16(0.0));
+    (yl, yr)
+}
+
+/// Stereo soft-clip / wave-shaper stage (`stock:1` lines `042..046`).
+/// `frexp` → `ph_clamp` → `frexp`, followed by the 2×2 stereo cross-mix matrix.
+fn run_shaper_stage(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
+    let xl0 = k.load_indexed(MemBank::Bank0, HReg::H6, off_l);
+    let (ml0, _) = xl0.frexp();
+    let cl0 = ml0.clamp_unit();
+    let (ml1, _) = cl0.frexp();
+    k.store_indexed(MemBank::Bank4, HReg::H4, 0, ml1);
+
+    let xr0 = k.load_indexed(MemBank::Bank1, HReg::H6, off_r);
+    let (mr0, _) = xr0.frexp();
+    let cr0 = mr0.clamp_unit();
+    let (mr1, _) = cr0.frexp();
+    k.store_indexed(MemBank::Bank4, HReg::H4, 1, mr1);
+
+    let g_l = k.load_indexed(MemBank::Bank6, HReg::H7, 9);
+    let g_r = k.slot(0x2403).get();
+    let x_l = k.load_indexed(MemBank::Bank6, HReg::H7, 11);
+    let x_r = k.slot(0x2404).get();
+
+    let mix_l = (ml1 * g_l + mr1 * x_r).round();
+    let mix_r = (mr1 * g_r + ml1 * x_l).round();
+
+    k.store_indexed(MemBank::Bank0, HReg::H6, off_l, mix_l);
+    k.store_indexed(MemBank::Bank1, HReg::H6, off_r, mix_r);
+}
+
+/// 5-way mode dispatch (`stock:1` lines `032..041`), selecting the active
+/// Bank-0/1 tap offset pair via sequential `select` steps to keep live pressure low.
+fn select_mode_pair(k: &mut KernelBuilder) -> (bmc_edsl::edsl::Sig, bmc_edsl::edsl::Sig) {
+    let mode = k.load_indexed(MemBank::Bank6, HReg::H7, 0);
+    let mut sel_l = (k.load_indexed(MemBank::Bank0, HReg::H6, 3)
+        - k.load_indexed(MemBank::Bank0, HReg::H6, 5))
+    .round();
+    let mut sel_r = (k.load_indexed(MemBank::Bank1, HReg::H6, 3)
+        - k.load_indexed(MemBank::Bank1, HReg::H6, 5))
+    .round();
+    for &(m_val, off) in &[(1.0, 6u8), (2.0, 3u8), (3.0, 4u8), (4.0, 5u8)] {
+        let m = mode.eq(imm16(m_val));
+        let l = k.load_indexed(MemBank::Bank0, HReg::H6, off);
+        let r = k.load_indexed(MemBank::Bank1, HReg::H6, off);
+        sel_l = select(m, l, sel_l);
+        sel_r = select(m, r, sel_r);
+    }
+    (sel_l, sel_r)
+}
+
+/// Full semantic port of `stock:1` (DSP0 routing + filter + 5-way mode select +
+/// 4 shaper stages + Horner `expsplit` curve + state zero + stereo bus mix tail).
 pub fn build_k1_dsp0() -> Kernel {
     build_kernel("k1_dsp0", |k: &mut KernelBuilder| {
         // Select voice base (`h4` from `a58e`, `h6` from `h5 * 12`).
@@ -96,13 +171,25 @@ pub fn build_k1_dsp0() -> Kernel {
         k.store_indexed(MemBank::Bank0, HReg::H6, 3, fl);
         k.store_indexed(MemBank::Bank1, HReg::H6, 3, fr);
 
+        // 5-way mode dispatch (`032..041`).
+        let (mode_l, mode_r) = select_mode_pair(k);
+        k.store_indexed(MemBank::Bank0, HReg::H6, 3, mode_l);
+        k.store_indexed(MemBank::Bank1, HReg::H6, 3, mode_r);
+
         // 4 stereo soft-clip / wave-shaper stages (`042..533`).
         for &(ol, or) in &[(3u8, 3u8), (4u8, 4u8), (5u8, 5u8), (6u8, 6u8)] {
             run_shaper_stage(k, ol, or);
         }
 
-        // Exponential curve section (`561..624`).
-        run_exp_curve(k);
+        // Exact Horner `expsplit` curve (`555..587`), evaluated one channel at a time
+        // so neither channel spans across the other's `expsplit` RMW register tie.
+        let ex_g = k.slot(0xa64e).get();
+        let ex_l = k.load_indexed(MemBank::Bank0, HReg::H6, 3);
+        let el = (ex_g * eval_exp_channel(k, ex_l)).round().min(imm16(7.9961)).max(imm16(0.0));
+        k.store_indexed(MemBank::Bank1, HReg::H6, 3, el);
+        let ex_r = k.load_indexed(MemBank::Bank1, HReg::H6, 3);
+        let er = (ex_g * eval_exp_channel(k, ex_r)).round().min(imm16(7.9961)).max(imm16(0.0));
+        k.store_indexed(MemBank::Bank1, HReg::H6, 4, er);
 
         // Offset index via `f6` (`rD <- rD + h7`).
         let off = k.add_h_mod512(imm16(0.0), HReg::H7);

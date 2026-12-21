@@ -53,9 +53,9 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 1 — DSP0 Wave-Shaper / Limiter & Stereo Bus Mix (`mc-1r1/dsp/k1_dsp0.rs`)
 
-- **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`) verified **bit-exact** (`0/3` mismatches) on live DSP0 silicon; `frexp`, `ph_clamp`, and `expsplit` verified on DSP0; full `k1_dsp0` compiles cleanly (`159` hw) with **zero** `roland-plugout-reveng` edits. The `67`-`jmp` multi-block mode dispatch and full shaper/curve A/B vs standalone `stock:1` remain to be expanded and verified.
+- **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`) verified **bit-exact** (`0/3` mismatches) on live DSP0 silicon for both `k1_mix_tail` (`43` hw) and expanded `k1_dsp0` (`420` hw); `frexp`, `ph_clamp`, and `expsplit` verified on DSP0. Expanded port now implements the 5-way mode select, 4 `frexp`/`ph_clamp`/`frexp` + 2×2 cross-mix shaper stages, and exact Horner `expsplit` curve (`k1_exp_curve`: `123` hw, caught overlapping `expsplit r5,r0 | expsplit r4,r1` dest pair to fix next).
 - **Native core:** DSP0 (`adrs=0`)
-- **Size:** `3,494` halfwords / `751` cycles (`stock:1`); current partial port `k1_mix_tail` = `43` hw, `k1_dsp0` = `159` hw.
+- **Size:** `3,494` halfwords / `751` cycles (`stock:1`); current port `k1_mix_tail` = `43` hw, `k1_exp_curve` = `123` hw, `k1_dsp0` = `420` hw.
 - **What it does:** The **DSP0 base/orchestration program** combining:
   1. **Stereo input routing & filter pair** (`005..031`) indexed via `h4`/`h5`/`h6`.
   2. **5-way `jmp` dispatch table** (`032..041`) selecting Bank-0/1 tap offsets `3/4/5/6`.
