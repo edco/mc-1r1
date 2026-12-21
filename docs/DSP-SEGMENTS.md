@@ -37,7 +37,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
 
-- **Status:** **18 `sec0` SEMANTIC SECTIONS (`14,629` hw) + `k42_tail` (`sec1`, `15` hw) = `14,644` hw vs `15,683` hw stock; ALL 18 `sec0` SECTIONS BIT-EXACT ON LIVE DSP5 (`--post-halt`)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`, `emit_tap_blend`, `emit_tap_sum`), with zero mechanical lifting.
+- **Status:** **18 `sec0` SEMANTIC SECTIONS (`14,804` hw) + `k42_tail` (`sec1`, `15` hw) = `14,819` hw vs `15,683` hw stock; ALL 18 `sec0` SECTIONS BIT-EXACT ON LIVE DSP5 (`--post-halt`)** — original DRY semantic Rust in `mc-1r1/dsp/k42_dsp5.rs` (shared helpers `emit_allpass_band_bank`, `emit_resonator_bank`, `emit_resonator_gain`, `emit_tap_blend`, `emit_tap_sum`), with zero mechanical lifting.
 - **Bit-exact live DSP5 A/B compares (`0` mismatches, all non-zero):**
   - `k42_param_stage` (`L14..L86`, `296` hw): **`BIT-EXACT` (`0/8`, `8/8` nz)**
   - `k42_stage1` (`b85..b106`, `77` hw): **`BIT-EXACT` (`0/6`, `0x2178/2179, 0x213f/2140, 0x2135/2136`)**
@@ -50,7 +50,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
   - `k42_resonator_gain_ext` (`b979..b1028`, `499` hw): **`BIT-EXACT` (`0/6`)**
   - `k42_synth_bank` (`b1027..b1125`, `1,034` hw): **`BIT-EXACT` (`0/8` at `s=1, 4` with `b1027/b1028` stray ch15 boundary stores neutralized)**
   - `k42_synth_bank_ext` (`b1123..b1254`, `1,595` hw): **`BIT-EXACT` (`0/8` at `s=4` with `b1123` stray `st r1, [0x246f]` boundary store neutralized)**
-  - `k42_output_sum` (`b1253..b1351`, `435` hw): **`BIT-EXACT` (`0/4` at `s=1`: `0x2131..0x2134`)**
+  - `k42_output_sum` (`b1253..b1351`, `610` hw): **`BIT-EXACT` (`0/8` chained with `k42_mix_loop` vs `b1253..b1399`: `0x2131..0x2134, 0x20f0/2100, 0x2110/2111`; fixed missing `0x2540+i`/`0x2550+i` terms)**
   - `k42_mix_loop` (`b1349..b1399`, `491` hw): **`BIT-EXACT` (`0/6` at `s=1, 4`: `0x20f0/2100, 0x20f1/2101, 0x2110/2111`)**
   - `k42_tap_filters` (`b1406..1412 + b1420..1426 + b1470..1473 + b1479..1482`, `114` hw): **`BIT-EXACT` (`0/8` at `s=1`: `0x211e..0x2125`)**
   - `k42_final_mix` (`b1425..b1464`, `282` hw): **`BIT-EXACT` (`0/16` at `s=1`: `0x215b..0x2162, 0x2580..0x2583, 0x212d..0x2130`)**

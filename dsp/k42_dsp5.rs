@@ -474,9 +474,9 @@ pub fn build_k42_synth_bank() -> Kernel {
     })
 }
 
-/// 16-channel output sum/filter bank (`stock:42` `L2372..L2516`):
-/// Accumulates `0x2520+i`/`0x2530+i` weighted by `c127+i` (sum) and `c147+i` (feedback)
-/// into `0x2131`/`0x2132`/`0x2133`/`0x2134`.
+/// 16-channel output sum/filter bank (`stock:42` `b1253..b1351`):
+/// Accumulates `([0x2520+i] + [0x2540+i])` / `([0x2530+i] + [0x2550+i])` weighted by
+/// `c127+i` (sum) and `c147+i` (feedback) into `0x2131`/`0x2132`/`0x2133`/`0x2134`.
 pub fn build_k42_output_sum() -> Kernel {
     build_kernel("k42_output_sum", |k: &mut KernelBuilder| {
         let mut s1_l = k.slot(0x2131).get();
@@ -484,8 +484,8 @@ pub fn build_k42_output_sum() -> Kernel {
         let mut s2_l = k.slot(0x2133).get();
         let mut s2_r = k.slot(0x2134).get();
         for i in 0..16u16 {
-            let x_l = k.slot(0x2520 + i).get();
-            let x_r = k.slot(0x2530 + i).get();
+            let x_l = (k.slot(0x2520 + i).get() + k.slot(0x2540 + i).get()).round();
+            let x_r = (k.slot(0x2530 + i).get() + k.slot(0x2550 + i).get()).round();
             let c_a = k.slot(0xc127 + i).get();
             let c_b = k.slot(0xc147 + i).get();
 
