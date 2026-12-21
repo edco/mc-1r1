@@ -37,10 +37,12 @@ pub fn build_k42_stage1() -> Kernel {
         let p_a_r = (a_r * c17a).round();
         let s_a_l = (p_a_l * c178).round();
         let s_a_r = (p_a_r * c178).round();
-        let out_a1_l = (s_a_l + a_l * c17a).round();
-        let out_a1_r = (s_a_r + a_r * c17a).round();
-        k.slot(0x213f).set(out_a1_l);
-        k.slot(0x2140).set(out_a1_r);
+        // `L101`: `mac_p1w2 r1, r0, r3, r0` computes `r0 - r0 * r3` (neg_p1 = true);
+        // same-bundle `st r1, [213f]` observes pre-MAC `s_a_l`.
+        k.slot(0x213f).set(s_a_l);
+        k.slot(0x2140).set(s_a_r);
+        let out_a1_l = (a_l - a_l * c17a).round();
+        let out_a1_r = (a_r - a_r * c17a).round();
         k.slot(0x2135).set((out_a1_l * c179).round());
         k.slot(0x2136).set((out_a1_r * c179).round());
 
@@ -57,10 +59,10 @@ pub fn build_k42_stage1() -> Kernel {
         let p_b_r = (b_r * c17d).round();
         let s_b_l = (p_b_l * c17b).round();
         let s_b_r = (p_b_r * c17b).round();
-        let out_b1_l = (s_b_l + b_l * c17d).round();
-        let out_b1_r = (s_b_r + b_r * c17d).round();
-        k.slot(0x2141).set(out_b1_l);
-        k.slot(0x2142).set(out_b1_r);
+        k.slot(0x2141).set(s_b_l);
+        k.slot(0x2142).set(s_b_r);
+        let out_b1_l = (b_l - b_l * c17d).round();
+        let out_b1_r = (b_r - b_r * c17d).round();
         k.slot(0x2137).set((out_b1_l * c17c).round());
         k.slot(0x2138).set((out_b1_r * c17c).round());
     })
@@ -232,10 +234,11 @@ pub fn build_k42_stage1_tail() -> Kernel {
         let m_r = (b_r * c18f + b_l * c18d).round();
         let o_l = (m_l * c18b * c189).round();
         let o_r = (m_r * c18b * c189).round();
-        let w_l = (o_l + m_l * c18b).round();
-        let w_r = (o_r + m_r * c18b).round();
-        k.slot(0x2145).set(w_l);
-        k.slot(0x2146).set(w_r);
+        // `L149`: `mac_p1w2 r0, r1, r7, r1` computes `m - m * c18b` (`neg_p1 = true`).
+        let w_l = (m_l - m_l * c18b).round();
+        let w_r = (m_r - m_r * c18b).round();
+        k.slot(0x2145).set(o_l);
+        k.slot(0x2146).set(o_r);
         k.slot(0x214d).set((w_l * c18a).round());
         k.slot(0x214e).set((w_r * c18a).round());
 
