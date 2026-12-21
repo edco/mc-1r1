@@ -10,7 +10,7 @@
 //! - `L2857..L2866`: trailing 9-bundle `stb2_8c` section
 
 use bmc_edsl::edsl::{build_kernel, imm24, KernelBuilder};
-use bmc_edsl::ir::Kernel;
+use bmc_edsl::ir::{HReg, Kernel, MemBank};
 
 /// Stage 1 opening stereo gain/filter pair (`stock:42` `L95..L112`):
 /// - Channel pair A: reads Bank-4 `0x8278`/`0x8279`, scales by `4.0` -> `0x2178`/`0x2179`,
@@ -98,6 +98,50 @@ pub fn build_k42_meters() -> Kernel {
             let x = k.slot(src).get();
             let prev = k.slot(dst).get();
             k.slot(dst).set(x.abs().max(prev));
+        }
+    })
+}
+
+/// 16-channel stereo mixer + indexed Bank-1 accumulator (`stock:42` `L2517..L2596`):
+/// For `i in 0..16`:
+/// - `sum_l = [0x2520+i] + [0x2540+i] -> [0x20f0+i]`
+/// - `sum_r = [0x2530+i] + [0x2550+i] -> [0x2100+i]`
+/// - Accumulates `sum_l * c[i%8]` into `B1[0x0110]` (alternating `h4`/`h6`) and
+///   `sum_r * c[i%8]` into `B1[0x0111]` (`h5`), where `c[k] = [0xc167 + k]`.
+pub fn build_k42_mix_loop() -> Kernel {
+    build_kernel("k42_mix_loop", |k: &mut KernelBuilder| {
+        let p_l = k.slot(0x2110).get();
+        let p_r = k.slot(0x2111).get();
+        k.set_hreg(HReg::H4, p_l);
+        k.set_hreg(HReg::H5, p_r);
+        let mut acc_l = k.load_indexed(MemBank::Bank1, HReg::H4, 0);
+        let mut acc_r = k.load_indexed(MemBank::Bank1, HReg::H5, 0);
+
+        for i in 0..16u16 {
+            let sl = (k.slot(0x2520 + i).get() + k.slot(0x2540 + i).get()).round();
+            let sr = (k.slot(0x2530 + i).get() + k.slot(0x2550 + i).get()).round();
+            let c = k.slot(0xc167 + (i % 8)).get();
+            k.slot(0x20f0 + i).set(sl);
+            k.slot(0x2100 + i).set(sr);
+            acc_l = (acc_l + sl * c).round();
+            acc_r = (acc_r + sr * c).round();
+        }
+
+        k.store_indexed(MemBank::Bank1, HReg::H4, 0, acc_l);
+        k.store_indexed(MemBank::Bank1, HReg::H5, 0, acc_r);
+    })
+}
+
+/// Post-`0x001F` trailing section (`stock:42` `L2857..L2865`):
+/// Performs 4 consecutive post-incrementing Bank-2 stores (`stb2_8c`, `h4 += 1`)
+/// using the silicon-verified `store_indexed_post_inc` op.
+pub fn build_k42_tail() -> Kernel {
+    build_kernel("k42_tail", |k: &mut KernelBuilder| {
+        let base = k.slot(0x2110).get();
+        let val = k.slot(0xe043).get();
+        k.set_hreg(HReg::H4, base);
+        for _ in 0..4 {
+            k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, val);
         }
     })
 }

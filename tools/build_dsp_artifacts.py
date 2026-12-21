@@ -63,6 +63,8 @@ SEMANTIC_TARGETS: list[tuple[str, int, str]] = [
     ("k1_mix_tail", 1, "dsp/k1_dsp0.rs"),
     ("k42_stage1", 42, "dsp/k42_dsp5.rs"),
     ("k42_meters", 42, "dsp/k42_dsp5.rs"),
+    ("k42_mix_loop", 42, "dsp/k42_dsp5.rs"),
+    ("k42_tail", 42, "dsp/k42_dsp5.rs"),
 ]
 
 
