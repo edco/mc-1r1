@@ -48,6 +48,7 @@ BANK_NAMES = {
 }
 
 MEM_ADDR_RE = re.compile(r"\[([0-9a-fA-F]{4})\](?:@\d+)?")
+JMP_ABS_RE = re.compile(r"\bjmp_abs\s+0x([0-9a-fA-F]{1,4})(?:@\d+)?")
 HREG_RE = re.compile(r"\b(h[4-7])\b")
 STATUS_COMMENT_RE = re.compile(r";\s*\((exact|measured|inferred|raw)\)\s*(.*)$")
 
@@ -130,11 +131,17 @@ def scan_segment(seg_id: int) -> str:
     inferred_class_hits: list[tuple[int, str]] = []
     indexed_mnems = Counter()
     ctrl_mnems = Counter()
+    jmp_abs_targets: list[tuple[int, int]] = []
+    hw_cursor = 0
+    first_barrier_hw: int | None = None
 
     for line_no, raw_line in enumerate(txt.splitlines(), start=1):
         s = raw_line.strip()
         if s.lower() == ".words 001f":
             barrier_hits.append((bundles, line_no))
+            if first_barrier_hw is None:
+                first_barrier_hw = hw_cursor
+            hw_cursor += 1
             section_bundles.append(0)
             continue
         if not s or s.startswith(";") or s.startswith(".") or s.endswith(":"):
@@ -149,6 +156,7 @@ def scan_segment(seg_id: int) -> str:
         bundles += 1
         section_bundles[-1] += 1
         class_status[c_status] += 1
+        hw_cursor += len(hex_tail.split()) if hex_tail else 0
         if c_status == "inferred" and len(inferred_class_hits) < 12:
             inferred_class_hits.append((bundles - 1, code))
 
@@ -162,8 +170,11 @@ def scan_segment(seg_id: int) -> str:
 
             if mnem == "raw":
                 raw_hits.append((bundles - 1, line_no, hex_tail))
-            if mnem in ("cond", "jmp", "setflags", "cmp"):
+            if mnem in ("cond", "jmp", "jmp_abs", "setflags", "cmp"):
                 ctrl_mnems[mnem] += 1
+            if mnem == "jmp_abs":
+                for jm in JMP_ABS_RE.findall(slot):
+                    jmp_abs_targets.append((bundles - 1, int(jm, 16)))
             if "idx" in mnem or mnem in ("ldb5h7", "stb2_8c", "ldb2_8a", "stb2_8a"):
                 indexed_mnems[mnem] += 1
             for hm in HREG_RE.findall(slot):
@@ -240,6 +251,14 @@ def scan_segment(seg_id: int) -> str:
         lines.append("- **Indexed/indirect ops:** " + ", ".join(f"`{k}` ({v}x)" for k, v in indexed_mnems.most_common()))
     if ctrl_mnems:
         lines.append("- **Control ops:** " + ", ".join(f"`{k}` ({v}x)" for k, v in ctrl_mnems.most_common()))
+    if jmp_abs_targets:
+        cross = [
+            (b, t) for b, t in jmp_abs_targets
+            if first_barrier_hw is not None and t >= first_barrier_hw
+        ]
+        uniq = ", ".join(f"0x{t:04x}" for t in sorted({t for _, t in jmp_abs_targets}))
+        tag = f" ({len(cross)} cross-`0x001F` barrier)" if cross else ""
+        lines.append(f"- **`jmp_abs` targets ({len(jmp_abs_targets)} call(s){tag}):** {uniq}")
     if bank3_addrs or bank4_addrs or hregs or indexed_mnems or ctrl_mnems:
         lines.append("")
 
