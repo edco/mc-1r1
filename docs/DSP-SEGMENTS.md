@@ -35,6 +35,19 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 ---
 
+## Segment 42 — DSP5 16-Channel Stereo Filter/Tank & Peak Meter (`mc-1r1/dsp/k42_dsp5.rs`)
+
+- **Status:** **PARTIAL / IN PROGRESS** — 4 modular sections built and verified on live DSP5 silicon (`k42_stage1`, `k42_mix_loop`, `k42_meters`, `k42_tail`); Stage 1 tail (`L113..L180`) and main unrolled stereo filter/tank body (`L181..L2516`) remain to be ported.
+- **Native core:** DSP5 (`adrs=0x0020`, `15,683` hw / `1,608` bundles / `8,003` ops)
+- **Verified sections:**
+  - `k42_stage1` (`L95..L112`, `77` hw): opening stereo gain/filter pairs (`0x8278/79`, `0x826a/6b`, `0xc178..0xc17d` → `0x2178/79`, `0x213f/40`, `0x2135/36`, `0x2141/42`, `0x2137/38`), `10/10` non-zero exact on DSP5.
+  - `k42_mix_loop` (`L2517..L2596`, `506` hw): 16-channel stereo mixer (`0x2520..0x255f` → `0x20f0..0x210f`) + indexed Bank-1 accumulator (`h4`/`h5`/`h6`, `0xc167..0xc16e`), exact on DSP5 (`[0.375, -0.25, 0.75, 0.0]`). Fixed `cpsat_sched.py` (`<= 1` `hset` per cycle, `dec4533`).
+  - `k42_meters` (`L2809..L2830`, `122` hw): 20-channel Bank-5 peak-meter bank (`0x2169`, `0x216b`, `0x215d`, `0x215e`, `0x2584..0x2593` → `0xa006..0xa019`), exact on DSP5 (`[0.25, 0.5, 0.75, 0.125, 0.375, 0.625]`).
+  - `k42_tail` (`L2857..L2865`, `15` hw): post-`0x001F` 4× `stb2_8c` post-incrementing Bank-2 stores.
+- **Hardware features used:** `h4..h7` indexed transfers (`ldb1idx_h4/h5/h6`, `stb1idx_h4/h5/h6`, `stb2_8c` post-inc, `ldb5h7`, `stidx_h7`), `absy`, `ymacd`/`ymsubd`, `mac_p1`/`mac_p1w2`/`mac_p1p2c0`, Bank-0/1/3(`IOMD0`)/4(`MXM`)/5/6/7, `1` `0x001F` barrier.
+
+---
+
 ## Segment 2 — DSP2 Voice Strip & Stereo Bus Mix (`mc-1r1/dsp/k2_dsp2.rs`)
 
 - **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`, `0x85FD`) verified **bit-exact** (`0/4` mismatches) on live DSP2 silicon; full `k2_dsp2` compiles cleanly (`314` hw), while conditional reset/fade blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B vs standalone `stock:2` remain to be verified.
