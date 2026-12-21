@@ -279,3 +279,25 @@ mc-1r1/core1/src/dsp_gen.rs  (pub const POLY4_SAW_MICROCODE: [u16; 62] = [...]; 
   - NOP instruction word: `0x807F_FFFF` (`FillDspProgNopImpl` `0x0112_F2FA`).
   - `sdram1.bin` contains **108 `mode=0` `ProgListPkt` packets** (**1,567 unique segments**, `0x6108_A510..0x612A_8514`, 832,053 halfwords) + **88 `mode=1` DRAM-IO packets** (`tools/extract_dsp_progs.py`).
 - **DIN-MIDI UART Decision — `VERIFIED`:** Core 0 SCI Ch 6 (`0x4002_3000`, 31,250 baud) is the sole active DIN-MIDI TX/RX path (`core0/src/midi_din.rs`); Core 1 Ch 10 (`0x4005_6000`) is unused on MC-101 hardware.
+
+---
+
+## 6. Bank-2 Indexed `h4..h7` Family (`transfer` modes `0x88..0x8f`, 2026-12-21, DSP5 silicon-verified)
+
+Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store family (both `R < 8` load and `R >= 8` store work on DSP5 silicon). **Bit 2 (`+4`) is a post-increment flag (`hN += 1`):**
+
+| Mode | `h` reg | Post-inc | Effect | `isa.json` status |
+| --- | --- | --- | --- | --- |
+| `0x88` (136) | `h4` | No | `B2[h4 + Y]` | unmapped |
+| `0x89` (137) | `h5` | No | `B2[h5 + Y]` | unmapped |
+| `0x8a` (138) | `h6` | No | `B2[h6 + Y]` | `ldb2_8a` / `stb2_8a` (measured) |
+| `0x8b` (139) | `h7` | No | `B2[h7 + Y]` | unmapped |
+| `0x8c` (140) | `h4` | Yes (`h4 += 1`) | `B2[h4 + Y]; h4 += 1` | `stb2_8c` (measured, `R >= 8` only) |
+| `0x8d` (141) | `h5` | Yes (`h5 += 1`) | `B2[h5 + Y]; h5 += 1` | unmapped |
+| `0x8e` (142) | `h6` | Yes (`h6 += 1`) | `B2[h6 + Y]; h6 += 1` | unmapped |
+| `0x8f` (143) | `h7` | Yes (`h7 += 1`) | `B2[h7 + Y]; h7 += 1` | unmapped |
+
+- **Evidence (DSP5):** With `h4=1, h5=2, h6=3, h7=4, Y=0`, `0x88/0x8c` accessed `B2[1]`, `0x89/0x8d` `B2[2]`, `0x8a/0x8e` `B2[3]`, `0x8b/0x8f` `B2[4]` (both `ST` and `LD`). Two back-to-back `Y=0` stores (`1.5`, `2.5`) from `h=1` yielded `[(1, 2.5)]` for `0x88`/`0x8a` vs `[(1, 1.5), (2, 2.5)]` for `0x8c`/`0x8e`.
+- **`hset` imm16 (`0x40T0`, `T = 0..3`):** `imm16 = 0x0001` → `0x00040000` (1 word slot, verified via `f5 r3, -r1`); `imm16 = 0x4000` → `0x30000000` (`1.0`). Note: `asm.py` silently assembles `hset h5, #raw.0004` to `[]` (open bug).
+- **Stock corpus usage:** `stb2_8c` (`0xf8c0`, `stb2_8c r7, 0`) appears 4× each in `stock:4, 25, 28, 42` in the trailing `.words 001f / raw 0001` block (not in the audio body). `stb2_8a` appears 4× each in `stock:24, 27, 41, 48` (`Y=0..3`) alongside `stidx` and `stb1idx_h6`. `ldb2_8a` appears in 0 stock segments.
+- **Implication for `isa_bridge.toml`:** Do **not** promote `stb2_8c` as plain `store_direct`; keep it `lift_only` until `h4`-indexed + post-increment semantics are modeled.
