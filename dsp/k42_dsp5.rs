@@ -403,27 +403,39 @@ pub fn build_k42_stage1_tail() -> Kernel {
 /// For `i in 0..16`: reads `0x20b0+i` (L) and `0x20c0+i` (R), multiplies by
 /// `c017+i`/`c047+i` -> `0x2400+i`/`0x2410+i`, then applies cross-mix
 /// `c037+i`/`c027+i` and post-gain `c057+i` -> `0x23c0+i`/`0x23d0+i`.
+/// Shared 16-channel resonator 2x2 rotation & gain matrix (`stock:42` `b931..b1027`):
+/// Writes pre-`c057` `m_l`/`m_r` to `out_pre` (`0x23c0`/`0x23d0` or `0x23e0`/`0x23f0`)
+/// and post-`c057` `m_l*c057`/`m_r*c057` to `out_post` (`0x2400`/`0x2410` or `0x2420`/`0x2430`).
+fn emit_resonator_gain(
+    k: &mut KernelBuilder,
+    in_lr: (u16, u16),
+    out_pre: (u16, u16),
+    out_post: (u16, u16),
+) {
+    for i in 0..16u16 {
+        let x_l = k.slot(in_lr.0 + i).get();
+        let x_r = k.slot(in_lr.1 + i).get();
+        let c1 = k.slot(0xc017 + i).get();
+        let c2 = k.slot(0xc027 + i).get();
+        let c3 = k.slot(0xc037 + i).get();
+        let c4 = k.slot(0xc047 + i).get();
+        let c5 = k.slot(0xc057 + i).get();
+
+        let p_l = (x_l * c1).round();
+        let p_r = (x_r * c4).round();
+        let m_l = (p_l + x_r * c3).round();
+        let m_r = (p_r + x_l * c2).round();
+        // `b934`/`b982` store pre-`c057` `m_l`/`m_r`; `b935`/`b983` store post-`c057`.
+        k.slot(out_pre.0 + i).set(m_l);
+        k.slot(out_pre.1 + i).set(m_r);
+        k.slot(out_post.0 + i).set((m_l * c5).round());
+        k.slot(out_post.1 + i).set((m_r * c5).round());
+    }
+}
+
 pub fn build_k42_resonator_gain() -> Kernel {
     build_kernel("k42_resonator_gain", |k: &mut KernelBuilder| {
-        for i in 0..16u16 {
-            let x_l = k.slot(0x20b0 + i).get();
-            let x_r = k.slot(0x20c0 + i).get();
-            let c1 = k.slot(0xc017 + i).get();
-            let c2 = k.slot(0xc027 + i).get();
-            let c3 = k.slot(0xc037 + i).get();
-            let c4 = k.slot(0xc047 + i).get();
-            let c5 = k.slot(0xc057 + i).get();
-
-            let p_l = (x_l * c1).round();
-            let p_r = (x_r * c4).round();
-            k.slot(0x2400 + i).set(p_l);
-            k.slot(0x2410 + i).set(p_r);
-
-            let m_l = (p_l + x_r * c3).round();
-            let m_r = (p_r + x_l * c2).round();
-            k.slot(0x23c0 + i).set((m_l * c5).round());
-            k.slot(0x23d0 + i).set((m_r * c5).round());
-        }
+        emit_resonator_gain(k, (0x20b0, 0x20c0), (0x23c0, 0x23d0), (0x2400, 0x2410));
     })
 }
 
@@ -673,25 +685,7 @@ pub fn build_k42_resonator_bank_ext() -> Kernel {
 /// and `0x23e0+i`/`0x23f0+i` with Bank-6 coeffs `c017+i..c057+i`.
 pub fn build_k42_resonator_gain_ext() -> Kernel {
     build_kernel("k42_resonator_gain_ext", |k: &mut KernelBuilder| {
-        for i in 0..16u16 {
-            let x_l = k.slot(0x20d0 + i).get();
-            let x_r = k.slot(0x20e0 + i).get();
-            let c1 = k.slot(0xc017 + i).get();
-            let c2 = k.slot(0xc027 + i).get();
-            let c3 = k.slot(0xc037 + i).get();
-            let c4 = k.slot(0xc047 + i).get();
-            let c5 = k.slot(0xc057 + i).get();
-
-            let p_l = (x_l * c1).round();
-            let p_r = (x_r * c4).round();
-            k.slot(0x2420 + i).set(p_l);
-            k.slot(0x2430 + i).set(p_r);
-
-            let m_l = (p_l + x_r * c3).round();
-            let m_r = (p_r + x_l * c2).round();
-            k.slot(0x23e0 + i).set((m_l * c5).round());
-            k.slot(0x23f0 + i).set((m_r * c5).round());
-        }
+        emit_resonator_gain(k, (0x20d0, 0x20e0), (0x23e0, 0x23f0), (0x2420, 0x2430));
     })
 }
 
