@@ -995,3 +995,64 @@ pub fn build_k42_wet_dry_mix() -> Kernel {
         k.slot(0x2171).set(o71_l);
     })
 }
+
+/// Shared post-tap 1-pole blend filter (`stock:42` `b1406..1412`, `b1420..1426`).
+fn emit_tap_blend(
+    k: &mut KernelBuilder,
+    tap: (u16, u16),
+    feed: (u16, u16),
+    coeffs: (u16, u16, u16),
+    out: (u16, u16),
+) {
+    let c_in = k.slot(coeffs.0).get();
+    let c_wet = k.slot(coeffs.1).get();
+    let c_lp = k.slot(coeffs.2).get();
+    let t_l = ((k.slot(tap.0).get() * c_in).round() * c_wet).round();
+    let t_r = ((k.slot(tap.1).get() * c_in).round() * c_wet).round();
+    let f_l = (k.slot(feed.0).get() * c_wet).round();
+    let f_r = (k.slot(feed.1).get() * c_wet).round();
+    let y_l = ((t_l - t_l * c_lp).round() + f_l * c_lp).round();
+    let y_r = ((t_r - t_r * c_lp).round() + f_r * c_lp).round();
+    k.slot(out.0).set(y_l);
+    k.slot(out.1).set(y_r);
+}
+
+/// Shared post-tap 1-pole lerp (`stock:42` `b1470..1473`, `b1479..1482`, `mac_p1p2wp2c0`).
+fn emit_tap_sum(
+    k: &mut KernelBuilder,
+    tap: (u16, u16),
+    feed: (u16, u16),
+    c_in: u16,
+    out: (u16, u16),
+) {
+    let c = k.slot(c_in).get();
+    let f_l = k.slot(feed.0).get();
+    let f_r = k.slot(feed.1).get();
+    let y_l = ((f_l - f_l * c).round() + (k.slot(tap.0).get() * c).round()).round();
+    let y_r = ((f_r - f_r * c).round() + (k.slot(tap.1).get() * c).round()).round();
+    k.slot(out.0).set(y_l);
+    k.slot(out.1).set(y_r);
+}
+
+/// Post-tap filter stage for all 4 delay-ring taps (`stock:42` `b1406..1412`,
+/// `b1420..1426`, `b1470..1473`, `b1479..1482`).
+pub fn build_k42_tap_filters() -> Kernel {
+    build_kernel("k42_tap_filters", |k: &mut KernelBuilder| {
+        emit_tap_blend(
+            k,
+            (0x2005, 0x2006),
+            (0x2157, 0x2158),
+            (0xc000, 0xc009, 0xc1e5),
+            (0x211e, 0x211f),
+        );
+        emit_tap_blend(
+            k,
+            (0x200a, 0x200b),
+            (0x2157, 0x2158),
+            (0xc001, 0xc00a, 0xc1e6),
+            (0x2120, 0x2121),
+        );
+        emit_tap_sum(k, (0x200e, 0x200f), (0x2582, 0x2583), 0xc004, (0x2122, 0x2123));
+        emit_tap_sum(k, (0x201c, 0x201d), (0x2122, 0x2123), 0xc005, (0x2124, 0x2125));
+    })
+}
