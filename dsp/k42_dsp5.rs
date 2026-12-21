@@ -547,37 +547,112 @@ pub fn build_k42_band_bank2() -> Kernel {
     })
 }
 
-/// 16-channel stereo resonator delay/allpass bank (`stock:42` `L752..L1847`):
-/// For `i in 0..16`, runs the 2-pole stereo resonator with Bank-6 coeffs
-/// `c077`, `c098+i`, `c0a8+i`, `c0b8+i`, `c0c8+i`, `c0d8+i`, `c0e8+i`
-/// writing `0x20b0+i`, `0x20c0+i`, and state `0x2240+i`/`0x2250+i`.
+/// 16-channel stereo resonator filter bank (`stock:42` `b451..b950`):
+/// Each channel `i in 0..16` runs the exact stereo biquad/allpass cascade with
+/// Bank-0 L state at `0x09 + 10*i` (10 slots), Bank-1 R state at `0x2240 + 12*i`
+/// (12 slots), inputs `0x2200+i`/`0x2210+i`, outputs `0x20b0+i`/`0x20c0+i`, and
+/// Bank-6 coeffs `c077+i..c117+i`.
 pub fn build_k42_resonator_bank() -> Kernel {
     build_kernel("k42_resonator_bank", |k: &mut KernelBuilder| {
-        let g = k.slot(0xc077).get();
         let half = imm24(0.5);
         for i in 0..16u16 {
+            let b0 = 0x0009 + 10 * i;
+            let b1 = 0x2240 + 12 * i;
             let x_l = k.slot(0x2200 + i).get();
             let x_r = k.slot(0x2210 + i).get();
-            let s1_l = k.slot(0x2240 + i).get();
-            let s1_r = k.slot(0x2250 + i).get();
-            let c9 = k.slot(0xc098 + i).get();
-            let ca = k.slot(0xc0a8 + i).get();
-            let cb = k.slot(0xc0b8 + i).get();
-            let cc = k.slot(0xc0c8 + i).get();
-            let cd = k.slot(0xc0d8 + i).get();
-            let ce = k.slot(0xc0e8 + i).get();
+            let c077 = k.slot(0xc077 + i).get();
+            let c087 = k.slot(0xc087 + i).get();
+            let c097 = k.slot(0xc097 + i).get();
+            let c0a7 = k.slot(0xc0a7 + i).get();
+            let c0b7 = k.slot(0xc0b7 + i).get();
+            let c0c7 = k.slot(0xc0c7 + i).get();
+            let c0d7 = k.slot(0xc0d7 + i).get();
+            let c0e7 = k.slot(0xc0e7 + i).get();
+            let c0f7 = k.slot(0xc0f7 + i).get();
+            let c107 = k.slot(0xc107 + i).get();
+            let c117 = k.slot(0xc117 + i).get();
 
-            let p_l = (x_l * c9).round();
-            let p_r = (x_r * c9).round();
-            let y_l = (p_l + s1_l * ca + s1_l * cb).round();
-            let y_r = (p_r + s1_r * ca + s1_r * cb).round();
-            let fb_l = (y_l + s1_l * cd * cc + s1_l * ce).round();
-            let fb_r = (y_r + s1_r * cd * cc + s1_r * ce).round();
+            // `b452..b455`: 3-tap feedforward section (L in Bank-0, R in Bank-1).
+            // `b452` `st r0, [b0] / st r4, [b1+2]` store pre-mul `x_l` / `x_r`.
+            k.slot(b0).set(x_l);
+            k.slot(b1 + 2).set(x_r);
+            let r0_l = (x_l * c097).round();
+            let r0_r = (x_r * c097).round();
 
-            k.slot(0x20b0 + i).set((y_l * g).round());
-            k.slot(0x20c0 + i).set((y_r * g).round());
-            k.slot(0x2240 + i).set((fb_l * half).round());
-            k.slot(0x2250 + i).set((fb_r * half).round());
+            let s1_l = k.slot(b0 + 1).get();
+            let s1_r = k.slot(b1 + 3).get();
+            // `b455` `st r0, [b0+1] / st r4, [b1+3]` store `r0` / `r0_r` (pre-`ymacd`!).
+            k.slot(b0 + 1).set(r0_l);
+            k.slot(b1 + 3).set(r0_r);
+            let r1_l = (r0_l + s1_l * c0a7).round();
+            let r1_r = (r0_r + s1_r * c0a7).round();
+
+            let s2_l = k.slot(b0 + 2).get();
+            let s2_r = k.slot(b1 + 4).get();
+            let r2_l = (r1_l + s2_l * c0b7).round();
+            let r2_r = (r1_r + s2_r * c0b7).round();
+            let t2_l = (s2_l * c0d7).round();
+            let t2_r = (s2_r * c0d7).round();
+
+            let r3_l = (t2_l + r2_l * c0c7).round();
+            let r3_r = (t2_r + r2_r * c0c7).round();
+            k.slot(b0 + 2).set(r3_l);
+            k.slot(b1 + 4).set(r3_r);
+
+            let s3_l = k.slot(b0 + 3).get();
+            let s3_r = k.slot(b1 + 5).get();
+            let r4_l = (r3_l + s3_l * c0e7).round();
+            let r4_r = (r3_r + s3_r * c0e7).round();
+            // `b458` writes `b0+2`, `b1+4`, and `b0+4`; `b459` writes `b1+6`.
+            k.slot(b0 + 2).set(r4_l);
+            k.slot(b1 + 4).set(r4_r);
+            k.slot(b0 + 4).set(r4_l);
+            k.slot(b1 + 6).set(r4_r);
+
+            // `b458..b465`: damping/feedback section with `half = 0.5`.
+            let w_l = k.slot(b0 + 9).get(); // [b0+9] = [0x12]
+            let v_l = k.slot(b0 + 7).get(); // [b0+7] = [0x10]
+            let w_r = k.slot(b1 + 11).get(); // [b1+11] = [0x224b]
+            let v_r = k.slot(b1 + 9).get(); // [b1+9] = [0x2249]
+            let u_l = k.slot(b0 + 5).get(); // [b0+5] = [0x0e]
+            let u_r = k.slot(b1 + 7).get(); // [b1+7] = [0x2247]
+
+            // `b458`: `mac_p1 r0, r0, #0.5, -r2`; `b459`: `mac_p1 r4, r4, #0.5, -r6`
+            let a_l = (r4_l * half - w_l).round();
+            let a_r = (r4_r * half - w_r).round();
+            // `b458`/`b459` `mac_p1p2c0`: `r2+r3`, `r6+r7` stored to `b0+6` / `b1+8`
+            let p_l = (w_l + v_l).round();
+            let p_r = (w_r + v_r).round();
+            k.slot(b0 + 6).set(p_l);
+            k.slot(b1 + 8).set(p_r);
+
+            // `b460`: `mac_p1 r0, r3, #0.5, r0` / `mac_p1 r4, r7, #0.5, r4`
+            let b_l = (a_l + u_l * half).round();
+            let b_r = (a_r + u_r * half).round();
+            // `b461`: `ymacd r0, c107, -r3` / `ymacd r4, c107, -r6` (`Y` is negated!).
+            let c_l = (b_l * c107 - p_l).round();
+            let c_r = (b_r * c107 - p_r).round();
+            // `b462`: `mac_p1p2c0 r1, r0, r0, r2` -> `r0 * rY(c107) + w + r0` (DSP5-proven).
+            let o_l = ((c_l * c107).round() + w_l + c_l).round();
+            let o_r = ((c_r * c107).round() + w_r + c_r).round();
+            k.slot(b0 + 8).set(o_l);
+            k.slot(b1 + 10).set(o_r);
+
+            // `b463..b465`: `r4 = [b1+6] + o * c117`, then `* c087`; `b465` stores PRE-`c077`!
+            let _ = v_l;
+            let _ = c0f7;
+            let out_s_l = ((r4_l + o_l * c117).round() * c087).round();
+            let out_s_r = ((r4_r + o_r * c117).round() * c087).round();
+            k.slot(b1).set(out_s_l);
+            k.slot(b1 + 1).set(out_s_r);
+            let st_l = (out_s_l * c077).round();
+            let st_r = (out_s_r * c077).round();
+
+            // `b466`: `mac_p1p2wp2c0 r1,r1,r1,r0` / `r5,r5,r5,r4` -> `x - x*c087 + st`.
+            let y_l = ((x_l - x_l * c087).round() + st_l).round();
+            let y_r = ((x_r - x_r * c087).round() + st_r).round();
+            k.slot(0x20b0 + i).set(y_l);
+            k.slot(0x20c0 + i).set(y_r);
         }
     })
 }
