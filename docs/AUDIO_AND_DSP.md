@@ -128,7 +128,14 @@ External DAC + Analog Output Stage
      - 2-product MACs (`mac_p1w*`, `mac_p1p2*`) consume **both** hardware multipliers (`mul_units = 2`). Co-issuing them with a 1-multiplier `A`-slot op (`mul`/`mad`/`ymacd`) silently drops the MAC result! Co-issuing them with 0-multiplier `A`-slot ops (`addxy`) or `B`/`T` ops works cleanly.
    - **CRITICAL — Per-bank transfer port limits:**
      - Banks 0/1/3/6 support `<= 2` reads and `<= 2` writes per bank per cycle (`3+` to the same bank silently drops transfers).
+     - Bank 4 (`MXM`, `8000..9FFF`) supports **`<= 1` read AND `<= 1` write per cycle** (live-verified DSP2, `k2_mix_tail`, 2026-12-21: `1R+1W` works, `2R` or `2W` silently drops transfers). Enforced in `cpsat_sched.py::_bank_port_cap`.
      - Bank 5 (`DPC`) supports **`<= 1` read per cycle** (`2x` `DPC` reads in one bundle silently drop).
+   - **DSP2 indexed / `f5` / `f6` semantics (live-verified DSP2, 2026-12-21):**
+     - `h4..h7` index registers scale by **`0x0004_0000`** (`2^-14`) per word slot (`h6 = 0` → `stb1idx_h6 r4, 1` writes `0x2001`; `h6 = 0x0004_0000` → writes `0x2002`).
+     - **`f5 rD, -r1` (`0xaf59`)** reads **`h5`** (`rD <- h5`).
+     - **`f6 rD, -r7` (`0xdf6f`)** adds **`h7`** (`rD <- rD + h7`; verified `(0x00010000, h7=0x00040000) -> 0x00050000` and `(0.25, h7=0x00040000) -> 0x24004000`).
+     - `stb4idx_h4` / `ldb4idx_h4` read/write Bank-4 (`MXM`) natively on DSP2.
+     - `ldreg_bN` / `streg_bN` take a bare register number (`0..7`), not `rN` (fixed in `emit_asm.py`).
    - **Opcode semantics verified on DSP4 silicon:** `ph_clamp rD, r3, -rY` computes `clamp(+rY, -1, 1)` (bit 3 / `-rY` is the opcode selector vs `ph_abs`, not negation); `absy rD, rX, rY` computes `max(|rX|, rY)` (use `ph_abs rD, r3, rY` for `|rY|`); `add rD, Y` (`op=0, X=6`) does not compute `rD + Y` (use `addxy`).
 8. **`cond 0, 15, 8` (`00f8`) slot op WEDGES the core in the frame-gated `dspcapture` path (live-verified on DSP5 chan 5 and DSP4 chan 4):**
    - A bundle whose slot op is the slot-scheduler condition `cond 0, 15, 8` (bundle header class `0x0d`, operand word `00f8`) never becomes true for a segment running standalone on one core, and the core **spins inside that bundle**: the 44.1 kHz frame never returns to PC=0, so *every* cell of the segment reads back as zero (the harness preamble's own `st`, which runs before the bundle, goes silent too, and never comes back).

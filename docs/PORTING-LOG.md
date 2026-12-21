@@ -24,6 +24,26 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## seg 2 (`k2_dsp2`): initial semantic eDSL port + DSP2 mix-tail verified (2026-12-21)
+
+- **Scope:** First semantic eDSL port of `stock:2` (`DSP2`, `adrs=0`, `883` hw, `190` bundles) at `mc-1r1/dsp/k2_dsp2.rs` / `roland-plugout-reveng/sdk/bmc_edsl/examples/k2_dsp2.rs` (`k2_mix_tail`: `47` hw; `k2_dsp2`: `314` hw).
+- **Toolchain & ISA findings unlocked (commits `roland-plugout-reveng` + `mc-1r1`):**
+  1. Exposed `set_hreg`, `load_indexed`, `store_indexed`, `store_indexed_if`, `load_reg_indirect`, `store_reg_indirect`, `read_f5`, and `add_h_mod512` on `edsl::KernelBuilder`.
+  2. `emit_asm.py`: format `ldreg_bN`/`streg_bN` address register as bare integer `0..7`; format `f5`/`f6` `Y` operand as `-r1`/`-r7`.
+  3. **Live-verified DSP2 hardware laws** (`AUDIO_AND_DSP.md` Law 7):
+     - **Bank 4 (`MXM`, `8000..9FFF`)**: `<= 1` read AND `<= 1` write per cycle (`1R+1W` ok; `2R` or `2W` drops transfers). Enforced in `cpsat_sched.py::_bank_port_cap`.
+     - **`f5 rD, -r1` (`0xaf59`)**: `rD <- h5`.
+     - **`f6 rD, -r7` (`0xdf6f`)**: `rD <- rD + h7`.
+     - **`h4..h7` stride**: `0x0004_0000` per word slot.
+     - **`stb4idx_h4`/`ldb4idx_h4` and `stb1idx_h6`/`ldb1idx_h6`**: native on DSP2.
+- **Live DSP2 silicon result (`0x85FE, 0x85FF, 0x85FC, 0x85FD` bus mix tail):**
+  - `stock:2` tail: `2A000000 26000000 2C000000 2C000000`
+  - `k2_mix_tail` (`47` hw): `2A000000 26000000 2C000000 2C000000` (**`0/4` mismatches**)
+  - `k2_dsp2` (`314` hw): `2A000000 26000000 2C000000 2C000000` (**`0/4` mismatches**)
+- **Status:** `seg 2` **PARTIAL / IN PROGRESS** — stereo bus mix tail verified bit-exact on DSP2 and full `k2_dsp2` compiles/assembles cleanly; conditional reset blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B vs standalone `stock:2` remain to be verified.
+
+---
+
 ## seg 1458 (`k1458_fx`): BIT-EXACT on live DSP5 silicon (2026-12-21)
 
 - **Scope:** Full standalone DSP5 `dspcapture` comparison of `stock:1458` (`1,316` hw / `148` cyc) vs semantic eDSL port `k1458_fx` (`1,238` hw / `136–137` cyc, `48` poked relocs) with `--remap-delay-to-bank0 --defuse-ring`.
