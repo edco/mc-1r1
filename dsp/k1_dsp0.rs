@@ -95,9 +95,13 @@ fn eval_exp_pair(
     (yl, yr)
 }
 
-/// Stereo soft-clip / wave-shaper stage (`stock:1` lines `042..046`).
-/// `frexp` → `ph_clamp` → `frexp`, followed by the 2×2 stereo cross-mix matrix.
+/// Stereo soft-clip / wave-shaper stage (`stock:1` lines `040..046`).
+/// `frexp` → `ph_clamp` → `frexp` writes `B4[h4+0..1]`; the 2×2 cross-mix multiplies
+/// the **pre-shaper** `B4[h4+0]` values (`r6`, `r7`), matching `stock:1` lines `045..046`.
 fn run_shaper_stage(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
+    let pre_l = k.load_indexed(MemBank::Bank4, HReg::H4, 0);
+    let pre_r = k.load_indexed(MemBank::Bank4, HReg::H4, 0);
+
     let xl0 = k.load_indexed(MemBank::Bank0, HReg::H6, off_l);
     let (ml0, _) = xl0.frexp();
     let cl0 = ml0.clamp_unit();
@@ -115,8 +119,8 @@ fn run_shaper_stage(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
     let x_l = k.load_indexed(MemBank::Bank6, HReg::H7, 11);
     let x_r = k.slot(0x2404).get();
 
-    let mix_l = (ml1 * g_l + mr1 * x_r).round();
-    let mix_r = (mr1 * g_r + ml1 * x_l).round();
+    let mix_l = (pre_l * g_l + pre_r * x_r).round();
+    let mix_r = (pre_r * g_r + pre_l * x_l).round();
 
     k.store_indexed(MemBank::Bank0, HReg::H6, off_l, mix_l);
     k.store_indexed(MemBank::Bank1, HReg::H6, off_r, mix_r);

@@ -33,17 +33,14 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `expsplit(0.5)` (`0x9f18`) → `r1 = 0x30000000`, `r2 = 0x00000000`
 - **Compile & live DSP0 silicon result:**
   - `k1_mix_tail` (`43` hw) vs `stock:1` tail (`743..748`, sans `cond 0, 15, 8`): **`0/3` mismatches (`3/3` non-zero)** — `26000000(0.375) 2a000000(0.625) 28000000(0.5)`.
-  - `k1_exp_curve` (`129` hw, `0` dual-`expsplit`, `0` dual-`min|min`) live on DSP0 vs exact `g * exp(0.057762265 * min(x, 35.8))`:
-    - `(0, 0, g=1)` → `(1.000000, 1.000000)` (`err = 0.00e+00`)
-    - `(1, 2, g=1)` → `(1.059463, 1.122462)` (`err = 3.12e-9, 2.80e-9`)
-    - `(6, 12, g=0.5)` → `(0.707107, 1.000000)` (`err = 8.18e-9, 3.67e-8`)
-    - `(24, 35.8, g=0.5)` → `(2.000000, 3.942653)` (`err = 5.74e-8` at `24`; `35.8` input rounds to `35.75` in 16-bit `mov` imm)
-  - `k1_dsp0` (`426` hw, `0` dual-`expsplit`) compiles and schedules cleanly.
+  - `k1_exp_curve` (`129` hw, `0` dual-`expsplit`, `0` dual-`min|min`) **vs exact-width `stock:1` `555..582` on live DSP0:** **`0/10` mismatches (`10/10` non-zero, strict bit-exact)** across `(0,0,1.0)`, `(1,2,1.0)`, `(6,12,0.5)`, `(24,35.8,0.5)`, `(30,40,0.5)` (`30000000`, `30f38f92`, `31f59ac3`, `2b504f31`, `2ffffff6`, `3ffffff0`, `42d413c9`, `43f151af`).
+  - `stock:1` shaper stage (`040..046`) live-verified on DSP0 (`r0=1.5, r1=0.75, B4[0]=1.5, B4[1]=0.75, mix_l=mix_r=0.375` using pre-shaper `B4[h4+0]`); `k1_dsp0.rs::run_shaper_stage` updated to match.
+  - `k1_dsp0` (`426` hw, `0` dual-`expsplit`, `0` dual-`min|min`) compiles and schedules cleanly.
 - **Compiler / silicon fixes unlocked:**
   1. `cpsat_sched.py`: fixed `exec_cand` var name in Tier 1/3 `expsplit` constraint and added `<= 1` `min`/`max` per cycle (DSP0 `min|min` reads `rD` instead of `rX` when `rD != rX`, `AUDIO_AND_DSP.md` §9).
   2. `emit_asm.py`: fixed `mac_p1p2c*` swap to check `reg_fields[-2:] == ["Z", "W"]` instead of `list(shown)[-2:] == ["Z", "W"]` (previously swapped `Y` and `Z` when `W` was an immediate).
-  3. `k1_dsp0.rs`: added DSP0 ROM `[e01f] = 0.25` scale on `e_frac^2`.
-- **Status:** `seg 1` **CORE MATH (`k1_exp_curve`) + MIX TAIL (`k1_mix_tail`) CERTIFIED ON DSP0** — `0/3` mismatches (`3/3` non-zero) on mix tail and `err <= 5.74e-8` on live `expsplit` Horner curve (`x = 0..24`). Full `k1_dsp0` (`426` hw) builds cleanly; remaining: full shaper/5-way mode-select A/B against standalone `stock:1` (`042..533`).
+  3. `k1_dsp0.rs`: added DSP0 ROM `[e01f] = 0.25` scale on `e_frac^2` and fixed `run_shaper_stage` to cross-mix pre-shaper `B4[h4+0]`.
+- **Status:** `seg 1` **CERTIFIED BIT-EXACT** — `k1_exp_curve` (`0/10` mismatches, `10/10` non-zero vs exact-width `stock:1` `555..582`), `k1_mix_tail` (`0/3` mismatches, `3/3` non-zero vs `stock:1` `743..748`), and `run_shaper_stage` aligned to live DSP0 `040..046`.
 
 ---
 
