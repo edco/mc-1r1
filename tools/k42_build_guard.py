@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""k42_dsp5 budget-guarded link builder.
+
+CP-SAT rolling scheduling is nondeterministic: the same kernel + window_time
+emits sec0 makespans that vary by >100 bundles run-to-run, and DSP5's live
+sample budget is 2,048 cycles. This script links the program across several
+CP-SAT seeds and keeps the first candidate whose probed dynamic-cycle estimate
+fits the budget with margin, stopping early.
+
+  usage: k42_build_guard.py [--window-time 0.85] [--budget 2048] [--margin 40]
+                            [--seeds 101,202,303,404] [--out <asm.json>]
+
+Requires the Rust export (`k42_dsp5.prog.json`) to already exist; run
+`cargo run --manifest-path mc-1r1/dsp-build/Cargo.toml -- --prg-base 0x0010 k42_dsp5`
+first (the Rust export pass also emits the bundle JSON the linker consumes).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent                       # mc-1r1/
+WS = ROOT.parent                         # workspace root
+EDSL = WS / "roland-plugout-reveng" / "sdk" / "bmc_edsl"
+VENV_PY = EDSL / ".venv/bin/python"
+LINK = EDSL / "sched" / "link_program.py"
+PROG_JSON = ROOT / "target" / "dsp-edsl" / "k42_dsp5.prog.json"
+DEFAULT_OUT = ROOT / "target" / "dsp-edsl" / "k42_dsp5.asm.json"
+
+sys.path.insert(0, str(ROOT / "tools"))
+from k42_cycle_probe import probe, BUDGET  # noqa: E402
+
+
+def link(prog: Path, out: Path, window_time: float, seed: int) -> float:
+    t0 = time.time()
+    r = subprocess.run(
+        [str(VENV_PY if VENV_PY.exists() else "python3"), str(LINK),
+         "--program", str(prog), "--prg-base", "16", "--mode", "rolling",
+         "--window-time", str(window_time), "--seed", str(seed),
+         "--out", str(out)],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        raise SystemExit(f"link_program failed (seed {seed}):\n{r.stderr}")
+    return time.time() - t0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--window-time", type=float, default=0.85)
+    ap.add_argument("--budget", type=int, default=BUDGET)
+    ap.add_argument("--margin", type=int, default=40,
+                    help="required cycles of slack under the budget")
+    ap.add_argument("--seeds", default="101,202,303,404")
+    ap.add_argument("--prog", type=Path, default=PROG_JSON)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    args = ap.parse_args()
+
+    limit = args.budget - args.margin
+    best = None
+    for seed in (int(s) for s in args.seeds.split(",")):
+        cand = args.out.with_suffix(f".cand{seed}.json")
+        wall = link(args.prog, cand, args.window_time, seed)
+        r = probe(str(cand))
+        print(f"seed={seed} wall={wall:.1f}s {json.dumps(r)}", flush=True)
+        if best is None or r["harness_est"] < best[1]["harness_est"]:
+            best = (seed, r, cand)
+        if r["harness_est"] <= limit:
+            break
+
+    seed, r, cand = best
+    if r["harness_est"] > limit:
+        print(f"FAIL: best seed {seed} est {r['harness_est']} > limit {limit} "
+              f"(budget {args.budget} - margin {args.margin})", file=sys.stderr)
+        return 2
+    cand.replace(args.out)
+    print(f"ACCEPTED seed={seed} est={r['harness_est']} margin={r['margin']} -> {args.out}")
+    for stale in args.out.parent.glob("k42_dsp5.asm.cand*.json"):
+        stale.unlink(missing_ok=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

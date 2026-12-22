@@ -51,7 +51,7 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
         name: "k42_dsp5",
         build: k42_dsp5::build_k42_dsp5_program,
         mode: "rolling",
-        window_time: Some("0.85"),
+        window_time: Some("1.2"),
     },
 ];
 
@@ -182,6 +182,11 @@ fn build_program(
     let prog_path = out_dir.join(format!("{}.prog.json", target.name));
     let asm_path = out_dir.join(format!("{}.asm.json", target.name));
     std::fs::write(&prog_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
+
+    if std::env::var("DSP_EXPORT_ONLY").is_ok() {
+        println!("exported {} -> {}", target.name, prog_path.display());
+        return;
+    }
 
     let py = python_bin(edsl_root);
     let mode = mode_override.unwrap_or(target.mode);
