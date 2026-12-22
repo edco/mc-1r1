@@ -679,16 +679,26 @@ fn emit_output_sum(k: &mut KernelBuilder) {
 }
 
 /// 16-channel stereo mixer + accumulator (`stock:42` `b1350..b1399`).
+/// The stock bundle stream accumulates the two mix sums IN REGISTERS across
+/// the 16 channels (its `b18b` bundles chain `addxy`/`ymsubd` into `r0`/`r4`
+/// and store `[2110]`/`[2111]` exactly ONCE; sec0 census: stock st x1 vs the
+/// naive memory-RMW port's x17 each). Registerizing the accumulator keeps
+/// the `.round()` chain bit-exact (same order) and removes 30 `st` + 30 `ld`
+/// T-slot ops -- T slots are the binding capacity (3/bundle).
 fn emit_mix_loop(k: &mut KernelBuilder) {
+    let mut acc_l = k.slot(0x2110).get();
+    let mut acc_r = k.slot(0x2111).get();
     for i in 0..16u16 {
         let sl = (k.slot(0x2520 + i).get() + k.slot(0x2540 + i).get()).round();
         let sr = (k.slot(0x2530 + i).get() + k.slot(0x2550 + i).get()).round();
         k.slot(0x20f0 + i).set(sl);
         k.slot(0x2100 + i).set(sr);
         let c = k.slot(0xc167 + (i % 8)).get();
-        k.slot(0x2110).set((k.slot(0x2110).get() + sl * c).round());
-        k.slot(0x2111).set((k.slot(0x2111).get() + sr * c).round());
+        acc_l = (acc_l + sl * c).round();
+        acc_r = (acc_r + sr * c).round();
     }
+    k.slot(0x2110).set(acc_l);
+    k.slot(0x2111).set(acc_r);
 }
 
 /// Shared post-tap 1-pole blend filter (`stock:42` `b1406..1412`, `b1420..1426`).
