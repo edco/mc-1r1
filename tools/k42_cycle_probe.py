@@ -47,6 +47,15 @@ def probe(path):
                        ("sec1_clear_loop1", "sec1_clear_loop4", "sec1_clear_loop16"))
         L2 = 0
     D = sub_bundles("sec1_delay_clear")
+    # Phase 1 inline topology: the 130 clear stores live in sec0; the four
+    # sec1 calls are pure bookkeeping (Bank-0 write) -> dyn = 4 x (sub + 1).
+    if not pair_topo and L1 == 0 and L4 == 0 and L16 == 0:
+        dyn = 4 * (D + 1)
+        est = sec0_b + dyn
+        return dict(hw=d["word_count"], total_bundles=total, sec0=sec0_b,
+                    sec1_static=D, L1=0, L2=0, L4=0, L16=0, L32=0,
+                    dyn_sec1=dyn, est_runtime=est,
+                    harness_est=est + 6, margin=BUDGET - (est + 6))
     e32 = "sec1_clear_loop32" in ents
     L32 = sub_bundles("sec1_clear_loop32")
     sec1_static = L1 + L2 + L4 + L16 + D + L32

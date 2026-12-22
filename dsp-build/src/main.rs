@@ -190,6 +190,11 @@ fn build_program(
             // silicon (alias + drop). Infra kept, gated off.
             &ExportConfig {
                 pair_indexed_stores: false,
+                // IDM lane split (Phase 1): Bank-2 indexed stores (130 inline
+                // delay-clear `stb2_8c`) no longer serialize against Bank-2
+                // direct RAM traffic (disjoint address spaces, probe-verified).
+                idm_lane_split: true,
+                idm_cross_barrier: true,
                 ..ExportConfig::default()
             },
         )

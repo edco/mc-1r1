@@ -42,6 +42,7 @@ def link(prog: Path, out: Path, window_time: float, seed: int) -> float:
         [str(VENV_PY if VENV_PY.exists() else "python3"), str(LINK),
          "--program", str(prog), "--prg-base", "16", "--mode", "rolling",
          "--window-time", str(window_time), "--seed", str(seed),
+         "--cpsat-small-blocks",
          "--out", str(out)],
         capture_output=True, text=True,
     )
@@ -80,6 +81,12 @@ def main() -> int:
         return 2
     cand.replace(args.out)
     print(f"ACCEPTED seed={seed} est={r['harness_est']} margin={r['margin']} -> {args.out}")
+    # Static-bundle scoreboard vs stock:42 (k42-optimisation.md goal metric).
+    from k42_bundle_census import census
+    c = census(k42_json=args.out)
+    print(f"census sec0 {c['k42']['sec0']}/{c['stock']['sec0']} "
+          f"sec1 {c['k42']['sec1']}/{c['stock']['sec1']} "
+          f"(targets: <{c['stock']['sec0']} and <{c['stock']['sec1']})")
     for stale in args.out.parent.glob("k42_dsp5.asm.cand*.json"):
         stale.unlink(missing_ok=True)
     return 0

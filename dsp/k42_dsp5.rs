@@ -38,6 +38,7 @@ use bmc_edsl::program::Program;
 
 const STEP_1_16384: f64 = 1.0 / 16384.0;
 
+
 // =============================================================================
 // Shared DRY Section Emitters (composed by both standalone kernels & full Program)
 // =============================================================================
@@ -735,6 +736,7 @@ fn emit_tap_env_fb(
     out_mono: u16,
     h_desc: (f64, f64, f64, f64),
     call_pair: Option<(&SubRef, &SubRef)>,
+    clear_at_site: bool,
 ) {
     let c0 = k.slot(c_in).get();
     let clp = k.slot(c_lp).get();
@@ -768,13 +770,29 @@ fn emit_tap_env_fb(
     k.set_hreg(HReg::H6, imm24(h_desc.1));
     k.set_hreg(HReg::H5, imm24(h_desc.2));
     k.set_hreg(HReg::H4, imm24(h_desc.3));
+    if clear_at_site {
+        emit_inline_delay_clear(k, h_desc);
+    }
     if let Some((ext_sub, sec1_sub)) = call_pair {
         let cc4: Cond = imm16(0.0).ne(0.0);
         k.call_if_else(cc4, ext_sub, sec1_sub);
     }
 }
 
-/// Delay-ring tap 2/3 envelope + `call_if_else` (`stock:42` `b1465..1469`, `b1474..1478`).
+/// Phase 1 (raw-bundle plan): inline the bank-2 delay-window clear `stb2_8c`
+/// stores at the tap-envelope call sites instead of looping in `sec1_*`.
+/// `h_desc.2` is the remaining-word count (`h5`, Q14) and `h_desc.3` the
+/// window base (`h4`), both set right before this call; the export dep edges
+/// (`StoreIndexed` after every prior bank-2 read, `LoadIndexed` after every
+/// prior bank-2 write) preserve the exact per-site ordering the sub-calls had.
+/// Dual-store pair bundles alias on DSP5 (1 word/bundle), so each word gets
+/// its own bundle; the scheduler spreads them into sec0's spare T slots.
+fn emit_inline_delay_clear(k: &mut KernelBuilder, h_desc: (f64, f64, f64, f64)) {
+    let rem_words = (h_desc.2 / STEP_1_16384).round() as u32;
+    for _ in 0..rem_words {
+        k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, imm16(0.0));
+    }
+}
 fn emit_tap_env_simple(
     k: &mut KernelBuilder,
     in_lr: (u16, u16),
@@ -782,6 +800,7 @@ fn emit_tap_env_simple(
     out_pair: (u16, u16),
     h_desc: (f64, f64, f64, f64),
     call_pair: Option<(&SubRef, &SubRef)>,
+    clear_at_site: bool,
 ) {
     let c = k.slot(c_in).get();
     k.slot(out_pair.0).set((k.slot(in_lr.0).get() * c).round());
@@ -790,6 +809,9 @@ fn emit_tap_env_simple(
     k.set_hreg(HReg::H6, imm24(h_desc.1));
     k.set_hreg(HReg::H5, imm24(h_desc.2));
     k.set_hreg(HReg::H4, imm24(h_desc.3));
+    if clear_at_site {
+        emit_inline_delay_clear(k, h_desc);
+    }
     if let Some((ext_sub, sec1_sub)) = call_pair {
         let cc4: Cond = imm16(0.0).ne(0.0);
         k.call_if_else(cc4, ext_sub, sec1_sub);
@@ -1091,59 +1113,13 @@ fn emit_output_tail(k: &mut KernelBuilder, include_meters: bool) {
 /// - `sec1_clear_loop16` / `sec1_clear_loop4` / `sec1_clear_loop1`: clears `Bank2[h4 .. h4 + count]`
 ///   where `count = floor(h5 * 16384)` using 16-, 4-, and 1-word unrolled loops, then returns.
 fn define_sec1_delay_clear(prog: &mut Program) -> SubRef {
-    // Tier 2b-B v2 silicon law (cert b2 readback, 2026-12-22): two `stb2_8c` stores
-    // in ONE bundle write only ONE word (alias + drop) even in stock's CCTT conds
-    // form -- the pair bundles are off (`pair_indexed_stores = false`), so the clear
-    // runs single `stb2_8c` stores per bundle. Control-op amortization comes from a
-    // wider cascade instead: `loop32` (32 stores/iter) cuts the per-word loop-head
-    // cost from 23/16 to ~38/32 bundles/word.
-    let loop1_sym = SubRef::sym("sec1_clear_loop1");
-    let loop4_sym = SubRef::sym("sec1_clear_loop4");
-    let loop16_sym = SubRef::sym("sec1_clear_loop16");
-    let loop32_sym = SubRef::sym("sec1_clear_loop32");
-    let _loop1_ref = prog.define_sub("sec1_clear_loop1", |k| {
-        let rem = k.read_f5(9); // `f5 rD, -r1` reads `h5`
-        k.return_if(rem.le(0.0));
-        k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, imm16(0.0));
-        k.set_hreg(HReg::H5, (rem - imm16(STEP_1_16384)).round());
-        k.tail_call(&loop1_sym);
-    });
-    let _loop4_ref = prog.define_sub("sec1_clear_loop4", move |k| {
-        let rem = k.read_f5(9);
-        k.return_if(rem.le(0.0));
-        k.tail_call_if(rem.lt(imm16(4.0 * STEP_1_16384)), &SubRef::sym("sec1_clear_loop1"));
-        let zero = (rem * imm16(0.0)).round();
-        for _ in 0..4 {
-            k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, zero);
-        }
-        k.set_hreg(HReg::H5, (rem - imm16(4.0 * STEP_1_16384)).round());
-        k.tail_call(&loop4_sym);
-    });
-    let _loop16_ref = prog.define_sub("sec1_clear_loop16", move |k| {
-        let rem = k.read_f5(9);
-        k.tail_call_if(rem.lt(imm16(16.0 * STEP_1_16384)), &SubRef::sym("sec1_clear_loop4"));
-        let zero = (rem * imm16(0.0)).round();
-        for _ in 0..16 {
-            k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, zero);
-        }
-        k.set_hreg(HReg::H5, (rem - imm16(16.0 * STEP_1_16384)).round());
-        k.tail_call(&loop16_sym);
-    });
-    let _loop32_ref = prog.define_sub("sec1_clear_loop32", move |k| {
-        let rem = k.read_f5(9);
-        k.tail_call_if(rem.lt(imm16(32.0 * STEP_1_16384)), &SubRef::sym("sec1_clear_loop16"));
-        let zero = (rem * imm16(0.0)).round();
-        for _ in 0..32 {
-            k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, zero);
-        }
-        k.set_hreg(HReg::H5, (rem - imm16(32.0 * STEP_1_16384)).round());
-        k.tail_call(&loop32_sym);
-    });
+    // Phase 1 (raw-bundle plan): the 130 bank-2 clear stores now run INLINE in
+    // sec0 at the four tap-envelope call sites (`emit_inline_delay_clear`),
+    // spread by the scheduler into sec0's spare T slots. This sub keeps only
+    // the per-call Bank-0 bookkeeping write, so the static `sec1_*` census
+    // collapses from the 92-bundle loop cascade to this handful of bundles.
     prog.define_sub("sec1_delay_clear", move |k| {
         k.store_indexed(MemBank::Bank0, HReg::H7, 0, imm16(0.0));
-        let rem = k.read_f5(9);
-        k.return_if(rem.le(0.0));
-        k.tail_call(&SubRef::sym("sec1_clear_loop32"));
     })
 }
 
@@ -1153,6 +1129,7 @@ fn emit_taps_0_1(
     ext_5800: Option<&SubRef>,
     ext_5000: Option<&SubRef>,
     sec1: Option<&SubRef>,
+    clear_at_site: bool,
 ) {
     // Tap 0 envelope (`b1399..b1405`)
     let t0_l = (k.slot(0x20aa).get() + k.slot(0x2131).get()).round();
@@ -1167,6 +1144,7 @@ fn emit_taps_0_1(
         0x2002,
         (0.048828125, 120.21875, 0.001220703125, 0.0),
         ext_5800.zip(sec1),
+        clear_at_site,
     );
     // Tap 0 filter (`b1406..b1412`)
     emit_tap_blend(
@@ -1195,6 +1173,7 @@ fn emit_taps_0_1(
         0x2007,
         (0.0518798828125, 0.75, 0.0059814453125, 0.001220703125),
         ext_5000.zip(sec1),
+        clear_at_site,
     );
     // Tap 1 filter (`b1420..b1426`)
     emit_tap_blend(
@@ -1212,6 +1191,7 @@ fn emit_taps_2_3(
     ext_5a00: Option<&SubRef>,
     ext_5e00: Option<&SubRef>,
     sec1: Option<&SubRef>,
+    clear_at_site: bool,
 ) {
     // Tap 2 envelope (`b1465..b1469`) + filter (`b1470..b1473`)
     emit_tap_env_simple(
@@ -1221,6 +1201,7 @@ fn emit_taps_2_3(
         (0x200c, 0x200d),
         (0.05859375, 6.546875, 0.000732421875, 0.0072021484375),
         ext_5a00.zip(sec1),
+        clear_at_site,
     );
     emit_tap_sum(k, (0x200e, 0x200f), (0x2582, 0x2583), 0xc004, (0x2122, 0x2123));
 
@@ -1232,6 +1213,7 @@ fn emit_taps_2_3(
         (0x201a, 0x201b),
         (0.06103515625, 6.7578125, 0.0, 0.0079345703125),
         ext_5e00.zip(sec1),
+        clear_at_site,
     );
     emit_tap_sum(k, (0x201c, 0x201d), (0x2122, 0x2123), 0xc005, (0x2124, 0x2125));
 }
@@ -1250,7 +1232,7 @@ pub fn build_k42_taps_prog() -> Program {
     let sec1 = define_sec1_delay_clear(&mut prog);
 
     prog.set_main(move |k| {
-        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1));
+        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1), false);
     });
     prog
 }
@@ -1270,6 +1252,15 @@ pub fn build_k42_dsp5_program() -> Program {
     let sec1 = define_sec1_delay_clear(&mut prog);
 
     prog.set_main(move |k| {
+        // Phase 1 (raw-bundle plan): the 130-word IDM delay-window clear runs
+        // as inline `stb2_8c` store batches at the stock tap-ring sites
+        // (`clear_at_site = true` on taps 0-3 below). SITE ANCHORING IS
+        // SEMANTIC (cert 2026-12-22): the tap engine writes ring-head words
+        // (20/21/22, 117/118/119...) mid-sample, and the stock sites run at
+        // the frame tail AFTER that traffic, so the clears win; frame-head
+        // float placement lost 6 words (b2 = harness fill sentinel).
+        // `idm_cross_barrier` lets each site batch pack forward into the
+        // frame-tail windows' spare T slots (the h4 chain orders the sites).
         emit_preamble(k, true);
         emit_stage1(k, true);
         emit_stage1_tail(k, Some((&ext_6000, &ext_6003, &ext_6006)));
@@ -1301,9 +1292,10 @@ pub fn build_k42_dsp5_program() -> Program {
         emit_synth_bank_ext(k);
         emit_output_sum(k);
         emit_mix_loop(k);
-        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1));
+        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1), true);
         emit_final_mix(k);
-        emit_taps_2_3(k, Some(&ext_5a00), Some(&ext_5e00), Some(&sec1));
+        emit_taps_2_3(k, Some(&ext_5a00), Some(&ext_5e00), Some(&sec1), true);
+
         emit_wet_dry_mix(k);
         emit_output_tail(k, true);
     });
@@ -1446,7 +1438,7 @@ pub fn build_k42_tap_filters() -> Kernel {
 
 pub fn build_k42_tap_envelopes() -> Kernel {
     build_kernel("k42_tap_envelopes", |k| {
-        emit_taps_0_1(k, None, None, None);
-        emit_taps_2_3(k, None, None, None);
+        emit_taps_0_1(k, None, None, None, false);
+        emit_taps_2_3(k, None, None, None, false);
     })
 }
