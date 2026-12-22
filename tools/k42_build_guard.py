@@ -36,16 +36,19 @@ sys.path.insert(0, str(ROOT / "tools"))
 from k42_cycle_probe import probe, BUDGET  # noqa: E402
 
 
-def link(prog: Path, out: Path, window_time: float, seed: int) -> float:
+def link(prog: Path, out: Path, window_time: float, seed: int,
+         passes: int | None = None, overlap_cycles: int | None = None) -> float:
     t0 = time.time()
-    r = subprocess.run(
-        [str(VENV_PY if VENV_PY.exists() else "python3"), str(LINK),
-         "--program", str(prog), "--prg-base", "16", "--mode", "rolling",
-         "--window-time", str(window_time), "--seed", str(seed),
-         "--cpsat-small-blocks",
-         "--out", str(out)],
-        capture_output=True, text=True,
-    )
+    cmd = [str(VENV_PY if VENV_PY.exists() else "python3"), str(LINK),
+           "--program", str(prog), "--prg-base", "16", "--mode", "rolling",
+           "--window-time", str(window_time), "--seed", str(seed),
+           "--cpsat-small-blocks",
+           "--out", str(out)]
+    if passes is not None:
+        cmd += ["--passes", str(passes)]
+    if overlap_cycles is not None:
+        cmd += ["--overlap-cycles", str(overlap_cycles)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit(f"link_program failed (seed {seed}):\n{r.stderr}")
     return time.time() - t0
@@ -54,6 +57,10 @@ def link(prog: Path, out: Path, window_time: float, seed: int) -> float:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--window-time", type=float, default=0.85)
+    ap.add_argument("--passes", type=int, default=None,
+                    help="linker CP-SAT passes (default: scheduler default)")
+    ap.add_argument("--overlap-cycles", type=int, default=None,
+                    help="linker window overlap cycles (default: scheduler default)")
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--margin", type=int, default=40,
                     help="required cycles of slack under the budget")
@@ -66,7 +73,8 @@ def main() -> int:
     best = None
     for seed in (int(s) for s in args.seeds.split(",")):
         cand = args.out.with_suffix(f".cand{seed}.json")
-        wall = link(args.prog, cand, args.window_time, seed)
+        wall = link(args.prog, cand, args.window_time, seed,
+                    args.passes, args.overlap_cycles)
         r = probe(str(cand))
         print(f"seed={seed} wall={wall:.1f}s {json.dumps(r)}", flush=True)
         if best is None or r["harness_est"] < best[1]["harness_est"]:
@@ -80,7 +88,8 @@ def main() -> int:
               f"(budget {args.budget} - margin {args.margin})", file=sys.stderr)
         return 2
     cand.replace(args.out)
-    print(f"ACCEPTED seed={seed} est={r['harness_est']} margin={r['margin']} -> {args.out}")
+    print(f"ACCEPTED seed={seed} est={r['harness_est']} margin={r['margin']} "
+          f"[wt={args.window_time} passes={args.passes} overlap={args.overlap_cycles}] -> {args.out}")
     # Static-bundle scoreboard vs stock:42 (k42-optimisation.md goal metric).
     from k42_bundle_census import census
     c = census(k42_json=args.out)

@@ -39,13 +39,15 @@ def stock_sections(path: Path) -> list[list[str]]:
 
 
 def count_bundles(words: list[int]) -> int:
+    """Word-stream bundle law, verified on the stock cert binary
+    (`stock42_cert_patched.bin`, 15,685 words walk exactly to the end):
+    the header's low 5 bits are the bundle's TOTAL word count (header
+    included), so the stream advances max(n, 1) per bundle. Same law as
+    k42_cycle_probe.py."""
     cycles, i = 0, 0
     while i < len(words):
         n = words[i] & 0x1F
-        if n == 0:
-            i += 1
-            continue
-        i += n
+        i += max(n, 1)
         cycles += 1
     return cycles
 

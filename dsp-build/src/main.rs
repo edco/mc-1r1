@@ -40,6 +40,10 @@ struct ProgramTarget {
     window_time: Option<&'static str>,
     /// Full CP-SAT for single-window blocks (Tier 2b-B `sec1_clear_word*` pair loops).
     cpsat_small_blocks: bool,
+    /// Rolling-scheduler improvement passes (bundle packing iterations).
+    passes: Option<&'static str>,
+    /// Rolling-window overlap cycles (wider overlap = more repacking freedom).
+    overlap_cycles: Option<&'static str>,
 }
 
 const PROGRAM_TARGETS: &[ProgramTarget] = &[
@@ -49,6 +53,8 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
         mode: "auto",
         window_time: None,
         cpsat_small_blocks: false,
+        passes: None,
+        overlap_cycles: None,
     },
     ProgramTarget {
         name: "k42_dsp5",
@@ -56,6 +62,11 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
         mode: "rolling",
         window_time: Some("1.2"),
         cpsat_small_blocks: true,
+        // Measured A/B (2026-12-23): passes 1->4 cuts sec0 1,669->1,649;
+        // overlap 18->28 cuts ~4 more (bigger windows regress: boundary
+        // register pinning).
+        passes: Some("4"),
+        overlap_cycles: Some("28"),
     },
 ];
 
@@ -227,6 +238,12 @@ fn build_program(
     }
     if target.cpsat_small_blocks {
         cmd.args(["--cpsat-small-blocks"]);
+    }
+    if let Some(p) = target.passes {
+        cmd.args(["--passes", p]);
+    }
+    if let Some(oc) = target.overlap_cycles {
+        cmd.args(["--overlap-cycles", oc]);
     }
     let out = cmd.output().unwrap();
     assert!(

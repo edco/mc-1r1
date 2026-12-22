@@ -47,10 +47,34 @@ def probe(path):
                        ("sec1_clear_loop1", "sec1_clear_loop4", "sec1_clear_loop16"))
         L2 = 0
     D = sub_bundles("sec1_delay_clear")
-    # Phase 1 inline topology: the 130 clear stores live in sec0; the four
-    # sec1 calls are pure bookkeeping (Bank-0 write) -> dyn = 4 x (sub + 1).
+    # Phase 1b self-loop topology: the `sec1_delay_clear` section is one
+    # self tail-calling 4-word clear loop (jmp back to its head). Each
+    # iteration executes the whole section body; the final iteration takes
+    # the `ret` exit (+2 bundles: ret|cond + delay nop). Site counts
+    # (words to clear): 20, 98, 12, 0.
+    def self_loop(name):
+        e = ents.get(name)
+        if not e:
+            return 0, False
+        b = count_bundles(words[e["offset_hw"]:e["offset_hw"]+e["word_count"]])
+        looped = any(r.get("target") == name for r in d.get("call_relocations", [])
+                     if r.get("kind") in ("jmp", "jmp_abs", "tail_call"))
+        return b, looped
+    D, looped = self_loop("sec1_delay_clear")
     if not pair_topo and L1 == 0 and L4 == 0 and L16 == 0:
-        dyn = 4 * (D + 1)
+        if not looped:
+            # Phase 1 inline topology: clear stores live in sec0; the four
+            # sec1 calls are pure bookkeeping -> dyn = 4 x (sub + 1).
+            dyn = 4 * (D + 1)
+        else:
+            # Self-loop: each iteration executes the section MINUS the
+            # `ret`-path bundles (ret|cond + its delay store bundle = 2,
+            # taken once per call on exit). Site counts (words): 20, 98, 12, 0.
+            U = 4  # unroll width (stores/iter: 2 body + stidx-bundled + jmp fill)
+            dyn = 0
+            for W in (20, 98, 12, 0):
+                iters = -(-W // U) if W else 1
+                dyn += iters * (D - 2) + (4 if W else 1)
         est = sec0_b + dyn
         return dict(hw=d["word_count"], total_bundles=total, sec0=sec0_b,
                     sec1_static=D, L1=0, L2=0, L4=0, L16=0, L32=0,

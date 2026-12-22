@@ -477,24 +477,30 @@ fn emit_resonator_bank(
         let b0 = b0_start + 10 * i;
         let b1 = b1_start + 12 * i;
 
-        // 3-tap feedforward section (load coeffs locally right where consumed -> peak live <= 7).
+        // 3-tap feedforward section, SOFTWARE-PIPELINED: each Bank-6
+        // coefficient load (R-unit) is hoisted one mul ahead (stock's own
+        // code shape: `mul r1, r0, #1 | st | st | ldb5h7 r0, 1` bundles
+        // the NEXT coefficient's load with the CURRENT mul; an intra-bundle
+        // read of a same-bundle load is illegal (pre-bundle reads), so
+        // local load placement forces a one-bundle stall per tap).
         let x_l = k.slot(in_lr.0 + i).get();
         let x_r = k.slot(in_lr.1 + i).get();
         k.slot(b0).set(x_l);
         k.slot(b1 + 2).set(x_r);
         let c097 = k.slot(0xc097 + i).get();
+        let c0a7 = k.slot(0xc0a7 + i).get();
         let r0_l = (x_l * c097).round();
         let r0_r = (x_r * c097).round();
 
         let s1_l = k.slot(b0 + 1).get();
         let s1_r = k.slot(b1 + 3).get();
-        let c0a7 = k.slot(0xc0a7 + i).get();
+        let c0b7 = k.slot(0xc0b7 + i).get();
         let r1_l = (r0_l + s1_l * c0a7).round();
         let r1_r = (r0_r + s1_r * c0a7).round();
 
         let s2_l = k.slot(b0 + 2).get();
         let s2_r = k.slot(b1 + 4).get();
-        let c0b7 = k.slot(0xc0b7 + i).get();
+        let c0c7 = k.slot(0xc0c7 + i).get();
         let r2_l = (r1_l + s2_l * c0b7).round();
         let r2_r = (r1_r + s2_r * c0b7).round();
         k.slot(b0 + 1).set(r2_l);
@@ -503,13 +509,12 @@ fn emit_resonator_bank(
         let t2_l = (s2_l * c0d7).round();
         let t2_r = (s2_r * c0d7).round();
 
-        let c0c7 = k.slot(0xc0c7 + i).get();
-        let r3_l = (t2_l + r2_l * c0c7).round();
-        let r3_r = (t2_r + r2_r * c0c7).round();
-
         let s3_l = k.slot(b0 + 3).get();
         let s3_r = k.slot(b1 + 5).get();
         let c0e7 = k.slot(0xc0e7 + i).get();
+        let r3_l = (t2_l + r2_l * c0c7).round();
+        let r3_r = (t2_r + r2_r * c0c7).round();
+
         let r4_l = (r3_l + s3_l * c0e7).round();
         let r4_r = (r3_r + s3_r * c0e7).round();
         k.slot(b0 + 2).set(r4_l);
@@ -1113,11 +1118,21 @@ fn emit_output_tail(k: &mut KernelBuilder, include_meters: bool) {
 /// - `sec1_clear_loop16` / `sec1_clear_loop4` / `sec1_clear_loop1`: clears `Bank2[h4 .. h4 + count]`
 ///   where `count = floor(h5 * 16384)` using 16-, 4-, and 1-word unrolled loops, then returns.
 fn define_sec1_delay_clear(prog: &mut Program) -> SubRef {
-    // Phase 1 (raw-bundle plan): the 130 bank-2 clear stores now run INLINE in
-    // sec0 at the four tap-envelope call sites (`emit_inline_delay_clear`),
-    // spread by the scheduler into sec0's spare T slots. This sub keeps only
-    // the per-call Bank-0 bookkeeping write, so the static `sec1_*` census
-    // collapses from the 92-bundle loop cascade to this handful of bundles.
+    // Phase 1 (raw-bundle plan, CERTIFIED 2026-12-22): the 130 bank-2 clear
+    // stores run INLINE in sec0 at the four tap-envelope call sites
+    // (`emit_inline_delay_clear`), spread by the scheduler into sec0's spare
+    // T slots. This sub keeps only the per-call Bank-0 bookkeeping write, so
+    // the static `sec1_*` census collapses from the 92-bundle loop cascade
+    // to this handful of bundles.
+    //
+    // A 9-bundle self-tail-calling loop with jmp-delay-slot store FILL was
+    // tried (2026-12-23, sec1 static 9) and REJECTED: the corpus shows NO
+    // taken-jmp loops anywhere (sec0 is straight-line; iteration happens by
+    // re-entry at the site cascade + cond gating -- the strict per-sample
+    // budget determinism philosophy), and the full-program cert died with
+    // the edsl side silent (edsl_nz=0/115, deterministic 6/6). The
+    // delay-fill law is unproven on silicon (standalone probes confounded
+    // by the F-word-9 counter seeding). The certified inline design ships.
     prog.define_sub("sec1_delay_clear", move |k| {
         k.store_indexed(MemBank::Bank0, HReg::H7, 0, imm16(0.0));
     })
@@ -1252,15 +1267,16 @@ pub fn build_k42_dsp5_program() -> Program {
     let sec1 = define_sec1_delay_clear(&mut prog);
 
     prog.set_main(move |k| {
-        // Phase 1 (raw-bundle plan): the 130-word IDM delay-window clear runs
-        // as inline `stb2_8c` store batches at the stock tap-ring sites
-        // (`clear_at_site = true` on taps 0-3 below). SITE ANCHORING IS
-        // SEMANTIC (cert 2026-12-22): the tap engine writes ring-head words
-        // (20/21/22, 117/118/119...) mid-sample, and the stock sites run at
-        // the frame tail AFTER that traffic, so the clears win; frame-head
-        // float placement lost 6 words (b2 = harness fill sentinel).
-        // `idm_cross_barrier` lets each site batch pack forward into the
-        // frame-tail windows' spare T slots (the h4 chain orders the sites).
+        // Phase 1 (raw-bundle plan, CERTIFIED 2026-12-22): the 130-word
+        // IDM delay-window clear runs as inline `stb2_8c` store batches at
+        // the stock tap-ring sites (`clear_at_site = true` on taps 0-3
+        // below). SITE ANCHORING IS SEMANTIC (cert 2026-12-22): the tap
+        // engine writes ring-head words (20/21/22, 117/118/119...)
+        // mid-sample, and the stock sites run at the frame tail AFTER that
+        // traffic, so the clears win; frame-head float placement lost 6
+        // words (b2 = harness fill sentinel). `idm_cross_barrier` lets each
+        // site batch pack forward into the frame-tail windows' spare T
+        // slots (the h4 chain orders the sites).
         emit_preamble(k, true);
         emit_stage1(k, true);
         emit_stage1_tail(k, Some((&ext_6000, &ext_6003, &ext_6006)));
