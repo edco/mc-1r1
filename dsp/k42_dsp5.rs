@@ -784,19 +784,33 @@ fn emit_tap_env_fb(
     }
 }
 
-/// Phase 1 (raw-bundle plan): inline the bank-2 delay-window clear `stb2_8c`
-/// stores at the tap-envelope call sites instead of looping in `sec1_*`.
-/// `h_desc.2` is the remaining-word count (`h5`, Q14) and `h_desc.3` the
-/// window base (`h4`), both set right before this call; the export dep edges
-/// (`StoreIndexed` after every prior bank-2 read, `LoadIndexed` after every
-/// prior bank-2 write) preserve the exact per-site ordering the sub-calls had.
-/// Dual-store pair bundles alias on DSP5 (1 word/bundle), so each word gets
-/// its own bundle; the scheduler spreads them into sec0's spare T slots.
+/// Phase 1b (raw-bundle plan): inline the bank-2 delay-window clear at the
+/// tap-envelope call sites as NON-CHAINED `stb2_8a` stores
+/// (`bank2[h6 + Y]`, Y 0..15, NO post-inc — probe_stb2_8a 2026-12-23: each
+/// writes EXACTLY ONE word; pairs write both words; 8a|8c mixes drop the 8a).
+/// The `stb2_8c` post-inc chain serialized all 130 clear stores (each store
+/// depended on the prior h4 write: ~+101 raw sec0 bundles). Here the h6 base
+/// is a static immediate per 16-cell group (`SetHReg` imm), so the export
+/// tracks EXACT cell addresses (base + Y) and stores to disjoint cells are
+/// independent: cpsat absorbs them into sec0's slack T-slot bundles (2/bundle).
+/// SITE ANCHORING is preserved by the dep edges (each store after every
+/// prior bank-2 indexed read / wild write). `h6` is the tap-DMA descriptor
+/// (`h_desc.1`): the sites set it right before the batch, so the batch ends
+/// with a restore `hset`.
 fn emit_inline_delay_clear(k: &mut KernelBuilder, h_desc: (f64, f64, f64, f64)) {
     let rem_words = (h_desc.2 / STEP_1_16384).round() as u32;
-    for _ in 0..rem_words {
-        k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, imm16(0.0));
+    let mut done = 0u32;
+    while done < rem_words {
+        let n = (rem_words - done).min(16);
+        // Group base: word index h_desc.3*16384 + done (exact in Q14).
+        k.set_hreg(HReg::H6, imm24(h_desc.3 + f64::from(done) * STEP_1_16384));
+        for y in 0..n {
+            k.store_indexed(MemBank::Bank2, HReg::H6, u8::try_from(y).unwrap(), imm16(0.0));
+        }
+        done += n;
     }
+    // Restore the tap-DMA h6 descriptor for the following sample's traffic.
+    k.set_hreg(HReg::H6, imm24(h_desc.1));
 }
 fn emit_tap_env_simple(
     k: &mut KernelBuilder,
