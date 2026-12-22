@@ -1091,9 +1091,16 @@ fn emit_output_tail(k: &mut KernelBuilder, include_meters: bool) {
 /// - `sec1_clear_loop16` / `sec1_clear_loop4` / `sec1_clear_loop1`: clears `Bank2[h4 .. h4 + count]`
 ///   where `count = floor(h5 * 16384)` using 16-, 4-, and 1-word unrolled loops, then returns.
 fn define_sec1_delay_clear(prog: &mut Program) -> SubRef {
+    // Tier 2b-B v2 silicon law (cert b2 readback, 2026-12-22): two `stb2_8c` stores
+    // in ONE bundle write only ONE word (alias + drop) even in stock's CCTT conds
+    // form -- the pair bundles are off (`pair_indexed_stores = false`), so the clear
+    // runs single `stb2_8c` stores per bundle. Control-op amortization comes from a
+    // wider cascade instead: `loop32` (32 stores/iter) cuts the per-word loop-head
+    // cost from 23/16 to ~38/32 bundles/word.
     let loop1_sym = SubRef::sym("sec1_clear_loop1");
     let loop4_sym = SubRef::sym("sec1_clear_loop4");
     let loop16_sym = SubRef::sym("sec1_clear_loop16");
+    let loop32_sym = SubRef::sym("sec1_clear_loop32");
     let _loop1_ref = prog.define_sub("sec1_clear_loop1", |k| {
         let rem = k.read_f5(9); // `f5 rD, -r1` reads `h5`
         k.return_if(rem.le(0.0));
@@ -1122,11 +1129,21 @@ fn define_sec1_delay_clear(prog: &mut Program) -> SubRef {
         k.set_hreg(HReg::H5, (rem - imm16(16.0 * STEP_1_16384)).round());
         k.tail_call(&loop16_sym);
     });
+    let _loop32_ref = prog.define_sub("sec1_clear_loop32", move |k| {
+        let rem = k.read_f5(9);
+        k.tail_call_if(rem.lt(imm16(32.0 * STEP_1_16384)), &SubRef::sym("sec1_clear_loop16"));
+        let zero = (rem * imm16(0.0)).round();
+        for _ in 0..32 {
+            k.store_indexed_post_inc(MemBank::Bank2, HReg::H4, 0, zero);
+        }
+        k.set_hreg(HReg::H5, (rem - imm16(32.0 * STEP_1_16384)).round());
+        k.tail_call(&loop32_sym);
+    });
     prog.define_sub("sec1_delay_clear", move |k| {
         k.store_indexed(MemBank::Bank0, HReg::H7, 0, imm16(0.0));
         let rem = k.read_f5(9);
         k.return_if(rem.le(0.0));
-        k.tail_call(&SubRef::sym("sec1_clear_loop16"));
+        k.tail_call(&SubRef::sym("sec1_clear_loop32"));
     })
 }
 

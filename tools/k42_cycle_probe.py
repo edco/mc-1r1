@@ -29,19 +29,33 @@ def probe(path):
     sec0 = ents["k42_dsp5"]
     total = count_bundles(words)
     sec0_b = count_bundles(words[sec0["offset_hw"]:sec0["offset_hw"]+sec0["word_count"]])
-    L1 = count_bundles(words[ents["sec1_clear_loop1"]["offset_hw"]:ents["sec1_clear_loop1"]["offset_hw"]+ents["sec1_clear_loop1"]["word_count"]])
-    L4 = count_bundles(words[ents["sec1_clear_loop4"]["offset_hw"]:ents["sec1_clear_loop4"]["offset_hw"]+ents["sec1_clear_loop4"]["word_count"]])
-    L16 = count_bundles(words[ents["sec1_clear_loop16"]["offset_hw"]:ents["sec1_clear_loop16"]["offset_hw"]+ents["sec1_clear_loop16"]["word_count"]])
-    D = count_bundles(words[ents["sec1_delay_clear"]["offset_hw"]:ents["sec1_delay_clear"]["offset_hw"]+ents["sec1_delay_clear"]["word_count"]])
-    e32 = ents.get("sec1_clear_loop32")
-    L32 = count_bundles(words[e32["offset_hw"]:e32["offset_hw"]+e32["word_count"]]) if e32 else 0
-    sec1_static = L1 + L4 + L16 + D + L32
+    def sub_bundles(name):
+        e = ents.get(name)
+        if not e:
+            return 0
+        return count_bundles(words[e["offset_hw"]:e["offset_hw"]+e["word_count"]])
+    # Tier 2b-B topology: word16/word4/word2/word1 cascade of 2-words/bundle pair loops.
+    pair_topo = "sec1_clear_word16" in ents
+    if pair_topo:
+        L1 = sub_bundles("sec1_clear_word1")
+        L2 = sub_bundles("sec1_clear_word2")
+        L4 = sub_bundles("sec1_clear_word4")
+        L16 = sub_bundles("sec1_clear_word16")
+        L32 = sub_bundles("sec1_clear_word32")
+    else:
+        L1, L4, L16 = (sub_bundles(n) for n in
+                       ("sec1_clear_loop1", "sec1_clear_loop4", "sec1_clear_loop16"))
+        L2 = 0
+    D = sub_bundles("sec1_delay_clear")
+    e32 = "sec1_clear_loop32" in ents
+    L32 = sub_bundles("sec1_clear_loop32")
+    sec1_static = L1 + L2 + L4 + L16 + D + L32
     dyn = 0
     for W in (20, 98, 12, 0):
         if W == 0:
             dyn += 5
             continue
-        if e32:
+        if e32 and W >= 32:
             i32, r1 = W // 32, W % 32
             dyn += 7 + i32 * L32 + 5  # entry + loop32 iters + loop32 exit check
             W = r1
@@ -49,11 +63,17 @@ def probe(path):
             dyn += 7
         i16, r2 = W // 16, W % 16
         dyn += i16 * L16 + 5
-        i4, i1 = r2 // 4, r2 % 4
-        dyn += i4 * L4 + 9 + i1 * L1 + 5
+        i4, r4 = r2 // 4, r2 % 4
+        dyn += i4 * L4 + 9
+        if pair_topo and r4:
+            i2, i1 = r4 // 2, r4 % 2
+            dyn += i2 * L2 + 5 + i1 * L1 + 5
+        else:
+            i1 = r2 % 4
+            dyn += i1 * L1 + 5
     est = sec0_b + dyn
     return dict(hw=d["word_count"], total_bundles=total, sec0=sec0_b,
-                sec1_static=sec1_static, L1=L1, L4=L4, L16=L16,
+                sec1_static=sec1_static, L1=L1, L2=L2, L4=L4, L16=L16, L32=L32,
                 dyn_sec1=dyn, est_runtime=est, harness_est=est + 6,
                 margin=BUDGET - est - 6)
 

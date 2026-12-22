@@ -49,10 +49,11 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 - **Runtime-budget certification & shipping schedule (2026-12-22, `k42-optimisation.md` flow):**
   DSP5's live-measured `2,048`-cycle/sample budget is enforced by `mc-1r1/tools/k42_build_guard.py`
   (multi-seed guarded link, accept est ≤ `2,008` = budget − 40) + `k42_cycle_probe.py`
-  (est = sec0 bundles + dynamic sec1). `window_time` shipped at **1.2** (mode `rolling`; `0.85`
-  proven systematically over budget: est `2,104..2,120`, 4/4 seeds).
-  **Shipping artifact:** `14,935` hw, sec0 `1,681`, est `2,007` (margin 41),
-  `sha256(words)`=`84221766e27d94729ce2adcd7ca9083116864247fb9c62357c38398539dd1e82` —
+  (est = sec0 bundles + dynamic sec1). `window_time` shipped at **0.85** (mode `rolling`,
+  guard default; the earlier `0.85`-over-budget measurement, est `2,104..2,120`, predates the
+  tail-jump clobber fix + `--cpsat-small-blocks` + the `sec1_clear_loop32` cascade).
+  **Shipping artifact (2026-12-22b):** `15,034` hw, sec0 `1,671`, `dyn_sec1` `304`, est `1,981`
+  (margin 67), `sha256(words)`=`d3b63773601683c32a116d774d7c7c1821faef2024869a42e237cb850b67c38e` —
   re-certified **`0/115`** (Tests A+B, samples 1/2/4, `b2_match=True`) via `mc-1r1/tools/k42_cert.py`.
   The rolling CP-SAT schedule is not bit-reproducible across relinks (time-limited search), so every
   accepted artifact is re-certified on silicon; the guard limit + cert are the ship gates.

@@ -38,6 +38,8 @@ struct ProgramTarget {
     build: fn() -> Program,
     mode: &'static str,
     window_time: Option<&'static str>,
+    /// Full CP-SAT for single-window blocks (Tier 2b-B `sec1_clear_word*` pair loops).
+    cpsat_small_blocks: bool,
 }
 
 const PROGRAM_TARGETS: &[ProgramTarget] = &[
@@ -46,12 +48,14 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
         build: k42_dsp5::build_k42_taps_prog,
         mode: "auto",
         window_time: None,
+        cpsat_small_blocks: false,
     },
     ProgramTarget {
         name: "k42_dsp5",
         build: k42_dsp5::build_k42_dsp5_program,
         mode: "rolling",
         window_time: Some("1.2"),
+        cpsat_small_blocks: true,
     },
 ];
 
@@ -176,7 +180,19 @@ fn build_program(
 ) {
     let prog = (target.build)();
     let exported = prog
-        .export_bundles(isa, bridge, validated, &ExportConfig::default())
+        .export_bundles(
+            isa,
+            bridge,
+            validated,
+            // Tier 2b-B: dual-store pair bundles are DISABLED: the cert b2
+            // boundary readback showed two `stb2_8c` stores in one bundle
+            // (even in stock's CCTT conds form) write only ONE word on DSP5
+            // silicon (alias + drop). Infra kept, gated off.
+            &ExportConfig {
+                pair_indexed_stores: false,
+                ..ExportConfig::default()
+            },
+        )
         .unwrap_or_else(|e| panic!("export program {} failed: {e:?}", target.name));
 
     let prog_path = out_dir.join(format!("{}.prog.json", target.name));
@@ -203,6 +219,9 @@ fn build_program(
     ]);
     if let Some(wt) = target.window_time {
         cmd.args(["--window-time", wt]);
+    }
+    if target.cpsat_small_blocks {
+        cmd.args(["--cpsat-small-blocks"]);
     }
     let out = cmd.output().unwrap();
     assert!(
