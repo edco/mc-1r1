@@ -46,6 +46,23 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   3. `isa_bridge.toml`: mark ambiguous `ldb5` (`mode=222`) / `ldb5h7` (`mode=223`) stores as `lift_only` and promote DSP5-verified `stb5h7_db` (`mode=219, R>=8`) to `both`.
   4. `link_program.py`: `--mode` (`auto|rolling|list|cpsat`), `--window-time`, and `flag_src_by_dst` forwarding.
 - **Status:** `seg 42` **CERTIFIED BIT-EXACT END-TO-END**.
+- **Runtime-budget certification & shipping schedule (2026-12-22, `k42-optimisation.md` flow):**
+  DSP5's live-measured `2,048`-cycle/sample budget is enforced by `mc-1r1/tools/k42_build_guard.py`
+  (multi-seed guarded link, accept est ≤ `2,008` = budget − 40) + `k42_cycle_probe.py`
+  (est = sec0 bundles + dynamic sec1). `window_time` shipped at **1.2** (mode `rolling`; `0.85`
+  proven systematically over budget: est `2,104..2,120`, 4/4 seeds).
+  **Shipping artifact:** `14,935` hw, sec0 `1,681`, est `2,007` (margin 41),
+  `sha256(words)`=`84221766e27d94729ce2adcd7ca9083116864247fb9c62357c38398539dd1e82` —
+  re-certified **`0/115`** (Tests A+B, samples 1/2/4, `b2_match=True`) via `mc-1r1/tools/k42_cert.py`.
+  The rolling CP-SAT schedule is not bit-reproducible across relinks (time-limited search), so every
+  accepted artifact is re-certified on silicon; the guard limit + cert are the ship gates.
+- **Rejected optimization attempts (measured, logged in `k42-progress-log.md`):** fused
+  `mac_p1p2` in the resonator tail (est `2,042..2,069` — sec0 is memory-op-bound, fusion costs a
+  full bundle); `StoreIndexed` pair groups (bare dual-`stb2_8c` bundles ALIAS to one word on
+  silicon — see `AUDIO_AND_DSP.md` §6; only stock's CCTT slot-skip-conds form writes 2, gated
+  behind `ExportConfig::pair_indexed_stores = false`); 2-round `sum8` fold-down (exposed the
+  add-unit `add3` rounding-law mismatch — 3-input single-round nodes must use `sum8`, enforced by
+  an `emit_asm.py` link guard).
 
 ---
 
