@@ -39,6 +39,30 @@ use bmc_edsl::stereo::{StereoCells, StereoSig};
 
 const STEP_1_16384: f64 = 1.0 / 16384.0;
 
+// ---------------------------------------------------------------------------
+// Per-sample parameter-bus cells (Bank-5 double-buffered parameter frame,
+// page at `0x0400`/`0x0464` selected by `[0xe040] & (1/16384)`, depaged by
+// `emit_preamble`). `PARAMS_A`/`PARAMS_B` are stereo runs (R = L + 16, i.e.
+// `StereoCells::at(base, 16)`); the store loops chunk irregularly because
+// the SOURCE frame is word-interleaved in stock's page layout, while the
+// destination runs are contiguous. `0x2066/0x2075/0x2086/0x20a8/0x20aa/
+// 0x20ad` are cert readback checkpoints (`k42_cert.py`): silicon-attested.
+// ---------------------------------------------------------------------------
+const PARAMS_A: u16 = 0x2066; // 16-cell stereo run (L), R = 0x2076
+const PARAMS_B: u16 = 0x2086; // 16-cell stereo run (L), R = 0x2096
+const PARAMS_AB_MIX: u16 = 0x20a6; // adjacent L/R pair (frame words 0/1)
+const PARAMS_MONO: u16 = 0x20a8; // 6-cell mono run
+const PARAMS_TAIL: u16 = 0x211c; // adjacent L/R pair (page + 0x60)
+/// Tail state written back into the parameter page (chunk 5).
+const TAIL_STATE_A: u16 = 0x2119;
+const TAIL_STATE_B: u16 = 0x211b;
+/// Accumulator/bus cells cleared every sample (see header: DMA accumulators
+/// and the `0x2110..0x2117`/`0x212d..0x212e` bus staging).
+const CLEAR_CELLS: &[u16] = &[
+    0x60a2, 0x0000, 0x2065, 0x2110, 0x2111, 0x2114, 0x2115, 0x2116, 0x2117, 0x2112, 0x2113,
+    0x212d, 0x212e,
+];
+
 
 // =============================================================================
 // Shared DRY Section Emitters (composed by both standalone kernels & full Program)
@@ -54,10 +78,15 @@ const STEP_1_16384: f64 = 1.0 / 16384.0;
 ///   `0x0001..0x0004` and `0x8276..0x8277`.
 fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
     let zero = imm16(0.0);
-    for &addr in &[
-        0x60a2u16, 0x0000, 0x2065, 0x2110, 0x2111, 0x2114, 0x2115, 0x2116, 0x2117, 0x2112,
-        0x2113, 0x212d, 0x212e,
-    ] {
+    // Stereo destination views: every (L, R) store below is a pair cell
+    // (R = L + 16), so each `view.set` records a scheduler co-location pin
+    // matching stock's `st | st` pair bundles.
+    let params_a = k.view_stereo(StereoCells::at(PARAMS_A, 16));
+    let params_b = k.view_stereo(StereoCells::at(PARAMS_B, 16));
+    let ab_mix = k.view_stereo(StereoCells::pair(PARAMS_AB_MIX));
+    let params_tail = k.view_stereo(StereoCells::pair(PARAMS_TAIL));
+
+    for &addr in CLEAR_CELLS {
         k.slot(addr).set(zero);
     }
 
@@ -71,80 +100,76 @@ fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
         imm16(0x0464 as f64 * STEP_1_16384),
     );
 
-    // Chunk 0 (`base + 0x00..0x0f`): `0x00/0x01 -> 20a6/20a7`, `0x02..0x0f` -> `2066..206c` / `2076..207c`.
+    // Chunk 0 (`base + 0x00..0x0f`): `0x00/0x01 -> AB_MIX pair`, `0x02..0x0f` -> `PARAMS_A[0..7]`.
     k.set_hreg(HReg::H7, page_base);
     let p0 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
     let p1 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    k.slot(0x20a6).set((p0 * imm16(1.0)).round());
-    k.slot(0x20a7).set((p1 * imm16(1.0)).round());
+    ab_mix.set(0, StereoSig::new((p0 * imm16(1.0)).round(), (p1 * imm16(1.0)).round()));
     for i in 0..7u8 {
         let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + 2 * i);
         let r = k.load_indexed(MemBank::Bank5, HReg::H7, 3 + 2 * i);
-        k.slot(0x2066 + i as u16).set(l);
-        k.slot(0x2076 + i as u16).set(r);
+        params_a.set(i as u16, StereoSig::new(l, r));
     }
 
-    // Chunk 1 (`base + 0x10..0x1f`): `206d..2074` / `207d..2084`.
+    // Chunk 1 (`base + 0x10..0x1f`): `PARAMS_A[7..15]`.
     k.set_hreg(HReg::H7, (page_base + imm16(16.0 * STEP_1_16384)).round());
     for i in 0..8u8 {
         let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i);
         let r = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i + 1);
-        k.slot(0x206d + i as u16).set(l);
-        k.slot(0x207d + i as u16).set(r);
+        params_a.set(7 + i as u16, StereoSig::new(l, r));
     }
 
-    // Chunk 2 (`base + 0x20..0x2f`): `2075`/`2085`, then `2086..208c` / `2096..209c`.
+    // Chunk 2 (`base + 0x20..0x2f`): `PARAMS_A[15]`, then `PARAMS_B[0..7]`.
     k.set_hreg(HReg::H7, (page_base + imm16(32.0 * STEP_1_16384)).round());
     let l15 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
     let r15 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    k.slot(0x2075).set(l15);
-    k.slot(0x2085).set(r15);
+    params_a.set(15, StereoSig::new(l15, r15));
     for i in 0..7u8 {
         let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + 2 * i);
         let r = k.load_indexed(MemBank::Bank5, HReg::H7, 3 + 2 * i);
-        k.slot(0x2086 + i as u16).set(l);
-        k.slot(0x2096 + i as u16).set(r);
+        params_b.set(i as u16, StereoSig::new(l, r));
     }
 
-    // Chunk 3 (`base + 0x30..0x3f`): `208d..2094` / `209d..20a4`.
+    // Chunk 3 (`base + 0x30..0x3f`): `PARAMS_B[7..15]`.
     k.set_hreg(HReg::H7, (page_base + imm16(48.0 * STEP_1_16384)).round());
     for i in 0..8u8 {
         let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i);
         let r = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i + 1);
-        k.slot(0x208d + i as u16).set(l);
-        k.slot(0x209d + i as u16).set(r);
+        params_b.set(7 + i as u16, StereoSig::new(l, r));
     }
 
-    // Chunk 4 (`base + 0x40..0x47`): `2095`/`20a5` and `20a8..20ad`.
+    // Chunk 4 (`base + 0x40..0x47`): `PARAMS_B[15]` and the `PARAMS_MONO` run.
     k.set_hreg(HReg::H7, (page_base + imm16(64.0 * STEP_1_16384)).round());
     let b15_l = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
     let b15_r = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    k.slot(0x2095).set(b15_l);
-    k.slot(0x20a5).set(b15_r);
+    params_b.set(15, StereoSig::new(b15_l, b15_r));
     for i in 0..6u8 {
         let v = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + i);
-        k.slot(0x20a8 + i as u16).set(v);
+        k.slot(PARAMS_MONO + i as u16).set(v);
     }
 
-    // Chunk 5 (`base + 0x50..0x5f`): write `[2119]`/`[211b]` to `base + 0x5e/0x5f`.
+    // Chunk 5 (`base + 0x50..0x5f`): write the tail state cells back to
+    // the parameter page slots `0x5e/0x5f`.
     k.set_hreg(HReg::H7, (page_base + imm16(80.0 * STEP_1_16384)).round());
-    let v19 = k.slot(0x2119).get();
-    let v1b = k.slot(0x211b).get();
+    let v19 = k.slot(TAIL_STATE_A).get();
+    let v1b = k.slot(TAIL_STATE_B).get();
     k.store_indexed(MemBank::Bank5, HReg::H7, 0x0e, v19);
     k.store_indexed(MemBank::Bank5, HReg::H7, 0x0f, v1b);
 
-    // Chunk 6 (`base + 0x60..0x61`): `211c`/`211d`.
+    // Chunk 6 (`base + 0x60..0x61`): `PARAMS_TAIL` pair.
     k.set_hreg(HReg::H7, (page_base + imm16(96.0 * STEP_1_16384)).round());
     let v60 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
     let v61 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    k.slot(0x211c).set(v60);
-    k.slot(0x211d).set(v61);
+    params_tail.set(0, StereoSig::new(v60, v61));
 
     if include_b7_inputs {
         // `b0072..b0087`: Bank-7 input bus (`[0xf000]`) scaled by `[0xa000] * [0xa001]`.
         // `b0072..b0076` (`mov r7, #1; cmp r7, #0; cond !4`) skips the first two `[0xf000]`
         // loads (`f0`/`f1`), leaving `[0001] = [0002] = 0.0`, while channels 2/3 (`f2`/`f3`)
         // read `[0xf000]` unconditionally into `[0003]/[8276]` and `[0004]/[8277]`.
+        // NOTE: the two `slot(0xf000).get()` reads model the input-DMA FIFO port:
+        // on silicon consecutive reads pop successive bus samples; the linked
+        // feed presents one sample per run, so both reads see the same word.
         let g = (k.slot(0xa000).get() * k.slot(0xa001).get()).round();
         k.slot(0x60a2).set(zero);
         k.slot(0x2064).set(zero);
@@ -766,7 +791,12 @@ fn emit_resonator_bank(
         s2.set(i, r4);
         s4.set(i, r4);
 
-        // Damping/feedback section.
+        // Damping/feedback section. The inner `.round()` barriers are REAL
+        // truncation points (measured: pack of a carry-extending sum). The
+        // `fuse3` single-round fusion to stock's 1-unit 3-term MAC was tried
+        // 2026-12-23 and CERT-FAILED (the y-family product needs IMMEDIATE
+        // Y; register Y = product-less adder, `probe_mac_y_law.py`; see
+        // `isa_bridge.toml` law notes): barriers stay.
         let c0f7 = k.slot(0xc0f7 + i).get();
         let w = s9.get(i);
         let v = s7.get(i);
@@ -793,6 +823,10 @@ fn emit_resonator_bank(
         let c077 = k.slot(0xc077 + i).get();
         let st = (out_s * c077).round();
         let x2 = x_in.get(i);
+        // Barrier kept: the `mac_p1p2wp2c0y` fusion (stock's dry-blend shape)
+        // needs an IMMEDIATE Y coefficient; our c077 is a RAM cell, and
+        // register Y executes a product-less adder (cert FAIL 2026-12-23,
+        // `probe_mac_y_law.py`; see `isa_bridge.toml` law notes).
         out.set(i, ((x2 - x2 * c077).round() + st).round());
     }
 }

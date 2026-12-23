@@ -59,6 +59,7 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   accepted artifact is re-certified on silicon; the guard limit + cert are the ship gates.
 - **Rejected optimization attempts (measured, logged in `k42-progress-log.md`):** fused
   `mac_p1p2` in the resonator tail (est `2,042..2,069` — sec0 is memory-op-bound, fusion costs a
+ `- **fuse3 y-family 3-term fusion (2026-12-23, SILICON-VETOED):** the `mac_p1p2c0y`/`mac_p1p2wp2c0y` producer binding (register Y = RAM coefficient cells; dev resonator pair 583→487 bundles, sec0 1,605 guard-ACCEPTED) CERT-FAILED — `probe_mac_y_law.py` measures the y-family product ABSENT for register Y (plain adder) and C-inert for immediate Y; rules are `lift_only`, producer default-off (AUDIO_AND_DSP law 24).`
   full bundle); `StoreIndexed` pair groups (bare dual-`stb2_8c` bundles ALIAS to one word on
   silicon — see `AUDIO_AND_DSP.md` §6; only stock's CCTT slot-skip-conds form writes 2, gated
   behind `ExportConfig::pair_indexed_stores = false`); 2-round `sum8` fold-down (exposed the
