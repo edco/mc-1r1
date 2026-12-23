@@ -125,6 +125,24 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
    stock-law IR shape (stock re-loads coefficients from RAM per sample
    too); the open sec0 lever is register-bound PAIR packing (item 4),
    not transfer-count removal.
+5b. **Phase-4 words-first objective MEASURED 2026-12-24 (census-negative;
+   recorded, not judged).** `CPSAT_WORDS_FIRST=1` (roland `a98a253`):
+   objective inverted to minimize EMITTED WORDS with span left to the
+   horizon (ship budget enforced by the guard probe), guard seed 101
+   wt 1.2 passes 4 overlap 28: **sec0 1,764 (certified 1,694, +70), est
+   1,784 cycles (certified 1,720, +64), margin 258** - WORSE on both
+   axes. Diagnosis: the default `makespan*4096 + words` objective is
+   not "over-paying words for time" - SPAN minimization is what forces
+   multi-word bundles (pack ops into one cycle = pack words); removing
+   the span term lets each rolling window spread ops to the horizon,
+   destroying bundle density and degrading window-boundary overlap
+   re-solves. Knob kept default OFF; certified objective is the
+   measured-best. Frontier untouched: sec0 1,694, digest `1ebfaf28`.
+   Remaining named lever after both probes: the 582-vs-480 pair-bundle
+   deficit is register-pressure-bound (item 4: stock 4-6-transfer bundles
+   need >8 live values under our 2-live/val pair emission; the lever
+   shape is producer-side value-lifetime/remat shaping, not scheduler
+   objective terms).
 
 ## Standing promotion queue (ALL remaining `lift_only` bridge rules, ranked by stock-corpus usage — full corpus, 1567 segments, census 2026-12-24)
 
