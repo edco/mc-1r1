@@ -422,6 +422,19 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   SAME low registers the co-bundled `st r0/st r4` position stores
   read (stock site: `mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st r0 [2143]
   | st r4 [2144]`).
+- **T2 SHIP STATE 2026-12-24 (shadow-spill ON, cert-PASS frontier).**
+  `use_shadow_spill = true` on the cert-PASS base: frontier seed 101 ->
+  sec0 **1,694** (unchanged), est 1,720, margin 328, words 14,928
+  (−12 vs producer-off v5 `38324a3e` — recorded census delta), digest
+  **1ebfaf28**: **CERT PASS 6/6, every run 0/115**. Full SDK suite 16/16
+  green with the switch ON. f6 picks in the shipped frontier: **0** —
+  the SAVE/POP spill candidates exist at spill sites but tie the st/ld
+  pair on cost and never displace it in k42's landscape (same status as
+  T1's alias: promoted + offered + dev-picks proven [36 picks], frontier
+  picks > 0 open, tied to stock's fat field/bundle shapes tracked with
+  T4). Rule 9: T2 stays OPEN as producer work (stock x200 usage); the
+  mechanism ships certified, the interlock is lifted (switch ON), and
+  the exit criterion "frontier picks > 0" is tracked, not closed.
 - Streamer record chain (all repos ARE local, workspace top-level:
   mc-101-boot/-ghidra/-re, mc-107, mc-107-capture, mc101-firmware-re,
   mc707-toolbox, tkernel_2): `WET_TASKREG_SPEC.md` §10–15 (0x310 field
