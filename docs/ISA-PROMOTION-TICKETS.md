@@ -2,8 +2,9 @@
 
 Hard Rule 9: `lift_only`/`opaque` is a **transitional interlock, never the
 resting state — every gap carries a promotion ticket**. This file is the
-worker-side ticket ledger for the eDSL/bridge (BACKLOG §1.1/§1.2 is the
-owner ledger; the proposed BACKLOG line edits at the bottom are owner-only).
+worker-side ticket ledger for the eDSL/bridge (mirrored into the owner
+ledger `BACKLOG.md` §1.1/§1.2 + the k42-shape-parity line, landed
+2026-12-23 with owner authorization).
 Loop mechanics per `OPCODE-TO-EVIDENCE-PLAYBOOK.md`; gate standards per
 `EDSL-PORTING-PLAYBOOK.md` (sim test on the silicon law, baseline-oracle
 differential, dev census, cert on silicon).
@@ -103,11 +104,3 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
 - `ldb1_70`/`stb1_70` already tracked in BACKLOG §1.2 (owner ledger) —
   mirror; `ldb5h7` store lift_only variant needs the DSP5 mode-219-style
   verification pattern already used for `stb5h7_db`.
-
-## Proposed BACKLOG.md edits (owner-only file; proposed text)
-- §1.1: reference this ledger; add T1/T2/T3/T4 lines.
-- k42-shape-parity line (currently "levers CLOSED"): replace the
-  y-family-closed clause with: register-form 3-term adders AT parity
-  (mac_p1p2c0 128/128, ymacd 324/324); open gaps = T1 (stf/ldf), T2 (f6);
-  law-24 attribution corrected (see RECORD CORRECTION); remaining pair
-  deficit = register-bound packing.
