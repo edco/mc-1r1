@@ -203,8 +203,8 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ## k42 stereo-sugar port (2026-12-23, in progress — dev loop only)
 
-Sections ported to `bmc_edsl::stereo` so far (pair provenance on every
-tree; hand-unrolled bodies kept verbatim as `*_baseline` oracle builders):
+Sections ported to `bmc_edsl::stereo` (pair provenance on every tree;
+hand-unrolled bodies kept verbatim as `*_baseline` oracle builders):
 
 - `emit_allpass_band_bank` (band bank + band bank 2): block-pair runs at
   stride 16 (`0x2066/0x2076` in, `0x21c0/0x21d0/0x21e0/0x21f0` out),
@@ -215,11 +215,37 @@ tree; hand-unrolled bodies kept verbatim as `*_baseline` oracle builders):
   (legacy constructors keep `r_stride = elem_stride`; 15 legacy tests
   re-verified neutral). The two R-bank-only output cells (`Bank1[b1]`,
   `+1`) stay explicit slots.
+- `emit_stage1` + `emit_stage1_tail`: adjacent pair runs + the 2x2
+  cross-mix idiom `x*G + x.swap()*FB` (lane-symmetric cross-coupled
+  coefficient pairs); the `2149/214d/2151` quartets are INTERLEAVED
+  pair runs (`StereoCells::interleaved`).
+- `emit_resonator_gain` (x2): pair-coefficient cross-mix
+  `(x*G(c1,c4)).round() + x.swap()*FB(c3,c2)` (baseline rounds the
+  first product; the oracle caught a missing `.round()`).
+- `emit_synth_bank(_ext)`: stride-16 pair runs, modulo-fold coefs,
+  `pair(0x2114/0x212f/0x2116)` accumulators.
+- `emit_output_sum`, `emit_mix_loop`: stride-16 pair runs + pair-view
+  accumulators (exact per-accumulator rounding preserved).
+- `emit_output_tail`: 8-ch fold-down = four stride-16 pair runs into
+  an INTERLEAVED pair run `0x2584..`; IOMD/tag sections stay slots.
+- `emit_final_mix` + `emit_wet_dry_mix`: adjacent pair views through
+  the accumulation chains; `2118/211a`, `2127/2129`, `2126/2128`,
+  `2165/2167`, `2169/216b`, `2172/2174` are stride-2 pair views; the
+  mono folds (`0x2171`, tap monos) keep the explicit cross-lane `mac`.
+- Tap sections (`emit_tap_blend/tap_sum/tap_env_fb/tap_env_simple` +
+  `emit_taps_0_1/2_3`): adjacent pair views, pair accumulator
+  `212a/212b`, hreg/DMA sections unchanged.
 
-**Differential: `tests/sugar_diff_k42.rs` 4/4 bit-exact** (32 samples,
-all cells, banks 0..6). Two fidelity bugs were caught by the oracle gate
-and fixed (missing `.round()` on `r0/t2/st`; `r2` state store mapped to
-the wrong slot run).
+NOT sugared (measured no pair structure): `emit_preamble` (hreg-indexed
+Bank-5 DMA staging), `emit_meters` (per-channel copy/max to distinct
+I/O cells), `emit_inline_delay_clear` (indexed stores).
+
+**Differential: `tests/sugar_diff_k42.rs` 17/17 bit-exact** (32 samples,
+all cells, banks 0..6). Four fidelity bugs were caught by the oracle
+gate and fixed pre-ship (missing `.round()` on `r0/t2/st`; `r2` state
+store mapped to the wrong slot run; `quarter` imm16-vs-imm24 +
+interleaved quartet mapping + direct-store pair in stage1_tail;
+resonator_gain first-product rounding).
 
 Dev-loop census (export+cpsat+emit, default soft-pin weight 32):
 
@@ -232,9 +258,8 @@ Dev-loop census (export+cpsat+emit, default soft-pin weight 32):
 | resonator_bank_ext (sugar) | 291 | 2,435 | 320 | 296 |
 | resonator baselines | 291 | 2,435 | 0 | — |
 
-Full cargo suite on this state: 46/46. The certified k42 artifact is
-untouched (these are dev-profile exports; the sugar-inlined full program
-ships only via guard ACCEPTED + `k42_cert.py` 6/6). Remaining sections:
-`stage1/stage1_tail`, `resonator_gain`, `synth_bank`, `output_sum`,
-`mix_loop`, tap filters/envelopes, `final_mix`, `wet_dry_mix`,
-`output_tail/meters`, `preamble`.
+Full cargo suite on this state: 59/59 (includes the full k42 program
+e2e with all sugar sections inlined). The certified k42 artifact is
+untouched (dev-profile exports; the sugar-inlined full program ships
+only via guard ACCEPTED + `k42_cert.py` 6/6 + digest). Full-program
+export + guard/cert ship pending.
