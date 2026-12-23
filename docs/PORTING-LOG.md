@@ -200,3 +200,41 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   Harness + `--seed-bank6-auto` seeding (7 ENV cells `c1f4..c1fa`) exonerated.
 - **Commit(s):** certified examples present; `roland-plugout-reveng@9014243`.
 - **Blockers / next:** none.
+
+## k42 stereo-sugar port (2026-12-23, in progress — dev loop only)
+
+Sections ported to `bmc_edsl::stereo` so far (pair provenance on every
+tree; hand-unrolled bodies kept verbatim as `*_baseline` oracle builders):
+
+- `emit_allpass_band_bank` (band bank + band bank 2): block-pair runs at
+  stride 16 (`0x2066/0x2076` in, `0x21c0/0x21d0/0x21e0/0x21f0` out),
+  `StereoCells::pair` state/feed, coef modulo-fold `c_base + i%8`.
+- `emit_resonator_bank` (both banks): ten split-bank state runs
+  L `Bank0[b0+d+10i]` / R `Bank1[b1+d+2+12i]` -> new
+  `StereoCells::split(l_base, r_base, len, l_stride, r_stride)`
+  (legacy constructors keep `r_stride = elem_stride`; 15 legacy tests
+  re-verified neutral). The two R-bank-only output cells (`Bank1[b1]`,
+  `+1`) stay explicit slots.
+
+**Differential: `tests/sugar_diff_k42.rs` 4/4 bit-exact** (32 samples,
+all cells, banks 0..6). Two fidelity bugs were caught by the oracle gate
+and fixed (missing `.round()` on `r0/t2/st`; `r2` state store mapped to
+the wrong slot run).
+
+Dev-loop census (export+cpsat+emit, default soft-pin weight 32):
+
+| kernel | bundles | words | soft pins | kept |
+| --- | --- | --- | --- | --- |
+| band_bank (sugar) | 147 | 1,462 | 232 | 194 |
+| band_bank2 (sugar) | 147 | 1,468 | 232 | 210 |
+| band bank baselines | 147 | 1,443 | 0 | — |
+| resonator_bank (sugar) | 292 | 2,438 | 320 | 291 |
+| resonator_bank_ext (sugar) | 291 | 2,435 | 320 | 296 |
+| resonator baselines | 291 | 2,435 | 0 | — |
+
+Full cargo suite on this state: 46/46. The certified k42 artifact is
+untouched (these are dev-profile exports; the sugar-inlined full program
+ships only via guard ACCEPTED + `k42_cert.py` 6/6). Remaining sections:
+`stage1/stage1_tail`, `resonator_gain`, `synth_bank`, `output_sum`,
+`mix_loop`, tap filters/envelopes, `final_mix`, `wet_dry_mix`,
+`output_tail/meters`, `preamble`.

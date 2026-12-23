@@ -1,40 +1,41 @@
-//! Semantic eDSL port of stock DSP5 segment 42 (`stock:42`, `chan=5`, `adrs=0x0020`, `15,683` hw).
-//!
-//! Full single-image multi-section structure (`build_k42_dsp5_program` -> `Program`):
-//! - Section 0 (`k42_dsp5`, `b0000..b1597`):
-//!   1. `emit_preamble` (`b0000..b0087`): state clear, double-buffered Bank-5 frame staging
-//!      (`0x0400`/`0x0464` selected by `[0xe040] & 4`), and Bank-7 (`[0xf000]`) input bus scaling.
-//!   2. `emit_stage1` + `emit_stage1_tail` (`b0088..b0151`): opening stereo gain/filter bank,
-//!      3× 2×2 rotation + 1-pole pre-filters, `[0x212f]/[0x2130]` staging, bypass-gated extern
-//!      hooks (`0x6000`/`0x6003`/`0x6006`), and Bank-4 input bus routing.
-//!   3. `emit_allpass_band_bank` × 2 (`b0152..b0452`): two cascaded 16-band stereo 3-pass
-//!      allpass/cross-band filter banks (`c19d+i%8`, `c1ad+i%8`, split `c1a5+i`).
-//!   4. `emit_resonator_bank` × 2 (`b0452..b0932`): two 16-channel stereo resonator filter banks
-//!      (`Bank0[0x0009..]` / `Bank1[0x2240..]`, `Bank0[0x00a9..]` / `Bank1[0x2300..]`).
-//!   5. `emit_resonator_gain` × 2 (`b0933..b1028`): two 16-channel 2×2 rotation & gain matrices.
-//!   6. `emit_synth_bank` + `emit_synth_bank_ext` (`b1028..b1254`): 16-channel synthesis sum,
-//!      damping, `[0x212f]/[0x2130]` weighted accumulation, and `[0x2520..0x255f]` state update.
-//!   7. `emit_output_sum` (`b1254..b1350`): 32-tap stereo accumulation into `0x2131..0x2134`.
-//!   8. `emit_mix_loop` (`b1350..b1399`): 16-channel stereo mixer + `[0x2110]/[0x2111]` accum.
-//!   9. Interleaved delay-ring taps + `emit_final_mix` + `emit_wet_dry_mix` (`b1399..b1507`):
-//!      Tap 0 envelope (`call_if_else` -> `0x5800`/`sec1`) -> Tap 0 filter ->
-//!      Tap 1 envelope (`call_if_else` -> `0x5000`/`sec1`) -> Tap 1 filter ->
-//!      `emit_final_mix` ->
-//!      Tap 2 envelope (`call_if_else` -> `0x5a00`/`sec1`) -> Tap 2 filter ->
-//!      Tap 3 envelope (`call_if_else` -> `0x5e00`/`sec1`) -> Tap 3 filter ->
-//!      `emit_wet_dry_mix`.
-//!  10. `emit_output_tail_and_meters` (`b1508..b1597`): `IOMD0` (`0x6020..0x60a1`) routing,
-//!      8-channel stereo fold-down (`0x2584..0x2595`), Bank-5 peak meters (`0xa006..0xa019`)
-//!      with `[0xa005] != [0x2177]` reset flag, Bank-7 sink, and `[0xe043] -> [0xa01a]`.
-//! - Section barrier (`f7 r7, r0` + `.words 001f, 0001`), auto-inserted by `link_program.py`.
-//! - Section 1 (`sec1_delay_clear` + `sec1_clear_loop`, `b1599..b1607`):
-//!   Clears `Bank0[floor(h7 * 16384)] = 0.0` and `Bank2[h4 .. h4 + floor(h5 * 16384)] = 0.0`.
+// Semantic eDSL port of stock DSP5 segment 42 (`stock:42`, `chan=5`, `adrs=0x0020`, `15,683` hw).
+//
+// Full single-image multi-section structure (`build_k42_dsp5_program` -> `Program`):
+// - Section 0 (`k42_dsp5`, `b0000..b1597`):
+//   1. `emit_preamble` (`b0000..b0087`): state clear, double-buffered Bank-5 frame staging
+//      (`0x0400`/`0x0464` selected by `[0xe040] & 4`), and Bank-7 (`[0xf000]`) input bus scaling.
+//   2. `emit_stage1` + `emit_stage1_tail` (`b0088..b0151`): opening stereo gain/filter bank,
+//      3× 2×2 rotation + 1-pole pre-filters, `[0x212f]/[0x2130]` staging, bypass-gated extern
+//      hooks (`0x6000`/`0x6003`/`0x6006`), and Bank-4 input bus routing.
+//   3. `emit_allpass_band_bank` × 2 (`b0152..b0452`): two cascaded 16-band stereo 3-pass
+//      allpass/cross-band filter banks (`c19d+i%8`, `c1ad+i%8`, split `c1a5+i`).
+//   4. `emit_resonator_bank` × 2 (`b0452..b0932`): two 16-channel stereo resonator filter banks
+//      (`Bank0[0x0009..]` / `Bank1[0x2240..]`, `Bank0[0x00a9..]` / `Bank1[0x2300..]`).
+//   5. `emit_resonator_gain` × 2 (`b0933..b1028`): two 16-channel 2×2 rotation & gain matrices.
+//   6. `emit_synth_bank` + `emit_synth_bank_ext` (`b1028..b1254`): 16-channel synthesis sum,
+//      damping, `[0x212f]/[0x2130]` weighted accumulation, and `[0x2520..0x255f]` state update.
+//   7. `emit_output_sum` (`b1254..b1350`): 32-tap stereo accumulation into `0x2131..0x2134`.
+//   8. `emit_mix_loop` (`b1350..b1399`): 16-channel stereo mixer + `[0x2110]/[0x2111]` accum.
+//   9. Interleaved delay-ring taps + `emit_final_mix` + `emit_wet_dry_mix` (`b1399..b1507`):
+//      Tap 0 envelope (`call_if_else` -> `0x5800`/`sec1`) -> Tap 0 filter ->
+//      Tap 1 envelope (`call_if_else` -> `0x5000`/`sec1`) -> Tap 1 filter ->
+//      `emit_final_mix` ->
+//      Tap 2 envelope (`call_if_else` -> `0x5a00`/`sec1`) -> Tap 2 filter ->
+//      Tap 3 envelope (`call_if_else` -> `0x5e00`/`sec1`) -> Tap 3 filter ->
+//      `emit_wet_dry_mix`.
+//  10. `emit_output_tail_and_meters` (`b1508..b1597`): `IOMD0` (`0x6020..0x60a1`) routing,
+//      8-channel stereo fold-down (`0x2584..0x2595`), Bank-5 peak meters (`0xa006..0xa019`)
+//      with `[0xa005] != [0x2177]` reset flag, Bank-7 sink, and `[0xe043] -> [0xa01a]`.
+// - Section barrier (`f7 r7, r0` + `.words 001f, 0001`), auto-inserted by `link_program.py`.
+// - Section 1 (`sec1_delay_clear` + `sec1_clear_loop`, `b1599..b1607`):
+//   Clears `Bank0[floor(h7 * 16384)] = 0.0` and `Bank2[h4 .. h4 + floor(h5 * 16384)] = 0.0`.
 
 use bmc_edsl::edsl::{
     build_kernel, imm16, imm24, mac, select, Cond, KernelBuilder, MacArg, Sig, SubRef,
 };
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 use bmc_edsl::program::Program;
+use bmc_edsl::stereo::StereoCells;
 
 const STEP_1_16384: f64 = 1.0 / 16384.0;
 
@@ -395,7 +396,77 @@ fn emit_stage1_tail(
 /// - Pass 2: 8-band lo/hi gain split via `split_c + 0..8`
 /// - Pass 3: 16-band 1-pole blend via `c_base + (i % 8)`
 #[allow(clippy::too_many_arguments)]
+/// Stereo-sugar form of the 16-band 3-pass allpass bank. Layout table:
+/// inputs/outputs are 16-element L runs with R runs at `+16`
+/// (`StereoCells::with_stride(_, 16, 16)`); `state`/`feed` are single
+/// adjacent L/R pairs (`StereoCells::pair`); coefficients ride the stock
+/// modulo fold `c_base + i % 8` (plain slot loads, no params page needed).
+/// Every per-band tree is channel-identical, so the whole section is
+/// `StereoSig` pair arithmetic; L/R pair provenance rides the export
+/// (`stereo_colocate` pins).
 fn emit_allpass_band_bank(
+    k: &mut KernelBuilder,
+    state: (u16, u16),
+    feed: (u16, u16),
+    in_a: (u16, u16),
+    in_b: (u16, u16),
+    c_base: u16,
+    split_c: u16,
+    out_cdef: (u16, u16, u16, u16),
+) {
+    debug_assert_eq!(in_a.1 - in_a.0, 16);
+    debug_assert_eq!(in_b.1 - in_b.0, 16);
+    debug_assert_eq!(out_cdef.1 - out_cdef.0, 16);
+    debug_assert_eq!(out_cdef.3 - out_cdef.2, 16);
+
+    let st = k.view_stereo(StereoCells::pair(state.0));
+    let feed = k.view_stereo(StereoCells::pair(feed.0));
+    let in_a = k.view_stereo(StereoCells::with_stride(in_a.0, 16, 16));
+    let in_b = k.view_stereo(StereoCells::with_stride(in_b.0, 16, 16));
+    let out_ab = k.view_stereo(StereoCells::with_stride(out_cdef.0, 16, 16));
+    let out_cd = k.view_stereo(StereoCells::with_stride(out_cdef.2, 16, 16));
+
+    // Pass 1: per-band state accumulation + allpass outputs, one pair tree.
+    for i in 0..16u16 {
+        let a = in_a.get(i);
+        let b = in_b.get(i);
+        let c = k.slot(c_base + (i % 8)).get();
+
+        let sum = (a + b).round();
+        st.set(0, (st.get(0) + sum * c).round());
+        out_cd.set(i, (b - b * c).round());
+
+        let bp = (a + feed.get(0) * c).round();
+        out_ab.set(i, (bp - a * c).round());
+    }
+
+    // Pass 2: 8-band lo/hi gain split via `split_c + i`.
+    let lo = k.view_stereo(StereoCells::with_stride(out_cdef.0, 8, 16));
+    let hi = k.view_stereo(StereoCells::with_stride(out_cdef.0 + 8, 8, 16));
+    for i in 0..8u16 {
+        let c = k.slot(split_c + i).get();
+        let l = lo.get(i);
+        let h = hi.get(i);
+        lo.set(i, (l - l * c).round());
+        hi.set(i, (h * c).round());
+    }
+
+    // Pass 3: 16-band 1-pole blend using `c_base + (i % 8)`.
+    for i in 0..16u16 {
+        let c = k.slot(c_base + (i % 8)).get();
+        let x0 = in_a.get(i);
+        let x1 = in_b.get(i);
+        let o = out_ab.get(i);
+
+        let v0 = (x0 - x0 * c).round();
+        out_ab.set(i, (v0 + o * c).round());
+        out_cd.set(i, (x1 - x1 * c).round());
+    }
+}
+
+/// Hand-unrolled oracle builder (kept verbatim; `tests/sugar_diff_k42.rs`
+/// proves the sugar form bit-exact against it under the IR interpreter).
+fn emit_allpass_band_bank_baseline(
     k: &mut KernelBuilder,
     state: (u16, u16),
     feed: (u16, u16),
@@ -460,12 +531,100 @@ fn emit_allpass_band_bank(
     }
 }
 
+/// Stereo-sugar form of the 16-channel resonator filter bank. Layout: the
+/// per-channel delay slots form TEN split-bank pair runs — L at
+/// `Bank0[b0_start + d + 10i]`, R at `Bank1[b1_start + d + 2 + 12i]`
+/// (`StereoCells::split`, d = 0..9; the +2 is the R-side slot skew).
+/// Inputs/outputs are 16-run block pairs; coefficients are plain per-tap
+/// `0xc0xx + i` runs. Every section (feedforward cascade, damping,
+/// feedback, output shaping) is channel-identical, so the whole bank is
+/// `StereoSig` pair arithmetic with pair provenance on every node.
+fn emit_resonator_bank(
+    k: &mut KernelBuilder,
+    b0_start: u16,
+    b1_start: u16,
+    in_lr: (u16, u16),
+    out_lr: (u16, u16),
+) {
+    let half = imm16(0.5);
+    let x_in = k.view_stereo(StereoCells::with_stride(in_lr.0, 16, in_lr.1 - in_lr.0));
+    let out = k.view_stereo(StereoCells::with_stride(out_lr.0, 16, out_lr.1 - out_lr.0));
+    // Split-bank state runs (R skewed +2; L pitch 10, R pitch 12).
+    let s0 = k.view_stereo(StereoCells::split(b0_start + 0, b1_start + 2, 16, 10, 12));
+    let s1 = k.view_stereo(StereoCells::split(b0_start + 1, b1_start + 3, 16, 10, 12));
+    let s2 = k.view_stereo(StereoCells::split(b0_start + 2, b1_start + 4, 16, 10, 12));
+    let s3 = k.view_stereo(StereoCells::split(b0_start + 3, b1_start + 5, 16, 10, 12));
+    let s4 = k.view_stereo(StereoCells::split(b0_start + 4, b1_start + 6, 16, 10, 12));
+    let s5 = k.view_stereo(StereoCells::split(b0_start + 5, b1_start + 7, 16, 10, 12));
+    let s6 = k.view_stereo(StereoCells::split(b0_start + 6, b1_start + 8, 16, 10, 12));
+    let s7 = k.view_stereo(StereoCells::split(b0_start + 7, b1_start + 9, 16, 10, 12));
+    let s8 = k.view_stereo(StereoCells::split(b0_start + 8, b1_start + 10, 16, 10, 12));
+    let s9 = k.view_stereo(StereoCells::split(b0_start + 9, b1_start + 11, 16, 10, 12));
+
+    for i in 0..16u16 {
+        // 3-tap feedforward (software-pipelined coefficient placement is
+        // the scheduler's job once pair provenance is on the tree).
+        let x = x_in.get(i);
+        s0.set(i, x);
+        let c097 = k.slot(0xc097 + i).get();
+        let r0 = (x * c097).round();
+
+        let s1v = s1.get(i);
+        let c0a7 = k.slot(0xc0a7 + i).get();
+        let r1 = (r0 + s1v * c0a7).round();
+
+        let s2v = s2.get(i);
+        let c0b7 = k.slot(0xc0b7 + i).get();
+        let c0c7 = k.slot(0xc0c7 + i).get();
+        let r2 = (r1 + s2v * c0b7).round();
+        s1.set(i, r2);
+        let c0d7 = k.slot(0xc0d7 + i).get();
+        let t2 = (s2v * c0d7).round();
+
+        let s3v = s3.get(i);
+        let c0e7 = k.slot(0xc0e7 + i).get();
+        let r3 = (t2 + r2 * c0c7).round();
+        let r4 = (r3 + s3v * c0e7).round();
+        s2.set(i, r4);
+        s4.set(i, r4);
+
+        // Damping/feedback section.
+        let c0f7 = k.slot(0xc0f7 + i).get();
+        let w = s9.get(i);
+        let v = s7.get(i);
+        let a = (r4 * half - w).round();
+        let p = ((w + v).round() + w * c0f7).round();
+        s6.set(i, p);
+
+        let u = s5.get(i);
+        let b = (a + u * half).round();
+        let c107 = k.slot(0xc107 + i).get();
+        let c = (b * c107 - p).round();
+        let o = ((c + w).round() + c * c0f7).round();
+        s8.set(i, o);
+
+        // Output shaping; the results also land in the two R-bank-only
+        // cells `Bank1[b1_start + 12i]` (L value) and `+1` (R value),
+        // which live outside every pair run, so they are explicit slots.
+        let c117 = k.slot(0xc117 + i).get();
+        let c087 = k.slot(0xc087 + i).get();
+        let out_s = ((s4.get(i) + o * c117).round() * c087).round();
+        k.slot(b1_start + 12 * i).set(out_s.l());
+        k.slot(b1_start + 12 * i + 1).set(out_s.r());
+
+        let c077 = k.slot(0xc077 + i).get();
+        let st = (out_s * c077).round();
+        let x2 = x_in.get(i);
+        out.set(i, ((x2 - x2 * c077).round() + st).round());
+    }
+}
+
 /// Shared 16-channel stereo resonator filter bank (`stock:42` `b452..b932`):
 /// Each channel `i in 0..16` runs the exact stereo biquad/allpass cascade with
 /// Bank-0 L state at `b0_start + 10*i` (10 slots), Bank-1 R state at
 /// `b1_start + 12*i` (12 slots), inputs `in_lr.0+i`/`in_lr.1+i`, outputs
 /// `out_lr.0+i`/`out_lr.1+i`, and Bank-6 coeffs `c077+i..c117+i`.
-fn emit_resonator_bank(
+fn emit_resonator_bank_baseline(
     k: &mut KernelBuilder,
     b0_start: u16,
     b1_start: u16,
@@ -1384,6 +1543,22 @@ pub fn build_k42_band_bank() -> Kernel {
     })
 }
 
+/// Oracle builder: hand-unrolled band bank (pre-sugar, verbatim).
+pub fn build_k42_band_bank_baseline() -> Kernel {
+    build_kernel("k42_band_bank_baseline", |k| {
+        emit_allpass_band_bank_baseline(
+            k,
+            (0x212a, 0x212b),
+            (0x2157, 0x2158),
+            (0x2066, 0x2076),
+            (0x2086, 0x2096),
+            0xc19d,
+            0xc1a5,
+            (0x21c0, 0x21d0, 0x21e0, 0x21f0),
+        );
+    })
+}
+
 pub fn build_k42_stage1_tail() -> Kernel {
     build_kernel("k42_stage1_tail", |k| emit_stage1_tail(k, None))
 }
@@ -1421,15 +1596,45 @@ pub fn build_k42_band_bank2() -> Kernel {
     })
 }
 
+/// Oracle builder: hand-unrolled band bank 2 (pre-sugar, verbatim).
+pub fn build_k42_band_bank2_baseline() -> Kernel {
+    build_kernel("k42_band_bank2_baseline", |k| {
+        emit_allpass_band_bank_baseline(
+            k,
+            (0x212d, 0x212e),
+            (0x2159, 0x215a),
+            (0x21c0, 0x21d0),
+            (0x21e0, 0x21f0),
+            0xc1ad,
+            0xc1a5,
+            (0x2200, 0x2210, 0x2220, 0x2230),
+        );
+    })
+}
+
 pub fn build_k42_resonator_bank() -> Kernel {
     build_kernel("k42_resonator_bank", |k| {
         emit_resonator_bank(k, 0x0009, 0x2240, (0x2200, 0x2210), (0x20b0, 0x20c0));
     })
 }
 
+/// Oracle builder: hand-unrolled resonator bank (pre-sugar, verbatim).
+pub fn build_k42_resonator_bank_baseline() -> Kernel {
+    build_kernel("k42_resonator_bank_baseline", |k| {
+        emit_resonator_bank_baseline(k, 0x0009, 0x2240, (0x2200, 0x2210), (0x20b0, 0x20c0));
+    })
+}
+
 pub fn build_k42_resonator_bank_ext() -> Kernel {
     build_kernel("k42_resonator_bank_ext", |k| {
         emit_resonator_bank(k, 0x00a9, 0x2300, (0x2220, 0x2230), (0x20d0, 0x20e0));
+    })
+}
+
+/// Oracle builder: hand-unrolled resonator bank ext (pre-sugar, verbatim).
+pub fn build_k42_resonator_bank_ext_baseline() -> Kernel {
+    build_kernel("k42_resonator_bank_ext_baseline", |k| {
+        emit_resonator_bank_baseline(k, 0x00a9, 0x2300, (0x2220, 0x2230), (0x20d0, 0x20e0));
     })
 }
 
