@@ -529,6 +529,18 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   the (R-8, Y) fields in the transfer enumeration + sim pin on the P8-S2
   law. Queued behind the running cert seed-lottery (mid-lottery pool
   changes invalidate comparability).
+- **`stb1_70` PROMOTED 2026-12-24 (T4 residue closed).** Law was already
+  silicon-measured (isa.json P8-S2 2026-12-15: `bank1[h4 + Y] <- r(R-8)`,
+  mode 0x70, h4=0 -> B1[2]=3.625); the bridge rule carried the right
+  attrs (`bank=1 hreg=4`) under `lift_only`. Flipped to `both`; sim pin
+  `silicon_laws::law30_stb1_70_bank1_h4_emission` (sim executes the law;
+  export offers the form at a legal bank1/h4/Y<16 site; policy pinned).
+  silicon_laws 16/16, bridge 2/2, sugar_diff_k42 17/17. k42 offers: 0
+  (no bank1/H4 indexed store sites in k42 — the stock exhibits are
+  seg24/27; frontier export/word stream unchanged, digest `1ebfaf28`
+  intact). Picks-at-stock-sites evidence class = corpus replay (seg24/
+  27 shapes), tracked with T4; the encoding is now emittable, law-pinned,
+  and sim-verified.
 - **`ld`/`st` mode-62/14/16/18 residue CLOSED 2026-12-24 (stock-use claim
   REFUTED).** Slot-aligned corpus scan (token↔word alignment, 1,567
   segs): ZERO transfer slots carry mode bytes 62/14/16/18 — the audit's
