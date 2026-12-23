@@ -251,6 +251,22 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   guard-ACCEPTED seed 101). f6 words in producer-on dev build: 36 (Y0×18,
   Y1×18) = exit criterion 5 (scheduler picks > 0) MET at the stock-analog
   sites (2149/214a, 212f/2130, mac/mul co-bundles).
+- **REGRESSION HUNT v3 2026-12-24 (law-24 VETO NOT ENFORCED AT BINDING —
+  FIXED).** The law-27-restricted frontier (sec0 1,688, est 1,714) cert-
+  FAILED with the LAW-24 signature (Test A 35/115: resonator state cells
+  0x212a/212b/212e/212f/2130/2131/2134, bank outs, gain outs 0x21f0/2230/
+  2420/2430, subnormal-magnitude products). Cause: the scheduler-export
+  register-Y veto (law 24: register Y on `modeY >= 1` y-forms executes the
+  PRODUCT-LESS adder) checked ONLY the literal `mode` key — the promoted
+  `mac_p1p2c0y`/`wp2c0y` rules key on `modeY`, so the veto never fired on
+  them and the T3 promotion re-opened exactly the fuse3 cert-FAIL shape
+  (sec0 −6 was the y-form 1-unit win with products silently absent).
+  Fixed in `try_bind_rule` (Val + NegVal): `modeY >= 1` variants refuse
+  register Y; binding-level sim pin `law24_yform_refuses_register_y_at_
+  binding_level` (reg-Y mac offers NO `*c0y`; imm-Y mac DOES). k42 export:
+  c0y/wp2c0y offers 0 (k42 products are all register-Y); the legal coef
+  forms (`mac_p1wc2r`/`wc3r`, 24/32-bit C imms, law 28) remain. Frontier
+  re-build + cert running on the vetoed pool.
 - **REGRESSION HUNT v2 2026-12-24 (ROOT CAUSES FOUND + FIXED).**
   (A) **mac `C`-immediate law pinned** (1,567-seg imm-position histogram:
   mac C carries an imm ONLY on `c1/c2/c3` forms with declared `coef_bits`
