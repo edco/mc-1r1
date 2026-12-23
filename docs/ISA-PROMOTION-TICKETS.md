@@ -1,5 +1,15 @@
 # ISA Promotion Tickets — emission parity vs stock encodings
 
+Scope reminder: performing the necessary silicon tests and ISA/scheduler integration
+to ensure that previously un-emitted encodings are emitted only when legal and helpful
+is complex work. It is also absolutely in scope. Often we will see that an encoding
+used by stock is forbidden by our laws - it is kept as `lift_only` in the ISA - then
+if we try to takevit out of `lift_only` and find that it breaks our functionality.
+That is not the time to decide the original `lift_only` classification was reasonable.
+That is the time to work out exactly how and why stock uses it, what the actual
+on-silicon behaviour is, and how we can charactrise it completely so that our tools
+can emit it safely.
+
 Hard Rule 9: `lift_only`/`opaque` is a **transitional interlock, never the
 resting state — every gap carries a promotion ticket**. This file is the
 worker-side ticket ledger for the eDSL/bridge (mirrored into the owner
@@ -122,23 +132,47 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   pin: co-bundle the pair producer (mul pair -> h0) + `f6 rD, r0`, read
   back via bank-2 (law-5-immune). k42 f6 producers: page-walk advance
   sites (`set_hreg`/`load_indexed(Bank5,H7,…)`, 74 `ldb5h7` sites).
-- **VERDICT 2026-12-24 (probes complete: f6 is rig-inert; NO advance
-  producer).** Stock seg42 f6 census: 133 sites, ALL Y ∈ {r0, r1} (h
-  index −8/−7, outside the h4..h7 domain); D = display r0/r4 = fields
-  8/12 = r8/r12. DSP5 probes (primed bank5 windows via `stb5h4/stb5h7`
-  + `ldb5hN` readback, law-5-immune): Y=0..7 with `rY`/`hY` loaded raw-2
-  — window unmoved; the f6c domain (word patched `0xff60 -> 0xff6c`,
-  h4 = raw 2) — window unmoved. Every f6 form is INERT on this rig,
-  exactly like f7's measured "section marker, no effect". Coherent with
-  law 23: f-words address the vendor delay-engine window whose streamer
-  the mc1r1 bring-up never energizes — spec 6.3/6.4 semantics NOT
-  refuted, only unobservable. Consequence for the ticket: an f6
-  producer CANNOT replace visible `set_hreg`/add advance (the advance
-  must be observable to the program; probes show f6 delivers nothing
-  to it), so T2 is a parity-filler offer only and contributes NO sec0
-  reduction. Expectation "200 removed advance-add units" is retired
-  (silicon evidence). Promotion of emission itself is cert-safe
-  (rig-inert), priority: last.
+- **VERDICT v2 2026-12-24 (f6 is PROGRAM-LEVEL LIVE — the "rig-inert"
+  call is REFUTED by the program-level A/B).** Evidence chain:
+  (1) microprobes (`probe_emission_parity`, primed bank5 h4/h7 windows,
+  law-5-immune): Y=0..15 show NO advance in standalone programs — true
+  but domain-limited: the addend `h(Y-8)` (Y=0/1 in all 200 stock
+  sites) is the **slave delay-counter/ring domain** (bank-2 law:
+  "written by … the slave's counter"), quiescent in standalone probes.
+  (2) **Program-level differential (k42_cert.py A/B on DSP5):
+  stock:42 with all 200 f6 words (`0x0F6x` mask) -> `0xff70` (the f7
+  measured no-op) diverges at the delay-ring position/state
+  checkpoints 0x212e, 0x21c0, 0x21d0, 0x2200, 0x2210, 0x20b0, 0x20bf,
+  0x20c0 — CERT FAIL. Control (identical-words copy) 0/115 PASS.**
+  f6 removal changes stock's own ring trajectory: f6 IS live on the
+  rig. D-field law refined: the f-family `8+d` encoding targets the
+  SAME low registers the co-bundled `st r0/st r4` position stores
+  read (stock site: `mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st r0 [2143]
+  | st r4 [2144]`).
+  T2 REOPENED as the real packing lever: k42's ring-position sites
+  (`emit_tap_env_fb` 2143/2144/2145/2146 …) must mirror stock's
+  ring-advance arithmetic; emitting stock's 1-word f6 (bridge already
+  `both`, unit B, co-bundles with the mul pair) can replace our
+  advance add ops in the arithmetic-count surplus (+767 vs stock).
+  Next: pin the exact law from stock exhibits (ring-position cell
+  mod-512 trajectories at the cert checkpoints) + a probe with the
+  ring context primed (tapreq + ring activity), then build the
+  producer at the position sites and gate (sugar_diff, census delta,
+  cert — cert IS the witness here: the f6-NOP diff proves sensitivity).
+- Streamer record chain (all repos ARE local, workspace top-level:
+  mc-101-boot/-ghidra/-re, mc-107, mc-107-capture, mc101-firmware-re,
+  mc707-toolbox, tkernel_2): `WET_TASKREG_SPEC.md` §10–15 (0x310 field
+  ownership; V22 register-arm falsification) + Phase-2c.5/V9 (`a70df5f`:
+  full vendor-faithful energize inert, connect HOLDS, lanes `0x46`) +
+  Phase-2c.6/V10 (`ec353de`: owner-side lane bring-up inert; TRIGGER (b)
+  = mc-107 ground truth) + mc-107-capture (local): ground-truth registry
+  + multi-FX tasking dumps + chainA corroboration (Dec-17); p17
+  post-mortem (Dec-18): hook boot-trace CLOSED (trampoline-prefix
+  toxicity, 3x confirmed); remaining route = ENGINE-SIDE POLLER,
+  gated on a user-physical decision (engine rebuild + QSPI reflash).
+  The f6 program-level differential above shows the ring domain is
+  observably live under mc1r1 boot WITHOUT any of that — the producer
+  work is not gated on the poller.
 
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
