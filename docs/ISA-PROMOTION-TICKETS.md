@@ -181,6 +181,38 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   0xa4..0xaa,0xac,0xcc} high-bytes only). `try_bind_rule` now restricts
   field-form offers to that domain (sim pin law27; k42 export 388/388
   in-domain; field-form PICKS now live at the domain sites).
+- **CERT v4 2026-12-24 (law-28 ff cap: SEMANTICS FULLY GREEN, layout
+  noise remains).** Frontier on the capped pool (seed 101, sec0 1,696,
+  est 1,722, digest 89c76c4c...672b37): **Test A 0/115 all samples** — every
+  promoted encoding (ff forms, f7 marker, imm-Y macs, C-imm coef forms)
+  is bit-EXACT on silicon across all 115 checkpoints, and all 8 ff picks
+  obey law 28 (verified on the shipped asm: every bundle <=1 ff).
+  Picks: ldf 1, stf 7 (stock field domain), f7 1 — T1/T4 "scheduler
+  picks > 0" exit evidence. Test B 29/115 remains: deltas are
+  tail-mantissa at resonator FEEDBACK cells (0x212a
+  stock=2ae3d599/edsl=2ae3314b) + denormal-level cells — f32
+  accumulation-ORDER noise from the +2-word layout shift (1,696 vs
+  certified 1,694), NOT encoding semantics (Test A is bit-exact). The
+  certified digest (a904...) predates the pool changes; layout at the
+  IIR resonator sites reproduces stock's rounding order only
+  seed-luckily. Lever: seed search on the fixed pool (layout lottery);
+  prior "seed search is futile" applied to the STRUCTURAL law gaps,
+  now closed.
+- **STREAM LAW 2026-12-24 (law 28, probes T1d/T1e, DSP5 live; second
+  law-27 correction).** The domain-restricted pool (347 field-cell ff
+  picks, sec0 1,694 = certified) still cert-FAILED 36/115 with values at
+  neighbour cells. T1d/T1e measured the missing law: a SINGLE ff transfer
+  per bundle is a plain alias (ldf [2164]->2164, stf [2068]->2068), but
+  co-bundled ff transfers STREAM — the second ff transfer in a bundle
+  lands at `addr | 1` (`stf r4,[2163]@0 | stf r5,[2164]@1` lands 4.0 at
+  2165). Stock's usage: 332 bundles carry exactly 1 ff transfer; its 89
+  2-ff bundles are field-pair STREAM shapes that INTEND the shift
+  (`ldf [acXX]@0 | stf [3076]@1`). Our scheduler co-bundled arbitrary ff
+  pairs -> shifted writes into neighbour meter cells = the cert signature.
+  Enforcement: `cpsat_sched.py` allows at most 1 ff transfer per cycle
+  (both greedy packers + the CP-SAT model, mirroring the stb2_8a/expsplit
+  law pattern). Open parity work (stays T1/T4): emit stock's 2-ff
+  field-pair stream shapes (sim must model the addr|1 landing).
 
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.

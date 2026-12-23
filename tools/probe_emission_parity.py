@@ -221,6 +221,102 @@ def probe_t1c(h: dsh.Mc101Harness, chan: int) -> None:
           f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (0xff read MISSES the cell at slot>0)'}")
 
 
+def probe_t1d(h: dsh.Mc101Harness, chan: int) -> None:
+    """T1d (2026-12-24): mode-0xff STREAM law.
+
+    Stock seg42 writes SIX values through ONE `stf r0, [2066]@0` line per
+    value (lines 17-22: `ldb5h7 r0, 3 | stf r0, [2066]` through
+    `ldb5h7 r0, 8 | stf r0, [2066]`) — the field form is a WINDOW-FILL
+    port: successive 0xff writes advance (r0,3..8 land at successive
+    cells), they do NOT overwrite one cell. The k42 cert diff signature
+    (odd data cells 0x2165/2171 receiving values after even-pair `stf`
+    stores at 0x2163/2170) fits stream-increment. T1b/T1c proved only the
+    SINGLE-ACCESS alias. This probe decides the multi-write law.
+    """
+    print("== T1d: stf stream law (stock: successive 0xff writes ADVANCE) ==")
+    # (1) TWO stf to the SAME address co-bundled: r4=2.0, r5=4.0.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                      # r4 = 2.0
+        "ldf r5, [a002]@0",                      # r5 = 4.0
+        "stf r4, [2165]@0 | stf r5, [2165]@1",   # same cell, one bundle
+        "ld r6, [2165]@0",
+        f"st r6, [{BASE:04x}]@0",
+    ], [BASE])
+    print(f"  co-bundle stf r4,stf r5 -> ld [2165]: {r}   "
+          f"{'= 2.0 (FIRST wins / stream to cell)' if r == [2.0] else ('= 4.0 (PLAIN alias: last write wins)' if r == [4.0] else f'OTHER {r}')}")
+
+    # (2) TWO stf to ADJACENT cells co-bundled (the k42 cert pattern):
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                      # 2.0
+        "ldf r5, [a002]@0",                      # 4.0
+        "stf r4, [2163]@0 | stf r5, [2164]@1",   # pair stores (cert pattern)
+        "ld r6, [2163]@0 | ld r7, [2165]@1",     # even cell + NEXT-odd cell
+        f"st r6, [{BASE + 1:04x}]@0 | st r7, [{BASE + 2:04x}]@1",
+    ], [BASE + 1, BASE + 2])
+    print(f"  pair stf [2163]/[2164] -> ld [2163],[2165]: {r}   "
+          f"{'[2.0, 0.0] = PLAIN pair alias' if r == [2.0, 0.0] else ('[2.0, 4.0] = STREAM: second write landed at 2165' if r == [2.0, 4.0] else f'OTHER {r}')}")
+
+    # (3) TWO stf to the same cell in SEPARATE consecutive bundles
+    #     (stock's fill pattern: one stf per bundle, successive values).
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                      # 2.0
+        "ldf r5, [a002]@0",                      # 4.0
+        "stf r4, [2167]@0",                      # bundle k
+        "stf r5, [2167]@0",                      # bundle k+1, SAME address
+        "ld r6, [2167]@0",
+        f"st r6, [{BASE + 3:04x}]@0",
+    ], [BASE + 3])
+    print(f"  two bundles stf same [2167] -> ld: {r}   "
+          f"{'= 4.0 (plain overwrite)' if r == [4.0] else ('= 2.0 (first wins: stream advanced)' if r == [2.0] else f'OTHER {r}')}")
+
+
+def probe_t1e(h: dsh.Mc101Harness, chan: int) -> None:
+    """T1e (2026-12-24): mode-0xff LOW-BIT law.
+
+    T1d measured: co-bundled `stf r4,[2163]@0 | stf r5,[2164]@1` lands
+    2.0 at 2163 and 4.0 at **2165** — the write encoded at the EVEN cell
+    2164 landed at the ODD neighbour. All T1d results fit: mode-ff
+    transfers access `addr | 1` (low bit forced). T1b/T1c probed odd
+    cells only (alias identity there is consistent with the shift).
+    This probe decides the read side and the field-cell side:
+      (1) ldf from an even data cell with distinct neighbours.
+      (2) ldf/stf at the stock field cells 0x2066/0x2067 (stock writes
+          [2066]; if the law holds, the write lands at 2067).
+    """
+    print("== T1e: mode-0xff addr|1 law (data read side + field cells) ==")
+    # (1) READ side at data cells: seed 2164=2.0, 2165=4.0 with plain st.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                       # 2.0
+        "ldf r5, [a002]@0",                       # 4.0
+        "st r4, [2164]@0 | st r5, [2165]@1",      # plain seeds (mode fe)
+        "ldf r6, [2164]@0",                       # ff read of EVEN cell
+        f"st r6, [{BASE:04x}]@0",
+    ], [BASE])
+    print(f"  ldf [2164] (2164=2.0, 2165=4.0): {r}   "
+          f"{'= 2.0 plain alias' if r == [2.0] else ('= 4.0 -> ff READ lands at addr|1 = 2165' if r == [4.0] else f'OTHER {r}')}")
+
+    # (2) FIELD cells: seed 2066=3.0, 2067=5.0 plain; ff read [2066].
+    r = run_cap(h, chan, [
+        "ldf r4, [a003]@0",                       # 8.0
+        "ldf r5, [a004]@0",                       # 16.0
+        "st r4, [2066]@0 | st r5, [2067]@1",      # plain seeds (mode fe)
+        "ldf r6, [2066]@0",                       # ff read of EVEN field cell
+        f"st r6, [{BASE + 1:04x}]@0",
+    ], [BASE + 1])
+    print(f"  ldf [2066] (2066=8.0, 2067=16.0): {r}   "
+          f"{'= 8.0 plain alias at field cells' if r == [8.0] else ('= 16.0 -> addr|1 law at FIELD cells (stock stf [2066] writes 2067!)' if r == [16.0] else f'OTHER {r}')}")
+
+    # (3) WRITE side at field cells: stf r4,[2068] (even) -> which cell?
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                       # 2.0
+        "stf r4, [2068]@0",                       # ff write, EVEN field cell
+        "ld r6, [2068]@0 | ld r7, [2069]@1",
+        f"st r6, [{BASE + 2:04x}]@0 | st r7, [{BASE + 3:04x}]@1",
+    ], [BASE + 2, BASE + 3])
+    print(f"  stf [2068] -> ld [2068],[2069]: {r}   "
+          f"{'[2.0, 0.0] = plain alias' if r == [2.0, 0.0] else ('[0.0, 2.0] = addr|1 law (landed 2069)' if r == [0.0, 2.0] else f'OTHER {r}')}")
+
+
 def probe_t2(h: dsh.Mc101Harness, chan: int) -> None:
     print("== T2: f6 rD, rY — h-select + mod-512 (law rD <- (rD + h(Y-8)) mod 512) ==")
     # hset imm16 is Q2.14 (values < 4): h4=1, h5=2, h6=3, h7=0.5.
@@ -266,6 +362,8 @@ def main() -> int:
         probe_t1(h, args.chan)
         probe_t1b(h, args.chan)
         probe_t1c(h, args.chan)
+        probe_t1d(h, args.chan)
+        probe_t1e(h, args.chan)
         probe_t2(h, args.chan)
     finally:
         h.close()
