@@ -435,6 +435,33 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   T4). Rule 9: T2 stays OPEN as producer work (stock x200 usage); the
   mechanism ships certified, the interlock is lifted (switch ON), and
   the exit criterion "frontier picks > 0" is tracked, not closed.
+- **T2 PRODUCER LAW RESOLVED 2026-12-24 (round-3 in-bundle patches,
+  `SHADOW_PATCH=a|b|c`): base-range law completes the staging story.**
+  (1) POP-staged sites are LIVE mid-program: stock's POP site
+  (`mul x2 | f6 r0,r1 | f6 r4,r1 | cmp r7 | st r1,[2149] | st r5,[214a]`)
+  stores **0.1875** (0x23000000) at 0x2149 = shadow[base+1] content ->
+  the shadow bank carries live staged values DURING program execution;
+  staged stores carry slot contents. (2) At the SAVE/staging site
+  (signature word 608, `mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st x2`),
+  the stored value equals the register content (0.1875 = r0's mac
+  output): consistent with round-trip staging (SAVE rD -> st rD = same
+  value) AND with plain store — indistinguishable at that site.
+  (3) DECISIVE: in-bundle PEEK patches at that site read **0.0 in every
+  slot placement** — patch c is the round-trip itself (SAVE r0 in slot 0,
+  PEEK r0 in slot 1, SAME bundle, store -> DT cell): 0.0. With base =
+  r7 = the coefficient-page base at that site (>> shadow depth), the
+  only law consistent with (1)+(3): **shadow slot writes/reads are
+  range-limited by the base value; out-of-range base => writes dropped,
+  reads read 0** (probe T2 standalone round-trip worked at in-range
+  base r7=16). Consequence = producer legality law: an f6 SAVE/POP
+  staging pair is value-correct only when r7 holds a shadow-range base
+  at BOTH moves and is unchanged between them; at sites where r7 is the
+  coefficient stream (all k42 staging-region sites) staging is
+  value-INERT. **k42 frontier f6 picks 0 is therefore LAW-CONSISTENT,
+  not a producer defect.** T2 producer: BLOCKED status lifted; frontier
+  picks > 0 needs spill sites with a valid stable r7 base (producer
+  lever: reserve r7 as shadow base in coefficient-r7-free regions) —
+  tracked with the fat-bundle shapes.
 - **T2 PRODUCER LAW PROBE 2026-12-24 (`tools/probe_shadow_staging.py`,
   DSP5 live): shadow staging law = EVIDENCE GAP; appended-context probes
   are INERT.** Stock seg42's 200 f6 sites stage IO through the shadow

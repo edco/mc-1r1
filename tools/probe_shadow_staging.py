@@ -99,12 +99,41 @@ def main() -> int:
         print(f"INSERT: staging signature at word {offs[0]} (x{len(offs)} sites),"
               f" inserting at word {off}, +{len(peek)} words, base={base}")
 
+    # PATCH mode (round 3): ride the PEEK INSIDE the staging bundle by
+    # patching individual words IN PLACE (same word count, so the
+    # per-bundle bypass gate stays aligned). Encodings: f6 rD,r0 =
+    # 0x8f60/0xcf60 (SAVE), PEEK = | 0x2; st words 8fe4/cfe6 with plain
+    # address words. mac operand words are assembler-mismatched
+    # (064f vs 0647), so locate the bundle with those words wildcarded.
+    patch = __import__("os").environ.get("SHADOW_PATCH", "")
+    if patch:
+        sig = [0x884B, 0x064F, 0x474F, 0x8F60, 0xCF60, 0x8FE4, 0xCFE6,
+               0x0001, 0x0005, 0x2143, 0x2144]
+        mask = [True, False, False, True, True, True, True, True, True, True, True]
+        offs = [i for i in range(len(words_stock) - len(sig))
+                if all(w == s or not m for w, s, m in zip(words_stock[i:], sig, mask))]
+        assert offs, "staging signature (wildcarded) not found"
+        word_idx = {"a": (3, 9), "b": (4, 10), "c": (4, 10)}[patch]  # (f6 word, addr word)
+        words_stock = list(words_stock)
+        for i0 in offs:
+            if patch == "c":
+                # slot 1 (was f6 r4,r0 = cf60) -> f6 r0,r2 (8f62): PEEK of
+                # the slot slot-0 SAVE r0 wrote in THIS bundle. Proves the
+                # SAVE->PEEK round-trip law: shadow[base+0] = r0 at SAVE.
+                words_stock[i0 + word_idx[0]] = 0x8F62
+            else:
+                words_stock[i0 + word_idx[0]] |= 0x2          # SAVE -> PEEK (Y=2)
+            words_stock[i0 + word_idx[1]] = {"a": 0x0060, "b": 0x0061,
+                                             "c": 0x0061}[patch]
+        print(f"PATCH '{patch}': {len(offs)} site(s), patched f6 word "
+              f"{word_idx[0]} (+2 Y) and addr word {word_idx[1]} -> DT capture")
+
     # PEEK bundles: f6 rD, r2 (law 25 Y=2: rD <- shadow[base + D], base
     # register-relative per probe T2), then st to DT capture cell.
     # Base sweep: base 16 (probe-T2) read 0; sweep base 0 next.
     base = int(__import__("os").environ.get("SHADOW_BASE", "0"))
     roundtrip = __import__("os").environ.get("SHADOW_RT", "") == "1"
-    peek_lines = [f"mov r7, #{base}"] if not insert else []
+    peek_lines = [f"mov r7, #{base}"] if (not insert and not patch) else []
     if roundtrip:
         # CONTROL: prove the shadow mechanism is live in the appended
         # region, both direction hypotheses: SAVE(Y=0) as push (rD ->
@@ -113,7 +142,7 @@ def main() -> int:
                        "f6 r3, r2", "st r3, [0070]",
                        "mov r3, #555", "f6 r3, r1", "mov r3, #0",
                        "f6 r3, r2", "st r3, [0071]"]
-    for d in range(8 if not insert else 0):
+    for d in range(8 if (not insert and not patch) else 0):
         peek_lines += [f"f6 r{d}, r2", f"st r{d}, [{0x0060 + d:04x}]"]
     peek_words = dsp_asm.assemble("\n".join(peek_lines), tbl).words if peek_lines else []
     prog = words_stock + peek_words
@@ -141,13 +170,18 @@ def main() -> int:
         out_addrs = [hw5.dt0_raw + (0x0060 + d) * 4 for d in range(8)] + [hw5.dt0_raw + c * 4 for c in (0x0070, 0x0071)]
         if insert:
             out_addrs = [hw5.dt0_raw + (0x0060 + d) * 4 for d in range(3)]
+        if patch:
+            out_addrs = [hw5.dt0_raw + c * 4 for c in (0x0060, 0x0061)]
         nsamp = args.samples
         in_stream = [[tbl.raw_encode(0.125 * (s + 1)), tbl.raw_encode(-0.1875 * (s + 1))] for s in range(nsamp)]
         in_stream_ieee = [[h.f32_to_u32(h.raw_to_float(w)) for w in row] for row in in_stream]
         cap = har.dspcapture(5, len(wrapped), out_addrs, in_stream_ieee)
         vals = [h.raw_to_float(w) for w in cap[-1]]
         print(f"stock seg42 replay, samples={nsamp}: shadow PEEK law-25 Y=2 (base={base})")
-        if insert:
+        if patch:
+            print(f"  PATCH '{patch}' in-bundle PEEK: DT 0x0060 (PEEK r0 slot) = {vals[0]!r}"
+                  f"   DT 0x0061 (PEEK r4 slot) = {vals[1]!r}")
+        elif insert:
             print(f"  INSERTED PEEK after staging bundle: shadow[base+0] (r0 staged) = {vals[0]!r}")
             print(f"  INSERTED PEEK after staging bundle: shadow[base+4] (r4 staged) = {vals[1]!r}")
             print(f"  INSERT CONTROL mov r6,#42 | st [0062] = {vals[2]!r}   "
