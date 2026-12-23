@@ -152,8 +152,8 @@ recorded, never used to deprioritise. Update this table at every promotion.
 
 | rank | mnemonic | stock count | segs | ticket | note |
 |---|---|---|---|---|---|
-| 1 | `ld` (field-mode variants) | 86,950 | 1522 | T1/T4 | `both,lift_only`: the field-form modes stay lift_only |
-| 2 | `st` (field-mode variants) | 56,638 | 1522 | T1/T4 | same shape as `ld` |
+| 1 | `ld` (field-mode variants) | 86,950 | 1522 | T1/T4 | closed 2026-12-24: 86,950 = canonical mode-254 (emitted `both`); alias modes 62/14/16/18 have ZERO true corpus users (T-position scan, see note below) + silicon-probe-dead -> decode-only |
+| 2 | `st` (field-mode variants) | 56,638 | 1522 | T1/T4 | same: 56,638 = mode-254 emitted; alias-mode users ZERO |
 | 3 | `mac_p1p2c0y` | 3,768 | 592 | T3 | imm-Y productless form (fuse3 gate silicon-vetoed; emission law stands) |
 | 4 | `mac_p1p2c2r` | 3,676 | 710 | T3 | coef-register family |
 | 5 | `mac_p1wc2r` | 2,847 | 751 | T3 | coef-register family |
@@ -165,6 +165,18 @@ recorded, never used to deprioritise. Update this table at every promotion.
 | 11 | `mac_p1p2wp2c3r` | 40 | 20 | T3 | coef-register family |
 | 12 | `stb1_70` | 12 | 4 | T4 | bank-1 70-mode store |
 | 13 | `mac_p1p2c1r` | 1 | 1 | T3 | rare sibling; promote with its family |
+
+**Alias-mode transfer refutation test 2026-12-24 (Rule 9: "dead" claims
+must survive a stock-usage check).** Naive per-word scans over the corpus
+appear to show alias-mode users (`ld` mode 16 x1,974/355 segs etc.) -
+ALL of it is decode noise from NON-T-position words (slot-address words
+like 0xa001, A/B-unit data words: every sampled "alias" hit is a data
+value, never a T-unit). Re-scanned at STRICT T-unit positions via
+`layout.letters_for` (bundle layout): mode-254 counts reproduce the
+disasm census EXACTLY (ld 86,950 / st 56,638 / ldf 285 / stf 225) and
+modes 62/14/16/18 decode ZERO times. Combined with the DSP5 probe
+(no access performed, `probe_emission_parity`): alias modes have no
+stock user and no silicon access -> decode-only, not a ticket gap.
 
 Decode-only rules with no corpus hits (keep as decode entries, not ticket
 gaps): `nop`, `add`, `sub`, `add3r` (alu_a alias forms), `mac_p1c{1,2,3}`,
