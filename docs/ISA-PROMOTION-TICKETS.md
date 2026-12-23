@@ -103,6 +103,28 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
    measured: register-bound packing (pair form 2-live/val vs stock scalar
    1-live/val; stock 4-to-6-transfer bundles need >8 live values for our
    emission).
+5. **Phase-4 ld-dedup lever MEASURED 2026-12-24 (census-negative as
+   implemented; recorded, not judged).** Implemented the builder-side
+   capped fixed-cell load dedup (`ExportConfig.fixed_load_dedup_cap`,
+   env `DSP_LD_DEDUP`, default 0 = no-op; k42 default export byte-
+   identical, verified). Whole-block census found the hot cells exactly
+   (Bank1 0x131-0x134 x34, 0x12A/0x12B/0x157/0x158 x19, ... — the asm-
+   census 0x2131... x34 cells): per-cell load chains, master `mov`
+   copies served until a bank-store barrier (law: bank-granular
+   StoreIndexed barrier, same as `sink_readonly_loads`). Result at
+   cap=8: ld offers 2952->2950, mov 33->65, st 1727->1742 — NET +45
+   offers. Diagnosis: the x34 redundancy spans UNROLLED SAMPLE
+   ITERATIONS (1 load of each cell per sample), not within a sample, so
+   within-sample dedup has ~nothing to remove; and bank1 indexed stores
+   (output/ring traffic) break the master chains every iteration. The
+   forced-rewrite shape is census-NEGATIVE (movs land in bundle slots
+   the ld's A-slots did not free). Lever shape that remains: scheduler-
+   side CHOICE — offer the mov copy as an ADDITIONAL candidate on the
+   load instruction (CP-SAT takes it only where an A-slot is free),
+   never a rewrite. The 476 ld / 423 st IO-cell per-sample traffic is
+   stock-law IR shape (stock re-loads coefficients from RAM per sample
+   too); the open sec0 lever is register-bound PAIR packing (item 4),
+   not transfer-count removal.
 
 ## Standing promotion queue (ALL remaining `lift_only` bridge rules, ranked by stock-corpus usage — full corpus, 1567 segments, census 2026-12-24)
 

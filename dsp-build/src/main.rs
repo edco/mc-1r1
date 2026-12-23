@@ -237,6 +237,10 @@ fn build_program(
                 // direct RAM traffic (disjoint address spaces, probe-verified).
                 idm_lane_split: true,
                 idm_cross_barrier: true,
+                // Phase-4 dev lever (2026-12-24): capped fixed-cell load dedup,
+                // env-gated for census experiments (DSP_LD_DEDUP=<cap>).
+                fixed_load_dedup_cap: std::env::var("DSP_LD_DEDUP")
+                    .ok().and_then(|v| v.parse().ok()).unwrap_or(0),
                 ..ExportConfig::default()
             },
         )
