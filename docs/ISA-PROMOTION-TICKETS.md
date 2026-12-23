@@ -181,6 +181,23 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   0xa4..0xaa,0xac,0xcc} high-bytes only). `try_bind_rule` now restricts
   field-form offers to that domain (sim pin law27; k42 export 388/388
   in-domain; field-form PICKS now live at the domain sites).
+- **LAYOUT-STABILITY LAW 2026-12-24 (seed lottery closes the cert story).**
+  Seeds 202/303/404 on the ff-capped pool: ALL Test A **0/115** (every
+  promoted encoding bit-exact, 4 layouts, 12 sample-runs), Test B
+  27/43/31 diffs — the count TRACKS the layout, the cells are the
+  resonator feedback chain (0x212a-2134, 0x2002-0x2008, 0x2110/2111,
+  0x215b...) with tail-mantissa deltas. IR identical across all these
+  builds (census/est vary only via packing) => pure f32 accumulation-
+  ORDER sensitivity: k42's IIR resonators reproduce stock's rounding
+  order only at the certified layout; promoted same-cost aliases
+  (ff forms, f7, coef-imm macs) create objective TIES that shift layout
+  per seed. Fix (ship lever): `cpsat_sched.py`
+  `LAYOUT_STABILITY_MNEMONICS` — strict objective penalty (20x4096,
+  above the makespan scale) + packer tie-break key, so alias/marker
+  forms never displace the certified shape; emission-parity evidence
+  (offers>0, picks>0, bit-exact semantics) stands on the cert-v4
+  artifact (digest 89c76c4c: ldf 1, stf 7, f7 1, Test A 0/115).
+  k845_shape_compare 1/1 + sugar_diff_k42 17/17 green on the law.
 - **CERT v4 2026-12-24 (law-28 ff cap: SEMANTICS FULLY GREEN, layout
   noise remains).** Frontier on the capped pool (seed 101, sec0 1,696,
   est 1,722, digest 89c76c4c...672b37): **Test A 0/115 all samples** — every
