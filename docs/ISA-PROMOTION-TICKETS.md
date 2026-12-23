@@ -630,6 +630,24 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   observably live under mc1r1 boot WITHOUT any of that — the producer
   work is not gated on the poller.
 
+**Frontier artifact record 2026-12-24 (reproducibility + re-cert):**
+the certified stream digest `1ebfaf28` (sec0 1,694) is NOT regenerable
+by relinking: re-running the guard on a BYTE-IDENTICAL certified export
+with the same seed/knobs produced a different stream (sec0 1,701, est
+1,727, hw 14,940) - CP-SAT rolling scheduling is nondeterministic
+run-to-run (the guard docstring's own >100-cycle variance; here +/-7
+words on sec0). Certification attaches to the WORD STREAM, not the
+build: the shipped artifact on disk is now digest **`c73eb83c`**
+(14,940 words, sec0 1,701, est 1,727, margin 321), **k42_cert 6/6
+PASS, all runs 0/115** (Test A+B x samples 1/2/4). Best certified
+sec0 remains 1,694 (`1ebfaf28`, historical stream). Cross-check on
+the fusion measurement stands: fusion ON 1,719 vs the fresh same-day
+fusion-OFF relink 1,701 = +18, beyond the run-to-run variance.
+Implication for all future levers: measure against a FRESH relink of
+the same tree (same day), not against the 1,694 historical digest;
+never sweep seeds (owner ruling) - a lever must beat the base on the
+same-knob comparison.
+
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
 - Work: OPCODE-TO-EVIDENCE campaign per family: full field sweep (product
