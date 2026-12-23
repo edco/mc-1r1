@@ -125,6 +125,31 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
    stock-law IR shape (stock re-loads coefficients from RAM per sample
    too); the open sec0 lever is register-bound PAIR packing (item 4),
    not transfer-count removal.
+6. **Phase-4 density decomposition MEASURED 2026-12-24
+   (`tools/k42_density_decomp.py`) - the gap is BUNDLE COUNT, and BUNDLE
+   COUNT is unit-op-count bound.** Stock seg42 sec0: 1,598 bundles /
+   1,598 words; k42 frontier: 1,687 bundles / 1,694 words (1.0 word per
+   bundle on BOTH sides - packing geometry is parity; the +89 bundles =
+   +33 issued ops). Per-mnemonic diff (stock -> k42): stock spells the
+   resonator self-multiply-accumulate as `ymacd` **x324** (ONE A-unit
+   word, law 14: rD <- Y + D*X) and `mad` x64; we emit `ymacd` 0,
+   `mad` 975, `addxy` 544 (stock 312, +232) and `ymsubd` 480 (stock
+   302, +178): ~1,082 register-level mul->add consumption pairs, of
+   which ~152 are ymacd-shaped. A-unit demand: stock 2,099, ours 1,899;
+   B-unit demand: stock 614, ours 1,024 (+410). Lever: fold our
+   spelled-out mul+add pairs into single `ymacd` words (138 sites).
+   **FUSION SHIPPED (roland, this commit): builder Stage-B pass
+   `fuse_ymacd` (ExportConfig.fuse_ymacd, default ON) folds
+   `t=Mul(D,X)` + single-use `rN=Add(t,Y)` (and the pure-register
+   `AddH` form) into ONE `Op::Ymacd{x,y,d}` - EXACT law-14 semantics
+   (rN = Y + D*X, reads the same SSA values), single-use product,
+   ungated pair. k42 export: 138 sites fused in main (ymacd offers
+   138, main mul 691->553, addxy 544->406). Producer pin
+   `silicon_laws::fuse_ymacd_producer_offers_ymacd` (statement-form
+   Mul+Add must offer ymacd, no standalone mul); edsl expression-level
+   fusion into `mad` already existed (the pin uses statements).
+   silicon_laws 18/18; sugar_diff_k42 17/17 PASSED WITH FUSION ON
+   (baseline oracle = semantics preserved); guard link + cert running.
 5b. **Phase-4 words-first objective MEASURED 2026-12-24 (census-negative;
    recorded, not judged).** `CPSAT_WORDS_FIRST=1` (roland `a98a253`):
    objective inverted to minimize EMITTED WORDS with span left to the
