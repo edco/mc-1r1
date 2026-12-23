@@ -546,6 +546,22 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   corpus segment needs it (stock seg42 does not; census over all segments
   via `tools/kernel_stats.py` decides priority).
 - Gate: sim law tests at promotion; no k42 cert impact expected.
+- **c1r PROBE RUN 2026-12-24 (`tools/probe_mac_p1p2c1r.py`, DSP5 chan-4
+  run_cap; sole stock site seg64.s:66): the refuted G-FIT shape is
+  DIRECTLY REFUTED and the corrected shape is PARTIALLY PINNED.**
+  Probe v2 (shows-order D,X,Y,C,Z,W; C = coef_imm16 per isa.json):
+  `rD = X*Y + W + coef-term` fits EXACTLY for the product (`X=2,Y=.5 ->
+  +1.0`, `X=4,Y=.5 -> +2.0`) and the W register addend (`r6->r5 -> -2.0`);
+  **the C immediate field is INERT** (`C = #1/#2/#4` all identical) —
+  consistent with isa.json's `C: free / unused when the coefficient is
+  an immediate` and with the 0/48 G-FIT refutation (the refuted law-shape
+  reads the coefficient FROM C). The remaining Z-term is Z-dependent and
+  C-independent: `0.750732421875` at Z=16, `0.18768310546875` at Z=4,
+  `~3.05e-05` at Z=2 (nonlinear at small Z) — the 16-bit coefficient
+  enters from OUTSIDE the C field (form-level constant + quantized
+  Z-word interaction). Status: `mac_p1p2c1r` stays `lift_only` —
+  promotion owed one more probe round to pin the Z/coef term exactly
+  (1/1 corpus usage; Rule 9 tracked, evidence now direct-silicon).
 - **PROGRESS 2026-12-24 (PROMOTED, gates running).** Seven rules flipped
   to `policy = "both"`: `mac_p1wc2r`, `mac_p1wc3r`, `mac_p1p2c0y`,
   `mac_p1p2c2r`, `mac_p1p2c3r`, `mac_p1p2wp2c0y`, `mac_p1p2wp2c3r`.
