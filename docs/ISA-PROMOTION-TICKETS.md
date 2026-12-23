@@ -84,12 +84,44 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   differential, sec0 census delta (audit said unit-neutral: VERIFY at
   bundle level — stock's field forms ride its 6-transfer bundles).
 - Exit: offers > 0, scheduler picks > 0, sec0 delta recorded, cert pass.
+- **PROGRESS 2026-12-24 (bridge side DONE).** DSP5 probes
+  (`mc-1r1/tools/probe_emission_parity.py`): mode `0xff` = the `0xfe`
+  access (stf r2 -> bank2[2143] + ld readback = 8.0); alias modes
+  `3e/0e/10/12` are **live** at the same access too — an initial bank-0
+  probe read 0, which is the law-5 DT-ring rotation shifting the captured
+  slot, NOT mode death (the isa.json "same access as fe" note stands, now
+  `kind: measured`). `ldf`/`stf` bridge rules promoted `lift_only -> both`;
+  alias-mode `ld`/`st` rules stay `lift_only` (decode-only; assembler
+  always writes fe/ff). First promotion attempt regressed
+  `e2e_dpc_ldb5d`: slot-form candidates (`uses_ref`) offered alongside a
+  compact fixed encoding let cpsat evict the 1-word `ldb5d` on ties.
+  Fixed with the dominance law in `sched_export.rs::prune_slot_form_when_fixed`
+  (a slot-form transfer candidate is pruned whenever a fixed-address
+  encoding exists: same T unit + one extra slot word + one ref slot).
+  Gates: e2e 8/8, silicon_laws 10/10 (idm_lane_split pin updated: direct
+  bank-2 transfers now offer 2 candidates, fe + ff), sugar_diff_k42 17/17,
+  census sec0 **1,694 unchanged**, k42_cert **PASS 0/115**. Scheduler
+  picks of ldf/stf in k42: 0 (alias never wins a tie against fe today);
+  exit criterion "picks > 0" stays open — real win path is stock's fat
+  field-form bundles, tracked with T4.
 
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.
 - Work: emit-side producer at every `hreg`-advance site; sim test for the
   mod-512 law; co-unit/layout invariance checks per playbook.
 - Gate: same as T1. Expect ~200 removed advance-add units (unit-count win).
+- **PROGRESS 2026-12-24 (semantics pinned, producer OPEN).** Bridge rule
+  is already `both` — the gap is purely the producer. `f6` word shape:
+  nibble-F form (`f6 r0, r0` = `0x8f60`), result `rD <- (rD + h(Y-8)) mod 512`
+  with the DISPLAYED Y (disasm `r0..r7`) = raw field `8..15`, so
+  `h(Y-8)` indexes h0..h7; hset only writes h4..h7 (display `r4..r7`),
+  and stock's f6 sites consume display `r0/r1` = h0/h1 — the hidden
+  registers written implicitly by the nibble-E/F pair producers (law:
+  `hidden_reg` form `40TY`). That is why hset+sweeps read delta 0: the
+  probed h-select was outside the written set. Probe design for the law
+  pin: co-bundle the pair producer (mul pair -> h0) + `f6 rD, r0`, read
+  back via bank-2 (law-5-immune). k42 f6 producers: page-walk advance
+  sites (`set_hreg`/`load_indexed(Bank5,H7,…)`, 74 `ldb5h7` sites).
 
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
@@ -99,8 +131,21 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   corpus segment needs it (stock seg42 does not; census over all segments
   via `tools/kernel_stats.py` decides priority).
 - Gate: sim law tests at promotion; no k42 cert impact expected.
+- **CENSUS DONE 2026-12-24** (`tools/t3_corpus_census.py`, all 1,567
+  decoded corpus segments; full table in the tool output). lift_only
+  families WITH stock users, ranked by occurrences (x count / segments):
+  `mac_p1p2c0y` 3,768/592, `mac_p1p2c2r` 3,676/710, `mac_p1wc2r`
+  2,847/751, `f7` 2,261/1,132, `mac_p1p2c3r` 773/231, `mac_p1p2wp2c0y`
+  762/553, `mac_p1wc3r` 499/251, `mac_p1p2wp2c3r` 40/20, `stb1_70`
+  12/4, `mac_p1p2c1r` 1/1. (`ld`/`st`/`ldb5h7` dual-policy entries are
+  expected: fixed form `both`, dead-alias rule decode-only.) Priority:
+  imm-Y pair (`c0y`, T3's named family) + the `c2r`/`c3r` coefficient-
+  register siblings form one campaign (same mac family, 11.3k total);
+  `f7` is a 1-word marker (cheap: promote after a no-effect probe).
 
 ### T4 — transfer-variant residues (`ldb5h7` store variant, `ldb1_70`/`stb1_70`)
 - `ldb1_70`/`stb1_70` already tracked in BACKLOG §1.2 (owner ledger) —
   mirror; `ldb5h7` store lift_only variant needs the DSP5 mode-219-style
   verification pattern already used for `stb5h7_db`.
+- **CENSUS 2026-12-24**: corpus users of the T4 residues are tiny
+  (`stb1_70` 12 in 4 segs; no `ldb1_70` hits); lowest promotion priority.
