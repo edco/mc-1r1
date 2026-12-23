@@ -170,6 +170,57 @@ def probe_t1b(h: dsh.Mc101Harness, chan: int) -> None:
           f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (ldf does not see plain data-cell writes)'}")
 
 
+def probe_t1c(h: dsh.Mc101Harness, chan: int) -> None:
+    """T1c (2026-12-24): `stf/ldf` (mode 0xff) SLOT-domain law.
+
+    The k42 cert FAIL sites are exactly `stf rX, [cell]@n` /
+    `ldf rX, [cell]@n` at n>0 on bank-2 data cells (cert: edsl writes
+    nonzero where stock keeps 0). T1/T1b proved the 0xff alias at slot
+    @0 only. This probe tests slot>0: co-bundle the field transfer at
+    slot 1/2 with a leading T-unit and close the loop through a bank-2
+    data cell into the capture out-cell.
+    """
+    print("== T1c: stf/ldf slot domain (expect: alias holds at slots 1..2) ==")
+    # (1) control: plain `st` at slot 1, plain read-back.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",                                  # r4 = 2.0
+        "ld r7, [a002]@0 | st r4, [2165]@1",                 # plain st at slot 1
+        "ld r5, [2165]@0",
+        f"st r5, [{BASE:04x}]@0",
+    ], [BASE])
+    print(f"  control st@slot1 [2165]: {r}   {'PASS' if r == [2.0] else 'FAIL (harness!)'}")
+
+    # (2) `stf` at slot 1: does the write land on the cell?
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",
+        "ld r7, [a002]@0 | stf r4, [2165]@1",
+        "ld r5, [2165]@0",
+        f"st r5, [{BASE + 1:04x}]@0",
+    ], [BASE + 1])
+    print(f"  stf@slot1 [2165] -> plain ld: {r}   "
+          f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (0xff MISSES the cell at slot>0)'}")
+
+    # (3) `stf` at slot 2.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",
+        "ld r7, [a002]@0 | ld r6, [a003] | stf r4, [2165]",
+        "ld r5, [2165]@0",
+        f"st r5, [{BASE + 2:04x}]@0",
+    ], [BASE + 2])
+    print(f"  stf@slot2 [2165] -> plain ld: {r}   "
+          f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (0xff MISSES the cell at slot 2)'}")
+
+    # (4) `ldf` at slot 1 reading a plain-st-seeded data cell.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",
+        "st r4, [2165]@0",
+        "ld r7, [a002]@0 | ldf r5, [2165]@1",
+        f"st r5, [{BASE + 3:04x}]@0",
+    ], [BASE + 3])
+    print(f"  plain st -> ldf@slot1 [2165]: {r}   "
+          f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (0xff read MISSES the cell at slot>0)'}")
+
+
 def probe_t2(h: dsh.Mc101Harness, chan: int) -> None:
     print("== T2: f6 rD, rY — h-select + mod-512 (law rD <- (rD + h(Y-8)) mod 512) ==")
     # hset imm16 is Q2.14 (values < 4): h4=1, h5=2, h6=3, h7=0.5.
@@ -214,6 +265,7 @@ def main() -> int:
     try:
         probe_t1(h, args.chan)
         probe_t1b(h, args.chan)
+        probe_t1c(h, args.chan)
         probe_t2(h, args.chan)
     finally:
         h.close()

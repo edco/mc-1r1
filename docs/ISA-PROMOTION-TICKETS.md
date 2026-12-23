@@ -131,7 +131,11 @@ gaps): `nop`, `add`, `sub`, `add3r` (alu_a alias forms), `mac_p1c{1,2,3}`,
 `mac_p1c2r`, `mac_p1w2c{2,3}`, `mac_p1wc0`, `ldb1_70`, `ldb5`.
 
 Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
-`ldf`/`stf` (T1 promotion).
+`ldf`/`stf` (T1 promotion), `f7` (T4, `marker_noop` + builder + law26),
+T3 imm-Y/coef-register family `mac_p1wc2r`, `mac_p1wc3r`, `mac_p1p2c0y`,
+`mac_p1p2c2r`, `mac_p1p2c3r`, `mac_p1p2wp2c0y`, `mac_p1p2wp2c3r` (P6-
+validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
+(c1 law-shape silicon-refuted, pinned in law24 test).
 
 ## Tickets
 
@@ -166,6 +170,17 @@ Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
   never wins a tie against fe today); exit criterion "picks > 0" stays
   open — the sites where stock uses the form are its fat field-form
   bundles, tracked with T4.
+- **SITE LAW 2026-12-24 (law 27, Rule-9: "our laws were wrong").** The
+  unrestricted promotion let cpsat pick field-form at 388 k42 DATA-cell
+  sites (stock: 0 data-cell field-form in the whole corpus), reflowing
+  bundles away from stock's `cond`-gated packing and FAILING cert with a
+  fixed signature (edsl writes sample values into stock-gated meter cells
+  0x2143/2163/2165/216f/2171). Probes T1b/T1c: the 0xff alias is
+  value-IDENTICAL at data cells slots 0..2 — the law was INCOMPLETE: the
+  alias is address-domain-partitioned (field cells {0x20,0x28..0x2a,0x30,
+  0xa4..0xaa,0xac,0xcc} high-bytes only). `try_bind_rule` now restricts
+  field-form offers to that domain (sim pin law27; k42 export 388/388
+  in-domain; field-form PICKS now live at the domain sites).
 
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.
@@ -236,6 +251,37 @@ Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
   guard-ACCEPTED seed 101). f6 words in producer-on dev build: 36 (Y0×18,
   Y1×18) = exit criterion 5 (scheduler picks > 0) MET at the stock-analog
   sites (2149/214a, 212f/2130, mac/mul co-bundles).
+- **REGRESSION HUNT v2 2026-12-24 (ROOT CAUSES FOUND + FIXED).**
+  (A) **mac `C`-immediate law pinned** (1,567-seg imm-position histogram:
+  mac C carries an imm ONLY on `c1/c2/c3` forms with declared `coef_bits`
+  16/24/32 — 0 C-position imms on every other mac variant). `sched_export`
+  was binding poked imms to the C field of register-form `mac_p1p2` via the
+  law-17 (W,C,Z) swap — words stock NEVER emits. This made k845's
+  scheduler flake 1-in-5 (asm.py round-trip reject) and is the same illegal
+  family the fuse3 cert FAIL hit. Fixed with a `coef_bits` gate.
+  (B) **Emitter binding-field rendering**: scheduler term-permutations move
+  an imm between ISA fields (Y/W on `mac_p1p2`) while `inst_meta.imms`
+  keeps IR-op field names; the emitter rendered them at IR names (C on a
+  register-C variant). Candidates now carry `imm_fields`/`imm_idents`
+  (binding truth) and `emit_asm.py` renders at the bound fields. k845
+  scheduler stress: 20/20 emits green (was ~1-in-5 fail).
+  (C) **Field-form SITE-domain law (law 27)**: probes T1b/T1c
+  (`probe_emission_parity.py`, DSP5, live) prove `ldf/stf` mode-0xff is
+  VALUE-identical to `ld/st` at bank-2 DATA cells for slots 0/1/2 (control
+  PASS) — the alias is fully exonerated on values. Corpus partition (600
+  segs): stock field-form lives ONLY at high-bytes {0x20, 0x28..0x2a, 0x30,
+  0xa4..0xaa, 0xac, 0xcc}; data ranges are slot-form in every stock
+  segment. The k42 cert divergence signature (Test A 9/115: edsl writes
+  sample-dependent values at cells stock GATES to 0 via co-bundled
+  `cond !4` — e.g. seg42 `mul r1,r1,r3 | mul r5,r5,r3 | cond !4,5,0 |
+  st r1,[2163]@0`; Test B 105/115) is schedule-shape: field-form packing at
+  data sites (388 k42 candidates outside stock's domain) reflows bundles
+  away from stock's gated packing. Fix: `try_bind_rule` offers `ldf/stf`
+  ONLY at stock's field domain (sim pin `silicon_laws::law27_field_form_
+  site_domain`; k42 export now 388/388 in-domain). Frontiers re-built on
+  the restricted pool re-enter the certified schedule shape.
+  Seed search alone is futile while the candidate pool is out-of-stock-
+  shape: seeds 101/202/303/404 all failed with the identical signature.
 - **REGRESSION HUNT 2026-12-24 (post-certified frontier cert FAIL, root
   analysis).** Frontiers built at HEAD (sec0 1,690/1,695, est 1,716/1,721,
   guard-ACCEPTED) cert-FAIL with a FIXED signature: Test A 10/115 (edsl
@@ -334,6 +380,20 @@ Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
   corpus segment needs it (stock seg42 does not; census over all segments
   via `tools/kernel_stats.py` decides priority).
 - Gate: sim law tests at promotion; no k42 cert impact expected.
+- **PROGRESS 2026-12-24 (PROMOTED, gates running).** Seven rules flipped
+  to `policy = "both"`: `mac_p1wc2r`, `mac_p1wc3r`, `mac_p1p2c0y`,
+  `mac_p1p2c2r`, `mac_p1p2c3r`, `mac_p1p2wp2c0y`, `mac_p1p2wp2c3r`.
+  Evidence basis: P6-MACP2 device campaign (ISA-GAPS 2026-12-12/13):
+  c3r 32/32 EXACT, c2r canonical rows EXACT (documented raw-imm LSB tier
+  only), c0y/wp2c0y IMMEDIATE-Y law pinned by `probe_mac_y_law.py`
+  (product live with imm Y; C inert). `mac_p1p2c1r` STAYS lift_only,
+  BLOCKED on law evidence: the `c1` law-shape is silicon-REFUTED
+  (G-FIT `mac_p1p2c1` 0/48) — pinned in `silicon_laws::law24...`
+  (new assertion). The fuse3 veto survives at the binding level
+  (sched_export refuses register operands on imm-Y selector variants),
+  so the promoted product forms can only emit with a real immediate Y.
+  k42 export offers after promotion: `mac_p1wc2r` x3, `mac_p1wc3r` x3
+  (was 0). Full SDK suite running; dev census to be recorded.
 - **CENSUS DONE 2026-12-24** (`tools/t3_corpus_census.py`, all 1,567
   decoded corpus segments; full table in the tool output). lift_only
   families WITH stock users, ranked by occurrences (x count / segments):
@@ -352,3 +412,15 @@ Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
   verification pattern already used for `stb5h7_db`.
 - **CENSUS 2026-12-24**: corpus users of the T4 residues are tiny
   (`stb1_70` 12 in 4 segs; no `ldb1_70` hits); lowest promotion priority.
+- **PROGRESS 2026-12-24 (`f7` PROMOTED — rank 6, 2,261 words / 1,132 segs).**
+  `f7` bridge rule is now `policy = "both"` mapping `marker_noop`
+  (`Op::MarkerNoop { y }`, unit B, 1 word, no effects, placeholder
+  result). Builder API `KernelBuilder::f7_marker(y)`; lift path reads the
+  literal Y; scheduler candidates + `numbers.Y` export + `emit_asm.py`
+  selector render. Sim pin `silicon_laws::law26_f7_marker_noop_emission`:
+  emits `f7 rD, rY` words with exact Y selectors (verified word shape
+  `(8+d)<<12 | 0x0f70 | Y`), live values untouched. Stock-site producer
+  (seg42 co-bundles `f7 r7,r5 | f7 r6,r5 | cond 0,13,7` x6 sites): the
+  k42 cond-site producer is next; picks recorded at the next full build.
+  Remaining T4: `stb1_70` (x12/4 segs), `ldb5h7` mode residue (x176/11),
+  `ld`/`st` field-mode variant decode entries.
