@@ -21,6 +21,8 @@ mod k1_dsp0;
 #[allow(dead_code)]
 #[path = "../../dsp/k42_dsp5.rs"]
 mod k42_dsp5;
+#[path = "../../dsp/baselines/k42_dsp5_baselines.rs"]
+mod k42_dsp5_baselines;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -83,42 +85,42 @@ const TARGETS: &[Target] = &[
     Target { name: "k1_exp_curve", build: k1_dsp0::build_k1_exp_curve },
     Target { name: "k1_mix_tail", build: k1_dsp0::build_k1_mix_tail },
     Target { name: "k42_stage1", build: k42_dsp5::build_k42_stage1 },
-    Target { name: "k42_stage1_baseline", build: k42_dsp5::build_k42_stage1_baseline },
+    Target { name: "k42_stage1_baseline", build: k42_dsp5_baselines::build_k42_stage1_baseline },
     Target { name: "k42_meters", build: k42_dsp5::build_k42_meters },
     Target { name: "k42_mix_loop", build: k42_dsp5::build_k42_mix_loop },
-    Target { name: "k42_mix_loop_baseline", build: k42_dsp5::build_k42_mix_loop_baseline },
+    Target { name: "k42_mix_loop_baseline", build: k42_dsp5_baselines::build_k42_mix_loop_baseline },
     Target { name: "k42_tail", build: k42_dsp5::build_k42_tail },
     Target { name: "k42_band_bank", build: k42_dsp5::build_k42_band_bank },
-    Target { name: "k42_band_bank_baseline", build: k42_dsp5::build_k42_band_bank_baseline },
+    Target { name: "k42_band_bank_baseline", build: k42_dsp5_baselines::build_k42_band_bank_baseline },
     Target { name: "k42_stage1_tail", build: k42_dsp5::build_k42_stage1_tail },
-    Target { name: "k42_stage1_tail_baseline", build: k42_dsp5::build_k42_stage1_tail_baseline },
+    Target { name: "k42_stage1_tail_baseline", build: k42_dsp5_baselines::build_k42_stage1_tail_baseline },
     Target { name: "k42_resonator_gain", build: k42_dsp5::build_k42_resonator_gain },
-    Target { name: "k42_resonator_gain_baseline", build: k42_dsp5::build_k42_resonator_gain_baseline },
+    Target { name: "k42_resonator_gain_baseline", build: k42_dsp5_baselines::build_k42_resonator_gain_baseline },
     Target { name: "k42_synth_bank", build: k42_dsp5::build_k42_synth_bank },
-    Target { name: "k42_synth_bank_baseline", build: k42_dsp5::build_k42_synth_bank_baseline },
+    Target { name: "k42_synth_bank_baseline", build: k42_dsp5_baselines::build_k42_synth_bank_baseline },
     Target { name: "k42_output_sum", build: k42_dsp5::build_k42_output_sum },
-    Target { name: "k42_output_sum_baseline", build: k42_dsp5::build_k42_output_sum_baseline },
+    Target { name: "k42_output_sum_baseline", build: k42_dsp5_baselines::build_k42_output_sum_baseline },
     Target { name: "k42_param_stage", build: k42_dsp5::build_k42_param_stage },
     Target { name: "k42_band_bank2", build: k42_dsp5::build_k42_band_bank2 },
-    Target { name: "k42_band_bank2_baseline", build: k42_dsp5::build_k42_band_bank2_baseline },
+    Target { name: "k42_band_bank2_baseline", build: k42_dsp5_baselines::build_k42_band_bank2_baseline },
     Target { name: "k42_resonator_bank", build: k42_dsp5::build_k42_resonator_bank },
-    Target { name: "k42_resonator_bank_baseline", build: k42_dsp5::build_k42_resonator_bank_baseline },
+    Target { name: "k42_resonator_bank_baseline", build: k42_dsp5_baselines::build_k42_resonator_bank_baseline },
     Target { name: "k42_resonator_bank_ext", build: k42_dsp5::build_k42_resonator_bank_ext },
-    Target { name: "k42_resonator_bank_ext_baseline", build: k42_dsp5::build_k42_resonator_bank_ext_baseline },
+    Target { name: "k42_resonator_bank_ext_baseline", build: k42_dsp5_baselines::build_k42_resonator_bank_ext_baseline },
     Target { name: "k42_resonator_gain_ext", build: k42_dsp5::build_k42_resonator_gain_ext },
-    Target { name: "k42_resonator_gain_ext_baseline", build: k42_dsp5::build_k42_resonator_gain_ext_baseline },
+    Target { name: "k42_resonator_gain_ext_baseline", build: k42_dsp5_baselines::build_k42_resonator_gain_ext_baseline },
     Target { name: "k42_synth_bank_ext", build: k42_dsp5::build_k42_synth_bank_ext },
-    Target { name: "k42_synth_bank_ext_baseline", build: k42_dsp5::build_k42_synth_bank_ext_baseline },
+    Target { name: "k42_synth_bank_ext_baseline", build: k42_dsp5_baselines::build_k42_synth_bank_ext_baseline },
     Target { name: "k42_output_tail", build: k42_dsp5::build_k42_output_tail },
-    Target { name: "k42_output_tail_baseline", build: k42_dsp5::build_k42_output_tail_baseline },
+    Target { name: "k42_output_tail_baseline", build: k42_dsp5_baselines::build_k42_output_tail_baseline },
     Target { name: "k42_final_mix", build: k42_dsp5::build_k42_final_mix },
-    Target { name: "k42_final_mix_baseline", build: k42_dsp5::build_k42_final_mix_baseline },
+    Target { name: "k42_final_mix_baseline", build: k42_dsp5_baselines::build_k42_final_mix_baseline },
     Target { name: "k42_wet_dry_mix", build: k42_dsp5::build_k42_wet_dry_mix },
-    Target { name: "k42_wet_dry_mix_baseline", build: k42_dsp5::build_k42_wet_dry_mix_baseline },
+    Target { name: "k42_wet_dry_mix_baseline", build: k42_dsp5_baselines::build_k42_wet_dry_mix_baseline },
     Target { name: "k42_tap_filters", build: k42_dsp5::build_k42_tap_filters },
-    Target { name: "k42_tap_filters_baseline", build: k42_dsp5::build_k42_tap_filters_baseline },
+    Target { name: "k42_tap_filters_baseline", build: k42_dsp5_baselines::build_k42_tap_filters_baseline },
     Target { name: "k42_tap_envelopes", build: k42_dsp5::build_k42_tap_envelopes },
-    Target { name: "k42_tap_envelopes_baseline", build: k42_dsp5::build_k42_tap_envelopes_baseline },
+    Target { name: "k42_tap_envelopes_baseline", build: k42_dsp5_baselines::build_k42_tap_envelopes_baseline },
 ];
 
 fn python_bin(edsl_root: &Path) -> PathBuf {
@@ -154,6 +156,14 @@ fn build_one(
     let sched_path = out_dir.join(format!("{}.sched.json", target.name));
     let asm_path = out_dir.join(format!("{}.asm.json", target.name));
     std::fs::write(&bundle_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
+
+    // Deterministic gate mode: the bundle export (IR + candidates) is the
+    // byte-reproducible artifact; scheduling (CP-SAT) is not, so refactors
+    // gate on the export. Skip the scheduler + emitter in export-only mode.
+    if std::env::var("DSP_EXPORT_ONLY").is_ok() {
+        println!("exported {} -> {}", target.name, bundle_path.display());
+        return;
+    }
 
     let py = python_bin(edsl_root);
     let s = Command::new(&py)

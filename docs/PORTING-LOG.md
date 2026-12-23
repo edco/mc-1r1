@@ -24,6 +24,14 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
 
 ---
 
+## seg 1/2/42/845/1458 (all): slot-layout refactor — named layout tables + baseline extraction (2026-12-23)
+
+- **Scope:** convention change, ZERO semantic change. All five segment files in `mc-1r1/dsp/` now carry named layout tables (k845-shape `Cells`/`StereoCells` consts; `k42_layout.rs` sibling for the 181-address seg-42 table incl. the new `FoldCells` modulo-fold descriptor `base + i % len` + `k.slot_folded`), zero `k.slot(0x… + i)` arithmetic in any emitter body, oracle (`*_baseline`) builders extracted to `mc-1r1/dsp/baselines/` (interleaved k42 emitters split: 25 runs, 1,119 lines), PoC kernels moved to `mc-1r1/dsp/legacy/`, and the retired `bmc_edsl/examples/` copies replaced by direct `include!("../../../../mc-1r1/dsp/…")` in 9+ test files. `dsp-build` TARGETS' 17 k42 `*_baseline` entries repointed to the new `k42_dsp5_baselines` module.
+- **Gate (byte identity, exports only):** `DSP_EXPORT_ONLY=1 cargo run -q --manifest-path mc-1r1/dsp-build/Cargo.toml -- --prg-base 0x0010` -> **46 exports, every `*.bundle.json`/`*.prog.json` byte-identical** to the pre-refactor snapshot taken from clean HEAD. (asm.json is CP-SAT output and not a valid gate.)
+- **Differential gate:** full `bmc_edsl` suite green, incl. `sugar_diff_k42` **17/17**, `sugar_diff_k1` 3/3, `sugar_diff_k2` 3/3, `sugar_diff_k1458`, `sugar_diff_k1` bit-exact, `stereo_sugar` (+ new `fold_cells_descriptor_math` pin for the `FoldCells` extension), `stereo_colocate`, `stereo_shape_census`, `k845_shape_compare`.
+- **Certified artifact UNTOUCHED:** sec0 `1,694` / est `1,720`, cert 6/6, digest `a904bffc…` — no re-cert required (builder IR provably unchanged at the export level).
+- **SDK extension:** `bmc_edsl::stereo::FoldCells` (+ `KernelBuilder::slot_folded`) — placement-neutral fold addressing; pinned by unit test per the stereo.rs convention.
+
 ## seg 42 (`k42_dsp5`): FULL SINGLE-IMAGE BIT-EXACT on live DSP5 silicon (2026-12-22)
 
 - **Scope:** Complete single-image multi-section semantic eDSL port of `stock:42` (`DSP5`, `15,683` hw / `1,608` bundles / `8,003` ops) in `mc-1r1/dsp/k42_dsp5.rs::build_k42_dsp5_program()` (`sec0 + f7 r7,r0 + 0x001F, 0x0001 + sec1`, linked via `dsp-build` -> `link_program.py`, **ZERO call neutralization**).
