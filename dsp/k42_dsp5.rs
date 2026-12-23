@@ -816,13 +816,19 @@ fn emit_resonator_bank(
         // which live outside every pair run, so they are explicit slots.
         let c117 = k.slot(0xc117 + i).get();
         let c087 = k.slot(0xc087 + i).get();
+        // NOTE: reading `s4` back (2 pair loads/tap) is INTENTIONAL:
+        // register-reusing `r4` at `out_s` extends its live range across
+        // the damping tail and regressed cpsat 582 -> 615 (peak-8 machine,
+        // spills in the tail). Measured 2026-12-23.
         let out_s = ((s4.get(i) + o * c117).round() * c087).round();
         k.slot(b1_start + 12 * i).set(out_s.l());
         k.slot(b1_start + 12 * i + 1).set(out_s.r());
 
         let c077 = k.slot(0xc077 + i).get();
         let st = (out_s * c077).round();
-        let x2 = x_in.get(i);
+        let x2 = x_in.get(i); // INTENTIONAL re-load (NOT `x`): reusing the
+        // tap-head `x` extends its live range across the whole tap; the
+        // cpsat census measured the dedup regressive (292->310, 2026-12-23).
         // Barrier kept: the `mac_p1p2wp2c0y` fusion (stock's dry-blend shape)
         // needs an IMMEDIATE Y coefficient; our c077 is a RAM cell, and
         // register Y executes a product-less adder (cert FAIL 2026-12-23,
