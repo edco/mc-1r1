@@ -21,7 +21,8 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 - **Status:** **BIT-EXACT** on live DSP5 silicon (`0x03B8` and `0x200A` `0` mismatches; `0x200B` and all internal stages `0x0114`, `0x011A`, `0x036E`, `0x0370`, `0x03AC`, `0x03AD`, `0x4066`, `0x4067`, `0x03BA`, `0x03BC`, `0x03BE` bit-exact).
 - **Native core:** DSP5 (FX lane)
-- **Size:** `1,316` halfwords / `148` cycles → **`1,238` halfwords / `136–137` cycles** (`−5.9%` size, `−8.1%` cycles).
+- **Size:** `1,316` halfwords / `148` cycles → **`1,246` halfwords / `136–137` cycles** (`−5.3%` size, `−8.1%` cycles) (2026-12-23 sugar port; `1,238` hand-unrolled).
+- **Authoring (2026-12-23):** stereo-sugar port (`bmc_edsl::stereo` layout table + `StereoSig` pair trees incl. the seg1458 interleaved L,R,L,R idiom); hand-unrolled body kept as `seg1458_baseline()` oracle, proven bit-exact by `tests/sugar_diff_k1458.rs` under the IR interpreter. Stereo pair pins ride the export (`stereo_colocate`).
 - **What it does:** A full **stereo algorithmic reverb** with:
   1. **Stereo input gain & 2×2 input matrix** (`0x0352`/`0x0360`) mixing dry L/R into the reverb send.
   2. **3-section input pre-filtering** (two biquad-style sections + a 5-tap section) shaping the signal before diffusion.
@@ -66,6 +67,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 - **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`, `0x85FD`) verified **bit-exact** (`0/4` mismatches) on live DSP2 silicon; full `k2_dsp2` compiles cleanly (`314` hw), while conditional reset/fade blocks (`041..056`, `086..108`, `127..149`) and full voice-strip A/B vs standalone `stock:2` remain to be verified.
 - **Native core:** DSP2 (`adrs=0`)
 - **Size:** `883` halfwords / `190` cycles (`stock:2`); current partial port `k2_mix_tail` = `47` hw, `k2_dsp2` = `314` hw.
+- **Authoring (2026-12-23):** stereo-sugar port (`StereoSig` trees for every channel-identical biquad/send stage; lanes explicit where stock itself is lane-asymmetric, e.g. bundle 019 `mac_p1` L vs `ymacd` R); hand-unrolled bodies kept as `*_baseline` oracles, proven bit-exact by `tests/sugar_diff_k2.rs` (3/3) under the IR interpreter.
 - **What it does:** A **DSP2 base/orchestration program** combining:
   1. **Two indexed stereo dual-biquad voice strips** (`005..039`, `057..084`) with gain/pan, Bank-4 (`MXM`) feedback/writeback, and a zero/mute gate.
   2. **Three conditional parameter-fade / state-reset blocks** (`041..056`, `086..108`, `127..149`) driven by slot-scheduler `cond` flags.
@@ -81,7 +83,8 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 - **Status:** **PARTIAL / IN PROGRESS** — stereo bus mix tail (`0x85FE`, `0x85FF`, `0x85FC`) verified **bit-exact** (`0/3` mismatches) on live DSP0 silicon for both `k1_mix_tail` (`43` hw) and expanded `k1_dsp0` (`420` hw); `frexp`, `ph_clamp`, and `expsplit` verified on DSP0. Expanded port now implements the 5-way mode select, 4 `frexp`/`ph_clamp`/`frexp` + 2×2 cross-mix shaper stages, and exact Horner `expsplit` curve (`k1_exp_curve`: `123` hw, caught overlapping `expsplit r5,r0 | expsplit r4,r1` dest pair to fix next).
 - **Native core:** DSP0 (`adrs=0`)
-- **Size:** `3,494` halfwords / `751` cycles (`stock:1`); current port `k1_mix_tail` = `43` hw, `k1_exp_curve` = `123` hw, `k1_dsp0` = `420` hw.
+- **Size:** `3,494` halfwords / `751` cycles (`stock:1`); current port `k1_mix_tail` = `43` hw, `k1_exp_curve` = `129` hw, `k1_dsp0` = `431` hw.
+- **Authoring (2026-12-23):** stereo-sugar port (layout table + `StereoSig`; the shaper cross-mix is one `pre * g + pre.swap() * x_fb` tree); hand-unrolled bodies kept as `*_baseline` oracles, proven bit-exact by `tests/sugar_diff_k1.rs` (3/3) under the IR interpreter.
 - **What it does:** The **DSP0 base/orchestration program** combining:
   1. **Stereo input routing & filter pair** (`005..031`) indexed via `h4`/`h5`/`h6`.
   2. **5-way `jmp` dispatch table** (`032..041`) selecting Bank-0/1 tap offsets `3/4/5/6`.

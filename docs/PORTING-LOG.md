@@ -79,6 +79,13 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `k1_exp_curve` (`129` hw, `0` dual-`expsplit`, `0` dual-`min|min`) **vs exact-width `stock:1` `555..582` on live DSP0:** **`0/10` mismatches (`10/10` non-zero, strict bit-exact)** across `(0,0,1.0)`, `(1,2,1.0)`, `(6,12,0.5)`, `(24,35.8,0.5)`, `(30,40,0.5)` (`30000000`, `30f38f92`, `31f59ac3`, `2b504f31`, `2ffffff6`, `3ffffff0`, `42d413c9`, `43f151af`).
   - `stock:1` shaper stage (`040..046`) live-verified on DSP0 (`r0=1.5, r1=0.75, B4[0]=1.5, B4[1]=0.75, mix_l=mix_r=0.375` using pre-shaper `B4[h4+0]`); `k1_dsp0.rs::run_shaper_stage` updated to match.
   - `k1_dsp0` (`426` hw, `0` dual-`expsplit`, `0` dual-`min|min`) compiles and schedules cleanly.
+- **Sugar port (2026-12-23):** `build_k1_mix_tail` / `build_k1_exp_curve` /
+  `build_k1_dsp0` rewritten on `bmc_edsl::stereo` (layout table
+  `BUS_IN`/`BUS_ACC`/`PASS_IN`/`PASS_OUT`/`SHUTTLE_*`/`FILTER_FB`/`VOICE_BASE`/
+  `CURVE_GAIN` + `StereoSig` pair trees; the shaper cross-mix is one
+  `pre * g + pre.swap() * x_fb` tree). Hand-unrolled bodies kept verbatim as
+  `*_baseline` builders. **Differential: `tests/sugar_diff_k1.rs` 3/3
+  bit-exact** under the IR interpreter (all cells, banks 0..6).
 - **Compiler / silicon fixes unlocked:**
   1. `cpsat_sched.py`: fixed `exec_cand` var name in Tier 1/3 `expsplit` constraint and added `<= 1` `min`/`max` per cycle (DSP0 `min|min` reads `rD` instead of `rX` when `rD != rX`, `AUDIO_AND_DSP.md` §9).
   2. `emit_asm.py`: fixed `mac_p1p2c*` swap to check `reg_fields[-2:] == ["Z", "W"]` instead of `list(shown)[-2:] == ["Z", "W"]` (previously swapped `Y` and `Z` when `W` was an immediate).
@@ -107,6 +114,16 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - Ported in `mc-1r1/dsp/k2_dsp2.rs::build_k2_voice_strip`: 3-stage cascaded stereo biquad (`Bank-0[0..5]`, `Bank-1[3..8]`), `a44e..a78e` coeff stages, `0x2303`/`0x2304` feedback (`b6_4`/`b6_6`), `s2_a_pre`/`s2_b_pre` (`a_x1`/`b_x1`), `s2_a`/`s2_b` (`in_a`/`in_b`), `0x0301` indirect base (`f6` + `0.00055`), `shr1` mono sum, `0x8480..0x8483` 2×2 stereo send matrix, and `cmp`/`setflags` mute gate.
   - **22-cell live DSP2 A/B vs `stock:2` `013..039` (`Δs = 0`, zero offset allowances, `ld` for DPC2 coeffs since `ldf` reads hardware ENV):** **`0/22` mismatches (`22/22` non-zero)** — `2303`, `2304`, `0301`, `8000`, `8001`, `8480..8483`, `B0_0..B0_5`, `B1_2..B1_8` all bit-exact.
   - **Real compiler bug caught & fixed (`roland-plugout-reveng` `src/sched_export.rs`):** `LoadIndexed`/`StoreIndexed`/`LoadRegIndirect`/`StoreRegIndirect` exported `mem_bank = None`, blinding `cpsat_sched.py`'s per-bank port cap (caused 3 Bank-1 reads in one bundle, silently zeroing `ld r2, [2030]`). Fixed all 4 arms to emit `Some(*bank as u8)`.
+- **Sugar port (2026-12-23):** `build_k2_mix_tail` / `build_k2_dsp2` /
+  `build_k2_voice_strip` + `run_biquad_strip` rewritten on `bmc_edsl::stereo`
+  (layout table `BUS_IN`/`BUS_ACC`/`PASS_OUT`/`SHUTTLE_*`/`FB_STATE`/
+  `SEND_MATRIX`/`PAN_BASE` + named coefficient cells `C1_*`/`C2_*`/`C3_*`;
+  channel-identical biquad sections become single `StereoSig` trees, e.g. the
+  2×2 send matrix is `o * [s_l, fb_r] + o.swap() * [fb_l, s_r]`). Lanes stay
+  explicit where STOCK itself runs asymmetric trees per lane (`stock:2`
+  bundle 019: `mac_p1` on L vs `ymacd` on R). Hand-unrolled bodies kept as
+  `*_baseline` builders. **Differential: `tests/sugar_diff_k2.rs` 3/3
+  bit-exact** under the IR interpreter.
 - **Status:** `seg 2` **CERTIFIED BIT-EXACT** — both voice strip 0 (`013..039`, `0/22` mismatches, `22/22` non-zero) and stereo bus mix tail (`180..187`, `0/4` mismatches, `4/4` non-zero) verified strictly bit-exact (`Δs = 0`) on live DSP2 silicon.
 
 ---
@@ -135,6 +152,18 @@ python3 -c "import json,hashlib,sys;w=json.load(open(sys.argv[1]))['words'];prin
   - `0x200B` (`out_b`): bit-exact trajectory (`80000006, 80000013, 00000024, 00000259, 00000C79, 00002D41, 000080E1, 00013208, 000275DA`)
   - Upstream cells `0x0114`, `0x011A`, `0x036E`, `0x0370`, `0x03AC`, `0x03AD`, `0x0166` (`4066`), `0x0167` (`4067`), `0x03BA`, `0x03BC`, `0x03BE` all match bit-for-bit.
 - **Health canary (`k845_comp` on DSP4):** `BIT-EXACT MATCH` (`16×2`, `0` mismatches, `0x2032:15/15`, `0x2033:15/15`).
+- **Sugar port (2026-12-23):** `seg1458()` rewritten on `bmc_edsl::stereo`
+  with a full auditable layout table (interleaved pair runs: taps
+  `0x03ac..0x03b7`, predly `4014..4019`, diffuser `401a..4029`, tank
+  `0x0370+10b`/`402a+10b`, mix rows `c25f+4b`, damping rows `c277+14b`;
+  block pairs at stride 14/2/5: pre-filter `0352`/`0360`, `POST_EQ_*`;
+  master scales `c2cb..c2d2`). Every channel-identical tree (input 2×2
+  matrix, pre-filter sections, tank filter/allpass chains, output network)
+  is now a single `StereoSig` tree; per-lane `poked32` coefficient pairs ride
+  it. The hand-unrolled body is kept verbatim as `seg1458_baseline()`.
+  **Differential: `tests/sugar_diff_k1458.rs` 1/1 bit-exact** under the IR
+  interpreter. Export+schedule+emit green: **`1,246` hw** (was `1,238`; stock
+  `1,316`).
 - **Status:** `seg 1458` **CERTIFIED BIT-EXACT**. Queue (`stock:1`, `stock:2`, `stock:42`) unblocked.
 
 ---
