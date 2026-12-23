@@ -21,7 +21,7 @@ Plain-English reference for every vendor DSP segment ported to semantic eDSL in 
 
 - **Status:** **BIT-EXACT** on live DSP5 silicon (`0x03B8` and `0x200A` `0` mismatches; `0x200B` and all internal stages `0x0114`, `0x011A`, `0x036E`, `0x0370`, `0x03AC`, `0x03AD`, `0x4066`, `0x4067`, `0x03BA`, `0x03BC`, `0x03BE` bit-exact).
 - **Native core:** DSP5 (FX lane)
-- **Size:** `1,316` halfwords / `148` cycles → **`1,246` halfwords / `136–137` cycles** (`−5.3%` size, `−8.1%` cycles) (2026-12-23 sugar port; `1,238` hand-unrolled).
+- **Size:** `1,316` halfwords / `148` cycles → **`1,244` halfwords / `136` cycles** (`−5.5%` size, `−8.1%` cycles) (2026-12-23 sugar port + soft stereo pins; `1,238` hand-unrolled).
 - **Authoring (2026-12-23):** stereo-sugar port (`bmc_edsl::stereo` layout table + `StereoSig` pair trees incl. the seg1458 interleaved L,R,L,R idiom); hand-unrolled body kept as `seg1458_baseline()` oracle, proven bit-exact by `tests/sugar_diff_k1458.rs` under the IR interpreter. Stereo pair pins ride the export (`stereo_colocate`).
 - **What it does:** A full **stereo algorithmic reverb** with:
   1. **Stereo input gain & 2×2 input matrix** (`0x0352`/`0x0360`) mixing dry L/R into the reverb send.
