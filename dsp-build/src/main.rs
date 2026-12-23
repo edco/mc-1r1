@@ -1,4 +1,8 @@
 #[allow(dead_code)]
+#[path = "../../dsp/global_layout.rs"]
+mod global_layout;
+
+#[allow(dead_code)]
 #[path = "../../dsp/k845_comp.rs"]
 mod k845_comp;
 
