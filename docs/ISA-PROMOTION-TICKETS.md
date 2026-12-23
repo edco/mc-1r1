@@ -122,6 +122,23 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   pin: co-bundle the pair producer (mul pair -> h0) + `f6 rD, r0`, read
   back via bank-2 (law-5-immune). k42 f6 producers: page-walk advance
   sites (`set_hreg`/`load_indexed(Bank5,H7,…)`, 74 `ldb5h7` sites).
+- **VERDICT 2026-12-24 (probes complete: f6 is rig-inert; NO advance
+  producer).** Stock seg42 f6 census: 133 sites, ALL Y ∈ {r0, r1} (h
+  index −8/−7, outside the h4..h7 domain); D = display r0/r4 = fields
+  8/12 = r8/r12. DSP5 probes (primed bank5 windows via `stb5h4/stb5h7`
+  + `ldb5hN` readback, law-5-immune): Y=0..7 with `rY`/`hY` loaded raw-2
+  — window unmoved; the f6c domain (word patched `0xff60 -> 0xff6c`,
+  h4 = raw 2) — window unmoved. Every f6 form is INERT on this rig,
+  exactly like f7's measured "section marker, no effect". Coherent with
+  law 23: f-words address the vendor delay-engine window whose streamer
+  the mc1r1 bring-up never energizes — spec 6.3/6.4 semantics NOT
+  refuted, only unobservable. Consequence for the ticket: an f6
+  producer CANNOT replace visible `set_hreg`/add advance (the advance
+  must be observable to the program; probes show f6 delivers nothing
+  to it), so T2 is a parity-filler offer only and contributes NO sec0
+  reduction. Expectation "200 removed advance-add units" is retired
+  (silicon evidence). Promotion of emission itself is cert-safe
+  (rig-inert), priority: last.
 
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
