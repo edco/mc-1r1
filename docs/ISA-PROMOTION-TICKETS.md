@@ -435,6 +435,37 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   T4). Rule 9: T2 stays OPEN as producer work (stock x200 usage); the
   mechanism ships certified, the interlock is lifted (switch ON), and
   the exit criterion "frontier picks > 0" is tracked, not closed.
+- **T2 PRODUCER LAW PROBE 2026-12-24 (`tools/probe_shadow_staging.py`,
+  DSP5 live): shadow staging law = EVIDENCE GAP; appended-context probes
+  are INERT.** Stock seg42's 200 f6 sites stage IO through the shadow
+  bank (`mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st r0,[2143] | st r4,[2144]`,
+  63+63 addxy-preceded Y=0/Y=1 pairs + 66 PEEK-adjacent): the staged IO
+  cells measured **0.1875** (nonzero: f6 Y=0 supplies the stored value,
+  the visible `addxy` result is overwritten) — staging law = values live
+  in the shadow bank at staging time. PEEK (Y=2) readback appended AFTER
+  the stock program returned 0 at bases {0,16}, and the decisive control
+  (SAVE→PEEK and POP→PEEK round-trips in the SAME appended region)
+  returned **0.0 BOTH directions** while `st` in that region is live
+  (captures show register contents): f6 shadow moves are **inert outside
+  the bypass-gated loop**. The producer law (which base, which slots,
+  which values) is therefore UNMEASURED — not refuted. Correct probe
+  route (established method, k42_cert precedent): insert PEEK bundles
+  INSIDE the program (immediately after a staging bundle; insertion is
+  safe — program jumps are relative, `. +20@0`), base-sweep r7 at the
+  insert point. T2 producer = BLOCKED on this named evidence gap (Rule 9:
+  probe owed, cheap; the 200-site staging family stays promoted/emittable
+  and the spill switch ships ON).
+- **SHADOW PROBE ROUND 2 2026-12-24 (INSERT mode, signature-located):**
+  staging bundle found by word signature (unique, program word 608:
+  `884b 064f 474f 8f60 cf60 8fe4 cfe6 0001 0005 2143 2144`). PEEK words
+  inserted immediately AFTER it (16 words, 4-bundle aligned) did not
+  execute: positive control `mov r6,#42 | st r6,[0062]` captured 0.0 —
+  the insertion point is bypass-GATED OFF (seg42 gates per bundle region;
+  the staging bundle's own execution (cell 2143=0.1875) does not extend
+  the gate to the following words). Next probe design (owed): ride the
+  PEEK in the staging bundle's OWN slot/padding (in-region gate-ON), not
+  adjacent words. Status: shadow-content law remains an open evidence
+  gap (not refuted); T2 producer stays BLOCKED on it, Rule-9 active.
 - Streamer record chain (all repos ARE local, workspace top-level:
   mc-101-boot/-ghidra/-re, mc-107, mc-107-capture, mc101-firmware-re,
   mc707-toolbox, tkernel_2): `WET_TASKREG_SPEC.md` §10–15 (0x310 field
