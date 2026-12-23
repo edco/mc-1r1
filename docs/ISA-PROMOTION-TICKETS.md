@@ -454,6 +454,21 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   register siblings form one campaign (same mac family, 11.3k total);
   `f7` is a 1-word marker (cheap: promote after a no-effect probe).
 
+- **PICKS EVIDENCE 2026-12-24 (cert v4 artifact, digest 89c76c4c).**
+  Stock seg42 imm-position census (disasm): 130 imm-Y sites (the law-24
+  c0y family — our sites bind REGISTER Y, imm-Y forms correctly vetoed,
+  register adder family emitted at pick parity) + **3 dual-imm
+  `mac_p1wc1` sites** (`mac_p1wc1 r1, r1, #0.5@2:16, #0.5@4, r5` — imms
+  at Y and C). Our cert-v4 frontier picks exactly **3** `mac_p1wc1`
+  words, shape-identical (`#0.5@Y:16 + #0.5@C`, 3 = 3 site parity) —
+  legal only under law 29's coef_bits gate + `imm_fields` binding-field
+  rendering. Corpus-wide imm positions: imms ONLY at Y/W/Z (+C on
+  coef_bits forms) — no C-position imm in 1,567 segs, law 29 confirmed.
+  Test A 0/115 (all mac-imm semantics bit-exact). T3 gate status: law
+  pinned + sim pins + bridge `both` + offers > 0 (6) + picks > 0 at
+  stock sites (3=3) + sugar_diff 17/17 + silicon_laws green; census +
+  cert-PASS frontier pending the seed lottery on the fixed pool.
+
 ### T4 — transfer-variant residues (`ldb5h7` store variant, `ldb1_70`/`stb1_70`)
 - `ldb1_70`/`stb1_70` already tracked in BACKLOG §1.2 (owner ledger) —
   mirror; `ldb5h7` store lift_only variant needs the DSP5 mode-219-style
@@ -472,3 +487,15 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   k42 cond-site producer is next; picks recorded at the next full build.
   Remaining T4: `stb1_70` (x12/4 segs), `ldb5h7` mode residue (x176/11),
   `ld`/`st` field-mode variant decode entries.
+- **PROGRESS 2026-12-24 (f7 PROMOTED + emitted; ldb5h7 emission verified;
+  stb1_70 law already measured).** f7 marker: bridge `marker_noop`,
+  builder + emit selector, law26 sim pin, and cert-v4 frontier picks 1
+  word (bit-exact Test A). `ldb5h7` fixed form emits at 74 picks in the
+  cert-v4 frontier (load side closed). `stb1_70` (x12/4 segs: seg24/27
+  co-bundles `stidx_h4 r1, 0 | stb1_70 r1, 0`, word `0x9700`): the law is
+  ALREADY pinned in isa.json `measured-on-hardware` P8-S2 2026-12-15
+  (`bank1[h4 + Y] <- r(R-8)`, mode 0x70, h4=0 probe: st->B1[2]=3.625) —
+  no new probe owed; promotion = bridge `lift_only -> both` + binding of
+  the (R-8, Y) fields in the transfer enumeration + sim pin on the P8-S2
+  law. Queued behind the running cert seed-lottery (mid-lottery pool
+  changes invalidate comparability).
