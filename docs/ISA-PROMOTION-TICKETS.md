@@ -435,6 +435,25 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   T4). Rule 9: T2 stays OPEN as producer work (stock x200 usage); the
   mechanism ships certified, the interlock is lifted (switch ON), and
   the exit criterion "frontier picks > 0" is tracked, not closed.
+- **T2 PRODUCER GATE SHIPPED 2026-12-24 (roland `a789f59`): law-30
+  legality implemented in the producer.** `spill_live_across_calls` now
+  (a) fires the shadow path only at EXT-call sites (`CallTarget::Abs`;
+  CallIfElse requires both arms Abs — the only sites where r7 provably
+  survives the call), (b) emits the base producer `mov r7, #16`, returns
+  its value PINNED to r7 (merged into `pinned_by_block` -> CP-SAT
+  `pinned_regs`), and threads it as a `base` read operand of every
+  `ShadowSave`/`ShadowPop` (r7 live+pinned across the pair window), (c)
+  relies on pair values being pairwise simultaneously live (distinct
+  physical D -> distinct int(r7)+D slots). Non-legal sites keep the
+  slot-form st/ld spill. Sim pin
+  `silicon_laws::law30_shadow_spill_producer_gate`: ext-call kernel
+  exports the f6 SAVE+POP pair (offers >= 2) + the r7 pin. silicon_laws
+  17/17, sugar_diff 17/17, full suite 16/16. k42 frontier export
+  UNCHANGED (ext-call regions carry no live-across values -> to_spill
+  empty; 0 f6 offers / 0 pins at ship knobs) -> certified digest
+  `1ebfaf28` word stream untouched, no re-cert required. Frontier
+  picks>0 remains structural-empty at ship knobs (no spill demand),
+  tracked with the fat-bundle shapes.
 - **CORRECTION 2026-12-24 (base-range sweep `tools/probe_shadow_base_range.py`):
   the base-RANGE hypothesis above is REFUTED.** 11-base SAVE->PEEK sweep in
   one standalone program: EVERY base round-trips (0, 2, 8, 16, 1024, 4096
