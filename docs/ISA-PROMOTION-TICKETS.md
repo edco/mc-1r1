@@ -435,6 +435,17 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   T4). Rule 9: T2 stays OPEN as producer work (stock x200 usage); the
   mechanism ships certified, the interlock is lifted (switch ON), and
   the exit criterion "frontier picks > 0" is tracked, not closed.
+- **CORRECTION 2026-12-24 (base-range sweep `tools/probe_shadow_base_range.py`):
+  the base-RANGE hypothesis above is REFUTED.** 11-base SAVE->PEEK sweep in
+  one standalone program: EVERY base round-trips (0, 2, 8, 16, 1024, 4096
+  VALID; fractional bases truncate: 16.0625 -> reads base-16 slot, 0.0625 ->
+  base-0 slot). Law 30 corrected to the measured slot law: **slot =
+  int(r7) + D; producer legality = r7 not written between the SAVE/POP
+  moves.** The seg42 staging-site PEEK zeros stand as a stock-REPLAY-context
+  anomaly (f6 inert in appended/inserted regions of the wrapped stock
+  program), not a producer constraint. Consequence for T2: producer
+  frontier picks > 0 is NOT law-blocked; the lever is the scheduler-level
+  r7-write-window gate + spill-cost shaping (in progress).
 - **T2 PRODUCER LAW RESOLVED 2026-12-24 (round-3 in-bundle patches,
   `SHADOW_PATCH=a|b|c`): base-range law completes the staging story.**
   (1) POP-staged sites are LIVE mid-program: stock's POP site
