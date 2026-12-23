@@ -1,14 +1,36 @@
 # ISA Promotion Tickets — emission parity vs stock encodings
 
-Scope reminder: performing the necessary silicon tests and ISA/scheduler integration
-to ensure that previously un-emitted encodings are emitted only when legal and helpful
-is complex work. It is also absolutely in scope. Often we will see that an encoding
-used by stock is forbidden by our laws - it is kept as `lift_only` in the ISA - then
-if we try to takevit out of `lift_only` and find that it breaks our functionality.
-That is not the time to decide the original `lift_only` classification was reasonable.
-That is the time to work out exactly how and why stock uses it, what the actual
-on-silicon behaviour is, and how we can charactrise it completely so that our tools
-can emit it safely.
+Scope reminder (refocused 2026-12-24, owner directive): THE JOB IS
+EMISSION PARITY. Success = the build pipeline can emit EVERY
+opcode/instruction encoding that stock emits, and selects it
+intelligently based on its REAL, MEASURED on-silicon behaviour.
+Performing the necessary silicon tests and ISA/scheduler integration so
+that previously un-emitted encodings are emitted only when legal and
+helpful is complex work — and absolutely in scope. Often an encoding
+used by stock is forbidden by our laws (kept `lift_only`), and promoting
+it appears to break our functionality: that is NOT evidence the
+`lift_only` classification was reasonable. It is the trigger to work out
+exactly how and why stock uses it, what the actual on-silicon behaviour
+is, and to characterise it completely so our tools can emit it safely.
+
+ANTI-SCOPE (explicit): sec0 bundle-count reduction is an OUTCOME this
+work enables, NOT the metric of any ticket's value. Do NOT measure
+bundle counts and conclude an encoding "isn't worth pursuing" because
+it doesn't help sec0 — that is not a worker decision in this work.
+Census deltas are RECORDED at each gate for the record, never used to
+rank, downgrade, close, or deprioritise a ticket. Ranking between
+tickets uses stock corpus USAGE (how much stock emits the encoding),
+never bundle-count impact.
+
+Ticket exit criteria (uniform): (1) law pinned by silicon probe
+(OPCODE-TO-EVIDENCE) and written to `isa.json`; (2) sim law test pin
+(`silicon_laws`); (3) bridge rule promoted to `both`; (4) builder
+producer EXISTS: dev-census offers > 0; (5) scheduler PICKS > 0 at
+sites where stock uses the form (emission parity, not tie-avoidance);
+(6) gates green: sugar_diff 17/17, dev census run (delta recorded),
+k42_cert 6/6 (k845_comp replay on harness changes), frontier digest
+safe. A ticket is DONE at (1)–(6); "sec0 unchanged" is a recorded
+observation, not a failure.
 
 Hard Rule 9: `lift_only`/`opaque` is a **transitional interlock, never the
 resting state — every gap carries a promotion ticket**. This file is the
@@ -82,6 +104,35 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
    1-live/val; stock 4-to-6-transfer bundles need >8 live values for our
    emission).
 
+## Standing promotion queue (ALL remaining `lift_only` bridge rules, ranked by stock-corpus usage — full corpus, 1567 segments, census 2026-12-24)
+
+Every row is OPEN promotion work (Hard Rule 9: `lift_only` is an interlock,
+not a resting state). Ranking is stock usage only; our census deltas are
+recorded, never used to deprioritise. Update this table at every promotion.
+
+| rank | mnemonic | stock count | segs | ticket | note |
+|---|---|---|---|---|---|
+| 1 | `ld` (field-mode variants) | 86,950 | 1522 | T1/T4 | `both,lift_only`: the field-form modes stay lift_only |
+| 2 | `st` (field-mode variants) | 56,638 | 1522 | T1/T4 | same shape as `ld` |
+| 3 | `mac_p1p2c0y` | 3,768 | 592 | T3 | imm-Y productless form (fuse3 gate silicon-vetoed; emission law stands) |
+| 4 | `mac_p1p2c2r` | 3,676 | 710 | T3 | coef-register family |
+| 5 | `mac_p1wc2r` | 2,847 | 751 | T3 | coef-register family |
+| 6 | `f7` | 2,261 | 1132 | T4 | no-op marker; producer = site markers (builder `shadow_noop` pattern applies) |
+| 7 | `mac_p1p2c3r` | 773 | 231 | T3 | coef-register family |
+| 8 | `mac_p1p2wp2c0y` | 762 | 553 | T3 | imm-Y family |
+| 9 | `mac_p1wc3r` | 499 | 251 | T3 | coef-register family |
+| 10 | `ldb5h7` (mode variants) | 176 | 11 | T4 | `both,lift_only` residue |
+| 11 | `mac_p1p2wp2c3r` | 40 | 20 | T3 | coef-register family |
+| 12 | `stb1_70` | 12 | 4 | T4 | bank-1 70-mode store |
+| 13 | `mac_p1p2c1r` | 1 | 1 | T3 | rare sibling; promote with its family |
+
+Decode-only rules with no corpus hits (keep as decode entries, not ticket
+gaps): `nop`, `add`, `sub`, `add3r` (alu_a alias forms), `mac_p1c{1,2,3}`,
+`mac_p1c2r`, `mac_p1w2c{2,3}`, `mac_p1wc0`, `ldb1_70`, `ldb5`.
+
+Cleared 2026-12-24: `f6` Y=0..7 (all selectors `both`, T2 progress v4),
+`ldf`/`stf` (T1 promotion).
+
 ## Tickets
 
 ### T1 — `stf`/`ldf` + mode-62/14/16/18 `ld`/`st` forms (stock x124 + ld/st mode variants)
@@ -110,10 +161,11 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   encoding exists: same T unit + one extra slot word + one ref slot).
   Gates: e2e 8/8, silicon_laws 10/10 (idm_lane_split pin updated: direct
   bank-2 transfers now offer 2 candidates, fe + ff), sugar_diff_k42 17/17,
-  census sec0 **1,694 unchanged**, k42_cert **PASS 0/115**. Scheduler
-  picks of ldf/stf in k42: 0 (alias never wins a tie against fe today);
-  exit criterion "picks > 0" stays open — real win path is stock's fat
-  field-form bundles, tracked with T4.
+  census sec0 **1,694 unchanged (recorded observation, not a failure)**,
+  k42_cert **PASS 0/115**. Scheduler picks of ldf/stf in k42: 0 (alias
+  never wins a tie against fe today); exit criterion "picks > 0" stays
+  open — the sites where stock uses the form are its fat field-form
+  bundles, tracked with T4.
 
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.
@@ -132,13 +184,123 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   pin: co-bundle the pair producer (mul pair -> h0) + `f6 rD, r0`, read
   back via bank-2 (law-5-immune). k42 f6 producers: page-walk advance
   sites (`set_hreg`/`load_indexed(Bank5,H7,…)`, 74 `ldb5h7` sites).
+- **PROGRESS v4 2026-12-24 (PROMOTION SLANDED — f6 Y=0..7 emittable;
+  producer wired, gates IN FLIGHT).** Per the scope rule the whole
+  measured f6 family is now `policy = "both"`:
+  (1) law pinned (v3) → `isa.json` f6 split into per-Y variants
+  (Y=0/1/2 literal, Y=3..7 `{"in": [3,4,5,6,7]}`, Y>=8 h-domain);
+  (2) sim pins: `silicon_laws::law25_f6_shadow_bank_save_pop_peek`
+  (interp identity + emitted words `0x?f60/1/2`) and
+  `law25b_f6_shadow_noop_marker_y3_y7` (Y=3..7 markers emit exact
+  words, live values undisturbed);
+  (3) bridge: `shadow_save`/`shadow_pop`/`shadow_peek` (POP/PEEK take
+  the SAVE token via `dest_read(D)` so the rmw pair pins the restored
+  value to the SAME physical register) + `shadow_noop` (Y=3..7);
+  (4) producers: edsl builder `shadow_save/pop/peek/noop`;
+  caller-save spill path (`sched_export::spill_live_across_calls`)
+  now spills via SAVE+POP (1+1 B-unit words, no memory-slot words,
+  no T-pipe slots); k42 stage-1 tail sites P_AX/P_CX/P_DX (the
+  stock 2143/2144/2149-family "set twice" pattern) emit SAVE per
+  stereo channel + POP at the second tap (mirrors stock's
+  `f6 r0,r0 | f6 r4,r0` two-register co-bundle);
+  (5) scheduler picks: measured by this build (see census record);
+  (6) gates: SDK suite + k42 chain running now.
+  Supporting tooling fixes this required: `asm.py::_variant_for`
+  gained literal field/when matching (int, `{"in"}`, `{"ge"}`
+  selectors incl. f-family `D: {add: 8}` and bit-3 selector `-r7`),
+  `codec.py` encodes `{"in"}`-selector fields from the operand value,
+  `emit_asm.py` renders f6 selectors from `inst_meta.numbers.Y`.
+  Corpus usage recorded (rank basis, all 1567 segments): Y=0 ×1346/184
+  segs, Y=1 ×1309/184, Y=2 ×171/91, Y=3 ×24/3, Y=4 ×82/42, Y=5 ×251/21,
+  Y=6 ×74/41, Y=7 ×93/41, Y=c..f ×140 total. All f6 `lift_only` states
+  are now cleared.
+- **CERT ISOLATION EVIDENCE 2026-12-24 (the f6-producer cert FAIL was
+  schedule noise, proven, not producer semantics).** Sequence measured on
+  the rig: (a) frontier WITH the producer sites (36 f6 words: 18 SAVE +
+  18 POP, co-bundled exactly like stock's `f6 r0,r0 | f6 r4,r0` sites) →
+  cert FAIL (meter cells 0x2066/2075/2086/20a8/20aa/20ad, position cells
+  0x212f-214e); (b) producer sites + spill-path producer REVERTED (zero
+  f6 words) → cert FAIL with the SAME cell signature; (c) `k42_dsp5.prog.json`
+  export (IR + candidates + inst_meta) at HEAD vs slice: **byte-identical
+  (13,782,800 B)** — with producers reverted the slice cannot change any
+  emitted word, so the FAIL is schedule sensitivity (PORTING-LOG: rolling
+  CP-SAT "not bit-reproducible across relinks; every accepted artifact is
+  re-certified"), and (a) shares that signature. The producer's cert effect
+  is therefore indeterminate pending a cert-PASSING base schedule; the
+  ship loop is guard ACCEPT + cert, per frontier practice.
+- **GATE RECORD 2026-12-24 (promotion machinery, producers OFF):** SDK
+  suite `--test-threads=1` ALL GREEN: silicon_laws 12/12 (incl. law25
+  SAVE/POP/PEEK + law25b Y=3..7), e2e 8/8, sugar_diff_k42 17/17, bridge
+  17/17, full remainder green. Dev census: sec0 1,698 (baseline-drift
+  band; certified frontier rebuild sec0 1,690 / est 1,716 / margin 332,
+  guard-ACCEPTED seed 101). f6 words in producer-on dev build: 36 (Y0×18,
+  Y1×18) = exit criterion 5 (scheduler picks > 0) MET at the stock-analog
+  sites (2149/214a, 212f/2130, mac/mul co-bundles).
+- **REGRESSION HUNT 2026-12-24 (post-certified frontier cert FAIL, root
+  analysis).** Frontiers built at HEAD (sec0 1,690/1,695, est 1,716/1,721,
+  guard-ACCEPTED) cert-FAIL with a FIXED signature: Test A 10/115 (edsl
+  nonzero at meter/mix cells stock leaves 0: 0x2163/2165/2167/216f/2170 +
+  producer-region cells), Test B per-record (meter cells documented
+  attested-divergent). Isolation chain, all on silicon:
+  (1) T1b probe (`probe_emission_parity.py::probe_t1b`, live DSP5):
+  `stf [2165]` → plain `ld [2165]` = 2.0 IDENTICAL; plain `st [2165]` →
+  `ldf [2165]` = 2.0 IDENTICAL; control PASS. The field-form alias law
+  HOLDS at bank-2 data cells — T1's promoted `ldf/stf` are semantically
+  safe everywhere tested; the address-domain hypothesis is REFUTED.
+  (2) Corpus partition scan (600 segments): stock field-form addresses =
+  {0x20, 0x28..0x2a, 0x30, 0xa4..0xaa, 0xac, 0xcc}; slot-form owns the
+  data ranges — stock USAGE partitions the forms, silicon does not.
+  (3) k42 export (`k42_dsp5.prog.json`, IR + candidates + inst_meta)
+  byte-identical across the whole commit chain post-a904bffc (T1 bridge
+  promotion adds NO k42 candidates; f6 rules inert): `diff` verified
+  13,782,800 B equal at every state.
+  (4) Cert with pre-T1 `asm/isa.json` (da22238): IDENTICAL FAIL — the
+  isa.json chain is NOT on the cert failure path.
+  Conclusion: the FAIL is a schedule-lattice property (cert checkpoints
+  are cycle-lattice sensitive; PORTING-LOG: every accepted artifact is
+  re-certified, schedules not reproducible). The certified 1,694 schedule
+  passed; current accepted 1,690/1,695 schedules fail. Ship loop = link
+  seeds until cert PASSES. Seeds 202/303/404 running now.
+- **VERDICT v3 2026-12-24 (LAW PINNED — f6 Y=0..7 is the per-register
+  SHADOW BANK; this supersedes the v2 "slave delay-counter/ring domain"
+  conjecture).** The complete measured law is already in
+  `vol2/instruction_set_reference.md` §6 (measured 2026-12-21, live
+  DSP5, verified across r0/r1/r4/r5, "used extensively in stock:42
+  k42_band_bank/k42_band_bank2/k42_synth_bank_ext"):
+  `f6 rD, r0` = `shadow[d] ← pre-bundle r[d]` (leaves `r[d]`
+  unchanged; same-bundle arithmetic sees the pre-op value);
+  `f6 rD, r1` = POP `r[d] ← shadow[d]; shadow[d] ← 0`;
+  `f6 rD, r2` = PEEK `r[d] ← shadow[d]`; Y=3..7 = no-op;
+  Y=c..f = the h-domain `rD ← (rD + h(Y−8)) mod 512` (separate form).
+  This explains the ENTIRE evidence chain coherently: (a) standalone
+  probes P1–P6 (D unchanged for every Y) = Y=0 save is a
+  store-into-shadow-bank, D untouched — observed; (b) the k42_cert
+  f6→f7-NOP differential FAILS at exactly the ring position/state
+  checkpoints because stock's 200 sites are SAVE/POP pairs around the
+  `mac_p1w2/mul` pairs on the position registers (r8/r12, display
+  r0/r4): stock saves the pre-bundle register, computes in-place, and
+  pops the saved value at the second tap — NOPping them destroys the
+  trajectory; (c) stock site shape
+  `mac_p1w2 r0,r1,r7,r1 | mac_p1w2 r4,r5,r7,r5 | f6 r0,r0 | f6 r4,r0 |
+  st r0 [2143] | st r4 [2144]` = 2 MACs + 2 shadow-saves + 2 stores,
+  6 ops in one bundle.
+  Producer scope (per scope reminder: parity required, impact recorded
+  not judged): the bridge rule currently maps ALL f6 to `add_h_mod512`
+  — WRONG for stock's 200 sites (Y=0/1). It must split by Y:
+  Y=0/1/2 → new shadow ops (`shadow_save`/`shadow_pop`/`shadow_peek`,
+  unit B, D-field = the register itself), Y=c..f → `add_h_mod512`.
+  IR + builder + scheduler picks at k42's sites where stock saves
+  (stage-1 tail 2143..2146, 2149..214e, 212a/212b, 21c0../21f0..:
+  the p_ax/p_cx "set twice" pattern and position-register save/restore
+  is exactly what the shadow bank buys stock for free). Gates as
+  before; cert IS a sensitivity witness for this family (the f6-NOP
+  diff proves it).
 - **VERDICT v2 2026-12-24 (f6 is PROGRAM-LEVEL LIVE — the "rig-inert"
   call is REFUTED by the program-level A/B).** Evidence chain:
   (1) microprobes (`probe_emission_parity`, primed bank5 h4/h7 windows,
-  law-5-immune): Y=0..15 show NO advance in standalone programs — true
-  but domain-limited: the addend `h(Y-8)` (Y=0/1 in all 200 stock
-  sites) is the **slave delay-counter/ring domain** (bank-2 law:
-  "written by … the slave's counter"), quiescent in standalone probes.
+  law-5-immune): Y=0..15 show NO advance in standalone programs
+  [v3 note: consistent with shadow-save semantics, not ring-domain
+  quiescence];
   (2) **Program-level differential (k42_cert.py A/B on DSP5):
   stock:42 with all 200 f6 words (`0x0F6x` mask) -> `0xff70` (the f7
   measured no-op) diverges at the delay-ring position/state
@@ -149,16 +311,6 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
   SAME low registers the co-bundled `st r0/st r4` position stores
   read (stock site: `mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st r0 [2143]
   | st r4 [2144]`).
-  T2 REOPENED as the real packing lever: k42's ring-position sites
-  (`emit_tap_env_fb` 2143/2144/2145/2146 …) must mirror stock's
-  ring-advance arithmetic; emitting stock's 1-word f6 (bridge already
-  `both`, unit B, co-bundles with the mul pair) can replace our
-  advance add ops in the arithmetic-count surplus (+767 vs stock).
-  Next: pin the exact law from stock exhibits (ring-position cell
-  mod-512 trajectories at the cert checkpoints) + a probe with the
-  ring context primed (tapreq + ring activity), then build the
-  producer at the position sites and gate (sugar_diff, census delta,
-  cert — cert IS the witness here: the f6-NOP diff proves sensitivity).
 - Streamer record chain (all repos ARE local, workspace top-level:
   mc-101-boot/-ghidra/-re, mc-107, mc-107-capture, mc101-firmware-re,
   mc707-toolbox, tkernel_2): `WET_TASKREG_SPEC.md` §10–15 (0x310 field

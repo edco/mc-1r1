@@ -125,6 +125,51 @@ def run_cap_from_words(h, chan, prog, cells):
     return [dsh.raw_to_float(w) for w in cap[-1]]
 
 
+def probe_t1b(h: dsh.Mc101Harness, chan: int) -> None:
+    """T1b (2026-12-24): stf/ldf ADDRESS DOMAIN discriminator.
+
+    The k42 cert regression evidence: edsl bundles that took `stf/ldf`
+    at DATA cells (stock uses plain slot-form `ld/st @` there) diverge
+    at exactly those cells, while field-form at I/O cells (stock's own
+    `stf [2066]/[2086]` sites) is certified. Corpus partition (600-seg
+    scan): field-form high-bytes {0x20,0x28..0x2a,0x30,0xa4..0xaa,
+    0xac,0xcc}; slot-form also owns 0x00..0x07/0x21..0x25/0x40.. Data
+    writes via the field window alias land at a DIFFERENT physical cell.
+    Probe: store 2.0 to DATA cell 0x2165 via stf, read back via plain
+    slot ld; seed DATA cell 0x212f via plain st, read via ldf.
+    """
+    print("== T1b: stf/ldf address domain (expect: data cells NOT field-accessible) ==")
+    # Capture peeks BANK 2, so every loop must close through a bank-2
+    # DATA cell. (0) control: plain st / plain ld at 0x2165.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",            # r4 = 2.0 (field cell, proven value)
+        "st r4, [2165]@0",             # plain write to DATA cell
+        "ld r5, [2165]@0",             # plain read-back
+        f"st r5, [{BASE:04x}]@0",
+    ], [BASE])
+    print(f"  control plain st/ld [2165]: {r}   {'PASS' if r == [2.0] else 'FAIL (harness!)'}")
+
+    # (1) stf to data cell 0x2165, plain ld read-back.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",
+        "stf r4, [2165]@0",            # field-form write to DATA cell
+        "ld r5, [2165]@0",             # plain read-back
+        f"st r5, [{BASE + 1:04x}]@0",
+    ], [BASE + 1])
+    print(f"  stf [2165] -> plain ld [2165]: {r}   "
+          f"{'IDENTICAL (field form covers data cells)' if r == [2.0] else 'DIVERGENT (field-form write lands outside the data cell)'}")
+
+    # (2) plain st seeds data cell 0x2165 = 2.0; ldf field read.
+    r = run_cap(h, chan, [
+        "ldf r4, [a001]@0",            # r4 = 2.0
+        "st r4, [2165]@0",             # plain write to DATA cell
+        "ldf r5, [2165]@0",            # field-form read
+        f"st r5, [{BASE + 2:04x}]@0",
+    ], [BASE + 2])
+    print(f"  plain st [2165] -> ldf [2165]: {r}   "
+          f"{'IDENTICAL' if r == [2.0] else 'DIVERGENT (ldf does not see plain data-cell writes)'}")
+
+
 def probe_t2(h: dsh.Mc101Harness, chan: int) -> None:
     print("== T2: f6 rD, rY — h-select + mod-512 (law rD <- (rD + h(Y-8)) mod 512) ==")
     # hset imm16 is Q2.14 (values < 4): h4=1, h5=2, h6=3, h7=0.5.
@@ -168,6 +213,7 @@ def main() -> int:
     h = dsh.Mc101Harness(port=args.port)
     try:
         probe_t1(h, args.chan)
+        probe_t1b(h, args.chan)
         probe_t2(h, args.chan)
     finally:
         h.close()
