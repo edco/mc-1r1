@@ -499,3 +499,12 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   the (R-8, Y) fields in the transfer enumeration + sim pin on the P8-S2
   law. Queued behind the running cert seed-lottery (mid-lottery pool
   changes invalidate comparability).
+- **`ld`/`st` mode-62/14/16/18 residue CLOSED 2026-12-24 (stock-use claim
+  REFUTED).** Slot-aligned corpus scan (token↔word alignment, 1,567
+  segs): ZERO transfer slots carry mode bytes 62/14/16/18 — the audit's
+  mode-variant counts were f32 IMMEDIATE data words (high bytes
+  0x14..0x18/0x62 = float exponent bytes) on packed-imm lines. Silicon
+  probes (DSP5 2026-12-24, `probe_emission_parity.py`) agree: no access
+  performed. isa.json carries no such variants. Stock does not emit
+  these encodings -> Rule 9 not applicable, decode-only lift rules stay
+  `lift_only`. Evidence: the alignment scan + the probe record.
