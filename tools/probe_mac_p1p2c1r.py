@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""T3 owed probe v2: measure the `mac_p1p2c1r` law-shape directly.
+"""T3 owed probe v3: pin the `mac_p1p2c1r` coef*Z term EXACTLY.
 
-isa.json declares `mac_p1p2c1r`: fields D, X, Y(imm), C=coef_imm16,
-Z(register), W(register); result "rD <- rX*Y + W + imm16*Z" (P8-S3
-2026-12-15). The sole stock site (seg64.s:66, shows-order D,X,Y,C,Z,W =
-`r5, r5, #0@10:16, #1@4, r7, #0@14:16`) is C=#1 coef, Z=r7, W=#0.
-v1 mis-ordered the operands (W=imm, Z=reg swapped); v2 fits:
-  term(X*Y), addend W (register), coef scale s (C*Z), per the sweep.
-Sentinels: a001=2.0 a002=4.0 a004=16.0.
+Round 2 (round-1 facts: X*Y product exact; W addend exact; C-immEDIATE
+field INERT; coef_term(16)=0.750732421875, coef_term(4)=0.18768310546875,
+coef_term(2)~3.05e-05 NONLINEAR). v3 zeroes product (X=r5, Y=#0, D=#0)
+and W (#0), and synthesizes Z by imm `mov` (no sentinel limit):
+    rD = coef_term(Z)  exactly, for Z in a power/nice sweep.
+Shows-order D, X, Y(imm), C(coef-imm16), Z(reg), W(reg); C fixed #1
+plus a re-confirm sweep at Z=16 (C=#1/#2/#4 inert re-check).
 
 usage: probe_mac_p1p2c1r.py [--port /dev/ttyACM0] [--chan 4]
 """
@@ -27,22 +27,28 @@ def main() -> int:
     ap.add_argument("--chan", type=int, default=4)
     args = ap.parse_args()
 
-    std = ["ld r5, [a001]@0", "ld r6, [a002]@0", "ld r7, [a004]@0"]
-    # (mac text) with shows-order D, X, Y, C(coef16), Z(reg), W(reg).
-    cases = [
-        ("mac_p1p2c1r r5, r5, #0,   #1, r7, r6", "base: 0 + 4 + 1*s*16"),
-        ("mac_p1p2c1r r5, r5, #0,   #2, r7, r6", "C=2: +16s"),
-        ("mac_p1p2c1r r5, r5, #0,   #4, r7, r6", "C=4: +64s? (linearity)"),
-        ("mac_p1p2c1r r5, r5, #0.5, #1, r7, r6", "X*Y = 2*0.5 = +1"),
-        ("mac_p1p2c1r r5, r6, #0.5, #1, r7, r6", "X*Y = 4*0.5 = +2"),
-        ("mac_p1p2c1r r5, r5, #0,   #1, r7, r5", "W = 2 (was 4): -2"),
-        ("mac_p1p2c1r r5, r5, #0,   #1, r6, r6", "Z = 4: coef*4"),
-        ("mac_p1p2c1r r5, r5, #0,   #1, r5, r6", "Z = 2: coef*2"),
-    ]
-    lines, cells = [], []
-    for i, (mac, _) in enumerate(cases):
+    zs = ["#1", "#2", "#3", "#4", "#6", "#8", "#12", "#16",
+          "#24", "#32", "#64", "#128", "#0.5", "#-16", "#0"]
+    lines, cells, zvals = [], [], []
+    for i, z in enumerate(zs):
         c = pep.BASE + i
-        lines += std + [mac, f"st r5, [{c:04x}]@0"]
+        lines += [
+            "mov r5, #0",            # D = 0, X = 0 (product = 0)
+            "mov r6, #0",            # W = 0
+            f"mov r4, {z}",          # Z
+            "mac_p1p2c1r r5, r5, #0, #1, r4, r6",
+            f"st r5, [{c:04x}]@0",
+        ]
+        cells.append(c)
+        zvals.append(float(z[1:]))
+    # C-inert re-confirm at Z=16.
+    for j, cimm in enumerate(["#1", "#2", "#4"]):
+        c = pep.BASE + len(zs) + j
+        lines += [
+            "mov r5, #0", "mov r6, #0", "mov r4, #16",
+            f"mac_p1p2c1r r5, r5, #0, {cimm}, r4, r6",
+            f"st r5, [{c:04x}]@0",
+        ]
         cells.append(c)
 
     h = pep.dsh.Mc101Harness(port=args.port)
@@ -50,15 +56,15 @@ def main() -> int:
         got = pep.run_cap(h, args.chan, lines, cells)
     finally:
         h.close()
-    print("mac_p1p2c1r probe v2 (a001=2 a002=4 a004=16):")
-    for (mac, why), g in zip(cases, got):
-        print(f"  {mac[12:]:36s} -> {g!r:14}  [{why}]")
-    g = got
-    print(f"\ncoef*Z: C1..C4 deltas: {g[1]-g[0]!r}  {g[2]-g[1]!r}")
-    print(f"X*Y products: {g[3]-g[0]!r} (exp +1)  {g[4]-g[0]!r} (exp +2)")
-    print(f"W addend: {g[5]-g[0]!r} (exp -2)")
-    print(f"Z linearity: {g[6]-g[0]!r} (Z=4)  {g[7]-g[0]!r} (Z=2)"
-          f"  ratio {(g[6]-g[0])/(g[7]-g[0]) if g[7] != g[0] else '?'}")
+    print("mac_p1p2c1r v3: coef_term(Z) with X*Y=W=0, C=#1:")
+    for z, g in zip(zvals, got[:len(zvals)]):
+        print(f"  Z={z!r:8} -> coef_term = {g!r}")
+    print("C-inert re-confirm at Z=16:", got[len(zvals):])
+    # Fit hint: ratio to Z.
+    z16 = got[:len(zvals)][zvals.index(16.0)]
+    for z, g in zip(zvals, got[:len(zvals)]):
+        print(f"  Z={z!r:8} coef_term/Z = {g / z if z else float('nan')!r}"
+              f"   (vs Z=16 slope {z16 / 16.0!r})")
     return 0
 
 

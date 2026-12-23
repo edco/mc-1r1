@@ -586,6 +586,22 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   corpus segment needs it (stock seg42 does not; census over all segments
   via `tools/kernel_stats.py` decides priority).
 - Gate: sim law tests at promotion; no k42 cert impact expected.
+- **c1r PROBE ROUND 2 2026-12-24 (probe v3, X*Y=W=D=0, Z swept by imm
+  `mov`, 15 points + C sweep): the Z-term is a 16-bit RAW-FRACTION
+  coefficient, PERFECTLY LINEAR in Z** (Z in {0.5,1,2,3,4,6,8,12,24,32,
+  64,128,-16,0} all on one line, slope 2307/65536; sign exact; Z=0 -> 0)
+  - and **C-immEDIATE stays INERT at #1/#2/#4/#8/#16**. The coefficient
+  value 2307/65536 is the chan-4 PROGRAM STATE (not an encoding field:
+  every sweep point shares it regardless of Z); the last-executed mac
+  in each capture reads coefficient raw-1 (1/65536). The isa.json
+  string `imm16*Z` (coef_imm 16-bit) is CONSISTENT with the scale
+  (n/65536: P8-S3's measured 0.75 = Q16 49152; tail raw-1) - the refuted
+  G-FIT shape failed because it read the coefficient from the C FIELD,
+  which silicon shows INERT. NAMED EVIDENCE GAP (promotion BLOCKED,
+  Rule 9): identify which 16-bit WORD carries the coefficient (an
+  encoding field outside C? the c1 coefreg, seeded by the program's
+  coefficient page?) - requires a controlled c1-preset probe (load c1
+  via a known c-load op, re-sweep Z). mac_p1p2c1r stays `lift_only`.
 - **c1r PROBE RUN 2026-12-24 (`tools/probe_mac_p1p2c1r.py`, DSP5 chan-4
   run_cap; sole stock site seg64.s:66): the refuted G-FIT shape is
   DIRECTLY REFUTED and the corrected shape is PARTIALLY PINNED.**
