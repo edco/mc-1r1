@@ -149,7 +149,22 @@ bridge model (`add3`). Consequences, to be applied in phase 0:
    Mul+Add must offer ymacd, no standalone mul); edsl expression-level
    fusion into `mad` already existed (the pin uses statements).
    silicon_laws 18/18; sugar_diff_k42 17/17 PASSED WITH FUSION ON
-   (baseline oracle = semantics preserved); guard link + cert running.
+   (baseline oracle = semantics preserved).
+   **FUSION MEASURED 2026-12-24 (guard seed 101, identical knobs):
+   census-NEGATIVE, default flipped OFF.** Fusion ON: sec0 1,719
+   (certified 1,694, +25), est 1,745 (1,720), margin 303, hw 15,027
+   (+99). The pass removes 138 body words at the fused sites, but the
+   stream regrows +237: at ACCUMULATOR-RECURRENCE sites (the k42 shape)
+   the removed product `t` is the software-pipelining break-point of
+   the accumulator chain; Stage-A remat + spill growth swamps the
+   fusion win. Diagnosis for round 2 (the shaped lever): fuse only
+   NON-recurrence sites (one-shot products whose D is not re-read by
+   the next iteration), or pair fusion with remat of the recurrence
+   operands. Flag `fuse_ymacd` (default OFF) + pin kept; ymacd stays
+   `both` (Rule 9 parity unaffected - emission offered at legal sites,
+   the census metric judges scheduling shape only). Certified base
+   re-exported byte-identical after flip (default OFF); frontier
+   sec0 1,694, digest `1ebfaf28`.
 5b. **Phase-4 words-first objective MEASURED 2026-12-24 (census-negative;
    recorded, not judged).** `CPSAT_WORDS_FIRST=1` (roland `a98a253`):
    objective inverted to minimize EMITTED WORDS with span left to the
