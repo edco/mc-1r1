@@ -709,7 +709,14 @@ pair-conds predicated selects (hardware gates <=1 write per cc/polarity).
 Why every prior oracle missed it: Test A = zero input; sugar = IR
 interpreter (the collapse is POST-IR, in register allocation); only
 word-stream + silicon (cert v2 phase-matched Test B) can see register
-aliasing.
+aliasing. REGRESSION PIN: silicon_laws
+ law_rmw_shared_input_stereo_lanes (20th law, roland 4697052): synthetic
+ shared-coefficient stereo Mac pair - asserts the exported bundle carries no
+ uncloned shared destroying-RMW input with an RMW-only consumer (clone-pass
+ coverage) AND the emitted asm has no bundle with two arithmetic RMW ops on
+ one dest register (collapse signature); interpreter pin keeps lane semantics
+ distinct. Static audit tool: tools/probe_rmw_share.py (--prog preflight,
+ --asm post-link).
 
 **CERT v2 (2026-12-24, owner-directed):** Test B adopted the
 phase-matched protocol from the WET-OBS playbook (rows 1-2,
