@@ -323,6 +323,28 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   law pattern). Open parity work (stays T1/T4): emit stock's 2-ff
   field-pair stream shapes (sim must model the addr|1 landing).
 
+**T2 MEASUREMENT RECORD 2026-12-24 (evening, supersedes the h-advance
+reading above):** the `add_h_mod512` (rD + h(Y-8)) reading is the pre-2026-12-21
+SPEC GUESS; the measured law for `8f60/cf60` (isa.json, live DSP5) is
+SAVE/POP/PEEK (Y=0/1/2) and the seg42 census sites are ALL Y=0/1 SAVE/POP
+PAIRS = the shadow-bank STATE-REGISTER design: state values live in shadow
+slots int(r7)+D; SAVE at the update+store site (e.g. seg42:120
+`mac_p1w2 x2 | f6 r0,r0 | f6 r4,r0 | st r0,[2143]@2 | st r4,[2144]@3`), POP
+at the read site 4 bundles later (seg42:124 `mul pair | f6 r0,r1 | f6 r4,r1 |
+cmp r7,r0`). The register is FREE in the window (probe (1)); the slot NUMBER
+is the register number.
+Producer status (roland 887a295, flag DSP_SHADOW_SPILL, default OFF):
+Stage-B pressure proposal shipped + pinned (law31, 21st law) incl. token
+immunity (RAM-spilling the token breaks POP-slot==SAVE-slot = measured
+emission bug SAVE r4/POP r1, caught by the pin). k42 smoke: ZERO Stage-B
+events - k42's IR liveness peak <= max_live_regs, so the pressure producer
+is INERT on the base shape (fusion-ON shapes DO create >8 peaks: +237
+remat/spill events). Remaining producer = SITE-LEVEL parity: tap-state
+ring-cell round-trips (st rX,[cell] ... ld rY,[cell], cell write-once) ->
+SAVE rX at the store + POP at the reload (T-unit -> B-unit migration,
+register liveness freed; +1 word per site, packing win per site-class
+measurement owed). f6 words in shipped af165e97: 0. Census: stock 200.
+
 **T2 WIDENED 2026-12-24 (window law measured, producer implemented,
 measurement running):** the f6 census class relevant to density is the
 shadow-bank SAVE/POP pair. Silicon probe `tools/probe_f6_shadow_window.py`
