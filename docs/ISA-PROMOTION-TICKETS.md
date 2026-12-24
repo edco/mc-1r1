@@ -630,6 +630,23 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   observably live under mc1r1 boot WITHOUT any of that — the producer
   work is not gated on the poller.
 
+**CERT-FAIL event 2026-12-24 (stream 8ced622d, sec0 1,704):** a
+guard-ACCEPTED relink of the BYTE-IDENTICAL certified export (fixed
+knobs, seed 101) FAILED cert Test B (19-21/115 diffs; Test A clean
+0/115). The guard's cycle/margin gate does not test bit-exactness,
+and it OVERWROTE the only on-disk copy of the passing stream
+(c73eb83c) - no archive existed. Consequences, both shipped:
+(1) k42_build_guard now ARCHIVES every accepted stream under its
+word-stream digest (same scheme as k42_cert.py) in
+target/dsp-edsl/accepted/; (2) the ship procedure is link -> CERT ->
+keep/reject: a cert-failed stream is rejected, relink (fixed knobs,
+seed 101 - the scheduler's rolling variance makes each link a fresh
+stream, not a seed sweep) until one certifies 6/6, and that digest
+becomes the shipped artifact. Test B sensitivity to packing order
+(diff counts 19-21, non-zero counts EQUAL stock's 103/115) confirms
+the accumulation-order-noise character: sec0 word ORDER changes
+LSB-visible state accumulation order in the DB excitation path.
+
 **Frontier artifact record 2026-12-24 (reproducibility + re-cert):**
 the certified stream digest `1ebfaf28` (sec0 1,694) is NOT regenerable
 by relinking: re-running the guard on a BYTE-IDENTICAL certified export

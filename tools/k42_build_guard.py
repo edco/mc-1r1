@@ -17,7 +17,9 @@ first (the Rust export pass also emits the bundle JSON the linker consumes).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -88,8 +90,22 @@ def main() -> int:
               f"(budget {args.budget} - margin {args.margin})", file=sys.stderr)
         return 2
     cand.replace(args.out)
+    # Archive discipline (2026-12-24): certification attaches to the WORD
+    # STREAM and CP-SAT relinks are not reproducible; a cert-rejected stream
+    # must never overwrite the last accepted one. Every accepted stream is
+    # archived under its word-stream digest in `accepted/` next to the
+    # output (same digest scheme as k42_cert.py: little-endian word stream).
+    a = json.load(open(args.out))
+    words_digest = hashlib.sha256(bytearray(
+        sum([[w & 0xFF, w >> 8] for w in a["words"]], []))).hexdigest()
+    arch = args.out.parent / "accepted"
+    arch.mkdir(exist_ok=True)
+    arch_copy = arch / f"{words_digest[:16]}.asm.json"
+    if not arch_copy.exists():
+        shutil.copy2(args.out, arch_copy)
     print(f"ACCEPTED seed={seed} est={r['harness_est']} margin={r['margin']} "
-          f"[wt={args.window_time} passes={args.passes} overlap={args.overlap_cycles}] -> {args.out}")
+          f"[wt={args.window_time} passes={args.passes} overlap={args.overlap_cycles}] -> {args.out} "
+          f"digest={words_digest[:16]} archived={arch_copy.name}")
     # Static-bundle scoreboard vs stock:42 (k42-optimisation.md goal metric).
     from k42_bundle_census import census
     c = census(k42_json=args.out)
