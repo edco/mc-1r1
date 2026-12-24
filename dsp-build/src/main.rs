@@ -245,6 +245,11 @@ fn build_program(
                 // ship default is OFF (measured census-negative at ship shape;
                 // round-2 shape = non-recurrence sites only).
                 fuse_ymacd: std::env::var("DSP_FUSE_YMACD").is_ok(),
+                // T2 shadow producer (2026-12-24): Stage-B spills emit f6
+                // SAVE+POP (B-unit, reg free, no scratch) vs RAM st+ld.
+                // DSP_SHADOW_SPILL=1; ship default OFF pending same-knob
+                // relink vs the certified 1,696 base.
+                shadow_spill: std::env::var("DSP_SHADOW_SPILL").is_ok(),
                 ..ExportConfig::default()
             },
         )

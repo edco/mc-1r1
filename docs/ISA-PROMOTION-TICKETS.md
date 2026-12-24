@@ -323,6 +323,24 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   law pattern). Open parity work (stays T1/T4): emit stock's 2-ff
   field-pair stream shapes (sim must model the addr|1 landing).
 
+**T2 WIDENED 2026-12-24 (window law measured, producer implemented,
+measurement running):** the f6 census class relevant to density is the
+shadow-bank SAVE/POP pair. Silicon probe `tools/probe_f6_shadow_window.py`
+(8 sites, 2 runs) measured the WINDOW law: (1) SAVE rD frees rD for reuse
+and POP rD (Y=1) restores it - the load-bearing producer law; (2) slots are
+independent per register number (int(r7)+D), sequential two-register windows
+pass; (3) one slot per register, latest-SAVE-wins (no nesting); (4) PEEK
+(Y=2) consumes the slot like POP (empty-slot POP/PEEK write nothing); (5)
+co-bundled SAVE+SAVE and POP+POP legal (stock forms); co-bundled Y=2 with
+Y=1 reads slot GARBAGE -> producer forbids Y=2. Producer shipped (roland,
+flag DSP_SHADOW_SPILL, default OFF): Stage-B spills in
+`reduce_register_pressure` emit SAVE+POP (B-unit, register free in window,
+no scratch slot, no T-unit words) when the gate holds: pair windows pairwise
+DISJOINT (overlap can share a physical register = shared slot = clobber), no
+call inside a window (r7 clobber), base pinned `mov r7 #16` (law 30), Y in
+{0,1}. RAM spill remains the fallback. Measurement: export smoke ON + same-
+knob relink vs certified base af165e97 (1,696).
+
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.
 - Work: emit-side producer at every `hreg`-advance site; sim test for the
