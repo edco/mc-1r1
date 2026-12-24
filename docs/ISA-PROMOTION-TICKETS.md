@@ -630,6 +630,20 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   observably live under mc1r1 boot WITHOUT any of that — the producer
   work is not gated on the poller.
 
+**CERT v2 (2026-12-24, owner-directed):** Test B adopted the
+phase-matched protocol from the WET-OBS playbook (rows 1-2,
+2026-12-17): N runs/side (default 3), each capture stamped with the
+44.1 kHz ring-counter midpoint (0x4110_0030 = scan-phase clock,
+"captures of one live phase are bit-identical"), PRE-REGISTERED
+nearest-counter pairing (ties: lower index), in-batch stock-vs-stock
+SUFFICIENCY GATE, and Rule-10 cell classification (cells that differ
+in the matched stock pair are non-observable - excluded from the
+port verdict, recorded with the floor; only observable diffs drive
+FAIL). Test A stays the deterministic single-comparison gate. The
+wet fingerprint/svs-control tools were restored from git history
+(removed in 2cd4a8a) as the implementation reference. First v2 run:
+stream 1c1d831b (sec0 1,695 est 1,721), running.
+
 **CERT est-threshold hypothesis REFUTED same day:** stream
 1c1d831b (est 1,721, sec0 1,695 - best of the day) ALSO fails
 Test B 21/20/19. est is NOT the predictor. Re-run of the SAME
