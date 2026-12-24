@@ -658,7 +658,26 @@ line 2726 (mul pair); 0x2131 TWO stores (171, 2362 - ring state,
 mul->mac_p1 accumulate chain, reads at 167/2358). All seed cells are
 SINGLE-WRITER in stock (except the 0x2131 ring pair): divergence =
 computed VALUE differs per schedule, not last-writer races.
-Investigation next step: per-sample trajectory capture (stock vs
+**FIRST-DIVERGENCE RESULT 2026-12-24 (probe_k42_firstdiv):**
+divergence begins at SAMPLE 1 (input-level, not accumulation drift):
+21 cells, including 0x212d/0x212e where OURS ARE EXACTLY EQUAL
+(0xa85a7a7f, 0xa85a7a7f) while stock keeps L/R distinct (0x280eed00,
+0xa8133100) = STEREO LANE COLLAPSE, plus 1-ulp output deltas at
+0x2002/0x2003 (separate class). STRUCTURAL EVIDENCE at the
+emit_final_mix f2 site (k42_dsp5.rs:766-771: p_26c.set(0,f2) +
+p_2d.set(0,f2) over pairs (826c,826d)/(212d,212e)): stock emits TWO
+macs, L -> (826c, 212d) and R -> (826d, 212e) (seg42.s:2684/2686);
+WE emit ONE value (r2) to ALL FOUR (asm lines 3161: st r2->826c,
+212d, 212e; 3163: st r2->826d) - the f2 StereoSig's R lane collapsed
+to the L lane at IR/lowering level, so band-2 ring state (212d/212e)
+is mirrored from sample 1 and the whole R stream (212f/2130, 2131,
+216x, meters a006/a007) diverges. INVISIBLE in Test A (zero input)
+and sugar_diff (symmetric excitation) - only asymmetric L/R input
+(Test B live rows: L=+0.125s, R=-0.1875s) exposes it. NEXT:
+reproduce offline with ASYMMETRIC stereo excitation in sugar_diff
+for emit_final_mix, then localize the lane-merge in the StereoSig
+pair set() lowering path (one value stored to all lanes = mono-splat
+path applied to a genuine StereoSig). (stock vs
 edsl) to find the FIRST divergent sample/cell, then map to the
 computing site.)
  (est was never the
