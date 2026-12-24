@@ -67,11 +67,19 @@ def main() -> int:
     ap.add_argument("--margin", type=int, default=40,
                     help="required cycles of slack under the budget")
     ap.add_argument("--seeds", default="101,202,303,404")
+    ap.add_argument("--est-cap", type=int, default=1727,
+                    help="max harness_est for ACCEPTANCE: cert Test B "
+                         "passes on streams with est <= 1,727 and fails at "
+                         ">= 1,728 (live-sec1 sample-tick interleave; "
+                         "measured 2026-12-24 on streams c73eb83c/8ced622d/"
+                         "fa727305). 0 disables.")
     ap.add_argument("--prog", type=Path, default=PROG_JSON)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
 
     limit = args.budget - args.margin
+    if args.est_cap:
+        limit = min(limit, args.est_cap)
     best = None
     for seed in (int(s) for s in args.seeds.split(",")):
         cand = args.out.with_suffix(f".cand{seed}.json")
