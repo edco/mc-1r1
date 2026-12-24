@@ -1067,3 +1067,44 @@ the hot window vs stock's. Full SDK suite 16/16 on the gated tree.
   performed. isa.json carries no such variants. Stock does not emit
   these encodings -> Rule 9 not applicable, decode-only lift rules stay
   `lift_only`. Evidence: the alignment scan + the probe record.
+- **f6 ARCHITECTURE RE-VERIFICATION 2026-12-25 (owner directive: separate
+  measured silicon from IR artifacts before locking f6 in IR/alloc/sched).**
+  Four probe rounds on DSP5 chan4 (`probe_f6_arch.py`, `probe_f6_arch2.py`,
+  `probe_f6_isolate.py`, `probe_f6_decode4.py`). Headline: rounds 1-3
+  anomalies ("doubling", "zeroing") are a probe-harness sentinel-index
+  off-by-one: the sentinel row [1,2,4,8,16,32,64,128] writes cells
+  a000..a007, so ld [a001] = 2.0, [a002] = 4.0, ... [a007] = 128.0,
+  [a008] = unwritten 0.0 — the comments claimed a001 = 1.0. Under the
+  corrected mapping EVERY clean-source round-trip is bit-exact passthrough
+  (arch2 A all 13 rows; isolate S/T; E2 mov#64->64 cross-bundle; D mov#128
+  -> 128 cross-load). NO value-doubling law exists. Measured laws [probe
+  rounds 1-3, corrected mapping]: SAVE = slot[int(base)+D] <- rD, NO rD
+  writeback; POP = rD <- slot (bit-exact), consume; POP of CONSUMED slot =
+  NO write (law31); POP of UNTOUCHED slot = writes 0.0 (arch2 B, E/E2
+  controls); PEEK = non-consuming read; slot index = int(base)+D flat, one
+  slot per register number (E2: r2@base32 untouched->0.0, r1@base32 hit
+  64.0, no alias); slot state persists across program loads (D) for
+  imm-domain saves — cross-load POP of an ld-sentinel-domain saved value
+  observed 0.0 [unexplained, producer-irrelevant: producer pairs SAVE/POP
+  in one load]. UNMEASURED (harness instability, NOT assumed): capacity/
+  wrap, Y=3..15 semantics (corpus HAS f6 rN,r3..r7 spellings, 72 sites:
+  seg42-adjacent segments — Y>2 producer is open corpus work), base r7 vs
+  h7 identity, non-integer base, POP writeback latency, co-bundle
+  writeback collisions, predication, same-bundle same-slot SAVE+POP,
+  bank non-aliasing. Harness laws learned: multi-bundle programs + ld of
+  AUDIO INPUT cells (aNNN) are unstable (input row rotates per sample
+  tick — decode4 L-mode base drift proof); bank1 staging cells >0x2168 and
+  dt0 cells >0x0080 unreliable; co-bundled st after POP reads pre-bundle
+  value. seg42 static [exact]: f6 pairs INTRA-sample (SAVE 120->POP 124,
+  149->155, 201->205), base = `hset h7, #0.0625` at segment head (h7
+  hidden reg, int(1/16)=0 -> slot = register number 0..7); r7 is a
+  general coefficient register in seg42, NOT the base there.
+- **RELINK VERDICTS 2026-12-25 (shadow producer measurement relinks).**
+  (1) DSP_SHADOW_SPILL=1 base shape: sec0 1,691 = within +/-7 noise band
+  of certified 1,696 -> producer INERT+harmless on base shape CONFIRMED;
+  micro-assertion FAIL: call-site f6 pair NOT retained by guard CP-SAT
+  (0 f6 words in accepted `fab5c08b`). (2) DSP_FUSE_YMACD=1 +
+  DSP_SHADOW_SPILL=1: sec0 1,690, ymacd 0, f6 0 — fusion flag emits ZERO
+  ymacd on this shape (never fires on the base IR; shadow absorbs nothing
+  it never adds). Both artifacts ACCEPTED+archived, NOT certified, NOT
+  shipped: active stream restored to certified `af165e97c2b5404a`.
