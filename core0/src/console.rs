@@ -289,8 +289,15 @@ async fn console_loop(
     // every DTR rise (port close/reopen).
     let mut dtr_prev = false;
     let mut buf = [0u8; 512];
-    let mut line = [0u8; 128];
+    // 128-byte line buffer silently truncated long commands (a 23rd
+    // `dspprobe` word arrived as a 2-hex-digit fragment the parser
+    // accepted as a valid word - f6 probe rounds v11-v22 measured
+    // phantom values this way). 512 covers ~95 hex words; overflow is
+    // now LOUD: the whole line is discarded and answered
+    // `ERR line_too_long`, never dispatched as a partial command.
+    let mut line = [0u8; 512];
     let mut llen = 0usize;
+    let mut overflow = false;
     while usb::bus_configured() {
         match select(rx.read_packet(&mut buf), Timer::after_millis(200)).await {
             Either::First(Ok(n)) => {
@@ -315,7 +322,13 @@ async fn console_loop(
                 for &b in &buf[..n] {
                     if b == b'\n' || b == b'\r' {
                         crate::log!("nl@llen{llen}");
-                        if llen > 0 {
+                        if overflow {
+                            // Oversized line: discard it whole, answer
+                            // LOUDLY; never dispatch a truncated line.
+                            wtx(tx, b"ERR line_too_long\r\n").await;
+                            overflow = false;
+                            llen = 0;
+                        } else if llen > 0 {
                             let l = core::str::from_utf8(&line[..llen]).unwrap_or("");
                             crate::log!("disp:{}", l);
                             dispatch(l, tx, rx, spawner, sd, &mut msc_eps).await;
@@ -329,6 +342,8 @@ async fn console_loop(
                     } else if llen < line.len() {
                         line[llen] = b;
                         llen += 1;
+                    } else {
+                        overflow = true;
                     }
                 }
                 if dropped > 0 {

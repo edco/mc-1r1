@@ -87,7 +87,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=0,
         name="poly4_saw",
-        src=ROOT / "dsp" / "poly4_saw.rs",
+        src=ROOT / "dsp" / "legacy" / "poly4_saw.rs",
         const_name="POLY4_SAW_MICROCODE",
         role="Mix",
         chan=4,
@@ -97,7 +97,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=1,
         name="dsp0_osc",
-        src=ROOT / "dsp" / "dsp0_osc.rs",
+        src=ROOT / "dsp" / "legacy" / "dsp0_osc.rs",
         const_name="DSP0_OSC_MICROCODE",
         role="Osc",
         chan=0,
@@ -107,7 +107,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=2,
         name="dsp2_filt",
-        src=ROOT / "dsp" / "dsp2_filt.rs",
+        src=ROOT / "dsp" / "legacy" / "dsp2_filt.rs",
         const_name="DSP2_FILT_MICROCODE",
         role="Filter",
         chan=2,
@@ -117,7 +117,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=3,
         name="dsp4_mix",
-        src=ROOT / "dsp" / "dsp4_mix.rs",
+        src=ROOT / "dsp" / "legacy" / "dsp4_mix.rs",
         const_name="DSP4_MIX_MICROCODE",
         role="Mix",
         chan=4,
@@ -127,7 +127,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=4,
         name="fx_thru",
-        src=ROOT / "dsp" / "fx_thru.rs",
+        src=ROOT / "dsp" / "legacy" / "fx_thru.rs",
         const_name="FX_THRU_MICROCODE",
         role="Fx",
         chan=5,
@@ -137,7 +137,7 @@ KERNEL_MANIFEST: tuple[KernelSpec, ...] = (
     KernelSpec(
         id=5,
         name="master_bus",
-        src=ROOT / "dsp" / "master_bus.rs",
+        src=ROOT / "dsp" / "legacy" / "master_bus.rs",
         const_name="MASTER_BUS_MICROCODE",
         role="MasterBus",
         chan=5,
