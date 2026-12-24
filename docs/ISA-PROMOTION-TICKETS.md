@@ -683,6 +683,18 @@ computing site.)
  (est was never the
 predictor).
 
+**CERT v2 VERDICT on af165e97: PASS (2026-12-24).** Test A 0/115 all
+samples. Test B phase-matched: sufficiency gate PASS (matched stock pair
+bit-identical, dcounter 255k, 0 Rule-10 cells); ALL 3 pairs 0 diffs /
+0 observable. The RMW-input fix eliminated the ENTIRE 21-cell signature -
+including the 1-ulp seed cells (0x2002/0x2003/0x2131): they were downstream
+of the lane collapse, no separate root-cause owed. SHIPPED CERTIFIED
+ARTIFACT: k42_dsp5.asm.json = af165e97 (sec0 1,696, est 1,722), archived
+accepted/af165e97c2b5404a.asm.json. Best live certified sec0 = 1,696 (the
+historical 1,694 stream is lost); goal <1,598 remains open - next ranked
+lever per stock-usage census: f6 shadow-bank spill-shape producer
+(stock 200, ours 0).
+
 **POST-FIX LINK 2026-12-24 (stream af165e97c2b5404a, ACCEPTED +
 archived):** sec0 1,696 / est 1,722 (seed 101, wt 1.2, passes 4, overlap 28).
 Census delta recorded: within the +-7 relink variance of the fusion-OFF base
