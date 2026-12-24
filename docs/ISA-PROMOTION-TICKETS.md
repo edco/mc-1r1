@@ -323,6 +323,22 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   law pattern). Open parity work (stays T1/T4): emit stock's 2-ff
   field-pair stream shapes (sim must model the addr|1 landing).
 
+**T2 SCHEDULER-PREFERENCE ANALYSIS 2026-12-24:** the `chosen_cand`
+non-RMW preference is NOT the f6-vs-RAM decider: ShadowSave/ShadowPop ops
+carry exactly ONE candidate each (one bridge rule per Y selector), so the
+preference key never faces that choice; the shipped stream's f6=0 came from
+the CP-SAT infeasibility cascade (shadow ops dropped at export fallback
+tiers), and the cascade is the lawful mechanism. Tuning the preference key
+for f6 = NO-OP, declined with evidence. Real model bug fixed
+(cpsat_sched.py section C): the shadow TOKEN got a register-occupancy
+interval spanning SAVE..POP, reserving its register across the window -
+the measured window law (probe (1): clobber mid-window, POP restores) says
+the register is FREE. Token occupancy now dropped from the model (slot
+identity kept via the rmw reg_var equality); tokens excluded for
+live_in/live_out values. Consequence: shadow spills stop losing to RAM
+spills on fictional model grounds. Measured by guard relink w/
+DSP_SHADOW_SPILL=1 vs certified base 1,696.
+
 **T2 MEASUREMENT RECORD 2026-12-24 (evening, supersedes the h-advance
 reading above):** the `add_h_mod512` (rD + h(Y-8)) reading is the pre-2026-12-21
 SPEC GUESS; the measured law for `8f60/cf60` (isa.json, live DSP5) is
