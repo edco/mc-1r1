@@ -630,6 +630,25 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   observably live under mc1r1 boot WITHOUT any of that — the producer
   work is not gated on the poller.
 
+**CERT v2 FIRST VERDICT 2026-12-24 (stream 1c1d831b, sec0
+1,695): sufficiency gate PASSED - matched stock-vs-stock pair
+(dcounter 256,041 ticks ~ 5.8 s) is BIT-IDENTICAL, 0 Rule-10 cells.
+The live Test B excitation IS reproducible within a batch: today's
+21-cell divergence is GENUINE, stream-dependent, bit-reproducible
+behavior, not a measurement confound (the earlier stock-side
+movement spanned ~30 min across sessions - slow engine window
+contents, WET-OBS). All 3 pairs show the IDENTICAL 21-cell set
+(0x2002/0x2003/0x2131 = 1-ulp accumulation seeds; 0x200c/0x201a/
+0x2122/0x2124 = delay-ring tap slots where stock reads FRESH-CLEARED
+quantized values and we read ring residuals; the rest = ring
+amplification). Packing-dependent (streams from the SAME export:
+1,701 passed v1 once, 1,702/1,704/1,695 all 21-cell FAIL) - the
+word ORDER at ring-clear/carry sites determines the last writer of
+the tap slots. ROOT-CAUSE investigation OPEN: map writers of the
+seed cells in seg42 vs our export, find the scheduling divergence.
+est-cap 1,727 gate retired from certicacy duty (est was never the
+predictor).
+
 **CERT v2 (2026-12-24, owner-directed):** Test B adopted the
 phase-matched protocol from the WET-OBS playbook (rows 1-2,
 2026-12-17): N runs/side (default 3), each capture stamped with the
