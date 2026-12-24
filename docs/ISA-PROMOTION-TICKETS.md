@@ -630,22 +630,32 @@ validated laws, k42 offers 3+3). `mac_p1p2c1r` BLOCKED on law evidence
   observably live under mc1r1 boot WITHOUT any of that — the producer
   work is not gated on the poller.
 
-**CERT est-threshold law MEASURED 2026-12-24:** cert Test B
-outcomes are deterministic in harness_est, not stream-random:
-est 1,727 -> 0/115 (c73eb83c); est 1,728 -> 21/20/19 (fa727305);
-est 1,730 -> 21/20/19 (8ced622d). Diffs are FULL-VALUE divergences
-in the 0x2100-range state cells (delay rings/voice state), count
-CONVERGING with sample count (21->20->19 at samples 1->2->4) =
-transient timing divergence: past ~1,727 cycles/sample the live
-sec1 interleave loses sample-tick alignment, and the excitation
-path state diverges then converges. Consequence: streams with
-est >= 1,728 are NOT CERTIFIABLE on Test B - the guard now enforces
---est-cap 1,727 (default) as an ACCEPTANCE gate (est-cap, not
-margin: the 2,048-cycle budget is not the constraint at this
-frontier). The margin=320 invocations today set limit=1,728 and
-accepted exactly at the fail boundary - the mechanism of the two
-CERT FAILs. Standing acceptance rule for all future links:
-est <= 1,727 AND cert 6/6.
+**CERT est-threshold hypothesis REFUTED same day:** stream
+1c1d831b (est 1,721, sec0 1,695 - best of the day) ALSO fails
+Test B 21/20/19. est is NOT the predictor. Re-run of the SAME
+stream shows the STOCK side's own values changing run-to-run
+(0x212f: 0x157191ce -> 0x147dc44e): Test B excitation is LIVE
+(live sec1), so Test B outcomes are per-run measurements, not
+stream properties, and the diff SET shifts run-to-run (0x2002
+appears only on the second run). Diff anatomy (stable cells):
+(a) 1-ulp seeds: 0x2002/0x2003/0x2131 (delta 1-8 LSBs,
+accumulation-order class - the documented Test B sensitivity),
+amplified by the resonator rings to full-value diffs at
+0x212f/0x2130/0x216x; (b) delay-ring SLOT-timing cells
+0x200c/0x201a/0x2122/0x2124: stock shows FRESH-CLEARED quantized
+patterns (0x04440000, 0x0aaa0000), ours carries full residual
+values - the ring-clear/zero-slot interleave (clear_at_site)
+differs under live timing. Test A (deterministic cold-start)
+PASSES 0/115 on every stream. Guard: --est-cap stays (harmless
+at current ests) but is NOT a cert predictor - do not treat
+est <= 1,727 as certifiable. OPEN: Test B cert pass is currently
+per-run luck at this frontier (c73eb83c 0/115 was one clean run;
+three streams x runs today all 19-21). Options for the owner:
+(1) root-cause the 1-ulp seed cells + ring-clear interleave
+(real live-mode robustness work on the port), (2) cert protocol
+with repeated Test B runs (pass-rate threshold), (3) fixed
+(excitation-deterministic) Test B variant as an added gate
+alongside the live one. No stream on disk is Test-B-clean now.
 
 **CERT-FAIL event 2026-12-24 (stream 8ced622d, sec0 1,704):** a
 guard-ACCEPTED relink of the BYTE-IDENTICAL certified export (fixed
