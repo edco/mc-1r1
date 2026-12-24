@@ -359,3 +359,20 @@ Modes `0x88..0x8f` (`136..143`) form a symmetric 4×2 Bank-2 indexed load/store 
   - `0x0001..0x0013` (`len = 1..19`): **all execute cleanly** (`[0.25, 0.5]`). Exact consumption test on `0x0013`: `16/17` trailing NOPs → `[0.0, 0.0]`; `18/19` trailing NOPs → `[0.25, 0.5]` (19 halfwords = header + 18 operand words).
   - `0x0000` (`len = 0`), `0x0014..0x001F` (`len = 20..31`), and `0x0020` (`len = 0`): **all stall/abort the frame** (`[0.0, 0.0]`, even stores placed 8–200 NOPs earlier never commit; tested identically on DSP2, DSP4, and DSP5). Loading a clean program afterward recovers immediately.
 - **Porting implication:** `0x001F` is a real subprogram/barrier word copied verbatim into PRG RAM, **not** a runnable 1-word NOP in standalone `dspcapture`. Port sections on either side of `0x001F` as separate eDSL functions and never emit `0x001F` inside a standalone kernel.
+
+---
+
+## 11. `ymacd` Complement-Rewrite Equivalence Law (2026-12-24, DSP5 silicon-verified)
+
+Probe `tools/probe_ymacd_complement.py` (24 sites: lattice-style `c` x
+adversarial fractional `D = sentinel*frac` synthesized in-program):
+
+- `P2 + (D - Q(D*c))`  (producer: `ymsubd` + `addxy`)
+  **is bit-identical to**  `P2 + Q(D*(1-c))`  (`ymacd rD=D, rX=1-c, rY=P2`)
+  **iff `1-c` is exactly representable** in the literal's Q-format:
+  `c in {0.0625, 0.25, 0.5, 0.75}` -> 16/16 EXACT; quantization-adversarial
+  `c = 1/3, 0.6` (complement loses mantissa bits) -> 8/8 DIVERGE (<= 3e-3 rel).
+- **Compiler implication:** a pass rewriting round-1 fusion sites through the
+  complement (`D - Q(D*c) -> Q(D*(1-c))`, one word less) is legal exactly
+  when it can evaluate `1-c` at compile time and prove exact representability;
+  it must refuse sites whose coefficient is a runtime cell with unknown value.

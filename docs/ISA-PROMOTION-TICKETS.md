@@ -661,6 +661,25 @@ the same tree (same day), not against the 1,694 historical digest;
 never sweep seeds (owner ruling) - a lever must beat the base on the
 same-knob comparison.
 
+**Fusion round 3 (complement synthesis) MEASURED 2026-12-24
+(`tools/probe_ymacd_complement.py`, 24 silicon sites): the pipeline CAN
+invent `nc = 1-c` (owner critique of the eDSL-spelling proposal
+accepted: no vendor encodings in the IR; the pass derives what it
+needs). Silicon law recorded (AUDIO_AND_DSP section 11): the rewrite
+`P2 + (D - Q(D*c)) -> P2 + Q(D*(1-c))` is bit-exact IFF `1-c` is
+exactly representable (16/16 exact at imm16-exact c; 8/8 DIVERGE at
+quantization-adversarial c=1/3, 0.6) - a representability gate, not a
+free rewrite. Corpus check (k42 export, IR level): sites of that
+shape (single-use `ymsubd` consumed by `addxy`) = **ZERO** - the edsl
+expression layer ALREADY fuses `(D - D*c) + P2` into ONE word (the
+975-word `mad` census: 2 products + addend on one multiplier), which
+is word-parity with stock's 324 single-word `ymacd` sites at those
+lattice positions. The complement lever is therefore STRUCTURALLY
+NULL on k42: no word to remove at stock's ymacd sites. Remaining
++89-bundle gap is not ymacd-addressable; fusion round-1 (138 mul+add
+sites) remains the only word-level ymacd lever, measured +18/25
+(operand live-shape). Closing round 3 as measured-null, law shipped.
+
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
 - Work: OPCODE-TO-EVIDENCE campaign per family: full field sweep (product
