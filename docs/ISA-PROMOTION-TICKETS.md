@@ -646,7 +646,22 @@ amplification). Packing-dependent (streams from the SAME export:
 word ORDER at ring-clear/carry sites determines the last writer of
 the tap slots. ROOT-CAUSE investigation OPEN: map writers of the
 seed cells in seg42 vs our export, find the scheduling divergence.
-est-cap 1,727 gate retired from certicacy duty (est was never the
+est-cap 1,727 gate retired from certicacy duty
+(est-cap note; ROOT-CAUSE writer map 2026-12-24 (seg42.s): 0x2002
+SINGLE writer line 2608 (`cond 0,10,0|cond 0,10,2|cond 4,1,2 | st
+r1,[2002]@2` - predicated triple-cond store); 0x2003 single writer
+line 2604 (mac_p1 pair + st, with 0x2004); 0x200c single writer
+line 2699 (hset h5 #2^-11 | st r1,[200c]@0 + 200d); 0x201a single
+writer line 2717 (cond-triple st pair 201a/201b); 0x2122 single
+store line 2711 with ring readers at 2712/2720; 0x2124 single store
+line 2726 (mul pair); 0x2131 TWO stores (171, 2362 - ring state,
+mul->mac_p1 accumulate chain, reads at 167/2358). All seed cells are
+SINGLE-WRITER in stock (except the 0x2131 ring pair): divergence =
+computed VALUE differs per schedule, not last-writer races.
+Investigation next step: per-sample trajectory capture (stock vs
+edsl) to find the FIRST divergent sample/cell, then map to the
+computing site.)
+ (est was never the
 predictor).
 
 **CERT v2 (2026-12-24, owner-directed):** Test B adopted the
