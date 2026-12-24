@@ -683,6 +683,34 @@ computing site.)
  (est was never the
 predictor).
 
+**ROOT CAUSE CLOSED 2026-12-24 (RMW-input law; roland f6339fc/6cee271/
+2eaceb3):** sugar tests PASS because the IR is genuinely stereo (separate
+L/R SSA values); the collapse is in the SCHEDULE. Static probe
+(tools/probe_rmw_share.py) on the exported problem: **228 values in bb0
+are RMW-inputs of exactly TWO ops, all stereo L/R lattice pairs sharing a
+coefficient-page load**. A bridge `dest_read` RMW (ymacd/ymsubd: rD <- Y +
+D*X) writes the result BACK into the D input register, destroying it; the
+greedy `_linear_scan_regalloc` union-find coalesces each RMW in/out pair
+into ONE register group, so two lanes sharing the input merge onto one
+register and the second lane's write clobbers the first (asm bundle 3159:
+two ymacd both -> r2; silicon: 0x212d==0x212e from sample 1). Fix, three
+layers: (1) Tier-1 CP-SAT model: pairwise mutual exclusion of RMW picks
+on shared inputs (the mac_p1w2 non-RMW fallback exists on 224/228
+consumers at EQUAL word count); (2) greedy regalloc: reject schedules
+with shared RMW inputs (fallback tiers re-solve legally); (3) export pass
+`split_shared_rmw_inputs`: the 4 RMW-ONLY consumers (register x register
+products = A-family ymacd only; c1e7/c1e8 stereo lattice sites; mutual
+exclusion alone made bb0 INFEASIBLE there, proving the sites) get their
+producer CLONED per lane (sink-law legality; stock keeps per-lane
+coefficient registers, seg42.s:2684/2686). LAW-25 EXEMPTIONS (measured
+design, not collapse): f6 shadow-token chains (register NUMBER = shadow
+slot, silicon_laws law25 pin caught the blanket ban) and complementary
+pair-conds predicated selects (hardware gates <=1 write per cc/polarity).
+Why every prior oracle missed it: Test A = zero input; sugar = IR
+interpreter (the collapse is POST-IR, in register allocation); only
+word-stream + silicon (cert v2 phase-matched Test B) can see register
+aliasing.
+
 **CERT v2 (2026-12-24, owner-directed):** Test B adopted the
 phase-matched protocol from the WET-OBS playbook (rows 1-2,
 2026-12-17): N runs/side (default 3), each capture stamped with the
