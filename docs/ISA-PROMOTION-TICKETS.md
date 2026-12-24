@@ -690,6 +690,28 @@ now corrected. Word-parity with stock at lattice sites is achieved
 by fusion round 1; fusion's census regression (live-shape) remains
 the open property. Law shipped (AUDIO_AND_DSP sec 11).
 
+**Fusion round 4 MEASURED 2026-12-24 (co-liveness gate, roland
+`f998c68`): regression NEUTRALIZED, sec0 win NOT found.** Gate =
+fuse only where both multiplied operands already have a consumer at
+instruction index >= the add site (imm/poked bind in-word): fusion
+extends NO live range. k42: 138 -> 36 sites (the 102 refused sites
+all carry single-use operands). Guard seed 101, same knobs, vs the
+same-day fusion-OFF relink (sec0 1,701, hw 14,940, est 1,727):
+gated fusion -> sec0 **1,702** (+1, within the +/-7 run variance),
+est 1,728 (+1), **hw 14,912 (-28)**. The mechanism is VALIDATED: the
+entire +18/25 regression of ungated fusion lived in the 102
+liveness-paying sites; the gate removes it. What it did NOT do is
+move sec0: 36 fused sites removed 36 body words (-28 net hw) yet
+sec0 bundle count is flat, because word removal reduces BUNDLE count
+only where a bundle's LAST word is freed; at 1.0-words-per-bundle
+density, removing the mul word from bundles that keep the fused
+ymacd word (and neighbors) frees ~0 bundles. Lever remains default
+OFF (no measured win; neutral is not a win). STRUCTURAL CONCLUSION
+for the +89: bundle count is not reachable by unit-word removal at
+sparse sites - the gap lives in the PACKING of sec0's densest
+regions (multi-word bundles), targeting = per-bundle occupancy of
+the hot window vs stock's. Full SDK suite 16/16 on the gated tree.
+
 ### T3 — immediate-Y mac variants (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + family `c1/c2/c3/r` siblings in `lift_only`)
 - Rule 9 requires a promotion ticket on every lift_only with corpus users.
 - Work: OPCODE-TO-EVIDENCE campaign per family: full field sweep (product
