@@ -643,6 +643,19 @@ PASS, all runs 0/115** (Test A+B x samples 1/2/4). Best certified
 sec0 remains 1,694 (`1ebfaf28`, historical stream). Cross-check on
 the fusion measurement stands: fusion ON 1,719 vs the fresh same-day
 fusion-OFF relink 1,701 = +18, beyond the run-to-run variance.
+**Fusion round 2 MEASURED 2026-12-24 (non-recurrence classifier,
+roland `c38f5e8`): SSA-structural hypothesis REFINED.** Pipeline-side
+classifier (chain = add result consumed by a multiplier operand)
+shows ALL 138 k42 fusion sites are structurally NON-chained; the
++237 remat growth therefore tracks OPERAND LIVE-SHAPE (one fused op
+needs D, X, Y live simultaneously; the spelled mul->add lets the
+product dissipate across the pipeline), not SSA chain membership.
+Conclusion: a pipeline-side structural filter cannot select around
+the measured regression; the precise lever is **eDSL-side**: spell
+stock's exact 324 `ymacd` sites in `dsp/k42_dsp5.rs` (per-site stock
+evidence in `disasm/seg42.s`, site-by-site IR builder edits), then
+measure. DSP_FUSE_YMACD=1 dev knob added (dsp-build).
+
 Implication for all future levers: measure against a FRESH relink of
 the same tree (same day), not against the 1,694 historical digest;
 never sweep seeds (owner ruling) - a lever must beat the base on the

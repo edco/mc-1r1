@@ -241,6 +241,10 @@ fn build_program(
                 // env-gated for census experiments (DSP_LD_DEDUP=<cap>).
                 fixed_load_dedup_cap: std::env::var("DSP_LD_DEDUP")
                     .ok().and_then(|v| v.parse().ok()).unwrap_or(0),
+                // Phase-4 density lever measurement knob (DSP_FUSE_YMACD=1);
+                // ship default is OFF (measured census-negative at ship shape;
+                // round-2 shape = non-recurrence sites only).
+                fuse_ymacd: std::env::var("DSP_FUSE_YMACD").is_ok(),
                 ..ExportConfig::default()
             },
         )
