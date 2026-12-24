@@ -683,6 +683,15 @@ computing site.)
  (est was never the
 predictor).
 
+**POST-FIX LINK 2026-12-24 (stream af165e97c2b5404a, ACCEPTED +
+archived):** sec0 1,696 / est 1,722 (seed 101, wt 1.2, passes 4, overlap 28).
+Census delta recorded: within the +-7 relink variance of the fusion-OFF base
+(1,701/1,704/1,695 today) - the fix is WORD-NEUTRAL by design (224 shared
+sites take mac_p1w2 at equal word count; +2 cloned loads at the RMW-only
+lattice sites). Post-link audit probe_rmw_share --asm: 0 same-bundle RMW
+dest-collapse sites. Full suite green (silicon_laws 20/20, sugar_diff_k42
+17/17, end_to_end 8/8; /tmp/opencode/sdk_suite14.log). Cert v2 running.
+
 **ROOT CAUSE CLOSED 2026-12-24 (RMW-input law; roland f6339fc/6cee271/
 2eaceb3):** sugar tests PASS because the IR is genuinely stereo (separate
 L/R SSA values); the collapse is in the SCHEDULE. Static probe
