@@ -7,8 +7,11 @@ sample budget is 2,048 cycles. This script links the program across several
 CP-SAT seeds and keeps the first candidate whose probed dynamic-cycle estimate
 fits the budget with margin, stopping early.
 
-  usage: k42_build_guard.py [--window-time 0.85] [--budget 2048] [--margin 40]
+  usage: k42_build_guard.py [--window-time 1.2] [--passes 4] [--overlap-cycles 28]
+                            [--budget 2048] [--margin 40]
                             [--seeds 101,202,303,404] [--out <asm.json>]
+
+Defaults are the certified-stream settings (wt 1.2 / passes 4 / overlap 28).
 
 Requires the Rust export (`k42_dsp5.prog.json`) to already exist; run
 `cargo run --manifest-path mc-1r1/dsp-build/Cargo.toml -- --prg-base 0x0010 k42_dsp5`
@@ -150,11 +153,17 @@ def link(prog: Path, out: Path, window_time: float, seed: int,
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--window-time", type=float, default=0.85)
-    ap.add_argument("--passes", type=int, default=None,
-                    help="linker CP-SAT passes (default: scheduler default)")
-    ap.add_argument("--overlap-cycles", type=int, default=None,
-                    help="linker window overlap cycles (default: scheduler default)")
+    # Defaults = the settings that produced the CERTIFIED 1,696 stream
+    # (af165e97c2b5404a: seed 101, wt 1.2, passes 4, overlap 28,
+    # ISA-PROMOTION-TICKETS.md:759). The old wt 0.85 / 1-pass / overlap 18
+    # defaults (linker defaults) relink the SAME prog.json at 1,749-1,797
+    # (2026-12-25 sec0 bisect), i.e. ~+50-90 sec0 vs the certified band -
+    # they under-search and must not be the guard's resting defaults.
+    ap.add_argument("--window-time", type=float, default=1.2)
+    ap.add_argument("--passes", type=int, default=4,
+                    help="linker CP-SAT rolling passes (certified default 4)")
+    ap.add_argument("--overlap-cycles", type=int, default=28,
+                    help="linker window overlap cycles (certified default 28)")
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--margin", type=int, default=40,
                     help="required cycles of slack under the budget")
@@ -177,6 +186,11 @@ def main() -> int:
     limit = args.budget - args.margin
     if args.est_cap:
         limit = min(limit, args.est_cap)
+    print(f"guard: prog={args.prog} out={args.out} seeds={args.seeds} "
+          f"wt={args.window_time} passes={args.passes} "
+          f"overlap={args.overlap_cycles} est_limit={limit} "
+          f"[DSP_SHADOW_SPILL={'SET' if 'DSP_SHADOW_SPILL' in os.environ else 'UNSET'}]",
+          flush=True)
     best = None
     for seed in (int(s) for s in args.seeds.split(",")):
         cand = args.out.with_suffix(f".cand{seed}.json")
@@ -192,7 +206,9 @@ def main() -> int:
     seed, r, cand = best
     if r["harness_est"] > limit:
         print(f"FAIL: best seed {seed} est {r['harness_est']} > limit {limit} "
-              f"(budget {args.budget} - margin {args.margin})", file=sys.stderr)
+              f"(budget {args.budget} - margin {args.margin}) "
+              f"[wt={args.window_time} passes={args.passes} overlap={args.overlap_cycles}]",
+              file=sys.stderr)
         return 2
     cand.replace(args.out)
     # Archive discipline (2026-12-24): certification attaches to the WORD
