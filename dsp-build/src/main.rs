@@ -259,6 +259,21 @@ fn build_program(
     let asm_path = out_dir.join(format!("{}.asm.json", target.name));
     std::fs::write(&prog_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
 
+    // Export metadata sidecar (relink-1 lesson): the accepted stream
+    // fab5c08b silently linked a stale pre-producer prog.json exported with
+    // a DSP_SHADOW_SPILL the binary never saw. Record the knob state this
+    // export ACTUALLY used so k42_build_guard.py can fail fast on stale or
+    // knob-mismatched prog.json. Metadata only: no IR/scheduling/codegen
+    // behavior touches this file.
+    let meta = serde_json::json!({
+        "shadow_spill": std::env::var("DSP_SHADOW_SPILL").is_ok(),
+        "fuse_ymacd": std::env::var("DSP_FUSE_YMACD").is_ok(),
+    });
+    std::fs::write(
+        out_dir.join(format!("{}.export_meta.json", target.name)),
+        serde_json::to_string_pretty(&meta).unwrap(),
+    ).unwrap();
+
     if std::env::var("DSP_EXPORT_ONLY").is_ok() {
         println!("exported {} -> {}", target.name, prog_path.display());
         return;

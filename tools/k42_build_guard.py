@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -34,8 +35,99 @@ LINK = EDSL / "sched" / "link_program.py"
 PROG_JSON = ROOT / "target" / "dsp-edsl" / "k42_dsp5.prog.json"
 DEFAULT_OUT = ROOT / "target" / "dsp-edsl" / "k42_dsp5.asm.json"
 
+# Inputs that invalidate an export when newer than prog.json (relink-1
+# lesson: a stale pre-producer prog.json was silently linked).
+EXPORT_INPUTS = [
+    ROOT / "dsp-build" / "src",
+    ROOT / "dsp-build" / "Cargo.toml",
+    ROOT / "dsp",                            # included layout sources
+    EDSL / "src",
+    EDSL / "Cargo.toml",
+]
+DSP_BUILD_BINS = [
+    ROOT / "dsp-build" / "target" / "debug" / "mc1r1-dsp-build",
+    ROOT / "dsp-build" / "target" / "release" / "mc1r1-dsp-build",
+]
+
 sys.path.insert(0, str(ROOT / "tools"))
 from k42_cycle_probe import probe, BUDGET  # noqa: E402
+
+
+def _fmt(mtime: float) -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mtime))
+
+
+def _newest_input(inputs: list[Path]) -> tuple[float, Path | None]:
+    """Newest mtime among files under the given dirs/files (missing skipped)."""
+    newest, path = 0.0, None
+    for p in inputs:
+        if p.is_dir():
+            for f in p.rglob("*"):
+                if f.is_file():
+                    m = f.stat().st_mtime
+                    if m > newest:
+                        newest, path = m, f
+        elif p.is_file():
+            m = p.stat().st_mtime
+            if m > newest:
+                newest, path = m, p
+    return newest, path
+
+
+def check_staleness(prog: Path) -> None:
+    """prog.json must exist and be at least as new as every export input."""
+    reexport = ("re-run the export first: DSP_EXPORT_ONLY=1 cargo run "
+                "--manifest-path mc-1r1/dsp-build/Cargo.toml -- "
+                "--prg-base 0x0010 k42_dsp5")
+    if not prog.exists():
+        raise SystemExit(f"STALENESS FAIL: {prog} does not exist; {reexport}")
+    pm = prog.stat().st_mtime
+    inputs = EXPORT_INPUTS + [b for b in DSP_BUILD_BINS if b.exists()]
+    newest, f = _newest_input(inputs)
+    if f is not None and newest > pm:
+        raise SystemExit(
+            f"STALENESS FAIL: {prog} (mtime {_fmt(pm)}) is older than export "
+            f"input {f} (mtime {_fmt(newest)}); the export predates a source "
+            f"change; {reexport} (or --allow-stale for reproduction runs)"
+        )
+
+
+def check_shadow_knob(prog: Path) -> None:
+    """The export must record the DSP_SHADOW_SPILL state the guard expects.
+
+    Matches dsp-build/src/main.rs: knob is ON iff the env var is set
+    (std::env::var("DSP_SHADOW_SPILL").is_ok()). Never inferred from
+    ShadowSpilled event counts (0-spill programs would false-fail).
+    """
+    meta_path = prog.with_name(prog.name.replace(".prog.json",
+                                                 ".export_meta.json"))
+    if not meta_path.exists():
+        raise SystemExit(
+            f"KNOB CHECK FAIL: {meta_path} missing: prog.json was exported "
+            f"by a dsp-build predating export metadata, so its "
+            f"DSP_SHADOW_SPILL state is unknown; re-export with the "
+            f"intended knob (or --allow-stale)"
+        )
+    meta = json.loads(meta_path.read_text())
+    recorded = bool(meta.get("shadow_spill"))
+    env_on = "DSP_SHADOW_SPILL" in os.environ
+    if recorded != env_on:
+        raise SystemExit(
+            f"KNOB MISMATCH FAIL: env DSP_SHADOW_SPILL is "
+            f"{'SET' if env_on else 'UNSET'} but {meta_path.name} records "
+            f"shadow_spill={recorded}; the link would silently pair the "
+            f"wrong export; re-export matching the knob (or --allow-stale)"
+        )
+
+
+def preflight(prog: Path, allow_stale: bool) -> None:
+    if allow_stale:
+        print("WARNING: --allow-stale: skipping prog.json staleness and "
+              "DSP_SHADOW_SPILL metadata checks (historical/reproduction "
+              "runs only)", file=sys.stderr)
+        return
+    check_staleness(prog)
+    check_shadow_knob(prog)
 
 
 def link(prog: Path, out: Path, window_time: float, seed: int,
@@ -75,7 +167,12 @@ def main() -> int:
                          "fa727305). 0 disables.")
     ap.add_argument("--prog", type=Path, default=PROG_JSON)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--allow-stale", action="store_true",
+                    help="skip the prog.json staleness and DSP_SHADOW_SPILL "
+                         "metadata preflight (historical/reproduction runs)")
     args = ap.parse_args()
+
+    preflight(args.prog, args.allow_stale)
 
     limit = args.budget - args.margin
     if args.est_cap:
