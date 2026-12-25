@@ -1112,3 +1112,30 @@ the hot window vs stock's. Full SDK suite 16/16 on the gated tree.
   ymacd on this shape (never fires on the base IR; shadow absorbs nothing
   it never adds). Both artifacts ACCEPTED+archived, NOT certified, NOT
   shipped: active stream restored to certified `af165e97c2b5404a`.
+
+**CERT PASS 2026-12-26 (stream 54526feb5dfe986c, shadow-ON, ACCEPTED +
+archived):** sha256(words) `54526feb5dfe986c08b41dfb503fed446ec56f28ebb493562c3643e384438a15`
+-> accepted/54526feb5dfe986c.asm.json. **First shadow-ON stream to CERTify:
+the f6 pair SURVIVES guard CP-SAT + silicon.** Config: DSP_SHADOW_SPILL=1
+export, seed 202, wt 1.2, passes 4, overlap 28 (guard defaults `6f2b713` =
+certified-stream settings; `06b60bb` staleness/knob preflight passed
+end-to-end, no --allow-stale). sec0 1,699 / est 1,725 / hw 14,935 (cap
+1,727; vs certified base af165e97c2b5404a 1,696 / 1,722 / 14,935 - same hw,
++3 sec0 inside the +-7 relink band). Emitted f6: 1 balanced PUSH/POP pair
+on r7 (asm-field-only: bundle #1475 `f6 r7,r0` word `ff60` in header
+`c18e`, bundle #1477 `f6 r7,r1` word `ff61` in header `c28d`); 0
+f6_lifo_violation across all 4 seeds (101/202/303/404 all emitted the pair;
+101/202/404 est 1,727/1,725/1,726 PASS, 303 1,729 cap-FAIL). Header audit:
+`c28d` = novel bundle-header word, class 0x614 (`ABTTTTT`, class-ROM-law
+silicon-verified) at length 13 - corpus uses class 0x614 x84 (all len 15,
+`c28f`), the certified base already ships it at len 11 (`c28b` x2); the
+len-13 spelling is first-exercised on silicon by this cert. Cert v2 full
+A+B on live DSP5 (/tmp/opencode/shadow_verify/cert_s202.log): Test A
+samples 1/2/4 ALL 0/115 diffs, b2_match=True; Test B phase-matched N=3:
+sufficiency gate PASS, ALL 3 pairs 0 diffs / 0 observable, 0 Rule-10 cells
+-> CERT PASS. Commits in force: mc-1r1 6f2b713 (guard certified defaults +
+06b60bb preflight), roland 2af3bee (per-register f6 LIFO law; b1e89d2
+unpinned r7). Active ship k42_dsp5.asm.json NOT swapped (stays
+af165e97c2b5404a, sec0 1,696); DSP_SHADOW_SPILL remains OFF by default
+(main.rs:252) - ship promotion of a shadow-ON stream is a separate
+owner decision.
