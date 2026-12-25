@@ -379,6 +379,8 @@ call inside a window (r7 clobber), base pinned `mov r7 #16` (law 30), Y in
 {0,1}. RAM spill remains the fallback. Measurement: export smoke ON + same-
 knob relink vs certified base af165e97 (1,696).
 
+**f6 ARCH CORRECTION 2026-12-25 (owner-ordered re-probe, `tools/probe_f6_arch22/23/25.py`; supersedes the slot claims in the two records above):** the shadow-slot model is retired — `f6` is a per-register LIFO stack (law 25/30 rewrite). REFUTED from the 2026-12-24 record: "one slot per register, latest-SAVE-wins (no nesting)" — nesting IS LIFO, depth >= 2 (N1a/N1b = 2.0, 1.0); "PEEK (Y=2) consumes the slot like POP" — Y=2 is SWAP/XCHG; "slot index int(r7)+D" and "base pinned `mov r7 #16`" — no base register (r7- and h4..h7-invariant); the 3-state slot framing (consumed/untouched/writes-0.0) is retired. SURVIVING as re-measured [measured]: SAVE/POP pair value-restore on r1..r7 and 0-gap store/ALU visibility (arch23 P2/P4b). New producer constraints: stacks are NOT reset between samples -> PUSH/POP must stay balanced in steady state; Y=2 is an exchange, not a read.
+
 ### T2 — `f6` producer (`add_h_mod512` at h-register advance sites, stock x200)
 - Gap: rule plumbed, producer missing, offers 0.
 - Work: emit-side producer at every `hreg`-advance site; sim test for the
