@@ -659,7 +659,7 @@ fn emit_output_tail(k: &mut KernelBuilder, include_meters: bool) {
     let q3 = k.view_stereo(TAIL_Q3);
     let fold = k.view_stereo(FOLD_DEST);
     for i in 0..8u16 {
-        let s = ((q0.get(i) + q1.get(i)).round() + (q2.get(i) + q3.get(i)).round()).round();
+        let s = ((q0.get(i) + q1.get(i)).round() + q2.get(i) + q3.get(i)).round();
         fold.set(i, s);
     }
     let src7a = k.view_stereo(TAIL_SRC_827A);
