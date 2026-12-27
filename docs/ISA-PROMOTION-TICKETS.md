@@ -58,13 +58,13 @@ policy `both` when the key is absent; offers = 2026-12-23 sugar dev-census).
 | addxy | 313 | alu_a:exact | both | 1,484 | OK |
 | ymsubd | 302 | alu_a:exact | both | 2,852 | OK |
 | **f6** | **200** | f_words:measured | rule plumbed (`add_h_mod512`) | **0** | **GAP — T2 (producer missing)** |
-| mac_p1p2c0 | 128 | mac:measured | both, modeled `add3` = X+W+Z (silicon law 24) | 384 | OK — **emitted at pick parity 128** |
+| mac_p1p2c0 | 128 | mac:measured | both (`Y[3]=0` adder) / `mac_p1p2c0r` (`Y[3]=1` mul, law 24) | 128 (`c0r`) | OK — **128/128 `c0r` parity (2026-12-27)** |
 | mac_p1w2 | 110 | mac:exact | both | 1,756 | OK |
 | cond | 81 | cond:measured | both | — | OK (idiom-built) |
-| mac_p1p2wp2c0 | 68 | mac:measured | both, modeled −X+W+Z | 204 | OK — emitted at pick parity |
-| **stf** | **66** | transfer:measured | **lift_only** | **0** | **GAP — T1** |
+| mac_p1p2wp2c0 | 68 | mac:measured | both (`Y[3]=0` adder) / `mac_p1p2wp2c0r` (`Y[3]=1` mul, law 24) | 68 (`wp2c0r`) | OK — **68/68 `wp2c0r` parity (2026-12-27)** |
+| stf | 66 | transfer:measured | both (field-domain gated, laws 27–28) | — | partial — co-bundled stream pairs owed (T1) |
 | mad | 64 | alu_a:exact | both | 1,244 | OK |
-| **ldf** | **58** | transfer:measured | **lift_only** | **0** | **GAP — T1** |
+| ldf | 58 | transfer:measured | both (field-domain gated, laws 27–28) | — | partial — co-bundled stream pairs owed (T1) |
 | hset/mov/bic/absy/sum8/setflags/cmp/shl1/shl/and1i/xor1/shr1/and1/and | 159 | exact/measured | both | — | OK (idiom-built) |
 | mac_p1p2 | 32 | mac:measured | both | fused-REJECTED (law 12) | offered via producer-off; stock 32 sites |
 | mac_p1wc1 | 3 | mac:measured | both | — | OK |
@@ -77,28 +77,17 @@ Companion (immediate-Y) variants `mac_p1p2c0y` / `mac_p1p2wp2c0y`:
 `lift_only` (law-24 interlock, 2026-12-23) — **T3** (ticket was never
 opened; Rule 9 requires one).
 
-## RECORD CORRECTION (stock-exhibit evidence, 2026-12-23 census)
+## RECORD CORRECTION (updated 2026-12-27: `Y[3]=1` product-gate law supersedes the 2026-12-23 reading)
 
-AUDIO_AND_DSP law 24 says: *"stock's 128/68 sites encode the coefficient as
-an immediate"*. The disassembly exhibits the opposite for seg42: every
-stock `mac_p1p2c0` / `mac_p1p2wp2c0` site is **register-form**
-(e.g. `mac_p1p2c0 r3, r2, r2, r3`), the bundle's single immediate word
-(spec 4.4 shared-immediate) belongs to the co-bundled
-`mac_p1 … #0.5 …` rounding op, and the products in the mac_p1p2c0 sites are
-**intentionally absent** — silicon law 24 (`X+W+Z`, `-X+W+Z`), matching our
-bridge model (`add3`). Consequences, to be applied in phase 0:
-
-1. Law 24's *probe results stand* (register Y = product-less adder;
-   immediate Y = product; C inert). Its *stock-attribution sentence is
-   refuted by the exhibits* and must be amended.
-2. The fuse3 failure mode is fully explained: we bound `round(±a*b+c+d)`
-   (product INSIDE the y-form) — stock binds the 3-term SUM (products
-   pre-computed by legal `mul` sites, coefficient loads `ld r,[cXXX]` in
-   the same bundles).
-3. The non-y adder producer **already ships at pick parity** (mac_p1p2c0
-   128 = 128). The poked-immediate-y-family thesis is therefore NOT the
-   seg42 lever; it retires (T3 keeps the imm-y variants ticketed for
-   corpus-wide parity, not for sec0).
+The 2026-12-23 note claiming stock's 128/68 `mac_p1p2c0`/`wp2c0` sites were
+product-less 3-term adders emitted at "pick parity 128" was **superseded on
+2026-12-27** by live DSP5 chan-4 probing (see `docs/AUDIO_AND_DSP.md` Law 24):
+at `op1 ∈ {6, 7}, op2=0, coefreg=0, modeY=0`, bit 3 (`Y[3]`, `0x0008`) gates
+the register-`Y` product (`Y[3]=0`: `±rX + W + Z`; `Y[3]=1`: `±rX * r(Y&7) + W + Z`,
+`C` inert). Stock `seg42.s` sets `Y[3]=1` on **196/196** sites; those words
+now decode and emit as `mac_p1p2c0r` (128) and `mac_p1p2wp2c0r` (68) with
+`fuse3` enabled in `k42_dsp5.rs` (`1,696 → 1,615`, `0/115` cert diffs).
+(`mac_p1p2c0`/`wp2c0` remain restricted to `Y[3]=0`.)
 4. The pair-bundle deficit (582 vs 480) remains what the CB census
    measured: register-bound packing (pair form 2-live/val vs stock scalar
    1-live/val; stock 4-to-6-transfer bundles need >8 live values for our
@@ -194,10 +183,10 @@ recorded, never used to deprioritise. Update this table at every promotion.
 |---|---|---|---|---|---|
 | 1 | `ld` (field-mode variants) | 86,950 | 1522 | T1/T4 | closed 2026-12-24: 86,950 = canonical mode-254 (emitted `both`); alias modes 62/14/16/18 have ZERO true corpus users (T-position scan, see note below) + silicon-probe-dead -> decode-only |
 | 2 | `st` (field-mode variants) | 56,638 | 1522 | T1/T4 | same: 56,638 = mode-254 emitted; alias-mode users ZERO |
-| 3 | `mac_p1p2c0y` | 3,768 | 592 | T3 | imm-Y productless form (fuse3 gate silicon-vetoed; emission law stands) |
-| 4 | `mac_p1p2c2r` | 3,676 | 710 | T3 | coef-register family |
-| 5 | `mac_p1wc2r` | 2,847 | 751 | T3 | coef-register family |
-| 6 | `f7` | 2,261 | 1132 | T4 | no-op marker; producer = site markers (builder `shadow_noop` pattern applies) |
+| 3 | `mac_p1p2c0y` | 3,768 | 592 | T3 | promoted `both` 2026-12-24 (imm-Y only; `Y[3]=1` reg-Y form is `mac_p1p2c0r`, law 24) |
+| 4 | `mac_p1p2c2r` | 3,676 | 710 | T3 | promoted `both` 2026-12-24 (coef-register family) |
+| 5 | `mac_p1wc2r` | 2,847 | 751 | T3 | promoted `both` 2026-12-24 (coef-register family) |
+| 6 | `f7` | 2,261 | 1132 | T4 | promoted `both` 2026-12-24 (`marker_noop`) |
 | 7 | `mac_p1p2c3r` | 773 | 231 | T3 | coef-register family |
 | 8 | `mac_p1p2wp2c0y` | 762 | 553 | T3 | imm-Y family |
 | 9 | `mac_p1wc3r` | 499 | 251 | T3 | coef-register family |
