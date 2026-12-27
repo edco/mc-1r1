@@ -384,8 +384,11 @@ fn emit_resonator_bank_baseline(
         let v_r = k.slot(b1 + 9).get();
         let a_l = (r4_l * half - w_l).round();
         let a_r = (r4_r * half - w_r).round();
-        let p_l = ((w_l + v_l).round() + w_l * c0f7).round();
-        let p_r = ((w_r + v_r).round() + w_r * c0f7).round();
+        // Fused single-round 3-term sums (2026-12-27): stock computes these
+        // on ONE 1-unit `mac_p1p2c0r` (Y nibble = 8 + reg; the Y[3] product
+        // gate, live DSP5 chan 4 probe /tmp/opencode/mac_y_probe/probe_y3.py).
+        let p_l = (w_l + v_l + w_l * c0f7).round();
+        let p_r = (w_r + v_r + w_r * c0f7).round();
         k.slot(b0 + 6).set(p_l);
         k.slot(b1 + 8).set(p_r);
 
@@ -396,8 +399,8 @@ fn emit_resonator_bank_baseline(
         let c107 = k.slot(0xc107 + i).get();
         let c_l = (b_l * c107 - p_l).round();
         let c_r = (b_r * c107 - p_r).round();
-        let o_l = ((c_l + w_l).round() + c_l * c0f7).round();
-        let o_r = ((c_r + w_r).round() + c_r * c0f7).round();
+        let o_l = (c_l + w_l + c_l * c0f7).round();
+        let o_r = (c_r + w_r + c_r * c0f7).round();
         k.slot(b0 + 8).set(o_l);
         k.slot(b1 + 10).set(o_r);
 
@@ -413,8 +416,8 @@ fn emit_resonator_bank_baseline(
         let st_r = (out_s_r * c077).round();
         let x2_l = k.slot(in_lr.0 + i).get();
         let x2_r = k.slot(in_lr.1 + i).get();
-        k.slot(out_lr.0 + i).set(((x2_l - x2_l * c077).round() + st_l).round());
-        k.slot(out_lr.1 + i).set(((x2_r - x2_r * c077).round() + st_r).round());
+        k.slot(out_lr.0 + i).set((x2_l - x2_l * c077 + st_l).round());
+        k.slot(out_lr.1 + i).set((x2_r - x2_r * c077 + st_r).round());
     }
 }
 
@@ -918,8 +921,8 @@ fn emit_tap_sum_baseline(
     let f_r = k.slot(feed.1).get();
     let st_l = (k.slot(tap.0).get() * c).round();
     let st_r = (k.slot(tap.1).get() * c).round();
-    k.slot(out.0).set(((f_l - f_l * c).round() + st_l).round());
-    k.slot(out.1).set(((f_r - f_r * c).round() + st_r).round());
+    k.slot(out.0).set((f_l - f_l * c + st_l).round());
+    k.slot(out.1).set((f_r - f_r * c + st_r).round());
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -474,24 +474,28 @@ fn emit_resonator_bank(
         s2.set(i, r4);
         s4.set(i, r4);
 
-        // Damping/feedback section. The inner `.round()` barriers are REAL
-        // truncation points (measured: pack of a carry-extending sum). The
-        // `fuse3` single-round fusion to stock's 1-unit 3-term MAC was tried
-        // 2026-12-23 and CERT-FAILED (the y-family product needs IMMEDIATE
-        // Y; register Y = product-less adder, `probe_mac_y_law.py`; see
-        // `isa_bridge.toml` law notes): barriers stay.
+        // Damping/feedback section. The inner `.round()` barriers were
+        // removed 2026-12-27: stock computes these 3-term sums on ONE
+        // 1-unit Mac (`mac_p1p2c0r`, Y nibble = 8 + reg), one truncation at
+        // the Mac output. The 2026-12-23 fusion attempt CERT-FAILED because
+        // the assembled register-Y words carried Y nibble bit 3 CLEAR
+        // (product-less adder, digest 3a0a1697...); the live DSP5 chan 4
+        // Y[3] probe (`/tmp/opencode/mac_y_probe/probe_y3.py`: 0x7c42 ->
+        // 26.0 vs 0x7c4a -> 32.0, C inert, 0x478 pair clean) shows bit 3
+        // GATES the register-Y product, and the scheduler now binds these
+        // trees to `mac_p1p2c0r` (see `isa_bridge.toml` law notes).
         let c0f7 = k.view(RES_DAMP_FB).get(i);
         let w = s9.get(i);
         let v = s7.get(i);
         let a = (r4 * half - w).round();
-        let p = ((w + v).round() + w * c0f7).round();
+        let p = (w + v + w * c0f7).round();
         s6.set(i, p);
 
         let u = s5.get(i);
         let b = (a + u * half).round();
         let c107 = k.view(RES_DAMP_GAIN).get(i);
         let c = (b * c107 - p).round();
-        let o = ((c + w).round() + c * c0f7).round();
+        let o = (c + w + c * c0f7).round();
         s8.set(i, o);
 
         // Output shaping; the results also land in the two R-bank-only
@@ -512,11 +516,12 @@ fn emit_resonator_bank(
         let x2 = x_in.get(i); // INTENTIONAL re-load (NOT `x`): reusing the
         // tap-head `x` extends its live range across the whole tap; the
         // cpsat census measured the dedup regressive (292->310, 2026-12-23).
-        // Barrier kept: the `mac_p1p2wp2c0y` fusion (stock's dry-blend shape)
-        // needs an IMMEDIATE Y coefficient; our c077 is a RAM cell, and
-        // register Y executes a product-less adder (cert FAIL 2026-12-23,
-        // `probe_mac_y_law.py`; see `isa_bridge.toml` law notes).
-        out.set(i, ((x2 - x2 * c077).round() + st).round());
+        // Barrier removed 2026-12-27: stock's dry-blend shape is the 1-unit
+        // `mac_p1p2wp2c0r` (Y nibble = 8 + c077, product gated by Y[3], live
+        // DSP5 chan 4 probe `/tmp/opencode/mac_y_probe/probe_y3.py`; the
+        // 2026-12-23 cert FAIL was the Y[3]=CLEAR product-less adder, digest
+        // 3a0a1697..., see `isa_bridge.toml` law notes).
+        out.set(i, (x2 - x2 * c077 + st).round());
     }
 }
 
@@ -906,7 +911,9 @@ fn emit_tap_blend(
     outv.set(0, ((t - t * c_lp).round() + f * c_lp).round());
 }
 
-/// Shared post-tap 1-pole lerp (`stock:42` `b1470..1473`, `b1479..1482`, `mac_p1p2wp2c0`).
+/// Shared post-tap 1-pole lerp (`stock:42` `b1470..1473`, `b1479..1482`,
+/// `mac_p1p2wp2c0` at Y = 8 + reg: the 1-unit with-product `mac_p1p2wp2c0r`
+/// form, Y[3] product gate measured 2026-12-27, DSP5 chan 4).
 fn emit_tap_sum(
     k: &mut KernelBuilder,
     tap: (u16, u16),
@@ -923,7 +930,9 @@ fn emit_tap_sum(
     let c = k.slot(c_in).get();
     let f = feedv.get(0);
     let st = (tapv.get(0) * c).round();
-    outv.set(0, ((f - f * c).round() + st).round());
+    // Barrier removed 2026-12-27: stock b1472/b1481 compute `f - f*c + st`
+    // on ONE with-product `wp2c0` Mac (single truncation).
+    outv.set(0, (f - f * c + st).round());
 }
 
 /// Delay-ring tap 0/1 envelope + `call_if_else` (`stock:42` `b1399..1405`, `b1412..1419`).
@@ -1214,6 +1223,13 @@ pub fn build_k42_dsp5_program() -> Program {
     let sec1 = define_sec1_delay_clear(&mut prog);
 
     prog.set_main(move |k| {
+        // Y[3] register-product fusion (2026-12-27): ONE product + two
+        // addends lowers to stock's 1-unit with-product Mac
+        // (`mac_p1p2c0r`/`mac_p1p2wp2c0r`, Y nibble = 8 + reg). Opt-in per
+        // kernel; `edsl.rs` keeps the default OFF. Silicon law: live DSP5
+        // chan 4 probe `/tmp/opencode/mac_y_probe/probe_y3.py`
+        // (0x7c42 -> 26.0 vs 0x7c4a -> 32.0; C inert; 0x478 pair clean).
+        k.fuse3(true);
         // Phase 1 (raw-bundle plan, CERTIFIED 2026-12-22): the 130-word
         // IDM delay-window clear runs as inline `stb2_8c` store batches at
         // the stock tap-ring sites (`clear_at_site = true` on taps 0-3
