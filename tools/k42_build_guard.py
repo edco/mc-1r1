@@ -99,9 +99,9 @@ def check_staleness(prog: Path) -> None:
 def check_shadow_knob(prog: Path) -> None:
     """The export must record the DSP_SHADOW_SPILL state the guard expects.
 
-    Matches dsp-build/src/main.rs: knob is ON iff the env var is set
-    (std::env::var("DSP_SHADOW_SPILL").is_ok()). Never inferred from
-    ShadowSpilled event counts (0-spill programs would false-fail).
+    Matches dsp-build/src/main.rs: knob is ON by default (unless
+    DSP_SHADOW_SPILL=0). Never inferred from ShadowSpilled event counts
+    (0-spill programs would false-fail).
     """
     meta_path = prog.with_name(prog.name.replace(".prog.json",
                                                  ".export_meta.json"))
@@ -114,11 +114,11 @@ def check_shadow_knob(prog: Path) -> None:
         )
     meta = json.loads(meta_path.read_text())
     recorded = bool(meta.get("shadow_spill"))
-    env_on = "DSP_SHADOW_SPILL" in os.environ
+    env_on = os.environ.get("DSP_SHADOW_SPILL", "1") != "0"
     if recorded != env_on:
         raise SystemExit(
-            f"KNOB MISMATCH FAIL: env DSP_SHADOW_SPILL is "
-            f"{'SET' if env_on else 'UNSET'} but {meta_path.name} records "
+            f"KNOB MISMATCH FAIL: env DSP_SHADOW_SPILL expects "
+            f"shadow_spill={env_on} but {meta_path.name} records "
             f"shadow_spill={recorded}; the link would silently pair the "
             f"wrong export; re-export matching the knob (or --allow-stale)"
         )
@@ -204,7 +204,7 @@ def main() -> int:
     print(f"guard: prog={args.prog} out={args.out} seeds={args.seeds} "
           f"wt={args.window_time} passes={args.passes} "
           f"overlap={args.overlap_cycles} est_limit={limit} "
-          f"[DSP_SHADOW_SPILL={'SET' if 'DSP_SHADOW_SPILL' in os.environ else 'UNSET'}]",
+          f"[DSP_SHADOW_SPILL={os.environ.get('DSP_SHADOW_SPILL', '1(default)')}]",
           flush=True)
     seeds = [int(s) for s in args.seeds.split(",")]
     best = None

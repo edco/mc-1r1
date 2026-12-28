@@ -241,15 +241,13 @@ fn build_program(
                 // env-gated for census experiments (DSP_LD_DEDUP=<cap>).
                 fixed_load_dedup_cap: std::env::var("DSP_LD_DEDUP")
                     .ok().and_then(|v| v.parse().ok()).unwrap_or(0),
-                // Phase-4 density lever measurement knob (DSP_FUSE_YMACD=1);
-                // ship default is OFF (measured census-negative at ship shape;
-                // round-2 shape = non-recurrence sites only).
-                fuse_ymacd: std::env::var("DSP_FUSE_YMACD").is_ok(),
-                // T2 shadow producer (2026-12-24): Stage-B spills emit f6
-                // SAVE+POP (B-unit, reg free, no scratch) vs RAM st+ld.
-                // DSP_SHADOW_SPILL=1; ship default OFF pending same-knob
-                // relink vs the certified 1,696 base.
-                shadow_spill: std::env::var("DSP_SHADOW_SPILL").is_ok(),
+                // Co-liveness-gated Mul+Add -> ymacd fusion (default ON; set
+                // DSP_FUSE_YMACD=0 to opt out for A/B debugging).
+                fuse_ymacd: std::env::var("DSP_FUSE_YMACD").map(|v| v != "0").unwrap_or(true),
+                // T2 shadow producer: Stage-B spills emit f6 SAVE+POP (B-unit,
+                // reg free, no scratch) vs RAM st+ld (default ON; set
+                // DSP_SHADOW_SPILL=0 to opt out for A/B debugging).
+                shadow_spill: std::env::var("DSP_SHADOW_SPILL").map(|v| v != "0").unwrap_or(true),
                 ..ExportConfig::default()
             },
         )
@@ -259,15 +257,13 @@ fn build_program(
     let asm_path = out_dir.join(format!("{}.asm.json", target.name));
     std::fs::write(&prog_path, serde_json::to_string_pretty(&exported).unwrap()).unwrap();
 
-    // Export metadata sidecar (relink-1 lesson): the accepted stream
-    // fab5c08b silently linked a stale pre-producer prog.json exported with
-    // a DSP_SHADOW_SPILL the binary never saw. Record the knob state this
+    // Export metadata sidecar (relink-1 lesson): record the knob state this
     // export ACTUALLY used so k42_build_guard.py can fail fast on stale or
     // knob-mismatched prog.json. Metadata only: no IR/scheduling/codegen
     // behavior touches this file.
     let meta = serde_json::json!({
-        "shadow_spill": std::env::var("DSP_SHADOW_SPILL").is_ok(),
-        "fuse_ymacd": std::env::var("DSP_FUSE_YMACD").is_ok(),
+        "shadow_spill": std::env::var("DSP_SHADOW_SPILL").map(|v| v != "0").unwrap_or(true),
+        "fuse_ymacd": std::env::var("DSP_FUSE_YMACD").map(|v| v != "0").unwrap_or(true),
     });
     std::fs::write(
         out_dir.join(format!("{}.export_meta.json", target.name)),
