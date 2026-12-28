@@ -65,6 +65,19 @@ def show(pk, label, prog, ncell):
     return raws
 
 
+SHA = "da1b7d5"
+# BOOT.md §4 publish law: the card's /firmware/mc1r1/ dir is corrupt
+# (console `send` there reports OK saved but boot never sees it); the
+# VERIFIED self-serve law = publish images to the FAT ROOT with fresh
+# 8.3 names per build, rewrite /firmware/firmware.ini to point at
+# them, reboot; confirm with `ver` (build hashes of both images).
+C0A_ROOT = f"/C0A{SHA[:5].upper()}.BIN"      # 8.3: C0ADA1B7.BIN
+C1A_ROOT = f"/C1A{SHA[:5].upper()}.BIN"
+INI = (f"; mc1r1 firmware config (console-published {SHA})\n"
+       f"[c0a]\nimage = {C0A_ROOT}\n"
+       f"[c1a]\nimage = {C1A_ROOT}\n").encode()
+
+
 def flash():
     h = dsh.Mc101Harness("/dev/ttyACM0")
     # tty toggle-reset residue swallows the first command ("ERR ? (help)",
@@ -72,9 +85,17 @@ def flash():
     h.ser.write(b"\r\n")
     time.sleep(0.4)
     h.ser.reset_input_buffer()
-    for img in ("MC1R1.C0A", "MC1R1.C1A"):
-        line = h.send_file(f"{REMOTE}/{img}", DIST / img)
-        print(f"send {img}: {line}")
+    print("pre-flash ver:", h.ver())
+    for remote, local in ((C0A_ROOT, DIST / "MC1R1.C0A"),
+                          (C1A_ROOT, DIST / "MC1R1.C1A"),
+                          (f"{REMOTE}/MC1R1.C0A", DIST / "MC1R1.C0A"),
+                          (f"{REMOTE}/MC1R1.C1A", DIST / "MC1R1.C1A")):
+        line = h.send_file(remote, local)
+        print(f"send {remote} ({local.name}): {line}")
+    ini_path = DIST / "firmware.ini"
+    ini_path.write_bytes(INI)
+    print("send /firmware/firmware.ini:",
+          h.send_file("/firmware/firmware.ini", ini_path))
     h.ser.reset_input_buffer()
     h.ser.write(b"reboot\r\n")
     time.sleep(0.5)
@@ -89,6 +110,16 @@ def main():
     try:
         if not silicon_recovery.recover(pk):
             raise SystemExit("rig not healed after reboot")
+        pk.s.reset_input_buffer()
+        pk.s.write(b"ver\r\n")
+        t0 = time.time() + 2.0
+        while time.time() < t0:
+            l = pk.s.readline().decode(errors="replace").strip()
+            if l.startswith("MC1R1 core0"):
+                print("post-boot ver:", l)
+                if SHA not in l:
+                    raise SystemExit(f"GATE FAIL: ver sha != {SHA}")
+                break
         # ---- gate ----
         chk = show(pk, "GATE CHK (expect 47000000 x2)", CHK, 2)
         if chk != [0x47000000, 0x47000000]:
