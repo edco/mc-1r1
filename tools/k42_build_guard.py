@@ -148,26 +148,12 @@ def link(prog: Path, out: Path, window_time: float, seed: int,
     if overlap_cycles is not None:
         cmd += ["--overlap-cycles", str(overlap_cycles)]
     env = dict(os.environ)
-    # Deterministic, load-independent, stage-cached default (~4m32s cold,
-    # ~6s warm, ~22s per edited stage; bit-for-bit reproducible, CERT PASS on
-    # DSP5 silicon): single-threaded per persistent worker, bounded by
-    # front-loaded OR-Tools deterministic ticks, pure SAT (linearization_level=0,
-    # cp_model_probing_level=0). Explicit env vars still override.
-    det_defaults = {
-        "CPSAT_LIST_MODE": "pair",
-        "CPSAT_PRUNE": "1",
-        "CPSAT_DIRTY_SKIP": "1",
-        "CPSAT_LB_SKIP": "1",
-        "CPSAT_PAR_WINDOWS": str(min(12, max(1, (os.cpu_count() or 4) - 2))),
-        "CPSAT_WIN_WORKERS": "1",
-        "CPSAT_DET_SCHEDULE": "2.5,1.5,1.0,0.8",
-        "CPSAT_LIN_LEVEL": "0",
-        "CPSAT_PROBING_LEVEL": "0",
-        "CPSAT_STAGE_SPLIT": "1",
-        "CPSAT_STAGE_CACHE": str(ROOT / "target" / "dsp-edsl" / "stage_cache"),
-    }
-    for k, v in det_defaults.items():
-        env.setdefault(k, v)
+    # Deterministic, load-independent defaults (single-threaded workers,
+    # CPSAT_DET_SCHEDULE=2.5,1.5,1.0,0.8, linearization_level=0,
+    # cp_model_probing_level=0, parallel disjoint windows, zero-live stage
+    # split) now live in cpsat_sched.py. Only the repo-specific stage cache
+    # path is set here (explicit env vars still override any default).
+    env.setdefault("CPSAT_STAGE_CACHE", str(ROOT / "target" / "dsp-edsl" / "stage_cache"))
     if win_workers is not None:
         env["CPSAT_WIN_WORKERS"] = str(win_workers)
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
