@@ -156,9 +156,9 @@ def link(prog: Path, out: Path, window_time: float, seed: int,
     env.setdefault("CPSAT_STAGE_CACHE", str(ROOT / "target" / "dsp-edsl" / "stage_cache"))
     if win_workers is not None:
         env["CPSAT_WIN_WORKERS"] = str(win_workers)
-    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=None, text=True, env=env)
     if r.returncode != 0:
-        raise SystemExit(f"link_program failed (seed {seed}):\n{r.stderr}")
+        raise SystemExit(f"link_program failed (seed {seed}, rc={r.returncode})")
     return time.time() - t0
 
 
