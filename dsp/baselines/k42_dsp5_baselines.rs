@@ -4,7 +4,7 @@
 // of the semantic segment file per the segment convention.
 
 use bmc_edsl::edsl::{
-    build_kernel, imm16, imm24, mac, select, Cond, KernelBuilder, MacArg, Sig, SubRef,
+    build_kernel, imm16, imm24, mac, Cond, KernelBuilder, MacArg, Sig, SubRef,
 };
 use bmc_edsl::ir::{HReg, Kernel};
 

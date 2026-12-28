@@ -165,9 +165,10 @@ def stage_semantics(
     targets = [t for t in SEMANTIC_TARGETS if not only or t[0] in only]
     dirty_build: list[str] = []
     build_digests: dict[str, str] = {}
+    bmc_edsl_rs = sorted((ROOT.parent / "roland-plugout-reveng" / "sdk" / "bmc_edsl" / "src").glob("*.rs"))
     for name, _seg_id, src_rel in targets:
         asm_path = EDSL_OUT / f"{name}.asm.json"
-        digest = hash_files([ROOT / src_rel, ISA_JSON, BRIDGE_TOML, CPSAT_PY, EMIT_PY])
+        digest = hash_files([ROOT / src_rel, ISA_JSON, BRIDGE_TOML, CPSAT_PY, EMIT_PY, *bmc_edsl_rs])
         build_digests[name] = digest
         if force or not asm_path.exists() or stamps.get(f"edsl:{name}") != digest:
             dirty_build.append(name)

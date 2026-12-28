@@ -54,6 +54,24 @@ struct ProgramTarget {
 
 const PROGRAM_TARGETS: &[ProgramTarget] = &[
     ProgramTarget {
+        name: "k1_dsp0_prog",
+        build: k1_dsp0::build_k1_program,
+        mode: "auto",
+        window_time: None,
+        cpsat_small_blocks: false,
+        passes: None,
+        overlap_cycles: None,
+    },
+    ProgramTarget {
+        name: "k2_dsp2_prog",
+        build: k2_dsp2::build_k2_program,
+        mode: "auto",
+        window_time: None,
+        cpsat_small_blocks: false,
+        passes: None,
+        overlap_cycles: None,
+    },
+    ProgramTarget {
         name: "k42_taps_prog",
         build: k42_dsp5::build_k42_taps_prog,
         mode: "auto",

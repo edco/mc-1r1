@@ -69,8 +69,8 @@ pub fn seg0845() -> Kernel {
         let bq_a2 = k.poked32("bq_a2", 0.0);
 
         // 1. Stereo pre-gain + detector mono mix (lines 6..11)
-        let g = p.get(0);
-        let audio = (in_st.get(0) * g).round();
+        let pre_gain = p.get(0);
+        let audio = (in_st.get(0) * pre_gain).round();
 
         let det_k = 0.024_969_100_952_148_438;
         let det_in = (audio.l() * det_k + audio.r() * det_k).round();
@@ -89,9 +89,12 @@ pub fn seg0845() -> Kernel {
         env.set(4, lpf);
 
         // 3. Drive/threshold & degree-5 polynomial (lines 14..25)
-        let drive = (p.get(2) * 32.0).round();
+        let env_drive = p.get(2);
+        let drive = (env_drive * 32.0).round();
         let env_scaled = (lpf * drive).round();
-        let x = (env_scaled * p.get(3) + p.get(1))
+        let env_scale = p.get(3);
+        let env_bias = p.get(1);
+        let x = (env_scaled * env_scale + env_bias)
             .round()
             .clamp(0.001_159_667_968_75, 1.558_654_785_156_25);
 
@@ -115,10 +118,10 @@ pub fn seg0845() -> Kernel {
         let mod_gain = (s1 * 2.0).round();
 
         // 5. Stereo modulated mix (lines 33..37)
-        let ma = p.get(4);
-        let mb = p.get(5);
-        let wet = ((audio * mod_gain).round() * ma).round();
-        let mix = (wet + audio * mb).round();
+        let mod_depth_a = p.get(4);
+        let mod_depth_b = p.get(5);
+        let wet = ((audio * mod_gain).round() * mod_depth_a).round();
+        let mix = (wet + audio * mod_depth_b).round();
 
         // 6. Stereo 2-stage poked biquad -> output gain (lines 38..54)
         let z1 = bq.get(1);
@@ -133,8 +136,8 @@ pub fn seg0845() -> Kernel {
         let s2 = (((s1 * bq_a0).round() + z2 * bq_a1).round() + z3 * bq_a2).round();
         bq.set(2, s2);
 
-        let og = p.get(6);
-        out_st.set(0, (s2 * og).round());
+        let out_gain = p.get(6);
+        out_st.set(0, s2 * out_gain);
     })
 }
 

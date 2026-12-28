@@ -36,13 +36,11 @@ pub const IO_FWD_B: Cells = Cells::at(0xa003, 1);
 /// in stock's page layout, while the destination runs are contiguous.
 /// `0x2066/0x2075/0x2086/0x20a8/0x20aa/0x20ad` are cert readback checkpoints
 /// (`k42_cert.py`): silicon-attested.
-pub const PARAMS_A: u16 = 0x2066; // 16-cell stereo run (L), R = 0x2076
-pub const PARAMS_A_R: u16 = 0x2076;
-pub const PARAMS_B: u16 = 0x2086; // 16-cell stereo run (L), R = 0x2096
-pub const PARAMS_B_R: u16 = 0x2096;
-pub const PARAMS_AB_MIX: u16 = 0x20a6; // adjacent L/R pair (frame words 0/1)
+pub const PARAMS_A: StereoCells = StereoCells::at(0x2066, 16); // 16-cell stereo run (L=0x2066, R=0x2076)
+pub const PARAMS_B: StereoCells = StereoCells::at(0x2086, 16); // 16-cell stereo run (L=0x2086, R=0x2096)
+pub const PARAMS_AB_MIX: StereoCells = StereoCells::pair(0x20a6); // adjacent L/R pair (frame words 0/1)
 pub const PARAMS_MONO: u16 = 0x20a8; // 6-cell mono run
-pub const PARAMS_TAIL: u16 = 0x211c; // adjacent L/R pair (page + 0x60)
+pub const PARAMS_TAIL: StereoCells = StereoCells::pair(0x211c); // adjacent L/R pair (page + 0x60)
 /// Tail state written back into the parameter page (chunk 5).
 pub const TAIL_STATE_A: u16 = 0x2119;
 pub const TAIL_STATE_B: u16 = 0x211b;
@@ -60,14 +58,10 @@ pub const DMA_TAG_FWD: Cells = Cells::at(0xa01a, 1);
 /// Cold-start clear targets (`b0000..b0072` region).
 pub const COLD_CLEAR_BANK3: Cells = Cells::at(0x60a2, 1);
 pub const COLD_CLEAR_BANK1: Cells = Cells::at(0x2064, 1);
-pub const STATE_CLEAR_A: Cells = Cells::at(0x0001, 1);
-pub const STATE_CLEAR_B: Cells = Cells::at(0x0002, 1);
-/// First two FIFO words' mirrors (`[0003]/[8276]`, `[0004]/[8277]`).
-pub const FIFO_HEAD_L: Cells = Cells::at(0x0003, 1);
-pub const FIFO_HEAD_R: Cells = Cells::at(0x0004, 1);
-pub const FIFO_BANK7_L: Cells = Cells::at(0x8276, 1);
-pub const FIFO_BANK7_R: Cells = Cells::at(0x8277, 1);
-/// State cell pair carried across samples (final-mix/wet-dry `p_d0`).
+/// First two FIFO words' mirrors (`[0003..0004]`, `[8276..8277]`).
+pub const FIFO_HEAD: StereoCells = StereoCells::pair(0x0003);
+pub const FIFO_BANK7: StereoCells = StereoCells::pair(0x8276);
+/// State cell pair carried across samples (cold-cleared in preamble; final-mix/wet-dry `p_d0`).
 pub const STATE_PAIR_0001: StereoCells = StereoCells::pair(0x0001);
 
 // =============================================================================
@@ -138,31 +132,19 @@ pub const STAGE1_ROUTE_COEFFS: Cells = Cells::at(0xc190, 13); // c190 + n
 // Band banks 1 & 2 (`b0152..b0452`, `b1028..b1254` region kernels)
 // =============================================================================
 
-/// Band bank state pair bases (L cell + bank-mirror cell).
-pub const BAND1_STATE_LO: u16 = 0x212a;
-pub const BAND1_STATE_HI: u16 = 0x212b;
-pub const BAND2_STATE_LO: u16 = 0x212d;
-pub const BAND2_STATE_HI: u16 = 0x212e;
-/// 16-band delay rings (`ldb5h7` streams, 16-cell pitch).
-pub const BAND1_RING_0: u16 = 0x2066;
-pub const BAND1_RING_1: u16 = 0x2076;
-pub const BAND1_RING_2: u16 = 0x2086;
-pub const BAND1_RING_3: u16 = 0x2096;
-/// Band cascade outputs `out_c/d/e/f` state runs.
-pub const BAND_STATE_C: u16 = 0x21c0;
-pub const BAND_STATE_D: u16 = 0x21d0;
-pub const BAND_STATE_E: u16 = 0x21e0;
-pub const BAND_STATE_F: u16 = 0x21f0;
+/// Band bank state pairs (aliases `W_C` = `0x212a..0x212b` and `BUS_2D` = `0x212d..0x212e`).
+pub const BAND1_STATE: StereoCells = W_C;
+pub const BAND2_STATE: StereoCells = BUS_2D;
+/// Band cascade outputs `out_c/d` and `out_e/f` (16-cell stereo runs).
+pub const BAND_STATE_CD: StereoCells = StereoCells::at(0x21c0, 16);
+pub const BAND_STATE_EF: StereoCells = StereoCells::at(0x21e0, 16);
 /// Band coefficient tables, 16-band modulo-8 fold (stock idiom).
 pub const BAND1_COEFFS_A: FoldCells = FoldCells::at(0xc19d, 8);
 pub const BAND1_COEFFS_B: FoldCells = FoldCells::at(0xc1a5, 8);
 pub const BAND2_COEFFS: FoldCells = FoldCells::at(0xc1ad, 8);
-pub const BAND_COEFFS_SHARED: FoldCells = FoldCells::at(0xc1a5, 8);
-/// Band bank outputs = resonator bank inputs (16-cell runs).
-pub const RES1_IN_L: u16 = 0x2200;
-pub const RES1_IN_R: u16 = 0x2210;
-pub const RES2_IN_L: u16 = 0x2220;
-pub const RES2_IN_R: u16 = 0x2230;
+/// Band bank outputs = resonator bank inputs (16-cell stereo runs).
+pub const RES1_IN: StereoCells = StereoCells::at(0x2200, 16);
+pub const RES2_IN: StereoCells = StereoCells::at(0x2220, 16);
 
 // =============================================================================
 // Resonator banks (`b0452..b0932`): state runs + 11 coefficient tables
@@ -213,20 +195,8 @@ pub const RES_OUT_CPL: Cells = Cells::at(0xc117, 16); // o  * c117 (out coupling
 pub const RES_OUT_GAIN: Cells = Cells::at(0xc087, 16); // s  * c087 (out gain)
 pub const RES_DRY_BLEND: Cells = Cells::at(0xc077, 16); // x2 * c077 (dry blend)
 /// Resonator bank outputs (into the gain matrices).
-pub const RES1_OUT_L: u16 = 0x20b0;
-pub const RES1_OUT_R: u16 = 0x20c0;
-pub const RES2_OUT_L: u16 = 0x20d0;
-pub const RES2_OUT_R: u16 = 0x20e0;
-
-/// Gain-matrix call arguments (L/R input + output cell bases).
-pub const GAIN_IN_A: u16 = 0x23c0;
-pub const GAIN_IN_B: u16 = 0x23d0;
-pub const GAIN_IN_C: u16 = 0x23e0;
-pub const GAIN_IN_D: u16 = 0x23f0;
-pub const GAIN_OUT_LO: u16 = 0x2400;
-pub const GAIN_OUT_HI: u16 = 0x2410;
-pub const GAIN_OUT2_LO: u16 = 0x2420;
-pub const GAIN_OUT2_HI: u16 = 0x2430;
+pub const RES1_OUT: StereoCells = StereoCells::at(0x20b0, 16);
+pub const RES2_OUT: StereoCells = StereoCells::at(0x20d0, 16);
 
 // =============================================================================
 // Resonator gain matrices (`b0933..b1028`): 2x2 rotation + gain
@@ -267,15 +237,11 @@ pub const SYNTH_EXT_MIX_COEFFS: FoldCells = FoldCells::at(0xc1dd, 8);
 // Output sum / mix loop / output buses (`b1254..b1399`)
 // =============================================================================
 
-/// 32-tap stereo output-sum ring bases + coefficient runs.
-pub const OUTSUM_RING_A: u16 = 0x2520;
-pub const OUTSUM_RING_B: u16 = 0x2530;
-pub const OUTSUM_RING_C: u16 = 0x2540;
-pub const OUTSUM_RING_D: u16 = 0x2550;
-pub const OUTSUM_COEF_A: u16 = 0xc127;
-pub const OUTSUM_COEF_B: u16 = 0xc147;
-pub const OUTSUM_COEF_C: u16 = 0xc137;
-pub const OUTSUM_COEF_D: u16 = 0xc157;
+/// 32-tap stereo output-sum coefficient runs (inputs are `OUT_BUS_520` / `OUT_BUS_540`).
+pub const OUTSUM_COEF_A: Cells = Cells::at(0xc127, 16);
+pub const OUTSUM_COEF_B: Cells = Cells::at(0xc147, 16);
+pub const OUTSUM_COEF_C: Cells = Cells::at(0xc137, 16);
+pub const OUTSUM_COEF_D: Cells = Cells::at(0xc157, 16);
 /// Output bus runs (16-cell L/R block pairs).
 pub const OUT_BUS_520: StereoCells = StereoCells::with_stride(0x2520, 16, 16);
 pub const OUT_BUS_540: StereoCells = StereoCells::with_stride(0x2540, 16, 16);
@@ -289,62 +255,84 @@ pub const MIX_COEFFS: FoldCells = FoldCells::at(0xc167, 8);
 // Delay-ring taps, tap envelopes & blend filters (`b1399..b1507`)
 // =============================================================================
 
-/// Delay-ring taps: per-tap ring base / in-pair / env cells (L/R).
-pub const TAP0_ENV: u16 = 0x2002;
-pub const TAP0_IN_L: u16 = 0x2003;
-pub const TAP0_IN_R: u16 = 0x2004;
-pub const TAP0_RING_L: u16 = 0x2005;
-pub const TAP0_RING_R: u16 = 0x2006;
-pub const TAP1_ENV: u16 = 0x2007;
-pub const TAP1_IN_L: u16 = 0x2008;
-pub const TAP1_IN_R: u16 = 0x2009;
-pub const TAP1_RING_L: u16 = 0x200a;
-pub const TAP1_RING_R: u16 = 0x200b;
-pub const TAP2_RING_L: u16 = 0x200c;
-pub const TAP2_RING_R: u16 = 0x200d;
-pub const TAP2_SUM_IN_L: u16 = 0x200e;
-pub const TAP2_SUM_IN_R: u16 = 0x200f;
-pub const TAP3_RING_L: u16 = 0x201a;
-pub const TAP3_RING_R: u16 = 0x201b;
-pub const TAP3_SUM_IN_L: u16 = 0x201c;
-pub const TAP3_SUM_IN_R: u16 = 0x201d;
-/// Tap-sum blend source pair (wet bus 82 pair, L/R).
-pub const FINAL_82_L: u16 = 0x2582;
-pub const FINAL_82_R: u16 = 0x2583;
-/// Wet-blend tap pair (band-bank blend source, L/R).
-pub const W_A_LO: u16 = 0x2157;
-pub const W_A_HI: u16 = 0x2158;
-pub const W_B_LO: u16 = 0x2159;
-pub const W_B_HI: u16 = 0x215a;
+/// Delay-ring tap H-register descriptor (`h7..h4`), in Q14 (`1/16384`) units
+/// as loaded by the tap envelopes and `emit_inline_delay_clear`.
+#[derive(Copy, Clone, Debug)]
+pub struct DelayTapDesc {
+    /// `h7`: Bank-0 bookkeeping slot index (in Q14, `word_idx / 16384`).
+    pub b0_slot_q14: f64,
+    /// `h6`: tap-DMA descriptor parameter (24-bit fixed-point).
+    pub dma_desc: f64,
+    /// `h5`: Bank-2 delay-window clear length (in Q14, `clear_words / 16384`).
+    pub clear_len_q14: f64,
+    /// `h4`: Bank-2 delay-window clear base offset (in Q14, `clear_base / 16384`).
+    pub clear_base_q14: f64,
+}
+
+impl DelayTapDesc {
+    pub const fn from_words(
+        b0_slot: u16,
+        dma_desc: f64,
+        clear_words: u16,
+        clear_base: u16,
+    ) -> Self {
+        const STEP: f64 = 1.0 / 16384.0;
+        Self {
+            b0_slot_q14: b0_slot as f64 * STEP,
+            dma_desc,
+            clear_len_q14: clear_words as f64 * STEP,
+            clear_base_q14: clear_base as f64 * STEP,
+        }
+    }
+
+    pub fn clear_words(self) -> u32 {
+        (self.clear_len_q14 * 16384.0).round() as u32
+    }
+}
+
+impl From<(f64, f64, f64, f64)> for DelayTapDesc {
+    fn from((b0_slot_q14, dma_desc, clear_len_q14, clear_base_q14): (f64, f64, f64, f64)) -> Self {
+        Self { b0_slot_q14, dma_desc, clear_len_q14, clear_base_q14 }
+    }
+}
+
+/// Stock delay-ring tap descriptors (`b1399..b1482`, 130 total Bank-2 clear words).
+pub const TAP0_DESC: DelayTapDesc = DelayTapDesc::from_words(800, 120.21875, 20, 0);
+pub const TAP1_DESC: DelayTapDesc = DelayTapDesc::from_words(850, 0.75, 98, 20);
+pub const TAP2_DESC: DelayTapDesc = DelayTapDesc::from_words(960, 6.546875, 12, 118);
+pub const TAP3_DESC: DelayTapDesc = DelayTapDesc::from_words(1000, 6.7578125, 0, 130);
+
+/// Delay-ring taps: per-tap ring / in-pair / mono env cells.
+pub const TAP0_ENV: Cells = Cells::at(0x2002, 1);
+pub const TAP0_IN: StereoCells = StereoCells::pair(0x2003);
+pub const TAP0_RING: StereoCells = StereoCells::pair(0x2005);
+pub const TAP1_ENV: Cells = Cells::at(0x2007, 1);
+pub const TAP1_IN: StereoCells = StereoCells::pair(0x2008);
+pub const TAP1_RING: StereoCells = StereoCells::pair(0x200a);
+pub const TAP2_RING: StereoCells = StereoCells::pair(0x200c);
+pub const TAP2_SUM_IN: StereoCells = StereoCells::pair(0x200e);
+pub const TAP3_RING: StereoCells = StereoCells::pair(0x201a);
+pub const TAP3_SUM_IN: StereoCells = StereoCells::pair(0x201c);
 /// Tap coefficients (per-ring blend/decay) + tap-sum gains.
-pub const TAP_COEF_0: u16 = 0xc000;
-pub const TAP_COEF_1: u16 = 0xc001;
-pub const TAP_COEF_2: u16 = 0xc002;
-pub const TAP_COEF_3: u16 = 0xc003;
-pub const TAP_COEF_4: u16 = 0xc004;
-pub const TAP_COEF_5: u16 = 0xc005;
-pub const TAP_SUM_GAIN_0: u16 = 0xc009;
-pub const TAP_SUM_GAIN_1: u16 = 0xc00a;
-pub const TAP_BLEND_0: u16 = 0xc1e5;
-pub const TAP_BLEND_1: u16 = 0xc1e6;
+pub const TAP_COEF_0: Cells = Cells::at(0xc000, 1);
+pub const TAP_COEF_1: Cells = Cells::at(0xc001, 1);
+pub const TAP_COEF_2: Cells = Cells::at(0xc002, 1);
+pub const TAP_COEF_3: Cells = Cells::at(0xc003, 1);
+pub const TAP_COEF_4: Cells = Cells::at(0xc004, 1);
+pub const TAP_COEF_5: Cells = Cells::at(0xc005, 1);
+pub const TAP_SUM_GAIN_0: Cells = Cells::at(0xc009, 1);
+pub const TAP_SUM_GAIN_1: Cells = Cells::at(0xc00a, 1);
+pub const TAP_BLEND_0: Cells = Cells::at(0xc1e5, 1);
+pub const TAP_BLEND_1: Cells = Cells::at(0xc1e6, 1);
 pub const TAP_SUM_GAIN_C008: Cells = Cells::at(0xc008, 1);
 /// Tap input/accumulator stereo sources.
 pub const TAP_IN_AA: StereoCells = StereoCells::pair(0x20aa);
 pub const TAP_IN_AC: StereoCells = StereoCells::pair(0x20ac);
-/// Tap envelope outputs (per-tap L/R pairs; pair views + per-cell bases
-/// for the arg tuples that pass L/R separately).
+/// Tap envelope outputs (per-tap L/R pairs).
 pub const ENV_TAP0: StereoCells = StereoCells::pair(0x211e);
 pub const ENV_TAP1: StereoCells = StereoCells::pair(0x2120);
 pub const ENV_TAP2: StereoCells = StereoCells::pair(0x2122);
 pub const ENV_TAP3: StereoCells = StereoCells::pair(0x2124);
-pub const ENV_TAP0_L: u16 = 0x211e;
-pub const ENV_TAP0_R: u16 = 0x211f;
-pub const ENV_TAP1_L: u16 = 0x2120;
-pub const ENV_TAP1_R: u16 = 0x2121;
-pub const ENV_TAP2_L: u16 = 0x2122;
-pub const ENV_TAP2_R: u16 = 0x2123;
-pub const ENV_TAP3_L: u16 = 0x2124;
-pub const ENV_TAP3_R: u16 = 0x2125;
 /// Tap blend-filter state.
 pub const ENV_BLEND_26: StereoCells = StereoCells::with_stride(0x2126, 1, 2);
 pub const ENV_BLEND_27: StereoCells = StereoCells::with_stride(0x2127, 1, 2);
@@ -386,9 +374,7 @@ pub const TAIL_Q3: StereoCells = StereoCells::with_stride(0x2428, 8, 16);
 pub const FOLD_DEST: StereoCells = StereoCells::interleaved(0x2584, 8);
 pub const TAIL_DST_94: StereoCells = StereoCells::pair(0x2594);
 pub const SINK_SRC_BASE: Cells = Cells::at(0x2584, 8);
-/// Bank-7 sink cells (scaled fold-down destinations) + tail copy links
-/// (source cell -> mirror cell).
-pub const BANK7_SINKS: [u16; 8] = [0x6090, 0x6091, 0x60a0, 0x60a1, 0x6080, 0x6081, 0x6020, 0x6021];
+/// Tail copy links (source cell -> mirror cell).
 pub const TAIL_LINKS: [(u16, u16); 8] = [
     (0x2169, 0x6020),
     (0x216b, 0x6021),

@@ -86,6 +86,24 @@ pub const C_P_A1: u16 = 0xc2d1;
 pub const C_P_A2: u16 = 0xc2d0;
 pub const C_P_B1: u16 = 0xc2cf;
 
+fn poked_stereo(k: &mut KernelBuilder, name_l: &str, name_r: &str, default: f64) -> StereoSig {
+    let l = k.poked32(name_l, default).into_sig();
+    let r = k.poked32(name_r, default).into_sig();
+    StereoSig::new(l, r)
+}
+
+fn schroeder_allpass(
+    d: StereoSig,
+    tap: StereoSig,
+    k_gain: StereoSig,
+    g: Sig,
+    store_w: impl FnOnce(StereoSig),
+) -> StereoSig {
+    let w = ((d - k_gain * tap) * g).round();
+    store_w(w);
+    (tap + k_gain * w).round()
+}
+
 pub fn seg1458() -> Kernel {
     build_kernel("seg1458", |k| {
         let fx_in = k.view_stereo(FX_IN);
@@ -98,16 +116,13 @@ pub fn seg1458() -> Kernel {
         let rot_c = k.slot(C_ROT_C);
 
         // 1. Stereo input gain + 2x2 runtime-poked cross-matrix (lines 1..4)
-        let g = master_scale.get();
-        let x = (fx_in.get(0) * g).round();
+        let x = (fx_in.get(0) * master_scale.get()).round();
 
-        let m_aa = k.poked32("in_mat_aa", 1.0).into_sig();
-        let m_ab = k.poked32("in_mat_ab", 0.0).into_sig();
-        let m_bb = k.poked32("in_mat_bb", 1.0).into_sig();
-        let m_ba = k.poked32("in_mat_ba", 0.0).into_sig();
+        let m_diag = poked_stereo(k, "in_mat_aa", "in_mat_bb", 1.0);
+        let m_cross = poked_stereo(k, "in_mat_ab", "in_mat_ba", 0.0);
 
         // `yA = xa*aa + xb*ab`, `yB = xb*bb + xa*ba` = one 2x2 matrix on the pair.
-        let mut y = (x * StereoSig::new(m_aa, m_bb) + x.swap() * StereoSig::new(m_ab, m_ba)).round();
+        let mut y = (x * m_diag + x.swap() * m_cross).round();
 
         // 2. Dual-lane 3-section runtime-poked IIR pre-filter (lines 4..16)
         let pre_in = k.view_stereo(PRE_IN);
@@ -115,44 +130,29 @@ pub fn seg1458() -> Kernel {
         pre_in.set(0, y);
 
         // Section 0 (0353/0355 -> 0354)
-        let p0a = k.poked32("pre0_a0", 0.0).into_sig();
-        let p0b = k.poked32("pre0_b0", 0.0).into_sig();
-        let p0c = k.poked32("pre0_a1", 1.0).into_sig();
-        let p0d = k.poked32("pre0_b1", 1.0).into_sig();
-        let p0e = k.poked32("pre0_a2", 0.0).into_sig();
-        let p0f = k.poked32("pre0_b2", 0.0).into_sig();
-        let t1 = (st.get(0) * StereoSig::new(p0a, p0b)).round();
-        y = (y * StereoSig::new(p0c, p0d) + t1 + st.get(2) * StereoSig::new(p0e, p0f)).round();
+        let p0_0 = poked_stereo(k, "pre0_a0", "pre0_b0", 0.0);
+        let p0_1 = poked_stereo(k, "pre0_a1", "pre0_b1", 1.0);
+        let p0_2 = poked_stereo(k, "pre0_a2", "pre0_b2", 0.0);
+        let t1 = (st.get(0) * p0_0).round();
+        y = (y * p0_1 + t1 + st.get(2) * p0_2).round();
         st.set(1, y);
 
         // Section 1 (0355/0357 -> 0356)
-        let p1a = k.poked32("pre1_a0", 0.0).into_sig();
-        let p1b = k.poked32("pre1_b0", 0.0).into_sig();
-        let p1c = k.poked32("pre1_a1", 1.0).into_sig();
-        let p1d = k.poked32("pre1_b1", 1.0).into_sig();
-        let p1e = k.poked32("pre1_a2", 0.0).into_sig();
-        let p1f = k.poked32("pre1_b2", 0.0).into_sig();
-        let u1 = (st.get(2) * StereoSig::new(p1a, p1b)).round();
-        y = (y * StereoSig::new(p1c, p1d) + u1 + st.get(4) * StereoSig::new(p1e, p1f)).round();
+        let p1_0 = poked_stereo(k, "pre1_a0", "pre1_b0", 0.0);
+        let p1_1 = poked_stereo(k, "pre1_a1", "pre1_b1", 1.0);
+        let p1_2 = poked_stereo(k, "pre1_a2", "pre1_b2", 0.0);
+        let u1 = (st.get(2) * p1_0).round();
+        y = (y * p1_1 + u1 + st.get(4) * p1_2).round();
         st.set(3, y);
 
         // Section 2 (0357/0358/0359/035a -> 0358)
-        let p2a = k.poked32("pre2_a0", 0.0).into_sig();
-        let p2b = k.poked32("pre2_b0", 0.0).into_sig();
-        let p2c = k.poked32("pre2_a1", 0.0).into_sig();
-        let p2d = k.poked32("pre2_b1", 0.0).into_sig();
-        let p2e = k.poked32("pre2_a2", 1.0).into_sig();
-        let p2f = k.poked32("pre2_b2", 1.0).into_sig();
-        let p2g = k.poked32("pre2_a3", 0.0).into_sig();
-        let p2h = k.poked32("pre2_b3", 0.0).into_sig();
-        let p2i = k.poked32("pre2_a4", 0.0).into_sig();
-        let p2j = k.poked32("pre2_b4", 0.0).into_sig();
-        let v1 = (st.get(4) * StereoSig::new(p2a, p2b) + st.get(5) * StereoSig::new(p2c, p2d)).round();
-        y = (y * StereoSig::new(p2e, p2f)
-            + v1
-            + st.get(6) * StereoSig::new(p2g, p2h)
-            + st.get(7) * StereoSig::new(p2i, p2j))
-        .round();
+        let p2_0 = poked_stereo(k, "pre2_a0", "pre2_b0", 0.0);
+        let p2_1 = poked_stereo(k, "pre2_a1", "pre2_b1", 0.0);
+        let p2_2 = poked_stereo(k, "pre2_a2", "pre2_b2", 1.0);
+        let p2_3 = poked_stereo(k, "pre2_a3", "pre2_b3", 0.0);
+        let p2_4 = poked_stereo(k, "pre2_a4", "pre2_b4", 0.0);
+        let v1 = (st.get(4) * p2_0 + st.get(5) * p2_1).round();
+        y = (y * p2_2 + v1 + st.get(6) * p2_3 + st.get(7) * p2_4).round();
         st.set(5, y);
 
         // 3. Pre-delay + cross-diffuser + 4-stage Schroeder allpass (lines 16..36)
@@ -180,12 +180,7 @@ pub fn seg1458() -> Kernel {
                 dg * k.poked32(&format!("ap{stage}_kb"), 0.5),
             ))
             .round();
-            let tap = ap_tap.get(stage);
-            // Stock: `mac_p1w2 r0, r2, r1, r0` -> r0 = d - ka * tap (live-verified DSP5),
-            // then `mul r0, r0, r3` -> w, then `ymacd r0, r2, r1` -> r0 = tap + w * ka.
-            let w = ((d - ka * tap) * g2).round();
-            ap_w.set(stage, w);
-            d = (tap + ka * w).round();
+            d = schroeder_allpass(d, ap_tap.get(stage), ka, g2, |w| ap_w.set(stage, w));
         }
         k.view_stereo(IN_SUM).set(0, d);
 
@@ -245,15 +240,10 @@ pub fn seg1458() -> Kernel {
             .round();
             let ap_in = dly.get(1);
             let gs = master_scale.get();
-            // Stock: `mac_p1w2 r1, r2, r0, r1` -> r1 = t - ap_in * tk (live-verified DSP5),
-            // then `mul r1, r1, r3` -> ap_w, then `ymacd r1, r0, r2` -> ap_in + ap_w * tk.
-            let ap_wv = ((t - tk * ap_in) * gs).round();
-            dly.set(0, ap_wv);
-            let ap_out = (ap_in + tk * ap_wv).round();
+            let ap_out = schroeder_allpass(t, ap_in, tk, gs, |w| dly.set(0, w));
             dly.set(2, ap_out);
 
-            let tap_out = (dly_x.get(1) * gs).round();
-            taps.set(b, tap_out);
+            taps.set(b, (dly_x.get(1) * gs).round());
         }
 
         // 5. 6-branch stereo sum + cross-coupled output stage + post-EQ (lines 128..146)
@@ -263,29 +253,19 @@ pub fn seg1458() -> Kernel {
         let s1 = (taps.get(3) + taps.get(4) + taps.get(5)).round();
         let sum = (s0 + s1).round();
 
-        // Stock wet gate: `addxy | addxy | bic r1, r1, #0@0:32` then
-        // `mul r0, r0, r1 | mul r4, r4, r1`. Law 16 (probes P2 `0A04 AE70 9E1B
-        // FFFF` / P5): `bic rD, rX, #imm` is an immediate load (`rD <- imm`,
-        // rX is a don't-care shadow), issued ONCE into r1 (one relocation) and
-        // multiplied twice. ROM-zero immediate => poked slot (seeded by
-        // `--seed-poked-auto` with stock's live value).
-        let wet_scale = sum.l().bic(k.poked32("wet_gate", 0.0).into_sig());
+        // Runtime-poked wet gate (ROM-zero immediate, seeded by `--seed-poked-auto`).
+        let wet_scale = k.poked32("wet_gate", 0.0).into_sig();
         let w = (sum * wet_scale).round();
         k.view_stereo(WET_STORE).set(0, w);
 
         // Cross-coupled output network. Every constant is traceable to a stock
-        // word: `mov r2, #-0.0964965818` (`98b3 ffff`), `bic r3, r1,
-        // #-0.1176147459` (`9e1b ffff`), `bic r6, r1, #0.585968018` (`2960
-        // 2000`) — nonzero ROM immediates, plain constants (law-16 loads);
-        // `bic r3, r1, #0@4:32` gates ca/cb (ROM-zero => poked, one site).
-        // NOTE (probe 7 / bundle word order): `mac_p1 r1, r4, r3, r1` reads r4
-        // = wb and `mac_p1 r5, r0, r3, r5` reads r0 = wa — the RAW GATED wet
-        // values (st [4066]/[4067] values), NOT the post-accumulate wa2/wb2.
+        // word: `mov r2, #-0.0964965818`, `bic r3, r1, #-0.1176147459`,
+        // `bic r6, r1, #0.585968018`. Runtime-poked `ca_cb_gate` (ROM-zero).
         let fb = k.view_stereo(FB_CROSS).get(0); // (4068 = fb_l, 4069 = fb_r)
-        let c_neg = imm32(-0.096_496_581_8); // mov r2, #-0.0964965818
-        let c_mid = imm32(-0.117_614_745_9); // bic r3, r1, #imm -> r3 = imm
-        let c_hi = imm32(0.585_968_018); // bic r6, r1, #imm -> r6 = imm
-        let c_gate = fb.r().bic(k.poked32("ca_cb_gate", 0.0).into_sig()); // bic r3, r1, #0@4:32
+        let c_neg = imm32(-0.096_496_581_8);
+        let c_mid = imm32(-0.117_614_745_9);
+        let c_hi = imm32(0.585_968_018);
+        let c_gate = k.poked32("ca_cb_gate", 0.0).into_sig();
         // Stock rounds at EVERY mac_p1 (Q6.24 pack per accumulate), sequentially:
         //   ca: r1 = round(fb_r*c_neg); r1 = round(r1 + round(wb*c_mid));
         //       r1 = round(r1 + round([03bb]*c_hi)); ca = round(r1*gate)
@@ -296,10 +276,8 @@ pub fn seg1458() -> Kernel {
         c = (c + b9bb.swap() * c_hi).round(); //   ca: += bb*c_hi
         // Stock `A[233]`: `mul r1, r1, r3 | st r1, [03ba] | st r5, [03b8]` stores pre-mul `ca2`/`cb2`.
         // View emits the pair in (03b8 = cb2, 03ba = ca2) cell order.
-        k.view_stereo(POST_EQ_AB).set(0, StereoSig::new(c.r(), c.l()));
-        // The L lane carries the `ca` chain (starts from `fb_r`), R the `cb` chain.
-        let ca = (c.l() * c_gate).round();
-        let cb = (c.r() * c_gate).round();
+        k.view_stereo(POST_EQ_AB).set(0, c.swap());
+        let c_gated = (c * c_gate).round();
 
         // Two `mac_p1` accumulate steps, each rounding (Q6.24 pack), then the
         // 03bc/03be stores.
@@ -308,7 +286,7 @@ pub fn seg1458() -> Kernel {
         let p_a2 = k.slot(C_P_A2).get();
         let p_b1 = k.slot(C_P_B1).get();
         let z = k.view_stereo(POST_EQ_Z).get(0); // (03bd = z_a, 03bf = z_b)
-        let w1 = (w + StereoSig::new(ca, cb) * post_mix).round();
+        let w1 = (w + c_gated * post_mix).round();
         let w2 = (w1 + z * p_a1).round();
         k.view_stereo(POST_EQ_W).set(0, w2);
 
@@ -320,7 +298,3 @@ pub fn seg1458() -> Kernel {
         fx_out.set(0, (q + w2 * p_b1).round() * og);
     })
 }
-
-// =============================================================================
-// Original hand-unrolled body (differential-test oracle)
-//

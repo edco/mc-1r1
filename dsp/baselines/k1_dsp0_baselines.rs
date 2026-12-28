@@ -4,7 +4,7 @@
 // of the semantic segment file per the segment convention: no legacy
 // content ships in `mc-1r1/dsp/*.rs`.
 
-use bmc_edsl::edsl::{build_kernel, imm16, KernelBuilder};
+use bmc_edsl::edsl::{build_kernel, imm16, KernelBuilder, Sig};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 
 mod seg {
@@ -60,7 +60,7 @@ pub fn build_k1_dsp0_baseline() -> Kernel {
         let in_r = k.load_indexed(MemBank::Bank4, HReg::H4, 1);
 
         let slot_idx = k.read_f5(0);
-        let h6_base = (slot_idx * imm16(12.0)).round();
+        let h6_base = (slot_idx * imm16(16.0)).round();
         k.set_hreg(HReg::H6, h6_base);
 
         let c_a = k.slot(0xa44e).get();
@@ -78,24 +78,27 @@ pub fn build_k1_dsp0_baseline() -> Kernel {
         k.store_indexed(MemBank::Bank0, HReg::H6, 3, fl);
         k.store_indexed(MemBank::Bank1, HReg::H6, 3, fr);
 
-        let (mode_l, mode_r) = select_mode_pair(k);
-        k.store_indexed(MemBank::Bank0, HReg::H6, 3, mode_l);
-        k.store_indexed(MemBank::Bank1, HReg::H6, 3, mode_r);
-
-        for &(ol, or) in &[(3u8, 3u8), (4u8, 4u8), (5u8, 5u8), (6u8, 6u8)] {
-            run_shaper_stage_baseline(k, ol, or);
+        let mode = select_mode_pair(k);
+        run_shaper_stage_baseline(k, mode.l(), mode.r(), 3);
+        for off in 4u8..=6 {
+            let xl = k.load_indexed(MemBank::Bank0, HReg::H6, off);
+            let xr = k.load_indexed(MemBank::Bank1, HReg::H6, off);
+            run_shaper_stage_baseline(k, xl, xr, off);
         }
 
         let ex_g = k.slot(CURVE_GAIN).get();
         let ex_l = k.load_indexed(MemBank::Bank0, HReg::H6, 3);
-        let el = (ex_g * eval_exp_channel(ex_l)).round().min(imm16(7.9961)).max(imm16(0.0));
+        let el = (ex_g * eval_exp_channel(ex_l))
+            .round()
+            .min(imm16(7.9961))
+            .max(imm16(0.0));
         k.store_indexed(MemBank::Bank1, HReg::H6, 3, el);
         let ex_r = k.load_indexed(MemBank::Bank1, HReg::H6, 3);
-        let er = (ex_g * eval_exp_channel(ex_r)).round().min(imm16(7.9961)).max(imm16(0.0));
+        let er = (ex_g * eval_exp_channel(ex_r))
+            .round()
+            .min(imm16(7.9961))
+            .max(imm16(0.0));
         k.store_indexed(MemBank::Bank1, HReg::H6, 4, er);
-
-        let off = k.add_h_mod512(imm16(0.0), HReg::H7);
-        k.set_hreg(HReg::H7, off);
 
         let z = imm16(0.0).round();
         for i in 0u8..14 {
@@ -115,17 +118,15 @@ pub fn build_k1_dsp0_baseline() -> Kernel {
     })
 }
 
-fn run_shaper_stage_baseline(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
+fn run_shaper_stage_baseline(k: &mut KernelBuilder, xl0: Sig, xr0: Sig, off: u8) {
     let pre_l = k.load_indexed(MemBank::Bank4, HReg::H4, 0);
-    let pre_r = k.load_indexed(MemBank::Bank4, HReg::H4, 0);
+    let pre_r = k.load_indexed(MemBank::Bank4, HReg::H4, 1);
 
-    let xl0 = k.load_indexed(MemBank::Bank0, HReg::H6, off_l);
     let (ml0, _) = xl0.frexp();
     let cl0 = ml0.clamp_unit();
     let (ml1, _) = cl0.frexp();
     k.store_indexed(MemBank::Bank4, HReg::H4, 0, ml1);
 
-    let xr0 = k.load_indexed(MemBank::Bank1, HReg::H6, off_r);
     let (mr0, _) = xr0.frexp();
     let cr0 = mr0.clamp_unit();
     let (mr1, _) = cr0.frexp();
@@ -139,6 +140,6 @@ fn run_shaper_stage_baseline(k: &mut KernelBuilder, off_l: u8, off_r: u8) {
     let mix_l = (pre_l * g_l + pre_r * x_r).round();
     let mix_r = (pre_r * g_r + pre_l * x_l).round();
 
-    k.store_indexed(MemBank::Bank0, HReg::H6, off_l, mix_l);
-    k.store_indexed(MemBank::Bank1, HReg::H6, off_r, mix_r);
+    k.store_indexed(MemBank::Bank0, HReg::H6, off, mix_l);
+    k.store_indexed(MemBank::Bank1, HReg::H6, off, mix_r);
 }
