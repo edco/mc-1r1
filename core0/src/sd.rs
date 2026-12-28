@@ -790,7 +790,7 @@ impl SdCard {
 
                 wr32(SD_SIZE, 512);
                 wr32(SD_SIZE_EXT, 512);
-                wr32(SD_STOP, 0x0100);
+                wr32(SD_STOP, if chunk > 1 { 0x0100 } else { 0x0000 });
                 wr32(SD_SECCNT, chunk as u32);
                 self.start_sd_dma(dma_buf.as_mut_ptr() as u32, byte_len, true);
                 let cmd = if chunk == 1 { 0x0011 } else { 0x0012 };
@@ -821,15 +821,18 @@ impl SdCard {
                     core::hint::spin_loop();
                 }
 
-                self.stop_sd_dma();
+                // Wait for SDHI ACCESS_END *before* clearing CC_EXT_MODE bit 1
+                // in stop_sd_dma() (matching async read_blocks_dma).
                 let err_code = SD_DMA_ERR.load(Ordering::Acquire);
                 let deadline = time::now_ms().wrapping_add(500);
                 while (rd32(SD_INFO1) & INFO1_ACCESS_END) == 0 {
                     if time::now_ms() >= deadline {
+                        self.stop_sd_dma();
                         return Err(SdError::Timeout);
                     }
                     core::hint::spin_loop();
                 }
+                self.stop_sd_dma();
                 wr32(SD_INFO1, !INFO1_ACCESS_END);
                 self.wait_not_busy()?;
                 if err_code != 0 {
@@ -880,7 +883,7 @@ impl SdCard {
 
                 wr32(SD_SIZE, 512);
                 wr32(SD_SIZE_EXT, 512);
-                wr32(SD_STOP, 0x0100);
+                wr32(SD_STOP, if chunk > 1 { 0x0100 } else { 0x0000 });
                 wr32(SD_SECCNT, chunk as u32);
                 self.start_sd_dma(dma_buf.as_ptr() as u32, byte_len, false);
                 let cmd = if chunk == 1 { 0x0018 } else { 0x0019 };
@@ -911,7 +914,10 @@ impl SdCard {
                     core::hint::spin_loop();
                 }
 
-                self.stop_sd_dma();
+                // Wait for SDHI ACCESS_END *before* clearing CC_EXT_MODE bit 1
+                // in stop_sd_dma() (matching async write_blocks_dma). Clearing
+                // CC_EXT_MODE while SDHI is still draining the final sector +
+                // CRC onto the SD bus corrupts FAT metadata writes.
                 let err_code = SD_DMA_ERR.load(Ordering::Acquire);
                 let deadline = time::now_ms().wrapping_add(1000);
                 loop {
@@ -919,6 +925,7 @@ impl SdCard {
                     let i2 = rd32(SD_INFO2);
                     if (i2 & INFO2_ERR_MASK) != 0 {
                         let err = (i2 & INFO2_ERR_MASK) as u16;
+                        self.stop_sd_dma();
                         wr32(SD_INFO2, !INFO2_ERR_MASK);
                         return Err(SdError::CmdError(err));
                     }
@@ -927,10 +934,12 @@ impl SdCard {
                         break;
                     }
                     if time::now_ms() >= deadline {
+                        self.stop_sd_dma();
                         return Err(SdError::Timeout);
                     }
                     core::hint::spin_loop();
                 }
+                self.stop_sd_dma();
                 self.wait_not_busy()?;
                 if err_code != 0 {
                     return Err(SdError::CmdError(err_code as u16));

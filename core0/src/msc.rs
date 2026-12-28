@@ -733,9 +733,11 @@ impl AsyncMsc {
 
             SCSI_START_STOP_UNIT => {
                 let _ = sd.flush();
-                if (cdb[4] & 0x03) == 0x02 {
+                if (cdb[4] & 0x01) == 0 {
+                    // Both EJECT (LOEJ=1, START=0 -> 0x02) and STOP/power-off
+                    // (LOEJ=0, START=0 -> 0x00, sent by `udisksctl power-off`).
                     MEDIA_EJECTED.store(true, Ordering::Release);
-                } else if (cdb[4] & 0x01) == 0x01 {
+                } else {
                     MEDIA_EJECTED.store(false, Ordering::Release);
                 }
                 self.clear_sense();

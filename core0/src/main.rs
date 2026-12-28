@@ -862,7 +862,7 @@ fn fmt_fat_err(err: FsError) -> [u8; COLS] {
 static SHARED_SD: StaticCell<SharedSd> = StaticCell::new();
 
 #[embassy_executor::task]
-async fn usb_msc_task(usb: UsbDevice, sd: SdCard, mb: u32) {
+async fn usb_msc_task(usb: UsbDevice, sd: SdCard, mb: u32, auto_reboot_on_eject: bool) {
     const READ_ONLY: bool = false;
     STORAGE_QUIESCED.store(false, Ordering::Release);
     set_storage_mode(StorageMode::UsbMsc);
@@ -942,6 +942,11 @@ async fn usb_msc_task(usb: UsbDevice, sd: SdCard, mb: u32) {
                     len: COLS,
                     buf: *b"USB: EJECTED    ",
                 });
+                if auto_reboot_on_eject {
+                    // Let the host receive the START_STOP_UNIT CSW before disconnecting.
+                    Timer::after_millis(250).await;
+                    break;
+                }
             } else if !cfg_now && was_configured {
                 was_configured = false;
                 was_ejected = ej_now;
@@ -950,6 +955,10 @@ async fn usb_msc_task(usb: UsbDevice, sd: SdCard, mb: u32) {
                     len: COLS,
                     buf: *b"USB: DETACHED   ",
                 });
+                if auto_reboot_on_eject {
+                    Timer::after_millis(250).await;
+                    break;
+                }
             }
             Timer::after_millis(20).await;
         }
@@ -965,6 +974,9 @@ async fn usb_msc_task(usb: UsbDevice, sd: SdCard, mb: u32) {
             }
             usb::force_disconnect();
             STORAGE_QUIESCED.store(true, Ordering::Release);
+            if auto_reboot_on_eject && !SHUTDOWN_REQ.load(Ordering::Acquire) {
+                console::reboot_now();
+            }
         }
     }
 }
@@ -990,7 +1002,9 @@ fn kernel_main() -> ! {
         while p.panel.poll_event().is_some() {}
     }
 
-    let storage_mode = p.panel.is_held(button::PROJECT);
+    let usb_profile = unsafe { usb_audio::consume_oneshot_usb_profile() };
+    let oneshot_msc = usb_profile == mc1r1_shared::usb_audio_desc::UsbProfile::StorageMsc;
+    let storage_mode = p.panel.is_held(button::PROJECT) || oneshot_msc;
     let mut mounted_mb: Option<u32> = None;
     if storage_mode {
         p.lcd.write_line(0, b"  STORAGE MODE  ");
@@ -1129,13 +1143,12 @@ fn kernel_main() -> ! {
     let power = p.power;
     let sd = p.sd;
     let usb = p.usb;
-    let _usb_profile = unsafe { usb_audio::consume_oneshot_usb_profile() };
     executor.run(|spawner| {
         spawner.spawn(display_task(lcd).unwrap());
         if storage_mode {
             spawner.spawn(power_monitor_task(power).unwrap());
             if let Some(mb) = mounted_mb {
-                spawner.spawn(usb_msc_task(usb, sd, mb).unwrap());
+                spawner.spawn(usb_msc_task(usb, sd, mb, oneshot_msc).unwrap());
             }
         } else {
             let sd_mutex: &'static SharedSd = SHARED_SD.init(Mutex::new(sd));

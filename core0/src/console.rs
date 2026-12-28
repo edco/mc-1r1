@@ -458,6 +458,7 @@ pub(crate) fn dispatch_sysex_cmd(cmd_bytes: &[u8]) {
                 "dev" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::DevCdcMidi),
                 "generic" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::GenericAudioMidi),
                 "vendor" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::VendorAudioMidi),
+                "msc" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::StorageMsc),
                 _ => None,
             };
             if let Some(p) = prof {
@@ -576,13 +577,14 @@ async fn dispatch(
             "dev" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::DevCdcMidi),
             "generic" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::GenericAudioMidi),
             "vendor" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::VendorAudioMidi),
+            "msc" => Some(mc1r1_shared::usb_audio_desc::UsbProfile::StorageMsc),
             _ => None,
         };
         if let Some(p) = prof {
             unsafe { crate::usb_audio::arm_oneshot_usb_profile(p); }
             reply(tx, "OK usb next armed (run reboot)\r\n").await;
         } else {
-            reply(tx, "ERR usb next <dev|generic|vendor>\r\n").await;
+            reply(tx, "ERR usb next <dev|generic|vendor|msc>\r\n").await;
         }
         LAST_CMD_OK.store(prof.is_some(), Ordering::Relaxed);
         return;
@@ -609,22 +611,7 @@ async fn dispatch(
             )
             .await;
             busy_wait_ms(300);
-            if has_loader {
-                let mut lcd = crate::display::LcdCh7::new();
-                lcd.init();
-                lcd.write_line(0, b"REBOOTING TO    ");
-                lcd.write_line(1, b"MC-101-BOOT...  ");
-                lcd.flush();
-                busy_wait_ms(200);
-                crate::usb::force_disconnect();
-                jump_to_bootloader();
-            } else {
-                nvic::mark_reset_try();
-                let _ = nvic::try_sysreset();
-                loop {
-                    core::hint::spin_loop();
-                }
-            }
+            reboot_now();
         }
         proto::Cmd::Ver => {
             let mut s = Sink::new();
@@ -668,10 +655,27 @@ async fn dispatch(
                         spawner.spawn(msc_run_task(sd, out, inp).unwrap());
                         reply(tx, "OK msc on (SD exposed; reboot to exit)\r\n").await;
                     }
-                    None => reply(tx, "ERR msc active\r\n").await,
+                    None => {
+                        // DEV_MODE=1 (CDC+MIDI) has no live MSC interface: arm the
+                        // one-shot RET_BLOCK profile and reboot into standalone
+                        // hardware-verified USB-HS Storage Mode (auto-reboots back
+                        // to CDC+MIDI when the host ejects the disk).
+                        unsafe {
+                            crate::usb_audio::arm_oneshot_usb_profile(
+                                mc1r1_shared::usb_audio_desc::UsbProfile::StorageMsc,
+                            );
+                        }
+                        reply(
+                            tx,
+                            "OK msc on (rebooting into Storage Mode; eject to return)\r\n",
+                        )
+                        .await;
+                        busy_wait_ms(300);
+                        reboot_now();
+                    }
                 }
             } else {
-                reply(tx, "ERR msc off: reboot to exit\r\n").await;
+                reply(tx, "ERR msc off: eject or reboot to exit\r\n").await;
             }
         }
         proto::Cmd::Peek { addr, words } => {
@@ -1423,7 +1427,10 @@ async fn send_file_buffered(
                 }
                 dir = dir.open_dir(d)?;
             }
-            let _ = dir.delete_entry_in_dir(pp.file);
+            // Do NOT call `delete_entry_in_dir` before `ReadWriteCreateOrTruncate`:
+            // embedded-sdmmc 0.10.0 only marks the 8.3 entry 0xE5 without clearing
+            // preceding LFN slots, leaving orphan LFNs that corrupt directories.
+            // `ReadWriteCreateOrTruncate` truncates existing files in-place cleanly.
             dir.open_file_in_dir(pp.file, Mode::ReadWriteCreateOrTruncate)
         })
         .map_err(|_| ());
@@ -1533,6 +1540,42 @@ async fn send_file_buffered(
         return;
     }
 
+    // Post-flush readback verification using a fresh VolumeManager (bypasses any
+    // in-memory block cache): confirm directory entry size == len and CRC-32 == crc.
+    let verify_ok = {
+        let vm_v = VolumeManager::new(ArbitratedSd(&*g), Mc1r1TimeSource);
+        open_vol_ok(&vm_v)
+            .and_then(|vol| {
+                let mut dir = vol.open_root_dir()?;
+                for d in pp.dirs.iter().take(pp.ndirs) {
+                    dir = dir.open_dir(*d)?;
+                }
+                let f = dir.open_file_in_dir(pp.file, Mode::ReadOnly)?;
+                if f.length() != len {
+                    return Ok(false);
+                }
+                let mut v_crc = Crc32::new();
+                let mut v_total: u32 = 0;
+                // Reuse SDRAM staging window (zero async-future SRAM growth).
+                let vchunk = plan.window.min(4096);
+                while !f.is_eof() {
+                    crate::time::wd_pet();
+                    let n = f.read(&mut buf[..vchunk])?;
+                    if n == 0 {
+                        break;
+                    }
+                    v_crc.update(&buf[..n]);
+                    v_total = v_total.saturating_add(n as u32);
+                }
+                Ok(v_total == len && v_crc.finish() == crc)
+            })
+            .unwrap_or(false)
+    };
+    if !verify_ok {
+        reply(tx, "ERR verify\r\n").await;
+        return;
+    }
+
     let mut s = Sink::new();
     let _ = write!(s, "OK saved {path}\r\n"); // guard drops at scope end
     wtx(tx, s.bytes()).await;
@@ -1624,6 +1667,30 @@ impl<'r, 'a> PktStream<'r, 'a> {
 }
 
 // Packet-spanning frame streaming lives in `PktStream` (#828).
+
+/// Shared clean reboot path (re-enters resident `mc-101-boot` when present,
+/// otherwise triggers Cortex-M4 `SYSRESETREQ`).
+pub(crate) fn reboot_now() -> ! {
+    let m0 = unsafe { core::ptr::read_volatile(0x6035_65B0 as *const u32) };
+    let m1 = unsafe { core::ptr::read_volatile(0x6035_65B4 as *const u32) };
+    let has_loader = m0 == 0x2000_4674 && m1 == 0x8811_F380;
+    if has_loader {
+        let mut lcd = crate::display::LcdCh7::new();
+        lcd.init();
+        lcd.write_line(0, b"REBOOTING TO    ");
+        lcd.write_line(1, b"MC-101-BOOT...  ");
+        lcd.flush();
+        busy_wait_ms(200);
+        crate::usb::force_disconnect();
+        jump_to_bootloader();
+    } else {
+        nvic::mark_reset_try();
+        let _ = nvic::try_sysreset();
+        loop {
+            core::hint::spin_loop();
+        }
+    }
+}
 
 /// Re-enter the resident `mc-101-boot` SD bootloader at `0x6035_65B1`
 /// (Thumb) in SDRAM.

@@ -293,3 +293,14 @@ Verdict on the rig: `ver` → `core0 sha db550dc core1 sha eef92f4 mc1r ok`,
 `mc1r1` dir is repaired (owner `dosfsck`/rebuild), do NOT publish into
 it; the card-publish paths (`push_firmware.py`, MSC boot mode) remain
 the fallback for the shipping layout.
+
+### §9 addendum v3 — FAT write corruption root-caused + on-demand `msc on` restored (2026-12-28, live-verified on silicon)
+
+**Root causes fixed:**
+1. **Premature SDHI DMA teardown (`core0/src/sd.rs`):** `read_blocks_sync_dma` and `write_blocks_sync_dma` (used by `embedded-sdmmc::BlockDevice`) cleared `CC_EXT_MODE` bit 1 via `stop_sd_dma()` *before* waiting for `SD_INFO1.ACCESS_END`, and set `SD_STOP = 0x0100` (`SEC=1`) even on single-block `CMD17`/`CMD24` FAT metadata transfers. Both now wait for `ACCESS_END` before `stop_sd_dma()` (matching async `write_blocks_dma`) and set `SD_STOP = 0` for `chunk == 1`.
+2. **LFN-orphaning delete + missing readback verify (`core0/src/console.rs`):** `send_file_buffered` called `delete_entry_in_dir` before `ReadWriteCreateOrTruncate`, which in `embedded-sdmmc` `0.10.0` marks only the 8.3 slot `0xE5` and leaves orphan LFN entries. Removed the redundant delete (in-place `ReadWriteCreateOrTruncate` preserves dir/LFN slots cleanly) and added a fresh-`VolumeManager` post-flush length + CRC-32 readback check (`ERR verify` on mismatch).
+
+**On-demand USB Mass Storage (`msc on` / `usb next msc`):**
+- Added `UsbProfile::StorageMsc = 3` in `RET_BLOCK` (`0x2001_FF40`). Under `DEV_MODE = 1`, `msc on` arms `StorageMsc` and reboots into standalone hardware-verified `usb_msc_task`. Host `eject` or `udisksctl power-off` (`START_STOP_UNIT` STOP/EJECT or USB suspend/detach) quiesces SD and automatically reboots back into CDC+MIDI.
+
+**Silicon verification (2026-12-28):** 6/6 multi-size create/expand/truncate `send` tests in `/` and `/firmware/mc1r1` passed with byte-exact host verification; direct `send /firmware/mc1r1/MC1R1.C0A` (`147,232 B`, 2.02 s) + `reboot` booted cleanly; full hands-free `msc on` → `/dev/sda1` → `udisksctl unmount` + `udisksctl power-off` → automatic `/dev/ttyACM0` return passed (17 s round-trip).

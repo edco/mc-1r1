@@ -13,6 +13,7 @@ pub enum UsbProfile {
     DevCdcMidi = 0,
     GenericAudioMidi = 1,
     VendorAudioMidi = 2,
+    StorageMsc = 3,
 }
 
 impl UsbProfile {
@@ -21,6 +22,7 @@ impl UsbProfile {
             0 => Some(Self::DevCdcMidi),
             1 => Some(Self::GenericAudioMidi),
             2 => Some(Self::VendorAudioMidi),
+            3 => Some(Self::StorageMsc),
             _ => None,
         }
     }
@@ -183,6 +185,8 @@ mod tests {
     fn ret_block_oneshot_and_sysex_tunnel() {
         let w = UsbProfile::VendorAudioMidi.encode_ret_word();
         assert_eq!(UsbProfile::decode_ret_word(w), Some(UsbProfile::VendorAudioMidi));
+        let wm = UsbProfile::StorageMsc.encode_ret_word();
+        assert_eq!(UsbProfile::decode_ret_word(wm), Some(UsbProfile::StorageMsc));
         assert_eq!(UsbProfile::decode_ret_word(0xDEAD_BEEF), None);
 
         let frame = [0xF0, 0x7D, 0x4D, 0x31, b'v', b'e', b'r', 0xF7];
