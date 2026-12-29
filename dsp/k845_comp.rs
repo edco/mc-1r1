@@ -25,6 +25,7 @@
 // k845_comp_baselines.rs`; the differential tests (`tests/stereo_sugar.rs`)
 // prove the sugar port bit-exact against it.
 
+use bmc_edsl::combinators::dot2;
 use bmc_edsl::mc101_layout::{VOICE_IN, VOICE_OUT};
 use bmc_edsl::prelude::*;
 
@@ -73,17 +74,17 @@ pub fn seg0845() -> Kernel {
         let audio = (in_st.get(0) * pre_gain).round();
 
         let det_k = 0.024_969_100_952_148_438;
-        let det_in = (audio.l() * det_k + audio.r() * det_k).round();
+        let det_in = dot2(audio.l(), det_k, audio.r(), det_k).round();
         let det_clamped = det_in.clamp_unit();
 
         // 2. DC-blocking HPF -> |.| -> 1-pole LPF (lines 10..15)
-        let hpf_prev = (env.get(1) * -0.999_023_437_5 + env.get(2) * 0.998_046_875).round();
+        let hpf_prev = dot2(env.get(1), -0.999_023_437_5, env.get(2), 0.998_046_875).round();
         let hpf = (det_clamped * 0.999_023_437_5 + hpf_prev).round();
         env.set(0, det_clamped);
         env.set(1, hpf);
 
         let hpf_abs = hpf.abs();
-        let lpf_prev = (env.get(4) * 0.000_976_562_5 + env.get(5) * 0.998_046_875).round();
+        let lpf_prev = dot2(env.get(4), 0.000_976_562_5, env.get(5), 0.998_046_875).round();
         let lpf = (hpf_abs * 0.000_976_562_5 + lpf_prev).round();
         env.set(3, hpf_abs);
         env.set(4, lpf);
@@ -101,10 +102,10 @@ pub fn seg0845() -> Kernel {
         let x2 = (x * x).round();
         let x3 = (x2 * x).round();
         let p01 = (x * poly_c1 + poly_c0).round();
-        let p03 = (x2 * poly_c2 + x3 * poly_c3 + p01).round();
+        let p03 = (dot2(x2, poly_c2, x3, poly_c3) + p01).round();
         let x4 = (x3 * x).round();
         let x5 = (x2 * x3).round();
-        let poly = (x4 * poly_c4 + x5 * poly_c5 + p03).round();
+        let poly = (dot2(x4, poly_c4, x5, poly_c5) + p03).round();
 
         // 4. 2-tap smoother (lines 26..32):
         //    `pow2 r0, 0` = 0.5, `mac_p1p2c0y` computes `s0 = 0.5 + z1 * 2.9981136322021484e-5 - z2`

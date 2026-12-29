@@ -27,6 +27,7 @@
 // - `f6 rD, -r7` (`add_h_mod512`): adds `h7` to `rD` (`rD <- rD + h7`).
 // - `stb1idx_h6`/`ldb1idx_h6` and `stb4idx_h4`/`ldb4idx_h4`: native indexed Bank-1/Bank-4 access.
 
+use bmc_edsl::combinators::dot2_stereo;
 use bmc_edsl::edsl::{build_kernel, imm16, KernelBuilder};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 use bmc_edsl::mc101_layout::VOICE_IN;
@@ -154,7 +155,7 @@ fn emit_biquad_voice_strip(
     let y1 = (x1 * c6c - y).round();
 
     let s0 = b01.get(k, 3);
-    let s1 = (in_st * c64 + s0 * c64 + y1).round();
+    let s1 = (dot2_stereo(in_st, c64, s0, c64) + y1).round();
     b01.set(k, 3, in_st);
 
     // Stage 2 (lines 016..019): `a68e`/`a74e`/`a78e` + `0x2303`/`0x2304` feedback + `0x0301`.

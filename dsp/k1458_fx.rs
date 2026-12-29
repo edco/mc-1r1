@@ -25,6 +25,7 @@
 // `mc-1r1/dsp/baselines/k1458_fx_baselines.rs`; the interpreter differential
 // in `tests/sugar_diff_k1458.rs` proves the sugar port bit-exact against it.
 
+use bmc_edsl::combinators::sum_stereo;
 use bmc_edsl::prelude::*;
 
 // =============================================================================
@@ -249,8 +250,8 @@ pub fn seg1458() -> Kernel {
         // 5. 6-branch stereo sum + cross-coupled output stage + post-EQ (lines 128..146)
         // Stock sums branches 0..2, then 3..5, rounding at each partial
         // (lines 128..133): `03ac+03ae+03b0`, `03b2+03b4+03b6`, then total.
-        let s0 = (taps.get(0) + taps.get(1) + taps.get(2)).round();
-        let s1 = (taps.get(3) + taps.get(4) + taps.get(5)).round();
+        let s0 = sum_stereo(&[taps.get(0), taps.get(1), taps.get(2)]).round();
+        let s1 = sum_stereo(&[taps.get(3), taps.get(4), taps.get(5)]).round();
         let sum = (s0 + s1).round();
 
         // Runtime-poked wet gate (ROM-zero immediate, seeded by `--seed-poked-auto`).

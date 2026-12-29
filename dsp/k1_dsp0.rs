@@ -29,6 +29,7 @@
 // The `*_baseline` oracle builders live in `mc-1r1/dsp/baselines/k1_dsp0_baselines.rs`;
 // cargo `sugar_diff_k1` proves the sugar slices bit-exact and exercises `build_k1_program`.
 
+use bmc_edsl::combinators::{dot2, dot2_stereo};
 use bmc_edsl::edsl::{build_kernel, imm16, imm32, KernelBuilder, Sig};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 use bmc_edsl::mc101_layout::{VOICE_IN, VOICE_OUT};
@@ -342,7 +343,7 @@ pub fn build_k1_dsp0() -> Kernel {
         let st0 = VOICE_STATE.get(k, 0);
         let st1 = VOICE_STATE.get(k, 1);
 
-        let f = (in_st * c_a + st0 * c_b + st1 * c_c).round();
+        let f = (dot2_stereo(in_st, c_a, st0, c_b) + st1 * c_c).round();
         VOICE_STATE.set(k, 0, in_st);
         VOICE_STATE.set(k, 3, f);
 
@@ -453,20 +454,20 @@ fn emit_tvf_ladder_channel(
     //   `y_i = (x_i + x_i_prev) * g + y_i_prev * g1`
     let z0 = VOICE_STATE.l.get(k, base);
     let z1 = VOICE_STATE.r.get(k, base);
-    let y1 = ((sat + z0).round() * g + z1 * g1).round();
+    let y1 = dot2((sat + z0).round(), g, z1, g1).round();
     VOICE_STATE.l.set(k, base, sat);
     VOICE_STATE.r.set(k, base, y1);
 
     let z2 = VOICE_STATE.l.get(k, base + 1);
-    let y2 = ((y1 + z1).round() * g + z2 * g1).round();
+    let y2 = dot2((y1 + z1).round(), g, z2, g1).round();
     VOICE_STATE.l.set(k, base + 1, y2);
 
     let z3 = VOICE_STATE.r.get(k, base + 1);
-    let y3 = ((y2 + z2).round() * g + z3 * g1).round();
+    let y3 = dot2((y2 + z2).round(), g, z3, g1).round();
     VOICE_STATE.r.set(k, base + 1, y3);
 
     let z4 = VOICE_STATE.l.get(k, base + 2);
-    let y4 = ((y3 + z3).round() * g + z4 * g1).round();
+    let y4 = dot2((y3 + z3).round(), g, z4, g1).round();
     VOICE_STATE.l.set(k, base + 2, y4);
 
     // Store 4-pole feedback tap for next sample.
@@ -490,7 +491,7 @@ fn emit_tvf_or_dual_svf_core(k: &mut KernelBuilder) {
     let rm_a = B6_H7.get(k, 14);
     let rm_b = B6_H7.get(k, 15);
     let rm_g = k.slot(CONST_RING_GAIN).get();
-    let x_rm = ((x_raw * rm_a + rm * rm_b).round() + prod * rm_g).round();
+    let x_rm = (dot2_stereo(x_raw, rm_a, rm, rm_b).round() + prod * rm_g).round();
 
     // 2x2 cross-mix (`B6[h7+8..11]`).
     let m8 = B6_H7.get(k, 8);
