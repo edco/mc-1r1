@@ -41,7 +41,7 @@ use bmc_edsl::edsl::{
 };
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
 use bmc_edsl::program::Program;
-use bmc_edsl::stereo::{Cells, FoldCells, StereoCells, StereoSig};
+use bmc_edsl::stereo::{Cells, FoldCells, IndexedView, StereoCells, StereoSig};
 
 const STEP_1_16384: f64 = 1.0 / 16384.0;
 
@@ -83,70 +83,32 @@ fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
         imm16(DMA_PAGE_HIGH as f64 * STEP_1_16384),
     );
 
-    // Chunk 0 (`base + 0x00..0x0f`): `0x00/0x01 -> AB_MIX pair`, `0x02..0x0f` -> `PARAMS_A[0..7]`.
-    // NOTE (benchmarked 2026-12-29): 10-bit `ldf`/`stf` (`IndexedView`) saved -9 bundles
-    // (1672 -> 1663) but failed live DSP5 `k42_cert.py` (`TEST B nz=0/115`) because
-    // `DMA_PAGE_LOW`/`HIGH` (`0x0400`/`0x0464`) have bit 10 set; keep the 7-chunk `ldb5h7` loop.
+    // Double-buffered Bank-5 parameter frame (`base + 0x00..0x61`):
+    // Single `hset h7, page_base` + `IndexedView` (compact `ldb5h7` for 0..15,
+    // 10-bit `ldf`/`stf` for 16..97; Law 33 DSP5-verified full 11-bit addressing).
     k.set_hreg(HReg::H7, page_base);
-    let p0 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
-    let p1 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    ab_mix.set(0, StereoSig::new((p0 * imm16(1.0)).round(), (p1 * imm16(1.0)).round()));
-    for i in 0..7u8 {
-        let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + 2 * i);
-        let r = k.load_indexed(MemBank::Bank5, HReg::H7, 3 + 2 * i);
-        params_a.set(i as u16, StereoSig::new(l, r));
+    let page = IndexedView::new(MemBank::Bank5, HReg::H7, 0);
+    ab_mix.set(
+        0,
+        StereoSig::new(
+            (page.get(k, 0) * imm16(1.0)).round(),
+            (page.get(k, 1) * imm16(1.0)).round(),
+        ),
+    );
+    for i in 0..16u16 {
+        params_a.set(i, StereoSig::new(page.get(k, 2 + 2 * i), page.get(k, 3 + 2 * i)));
     }
-
-    // Chunk 1 (`base + 0x10..0x1f`): `PARAMS_A[7..15]`.
-    k.set_hreg(HReg::H7, (page_base + imm16(16.0 * STEP_1_16384)).round());
-    for i in 0..8u8 {
-        let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i);
-        let r = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i + 1);
-        params_a.set(7 + i as u16, StereoSig::new(l, r));
+    for i in 0..16u16 {
+        params_b.set(i, StereoSig::new(page.get(k, 0x22 + 2 * i), page.get(k, 0x23 + 2 * i)));
     }
-
-    // Chunk 2 (`base + 0x20..0x2f`): `PARAMS_A[15]`, then `PARAMS_B[0..7]`.
-    k.set_hreg(HReg::H7, (page_base + imm16(32.0 * STEP_1_16384)).round());
-    let l15 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
-    let r15 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    params_a.set(15, StereoSig::new(l15, r15));
-    for i in 0..7u8 {
-        let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + 2 * i);
-        let r = k.load_indexed(MemBank::Bank5, HReg::H7, 3 + 2 * i);
-        params_b.set(i as u16, StereoSig::new(l, r));
+    for i in 0..6u16 {
+        k.slot(PARAMS_MONO + i).set(page.get(k, 0x42 + i));
     }
-
-    // Chunk 3 (`base + 0x30..0x3f`): `PARAMS_B[7..15]`.
-    k.set_hreg(HReg::H7, (page_base + imm16(48.0 * STEP_1_16384)).round());
-    for i in 0..8u8 {
-        let l = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i);
-        let r = k.load_indexed(MemBank::Bank5, HReg::H7, 2 * i + 1);
-        params_b.set(7 + i as u16, StereoSig::new(l, r));
-    }
-
-    // Chunk 4 (`base + 0x40..0x47`): `PARAMS_B[15]` and the `PARAMS_MONO` run.
-    k.set_hreg(HReg::H7, (page_base + imm16(64.0 * STEP_1_16384)).round());
-    let b15_l = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
-    let b15_r = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    params_b.set(15, StereoSig::new(b15_l, b15_r));
-    for i in 0..6u8 {
-        let v = k.load_indexed(MemBank::Bank5, HReg::H7, 2 + i);
-        k.slot(PARAMS_MONO + i as u16).set(v);
-    }
-
-    // Chunk 5 (`base + 0x50..0x5f`): write the tail state cells back to
-    // the parameter page slots `0x5e/0x5f`.
-    k.set_hreg(HReg::H7, (page_base + imm16(80.0 * STEP_1_16384)).round());
     let v19 = k.slot(TAIL_STATE_A).get();
     let v1b = k.slot(TAIL_STATE_B).get();
-    k.store_indexed(MemBank::Bank5, HReg::H7, 0x0e, v19);
-    k.store_indexed(MemBank::Bank5, HReg::H7, 0x0f, v1b);
-
-    // Chunk 6 (`base + 0x60..0x61`): `PARAMS_TAIL` pair.
-    k.set_hreg(HReg::H7, (page_base + imm16(96.0 * STEP_1_16384)).round());
-    let v60 = k.load_indexed(MemBank::Bank5, HReg::H7, 0);
-    let v61 = k.load_indexed(MemBank::Bank5, HReg::H7, 1);
-    params_tail.set(0, StereoSig::new(v60, v61));
+    page.set(k, 0x5e, v19);
+    page.set(k, 0x5f, v1b);
+    params_tail.set(0, StereoSig::new(page.get(k, 0x60), page.get(k, 0x61)));
 
     if include_b7_inputs {
         // `b0072..b0087`: Bank-7 input bus (`[0xf000]`) scaled by `[0xa000] * [0xa001]`.
