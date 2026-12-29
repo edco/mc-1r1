@@ -29,7 +29,7 @@ import isa  # noqa: E402
 
 LOAD_PREFIXES = ("ld", "ldf", "ldidx", "ldb", "ldreg")
 STORE_PREFIXES = ("st", "stf", "stidx", "stb", "streg")
-CTRL_MNEMS = {"cond", "jmp", "setflags", "raw", "tnop", "nop", "nop3", "bnoop2", "bnoop3"}
+CTRL_MNEMS = {"cond", "jmp", "setflags", "raw", "tnop", "nop", "anop", "nop3", "bnoop2", "bnoop3"}
 B_UNIT_MNEMS = {
     "min", "max", "absy", "absx", "absxy", "ph_clamp", "ph_wrap", "ph_tri",
     "cmp", "bic", "and1", "or1", "xor1", "shl1", "shr1", "shrn1", "frexp", "frexp1",
@@ -67,7 +67,7 @@ def analyze_words(words: list[int], table: isa.Table, label: str, poked_count: i
             if mnem == "raw":
                 raw_lines += 1
                 c_ops += 1
-            elif mnem in ("nop", "tnop", "nop3", "bnoop2", "bnoop3"):
+            elif mnem in ("nop", "anop", "tnop", "nop3", "bnoop2", "bnoop3"):
                 nops += 1
                 c_ops += 1
             elif mnem in ("cond", "jmp", "setflags"):

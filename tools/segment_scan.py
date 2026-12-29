@@ -56,7 +56,7 @@ STATUS_COMMENT_RE = re.compile(r";\s*\((exact|measured|inferred|raw)\)\s*(.*)$")
 
 def load_bridge_policies() -> dict[str, set[str]]:
     bridge = tomllib.loads(BRIDGE_TOML.read_text())
-    policies: dict[str, set[str]] = {}
+    policies: dict[str, set[str]] = {"nop": {"both"}}
     for rule in bridge.get("rules", []):
         mn = rule.get("mnemonic")
         if isinstance(mn, str):
@@ -66,7 +66,7 @@ def load_bridge_policies() -> dict[str, set[str]]:
 
 def load_isa_variant_meta() -> dict[str, tuple[str, bool]]:
     data = json.loads(ISA_JSON.read_text())
-    meta: dict[str, tuple[str, bool]] = {}
+    meta: dict[str, tuple[str, bool]] = {"nop": ("exact", False)}
 
     def walk(obj: object) -> None:
         if isinstance(obj, dict):
