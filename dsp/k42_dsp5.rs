@@ -59,7 +59,7 @@ const STEP_1_16384: f64 = 1.0 / 16384.0;
 ///   `0x211c..0x211d`, and writes `[0x2119]`/`[0x211b]` back to `base + 0x5e/0x5f`.
 /// - Scales 4 Bank-7 (`[0xf000]`) input bus words by `[0xa000] * [0xa001]` into
 ///   `0x0001..0x0004` and `0x8276..0x8277`.
-fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
+fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool, clear_b2: bool) {
     let zero = imm16(0.0);
     // Stereo destination views: every (L, R) store below is a pair cell
     // (R = L + 16), so each `view.set` records a scheduler co-location pin
@@ -95,11 +95,24 @@ fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
             (page.get(k, 1) * imm16(1.0)).round(),
         ),
     );
+    let z_b2 = if clear_b2 { Some(k.eval(imm16(0.0))) } else { None };
     for i in 0..16u16 {
         params_a.set(i, StereoSig::new(page.get(k, 2 + 2 * i), page.get(k, 3 + 2 * i)));
+        if let Some(z) = z_b2 {
+            let base = 4 * i;
+            for j in 0..4u16 {
+                k.slot(0x4000 + base + j).set(z);
+            }
+        }
     }
     for i in 0..16u16 {
         params_b.set(i, StereoSig::new(page.get(k, 0x22 + 2 * i), page.get(k, 0x23 + 2 * i)));
+        if let Some(z) = z_b2 {
+            let base = 64 + 4 * i;
+            for j in 0..4u16 {
+                k.slot(0x4000 + base + j).set(z);
+            }
+        }
     }
     for i in 0..6u16 {
         k.slot(PARAMS_MONO + i).set(page.get(k, 0x42 + i));
@@ -109,6 +122,10 @@ fn emit_preamble(k: &mut KernelBuilder, include_b7_inputs: bool) {
     page.set(k, 0x5e, v19);
     page.set(k, 0x5f, v1b);
     params_tail.set(0, StereoSig::new(page.get(k, 0x60), page.get(k, 0x61)));
+    if let Some(z) = z_b2 {
+        k.slot(0x4000 + 128).set(z);
+        k.slot(0x4000 + 129).set(z);
+    }
 
     if include_b7_inputs {
         // `b0072..b0087`: Bank-7 input bus (`[0xf000]`) scaled by `[0xa000] * [0xa001]`.
@@ -491,6 +508,7 @@ fn emit_synth_bank(k: &mut KernelBuilder) {
     let y1 = k.view_stereo(SYNTH_Y1);
     let o44 = k.view_stereo(SYNTH_O44);
     let o46 = k.view_stereo(SYNTH_O46);
+    let mut acc_v = acc.get(0);
     for i in 0..16u16 {
         let av = a.get(i);
         let bv = b.get(i);
@@ -499,7 +517,7 @@ fn emit_synth_bank(k: &mut KernelBuilder) {
 
         let s = (((av * cb).round() + bv * cb) * cg).round();
         out_s.set(i, s);
-        acc.set(0, acc.get(0) + s);
+        acc_v = k.eval_stereo((acc_v + s).round());
 
         let cd = k.slot_folded(SYNTH_D_COEFFS, i).get();
         let y0v = y0.get(i);
@@ -507,6 +525,7 @@ fn emit_synth_bank(k: &mut KernelBuilder) {
         let y1v = y1.get(i);
         o46.set(i, y1v - y1v * cd);
     }
+    acc.set(0, acc_v);
 }
 
 /// Stereo-sugar form of the synth bank extension: two stride-16 pair-run
@@ -518,6 +537,7 @@ fn emit_synth_bank_ext(k: &mut KernelBuilder) {
     let b = k.view_stereo(SYNTH_O46);
     let h = k.view_stereo(SYNTH_H);
     let acc_f = k.view_stereo(ACC_F);
+    let mut acc_fv = acc_f.get(0);
     for i in 0..16u16 {
         let av = a.get(i);
         let bv = b.get(i);
@@ -525,21 +545,24 @@ fn emit_synth_bank_ext(k: &mut KernelBuilder) {
         let c1cd = k.slot_folded(SYNTH_EXT_C_COEFFS, i).get();
         let t = (av + bv).round() + hv * c1cd;
         let c1c5 = k.slot_folded(SYNTH_EXT_D_COEFFS, i).get() * four;
-        acc_f.set(0, acc_f.get(0) + t * c1c5);
+        acc_fv = k.eval_stereo((acc_fv + t * c1c5).round());
     }
+    acc_f.set(0, acc_fv);
 
     let o52 = k.view_stereo(OUT_BUS_520);
     let o54 = k.view_stereo(OUT_BUS_540);
     let acc_16 = k.view_stereo(SYNTH_ACC2);
+    let mut acc_16v = acc_16.get(0);
     for i in 0..16u16 {
         let c = k.slot_folded(SYNTH_EXT_MIX_COEFFS, i).get();
         let av = a.get(i);
         let bv = b.get(i);
         let sum = av + bv;
-        acc_16.set(0, acc_16.get(0) + sum * c);
+        acc_16v = k.eval_stereo((acc_16v + sum * c).round());
         o52.set(i, av - av * c);
         o54.set(i, bv - bv * c);
     }
+    acc_16.set(0, acc_16v);
 }
 
 /// 32-tap stereo output sum bank (`stock:42` `b1254..b1350`):
@@ -551,6 +574,8 @@ fn emit_synth_bank_ext(k: &mut KernelBuilder) {
 fn emit_output_sum(k: &mut KernelBuilder) {
     let acc0 = k.view_stereo(ACC0);
     let acc1 = k.view_stereo(ACC1);
+    let mut a0 = acc0.get(0);
+    let mut a1 = acc1.get(0);
     for &(ring, c1_run, c2_run) in &[
         (OUT_BUS_520, OUTSUM_COEF_A, OUTSUM_COEF_B),
         (OUT_BUS_540, OUTSUM_COEF_C, OUTSUM_COEF_D),
@@ -561,11 +586,13 @@ fn emit_output_sum(k: &mut KernelBuilder) {
         for i in 0..16u16 {
             let xv = x.get(i);
             let c1 = c1v.get(i);
-            acc0.set(0, acc0.get(0) + (xv * c1).round());
+            a0 = k.eval_stereo((a0 + (xv * c1).round()).round());
             let c2 = c2v.get(i);
-            acc1.set(0, acc1.get(0) + xv * c2);
+            a1 = k.eval_stereo((a1 + xv * c2).round());
         }
     }
+    acc0.set(0, a0);
+    acc1.set(0, a1);
 }
 
 /// Stereo-sugar form of the output tail: the 8-channel fold-down is four
@@ -802,7 +829,7 @@ fn emit_mix_loop(k: &mut KernelBuilder) {
         let v = a.get(i) + b.get(i);
         o.set(i, v);
         let c = k.slot_folded(MIX_COEFFS, i).get();
-        acc = (acc + v * c).round();
+        acc = k.eval_stereo((acc + v * c).round());
     }
     accp.set(0, acc);
 }
@@ -1125,11 +1152,9 @@ pub fn build_k42_dsp5_program() -> Program {
     let sec1 = define_sec1_delay_clear(&mut prog);
 
     prog.set_main(move |k| {
-        // The 130-word IDM delay-window clear runs inline at the four tap-ring
-        // sites (`emit_inline_delay_clear`, non-chained `stb2_8a` H6 batches,
-        // `clear_at_site = true` on taps 0-3 below). Site anchoring ensures the
-        // clears run after the tap engine's ring-head traffic.
-        emit_preamble(k, true);
+        // Absorb the 130-word Bank-2 delay-window clear (`0x4000..0x4081`) into
+        // `emit_preamble`'s 1-reg, 2-T-slot parameter staging bundles (0 extra bundles).
+        emit_preamble(k, true, true);
         emit_stage1(k, true);
         emit_stage1_tail(k, Some((&ext_6000, &ext_6003, &ext_6006)));
         emit_allpass_band_bank(
@@ -1162,9 +1187,9 @@ pub fn build_k42_dsp5_program() -> Program {
         emit_synth_bank_ext(k);
         emit_output_sum(k);
         emit_mix_loop(k);
-        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1), true);
+        emit_taps_0_1(k, Some(&ext_5800), Some(&ext_5000), Some(&sec1), false);
         emit_final_mix(k);
-        emit_taps_2_3(k, Some(&ext_5a00), Some(&ext_5e00), Some(&sec1), true);
+        emit_taps_2_3(k, Some(&ext_5a00), Some(&ext_5e00), Some(&sec1), false);
 
         emit_wet_dry_mix(k);
         emit_output_tail(k, true);
@@ -1234,7 +1259,7 @@ pub fn build_k42_output_sum() -> Kernel {
 }
 
 pub fn build_k42_param_stage() -> Kernel {
-    build_kernel("k42_param_stage", |k| emit_preamble(k, false))
+    build_kernel("k42_param_stage", |k| emit_preamble(k, false, false))
 }
 
 pub fn build_k42_band_bank2() -> Kernel {
