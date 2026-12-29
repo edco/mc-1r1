@@ -7,10 +7,7 @@ Tracking future engineering, ISA reverse-engineering, and compiler/toolchain wor
 ## 1. BMC DSP ISA & `isa_bridge.toml` Gaps (from 2026-12-16 Audit)
 
 ### 1.1 Misclassified `policy = "lift_only"` Ops to Fix
-Ticket ledger for the 2026-12-23 stock emission-parity census: [`ISA-PROMOTION-TICKETS.md`](ISA-PROMOTION-TICKETS.md) (T1–T4; each ticket carries its stock-exhibit evidence, work list, and gate). **STATUS 2026-12-24: T1–T4 all PROMOTED with law pins (AUDIO_AND_DSP laws 25–29; probes `tools/probe_emission_parity.py` T1/T2 + T1b–T1e); certified frontier `1ebfaf28` (sec0 1,694 / est 1,720, cert 6/6 0/115; SDK suite 16/16; sugar_diff 17/17; k845 1/1). Open items tracked in the ledger: T1/T2 frontier-picks > 0 (stock fat-bundle shapes), T3 `mac_p1p2c1r` BLOCKED (law-shape refuted, probe owed), sec0 gap −96 (measured lever: ld/st spill reduction).**
-- [x] **T1 — Promote `stf`/`ldf` field-form transfers (stock seg42 `124` sites: `stf` 66 + `ldf` 58; bridge `lift_only`, builder offers `0`)** (opened 2026-12-23):
-  - Probe one field-form load + one store on live DSP5 (OPCODE-TO-EVIDENCE m1–m5), write the law into `isa.json`, promote the `stf`/`ldf` + mode-`62/14/16/18` `ld`/`st` rules to `policy = "both"`, and wire field-address transfer encoding in `sched_export.rs` / `emit_asm.py` + the transfer selector so the builder OFFERS them.
-  - Gate: sim law tests, k42 bit-exact differential, sec0 census delta at BUNDLE level (prior unit-neutral audit is unverified for packing: stock's field forms ride its 6-transfer bundles), `k845_comp` cert replay (harness-change rule) + `k42_cert.py` 6/6.
+- [x] **T1 — Promote `stf`/`ldf` field-form transfers** (promoted to `policy = "both"`; live DSP5 Law 33 confirmed full 11-bit `(h + imm10) & 0x7ff` addressing with zero 10-bit wrap; bogus `mode = 62/14/16/18` alias variants removed in `1b67b0b`).
 - [ ] **Remap `add` (`op=0, X=6`) and `sub` (`op=0, X=7`) to `op = "add_h"` (`hreg = 6, 7`):**
   - Live DSP4 silicon probes showed `add` computes `rD + Y + h6` and `sub` computes `rD + Y + h7` (not `rD + Y` or identical copies), completing the `addh4..addh7` (`op=0, X=4..7`) family.
   - Determine what hardware registers `h6` and `h7` represent/how they are written (`hset`?), document them in `isa.json` / `AUDIO_AND_DSP.md`, and expose them in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml` with `policy = "both"` under `op = "add_h"`.
@@ -23,10 +20,8 @@ Ticket ledger for the 2026-12-23 stock emission-parity census: [`ISA-PROMOTION-T
   - DONE (2026-12-21): `ldb2_8a`, `stb2_8a` (`h6`-indexed, no post-inc), and `stb2_8c` (`h4`-indexed + `post_inc = true`) modeled to DSP5 silicon (`Op::LoadIndexed`/`StoreIndexed::post_inc`, `bank2_indexed_post_inc_matches_dsp5_silicon`) and promoted to `policy = "both"` in `roland-plugout-reveng/sdk/bmc_edsl/isa_bridge.toml`.
   - DONE (2026-12-22): `stb5h7_db` (`mode = 219, R >= 8`) verified on live DSP5 silicon and promoted to `policy = "both"`.
   - DONE (2026-12-29, Law 38): Probed the full Bank-0/1 (`0x00..0x7f`) and Bank-5 (`216..223`) transfer maps on live DSP4 silicon. Promoted `ldb1_70`/`stb1_70` (`mode = 112`, `post_inc = true`), `ldidx_h{4..7}_inc`/`stidx_h{4..7}_inc` (`0x30/0x34/0x38/0x3c`, `post_inc = true`), `ldb5d`/`ldb5ds`, and `stb5`/`stb5h7` (`mode = 222/223`, `R >= 8`) to `policy = "both"` (`0` `lift_only` rules left in the `transfer` family).
-- [x] **T2 — `f6` producer (`add_h_mod512` at h-register advance sites; stock seg42 `200` sites, rule plumbed, builder offers `0`)** (opened 2026-12-23, ledger: [`ISA-PROMOTION-TICKETS.md`](ISA-PROMOTION-TICKETS.md)):
-  - Emit-side producer at every `hreg`-advance site, sim test for the mod-512 law, co-unit/layout invariance checks per `OPCODE-TO-EVIDENCE-PLAYBOOK.md`. Expect ~`200` removed advance-add units. Gate: same as T1.
-- [x] **T3 — immediate-Y mac variant family (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + `c1/c2/c3/r` siblings in `lift_only`)** (opened 2026-12-23 — Rule 9 requires a ticket on every `lift_only`; the law-24 interlock never had one):
-  - OPCODE-TO-EVIDENCE field sweep per family (product-gate bits, W/Z roles, rounding, saturation), `isa.json` variant-semantics rewrite, sim law tests; promote + producer ONLY where a corpus segment needs it (`tools/kernel_stats.py` tally sets priority — stock seg42 does NOT: its sites are register-form 3-term ADDERS, products intentionally absent, and our emission is already at pick parity `mac_p1p2c0` 128 = 128, `ymacd` 324 = 324).
+- [x] **T2 — `f6` producer (`add_h_mod512` at h-register advance sites)** — promoted with exact `f6 rD, -r4..-r7` selectors (DSP2-verified) and exact depth-3 shift-register law (`MAX_F6_DEPTH = 3`).
+- [x] **T3 — immediate-Y mac variant family (`mac_p1p2c0y`/`mac_p1p2wp2c0y` + `c1/c2/c3/r` siblings)** — law-24 product-gate & `Y[3]=1` register-Y `mac_p1p2c0r`/`wp2c0r` variants documented.
 
 ### 1.3 Missing ISA Symmetries & Unverified Encodings to Probe on Silicon
 Use `mc-1r1/tools/dsp_silicon_harness.py` (`dspcapture`) on live DSP4/DSP6 hardware to test whether these gaps in `roland-plugout-reveng/asm/isa.json` are valid hardware encodings:
@@ -46,7 +41,7 @@ unmapped), so probing them also feeds the §1.4 quarantine cleanup. -->
   - Only `sum8` is currently mapped for `D >= 8` (`add3r` is the `D < 8` form); check whether `op = 0, X = 1..7` with `D >= 8` encode anything distinct.
 
 ### 1.4 Uplift Quarantined & `inferred` Variants/Classes to Non-Quarantined `measured`/`exact`
-Current `roland-plugout-reveng/asm/isa.json` baseline: `178` certified non-quarantined variants (`40` `exact`, `138` `measured`), `38` quarantined (`14` `measured` + `24` `inferred`), `38` non-quarantined `inferred`, `1` `raw`; and `120` certified classes (`1` `exact`, `119` `measured`) vs `144` `inferred` classes.
+Current baseline: see `docs/kernels/ISA-GAPS.md` (regenerated by `tools/gap_register.py`; `38` quarantined variants remaining as of 2026-12-29).
 - [ ] **Clear the 38 quarantined variants (probe on live DSP4 silicon & remove `quarantine`):**
   - `33` `/2` (`D >= 8`) `*h` MAC variants (`14` `measured` + `19` `inferred`).
   - `5` `inferred` control/no-op/abs variants: `nop3` (`op=0, X=3` — already verified as true NOP on DSP4), `absxi`, `mac_hnoop`, `mac_noop`, `tnop`.

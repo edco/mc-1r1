@@ -272,7 +272,7 @@ in place) → both `OK saved`, reboot happened (`up 16124ms`), loader still
 served OLD bytes (`ver sha 6c56660` unchanged, `peek 20088f04`
 unchanged).
 
-### §9 addendum v2 — cause CORRECTED + serial publish RESTORED (2026-12-20, staged probe, full log in PORTING-LOG)
+### §9 addendum v2 — cause CORRECTED + serial publish RESTORED (2026-12-20, staged probe)
 
 The write-ordering theory in v1 is **disproven**: a `/firmware`
 delete+recreate canary (`SCR1.BIN` 96→100 B) lands and is visible. The

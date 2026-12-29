@@ -4,7 +4,7 @@ Census of the Core 0 ⇄ panel sub-CPU wire protocol, branch-complete, with
 mc-1r1 status per row. Sub-CPU firmware itself (`App_Panel.bin`) is out of
 scope; the wire is the entire obligation. Status tags: **VERIFIED** =
 decompiled from the census program with address cited; **HYPOTHESIS** =
-inference; probe tickets reference [G8.3](../tasks-gap/task_G8_3.md).
+inference; open items are tracked in [BACKLOG.md](BACKLOG.md).
 Primary images: `App1_Main_decrypted.bin` (C0A, VMA `0x6000_0000`) and the
 relay/MIDI dispatch band `0x0101_0000..0x0102_6000`.
 
