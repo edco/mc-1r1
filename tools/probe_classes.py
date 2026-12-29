@@ -204,11 +204,10 @@ def synthesize_probe_bundle(
         else:
             ops.append("cond 0, 0, 0")
 
-    # T slots: store distinct pre-instruction regs (r0..r5) to distinct DT1 cells [2050..2055].
-    # Use direct `st rK, [205K]` (+1 extra word) when rem > 0, else `stb1idx_h4 rK, K` (+0 extra).
-    # Note: Bank-1 port cap is <= 2W/cycle! If n_t > 2, spread across Bank 0 (`stidx_h4` / `st [005K]`)
-    # and Bank 1 (`stb1idx_h4` / `st [205K]`) and Bank 5 (`st [a05K]`, <=1W) to respect bank caps!
-    # For > 4 T slots, use Bank 0 (2W) + Bank 1 (2W) + Bank 5 (1W) + Bank 0/1 reads (ldidx_h4).
+    # T slots: store distinct pre-instruction regs (r0..r1) to distinct DT1/Bank0/Bank5 cells,
+    # and for 6..8 T slots use Bank-1/Bank-0 reads into r7/r6/r5 (always free since n_m+n_a+n_b <= 2
+    # whenever n_t >= 6, as total ROM units <= 8).
+    # Bank port caps: Bank 1 <= 2W+2R, Bank 0 <= 2W+1R, Bank 5 <= 1W.
     t_specs = [
         # (bank_name, direct_addr, idx_op_0w, is_write, reg_idx)
         ("b1", 0x2050, "stb1idx_h4 r0, 0", True, 0),
@@ -216,14 +215,16 @@ def synthesize_probe_bundle(
         ("b0", 0x0052, "stidx_h4 r0, 2", True, 0),
         ("b0", 0x0053, "stidx_h4 r1, 3", True, 1),
         ("b5", 0xa054, "stb5 r0, 4", True, 0),
-        ("b6", 0xc055, "ldb6idx_h7 r0, 0", False, 0),
+        ("b1r", 0x2030, "ldb1idx_h4 r7, 5", False, 7),
+        ("b0r", 0x0055, "ldidx_h4 r6, 5", False, 6),
+        ("b1r", 0x2031, "ldb1idx_h4 r5, 5", False, 5),
     ]
     # Keep track of bank-0/bank-5 observability: we read back DT1 0x2050..0x2055 directly;
     # for Bank-0 stores [0052]/[0053], we copy them into [2052]/[2053] in the postamble!
     used_b0_copy: list[tuple[int, int]] = []
     used_b5_copy: list[tuple[int, int]] = []
     for t_i in range(n_t):
-        bname, daddr, idx_op, is_wr, r_src = t_specs[t_i % len(t_specs)]
+        bname, daddr, idx_op, is_wr, r_src = t_specs[t_i]
         if is_wr:
             if rem >= 1 and bname in ("b1", "b0", "b5"):
                 ops.append(f"st r{r_src}, [{daddr:04x}]")
@@ -241,14 +242,17 @@ def synthesize_probe_bundle(
                 used_b5_copy.append((daddr, out_c))
                 expected[out_c] = SEED_RAW[r_src]
         else:
-            # Read-only 6th T slot: `ld r7, [2030]` (+1) or `ldb1idx_h4 r7, 5` (0 extra, disjoint from [2050])
+            # Read-only 6th..8th T slots: overwrite r7/r6/r5 with 0x00000000 (or IN_CELLS[0/1])
             if rem >= 1:
-                ops.append("ld r7, [2030]")
+                ops.append(f"ld r{r_src}, [{daddr:04x}]")
                 rem -= 1
+                if daddr in IN_CELLS:
+                    expected[REG_OUT_CELLS[r_src]] = SEED_RAW[IN_CELLS.index(daddr)]
+                else:
+                    expected[REG_OUT_CELLS[r_src]] = 0x00000000
             else:
-                ops.append("ldb1idx_h4 r7, 5")
-            # r7 gets overwritten by [2030] (0x22000000) or [2055] (0x00000000)
-            expected[REG_OUT_CELLS[7]] = SEED_RAW[0] if "2030" in ops[-1] else 0x00000000
+                ops.append(idx_op)
+                expected[REG_OUT_CELLS[r_src]] = 0x00000000
 
     text = " | ".join(ops)
     src = f".class 0x{cid:03x}\n{text}\n"
@@ -282,10 +286,11 @@ def run_probe_on_dsp4(
         return list(r.words)
 
     w: list[int] = []
-    # Clear DT1 2050..2055 and Bank0 0052..0053, Bank5 a054 before probe
+    # Clear Bank0 0052..0055 and Bank5 a054 before target bundle.
+    # NOTE: DT1 MEM_OUT_CELLS (2050..2055) are zeroed once via seed_cells rather than
+    # every audio frame, avoiding an async UART read race with the preamble clear.
     w.extend(asm1("mov r0, #0.0:16"))
-    for c in MEM_OUT_CELLS:
-        w.extend(asm1(f"st r0, [{c:04x}]"))
+    w.extend(asm1("st r0, [0055]"))
     for b0, _ in used_b0_copy:
         w.extend(asm1(f"st r0, [{b0:04x}]"))
     for b5, _ in used_b5_copy:
@@ -334,7 +339,7 @@ def run_probe_on_dsp4(
         in_cells=IN_CELLS,
         out_cells=out_cells,
         samples=2,
-        seed_cells={},
+        seed_cells={c: 0 for c in MEM_OUT_CELLS},
         in_stream=[SEED_RAW, SEED_RAW],
     )
     return dict(zip(out_cells, rows[1]))
@@ -345,6 +350,7 @@ def main() -> int:
     ap.add_argument("--corpus", action="store_true", help="Probe all inferred (class, len) pairs in MC-101 stock corpus")
     ap.add_argument("--all-inferred", action="store_true", help="Probe all inferred classes in isa.json")
     ap.add_argument("--phantoms", action="store_true", help="Probe all M+A>=3 and B>=3 classes under Laws 39 & 40")
+    ap.add_argument("--rom", action="store_true", help="Probe all canonical _SYNTH_BY_PREFIX ROM classes absent from isa.json")
     ap.add_argument("--class", dest="classes_arg", nargs="*", help="Explicit 0xCID:LEN list")
     ap.add_argument("--limit", type=int, default=0, help="Cap number of targets")
     ap.add_argument("--out", type=str, default="", help="Optional JSON summary output path")
@@ -358,7 +364,12 @@ def main() -> int:
     if args.classes_arg:
         for spec in args.classes_arg:
             c_s, l_s = spec.split(":")
-            targets.append((int(c_s, 16), int(l_s), 0))
+            cid = int(c_s, 16)
+            if cid not in classes:
+                sdef = dsp_isa.synthesized_class_def(cid)
+                if sdef is not None:
+                    classes[cid] = (f"0x{cid:03x}", {"layout": sdef.layout, "status": "rom"})
+            targets.append((cid, int(l_s), 0))
     elif args.phantoms:
         for cid, (ckey, cval) in sorted(classes.items()):
             lay = cval.get("layout", "")
@@ -366,6 +377,13 @@ def main() -> int:
                 n_u = sum(lay.count(u) for u in "MABCT")
                 n_n = lay.count("N")
                 targets.append((cid, 1 + max(1, n_u + n_n), 0))
+    elif args.rom:
+        for pref, cid in sorted(dsp_isa._SYNTH_BY_PREFIX.items(), key=lambda kv: kv[1]):
+            if cid in classes or cid == 0:
+                continue
+            lay = pref + ("N" * pref.count("M"))
+            classes[cid] = (f"0x{cid:03x}", {"layout": lay, "status": "rom"})
+            targets.append((cid, 1 + len(lay), 0))
     elif args.all_inferred:
         for cid, (ckey, cval) in sorted(classes.items()):
             if cval.get("status") == "inferred":
