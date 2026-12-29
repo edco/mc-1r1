@@ -42,6 +42,8 @@ struct Target {
 struct ProgramTarget {
     name: &'static str,
     build: fn() -> Program,
+    /// Default DSP PRG-RAM halfword base address used when `--prg-base` is omitted.
+    default_prg_base: u16,
     mode: &'static str,
     window_time: Option<&'static str>,
     /// Full CP-SAT for single-window blocks (Tier 2b-B `sec1_clear_word*` pair loops).
@@ -56,6 +58,7 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
     ProgramTarget {
         name: "k1_dsp0_prog",
         build: k1_dsp0::build_k1_program,
+        default_prg_base: 0x0100,
         mode: "auto",
         window_time: None,
         cpsat_small_blocks: false,
@@ -65,6 +68,7 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
     ProgramTarget {
         name: "k2_dsp2_prog",
         build: k2_dsp2::build_k2_program,
+        default_prg_base: 0x0100,
         mode: "auto",
         window_time: None,
         cpsat_small_blocks: false,
@@ -74,6 +78,7 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
     ProgramTarget {
         name: "k42_taps_prog",
         build: k42_dsp5::build_k42_taps_prog,
+        default_prg_base: 0,
         mode: "auto",
         window_time: None,
         cpsat_small_blocks: false,
@@ -83,6 +88,7 @@ const PROGRAM_TARGETS: &[ProgramTarget] = &[
     ProgramTarget {
         name: "k42_dsp5",
         build: k42_dsp5::build_k42_dsp5_program,
+        default_prg_base: 16,
         mode: "rolling",
         window_time: Some("1.2"),
         cpsat_small_blocks: true,
@@ -235,9 +241,10 @@ fn build_program(
     validated: &bmc_edsl::bridge_validate::ValidatedIsa,
     edsl_root: &Path,
     out_dir: &Path,
-    prg_base: u16,
+    prg_base_override: Option<u16>,
     mode_override: Option<&str>,
 ) {
+    let prg_base = prg_base_override.unwrap_or(target.default_prg_base);
     let prog = (target.build)();
     let exported = prog
         .export_bundles(
@@ -352,18 +359,19 @@ fn main() {
     let out_dir = mc1r1.join("target/dsp-edsl");
     std::fs::create_dir_all(&out_dir).unwrap();
 
-    let mut prg_base: u16 = 0;
+    let mut prg_base_override: Option<u16> = None;
     let mut mode_override: Option<String> = None;
     let mut requested: Vec<String> = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         if arg == "--prg-base" {
             let v = args.next().expect("--prg-base requires an integer");
-            prg_base = if let Some(hex) = v.strip_prefix("0x") {
+            let parsed = if let Some(hex) = v.strip_prefix("0x") {
                 u16::from_str_radix(hex, 16).expect("invalid hex --prg-base")
             } else {
                 v.parse().expect("invalid --prg-base")
             };
+            prg_base_override = Some(parsed);
         } else if arg == "--mode" {
             mode_override = Some(args.next().expect("--mode requires a value"));
         } else {
@@ -393,7 +401,7 @@ fn main() {
                 &validated,
                 &edsl_root,
                 &out_dir,
-                prg_base,
+                prg_base_override,
                 mode_override.as_deref(),
             );
             matched += 1;
