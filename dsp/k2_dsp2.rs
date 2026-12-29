@@ -30,7 +30,10 @@
 use bmc_edsl::combinators::dot2_stereo;
 use bmc_edsl::edsl::{build_kernel, imm16, KernelBuilder};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
-use bmc_edsl::mc101_layout::VOICE_IN;
+use bmc_edsl::mc101_layout::{
+    DPC_SHUTTLE_DST, DPC_SHUTTLE_SRC, MXM_BUS_IN, MXM_BUS_OUT, MXM_BUS_PASS_IN,
+    MXM_BUS_PASS_OUT, VOICE_IN,
+};
 use bmc_edsl::program::Program;
 use bmc_edsl::stereo::{Cells, StereoCells, StereoIndexedView, StereoSig};
 
@@ -39,13 +42,13 @@ use bmc_edsl::stereo::{Cells, StereoCells, StereoIndexedView, StereoSig};
 // =============================================================================
 
 /// Stereo bus mix tail accumulator pair + mono pass fan-out (`stock:2` 180..187).
-pub const BUS_IN: StereoCells = StereoCells::pair(0x81fe);
-pub const BUS_ACC: StereoCells = StereoCells::pair(0x85fe);
-pub const PASS_IN: u16 = 0x81fc;
-pub const PASS_OUT: StereoCells = StereoCells::pair(0x85fc); // 85fc + 85fd
+pub const BUS_IN: StereoCells = MXM_BUS_IN;
+pub const BUS_ACC: StereoCells = MXM_BUS_OUT;
+pub const PASS_IN: u16 = MXM_BUS_PASS_IN;
+pub const PASS_OUT: StereoCells = MXM_BUS_PASS_OUT; // 85fc + 85fd
 /// Indirect register shuttle: indices `a404..a407`, destinations `a400..a403`.
-pub const SHUTTLE_DST: Cells = Cells::at(0xa400, 4);
-pub const SHUTTLE_SRC: Cells = Cells::at(0xa404, 4);
+pub const SHUTTLE_DST: Cells = DPC_SHUTTLE_DST;
+pub const SHUTTLE_SRC: Cells = DPC_SHUTTLE_SRC;
 /// Stage-2 feedback coefficient pair (state, `stock:2` 016..019).
 pub const FB_STATE: StereoCells = StereoCells::pair(0x2303);
 /// Inter-strip stereo handoff (`r6, r7` across `039 -> 057 -> 084 -> 109 -> 125`).

@@ -32,7 +32,10 @@
 use bmc_edsl::combinators::{dot2, dot2_stereo};
 use bmc_edsl::edsl::{build_kernel, imm16, imm32, KernelBuilder, Sig};
 use bmc_edsl::ir::{HReg, Kernel, MemBank};
-use bmc_edsl::mc101_layout::{VOICE_IN, VOICE_OUT};
+use bmc_edsl::mc101_layout::{
+    DPC_SHUTTLE_DST, DPC_SHUTTLE_SRC, MXM_BUS_AUX, MXM_BUS_IN, MXM_BUS_OUT, MXM_BUS_PASS_IN,
+    MXM_BUS_PASS_OUT, VOICE_IN, VOICE_OUT,
+};
 use bmc_edsl::program::Program;
 use bmc_edsl::stereo::{Cells, IndexedView, StereoCells, StereoIndexedView, StereoSig};
 
@@ -41,16 +44,16 @@ use bmc_edsl::stereo::{Cells, IndexedView, StereoCells, StereoIndexedView, Stere
 // =============================================================================
 
 /// Stereo bus mix tail: input accumulator pair + pass cell (`stock:1` 743..748).
-pub const BUS_IN: StereoCells = StereoCells::pair(0x81fe);
-pub const BUS_ACC: StereoCells = StereoCells::pair(0x85fe);
+pub const BUS_IN: StereoCells = MXM_BUS_IN;
+pub const BUS_ACC: StereoCells = MXM_BUS_OUT;
 /// Bus aux summand (the `81fd` accumulator added to both bus sides).
-pub const BUS_AUX: Cells = Cells::at(0x81fd, 1);
+pub const BUS_AUX: Cells = Cells::at(MXM_BUS_AUX, 1);
 /// Mono pass-through pair (`81fc -> 85fc`; k2 extends to `85fd`).
-pub const PASS_IN: u16 = 0x81fc;
-pub const PASS_OUT: u16 = 0x85fc;
+pub const PASS_IN: u16 = MXM_BUS_PASS_IN;
+pub const PASS_OUT: u16 = MXM_BUS_PASS_OUT.base;
 /// Indirect register shuttle: source indices `a404..a407`, destinations `a400..a403`.
-pub const SHUTTLE_DST: Cells = Cells::at(0xa400, 4);
-pub const SHUTTLE_SRC: Cells = Cells::at(0xa404, 4);
+pub const SHUTTLE_DST: Cells = DPC_SHUTTLE_DST;
+pub const SHUTTLE_SRC: Cells = DPC_SHUTTLE_SRC;
 
 /// Input filter tap coefficients / voice control page (`0x40` pitch).
 pub const FILTER_C_IN: Cells = Cells::at(0xa44e, 1);

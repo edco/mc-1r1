@@ -8,6 +8,9 @@
 //
 // Included by `k42_dsp5.rs` (`mod k42_layout { include!("k42_layout.rs"); }`).
 
+use bmc_edsl::mc101_layout::{
+    DAC_OUT_L, DAC_OUT_R, DPC_DMA_PAGE_HIGH, DPC_DMA_PAGE_LOW, IOMD0_RANGE,
+};
 use bmc_edsl::stereo::{Cells, FoldCells, StereoCells};
 
 // =============================================================================
@@ -21,8 +24,8 @@ pub const DMA_FIFO: u16 = 0xf000;
 /// Bank-5 double-buffer page selector flag (`b0003..b0004` cond `4`).
 pub const DMA_PAGE_FLAG: Cells = Cells::at(0xe040, 1);
 /// The two Bank-5 buffer page bases selected by `DMA_PAGE_FLAG`.
-pub const DMA_PAGE_LOW: u16 = 0x0400;
-pub const DMA_PAGE_HIGH: u16 = 0x0464;
+pub const DMA_PAGE_LOW: u16 = DPC_DMA_PAGE_LOW;
+pub const DMA_PAGE_HIGH: u16 = DPC_DMA_PAGE_HIGH;
 /// Input stream gain pair (`[a000] * [a001]` scales the Bank-7 bus).
 pub const IN_GAIN_A: Cells = Cells::at(0xa000, 1);
 pub const IN_GAIN_B: Cells = Cells::at(0xa001, 1);
@@ -51,7 +54,7 @@ pub const CLEAR_CELLS: &[u16] = &[
     0x212d, 0x212e,
 ];
 /// Bank-3 (`IOMD0`) output cells unit-scaled in place (`b1586..b1595`).
-pub const BANK7_OUT_CELLS: [u16; 8] = [0x6090, 0x6091, 0x60a0, 0x60a1, 0x6080, 0x6081, 0x6020, 0x6021];
+pub const BANK7_OUT_CELLS: [u16; 8] = [0x6090, 0x6091, 0x60a0, 0x60a1, 0x6080, 0x6081, DAC_OUT_L, DAC_OUT_R];
 /// DMA tag word forwarded `e043 -> a01a` at segment end (`b1596..b1597`).
 pub const DMA_TAG: Cells = Cells::at(0xe043, 1);
 pub const DMA_TAG_FWD: Cells = Cells::at(0xa01a, 1);
@@ -425,7 +428,7 @@ pub const SUB_5000: u16 = 0x5000;
 pub const SUB_5800: u16 = 0x5800;
 pub const SUB_5A00: u16 = 0x5a00;
 pub const SUB_5E00: u16 = 0x5e00;
-pub const SUB_6000: u16 = 0x6000;
+pub const SUB_6000: u16 = IOMD0_RANGE.0;
 pub const SUB_6003: u16 = 0x6003;
 /// Bypass-gated call target (`stage1_tail`).
 pub const SUB_BYPASS: u16 = 0x6006;
