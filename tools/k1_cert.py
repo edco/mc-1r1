@@ -183,11 +183,18 @@ def splice_atomic_image(
     # check `body` has `0001` padding or use `0x0001`? Actually, `st r0, [a008]` is 3 words
     # (`0c03 8fe0 a008`) right before `0a02 ff70` (5 words total = `jmp .+delta` (3) + `0001` (1)
     # + `0001` (1)) and we re-emit `st r0, [a008]` at the start of `rb_lines`!
-    if halt_idx < 3 or body[halt_idx - 3:halt_idx] != [0x0C03, 0x8FE0, 0xA008]:
+    if halt_idx >= 3 and body[halt_idx - 3:halt_idx] == [0x0C03, 0x8FE0, 0xA008]:
+        patch_at = halt_idx - 3
+        pad = [0x0001, 0x0001]
+    elif halt_idx >= 2 and body[halt_idx - 2:halt_idx] == [0x0C02, 0x8D08]:
+        # Compact 2-word `ldb5ds r0, 8, 0` (`[a008]` store): 4 words total with `0a02 ff70`
+        # -> replaced by 3-word `jmp .+delta` + 1-word `0001` delay NOP.
+        patch_at = halt_idx - 2
+        pad = [0x0001]
+    else:
         raise RuntimeError(
-            f"expected `st r0, [a008]` before halt, got {[hex(x) for x in body[max(0,halt_idx-3):halt_idx+2]]}"
+            f"expected `st r0, [a008]` or `ldb5ds r0, 8, 0` before halt, got {[hex(x) for x in body[max(0,halt_idx-3):halt_idx+2]]}"
         )
-    patch_at = halt_idx - 3
     epilogue_pc = len(body)
     delta = epilogue_pc - (patch_at + 3)
     jmp_w = dsp_asm.assemble(f"jmp .{delta:+d}@0", tbl).words
@@ -195,7 +202,7 @@ def splice_atomic_image(
     # Re-emit `st r0, [a008]` in `rb_lines` before clobbering `r0`!
     rb_full_lines = ["st r0, [a008]"] + rb_lines
     rb_w = dsp_asm.assemble("\n".join(rb_full_lines), tbl).words
-    body[patch_at:halt_idx + 2] = jmp_w + [0x0001, 0x0001]
+    body[patch_at:halt_idx + 2] = jmp_w + pad
     return prologue_w + body + rb_w
 
 
