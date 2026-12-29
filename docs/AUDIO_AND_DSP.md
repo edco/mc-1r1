@@ -423,3 +423,17 @@ adversarial fractional `D = sentinel*frac` synthesized in-program):
   complement (`D - Q(D*c) -> Q(D*(1-c))`, one word less) is legal exactly
   when it can evaluate `1-c` at compile time and prove exact representability;
   it must refuse sites whose coefficient is a runtime cell with unknown value.
+
+
+---
+
+## 12. 3-Pipe Bundle Execution Laws (Laws 39 & 40, 2026-12-30, DSP4 silicon-verified)
+
+Probed via `mc-1r1/tools/probe_classes.py --phantoms` across all 36 `M+A >= 3` and `B >= 3` classes (34 of which appear in the MC-101 stock corpus):
+
+- **Law 39 — `M + A >= 3` bundles require `cond` mutual exclusion (2 physical M/A pipes):**
+  - Classes with 3 `M/A` slots (`MMM*`, `MMA*`, `MAA*`, `AAA*`, e.g. `0x200`, `0x208`, `0x240`, `0x2C8`, `0x402`, `0x56c`) execute cleanly on silicon when a sibling `cond` unit skips at least 1 of the 3 `M/A` slots (stock idiom: `cond <cc>, 1, 2` for 1-cycle branchless `select`, running slots `2+3` when true and `1+3` when false; `cond 4, 1, 3` and `cond 4, 2, 3` also verified). Leaving all 3 `M/A` slots unskipped (`cond 0, 0, 0`) drops slots 1 & 2.
+  - All 19 `M+A >= 3` classes in `isa.json` passed both `cond` polarities on live DSP4 silicon.
+- **Law 40 — `B >= 3` (`BBB*`) bundles have 2 general Unit-B pipes + `f6` shadow-bank slots:**
+  - `BBB*` classes (`0x1a8`, `0x360`, `0x434`, `0x436`, `0x49c`, `0x4fa`, `0x4fe`, `0x57a`, `0x57c`, `0x57e`, `0x5d6`, `0x5d8`, `0x5da`, `0x6a2`, `0x6a4`, `0x6aa`) execute **all 3 slots** whenever **`non_f6_B_ops <= 2`** (e.g. `f6 | f6 | shl`, `shl | f6 | f6`, `f6 | shl | ph_abs`, `f6 | sign | absadd`, `ph_clamp | frexp | f6` all PASS on DSP4). Putting 3 non-`f6` B ops (`shl | ph_abs | or1`) drops slots 1 & 2.
+  - Enforced `non_f6_B <= 2` per cycle in `cpsat_sched.py` (`SCHED_MODEL_VERSION = 10`) alongside all 16 `B >= 3` classes promoted to `measured` in `isa.json`.

@@ -88,11 +88,14 @@ def synthesize_probe_bundle(
     cid: int,
     layout: str,
     target_len: int,
+    cond_override: str | None = None,
+    skip_ma_slot: int | None = None,
 ) -> tuple[list[int], dict[int, int], str] | None:
     """Build one pinned-class bundle of exact length `target_len` with all active slots live.
 
-    Returns `(bundle_words, expected_cell_raw, asm_text)` or `None` if no valid
-    exact-length construction is found.
+    Law 39: `M+A >= 3` classes require `cond` skipping at least one M/A slot (`skip_ma_slot`
+    is 1-based: 1 skips the 1st M/A slot, 2 skips the 2nd M/A slot).
+    Law 40: `B >= 3` classes execute all 3 B slots when `non_f6_B <= 2` (extra B slots use `f6`).
     """
     n_m = layout.count("M")
     n_a = layout.count("A")
@@ -102,6 +105,8 @@ def synthesize_probe_bundle(
     n_nr = layout.count("N") + layout.count("R")
     n_units = n_m + n_a + n_b + n_c + n_t
     if n_units == 0 or target_len < 1 + n_units:
+        return None
+    if (n_m + n_a >= 3) and n_c == 0:
         return None
 
     # Account for fixed N/R words that asm.py appends automatically when length allows.
@@ -117,48 +122,53 @@ def synthesize_probe_bundle(
     for c in MEM_OUT_CELLS:
         expected[c] = 0x00000000
 
-    # Build unit ops; consume `extra_needed` words using 1-word direct `st` (`+1`),
-    # `#imm16` (`+1`) or `#imm32` (`+2`) on M/A/B, or `stb1idx_h4` (`+0`) on T.
     rem = extra_needed
     ops: list[str] = []
     d_idx = 0
+    ma_slot_num = 0
+    uses_f6_regs: list[int] = []
 
-    # M slots (`mac` family): `mac_p1 rD, r1, r7, r0` (r1*r7 + r0 = 0.25*1.0 + 0.125 = 0.375 = 0x26000000)
-    # or `mac_p1 rD, r1, #0.5:16, r0` (0.25*0.5 + 0.125 = 0.25 = 0x24000000)
+    # M slots (`mac` family): `mac_p1 rD, r1, r7, r0` (0.375 = 0x26000000) or `mac_p1 rD, r1, #0.5:16, r0` (0.25 = 0x24000000)
+    # Use r7 (1.0) as W for distinct output vs seed r2=0.375 -> `r1*r7 + r7 = 1.25 = 0x34000000` (wait: in BMC RAW 1.25 = 0x34000000)
     for _ in range(n_m):
         d = dest_pool[d_idx]
         d_idx += 1
+        ma_slot_num += 1
         if rem >= 2:
             ops.append(f"mac_p1 r{d}, r1, #0.5:32, r0")
-            expected[REG_OUT_CELLS[d]] = 0x24000000
+            out_raw = 0x24000000
             rem -= 2
         elif rem >= 1:
             ops.append(f"mac_p1 r{d}, r1, #0.5:16, r0")
-            expected[REG_OUT_CELLS[d]] = 0x24000000
+            out_raw = 0x24000000
             rem -= 1
         else:
-            ops.append(f"mac_p1 r{d}, r1, r7, r0")
-            expected[REG_OUT_CELLS[d]] = 0x26000000
+            ops.append(f"mac_p1 r{d}, r1, r7, r7")
+            out_raw = 0x34000000
+        if skip_ma_slot != ma_slot_num:
+            expected[REG_OUT_CELLS[d]] = out_raw
 
-    # A slots: `addxy rD, r0, r1` (0.125 + 0.25 = 0.375 = 0x26000000) or `addxy rD, r0, #0.5:16` (0.625 = 0x2a000000)
+    # A slots: `addxy rD, r0, r1` (0.375 = 0x26000000) or `addxy rD, r0, #0.5:16` (0.625 = 0x2a000000)
     for _ in range(n_a):
         d = dest_pool[d_idx]
         d_idx += 1
+        ma_slot_num += 1
         if rem >= 2:
             ops.append(f"addxy r{d}, r0, #0.5:32")
-            expected[REG_OUT_CELLS[d]] = 0x2a000000
+            out_raw = 0x2a000000
             rem -= 2
         elif rem >= 1:
             ops.append(f"addxy r{d}, r0, #0.5:16")
-            expected[REG_OUT_CELLS[d]] = 0x2a000000
+            out_raw = 0x2a000000
             rem -= 1
         else:
             ops.append(f"addxy r{d}, r0, r1")
-            expected[REG_OUT_CELLS[d]] = 0x26000000
+            out_raw = 0x26000000
+        if skip_ma_slot != ma_slot_num:
+            expected[REG_OUT_CELLS[d]] = out_raw
 
-    # B slots: use distinct Unit-B sub-pipes across slots so we don't trip the `shl|shl`
-    # shifter sub-pipe mutex (B0: `shl` or `max #imm`, B1: `ph_abs` (`|r1| = 0.25 = 0x24000000`),
-    # B2: `or1 rD, r0, r1` (`0x22000000 | 0x24000000 = 0x26000000`)).
+    # B slots: use distinct Unit-B sub-pipes for B0/B1 (`shl`, `ph_abs`), and `f6 rD, r1` (Law 40:
+    # shadow-bank POP, pre-pushed with 0x30000000) for any 3rd+ B slot so `non_f6_B <= 2`.
     for b_i in range(n_b):
         d = dest_pool[d_idx]
         d_idx += 1
@@ -177,13 +187,15 @@ def synthesize_probe_bundle(
             ops.append(f"ph_abs r{d}, r1, r1")
             expected[REG_OUT_CELLS[d]] = 0x24000000
         else:
-            ops.append(f"or1 r{d}, r0, r1")
-            expected[REG_OUT_CELLS[d]] = 0x26000000
+            ops.append(f"f6 r{d}, r1")
+            uses_f6_regs.append(d)
+            expected[REG_OUT_CELLS[d]] = 0x30000000
 
-    # C slots: `cond 0, 0, 0` (skip_true=0, skip_false=0 -> skips nothing, 0 extra words)
-    # or `hset h5, #0.0:16` (+1 extra word) if we need extra words and `n_c >= 1`.
+    # C slots: use `cond_override` on C0 if provided (Law 39 for M+A>=3).
     for c_i in range(n_c):
-        if c_i == 0 and rem >= 2 and n_t == 0:
+        if c_i == 0 and cond_override is not None:
+            ops.append(cond_override)
+        elif c_i == 0 and rem >= 2 and n_t == 0:
             ops.append("hset h5, #0.0:32")
             rem -= 2
         elif c_i == 0 and rem >= 1 and n_t == 0:
@@ -252,7 +264,7 @@ def synthesize_probe_bundle(
     if len(words) != target_len:
         return None
     words[0] = (cid << 5) | target_len
-    return words, expected, text, used_b0_copy, used_b5_copy  # type: ignore[return-value]
+    return words, expected, text, used_b0_copy, used_b5_copy, uses_f6_regs  # type: ignore[return-value]
 
 
 def run_probe_on_dsp4(
@@ -261,6 +273,8 @@ def run_probe_on_dsp4(
     bundle_words: list[int],
     used_b0_copy: list[tuple[int, int]],
     used_b5_copy: list[tuple[int, int]],
+    uses_f6_regs: list[int] | None = None,
+    set_gt_flag: bool = False,
 ) -> dict[int, int]:
     def asm1(line: str) -> list[int]:
         r = assembler.assemble(line)
@@ -283,9 +297,18 @@ def run_probe_on_dsp4(
     w.extend(asm1("hset h5, r0"))
     w.extend(asm1("hset h6, r0"))
 
+    # Push 0x30000000 (1.0) into f6 shadow bank for any B2+ `f6 rD, r1` POP slots (Law 40)
+    if uses_f6_regs:
+        w.extend(asm1("ld r7, [2037]"))
+        for r in uses_f6_regs:
+            w.extend(asm1(f"mov r{r}, r7"))
+            w.extend(asm1(f"f6 r{r}, r0"))
+
     # Load r0..r7 from IN_CELLS [2030..2037]
     for r in range(8):
         w.extend(asm1(f"ld r{r}, [{IN_CELLS[r]:04x}]"))
+    if set_gt_flag:
+        w.extend(asm1("cmp r7, r0, #0:16 | setflags 1, 1"))
     w.extend([0x0001])  # 1-cycle separation before target bundle
 
     # Target bundle under test!
@@ -321,6 +344,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", action="store_true", help="Probe all inferred (class, len) pairs in MC-101 stock corpus")
     ap.add_argument("--all-inferred", action="store_true", help="Probe all inferred classes in isa.json")
+    ap.add_argument("--phantoms", action="store_true", help="Probe all M+A>=3 and B>=3 classes under Laws 39 & 40")
     ap.add_argument("--class", dest="classes_arg", nargs="*", help="Explicit 0xCID:LEN list")
     ap.add_argument("--limit", type=int, default=0, help="Cap number of targets")
     ap.add_argument("--out", type=str, default="", help="Optional JSON summary output path")
@@ -335,6 +359,13 @@ def main() -> int:
         for spec in args.classes_arg:
             c_s, l_s = spec.split(":")
             targets.append((int(c_s, 16), int(l_s), 0))
+    elif args.phantoms:
+        for cid, (ckey, cval) in sorted(classes.items()):
+            lay = cval.get("layout", "")
+            if (lay.count("M") + lay.count("A") >= 3) or (lay.count("B") >= 3):
+                n_u = sum(lay.count(u) for u in "MABCT")
+                n_n = lay.count("N")
+                targets.append((cid, 1 + max(1, n_u + n_n), 0))
     elif args.all_inferred:
         for cid, (ckey, cval) in sorted(classes.items()):
             if cval.get("status") == "inferred":
@@ -361,34 +392,56 @@ def main() -> int:
         for cid, ln, cnt in targets:
             ckey, cval = classes[cid]
             lay = cval.get("layout", "")
-            synth = synthesize_probe_bundle(assembler, cid, lay, ln)
-            if synth is None:
+            is_3ma = (lay.count("M") + lay.count("A")) >= 3
+            # Law 39: for M+A>=3, verify BOTH cond polarities (skip 1 -> run 2+3, and skip 2 -> run 1+3)
+            sub_cases = (
+                [("cond 4, 1, 2", 1, True), ("cond !4, 1, 2", 2, True)]
+                if is_3ma
+                else [(None, None, False)]
+            )
+            all_ok = True
+            last_words: list[int] = []
+            last_text = ""
+            last_diffs: list = []
+            last_det = True
+            skipped_here = False
+            for c_ov, sk_slot, need_flag in sub_cases:
+                synth = synthesize_probe_bundle(assembler, cid, lay, ln, cond_override=c_ov, skip_ma_slot=sk_slot)
+                if synth is None:
+                    skipped_here = True
+                    break
+                words, expected, text, b0_cp, b5_cp, f6_regs = synth  # type: ignore[misc]
+                last_words, last_text = words, text
+                got1 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp, f6_regs, need_flag)
+                got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp, f6_regs, need_flag)
+                diffs = [
+                    (f"0x{c:04x}", f"exp=0x{expected[c]:08x}", f"got=0x{got1[c]:08x}")
+                    for c in sorted(expected)
+                    if got1.get(c) != expected[c]
+                ]
+                if not diffs and got1 != got2:
+                    got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp, f6_regs, need_flag)
+                det_ok = got1 == got2
+                if not det_ok or diffs:
+                    all_ok = False
+                    last_diffs = diffs
+                    last_det = det_ok
+                    break
+            if skipped_here:
                 print(f"  SKIP  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) — could not synthesize exact length")
                 skipped += 1
                 results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "SKIP"})
-                continue
-            words, expected, text, b0_cp, b5_cp = synth  # type: ignore[misc]
-            got1 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
-            got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
-            # Retry once if got1 passed cleanly but got2 hit a transient capture glitch
-            diffs = [
-                (f"0x{c:04x}", f"exp=0x{expected[c]:08x}", f"got=0x{got1[c]:08x}")
-                for c in sorted(expected)
-                if got1.get(c) != expected[c]
-            ]
-            if not diffs and got1 != got2:
-                got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
-            det_ok = got1 == got2
-            if det_ok and not diffs:
-                print(f"  PASS  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) | {' '.join(f'{x:04x}' for x in words[:4])}... | {text[:60]}")
+            elif all_ok:
+                tag = " [Law39x2]" if is_3ma else (" [Law40]" if lay.count("B") >= 3 else "")
+                print(f"  PASS  {ckey} ({lay:12s}) len={ln:2d}{tag} | {' '.join(f'{x:04x}' for x in last_words[:4])}... | {last_text[:56]}")
                 passed += 1
                 results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "PASS"})
             else:
-                print(f"  FAIL  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) det={det_ok} | words={' '.join(f'{x:04x}' for x in words)}")
-                print(f"        asm:   {text}")
-                print(f"        diffs: {diffs}")
+                print(f"  FAIL  {ckey} ({lay:12s}) len={ln:2d} det={last_det} | words={' '.join(f'{x:04x}' for x in last_words)}")
+                print(f"        asm:   {last_text}")
+                print(f"        diffs: {last_diffs}")
                 failed += 1
-                results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "FAIL", "det": det_ok, "diffs": diffs})
+                results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "FAIL", "det": last_det, "diffs": last_diffs})
     finally:
         rig.close()
 
