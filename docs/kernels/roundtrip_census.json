@@ -1,5 +1,5 @@
 {
- "isa_sha": "4e7385f8b0769ec1",
+ "isa_sha": "eedd6eef6be4cc19",
  "total": 1714,
  "counts": {
   "identical": 1561,
@@ -11,14 +11,14 @@
  },
  "status_instructions": {
   "exact": 66010,
-  "inferred": 384,
-  "measured": 59266,
+  "inferred": 363,
+  "measured": 59287,
   "raw": 253
  },
  "status_instructions_quarantine_off": {
   "exact": 66010,
-  "inferred": 384,
-  "measured": 59266,
+  "inferred": 363,
+  "measured": 59287,
   "raw": 253
  },
  "status_by_class_len": {
@@ -1199,7 +1199,7 @@
    "measured": 61
   },
   "03b0/7": {
-   "inferred": 21
+   "measured": 21
   },
   "03b8/4": {
    "measured": 1

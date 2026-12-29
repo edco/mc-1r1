@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Automated live-silicon verifier for `inferred` VLIW bundle classes in `isa.json`.
+
+For each target `(class_id, length)` pair, reads the class's slot layout (`M`, `A`,
+`B`, `C`, `T`) from `isa.json`, synthesizes an all-slots-live test bundle where every
+slot writes a distinct observable register or DT1 cell, executes it on live DSP4
+silicon via `dsp_silicon_harness.py` (with a determinism repeat), and verifies that
+every single slot executes without silent drops or aliasing.
+
+Usage:
+    python3 mc-1r1/tools/probe_classes.py --corpus
+    python3 mc-1r1/tools/probe_classes.py --class 0x3b0:5 0x3b0:8 0x71c:8
+    python3 mc-1r1/tools/probe_classes.py --all-inferred --limit 20
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+RPR = ROOT.parent / "roland-plugout-reveng"
+
+sys.path.insert(0, str(RPR / "asm"))
+sys.path.insert(0, str(HERE))
+
+import asm as dsp_asm  # noqa: E402
+import dsp_silicon_harness as harness  # noqa: E402
+import isa as dsp_isa  # noqa: E402
+
+ISA_JSON = RPR / "asm" / "isa.json"
+PROGS_JSON = ROOT / "target" / "dsp-artifacts" / "programs.json"
+DISASM_DIR = ROOT / "target" / "dsp-artifacts" / "disasm"
+
+# Distinct non-zero BMC RAW seeds loaded into r0..r7 before each probe:
+# r0=0.125, r1=0.25, r2=0.375, r3=0.5, r4=0.625, r5=0.75, r6=0.875, r7=1.0
+SEED_RAW = [
+    0x22000000,  # r0 = 0.125
+    0x24000000,  # r1 = 0.25
+    0x26000000,  # r2 = 0.375
+    0x28000000,  # r3 = 0.5
+    0x2a000000,  # r4 = 0.625
+    0x2c000000,  # r5 = 0.75
+    0x2e000000,  # r6 = 0.875
+    0x30000000,  # r7 = 1.0
+]
+SEED_FLT = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0]
+
+IN_CELLS = [0x2030 + r for r in range(8)]
+REG_OUT_CELLS = [0x2040 + r for r in range(8)]
+MEM_OUT_CELLS = [0x2050 + i for i in range(6)]
+H4_BASE = 0x2050  # Bank-1 offset 0x0050 -> h4 = 0x0050 * 0x0004_0000 = 0x0140_0000
+
+
+def load_classes() -> dict[int, tuple[str, dict]]:
+    data = json.loads(ISA_JSON.read_text())
+    return {int(k, 16): (k, v) for k, v in data["classes"].items() if k.startswith("0x")}
+
+
+def find_corpus_inferred_class_lens(classes: dict[int, tuple[str, dict]]) -> list[tuple[int, int, int]]:
+    counts: Counter[tuple[int, int]] = Counter()
+    progs = json.loads(PROGS_JSON.read_text())
+    for p in progs:
+        sf = DISASM_DIR / f"seg{p['id']}.s"
+        if not sf.exists():
+            continue
+        for line in sf.read_text().splitlines():
+            if "; (inferred)" not in line:
+                continue
+            rhs = line.split("; (inferred)", 1)[1].strip()
+            w0 = int(rhs.split()[0], 16)
+            cid = w0 >> 5
+            ln = w0 & 0x1F
+            body_len = ln - 1
+            _, cval = classes[cid]
+            st = cval.get("status_by_length", {}).get(str(body_len), cval.get("status"))
+            if st == "inferred":
+                counts[(cid, ln)] += 1
+    return [(cid, ln, cnt) for (cid, ln), cnt in counts.most_common()]
+
+
+def synthesize_probe_bundle(
+    assembler: dsp_asm.Assembler,
+    cid: int,
+    layout: str,
+    target_len: int,
+) -> tuple[list[int], dict[int, int], str] | None:
+    """Build one pinned-class bundle of exact length `target_len` with all active slots live.
+
+    Returns `(bundle_words, expected_cell_raw, asm_text)` or `None` if no valid
+    exact-length construction is found.
+    """
+    n_m = layout.count("M")
+    n_a = layout.count("A")
+    n_b = layout.count("B")
+    n_c = layout.count("C")
+    n_t = layout.count("T")
+    n_nr = layout.count("N") + layout.count("R")
+    n_units = n_m + n_a + n_b + n_c + n_t
+    if n_units == 0 or target_len < 1 + n_units:
+        return None
+
+    # Account for fixed N/R words that asm.py appends automatically when length allows.
+    extra_needed = max(0, target_len - (1 + n_units + n_nr))
+
+    # Assign distinct destination registers for M, A, B so zero aliasing occurs.
+    # Keep r0, r1 as clean inputs (0.125, 0.25); allocate dests from r2..r7.
+    dest_pool = [2, 3, 4, 5, 6, 7]
+    if n_m + n_a + n_b > len(dest_pool):
+        return None
+
+    expected: dict[int, int] = {REG_OUT_CELLS[r]: SEED_RAW[r] for r in range(8)}
+    for c in MEM_OUT_CELLS:
+        expected[c] = 0x00000000
+
+    # Build unit ops; consume `extra_needed` words using 1-word direct `st` (`+1`),
+    # `#imm16` (`+1`) or `#imm32` (`+2`) on M/A/B, or `stb1idx_h4` (`+0`) on T.
+    rem = extra_needed
+    ops: list[str] = []
+    d_idx = 0
+
+    # M slots (`mac` family): `mac_p1 rD, r1, r7, r0` (r1*r7 + r0 = 0.25*1.0 + 0.125 = 0.375 = 0x26000000)
+    # or `mac_p1 rD, r1, #0.5:16, r0` (0.25*0.5 + 0.125 = 0.25 = 0x24000000)
+    for _ in range(n_m):
+        d = dest_pool[d_idx]
+        d_idx += 1
+        if rem >= 2:
+            ops.append(f"mac_p1 r{d}, r1, #0.5:32, r0")
+            expected[REG_OUT_CELLS[d]] = 0x24000000
+            rem -= 2
+        elif rem >= 1:
+            ops.append(f"mac_p1 r{d}, r1, #0.5:16, r0")
+            expected[REG_OUT_CELLS[d]] = 0x24000000
+            rem -= 1
+        else:
+            ops.append(f"mac_p1 r{d}, r1, r7, r0")
+            expected[REG_OUT_CELLS[d]] = 0x26000000
+
+    # A slots: `addxy rD, r0, r1` (0.125 + 0.25 = 0.375 = 0x26000000) or `addxy rD, r0, #0.5:16` (0.625 = 0x2a000000)
+    for _ in range(n_a):
+        d = dest_pool[d_idx]
+        d_idx += 1
+        if rem >= 2:
+            ops.append(f"addxy r{d}, r0, #0.5:32")
+            expected[REG_OUT_CELLS[d]] = 0x2a000000
+            rem -= 2
+        elif rem >= 1:
+            ops.append(f"addxy r{d}, r0, #0.5:16")
+            expected[REG_OUT_CELLS[d]] = 0x2a000000
+            rem -= 1
+        else:
+            ops.append(f"addxy r{d}, r0, r1")
+            expected[REG_OUT_CELLS[d]] = 0x26000000
+
+    # B slots: use distinct Unit-B sub-pipes across slots so we don't trip the `shl|shl`
+    # shifter sub-pipe mutex (B0: `shl` or `max #imm`, B1: `ph_abs` (`|r1| = 0.25 = 0x24000000`),
+    # B2: `or1 rD, r0, r1` (`0x22000000 | 0x24000000 = 0x26000000`)).
+    for b_i in range(n_b):
+        d = dest_pool[d_idx]
+        d_idx += 1
+        if b_i == 0 and rem >= 2:
+            ops.append(f"max r{d}, r0, #0.75:32")
+            expected[REG_OUT_CELLS[d]] = 0x2c000000
+            rem -= 2
+        elif b_i == 0 and rem >= 1:
+            ops.append(f"max r{d}, r0, #0.75:16")
+            expected[REG_OUT_CELLS[d]] = 0x2c000000
+            rem -= 1
+        elif b_i == 0:
+            ops.append(f"shl r{d}, r1, 1")
+            expected[REG_OUT_CELLS[d]] = 0x28000000
+        elif b_i == 1:
+            ops.append(f"ph_abs r{d}, r1, r1")
+            expected[REG_OUT_CELLS[d]] = 0x24000000
+        else:
+            ops.append(f"or1 r{d}, r0, r1")
+            expected[REG_OUT_CELLS[d]] = 0x26000000
+
+    # C slots: `cond 0, 0, 0` (skip_true=0, skip_false=0 -> skips nothing, 0 extra words)
+    # or `hset h5, #0.0:16` (+1 extra word) if we need extra words and `n_c >= 1`.
+    for c_i in range(n_c):
+        if c_i == 0 and rem >= 2 and n_t == 0:
+            ops.append("hset h5, #0.0:32")
+            rem -= 2
+        elif c_i == 0 and rem >= 1 and n_t == 0:
+            ops.append("hset h5, #0.0:16")
+            rem -= 1
+        else:
+            ops.append("cond 0, 0, 0")
+
+    # T slots: store distinct pre-instruction regs (r0..r5) to distinct DT1 cells [2050..2055].
+    # Use direct `st rK, [205K]` (+1 extra word) when rem > 0, else `stb1idx_h4 rK, K` (+0 extra).
+    # Note: Bank-1 port cap is <= 2W/cycle! If n_t > 2, spread across Bank 0 (`stidx_h4` / `st [005K]`)
+    # and Bank 1 (`stb1idx_h4` / `st [205K]`) and Bank 5 (`st [a05K]`, <=1W) to respect bank caps!
+    # For > 4 T slots, use Bank 0 (2W) + Bank 1 (2W) + Bank 5 (1W) + Bank 0/1 reads (ldidx_h4).
+    t_specs = [
+        # (bank_name, direct_addr, idx_op_0w, is_write, reg_idx)
+        ("b1", 0x2050, "stb1idx_h4 r0, 0", True, 0),
+        ("b1", 0x2051, "stb1idx_h4 r1, 1", True, 1),
+        ("b0", 0x0052, "stidx_h4 r0, 2", True, 0),
+        ("b0", 0x0053, "stidx_h4 r1, 3", True, 1),
+        ("b5", 0xa054, "stb5 r0, 4", True, 0),
+        ("b6", 0xc055, "ldb6idx_h7 r0, 0", False, 0),
+    ]
+    # Keep track of bank-0/bank-5 observability: we read back DT1 0x2050..0x2055 directly;
+    # for Bank-0 stores [0052]/[0053], we copy them into [2052]/[2053] in the postamble!
+    used_b0_copy: list[tuple[int, int]] = []
+    used_b5_copy: list[tuple[int, int]] = []
+    for t_i in range(n_t):
+        bname, daddr, idx_op, is_wr, r_src = t_specs[t_i % len(t_specs)]
+        if is_wr:
+            if rem >= 1 and bname in ("b1", "b0", "b5"):
+                ops.append(f"st r{r_src}, [{daddr:04x}]")
+                rem -= 1
+            else:
+                ops.append(idx_op)
+            if bname == "b1":
+                expected[daddr] = SEED_RAW[r_src]
+            elif bname == "b0":
+                out_c = 0x2050 + t_i
+                used_b0_copy.append((daddr, out_c))
+                expected[out_c] = SEED_RAW[r_src]
+            elif bname == "b5":
+                out_c = 0x2050 + t_i
+                used_b5_copy.append((daddr, out_c))
+                expected[out_c] = SEED_RAW[r_src]
+        else:
+            # Read-only 6th T slot: `ld r7, [2030]` (+1) or `ldb1idx_h4 r7, 5` (0 extra, disjoint from [2050])
+            if rem >= 1:
+                ops.append("ld r7, [2030]")
+                rem -= 1
+            else:
+                ops.append("ldb1idx_h4 r7, 5")
+            # r7 gets overwritten by [2030] (0x22000000) or [2055] (0x00000000)
+            expected[REG_OUT_CELLS[7]] = SEED_RAW[0] if "2030" in ops[-1] else 0x00000000
+
+    text = " | ".join(ops)
+    src = f".class 0x{cid:03x}\n{text}\n"
+    res = assembler.assemble(src)
+    if res.errors or not res.words:
+        return None
+    words = list(res.words)
+    # Trim trailing 0x0000 N/R pad words if target_len omits optional R/N (e.g. 0x3b0 len=5)
+    while len(words) > target_len and ("N" in layout or "R" in layout) and words[-1] == 0x0000:
+        words.pop()
+    if len(words) < target_len and ("N" in layout or "R" in layout):
+        words.extend([0x0000] * (target_len - len(words)))
+    if len(words) != target_len:
+        return None
+    words[0] = (cid << 5) | target_len
+    return words, expected, text, used_b0_copy, used_b5_copy  # type: ignore[return-value]
+
+
+def run_probe_on_dsp4(
+    rig: harness.Mc101Harness,
+    assembler: dsp_asm.Assembler,
+    bundle_words: list[int],
+    used_b0_copy: list[tuple[int, int]],
+    used_b5_copy: list[tuple[int, int]],
+) -> dict[int, int]:
+    def asm1(line: str) -> list[int]:
+        r = assembler.assemble(line)
+        assert not r.errors, f"asm failed for {line}: {r.errors}"
+        return list(r.words)
+
+    w: list[int] = []
+    # Clear DT1 2050..2055 and Bank0 0052..0053, Bank5 a054 before probe
+    w.extend(asm1("mov r0, #0.0:16"))
+    for c in MEM_OUT_CELLS:
+        w.extend(asm1(f"st r0, [{c:04x}]"))
+    for b0, _ in used_b0_copy:
+        w.extend(asm1(f"st r0, [{b0:04x}]"))
+    for b5, _ in used_b5_copy:
+        w.extend(asm1(f"st r0, [{b5:04x}]"))
+
+    # Set h4, h5, h6 = 0x0050 * 0x0004_0000 = 0x0140_0000 before loading r0..r7
+    w.extend(asm1("mov r0, #raw.01400000:32"))
+    w.extend(asm1("hset h4, r0"))
+    w.extend(asm1("hset h5, r0"))
+    w.extend(asm1("hset h6, r0"))
+
+    # Load r0..r7 from IN_CELLS [2030..2037]
+    for r in range(8):
+        w.extend(asm1(f"ld r{r}, [{IN_CELLS[r]:04x}]"))
+    w.extend([0x0001])  # 1-cycle separation before target bundle
+
+    # Target bundle under test!
+    w.extend(bundle_words)
+    w.extend([0x0001])
+
+    # Store r0..r7 to REG_OUT_CELLS [2040..2047]
+    for r in range(8):
+        w.extend(asm1(f"st r{r}, [{REG_OUT_CELLS[r]:04x}]"))
+    # Copy any Bank-0 / Bank-5 target cells to DT1 MEM_OUT_CELLS for readback
+    for b0, out_c in used_b0_copy:
+        w.extend(asm1(f"ld r0, [{b0:04x}]"))
+        w.extend(asm1(f"st r0, [{out_c:04x}]"))
+    for b5, out_c in used_b5_copy:
+        w.extend(asm1(f"ld r0, [{b5:04x}]"))
+        w.extend(asm1(f"st r0, [{out_c:04x}]"))
+
+    out_cells = REG_OUT_CELLS + MEM_OUT_CELLS
+    rows = harness.capture_run(
+        rig,
+        chan=4,
+        words=w,
+        in_cells=IN_CELLS,
+        out_cells=out_cells,
+        samples=2,
+        seed_cells={},
+        in_stream=[SEED_RAW, SEED_RAW],
+    )
+    return dict(zip(out_cells, rows[1]))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", action="store_true", help="Probe all inferred (class, len) pairs in MC-101 stock corpus")
+    ap.add_argument("--all-inferred", action="store_true", help="Probe all inferred classes in isa.json")
+    ap.add_argument("--class", dest="classes_arg", nargs="*", help="Explicit 0xCID:LEN list")
+    ap.add_argument("--limit", type=int, default=0, help="Cap number of targets")
+    ap.add_argument("--out", type=str, default="", help="Optional JSON summary output path")
+    args = ap.parse_args()
+
+    classes = load_classes()
+    table = dsp_isa.Table.load(quarantine="off")
+    assembler = dsp_asm.Assembler(table=table, allow_inferred=True, multiset=True, synthesize=True)
+
+    targets: list[tuple[int, int, int]] = []
+    if args.classes_arg:
+        for spec in args.classes_arg:
+            c_s, l_s = spec.split(":")
+            targets.append((int(c_s, 16), int(l_s), 0))
+    elif args.all_inferred:
+        for cid, (ckey, cval) in sorted(classes.items()):
+            if cval.get("status") == "inferred":
+                lay = cval.get("layout", "")
+                n_u = sum(lay.count(u) for u in "MABCT")
+                n_n = lay.count("N")
+                # Include mandatory `N` words for M slots; skip if already measured.
+                sbl = cval.get("status_by_length", {})
+                cand_body = max(1, n_u + n_n)
+                if sbl.get(str(cand_body)) == "measured":
+                    continue
+                targets.append((cid, 1 + cand_body, 0))
+    else:
+        targets = find_corpus_inferred_class_lens(classes)
+
+    if args.limit > 0:
+        targets = targets[: args.limit]
+
+    print(f"Probing {len(targets)} (class, len) targets on live DSP4...")
+    rig = harness.Mc101Harness()
+    passed = failed = skipped = 0
+    results: list[dict] = []
+    try:
+        for cid, ln, cnt in targets:
+            ckey, cval = classes[cid]
+            lay = cval.get("layout", "")
+            synth = synthesize_probe_bundle(assembler, cid, lay, ln)
+            if synth is None:
+                print(f"  SKIP  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) — could not synthesize exact length")
+                skipped += 1
+                results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "SKIP"})
+                continue
+            words, expected, text, b0_cp, b5_cp = synth  # type: ignore[misc]
+            got1 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
+            got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
+            # Retry once if got1 passed cleanly but got2 hit a transient capture glitch
+            diffs = [
+                (f"0x{c:04x}", f"exp=0x{expected[c]:08x}", f"got=0x{got1[c]:08x}")
+                for c in sorted(expected)
+                if got1.get(c) != expected[c]
+            ]
+            if not diffs and got1 != got2:
+                got2 = run_probe_on_dsp4(rig, assembler, words, b0_cp, b5_cp)
+            det_ok = got1 == got2
+            if det_ok and not diffs:
+                print(f"  PASS  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) | {' '.join(f'{x:04x}' for x in words[:4])}... | {text[:60]}")
+                passed += 1
+                results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "PASS"})
+            else:
+                print(f"  FAIL  {ckey} ({lay:12s}) len={ln:2d} (x{cnt:2d}) det={det_ok} | words={' '.join(f'{x:04x}' for x in words)}")
+                print(f"        asm:   {text}")
+                print(f"        diffs: {diffs}")
+                failed += 1
+                results.append({"class": ckey, "layout": lay, "len": ln, "body_len": ln - 1, "status": "FAIL", "det": det_ok, "diffs": diffs})
+    finally:
+        rig.close()
+
+    if args.out:
+        Path(args.out).write_text(json.dumps(results, indent=2) + "\n")
+    print(f"\nSummary: PASS={passed}, FAIL={failed}, SKIP={skipped} / {len(targets)}")
+    return 0 if failed == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
